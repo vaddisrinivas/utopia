@@ -104,6 +104,6 @@ describe("VR comfort and targets", () => {
   });
   it("names the AR viewer and VR in the block's fallback note", async () => {
     const { capOf } = await import("../src/capabilities");
-    expect(capOf("Scene3D")?.fallback).toMatch(/View in your room.*iPhone or Android app.*WebXR.*cardboard/);
+    expect(capOf("Scene3D")?.fallback).toMatch(/View in your room.*iPhone.*Android.*WebXR.*cardboard/);
   });
 });

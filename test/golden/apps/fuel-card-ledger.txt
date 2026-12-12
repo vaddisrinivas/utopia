@@ -1,7 +1,7 @@
 # fuel-card-ledger — Fuel Card Ledger
 
 ## data
-start #67fc7591b7 charges:[3] draft:object ui:object view:object
+start #d0a676a398 charges:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amt":60,"card":"Work","date":"2026-12-06","id":"s3"…#d66d1bcd4d
 computed /view/s/count = 3
 computed /view/s/total = 155
@@ -11,7 +11,7 @@ computed /view/s/week = 155
 computed /view/chart = [{"label":"Work","value":115},{"label":"Personal","value":40}]
 reload same; reopen same
 without /charges: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪪 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/amt = 60
   /draft/card = "Work"
@@ -96,16 +96,16 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/station = "Highway"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Charge deleted"]
-  headless ok "Charge deleted" unchanged
+  headless ok "Charge deleted" #67e19d7b69
 save button={} toast=["Station is required"]
-  headless ok "Station is required" unchanged
+  headless ok "Station is required" #67e19d7b69
 share button={} native=[["share","🪪 Fuel Card Ledger\n• Highway\n• Corner\n• Highway"]]
 
 ## expressions ×21

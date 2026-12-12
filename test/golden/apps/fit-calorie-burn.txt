@@ -1,7 +1,7 @@
 # fit-calorie-burn — Calorie Burn Log
 
 ## data
-start #a61e5028ee activities:[4] draft:object ui:object view:object
+start #1180e9a14c activities:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-04","effort":"Hard","id":"s4","kcal"…#8cd59ab7eb
 computed /view/s/count = 4
 computed /view/s/total = 1430
@@ -11,7 +11,7 @@ computed /view/s/week = 1430
 computed /view/chart = [{"label":"Hard","value":930},{"label":"Moderate","val…#22bbc3ee54
 reload same; reopen same
 without /activities: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔋 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/date = "2026-12-04"
   /draft/effort = "Hard"
@@ -88,14 +88,14 @@ edit button={"id":"s4"} →edit
   /draft/name = "Circuit"
   /draft/remind = ∅
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Activity deleted"]
-  headless ok "Activity deleted" unchanged
+  headless ok "Activity deleted" #67e19d7b69
 save button={} toast=["Activity is required"]
-  headless ok "Activity is required" unchanged
+  headless ok "Activity is required" #67e19d7b69
 share button={} native=[["share","🔋 Calorie Burn Log\n• Circuit\n• Walk dog\n• Easy ride\n• Trail run"]]
 
 ## expressions ×20

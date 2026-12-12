@@ -1,0 +1,2881 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "lives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "mistakes allowed before the game is over (1: the first one ends it)"
+        },
+        "speed": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 2
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 3
+            },
+            "ramp": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "start",
+            "max",
+            "ramp"
+          ],
+          "additionalProperties": false,
+          "description": "the speed-up curve: a multiplier on the mode's own speed, easing from `start` to `max` as the score rises (about 63% of the way at `ramp` points)"
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perfect": {
+              "description": "points for a perfect (default: hit)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "combo": {
+              "description": "the largest combo multiplier: 1 plus one per 5 in a row, up to this (default 1: none)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "hit"
+          ],
+          "additionalProperties": false
+        },
+        "sound": {
+          "type": "object",
+          "properties": {
+            "wave": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square",
+                "sawtooth"
+              ]
+            },
+            "root": {
+              "type": "integer",
+              "minimum": 36,
+              "maximum": 84,
+              "description": "the lowest note, as a MIDI number (60 is middle C)"
+            },
+            "scale": {
+              "minItems": 2,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "description": "semitones above the root; successes climb it, so a streak plays a tune"
+            }
+          },
+          "required": [
+            "wave",
+            "root",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "description": "generated with WebAudio: no sound files"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dark"
+          ],
+          "additionalProperties": false,
+          "description": "colours; both light and dark, or just dark"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "one line shown before the first tap"
+            },
+            "rules": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "description": "the how-to-play list"
+            }
+          },
+          "required": [
+            "how",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "const": "stack"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "tap"
+              ],
+              "description": "tap: a tap does one thing. hold: press and release matter. lanes: a tap names a lane (the one under the finger)"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "play": {
+          "type": "object",
+          "properties": {
+            "w": {
+              "description": "the first block's width",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "d": {
+              "description": "and depth",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "h": {
+              "description": "block height",
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 1
+            },
+            "speed": {
+              "description": "how fast the block slides, units a second",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "range": {
+              "description": "how far it slides each side",
+              "type": "number",
+              "minimum": 2,
+              "maximum": 6
+            },
+            "tol": {
+              "description": "how close counts as perfect: a perfect keeps the whole block",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.5
+            },
+            "grow": {
+              "description": "how much a long run of perfects gives back",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "growAfter": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "axis": {
+              "description": "alternate: blocks come from the side, then the front",
+              "type": "string",
+              "enum": [
+                "alternate",
+                "x",
+                "z"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "a tower of sliding blocks dropped on time, trimmed by the overhang"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "lives",
+        "speed",
+        "scoring",
+        "sound",
+        "theme",
+        "text",
+        "mode",
+        "input",
+        "play"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "lives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "mistakes allowed before the game is over (1: the first one ends it)"
+        },
+        "speed": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 2
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 3
+            },
+            "ramp": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "start",
+            "max",
+            "ramp"
+          ],
+          "additionalProperties": false,
+          "description": "the speed-up curve: a multiplier on the mode's own speed, easing from `start` to `max` as the score rises (about 63% of the way at `ramp` points)"
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perfect": {
+              "description": "points for a perfect (default: hit)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "combo": {
+              "description": "the largest combo multiplier: 1 plus one per 5 in a row, up to this (default 1: none)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "hit"
+          ],
+          "additionalProperties": false
+        },
+        "sound": {
+          "type": "object",
+          "properties": {
+            "wave": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square",
+                "sawtooth"
+              ]
+            },
+            "root": {
+              "type": "integer",
+              "minimum": 36,
+              "maximum": 84,
+              "description": "the lowest note, as a MIDI number (60 is middle C)"
+            },
+            "scale": {
+              "minItems": 2,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "description": "semitones above the root; successes climb it, so a streak plays a tune"
+            }
+          },
+          "required": [
+            "wave",
+            "root",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "description": "generated with WebAudio: no sound files"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dark"
+          ],
+          "additionalProperties": false,
+          "description": "colours; both light and dark, or just dark"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "one line shown before the first tap"
+            },
+            "rules": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "description": "the how-to-play list"
+            }
+          },
+          "required": [
+            "how",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "const": "beat"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "lanes"
+              ],
+              "description": "tap: a tap does one thing. hold: press and release matter. lanes: a tap names a lane (the one under the finger)"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "play": {
+          "type": "object",
+          "properties": {
+            "lanes": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 5
+            },
+            "bpm": {
+              "type": "number",
+              "minimum": 40,
+              "maximum": 200
+            },
+            "density": {
+              "description": "the chance of a tile on each step",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1
+            },
+            "step": {
+              "description": "tiles fall on every quarter, half or whole beat",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0.25
+                },
+                {
+                  "type": "number",
+                  "const": 0.5
+                },
+                {
+                  "type": "number",
+                  "const": 1
+                }
+              ]
+            },
+            "ahead": {
+              "description": "how many beats you see ahead",
+              "type": "number",
+              "minimum": 3,
+              "maximum": 10
+            },
+            "good": {
+              "description": "the timing window, in beats, either side of the line",
+              "type": "number",
+              "minimum": 0.15,
+              "maximum": 0.6
+            },
+            "perfect": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.3
+            },
+            "chords": {
+              "description": "the chance of a second tile once the score passes 12",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.5
+            },
+            "strict": {
+              "description": "a tap with no tile costs a life",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "description": "tile lanes tapped to a beat"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "lives",
+        "speed",
+        "scoring",
+        "sound",
+        "theme",
+        "text",
+        "mode",
+        "input",
+        "play"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "lives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "mistakes allowed before the game is over (1: the first one ends it)"
+        },
+        "speed": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 2
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 3
+            },
+            "ramp": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "start",
+            "max",
+            "ramp"
+          ],
+          "additionalProperties": false,
+          "description": "the speed-up curve: a multiplier on the mode's own speed, easing from `start` to `max` as the score rises (about 63% of the way at `ramp` points)"
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perfect": {
+              "description": "points for a perfect (default: hit)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "combo": {
+              "description": "the largest combo multiplier: 1 plus one per 5 in a row, up to this (default 1: none)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "hit"
+          ],
+          "additionalProperties": false
+        },
+        "sound": {
+          "type": "object",
+          "properties": {
+            "wave": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square",
+                "sawtooth"
+              ]
+            },
+            "root": {
+              "type": "integer",
+              "minimum": 36,
+              "maximum": 84,
+              "description": "the lowest note, as a MIDI number (60 is middle C)"
+            },
+            "scale": {
+              "minItems": 2,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "description": "semitones above the root; successes climb it, so a streak plays a tune"
+            }
+          },
+          "required": [
+            "wave",
+            "root",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "description": "generated with WebAudio: no sound files"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dark"
+          ],
+          "additionalProperties": false,
+          "description": "colours; both light and dark, or just dark"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "one line shown before the first tap"
+            },
+            "rules": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "description": "the how-to-play list"
+            }
+          },
+          "required": [
+            "how",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "const": "flap"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "tap"
+              ],
+              "description": "tap: a tap does one thing. hold: press and release matter. lanes: a tap names a lane (the one under the finger)"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "play": {
+          "type": "object",
+          "properties": {
+            "gravity": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 60
+            },
+            "impulse": {
+              "description": "the upward speed a tap gives",
+              "type": "number",
+              "minimum": 3,
+              "maximum": 16
+            },
+            "speed": {
+              "description": "how fast the pillars come, units a second",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 6
+            },
+            "spacing": {
+              "description": "the distance between pillars",
+              "type": "number",
+              "minimum": 4,
+              "maximum": 14
+            },
+            "vary": {
+              "description": "how far a gap may move up or down from the last",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "r": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 0.8
+            }
+          },
+          "additionalProperties": false,
+          "description": "a flyer tapping up through gaps"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "lives",
+        "speed",
+        "scoring",
+        "sound",
+        "theme",
+        "text",
+        "mode",
+        "input",
+        "play"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "lives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "mistakes allowed before the game is over (1: the first one ends it)"
+        },
+        "speed": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 2
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 3
+            },
+            "ramp": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "start",
+            "max",
+            "ramp"
+          ],
+          "additionalProperties": false,
+          "description": "the speed-up curve: a multiplier on the mode's own speed, easing from `start` to `max` as the score rises (about 63% of the way at `ramp` points)"
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perfect": {
+              "description": "points for a perfect (default: hit)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "combo": {
+              "description": "the largest combo multiplier: 1 plus one per 5 in a row, up to this (default 1: none)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "hit"
+          ],
+          "additionalProperties": false
+        },
+        "sound": {
+          "type": "object",
+          "properties": {
+            "wave": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square",
+                "sawtooth"
+              ]
+            },
+            "root": {
+              "type": "integer",
+              "minimum": 36,
+              "maximum": 84,
+              "description": "the lowest note, as a MIDI number (60 is middle C)"
+            },
+            "scale": {
+              "minItems": 2,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "description": "semitones above the root; successes climb it, so a streak plays a tune"
+            }
+          },
+          "required": [
+            "wave",
+            "root",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "description": "generated with WebAudio: no sound files"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dark"
+          ],
+          "additionalProperties": false,
+          "description": "colours; both light and dark, or just dark"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "one line shown before the first tap"
+            },
+            "rules": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "description": "the how-to-play list"
+            }
+          },
+          "required": [
+            "how",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "const": "helix"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "tap"
+              ],
+              "description": "tap: a tap does one thing. hold: press and release matter. lanes: a tap names a lane (the one under the finger)"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "play": {
+          "type": "object",
+          "properties": {
+            "segs": {
+              "description": "segments in a ring",
+              "type": "integer",
+              "minimum": 6,
+              "maximum": 24
+            },
+            "gap": {
+              "description": "segments missing from every ring",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "haz": {
+              "description": "the most hazard segments a ring gets, as you go deeper",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "spacing": {
+              "type": "number",
+              "minimum": 1.8,
+              "maximum": 4
+            },
+            "spin": {
+              "description": "radians a second",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 4
+            },
+            "bounce": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 16
+            },
+            "g": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 60
+            }
+          },
+          "additionalProperties": false,
+          "description": "a jumper on a spinning helix tower: a tap reverses the spin"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "lives",
+        "speed",
+        "scoring",
+        "sound",
+        "theme",
+        "text",
+        "mode",
+        "input",
+        "play"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "lives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "mistakes allowed before the game is over (1: the first one ends it)"
+        },
+        "speed": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 2
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 3
+            },
+            "ramp": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "start",
+            "max",
+            "ramp"
+          ],
+          "additionalProperties": false,
+          "description": "the speed-up curve: a multiplier on the mode's own speed, easing from `start` to `max` as the score rises (about 63% of the way at `ramp` points)"
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perfect": {
+              "description": "points for a perfect (default: hit)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "combo": {
+              "description": "the largest combo multiplier: 1 plus one per 5 in a row, up to this (default 1: none)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "hit"
+          ],
+          "additionalProperties": false
+        },
+        "sound": {
+          "type": "object",
+          "properties": {
+            "wave": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square",
+                "sawtooth"
+              ]
+            },
+            "root": {
+              "type": "integer",
+              "minimum": 36,
+              "maximum": 84,
+              "description": "the lowest note, as a MIDI number (60 is middle C)"
+            },
+            "scale": {
+              "minItems": 2,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "description": "semitones above the root; successes climb it, so a streak plays a tune"
+            }
+          },
+          "required": [
+            "wave",
+            "root",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "description": "generated with WebAudio: no sound files"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dark"
+          ],
+          "additionalProperties": false,
+          "description": "colours; both light and dark, or just dark"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "one line shown before the first tap"
+            },
+            "rules": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "description": "the how-to-play list"
+            }
+          },
+          "required": [
+            "how",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "const": "lanes"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "lanes"
+              ],
+              "description": "tap: a tap does one thing. hold: press and release matter. lanes: a tap names a lane (the one under the finger)"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "play": {
+          "type": "object",
+          "properties": {
+            "lanes": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 5
+            },
+            "laneW": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 24
+            },
+            "spacing": {
+              "description": "distance between rows of blocks",
+              "type": "number",
+              "minimum": 5,
+              "maximum": 16
+            },
+            "blocks": {
+              "description": "blocked lanes in a row (one is always open)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            }
+          },
+          "additionalProperties": false,
+          "description": "a lane-switching runner: tap a lane to step into it"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "lives",
+        "speed",
+        "scoring",
+        "sound",
+        "theme",
+        "text",
+        "mode",
+        "input",
+        "play"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "lives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "mistakes allowed before the game is over (1: the first one ends it)"
+        },
+        "speed": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 2
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 3
+            },
+            "ramp": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "start",
+            "max",
+            "ramp"
+          ],
+          "additionalProperties": false,
+          "description": "the speed-up curve: a multiplier on the mode's own speed, easing from `start` to `max` as the score rises (about 63% of the way at `ramp` points)"
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perfect": {
+              "description": "points for a perfect (default: hit)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "combo": {
+              "description": "the largest combo multiplier: 1 plus one per 5 in a row, up to this (default 1: none)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "hit"
+          ],
+          "additionalProperties": false
+        },
+        "sound": {
+          "type": "object",
+          "properties": {
+            "wave": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square",
+                "sawtooth"
+              ]
+            },
+            "root": {
+              "type": "integer",
+              "minimum": 36,
+              "maximum": 84,
+              "description": "the lowest note, as a MIDI number (60 is middle C)"
+            },
+            "scale": {
+              "minItems": 2,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "description": "semitones above the root; successes climb it, so a streak plays a tune"
+            }
+          },
+          "required": [
+            "wave",
+            "root",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "description": "generated with WebAudio: no sound files"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dark"
+          ],
+          "additionalProperties": false,
+          "description": "colours; both light and dark, or just dark"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "one line shown before the first tap"
+            },
+            "rules": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "description": "the how-to-play list"
+            }
+          },
+          "required": [
+            "how",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "const": "gate"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "tap"
+              ],
+              "description": "tap: a tap does one thing. hold: press and release matter. lanes: a tap names a lane (the one under the finger)"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "play": {
+          "type": "object",
+          "properties": {
+            "colors": {
+              "description": "how many colours you cycle through (the theme needs at least as many)",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 6
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 30
+            },
+            "gap": {
+              "description": "distance between gates",
+              "type": "number",
+              "minimum": 7,
+              "maximum": 24
+            },
+            "r": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.4
+            }
+          },
+          "additionalProperties": false,
+          "description": "a colour gate you pass through when the colours match: a tap changes your colour"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "lives",
+        "speed",
+        "scoring",
+        "sound",
+        "theme",
+        "text",
+        "mode",
+        "input",
+        "play"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "lives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "mistakes allowed before the game is over (1: the first one ends it)"
+        },
+        "speed": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 2
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 3
+            },
+            "ramp": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "start",
+            "max",
+            "ramp"
+          ],
+          "additionalProperties": false,
+          "description": "the speed-up curve: a multiplier on the mode's own speed, easing from `start` to `max` as the score rises (about 63% of the way at `ramp` points)"
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perfect": {
+              "description": "points for a perfect (default: hit)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "combo": {
+              "description": "the largest combo multiplier: 1 plus one per 5 in a row, up to this (default 1: none)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "hit"
+          ],
+          "additionalProperties": false
+        },
+        "sound": {
+          "type": "object",
+          "properties": {
+            "wave": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square",
+                "sawtooth"
+              ]
+            },
+            "root": {
+              "type": "integer",
+              "minimum": 36,
+              "maximum": 84,
+              "description": "the lowest note, as a MIDI number (60 is middle C)"
+            },
+            "scale": {
+              "minItems": 2,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "description": "semitones above the root; successes climb it, so a streak plays a tune"
+            }
+          },
+          "required": [
+            "wave",
+            "root",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "description": "generated with WebAudio: no sound files"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dark"
+          ],
+          "additionalProperties": false,
+          "description": "colours; both light and dark, or just dark"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "one line shown before the first tap"
+            },
+            "rules": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "description": "the how-to-play list"
+            }
+          },
+          "required": [
+            "how",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "const": "swing"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "hold"
+              ],
+              "description": "tap: a tap does one thing. hold: press and release matter. lanes: a tap names a lane (the one under the finger)"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "play": {
+          "type": "object",
+          "properties": {
+            "g": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 50
+            },
+            "reach": {
+              "description": "how near a hook must be to catch while you hold",
+              "type": "number",
+              "minimum": 2,
+              "maximum": 7
+            },
+            "ay": {
+              "description": "hook height",
+              "type": "number",
+              "minimum": 3,
+              "maximum": 7
+            },
+            "dx": {
+              "description": "the least and most distance between hooks",
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 3,
+                  "maximum": 12
+                },
+                {
+                  "type": "number",
+                  "minimum": 3,
+                  "maximum": 12
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "rope": {
+              "type": "number",
+              "minimum": 2.4,
+              "maximum": 5
+            },
+            "drive": {
+              "description": "the push that keeps a swing growing",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 6
+            }
+          },
+          "additionalProperties": false,
+          "description": "a timing-hook swing: hold to hang, let go to fly"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "lives",
+        "speed",
+        "scoring",
+        "sound",
+        "theme",
+        "text",
+        "mode",
+        "input",
+        "play"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "lives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "mistakes allowed before the game is over (1: the first one ends it)"
+        },
+        "speed": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 2
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 3
+            },
+            "ramp": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "start",
+            "max",
+            "ramp"
+          ],
+          "additionalProperties": false,
+          "description": "the speed-up curve: a multiplier on the mode's own speed, easing from `start` to `max` as the score rises (about 63% of the way at `ramp` points)"
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "perfect": {
+              "description": "points for a perfect (default: hit)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "combo": {
+              "description": "the largest combo multiplier: 1 plus one per 5 in a row, up to this (default 1: none)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "hit"
+          ],
+          "additionalProperties": false
+        },
+        "sound": {
+          "type": "object",
+          "properties": {
+            "wave": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square",
+                "sawtooth"
+              ]
+            },
+            "root": {
+              "type": "integer",
+              "minimum": 36,
+              "maximum": 84,
+              "description": "the lowest note, as a MIDI number (60 is middle C)"
+            },
+            "scale": {
+              "minItems": 2,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "description": "semitones above the root; successes climb it, so a streak plays a tune"
+            }
+          },
+          "required": [
+            "wave",
+            "root",
+            "scale"
+          ],
+          "additionalProperties": false,
+          "description": "generated with WebAudio: no sound files"
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "top, bottom of the backdrop (the bottom is also the fog)"
+                },
+                "ground": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "floors and bases"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "highlights and glints"
+                },
+                "danger": {
+                  "description": "hazards and mistakes (default a warm red)",
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "colors": {
+                  "minItems": 3,
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "the game's own colours, cycled through blocks, lanes, gates or levels"
+                }
+              },
+              "required": [
+                "sky",
+                "ground",
+                "accent",
+                "colors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dark"
+          ],
+          "additionalProperties": false,
+          "description": "colours; both light and dark, or just dark"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "how": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "one line shown before the first tap"
+            },
+            "rules": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "description": "the how-to-play list"
+            }
+          },
+          "required": [
+            "how",
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "type": "string",
+          "const": "drop"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "hold"
+              ],
+              "description": "tap: a tap does one thing. hold: press and release matter. lanes: a tap names a lane (the one under the finger)"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "play": {
+          "type": "object",
+          "properties": {
+            "g": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 50
+            },
+            "bounce": {
+              "description": "the rebound speed off the floor",
+              "type": "number",
+              "minimum": 6,
+              "maximum": 16
+            },
+            "rest": {
+              "description": "how much of a dive's speed the rebound keeps",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1.1
+            },
+            "dive": {
+              "description": "gravity's multiplier while you hold",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 12
+            },
+            "spacing": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 14
+            },
+            "rr": {
+              "description": "hoop radius",
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 2
+            },
+            "hmin": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 3
+            },
+            "hmax": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4.5
+            }
+          },
+          "additionalProperties": false,
+          "description": "a bouncing ball that drops through rings: hold to dive"
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "lives",
+        "speed",
+        "scoring",
+        "sound",
+        "theme",
+        "text",
+        "mode",
+        "input",
+        "play"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$id": "https://apps.thetechcruise.com/contracts/game.tap/1.0.0.schema.json"
+}

@@ -1,7 +1,7 @@
 # athlete-times — Athlete Times
 
 ## data
-start #f5b6b148da times:[3] draft:object ui:object view:object
+start #b628a42aca times:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"athlete":"Omar","date":"2026-11-16","event":"800m",…#a6ebfd4c83
 computed /view/s/count = 3
 computed /view/s/total = 207
@@ -11,7 +11,7 @@ computed /view/s/week = 207
 computed /view/chart = [{"label":"100m","value":12},{"label":"400m","value":6…#ad6acab24b
 reload same; reopen same
 without /times: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏲️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/athlete = "Omar"
   /draft/date = "2026-11-16"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/secs = 134
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Time deleted"]
-  headless ok "Time deleted" unchanged
+  headless ok "Time deleted" #67e19d7b69
 save button={} toast=["Athlete is required"]
-  headless ok "Athlete is required" unchanged
+  headless ok "Athlete is required" #67e19d7b69
 share button={} native=[["share","⏲️ Athlete Times\n• Omar\n• Kai\n• Nia"]]
 
 ## expressions ×20

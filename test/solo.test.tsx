@@ -107,7 +107,7 @@ describe("show as one app: routing", () => {
     const rows = [...document.querySelectorAll('[role="button"]')].map((b) => b.textContent);
     expect(rows.indexOf("Open Utopia")).toBeGreaterThan(-1);
     expect(rows.indexOf("Open Utopia")).toBeLessThan(rows.indexOf("Stop showing as one app"));
-    expect(rows.indexOf("Stop showing as one app")).toBeLessThan(rows.indexOf("History"));
+    expect(rows.indexOf("Stop showing as one app")).toBeLessThan(rows.indexOf("Park with a note"));
     fireEvent.click(screen.getByText("Open Utopia"));
     expect(shellOpen()).toBe(true);
     expect(nav.push).toHaveBeenCalledWith("/");

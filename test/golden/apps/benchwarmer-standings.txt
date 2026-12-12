@@ -1,7 +1,7 @@
 # benchwarmer-standings — League Table
 
 ## data
-start #add467c29b teams:[3] draft:object ui:object view:object
+start #a694a62318 teams:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-01","id":"s1","pts":1320,"team":"Grid…#9164d4defe
 computed /view/s/count = 3
 computed /view/s/total = 22
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 22
 reload same; reopen same
 without /teams: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏅 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/day = "2026-12-01"
   /draft/id = "s1"
@@ -92,16 +92,16 @@ edit button={"id":"s1"} →edit
   /draft/team = "Gridiron Gang"
   /draft/wins = 9
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Team deleted"]
-  headless ok "Team deleted" unchanged
+  headless ok "Team deleted" #67e19d7b69
 save button={} toast=["Team is required"]
-  headless ok "Team is required" unchanged
+  headless ok "Team is required" #67e19d7b69
 share button={} native=[["share","🏅 League Table\n• Gridiron Gang\n• Sack Attack\n• Red Zone"]]
 
 ## expressions ×19

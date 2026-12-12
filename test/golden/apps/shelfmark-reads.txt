@@ -1,7 +1,7 @@
 # shelfmark-reads — Shelfmark
 
 ## data
-start #3ee92be2fc books:[3] draft:object ui:object view:object
+start #6b20afd314 books:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"author":"Madeline Miller","id":"s3","pages":0,"stat…#2f57c004ea
 computed /view/s/count = 3
 computed /view/s/total = 484
@@ -9,7 +9,7 @@ computed /view/s/avg = 161.3
 computed /view/chart = [{"label":"Reading","value":212},{"label":"Finished","…#ed6c8f17ec
 reload same; reopen same
 without /books: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/author = "Madeline Miller"
   /draft/code = ∅
@@ -92,16 +92,16 @@ edit button={"id":"s3"} →edit
   /draft/status = "Want"
   /draft/title = "Circe"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Book deleted"]
-  headless ok "Book deleted" unchanged
+  headless ok "Book deleted" #67e19d7b69
 save button={} toast=["Book is required"]
-  headless ok "Book is required" unchanged
+  headless ok "Book is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📚 Shelfmark\n• Circe\n• Dune\n• Piranesi"]]

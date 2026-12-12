@@ -1,7 +1,10 @@
 // Model thumbnails on the web (Thumb3D): one hidden canvas draws each scene once, in turn, and hands back a picture, so a list of 3D items holds no live canvas per row.
 // Pictures are kept in memory by scene (there is no file cache for generated pictures); the canvas goes away a few seconds after the last one.
 import type { Scene } from "../../src/utopia/scene3d";
-import { createEngine, type Engine } from "./scene3dEngine";
+import type { Engine } from "./scene3dEngine";
+
+// Through Scene3D, so the engine (three.js) stays in the one lazy chunk both share, not in the shared start-up chunk.
+const createEngine: typeof import("./scene3dEngine").createEngine = (...a) => import("./Scene3D.web").then((m) => m.createEngine(...a));
 
 const done = new Map<string, string>(), KEEP = 100;
 let queue: Promise<unknown> = Promise.resolve(), shared: Promise<Engine> | undefined, idle: ReturnType<typeof setTimeout> | undefined;

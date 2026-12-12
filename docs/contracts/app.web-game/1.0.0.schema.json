@@ -1,0 +1,180 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^https:\\/\\/(github\\.com|gitlab\\.com|codeberg\\.org)\\/[\\w.-]+\\/[\\w.-]+$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "licence": {
+      "type": "string",
+      "enum": [
+        "MIT",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "Apache-2.0",
+        "ISC",
+        "Zlib",
+        "CC0-1.0",
+        "CC-BY-3.0",
+        "CC-BY-4.0"
+      ]
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "entry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "files": {
+      "minItems": 1,
+      "maxItems": 2000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "hosts": {
+      "default": [],
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^(?!-)[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+      }
+    },
+    "inputs": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "touch",
+          "keyboard",
+          "mouse",
+          "gamepad",
+          "tilt",
+          "xr"
+        ]
+      }
+    },
+    "targets": {
+      "type": "object",
+      "properties": {
+        "devices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "tablet",
+              "desktop",
+              "web",
+              "headset"
+            ]
+          }
+        },
+        "input": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "orientation": {
+          "type": "string"
+        },
+        "bestOn": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "needs": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "xr": {
+          "type": "boolean"
+        },
+        "motion": {
+          "type": "boolean"
+        },
+        "fullscreen": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "2D",
+        "3D",
+        "AR",
+        "VR"
+      ]
+    },
+    "thumbnail": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "repo",
+    "commit",
+    "licence",
+    "credit",
+    "entry",
+    "files",
+    "category",
+    "thumbnail"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/app.web-game/1.0.0.schema.json"
+}

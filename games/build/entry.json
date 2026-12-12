@@ -1,0 +1,35 @@
+{
+  "name": "Build",
+  "description": "Snap-together bricks in 3D, on a plan, in AR on your table and in VR: five kits with challenges, building together in a room.",
+  "repo": "https://github.com/vaddisrinivas/utopia",
+  "commit": "790ce35fd65cda4a5d5065a5b45617c5755c4a92",
+  "licence": "MIT",
+  "credit": "Original engine and games by the Utopia project; three.js (MIT) by mrdoob and contributors",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "e8c91a4a9b8b4993673fd468567a629dd9c49872c65e7d0b06b17ab10687d7c2",
+      "bytes": 1129286
+    },
+    {
+      "path": "thumb.svg",
+      "sha256": "2e67b5ffd6d99b356a523c7258bf08a916dc46a93f206c430e7488729d050cc5",
+      "bytes": 348
+    }
+  ],
+  "hosts": [],
+  "inputs": [
+    "touch",
+    "keyboard",
+    "mouse",
+    "xr"
+  ],
+  "needs": {
+    "xr": true
+  },
+  "category": "AR",
+  "thumbnail": "thumb.svg",
+  "icon": "🧱",
+  "color": "#e8590c"
+}

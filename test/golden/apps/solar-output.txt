@@ -1,7 +1,7 @@
 # solar-output — Solar Output
 
 ## data
-start #c8dd5ef02e readings:[3] draft:object ui:object view:object
+start #e7427f908c readings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-02","id":"s3","kwh":3,"note":"Wed","…#e106e4885c
 computed /view/s/count = 3
 computed /view/s/total = 22
@@ -11,7 +11,7 @@ computed /view/s/week = 22
 computed /view/chart = [{"label":"Sunny","value":12},{"label":"Cloudy","value…#4b45212bbe
 reload same; reopen same
 without /readings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"☀️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-02"
   /draft/id = "s3"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/weather = "Rainy"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Reading deleted"]
-  headless ok "Reading deleted" unchanged
+  headless ok "Reading deleted" #67e19d7b69
 save button={} toast=["Day is required"]
-  headless ok "Day is required" unchanged
+  headless ok "Day is required" #67e19d7b69
 share button={} native=[["share","☀️ Solar Output\n• Wed\n• Tue\n• Mon"]]
 
 ## expressions ×20

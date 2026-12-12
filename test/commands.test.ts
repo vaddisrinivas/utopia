@@ -27,6 +27,10 @@ library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", 
 // --- coverage: a state-changing call in a shell screen is a command, or says here why a person must do it themselves ---
 const VERB = /^(set|install|remove|reset|clear|forget|lock|unlock|show|stop|start|pair|backup|restore|sign|connect|toggle|move|new|delete|rename|allow|publish|import|grant|revoke|join|sync|pin|keep|save|update|use|run|share|export|apply|enable|disable)/;
 const MANUAL: Record<string, string> = {
+  removeMany: "Settings → Apps' bulk remove: each app goes the way the remove-app command already takes it, with one Undo for all",
+  resetMany: "Settings → Apps' bulk reset: each app empties the way the clear-data command already does, with one Undo for all",
+  setMyName: "your name is what you type at Settings → You; an assistant has nothing to set it from",
+  startSyncWake: "runs once at start-up, not something a person does",
   "library.settle": "settling a conflict needs the two versions in front of you (the Compare screen); an assistant command would choose blind",
   runOne: "the /eval developer page scores the built-in model; it changes no app or data",
   removeDevice: "removing a device ends its access to your data: only the person at Settings → Devices, never an assistant call",

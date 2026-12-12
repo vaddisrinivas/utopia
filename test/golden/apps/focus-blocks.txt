@@ -1,7 +1,7 @@
 # focus-blocks — Focus Blocks
 
 ## data
-start #baba54e38d blocks:[3] draft:object ui:object view:object
+start #6a89672271 blocks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-08","goal":"Bookkeeping","id":"s2","…#fb9d4f6dee
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Morning","value":1},{"label":"Afternoon","v…#3db5bab492
 reload same; reopen same
 without /blocks: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧱 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/date = "2026-12-08"
   /draft/goal = "Bookkeeping"
@@ -87,20 +87,20 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/slot = "Afternoon"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Block deleted"]
-  headless ok "Block deleted" unchanged
+  headless ok "Block deleted" #67e19d7b69
 save button={} toast=["Block goal is required"]
-  headless ok "Block goal is required" unchanged
+  headless ok "Block goal is required" #67e19d7b69
 share button={} native=[["share","🧱 Focus Blocks\n• Bookkeeping\n• Draft proposal\n• Outreach"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /blocks/1/kept = true
   /view/list/0/kept = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

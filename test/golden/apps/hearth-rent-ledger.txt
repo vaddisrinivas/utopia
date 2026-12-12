@@ -1,7 +1,7 @@
 # hearth-rent-ledger — Rent Ledger
 
 ## data
-start #338b2fc40b payments:[3] draft:object ui:object view:object
+start #1fabd400a1 payments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":1250,"date":"2026-12-03","id":"s2","status"…#8cb98f37fa
 computed /view/s/count = 3
 computed /view/s/total = 4250
@@ -11,7 +11,7 @@ computed /view/s/week = 4250
 computed /view/chart = [{"label":"Paid","value":3000},{"label":"Late","value":1250}]
 reload same; reopen same
 without /payments: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏠 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/amount = 1250
   /draft/date = "2026-12-03"
@@ -96,16 +96,16 @@ edit button={"id":"s2"} →edit
   /draft/status = "Late"
   /draft/tenant = "Unit 2B"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Payment deleted"]
-  headless ok "Payment deleted" unchanged
+  headless ok "Payment deleted" #67e19d7b69
 save button={} toast=["Tenant is required"]
-  headless ok "Tenant is required" unchanged
+  headless ok "Tenant is required" #67e19d7b69
 share button={} native=[["share","🏠 Rent Ledger\n• Unit 2B\n• Unit 1A\n• Unit 3C"]]
 
 ## expressions ×21

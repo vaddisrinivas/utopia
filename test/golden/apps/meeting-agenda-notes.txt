@@ -1,7 +1,7 @@
 # meeting-agenda-notes — Meeting Notes
 
 ## data
-start #6d8d0dc3af meetings:[3] draft:object ui:object view:object
+start #eff2895e8a meetings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","id":"s3","notes":"Growth plan",…#48422f0c06
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Sync","value":1},{"label":"Planning","value…#54cdefe9f6
 reload same; reopen same
 without /meetings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📋 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,14 +92,14 @@ edit button={"id":"s3"} →edit
   /draft/title = "Check-in with Sam"
   /draft/type = "1:1"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Meeting deleted"]
-  headless ok "Meeting deleted" unchanged
+  headless ok "Meeting deleted" #67e19d7b69
 save button={} toast=["Meeting is required"]
-  headless ok "Meeting is required" unchanged
+  headless ok "Meeting is required" #67e19d7b69
 share button={} native=[["share","📋 Meeting Notes\n• Check-in with Sam\n• Roadmap\n• Design sync"]]
 
 ## expressions ×19

@@ -1,7 +1,7 @@
 # sauce-shelf — Sauce Shelf
 
 ## data
-start #4dd277e613 sauces:[3] draft:object ui:object view:object
+start #b50a9f313d sauces:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"heat":"Medium","id":"s3","keep":7,"made":"2026-12-0…#89fd49451a
 computed /view/s/count = 3
 computed /view/s/total = 42
@@ -11,7 +11,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Hot","value":30},{"label":"Mild","value":5}…#faafd69f8a
 reload same; reopen same
 without /sauces: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🫙 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/heat = "Medium"
   /draft/id = "s3"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/name = "Tomato sauce"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/made = "2026-03-14"
-  headless ok "Done" #7c0a8bc02c
+  headless ok "Done" #d9320d9112
 remove button={} toast=["Sauce deleted"]
-  headless ok "Sauce deleted" unchanged
+  headless ok "Sauce deleted" #67e19d7b69
 save button={} toast=["Sauce is required"]
-  headless ok "Sauce is required" unchanged
+  headless ok "Sauce is required" #67e19d7b69
 share button={} native=[["share","🫙 Sauce Shelf\n• Tomato sauce\n• Pesto\n• Chili oil"]]
 
 ## expressions ×20

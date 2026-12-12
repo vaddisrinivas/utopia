@@ -1,7 +1,7 @@
 # gigstub-shows — Gig Stubs
 
 ## data
-start #ee48b2bf64 shows:[3] draft:object ui:object view:object
+start #a93d267063 shows:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"band":"Mira Soto","day":"2026-12-03","id":"s3","sta…#cb7c0edd4c
 computed /view/s/count = 3
 computed /view/s/total = 14
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 14
 reload same; reopen same
 without /shows: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎤 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/band = "Mira Soto"
   /draft/day = "2026-12-03"
@@ -84,14 +84,14 @@ edit button={"id":"s3"} →edit
   /draft/stars = 5
   /draft/venue = "City Theatre"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Show deleted"]
-  headless ok "Show deleted" unchanged
+  headless ok "Show deleted" #67e19d7b69
 save button={} toast=["Artist is required"]
-  headless ok "Artist is required" unchanged
+  headless ok "Artist is required" #67e19d7b69
 share button={} native=[["share","🎤 Gig Stubs\n• Mira Soto\n• Velvet Static\n• The Night Owls"]]
 
 ## expressions ×18

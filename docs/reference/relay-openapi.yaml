@@ -4,7 +4,7 @@ info:
   version: 2.3.0
   description: |
     The relay stores one encrypted blob per sync space, queues webhooks for devices, passes connector calls on to their services,
-    and serves lists a device chose to publish. It never reads any content. Every route answers JSON except published feeds.
+    serves lists a device chose to publish, and introduces devices for live play (a memory-only mailbox of sealed letters). It never reads any content. Every route answers JSON except published feeds.
     CORS is open (`*`) unless the relay's RELAY_ORIGINS lists the pages allowed. Every route but /health and /metrics is rate limited per client IP (600 requests a minute; the relay's RELAY_RATE sets it);
     past that the answer is 429 `{"error":"rate limit"}`. Behind a reverse proxy every request shares the proxy's address, so set
     RELAY_TRUST_PROXY=<hops> (default 0, off): the key is then the client address in X-Forwarded-For, counted that many trusted
@@ -298,8 +298,84 @@ paths:
           content:
             text/calendar: { schema: { type: string } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /signal/{room}:
+    parameters:
+      - $ref: "#/components/parameters/SignalRoom"
+    put:
+      summary: Make a live-play room, or keep it alive
+      operationId: makeSignalRoom
+      description: |
+        Live play (ADR 0032): the host makes a room for its pairing code. The id is a hash of the code, so the relay never learns it.
+        Rooms live in memory only, go after 15 minutes idle or 2 hours, and are capped (RELAY_MAX_SIGNAL, default 1000).
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "507":
+          description: Too many live games on this relay right now.
+          headers: { $ref: "#/components/headers/RelayError" }
+  /signal/{room}/{box}:
+    parameters:
+      - $ref: "#/components/parameters/SignalRoom"
+      - { name: box, in: path, required: true, schema: { type: string, pattern: "^(h|[0-9a-f]{16})$" }, description: "`h` is the host's; a player's is its own random id." }
+    post:
+      summary: Leave a sealed letter in a mailbox
+      operationId: postSignal
+      description: |
+        `blob` is hex, at most 16 KB, sealed to a key the relay does not have (an offer, an answer or a name). A room holds 16 mailboxes of 64 letters.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from, blob]
+              properties:
+                from: { type: string, pattern: "^(h|[0-9a-f]{16})$" }
+                blob: { type: string, pattern: "^[0-9a-f]+$" }
+      responses:
+        "200":
+          description: Stored; `n` is the letter's number in this mailbox.
+          content:
+            application/json:
+              schema: { type: object, required: [n], properties: { n: { type: integer } } }
+        "400": { description: Not a letter. }
+        "404":
+          description: No such room (a wrong code, or the host has not made it).
+          headers: { $ref: "#/components/headers/RelayError" }
+        "413": { description: Over 16 KB. }
+        "429":
+          description: The mailbox or the room is full.
+          headers: { $ref: "#/components/headers/RelayError" }
+    get:
+      summary: Read a mailbox, waiting for news
+      operationId: getSignal
+      description: |
+        Letters numbered after `after`; letters up to `after` are forgotten. With `wait` (milliseconds, at most 25000) the answer waits for a letter, so a device is told at once without polling.
+      parameters:
+        - { name: after, in: query, required: false, schema: { type: integer, minimum: 0 } }
+        - { name: wait, in: query, required: false, schema: { type: integer, minimum: 0, maximum: 25000 } }
+      responses:
+        "200":
+          description: The letters, possibly none.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [msgs]
+                properties:
+                  msgs:
+                    type: array
+                    items: { type: object, required: [n, from, blob], properties: { n: { type: integer }, from: { type: string }, blob: { type: string } } }
+        "404":
+          description: No such room.
+          headers: { $ref: "#/components/headers/RelayError" }
+        "429": { description: The room has too many mailboxes. }
 components:
   parameters:
+    SignalRoom:
+      name: room
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[0-9a-f]{32}$" }
     SpaceId:
       name: id
       in: path

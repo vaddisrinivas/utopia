@@ -1,7 +1,7 @@
 # lingolane-streak — Language Streak
 
 ## data
-start #4f6cd717b0 lesson days:[3] draft:object ui:object view:object
+start #74d4de7a50 lesson days:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-05","id":"s3","lang":"French","lesson…#cc2c538237
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -11,7 +11,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Spanish","value":3},{"label":"French","value":3}]
 reload same; reopen same
 without /lesson days: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,11 +82,11 @@ bump button={"id":"s3","v":3} native=[["haptic",null]]
   /view/list/0/lessons = 4
   /view/s/avg = 2.3
   /view/s/total = 7
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔥 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-05"
   /draft/id = "s3"
@@ -94,14 +94,14 @@ edit button={"id":"s3"} →edit
   /draft/lessons = 3
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Lesson day deleted"]
-  headless ok "Lesson day deleted" unchanged
+  headless ok "Lesson day deleted" #67e19d7b69
 save button={} toast=["Day is required"]
-  headless ok "Day is required" unchanged
+  headless ok "Day is required" #67e19d7b69
 share button={} native=[["share","🔥 Language Streak\n• 2026-12-05\n• 2026-12-04\n• 2026-12-03"]]
 
 ## expressions ×21

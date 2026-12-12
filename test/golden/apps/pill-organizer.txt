@@ -1,7 +1,7 @@
 # pill-organizer — Pill Organizer
 
 ## data
-start #80218720ab days:[5] meds:[4] log:[3] people:[2] draft:object mdraft:object settings:object ui:object view:object
+start #a47c41469e days:[5] meds:[4] log:[3] people:[2] draft:object mdraft:object settings:object ui:object view:object $me:object
 computed /view/log = [{"date":"2026-12-07","id":"s1-2026-12-07","name":"Mon…#7db6525b50
 computed /view/s/taken14 = 2
 computed /view/s/missed14 = 1
@@ -19,7 +19,7 @@ computed /view/s/low = 0
 computed /view/chart/slots = [{"label":"Morning","value":6},{"label":"Night","value…#3bd2ed4988
 reload same; reopen same
 without /days: filled
-migrate 0→1: /$golden = 50; /$version = 1
+migrate 0→1: /$golden = 54; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -27,7 +27,7 @@ newer data kept: 2
     Column#head
       Text#title text="## 🗓️ Pill Organizer"
       Row#head_btns align="center" justify="end"
-        Button#settings variant="borderless" action=go{"to":"settings"} @accessibility={"label":"Slot times and reminders"}
+        Button#settings variant="borderless" action=go{"to":"people"} @accessibility={"label":"People and fill day"}
           Icon#settings_i name="settings"
         Button#pdf variant="borderless" action=report{} @accessibility={"label":"PDF report"}
           Icon#pdf_i name="description"
@@ -177,17 +177,10 @@ newer data kept: 2
     Button#cancel action=mcancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
-## screen settings
+## screen people
   Column#root
-    Text#title text="## Slot times and reminders"
-    CheckBox#remind label="Remind me at each slot and on fill day" value=true
-    DateTimeInput#t_Morning label="Morning" value="08:00" enableDate=false enableTime=true
-    DateTimeInput#t_Noon label="Noon" value="12:30" enableDate=false enableTime=true
-    DateTimeInput#t_Evening label="Evening" value="18:00" enableDate=false enableTime=true
-    DateTimeInput#t_Night label="Night" value="22:00" enableDate=false enableTime=true
+    Text#title text="## People and fill day"
     ChoicePicker#fill_day displayStyle="chips" value=["sun"] options=[{"label":"Mon","value":"mon"},{"label":"Tue","value":…#2cdf7bd473 label="Fill day" variant="multipleSelection"
-    DateTimeInput#fill_time label="Fill reminder at" value="18:00" enableDate=false enableTime=true
-    TextField#low label="Warn when a medicine is down to (pills)" variant="number" value=7
     Text#pp_t text="### People"
     List#pp_list
       rows /people ×2
@@ -201,14 +194,14 @@ newer data kept: 2
     Button#pp_add action=person_add{}
       Text#pp_add_t text="Add person"
     Text#disclaimer text="Reminders help you remember; they don't check interac…#2b9ae5b849 variant="caption"
-    Button#done action=settings_done{} variant="primary"
+    Button#done action=back{} variant="primary"
       Text#done_t text="Save"
 
 ## actions
 all_slots button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/count = 3
   /draft/filled = true
@@ -216,12 +209,12 @@ edit button={"id":"s1"} →edit
   /draft/person = ["Me"]
   /draft/taken = true
   /ui/editing = "s1"
-  headless ok "Done" #50045cee4a
+  headless ok "Done" #f3f1179a4b
 fill button={"filled":true,"id":"s1"} native=[["haptic",null]]
   /days/0/filled = false
   /view/list/0/filled = false
   /view/s/filled = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 fill_week button={} toast=["Box filled for the week; stock updated"] native=[["haptic",null]]
   /days/0/taken = false
   /days/3/filled = true
@@ -239,16 +232,16 @@ fill_week button={} toast=["Box filled for the week; stock updated"] native=[["h
   /view/s/filled = 5
   /view/s/low = 1
   /view/s/taken = 0
-  headless ok "Box filled for the week; stock updated" #95f415811e
+  headless ok "Box filled for the week; stock updated" #d8a565eeee
 import_doses button={} toast=["Medicines copied from Daily Doses"]
   /meds = [{"code":"","id":"m1","name":"Metformin","notes":"With…#43e061b56d
   /view/low = [{"at":"2026-03-14T15:09:26.000Z","code":"","id":"s3",…#07be01f4a1
   /view/meds = [{"code":"","id":"m1","name":"Metformin","notes":"With…#43e061b56d
   /view/s/low = 1
-  headless ok "Medicines copied from Daily Doses" unchanged
+  headless ok "Medicines copied from Daily Doses" #67e19d7b69
 look button={} toast=["Scan a code first"]
 mcancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 medit button={"id":"m1"} →medit
   /mdraft/id = "m1"
   /mdraft/name = "Metformin"
@@ -259,7 +252,7 @@ medit button={"id":"m1"} →medit
   /mdraft/stock = 40
   /mdraft/strength = "500 mg"
   /ui/mediting = "m1"
-  headless ok "Done" #f7e733b8b0
+  headless ok "Done" #acc78c7cb3
 miss button={"day":"Monday","id":"s1","person":"Me","slot":"Morning"} toast=["Marked missed"]
   /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#038e75dedb
   /view/chart/status/0/label = "Missed"
@@ -268,41 +261,41 @@ miss button={"day":"Monday","id":"s1","person":"Me","slot":"Morning"} toast=["Ma
   /view/log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#038e75dedb
   /view/s/adherence = 50
   /view/s/missed14 = 2
-  headless ok "Marked missed" #610bfab096
+  headless ok "Marked missed" #93c4a972bb
 mnew button={} →madd
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 mremove button={} toast=["Medicine deleted"]
-  headless ok "Medicine deleted" unchanged
+  headless ok "Medicine deleted" #67e19d7b69
 msave button={} toast=["Name the medicine"]
-  headless ok "Name the medicine" unchanged
+  headless ok "Name the medicine" #67e19d7b69
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 person_add button={} toast=["Type a name"]
-  headless ok "Type a name" unchanged
+  headless ok "Type a name" #67e19d7b69
 person_del button={"id":"u1"}
   /people = [{"id":"u2","label":"Mum","value":"Mum"}]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Compartment deleted"]
-  headless ok "Compartment deleted" unchanged
+  headless ok "Compartment deleted" #67e19d7b69
 report button={} native=[["pdf",{"text":"- **Metformin** 500 mg: 1 per dose, Morning, Night; 40 left (for Me)\n- **Ramipril** 5 mg: 1 per dose, Morning; 9 left (for M…#9154d78e37
   /ui/report = "- **Metformin** 500 mg: 1 per dose, Morning, Night; 4…#d675ca9672
 save button={} toast=["Compartment saved"] native=[["haptic",null],["notify",{"at":"2026-03-14T08:00","body":"Time for the morning compartment.","id":"slot-Morning","repeat":"day","title":"💊 M…#ac79ccd215
   /days = [{"count":3,"day":"Monday","filled":true,"id":"s1","pe…#60949a1c56
   /view/list = [{"count":3,"day":"Monday","filled":true,"id":"s1","pe…#60949a1c56
   /view/s/count = 6
-  headless ok "Compartment saved" #94f28766c3
+  headless ok "Compartment saved" #9e0ef88f61
 scan button={} native=[["scan",null],["haptic",null]]
   /mdraft/code = "https://utopia.dev"
-settings_done button={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T08:00","body":"Time for the morning compartment.","id":"slot-Morning","repeat":"day","title":"💊 Morning pills"}],…#ceec127444
-  headless ok "Reminders saved" unchanged
+settings_done args={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T08:00","body":"Time for the morning compartment.","id":"slot-Morning","repeat":"day","title":"💊 Morning pills"}],…#ceec127444
+  headless ok "Reminders saved" #67e19d7b69
 share button={} native=[["share","🗓️ Pill box: 4/5 compartments filled, 1 taken. Last 14 days: 67% taken.\nMedicines:\n• Metformin\n• Ramipril\n• Vitamin B12\n• Calcium"]]
 take button={"day":"Monday","id":"s1","person":"Me","slot":"Morning","taken":true} native=[["haptic",null]]
   /days/0/taken = false
   /view/list/0/taken = false
   /view/s/taken = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who_all button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×68
 {"@call":"and","args":{"values":[{"@path":…#af18799d7b → false

@@ -1,7 +1,7 @@
 # run-pace-log — Pace Log
 
 ## data
-start #6b9fb326b7 runs:[28] cfg:object stats:object draft:object ui:object view:object
+start #cc36470d12 runs:[28] cfg:object stats:object draft:object ui:object view:object $me:object
 computed /view/mname = "March"
 computed /view/done = []
 computed /view/runs = []
@@ -66,7 +66,7 @@ computed /view/iv/total = 38
 computed /view/iv/label = "Ready"
 reload same; reopen same
 without /runs: filled
-migrate 0→1: /$golden = 28; /$version = 1
+migrate 0→1: /$golden = 32; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -283,7 +283,7 @@ ask button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"r1"} →edit
   /draft/date = "2026-10-18"
   /draft/feel = "Steady"
@@ -299,7 +299,7 @@ edit button={"id":"r1"} →edit
   /view/pace_draft = "6:15"
   /view/pace_draft_S = 375
   /view/pace_draft_s = 15
-  headless ok "Done" #94667f298e
+  headless ok "Done" #e5e999fdb9
 ivlog button={} →add toast=["Add the distance, then save"] native=[["notify",{"cancel":"iv-warm"}],["notify",{"cancel":"iv-run"}],["notify",{"cancel":"iv-rec"}],["notify",{"cancel":"iv-cool"}],["awake",false]]
   /draft/date = "2026-03-14"
   /draft/km = 0
@@ -314,7 +314,7 @@ ivpreset button={"rec":60,"reps":6,"run":20} native=[["haptic",null]]
   /cfg/reps = 6
   /cfg/run = 20
   /view/iv/total = 23
-  headless ok "Done" #be455c93a6
+  headless ok "Done" #736e0c70a9
 ivstart button={} toast=["Workout started. Screen stays on."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:19:26.000Z","body":"First rep: run for 180 seconds","id":"iv-warm","title":"⏲️ …#a5253e38a8
   /ui/end = "2026-03-14T15:19:26.000Z"
   /ui/phase = "warm"
@@ -329,19 +329,19 @@ logplan args={} →add
   /view/pace_draft = "–"
   /view/pace_draft_S = 0
   /view/pace_draft_m = 0
-  headless ok "Done" #d0e545dd2e
+  headless ok "Done" #33301e70bd
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 quick button={"km":5,"mins":32,"type":"Easy"} →add
   /draft/date = "2026-03-14"
   /draft/mins = 32
   /view/pace_draft = "6:24"
   /view/pace_draft_S = 384
   /view/pace_draft_s = 24
-  headless ok "Done" #d1013c2d71
+  headless ok "Done" #e5cd29fe1d
 remove button={} toast=["Run deleted"]
-  headless ok "Run deleted" unchanged
+  headless ok "Run deleted" #67e19d7b69
 save button={} toast=["🏅 New best pace for 5K or more!","Run saved"] native=[["haptic",null]]
   /runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#c6779c6401
   /view/badges/0/got = true
@@ -359,7 +359,7 @@ save button={} toast=["🏅 New best pace for 5K or more!","Run saved"] native=[
   /view/runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#28c090602a
   /view/s/count = 1
   /view/s/total = 5
-  headless ok "Run saved" #591c0f170f
+  headless ok "Run saved" #37ae594e99
 share button={} native=[["share","🏃 My week in Pace Log: 0 km in 0 runs, avg pace – /km, 3-day streak. March challenge: 0 of 120 km."]]
 shareRun button={"text":"🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"} native=[["share","🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"]]
 timeup button={}

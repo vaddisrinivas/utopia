@@ -1,7 +1,7 @@
 # foam-rolling — Foam Rolling
 
 ## data
-start #e0f0792d31 muscles:[3] draft:object ui:object view:object
+start #21dcf41e68 muscles:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s2","name":"IT band","sec":45,"si…#647955f48c
 computed /view/s/count = 3
 computed /view/s/total = 165
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Both","value":120},{"label":"Left","value":45}]
 reload same; reopen same
 without /muscles: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/name = "IT band"
   /draft/sec = 45
   /draft/side = "Left"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Muscle deleted"]
-  headless ok "Muscle deleted" unchanged
+  headless ok "Muscle deleted" #67e19d7b69
 save button={} toast=["Muscle group is required"]
-  headless ok "Muscle group is required" unchanged
+  headless ok "Muscle group is required" #67e19d7b69
 share button={} native=[["share","🧱 Foam Rolling\n• IT band\n• Quads\n• Upper back"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /muscles/1/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🧱 Foa…#e5c44b6648 → "🧱 Foam Rolling\n• IT band\n• Quads\n• Upper back"

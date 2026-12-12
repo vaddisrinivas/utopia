@@ -1,7 +1,7 @@
 # dine-in-queue — Dine-In Queue
 
 ## data
-start #df35bacf53 bookings:[3] draft:object ui:object view:object
+start #9be6b26c46 bookings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","name":"Trattoria","party":4,"status":"Con…#9679afc1a7
 computed /view/s/count = 3
 computed /view/s/total = 12
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Confirmed","value":10},{"label":"Waitlist","value":2}]
 reload same; reopen same
 without /bookings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪑 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/name = "Trattoria"
@@ -94,16 +94,16 @@ edit button={"id":"s1"} →edit
   /draft/status = "Confirmed"
   /draft/when = "2026-12-05"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Booking deleted"]
-  headless ok "Booking deleted" unchanged
+  headless ok "Booking deleted" #67e19d7b69
 save button={} toast=["Restaurant is required"]
-  headless ok "Restaurant is required" unchanged
+  headless ok "Restaurant is required" #67e19d7b69
 share button={} native=[["share","🪑 Dine-In Queue\n• Trattoria\n• Ramen Lab\n• Steakhouse"]]
 
 ## expressions ×20

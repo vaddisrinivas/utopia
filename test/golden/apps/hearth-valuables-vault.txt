@@ -1,7 +1,7 @@
 # hearth-valuables-vault — Valuables Vault
 
 ## data
-start #dcb0ea3a09 valuables:[3] draft:object ui:object view:object
+start #f1b8695bd9 valuables:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"appraised":"2025-06-01","id":"s1","valuable":"Weddi…#3178ef9ff3
 computed /view/s/count = 3
 computed /view/s/total = 5950
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 0
 reload same; reopen same
 without /valuables: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💎 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/appraised = "2025-06-01"
   /draft/id = "s1"
@@ -92,16 +92,16 @@ edit button={"id":"s1"} →edit
   /draft/value = 3200
   /draft/where = "Safe"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/appraised = "2026-03-14"
-  headless ok "Done" #4fb77338d5
+  headless ok "Done" #ea8118fc4b
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Valuable deleted"]
-  headless ok "Valuable deleted" unchanged
+  headless ok "Valuable deleted" #67e19d7b69
 save button={} toast=["Valuable is required"]
-  headless ok "Valuable is required" unchanged
+  headless ok "Valuable is required" #67e19d7b69
 share button={} native=[["share","💎 Valuables Vault\n• Wedding ring\n• Watch\n• Painting"]]
 
 ## expressions ×19

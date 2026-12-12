@@ -1,7 +1,7 @@
 # player-stats — Player Stats
 
 ## data
-start #feb3db5f05 stats:[6] draft:object ui:object view:object player:object
+start #008220ea4e stats:[6] draft:object ui:object view:object player:object $me:object
 computed /view/base = [{"ast":4,"date":"2026-11-14","id":"s1","min":30,"note…#11a28ecba4
 computed /view/team = [{"ast":4,"date":"2026-11-14","id":"s1","min":30,"note…#11a28ecba4
 computed /view/list = [{"ast":2,"date":"2026-12-04","id":"s5","min":29,"note…#f4850ebc19
@@ -29,7 +29,7 @@ computed /player/week = []
 computed /player/week_pts = 0
 reload same; reopen same
 without /stats: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -152,7 +152,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s5"} →edit
   /draft/ast = 2
   /draft/date = "2026-12-04"
@@ -164,10 +164,10 @@ edit button={"id":"s5"} →edit
   /draft/pts = 16
   /draft/reb = 11
   /ui/editing = "s5"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 open_player button={"player":"Leo Martinez"} →player
   /player/apg = 2.5
   /player/ast = 5
@@ -179,11 +179,11 @@ open_player button={"player":"Leo Martinez"} →player
   /player/rpg = 10
   /player/stl = 1
   /ui/player = "Leo Martinez"
-  headless ok "Done" #bf452d5ede
+  headless ok "Done" #c9cf076cda
 remove button={} toast=["Game deleted"]
-  headless ok "Game deleted" unchanged
+  headless ok "Game deleted" #67e19d7b69
 save button={} toast=["Player, opponent, points, minutes, and date are required. 0 points is OK."]
-  headless ok "Player, opponent, points, minutes, and date are required. 0 points is OK." unchanged
+  headless ok "Player, opponent, points, minutes, and date are required. 0 points is OK." #67e19d7b69
 
 ## expressions ×45
 {"@call":"filter","args":{"above":{"date":…#3cabc3e44c → []

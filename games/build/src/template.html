@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Build: snap-together bricks in 3D, AR, VR and from above. A kit is one JSON file.">
+<title>Build</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="stage"><div id="c3d"></div><canvas id="plan" hidden aria-label="The baseplate from above"></canvas></div>
+<div class="top">
+  <div class="glass title"><h1 id="name">Build</h1><p id="tagline" class="muted"></p></div>
+  <div class="tools">
+    <div class="seg" id="views" role="tablist" aria-label="View"><button data-v="3d" class="on" role="tab">3D</button><button data-v="plan" role="tab">Plan</button></div>
+    <button class="btn glass" id="b-menu" aria-label="Menu">☰</button>
+  </div>
+</div>
+<div class="glass goal" id="goal">
+  <span class="chip">Challenge</span><b id="gt"></b><span id="gg" class="muted"></span>
+  <ul id="checks"></ul>
+  <button class="btn" id="test" hidden>Test the load</button>
+</div>
+<div class="xr" id="xr"></div>
+<div class="glass dock">
+  <div class="row" id="colors" role="listbox" aria-label="Colours"></div>
+  <div class="row"><div id="kinds" class="row" style="flex:1 1 auto;min-width:0" role="listbox" aria-label="Bricks"></div><span class="sep"></span>
+    <button class="act" id="rot">Turn ⟳</button><button class="act" id="rm">Remove</button><button class="act" id="undo">Undo</button><span class="count" id="count"></span></div>
+</div>
+<noscript>Build needs JavaScript.</noscript>
+<script>/*SHIM*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

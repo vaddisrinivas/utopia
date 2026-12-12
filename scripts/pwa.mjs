@@ -6,7 +6,7 @@ import { join, relative, sep } from "node:path";
 
 const dist = process.argv[2] ?? "dist";
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
-const files = ["_expo", "assets"].flatMap((d) => walk(join(dist, d))).map((f) => relative(dist, f).split(sep).join("/")).sort();
+const files = [...["_expo", "assets"].flatMap((d) => walk(join(dist, d))).map((f) => relative(dist, f).split(sep).join("/")), ...(existsSync(join(dist, "game-frame.html")) ? ["game-frame.html"] : [])].sort(); // game-frame.html: the empty page sealed games run in (src/games/Frame.dom.tsx)
 const version = createHash("sha256").update(files.join("\n")).update(readFileSync(join(dist, "index.html"))).digest("hex").slice(0, 12);
 const sw = join(dist, "sw.js"), html = join(dist, "index.html");
 // the page loads sw.js?v=<version>: a fresh URL each release, so no CDN or browser cache can hand back an old one
@@ -15,7 +15,7 @@ const sw = join(dist, "sw.js"), html = join(dist, "index.html");
 // 'wasm-unsafe-eval' compiles WebAssembly only (no eval of strings): the barcode polyfill's wasm, bundled with the build (packages/native/zxing.web.ts), where the browser has no BarcodeDetector.
 // The one outside script is Google's sign-in (exactly that URL), loaded only when someone connects Google Drive (src/utopia/drive.ts); its window and frames are https, already allowed.
 // manifest-src data:: shown as one app, the page's install manifest is made on the device (src/utopia/solo.ts); without it the browser refuses that manifest.
-const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; object-src 'none'; base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' data:; frame-src https:; connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* data: blob:; worker-src 'self' blob:; manifest-src 'self' data:";
+const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; object-src 'none'; base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' data:; frame-src 'self' https:; connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* data: blob:; worker-src 'self' blob:; manifest-src 'self' data:";
 writeFileSync(html, readFileSync(html, "utf8").replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${csp}"/>`).replace("</head>", `<meta name="utopia-build" content="${version}"/></head>`));
 const out = readFileSync(sw, "utf8").replace("const FILES = [];", `const FILES = ${JSON.stringify(files)};`).replace('"utopia-dev"', `"utopia-${version}"`);
 if (!out.includes(version)) throw new Error("sw.js placeholders not found");

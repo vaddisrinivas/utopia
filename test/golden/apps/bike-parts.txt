@@ -1,7 +1,7 @@
 # bike-parts — Bike Parts
 
 ## data
-start #b5b6244ba2 parts:[3] draft:object ui:object view:object
+start #b27dd68aae parts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bike":"Kids","bought":false,"cost":5,"id":"s3","par…#7836ec87f6
 computed /view/s/count = 3
 computed /view/s/total = 19
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Commuter","value":8},{"label":"Mountain","v…#a1fdc8acc5
 reload same; reopen same
 without /parts: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/bike = "Kids"
   /draft/code = ∅
@@ -96,16 +96,16 @@ edit button={"id":"s3"} →edit
   /draft/part = "Bell"
   /draft/photo = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Part deleted"]
-  headless ok "Part deleted" unchanged
+  headless ok "Part deleted" #67e19d7b69
 save button={} toast=["Part is required"]
-  headless ok "Part is required" unchanged
+  headless ok "Part is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","⚙️ Bike Parts\n• Bell\n• Brake cable\n• Inner tube 700c"]]
@@ -113,7 +113,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /parts/2/bought = true
   /view/list/0/bought = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["⚙️ Bi…#d34a4e47b4 → "⚙️ Bike Parts\n• Bell\n• Brake cable\n• Inner tube 700c"

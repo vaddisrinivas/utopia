@@ -1,14 +1,14 @@
 # story-ideas — Story Ideas
 
 ## data
-start #2eb8e18a8d ideas:[3] draft:object ui:object view:object
+start #a378e12119 ideas:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"genre":"Fantasy","id":"s1","notes":"Keeper discover…#98ee39b149
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Fantasy","value":1},{"label":"Mystery","val…#694e26cd15
 reload same; reopen same
 without /ideas: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,19 +83,19 @@ edit button={"id":"s1"} →edit
   /draft/notes = "Keeper discovers it drifts at night"
   /draft/premise = "A lighthouse that moves"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Idea deleted"]
-  headless ok "Idea deleted" unchanged
+  headless ok "Idea deleted" #67e19d7b69
 save button={} toast=["Premise is required"]
-  headless ok "Premise is required" unchanged
+  headless ok "Premise is required" #67e19d7b69
 share button={} native=[["share","💡 Story Ideas\n• A lighthouse that moves\n• Missing clockmaker\n• Moon colony strike"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /ideas/0/started = true
   /view/list/0/started = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["💡 Sto…#f2462a59c6 → "💡 Story Ideas\n• A lighthouse that moves\n• M…#84072496ff

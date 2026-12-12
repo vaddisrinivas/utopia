@@ -1,7 +1,7 @@
 # hearth-tenant-screen — Tenant Screening
 
 ## data
-start #121a2f9258 applicants:[3] draft:object ui:object view:object
+start #cfe2b83eba applicants:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"applicant":"M. Chen","id":"s2","income":3900,"score…#e465c94d63
 computed /view/s/count = 3
 computed /view/s/total = 13400
@@ -9,7 +9,7 @@ computed /view/s/avg = 4466.7
 computed /view/chart = [{"label":"Approved","value":5200},{"label":"Review","…#17efe15abb
 reload same; reopen same
 without /applicants: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/applicant = "M. Chen"
   /draft/contact = ∅
@@ -97,15 +97,15 @@ edit button={"id":"s2"} →edit
   /draft/score = 640
   /draft/status = "Review"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Applicant deleted"]
-  headless ok "Applicant deleted" unchanged
+  headless ok "Applicant deleted" #67e19d7b69
 save button={} toast=["Applicant is required"]
-  headless ok "Applicant is required" unchanged
+  headless ok "Applicant is required" #67e19d7b69
 share button={} native=[["share","🧾 Tenant Screening\n• M. Chen\n• R. Patel\n• T. Brown"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

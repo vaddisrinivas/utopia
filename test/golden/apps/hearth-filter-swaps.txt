@@ -1,7 +1,7 @@
 # hearth-filter-swaps — Filter Swaps
 
 ## data
-start #6952eb12e5 filters:[3] draft:object ui:object view:object
+start #c47536ee0b filters:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":18,"due":"2026-12-15","filter":"Furnace filte…#0c0c771553
 computed /view/s/count = 3
 computed /view/s/total = 85
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"HVAC","value":18},{"label":"Fridge","value"…#555af0b027
 reload same; reopen same
 without /filters: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌀 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/cost = 18
   /draft/due = "2026-12-15"
@@ -94,16 +94,16 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/type = "HVAC"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Filter deleted"]
-  headless ok "Filter deleted" unchanged
+  headless ok "Filter deleted" #67e19d7b69
 save button={} toast=["Filter is required"]
-  headless ok "Filter is required" unchanged
+  headless ok "Filter is required" #67e19d7b69
 share button={} native=[["share","🌀 Filter Swaps\n• Furnace filter\n• Fridge water filter\n• Hood filter"]]
 
 ## expressions ×20

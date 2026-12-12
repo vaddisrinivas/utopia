@@ -1,7 +1,7 @@
 # thought-records — Thought Records
 
 ## data
-start #b846bc888e thoughts:[3] draft:object ui:object view:object
+start #e3e5b7f10c thoughts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"belief":70,"date":"2026-11-12","distortion":"Should…#f6a69c9de7
 computed /view/s/count = 3
 computed /view/s/total = 210
@@ -11,7 +11,7 @@ computed /view/s/week = 210
 computed /view/chart = [{"label":"Catastrophizing","value":80},{"label":"Mind…#d401334fe6
 reload same; reopen same
 without /thoughts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -98,7 +98,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💭 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/reframe = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -113,17 +113,17 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/thought = "Must be perfect"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Thought deleted"]
-  headless ok "Thought deleted" unchanged
+  headless ok "Thought deleted" #67e19d7b69
 save button={} toast=["Automatic thought is required"]
-  headless ok "Automatic thought is required" unchanged
+  headless ok "Automatic thought is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","💭 Thought Records\n• Must be perfect\n• They think I'm lazy\n• I will fail the pitch"]]

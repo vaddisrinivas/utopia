@@ -1,7 +1,7 @@
 # walk-ins — Walk-Ins
 
 ## data
-start #530c3e2d8d hours:[3] draft:object ui:object view:object
+start #17318ca92b hours:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"count":14,"date":"2026-12-05","hour":"09:00-10:00",…#fde8e8160c
 computed /view/s/count = 3
 computed /view/s/total = 78
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /hours: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,11 +84,11 @@ bump button={"id":"s1","v":14} native=[["haptic",null]]
   /view/list/0/count = 15
   /view/s/avg = 26.3
   /view/s/total = 79
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚪 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/count = 14
   /draft/date = "2026-12-05"
@@ -97,18 +97,18 @@ edit button={"id":"s1"} →edit
   /draft/place = ∅
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Hour deleted"]
-  headless ok "Hour deleted" unchanged
+  headless ok "Hour deleted" #67e19d7b69
 save button={} toast=["Time is required"]
-  headless ok "Time is required" unchanged
+  headless ok "Time is required" #67e19d7b69
 share button={} native=[["share","🚪 Walk-Ins\n• 09:00-10:00\n• 12:00-13:00\n• 17:00-18:00"]]
 
 ## expressions ×22

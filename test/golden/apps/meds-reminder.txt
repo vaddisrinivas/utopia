@@ -1,7 +1,7 @@
 # meds-reminder — Medication Doses
 
 ## data
-start #1ec916299d doses:[3] draft:object ui:object view:object
+start #c43cda504b doses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","med":"Antihistamine","mg":10,"taken":fals…#f1f6df3f9d
 computed /view/s/count = 3
 computed /view/s/total = 235
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Morning","value":25},{"label":"Evening","va…#2f22935b6a
 reload same; reopen same
 without /doses: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/id = "s2"
@@ -96,16 +96,16 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /draft/time = "Evening"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Dose deleted"]
-  headless ok "Dose deleted" unchanged
+  headless ok "Dose deleted" #67e19d7b69
 save button={} toast=["Medication is required"]
-  headless ok "Medication is required" unchanged
+  headless ok "Medication is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","💊 Medication Doses\n• Antihistamine\n• Magnesium\n• Vitamin D"]]
@@ -113,7 +113,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /doses/1/taken = true
   /view/list/0/taken = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["💊 Med…#a166f999a5 → "💊 Medication Doses\n• Antihistamine\n• Magnesium\n• Vitamin D"

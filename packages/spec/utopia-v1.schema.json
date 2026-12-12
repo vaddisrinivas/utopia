@@ -92,6 +92,25 @@
             "rounds": { "type": "integer", "minimum": 1, "maximum": 10000 }, "players": { "type": "object", "additionalProperties": false, "properties": { "min": { "type": "integer", "minimum": 1, "maximum": 24 }, "max": { "type": "integer", "minimum": 1, "maximum": 24 } } },
             "lists": { "type": "object", "additionalProperties": false, "properties": { "sessions": { "type": "string" }, "moves": { "type": "string" } } } } },
         "functions": { "type": "object", "additionalProperties": { "type": "object", "required": ["body"], "properties": { "params": { "type": "array", "items": { "type": "string", "pattern": "^\\w+$" } }, "body": {} } }, "description": "The app's own functions: name → {params, body}; call one like a built-in, the body reads its arguments at /$arg/<param>." },
+        "settings": {
+          "type": "array",
+          "maxItems": 40,
+          "description": "The app's own options, drawn on its settings page in the shell's style. Each writes its value at a data path.",
+          "items": {
+            "type": "object",
+            "required": ["label", "type", "path"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string" },
+              "type": { "enum": ["switch", "choice", "number", "text", "time"] },
+              "path": { "type": "string", "pattern": "^/." },
+              "default": {},
+              "options": { "type": "array", "items": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["label", "value"], "properties": { "label": { "type": "string" }, "value": { "type": "string" } } }] } },
+              "min": { "type": "number" }, "max": { "type": "number" }, "step": { "type": "number" },
+              "unit": { "type": "string" }, "hint": { "type": "string" }, "run": { "type": "string" }
+            }
+          }
+        },
         "widget": {
           "type": "array",
           "maxItems": 3,

@@ -1,7 +1,7 @@
 # telescope-kit — Astro Kit
 
 ## data
-start #126cd0ed2d items:[3] draft:object ui:object view:object
+start #b020781b7d items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","item":"25mm Plossl","type":"Eyepiece","va…#b313c49679
 computed /view/s/count = 3
 computed /view/s/total = 470
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Eyepiece","value":60},{"label":"Filter","va…#9711e823f1
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/item = "25mm Plossl"
@@ -88,21 +88,21 @@ edit button={"id":"s1"} →edit
   /draft/value = 60
   /draft/withme = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🛰️ Astro Kit\n• 25mm Plossl\n• Star tracker\n• UHC filter"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /items/0/withme = false
   /view/list/0/withme = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["🛰️ As…#f926e5f57f → "🛰️ Astro Kit\n• 25mm Plossl\n• Star tracker\n• UHC filter"

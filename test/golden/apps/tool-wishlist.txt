@@ -1,7 +1,7 @@
 # tool-wishlist — Tool Wishlist
 
 ## data
-start #ea08bfb15d tools:[3] draft:object ui:object view:object
+start #388f29ebff tools:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":false,"id":"s3","price":650,"priority":"Som…#48423879c0
 computed /view/s/count = 3
 computed /view/s/total = 970
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Need","value":120},{"label":"Want","value":…#855c3ffeb5
 reload same; reopen same
 without /tools: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/photo = ∅
@@ -87,21 +87,21 @@ edit button={"id":"s3"} →edit
   /draft/priority = "Someday"
   /draft/tool = "Bandsaw"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Tool deleted"]
-  headless ok "Tool deleted" unchanged
+  headless ok "Tool deleted" #67e19d7b69
 save button={} toast=["Tool is required"]
-  headless ok "Tool is required" unchanged
+  headless ok "Tool is required" #67e19d7b69
 share button={} native=[["share","🔨 Tool Wishlist\n• Bandsaw\n• Block plane\n• Router"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /tools/2/bought = true
   /view/list/0/bought = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["🔨 Too…#e32bd34edf → "🔨 Tool Wishlist\n• Bandsaw\n• Block plane\n• Router"

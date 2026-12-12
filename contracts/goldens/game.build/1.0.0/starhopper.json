@@ -1,0 +1,310 @@
+{
+  "v": 1,
+  "id": "starhopper",
+  "name": "Starhopper",
+  "tagline": "A small ship that wants a few more engines.",
+  "credit": "Utopia",
+  "baseplate": {
+    "size": 24,
+    "color": "#2c3558"
+  },
+  "bricks": {
+    "1x1": {
+      "size": [
+        1,
+        1
+      ],
+      "height": 3
+    },
+    "1x2": {
+      "size": [
+        2,
+        1
+      ],
+      "height": 3
+    },
+    "1x4": {
+      "size": [
+        4,
+        1
+      ],
+      "height": 3
+    },
+    "2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 3
+    },
+    "2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 3
+    },
+    "2x6": {
+      "size": [
+        6,
+        2
+      ],
+      "height": 3
+    },
+    "plate2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1
+    },
+    "plate2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 1
+    },
+    "tile2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1,
+      "studs": false
+    },
+    "plate2x8": {
+      "size": [
+        8,
+        2
+      ],
+      "height": 1
+    }
+  },
+  "palette": {
+    "hull": "#e6ecf5",
+    "steel": "#8d99ae",
+    "nav": "#ef476f",
+    "thruster": "#4cc9f0",
+    "cockpit": "#7bdff2",
+    "panel": "#ffd166",
+    "deep": "#2b2d42",
+    "mint": "#6ee7b7"
+  },
+  "materials": {
+    "cockpit": {
+      "opacity": 0.6,
+      "rough": 0.05
+    },
+    "thruster": {
+      "glow": true
+    },
+    "nav": {
+      "glow": true
+    }
+  },
+  "challenge": {
+    "title": "Ready for launch",
+    "goal": "Fit four thrusters, two more nav lights, and a tail fin tall enough to see from the front.",
+    "checks": [
+      {
+        "kind": "count",
+        "color": "thruster",
+        "min": 4
+      },
+      {
+        "kind": "count",
+        "color": "nav",
+        "min": 4
+      },
+      {
+        "kind": "height",
+        "min": 15
+      }
+    ]
+  },
+  "build": [
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -6,
+      "level": 0,
+      "color": "hull",
+      "rot": 90
+    },
+    {
+      "brick": "2x4",
+      "x": 0,
+      "z": -6,
+      "level": 0,
+      "color": "hull",
+      "rot": 90
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -2,
+      "level": 0,
+      "color": "hull",
+      "rot": 90
+    },
+    {
+      "brick": "2x4",
+      "x": 0,
+      "z": -2,
+      "level": 0,
+      "color": "hull",
+      "rot": 90
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 2,
+      "level": 0,
+      "color": "hull",
+      "rot": 90
+    },
+    {
+      "brick": "2x4",
+      "x": 0,
+      "z": 2,
+      "level": 0,
+      "color": "hull",
+      "rot": 90
+    },
+    {
+      "brick": "2x4",
+      "x": -1,
+      "z": -6,
+      "level": 3,
+      "color": "steel",
+      "rot": 90
+    },
+    {
+      "brick": "2x4",
+      "x": -1,
+      "z": -2,
+      "level": 3,
+      "color": "steel",
+      "rot": 90
+    },
+    {
+      "brick": "2x4",
+      "x": -1,
+      "z": 2,
+      "level": 3,
+      "color": "steel",
+      "rot": 90
+    },
+    {
+      "brick": "2x2",
+      "x": -1,
+      "z": -8,
+      "level": 0,
+      "color": "hull"
+    },
+    {
+      "brick": "2x2",
+      "x": -1,
+      "z": -8,
+      "level": 3,
+      "color": "hull"
+    },
+    {
+      "brick": "2x2",
+      "x": -1,
+      "z": -6,
+      "level": 6,
+      "color": "cockpit"
+    },
+    {
+      "brick": "2x2",
+      "x": -1,
+      "z": -4,
+      "level": 6,
+      "color": "hull"
+    },
+    {
+      "brick": "2x4",
+      "x": -1,
+      "z": -2,
+      "level": 6,
+      "color": "panel",
+      "rot": 90
+    },
+    {
+      "brick": "plate2x4",
+      "x": -6,
+      "z": 0,
+      "level": 0,
+      "color": "steel"
+    },
+    {
+      "brick": "plate2x4",
+      "x": 2,
+      "z": 0,
+      "level": 0,
+      "color": "steel"
+    },
+    {
+      "brick": "plate2x4",
+      "x": -6,
+      "z": -4,
+      "level": 0,
+      "color": "steel"
+    },
+    {
+      "brick": "plate2x4",
+      "x": 2,
+      "z": -4,
+      "level": 0,
+      "color": "steel"
+    },
+    {
+      "brick": "1x1",
+      "x": -1,
+      "z": 6,
+      "level": 0,
+      "color": "thruster"
+    },
+    {
+      "brick": "1x1",
+      "x": 0,
+      "z": 6,
+      "level": 0,
+      "color": "thruster"
+    },
+    {
+      "brick": "1x1",
+      "x": -6,
+      "z": 2,
+      "level": 0,
+      "color": "nav"
+    },
+    {
+      "brick": "1x1",
+      "x": 5,
+      "z": 2,
+      "level": 0,
+      "color": "nav"
+    }
+  ],
+  "theme": {
+    "mode": "dark",
+    "sky": [
+      "#0b1230",
+      "#2a3f86"
+    ],
+    "accent": "#4cc9f0"
+  },
+  "text": {
+    "rules": [
+      "The hull is built. Fit what it needs: four thrusters, four nav lights and a tall tail fin.",
+      "Thrusters and nav lights glow. Pick them in the colour row.",
+      "Try AR to park the ship on your table."
+    ],
+    "coach": [
+      "Tap near the back of the ship to add a thruster."
+    ]
+  }
+}

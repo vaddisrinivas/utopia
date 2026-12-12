@@ -1,7 +1,7 @@
 # reelnote-nightpicks — Movie Night Picks
 
 ## data
-start #ef829767cb picks:[3] draft:object ui:object view:object
+start #32bc6a3d95 picks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","mood":"Epic","title":"Dune","votes":2},{"…#9a41a96e29
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -9,7 +9,7 @@ computed /view/s/avg = 3
 computed /view/chart = [{"label":"Cozy","value":4},{"label":"Epic","value":2}…#2221daf1f3
 reload same; reopen same
 without /picks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,22 +74,22 @@ bump button={"id":"s2","v":2} native=[["haptic",null]]
   /view/list/0/votes = 3
   /view/s/avg = 3.3
   /view/s/total = 10
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/mood = "Epic"
   /draft/title = "Dune"
   /draft/votes = 2
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Pick deleted"]
-  headless ok "Pick deleted" unchanged
+  headless ok "Pick deleted" #67e19d7b69
 save button={} toast=["Film is required"]
-  headless ok "Film is required" unchanged
+  headless ok "Film is required" #67e19d7b69
 share button={} native=[["share","🍕 Movie Night Picks\n• Dune\n• Paddington 2\n• Shaun of the Dead"]]
 
 ## expressions ×15

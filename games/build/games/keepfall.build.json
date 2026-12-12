@@ -1,0 +1,815 @@
+{
+  "v": 1,
+  "id": "keepfall",
+  "name": "Keepfall",
+  "tagline": "Raise a castle, wall by wall.",
+  "credit": "Utopia",
+  "baseplate": {
+    "size": 28,
+    "color": "#5f8f4a"
+  },
+  "bricks": {
+    "1x1": {
+      "size": [
+        1,
+        1
+      ],
+      "height": 3
+    },
+    "1x2": {
+      "size": [
+        2,
+        1
+      ],
+      "height": 3
+    },
+    "1x4": {
+      "size": [
+        4,
+        1
+      ],
+      "height": 3
+    },
+    "2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 3
+    },
+    "2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 3
+    },
+    "2x6": {
+      "size": [
+        6,
+        2
+      ],
+      "height": 3
+    },
+    "plate2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1
+    },
+    "plate2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 1
+    },
+    "tile2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1,
+      "studs": false
+    },
+    "crenel": {
+      "size": [
+        1,
+        1
+      ],
+      "height": 2
+    }
+  },
+  "palette": {
+    "stone": "#b9b4a8",
+    "slate": "#8a8478",
+    "moss": "#6f9a5a",
+    "banner": "#c0392b",
+    "gold": "#e8b923",
+    "wood": "#8a5a33",
+    "sky": "#8fd0ff",
+    "torch": "#ffb347"
+  },
+  "materials": {
+    "sky": {
+      "opacity": 0.55,
+      "rough": 0.05
+    },
+    "torch": {
+      "glow": true
+    }
+  },
+  "challenge": {
+    "title": "Raise the keep",
+    "goal": "Build the central keep up to 24 plates and hang six banners on it.",
+    "checks": [
+      {
+        "kind": "height",
+        "min": 24
+      },
+      {
+        "kind": "count",
+        "color": "banner",
+        "min": 6
+      }
+    ]
+  },
+  "build": [
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": -7,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "1x4",
+      "x": -1,
+      "z": -7,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": -7,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -7,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": -3,
+      "z": -7,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": 1,
+      "z": -7,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": -7,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "1x4",
+      "x": -1,
+      "z": -7,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": -7,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -7,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": -3,
+      "z": -7,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": 1,
+      "z": -7,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": 6,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": 6,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": 6,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": -3,
+      "z": 6,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": 1,
+      "z": 6,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": 6,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "1x4",
+      "x": -1,
+      "z": 6,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": 6,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": 6,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": -3,
+      "z": 6,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": 1,
+      "z": 6,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "1x4",
+      "x": -7,
+      "z": -5,
+      "level": 0,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -7,
+      "z": -1,
+      "level": 0,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -7,
+      "z": 3,
+      "level": 0,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -7,
+      "z": -5,
+      "level": 3,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -7,
+      "z": -3,
+      "level": 3,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -7,
+      "z": 1,
+      "level": 3,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -7,
+      "z": -5,
+      "level": 6,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -7,
+      "z": -1,
+      "level": 6,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -7,
+      "z": 3,
+      "level": 6,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -7,
+      "z": -5,
+      "level": 9,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -7,
+      "z": -3,
+      "level": 9,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -7,
+      "z": 1,
+      "level": 9,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": 6,
+      "z": -5,
+      "level": 0,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": 6,
+      "z": -1,
+      "level": 0,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 6,
+      "z": 3,
+      "level": 0,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 6,
+      "z": -5,
+      "level": 3,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": 6,
+      "z": -3,
+      "level": 3,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": 6,
+      "z": 1,
+      "level": 3,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": 6,
+      "z": -5,
+      "level": 6,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": 6,
+      "z": -1,
+      "level": 6,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 6,
+      "z": 3,
+      "level": 6,
+      "color": "stone",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 6,
+      "z": -5,
+      "level": 9,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": 6,
+      "z": -3,
+      "level": 9,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": 6,
+      "z": 1,
+      "level": 9,
+      "color": "slate",
+      "rot": 90
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": -7,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": -7,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": -7,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": -7,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": -7,
+      "level": 12,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": -7,
+      "level": 15,
+      "color": "slate"
+    },
+    {
+      "brick": "1x1",
+      "x": -7,
+      "z": -7,
+      "level": 18,
+      "color": "torch"
+    },
+    {
+      "brick": "1x1",
+      "x": -6,
+      "z": -6,
+      "level": 18,
+      "color": "torch"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": -7,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": -7,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": -7,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": -7,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": -7,
+      "level": 12,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": -7,
+      "level": 15,
+      "color": "slate"
+    },
+    {
+      "brick": "1x1",
+      "x": 5,
+      "z": -7,
+      "level": 18,
+      "color": "torch"
+    },
+    {
+      "brick": "1x1",
+      "x": 6,
+      "z": -6,
+      "level": 18,
+      "color": "torch"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": 5,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": 5,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": 5,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": 5,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": 5,
+      "level": 12,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": -7,
+      "z": 5,
+      "level": 15,
+      "color": "slate"
+    },
+    {
+      "brick": "1x1",
+      "x": -7,
+      "z": 5,
+      "level": 18,
+      "color": "torch"
+    },
+    {
+      "brick": "1x1",
+      "x": -6,
+      "z": 6,
+      "level": 18,
+      "color": "torch"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": 5,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": 5,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": 5,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": 5,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": 5,
+      "level": 12,
+      "color": "stone"
+    },
+    {
+      "brick": "2x2",
+      "x": 5,
+      "z": 5,
+      "level": 15,
+      "color": "slate"
+    },
+    {
+      "brick": "1x1",
+      "x": 5,
+      "z": 5,
+      "level": 18,
+      "color": "torch"
+    },
+    {
+      "brick": "1x1",
+      "x": 6,
+      "z": 6,
+      "level": 18,
+      "color": "torch"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -2,
+      "level": 0,
+      "color": "slate"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 0,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -2,
+      "level": 3,
+      "color": "stone"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 0,
+      "level": 3,
+      "color": "slate"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -2,
+      "level": 6,
+      "color": "slate"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 0,
+      "level": 6,
+      "color": "stone"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -2,
+      "level": 9,
+      "color": "stone"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 0,
+      "level": 9,
+      "color": "slate"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -2,
+      "level": 12,
+      "color": "slate"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 0,
+      "level": 12,
+      "color": "stone"
+    },
+    {
+      "brick": "plate2x4",
+      "x": -2,
+      "z": -2,
+      "level": 15,
+      "color": "moss"
+    },
+    {
+      "brick": "plate2x4",
+      "x": -2,
+      "z": 0,
+      "level": 15,
+      "color": "moss"
+    },
+    {
+      "brick": "1x1",
+      "x": 0,
+      "z": -3,
+      "level": 0,
+      "color": "banner"
+    },
+    {
+      "brick": "1x1",
+      "x": 0,
+      "z": 3,
+      "level": 0,
+      "color": "banner"
+    }
+  ],
+  "theme": {
+    "mode": "light",
+    "sky": [
+      "#9fd3ff",
+      "#e8f1de"
+    ],
+    "accent": "#8a5a33"
+  },
+  "text": {
+    "rules": [
+      "The walls and towers are up. Build the keep in the middle.",
+      "Stack bricks higher; each course sits on the one below. Use a lighter and a darker stone in turn so the wall looks laid.",
+      "Banners are 1x1 bricks in banner red. Put six on the keep.",
+      "Drag to walk around the castle; Plan shows it from above."
+    ],
+    "coach": [
+      "Tap the stone to add a brick on top.",
+      "Pick banner red for a banner."
+    ]
+  }
+}

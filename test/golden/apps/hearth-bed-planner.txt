@@ -1,13 +1,13 @@
 # hearth-bed-planner — Bed Planner
 
 ## data
-start #3bb9ba9394 beds:[3] draft:object ui:object view:object
+start #94bb5f4d06 beds:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bed":"Bed A","crop":"Tomatoes","id":"s1","season":"…#8287b3877c
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Summer","value":1},{"label":"Spring","value…#955d12a4a1
 reload same; reopen same
 without /beds: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/bed = "Bed A"
   /draft/crop = "Tomatoes"
@@ -81,15 +81,15 @@ edit button={"id":"s1"} →edit
   /draft/season = "Summer"
   /draft/sun = "Full"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Bed deleted"]
-  headless ok "Bed deleted" unchanged
+  headless ok "Bed deleted" #67e19d7b69
 save button={} toast=["Bed is required"]
-  headless ok "Bed is required" unchanged
+  headless ok "Bed is required" #67e19d7b69
 share button={} native=[["share","🌻 Bed Planner\n• Bed A\n• Bed B\n• Bed C"]]
 
 ## expressions ×14

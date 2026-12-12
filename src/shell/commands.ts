@@ -151,6 +151,16 @@ export const COMMANDS: Command[] = [
     run: (p) => { const a = appOf(p.app); library.revoke(a.utopia.id); return tw("{name} asks again next time", { name: a.name }); } },
   { id: "workflows", title: "Workflows for an app", about: "Let workflows move new items into or out of an app, or stop them.", params: { ...app, ...on }, destructive: true,
     run: (p) => { const a = appOf(p.app); library.setFlows(a.utopia.id, !!p.on); return `Workflows ${p.on ? "can" : "can't"} use ${a.name}`; } },
+  { id: "app_option", title: "Change an app's own option", about: "Set one of an app's own options (the ones on its settings page): a switch, a choice, a number, a text or a time. Name the app, the option as it is labelled there, and the new value.", params: { ...app, option: { type: "string", about: "the option's label" }, value: { type: "string", about: "the new value: on or off, one of its choices, a number, text or HH:MM" } },
+    run: async (p) => {
+      const a = appOf(p.app), o = await import("../utopia/appsettings"), f = (await import("../utopia/package")).optionsOf(a).find((x) => x.label.toLowerCase() === s(p.option).toLowerCase());
+      if (!f) return tw("{name} has no option {p1}", { name: a.name, p1: s(p.option) });
+      const v = f.type === "switch" ? /^(on|true|yes|1)$/i.test(s(p.value)) : f.type === "number" ? Number(s(p.value)) : o.choices(f).find((c) => c.label.toLowerCase() === s(p.value).toLowerCase())?.value ?? s(p.value);
+      if (!o.setOption(a, a.utopia.id, f, v)) return tw("{p1} can't be {p2}", { p1: f.label, p2: s(p.value) });
+      if (f.run) await (await import("../../packages/runner/headless")).runHeadless(a.utopia.id, f.run);
+      (await import("./undo")).tell();
+      return tw("{p1} of {name} is {p2}", { p1: f.label, name: a.name, p2: s(p.value) });
+    } },
   { id: "action_links", title: "Action links for an app", about: "Let links (Shortcuts, Tasker, NFC tags) run an app's actions, or stop them.", params: { ...app, ...on }, destructive: true,
     run: async (p) => { const a = appOf(p.app); (await import("../utopia/runlink")).setLinks(a.utopia.id, !!p.on); return `Links ${p.on ? "can" : "can't"} run ${a.name}'s actions`; } },
 

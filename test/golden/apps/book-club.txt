@@ -1,7 +1,7 @@
 # book-club — Book Club
 
 ## data
-start #28c21889ac picks:[3] draft:object ui:object view:object
+start #a31938ca3a picks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"book":"Klara and the Sun","id":"s3","meeting":"2027…#d28c8f53be
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /picks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -95,7 +95,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🫖 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/questions = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -107,17 +107,17 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/meeting = "2026-03-14"
-  headless ok "Done" #06d397a57e
+  headless ok "Done" #6b85b325d9
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Pick deleted"]
-  headless ok "Pick deleted" unchanged
+  headless ok "Pick deleted" #67e19d7b69
 save button={} toast=["Book is required"]
-  headless ok "Book is required" unchanged
+  headless ok "Book is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🫖 Book Club\n• Klara and the Sun\n• Station Eleven\n• The Remains of the Day"]]
@@ -125,7 +125,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /picks/2/read = true
   /view/list/0/read = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×29
 {"@call":"and","args":{"values":[{"@call":…#a72dbb02d8 → false

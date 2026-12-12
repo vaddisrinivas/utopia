@@ -1,7 +1,7 @@
 # med-missed-dose-log — Missed Dose Log
 
 ## data
-start #36b18010e2 misses:[3] draft:object ui:object view:object
+start #dcff474392 misses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-06","doubled":false,"id":"s3","name"…#a6e52fdd34
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Forgot","value":1},{"label":"Travel","value…#12f22d47c7
 reload same; reopen same
 without /misses: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚠️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-06"
   /draft/id = "s3"
@@ -90,20 +90,20 @@ edit button={"id":"s3"} →edit
   /draft/reason = "Ran out"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Miss deleted"]
-  headless ok "Miss deleted" unchanged
+  headless ok "Miss deleted" #67e19d7b69
 save button={} toast=["Medication is required"]
-  headless ok "Medication is required" unchanged
+  headless ok "Medication is required" #67e19d7b69
 share button={} native=[["share","⚠️ Missed Dose Log\n• Inhaler\n• Metformin\n• Statin"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /misses/2/doubled = true
   /view/list/0/doubled = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

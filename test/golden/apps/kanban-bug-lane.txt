@@ -1,13 +1,13 @@
 # kanban-bug-lane — Bug Lanes
 
 ## data
-start #0dfb4809b0 bugs:[3] draft:object ui:object view:object
+start #ec300846fd bugs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","owner":"Ana","sev":"Critical","state":"Fi…#be4f61ffdb
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Critical","value":1},{"label":"Low","value"…#50404697c7
 reload same; reopen same
 without /bugs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -65,7 +65,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/owner = "Ana"
@@ -73,13 +73,13 @@ edit button={"id":"s1"} →edit
   /draft/state = "Fixing"
   /draft/title = "Crash on save"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Bug deleted"]
-  headless ok "Bug deleted" unchanged
+  headless ok "Bug deleted" #67e19d7b69
 save button={} toast=["Bug is required"]
-  headless ok "Bug is required" unchanged
+  headless ok "Bug is required" #67e19d7b69
 share button={} native=[["share","🐞 Bug Lanes\n• Crash on save\n• Slow search\n• Typo in footer"]]
 
 ## expressions ×13

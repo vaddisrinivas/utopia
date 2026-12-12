@@ -1,7 +1,7 @@
 # pet-walk-tracker — Pet Walk Tracker
 
 ## data
-start #251c308fee walks:[3] draft:object ui:object view:object
+start #883db24958 walks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-04","id":"s3","km":1.5,"mins":20,"na…#f1b0589d5e
 computed /view/s/count = 3
 computed /view/s/total = 115
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 115
 reload same; reopen same
 without /walks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -90,7 +90,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🦮 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-04"
   /draft/id = "s3"
@@ -101,20 +101,20 @@ edit button={"id":"s3"} →edit
   /draft/place = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Walk deleted"]
-  headless ok "Walk deleted" unchanged
+  headless ok "Walk deleted" #67e19d7b69
 save button={} toast=["Route is required"]
-  headless ok "Route is required" unchanged
+  headless ok "Route is required" #67e19d7b69
 share button={} native=[["share","🦮 Pet Walk Tracker\n• Block loop\n• Beach run\n• Park circuit"]]
 
 ## expressions ×22

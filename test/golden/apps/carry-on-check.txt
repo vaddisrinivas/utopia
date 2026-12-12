@@ -1,7 +1,7 @@
 # carry-on-check — Carry-on Check
 
 ## data
-start #aff9085418 items:[9] trip:object draft:object ui:object view:object
+start #5519b85d35 items:[9] trip:object draft:object ui:object view:object $me:object
 computed /view/place = "Lisbon"
 computed /view/list = [{"group":"Clothes","id":"s8","name":"Socks","ok":fals…#3fd349b0b6
 computed /view/s/count = 9
@@ -12,7 +12,7 @@ computed /view/chart = [{"label":"Pocket","value":2},{"label":"Backpack","val…
 computed /view/trip = [{"address":"","booked":true,"cost":320,"date":"2026-1…#efcad4746c
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -23,12 +23,6 @@ newer data kept: 2
         Glyph#share_i name="mdi:share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Item"
-    Row#sharebar align="center"
-      List#sharebar__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar__bt text="👥 Invite"
     Text#tip text="Liquids: 100 ml or less each, in one clear bag (2 in yours)." variant="caption"
     Row#stats align="center"
       Stat#st_count label="Items" value=9
@@ -128,7 +122,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" #6cd716b7b0
+  headless ok "Done" #159f30c36a
 edit button={"id":"s8"} →edit
   /draft/group = "Clothes"
   /draft/id = "s8"
@@ -136,16 +130,15 @@ edit button={"id":"s8"} →edit
   /draft/qty = 4
   /draft/where = "Checked"
   /ui/editing = "s8"
-  headless ok "Done" #cb9d3988e7
-invite button={} native=[["invite",null]]
+  headless ok "Done" #f38267a065
 new button={} →add
-  headless ok "Done" #6cd716b7b0
+  headless ok "Done" #159f30c36a
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" #6cd716b7b0
+  headless ok "Item deleted" #159f30c36a
 save button={} toast=["Name the item first"]
-  headless ok "Name the item first" #6cd716b7b0
+  headless ok "Name the item first" #159f30c36a
 share button={} native=[["share","🧳 Packing list\n☐ 4× Socks (Checked)\n☑ 3× T-shirts (Checked)\n☐ 1× Boarding pass (Pocket)\n☑ 1× Passport (Pocket)\n☐ 2× Snacks (Ba…#71feb51d71
   /ui/out = "🧳 Packing list\n☐ 4× Socks (Checked)\n☑ 3× T-shirts (…#0ad311fe43
 suggest button={} toast=["✨ Added the AI's suggestions"]
@@ -162,7 +155,7 @@ t_beach button={} toast=["Added what was missing"] native=[["haptic",null]]
   /view/s/count = 14
   /view/s/left = 11
   /view/s/liquids = 3
-  headless ok "Added what was missing" #9b0129b6d5
+  headless ok "Added what was missing" #d704aba2ac
 t_city button={} toast=["Added what was missing"] native=[["haptic",null]]
   /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#10c5c0d586
   /view/chart/0/value = 3
@@ -171,7 +164,7 @@ t_city button={} toast=["Added what was missing"] native=[["haptic",null]]
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#ff1ee9a5ad
   /view/s/count = 14
   /view/s/left = 11
-  headless ok "Added what was missing" #6bf070b29e
+  headless ok "Added what was missing" #230d55e0eb
 t_cold button={} toast=["Added what was missing"] native=[["haptic",null]]
   /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#90c9ddaa52
   /view/chart/1/value = 4
@@ -181,7 +174,7 @@ t_cold button={} toast=["Added what was missing"] native=[["haptic",null]]
   /view/s/count = 14
   /view/s/left = 11
   /view/s/liquids = 3
-  headless ok "Added what was missing" #f5dc940c93
+  headless ok "Added what was missing" #5d84b3c1f9
 t_work button={} toast=["Added what was missing"] native=[["haptic",null]]
   /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#2a6a4e9095
   /view/chart/1/value = 6
@@ -189,13 +182,13 @@ t_work button={} toast=["Added what was missing"] native=[["haptic",null]]
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#f9a31d3bd5
   /view/s/count = 13
   /view/s/left = 10
-  headless ok "Added what was missing" #6da7e48475
+  headless ok "Added what was missing" #182a303ff9
 toggle button={"id":"s8","v":false} native=[["haptic",null]]
   /items/7/ok = true
   /view/list/0/ok = true
   /view/s/done = 4
   /view/s/left = 5
-  headless ok "Done" #6cd716b7b0
+  headless ok "Done" #159f30c36a
 unpack button={} toast=["Everything unticked for the next trip"]
   /items/0/ok = false
   /items/2/ok = false
@@ -205,9 +198,9 @@ unpack button={} toast=["Everything unticked for the next trip"]
   /view/list/5/ok = false
   /view/s/done = 0
   /view/s/left = 9
-  headless ok "Everything unticked for the next trip" #b069b251fe
+  headless ok "Everything unticked for the next trip" #937d1a06e3
 weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"https://geocoding-api.open-meteo.com/v1/search?count=1&name=Lisbon"}]]
-  headless ok "Add where you're going first" #6cd716b7b0
+  headless ok "Add where you're going first" #159f30c36a
 
 ## expressions ×45
 {"@call":"and","args":{"values":[{"@call":…#b9d1cc2a83 → false

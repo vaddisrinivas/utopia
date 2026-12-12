@@ -1,14 +1,14 @@
 # readlater-link-stash — Link Stash
 
 ## data
-start #9cdd8583e5 links:[3] draft:object ui:object view:object
+start #660516a7ea links:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","read":true,"tag":"Design","title":"Color …#093435d2ad
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Tech","value":1},{"label":"Design","value":…#0ba6a66cd6
 reload same; reopen same
 without /links: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -71,7 +71,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/read = true
@@ -79,19 +79,19 @@ edit button={"id":"s2"} →edit
   /draft/title = "Color theory"
   /draft/url = "example.org/color"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Link deleted"]
-  headless ok "Link deleted" unchanged
+  headless ok "Link deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 share button={} native=[["share","🔖 Link Stash\n• Color theory\n• Local-first apps\n• Sleep guide"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /links/1/read = false
   /view/list/0/read = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

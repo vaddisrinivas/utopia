@@ -1,7 +1,7 @@
 # quest-neighbourhood — Neighbourhood Walk
 
 ## data
-start #5d83d20a3e sessions:[0] moves:[0] clues:[4] draft:object ui:object view:object $session:object
+start #8383e447cb sessions:[0] moves:[0] clues:[4] draft:object ui:object view:object $me:object $session:object
 computed /view/cur = ∅
 computed /view/live = {"accepted":[],"done":false,"label":"Hunt","last":null…#f40b0cf2d5
 computed /view/s = {"accepted":[],"done":false,"label":"Hunt","last":null…#f40b0cf2d5
@@ -17,7 +17,7 @@ computed /view/by = []
 computed /view/won = false
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 43; /$version = 1
+migrate 0→1: /$golden = 47; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -117,24 +117,24 @@ branch button={} toast=["Branched: the first session is untouched"]
   /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"b11803582","nam…#50106cc416
   /view/live/sid = "b11803582"
   /view/s/sid = "b11803582"
-  headless ok "Branched: the first session is untouched" #38ff32d20d
+  headless ok "Branched: the first session is untouched" #ea5f63746d
 close button={}
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 delClue button={"id":"n1"}
   /clues = [{"code":"","hint":"Find a green door.","id":"n2","nee…#90b140aded
   /view/todo = [{"code":"","hint":"Find a green door.","id":"n2","nee…#0c0823374b
   /view/total = 3
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 exportAll button={} native=[["shareFile",{"name":"quest-neighbourhood-all.jsonl","text":"\n"}]]
 exportOne button={} native=[["shareFile",{"name":"quest-neighbourhood-session.jsonl","text":"\n"}]]
 found button={} toast=["No clue waiting for that code"]
   /draft/hit = {"code":"WALK-1","hint":"The corner where the walk beg…#ad1320a1da
-  headless ok "No clue waiting for that code" #66326be9bd
+  headless ok "No clue waiting for that code" #16f3857d2c
 now button={}
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 open args={} →play
   /ui/sid = ∅
-  headless ok "Done" #ca4bda1afa
+  headless ok "Done" #75c689d23f
 photo button={"id":"n1"} native=[["pickImage",{"camera":true}],["haptic",null]]
   /moves = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"data…#a14bff3935
   /view/live/rejected = [{"by":"","id":"-1-","why":"not a player"}]
@@ -145,7 +145,7 @@ saveClue button={}
   /clues = [{"code":"WALK-1","hint":"The corner where the walk be…#763141c8f1
   /view/todo = [{"code":"WALK-1","hint":"The corner where the walk be…#675062a601
   /view/total = 5
-  headless ok "Done" #be17ac367f
+  headless ok "Done" #29c93d9734
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 start button={} →play native=[["haptic",null]]
@@ -160,10 +160,10 @@ start button={} →play native=[["haptic",null]]
   /view/s/players = ["Team"]
   /view/s/seed = "369032408"
   /view/s/sid = "g369032408"
-  headless ok "Done" #071a5e46d3
+  headless ok "Done" #84081b18c1
 view args={}
   /ui/at = ∅
-  headless ok "Done" #5a541487b8
+  headless ok "Done" #8922c21fa4
 
 ## expressions ×43
 {"@call":"and","args":{"values":[{"@call":…#ed118775d8 → false

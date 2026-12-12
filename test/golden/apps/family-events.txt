@@ -1,7 +1,7 @@
 # family-events — Family Events
 
 ## data
-start #876caccbd0 events:[3] draft:object ui:object view:object
+start #f44b8c33ad events:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-10","event":"School concert","id":"s1…#f696372225
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Everyone","value":1},{"label":"Parents","va…#3ed73722c0
 reload same; reopen same
 without /events: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗓�
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/day = "2026-12-10"
@@ -96,14 +96,14 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/who = "Everyone"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Event deleted"]
-  headless ok "Event deleted" unchanged
+  headless ok "Event deleted" #67e19d7b69
 save button={} toast=["Event is required"]
-  headless ok "Event is required" unchanged
+  headless ok "Event is required" #67e19d7b69
 share button={} native=[["share","🗓️ Family Events\n• School concert\n• Swim gala\n• Parents' evening"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

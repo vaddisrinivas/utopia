@@ -26,7 +26,7 @@ export function Modes({ say }: SectionProps) {
       {modes().map((m) => (
         <View key={m.id}>
           <Row title={`${m.icon ?? ""} ${m.name}`.trim()} sub={sum(m)} on={on === m.id}
-            right={<Btn small label={on === m.id ? w("Turn off") : w("Turn on")} kind={on === m.id ? "primary" : "ghost"} onPress={() => void run(on === m.id ? "leave_mode" : "enter_mode", { mode: m.id })} />} onPress={() => (open === m.id ? setOpen("") : start(m))} expanded={open === m.id} />
+            side={<Btn small label={on === m.id ? w("Turn off") : w("Turn on")} kind={on === m.id ? "primary" : "ghost"} onPress={() => void run(on === m.id ? "leave_mode" : "enter_mode", { mode: m.id })} />} onPress={() => (open === m.id ? setOpen("") : start(m))} expanded={open === m.id} />
           {open === m.id && <Edit m={m} form={form} edit={edit} run={run} done={() => setOpen("")} />}
         </View>
       ))}

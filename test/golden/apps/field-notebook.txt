@@ -1,7 +1,7 @@
 # field-notebook — Field Notebook
 
 ## data
-start #a31e7b6def settings:object templates:[3] questions:[14] records:[4] answers:[8] photos:[1] assets:[5] tracks:[1] points:[5] fill:[0] nav:[8] draft:object ui:object $model:object templateOpts:[3] view:object
+start #d05e7253c7 settings:object templates:[3] questions:[14] records:[4] answers:[8] photos:[1] assets:[5] tracks:[1] points:[5] fill:[0] nav:[8] draft:object ui:object $me:object $model:object templateOpts:[3] view:object
 computed /templateOpts = [{"label":"Site safety inspection","value":"t1"},{"lab…#2c857f9042
 computed /view/s/records = 4
 computed /view/s/drafts = 1
@@ -54,7 +54,7 @@ computed /view/fillN = 0
 computed /view/net = "Online (wifi): changes are syncing."
 reload same; reopen same
 without /settings: filled
-migrate 0→1: /$golden = 115; /$version = 1
+migrate 0→1: /$golden = 119; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -66,12 +66,6 @@ newer data kept: 2
         … 7 more rows #358195c586
     Text#text9 text="# Field team"
     Text#text10 text="Forms, photos, places and tags. Works with no signal." variant="caption"
-    Row#sharebar11 align="center"
-      List#sharebar11__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar11__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar11__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar11__bt text="👥 Invite"
     Card#card5
       Column#column4
         Text#text1 text="Online (wifi): changes are syncing."
@@ -406,12 +400,6 @@ newer data kept: 2
         … 7 more rows #81ab2a184c
     Text#text5 text="# Team"
     Text#text6 text="Share the notebook so a crew sees the same assets and records." variant="caption"
-    Row#sharebar7 align="center"
-      List#sharebar7__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar7__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar7__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar7__bt text="👥 Invite"
     Text#text8 text="Not shared. Invite the crew to work from the same notebook."
     List#list9 direction="horizontal"
       rows /$apps/$share/members ×0
@@ -465,19 +453,19 @@ add_photo button={} toast=["Photo added"] native=[["pickImage",{"camera":true}]]
 del_photo button={"id":"ph1"}
   /photos = []
   /view/rec/photos = []
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 del_question button={"id":"q1"}
   /questions = [{"id":"q2","order":2,"prompt":"Fire exits unlocked an…#4360571882
   /view/tp/n = 7
   /view/tp/qs = [{"id":"q2","order":2,"prompt":"Fire exits unlocked an…#4e45d40ebc
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 drop_point button={} native=[["location",null]]
   /points = [{"at":"2026-12-12T09:01:00.000Z","id":"pt1","label":"…#1233c6b0a6
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
   /view/tk/n = 6
   /view/tk/points = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#d9e398d2ea
-  headless ok "Done" #aa76ec6487
+  headless ok "Done" #6b58c84fdf
 edit_asset button={"id":"a1"} →asset_edit
   /draft/asset/code = "FN-A001"
   /draft/asset/every = 90
@@ -491,7 +479,7 @@ edit_asset button={"id":"a1"} →asset_edit
   /draft/asset/site = "Riverside depot"
   /draft/asset/status = "OK"
   /ui/editing/asset = "a1"
-  headless ok "Done" #eee78d1f15
+  headless ok "Done" #39618ec228
 edit_question button={"id":"q1"} →question
   /draft/question/id = "q1"
   /draft/question/order = 1
@@ -500,15 +488,15 @@ edit_question button={"id":"q1"} →question
   /draft/question/template = "t1"
   /draft/question/type = "Pass/Fail"
   /ui/editing/question = "q1"
-  headless ok "Done" #721f78760f
+  headless ok "Done" #7d0ee37e1b
 edit_template button={"id":"t1"} →template_edit
   /draft/template/id = "t1"
   /draft/template/kind = "Inspection"
   /draft/template/title = "Site safety inspection"
   /ui/editing/template = "t1"
-  headless ok "Done" #5963b774f3
+  headless ok "Done" #a6a0ce3554
 end_track button={} toast=["Track saved"]
-  headless ok "Track saved" #4a753f32d1
+  headless ok "Track saved" #81bc50f9af
 export_answers button={} native=[["shareFile",{"mime":"text/csv","name":"answers.csv","text":"record,question,result,value\nr1,\"Walkways clear of obstructions\",Fail,\"\"\nr…#e1f96466aa
   /ui/csv = "record,question,result,value\nr1,\"Walkways clear of …#25d176a9fe
 export_assets button={} native=[["shareFile",{"mime":"text/csv","name":"assets.csv","text":"code,name,kind,site,status,last,next,latitude,longitude\nFN-A001,\"Extinguisher, …#c4882c5edd
@@ -518,7 +506,7 @@ export_points button={} native=[["shareFile",{"mime":"text/csv","name":"track-po
 export_records button={} native=[["shareFile",{"mime":"text/csv","name":"records.csv","text":"date,form,site,inspector,status,score,latitude,longitude\n2026-11-20,\"Fire exti…#ad7a8d05ca
   /ui/csv = "date,form,site,inspector,status,score,latitude,longit…#538308ee51
 finish button={} toast=["Add the site first"]
-  headless ok "Add the site first" #4a753f32d1
+  headless ok "Add the site first" #81bc50f9af
 here_asset button={"id":"a1"} toast=["Asset moved to here"] native=[["location",null]]
   /assets/0/lat = 47.6062
   /assets/0/lng = -122.3321
@@ -528,7 +516,7 @@ here_asset button={"id":"a1"} toast=["Asset moved to here"] native=[["location",
   /view/assetPins/0/lng = -122.3321
   /view/assets/4/lat = 47.6062
   /view/assets/4/lng = -122.3321
-  headless ok "Asset moved to here" #acd5736f35
+  headless ok "Asset moved to here" #7539123b9e
 inspect_asset button={"id":"a2"} →fill
   /fill = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"a…#91e0fb2b02
   /records = [{"asset":"a2","at":"2026-03-14T15:09:26.000Z","date":…#ddab549499
@@ -571,7 +559,7 @@ inspect_asset button={"id":"a2"} →fill
   /view/s/drafts = 2
   /view/s/records = 5
   /view/s/week = 5
-  headless ok "Done" #7091df0c98
+  headless ok "Done" #9afd9f7a1e
 invite button={} native=[["invite",null]]
 locate button={} toast=["Location saved"] native=[["location",null]]
   /records/0/lat = 47.6062
@@ -586,16 +574,16 @@ locate button={} toast=["Location saved"] native=[["location",null]]
   /view/recent/2/lng = -122.3321
   /view/scores/1/lat = 47.6062
   /view/scores/1/lng = -122.3321
-  headless ok "Location saved" #ad649db398
+  headless ok "Location saved" #4ef9e4ba84
 net_check button={} native=[["network",null]]
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 new_asset button={} →asset_edit
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 new_question button={} →question
   /draft/question/template = "t1"
-  headless ok "Done" #792a8c65b7
+  headless ok "Done" #b703b1bd12
 new_template button={} →template_edit
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 new_track button={} toast=["Track started: drop points as you walk"]
   /tracks = [{"at":"2026-03-14T15:09:26.000Z","id":"405c7ad467f98d…#2caca03083
   /ui/track = "405c7ad467f98d6f"
@@ -604,11 +592,11 @@ new_track button={} toast=["Track started: drop points as you walk"]
   /view/tk/points = []
   /view/tk/running = true
   /view/tracks = [{"id":"tr1","name":"North yard walk","running":false,…#b2a48d960c
-  headless ok "Track started: drop points as you walk" #efca31ac79
+  headless ok "Track started: drop points as you walk" #4f1e449779
 open_asset button={} →asset
   /ui/asset = ∅
   /view/as/history = [{"asset":"","date":"2026-12-12","id":"r4","inspector"…#36511e79c5
-  headless ok "Done" #ea39e1ddfa
+  headless ok "Done" #39e4f47242
 open_record button={"id":"r4"} →fill
   /ui/inspector = "Priya"
   /ui/recId = "r4"
@@ -623,17 +611,17 @@ open_record button={"id":"r4"} →fill
   /view/rec/site = "North yard"
   /view/rec/status = "Draft"
   /view/rec/who = "Priya"
-  headless ok "Done" #6dde8da6bf
+  headless ok "Done" #b0eb14ae69
 open_template button={"id":"t3"} →template
   /ui/template = "t3"
   /view/tp/n = 3
   /view/tp/qs = [{"id":"q12","order":1,"prompt":"Gauge in the green","…#b15f68e320
   /view/tp/title = "Fire extinguisher check"
-  headless ok "Done" #6d7f5dfb19
+  headless ok "Done" #5642554bcf
 open_track button={"id":"tr1"} →track
-  headless ok "Done" #db4b1b3c5b
+  headless ok "Done" #be23901ad3
 remind_assets button={}
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 reopen button={} toast=["Reopened as a draft"]
   /records/0/status = "Draft"
   /view/pins/0/status = "Draft"
@@ -642,7 +630,7 @@ reopen button={} toast=["Reopened as a draft"]
   /view/s/avg = 100
   /view/s/drafts = 2
   /view/scores = [{"asset":"a1","date":"2026-11-20","id":"r2","inspecto…#591c80d949
-  headless ok "Reopened as a draft" #43985d3a3d
+  headless ok "Reopened as a draft" #dfa24aa843
 report button={} native=[["pdf",{"text":"# Site safety inspection\n**Site:** Riverside depot  \n**Inspector:** Sam  \n**Date:** 2026-12-03  \n**Score:** 75%\n\n- Walk…#e66596d978
   /ui/md = "# Site safety inspection\n**Site:** Riverside depot  …#cb287178f4
 save_asset button={} toast=["Fix the marked fields first"]
@@ -657,7 +645,7 @@ save_asset button={} toast=["Fix the marked fields first"]
   /ui/cand/notes = ""
   /ui/cand/site = ""
   /ui/cand/status = "OK"
-  headless ok "Fix the marked fields first" #4beec98215
+  headless ok "Fix the marked fields first" #65059d9d8c
 save_progress button={} toast=["Saved on this device"]
   /answers = [{"done":false,"id":"n7","prompt":"How would you rate …#1751a221f7
   /records/0/inspector = ""
@@ -676,18 +664,18 @@ save_progress button={} toast=["Saved on this device"]
   /view/scores/1/inspector = ""
   /view/scores/1/notes = ""
   /view/scores/1/site = ""
-  headless ok "Saved on this device" #2dbaadfbfe
+  headless ok "Saved on this device" #5dc4f9cd60
 save_question button={} toast=["Fix the marked fields first"]
   /ui/cand/order = 0
   /ui/cand/prompt = ""
   /ui/cand/required = false
   /ui/cand/template = {"@path":"/ui/template"}
   /ui/cand/type = "Pass/Fail"
-  headless ok "Fix the marked fields first" #b9f1fcc089
+  headless ok "Fix the marked fields first" #399c5ed88e
 save_template button={} toast=["Fix the marked fields first"]
   /ui/cand/kind = "Inspection"
   /ui/cand/title = ""
-  headless ok "Fix the marked fields first" #82336b5cd3
+  headless ok "Fix the marked fields first" #8671cc9de7
 scan_asset button={} toast=["No asset has that tag"] native=[["scan",null]]
   /ui/rid = ∅
   /ui/scan = "https://utopia.dev"
@@ -721,7 +709,7 @@ tag_pdf button={} native=[["tool",{"id":"export-qr-as-pdf-svg","input":{"format"
 view_record button={} →record
   /ui/recId = ∅
   /view/rec/answers = [{"done":false,"id":"n1","prompt":"Walkways clear of o…#4ba3f1c261
-  headless ok "Done" #dbf9e5d3eb
+  headless ok "Done" #7638195514
 
 ## expressions ×144
 {"@call":"addDays","args":{"date":{"@call"…#d43eb996ce → "2026-06-12"

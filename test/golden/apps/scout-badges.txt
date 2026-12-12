@@ -1,7 +1,7 @@
 # scout-badges — Scout Badges
 
 ## data
-start #2c45b30d2e badges:[3] draft:object ui:object view:object
+start #0eb9d12366 badges:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"badge":"First Aid","date":"2026-12-20","done":false…#cd3f525a5c
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /badges: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚜️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/badge = "First Aid"
   /draft/date = "2026-12-20"
@@ -84,20 +84,20 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/scout = "Theo"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Badge deleted"]
-  headless ok "Badge deleted" unchanged
+  headless ok "Badge deleted" #67e19d7b69
 save button={} toast=["Scout is required"]
-  headless ok "Scout is required" unchanged
+  headless ok "Scout is required" #67e19d7b69
 share button={} native=[["share","⚜️ Scout Badges\n• Theo\n• Ula\n• Theo"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /badges/1/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

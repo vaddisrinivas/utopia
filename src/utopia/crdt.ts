@@ -241,6 +241,7 @@ export function take(s: MergeableStore, theirs: Json, now = Date.now()) {
   record(s, hits, now);
   tidy(s, now);
 }
+const DEVICE_STATE = new Set(["view", "ui", "draft", "stats"]);
 type Where = { app: string; path: string };
 /** The app and the readable path of a cell of the library: app data, app files and home folders (their names are yours) are conflicts a person resolves; settings and keys are not. */
 function where(row: string, cell: string): Where | undefined {
@@ -248,6 +249,8 @@ function where(row: string, cell: string): Where | undefined {
   if (p[0] === "apps") return { app: cell, path: `${cell}/app` };
   if (p[0] === "folders" && p.length > 1) return { app: "utopia", path: `utopia/folders/${(p[1] as unknown[])[0]}/${cell}` };
   if (p[0] !== "data" || cell === ORD) return undefined;
+  const top = p.length > 2 ? p[2] : p.length > 1 ? cell : undefined; // an app's computed cache and screen state (view, ui, draft, stats) are nobody's edit: never a conflict to settle
+  if (typeof top === "string" ? DEVICE_STATE.has(top) : Array.isArray(top) && DEVICE_STATE.has(String(top[0]))) return undefined;
   const app = String(p.length > 1 ? p[1] : cell);
   return { app, path: [app, ...p.slice(2).map((x) => (Array.isArray(x) ? x[0] : x)), ...(p.length > 1 ? [cell] : [])].join("/") };
 }

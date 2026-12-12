@@ -43,10 +43,10 @@ function each(pkg: UtopiaPackage, f: (s: string) => string, sys = false): Utopia
     Array.isArray(v) ? v.map((x) => walk(x, k0)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "dataModel" ? x : SHOWN.has(k) ? text(x) : sys && k === "to" && typeof x === "string" && /…|\s/.test(x) && x.length > 6 ? f(x) : walk(x, k)])) : v;
   const data = (v: unknown, k?: string): unknown =>
     Array.isArray(v) ? v.map((x) => data(x, k)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k2, x]) => [k2, data(x, k2)])) : typeof v === "string" && k && SHOWN_DATA.has(k) && v.trim() ? f(v) : v;
-  const { actions, blocks, widget, contributes, computed } = pkg.utopia as Record<string, unknown>;
+  const { actions, blocks, widget, contributes, computed, settings } = pkg.utopia as Record<string, unknown>;
   const msgs = walk(pkg.messages) as { createSurface?: { dataModel?: unknown } }[];
   if (sys) for (const m of msgs) if (m.createSurface?.dataModel) m.createSurface = { ...m.createSurface, dataModel: data(m.createSurface.dataModel) } as never;
-  return { ...pkg, messages: msgs as never, utopia: { ...pkg.utopia, ...(actions ? { actions: walk(actions) } : {}), ...(blocks ? { blocks: walk(blocks) } : {}), ...(widget ? { widget: walk(widget) } : {}), ...(contributes ? { contributes: walk(contributes) } : {}), ...(sys && computed ? { computed: Object.fromEntries(Object.entries(computed as object).map(([k, x]) => [k, text(x)])) } : {}) } as never };
+  return { ...pkg, messages: msgs as never, utopia: { ...pkg.utopia, ...(actions ? { actions: walk(actions) } : {}), ...(blocks ? { blocks: walk(blocks) } : {}), ...(widget ? { widget: walk(widget) } : {}), ...(settings ? { settings: walk(settings) } : {}), ...(contributes ? { contributes: walk(contributes) } : {}), ...(sys && computed ? { computed: Object.fromEntries(Object.entries(computed as object).map(([k, x]) => [k, text(x)])) } : {}) } as never };
 }
 
 /** This device's AI translations of one app (empty until "Translate this app"). */
@@ -69,8 +69,9 @@ export function localize(pkg: UtopiaPackage, l = lang()): UtopiaPackage {
 /** Strings the tables don't cover yet: what "Translate this app" sends. */
 export function untranslated(pkg: UtopiaPackage, l = lang()): string[] {
   const mine = translations(pkg.utopia.id, l), out = new Set<string>();
-  each(pkg, (s) => (word(s, mine, l) === s && /\p{L}/u.test(s) && out.add(s), s), pkg.utopia.id.startsWith("sys-"));
-  for (const s of [pkg.name, pkg.description]) if (s && word(s, mine, l) === s) out.add(s);
+  const table = LANGUAGES[l as keyof typeof LANGUAGES]?.[2] ?? {}, known = (s: string) => word(s, mine, l) !== s || s in mine || s in table; // a word kept as written on purpose (USD, kg) is known
+  each(pkg, (s) => (!known(s) && /\p{L}/u.test(s) && out.add(s), s), pkg.utopia.id.startsWith("sys-"));
+  for (const s of [pkg.name, pkg.description]) if (s && !known(s)) out.add(s);
   return [...out];
 }
 

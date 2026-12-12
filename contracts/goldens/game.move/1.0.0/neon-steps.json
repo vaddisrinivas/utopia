@@ -1,0 +1,195 @@
+{
+  "v": 1,
+  "id": "neon-steps",
+  "name": "Neon Steps",
+  "tagline": "Sweep your arms through the lights to the beat.",
+  "credit": "Utopia",
+  "kind": "dance",
+  "bpm": 112,
+  "lanes": [
+    {
+      "id": "LH",
+      "hand": "left",
+      "x": -0.65,
+      "y": 1.65,
+      "key": "a",
+      "label": "Left up"
+    },
+    {
+      "id": "LM",
+      "hand": "left",
+      "x": -0.75,
+      "y": 1.2,
+      "key": "s",
+      "label": "Left out"
+    },
+    {
+      "id": "LL",
+      "hand": "left",
+      "x": -0.5,
+      "y": 0.8,
+      "key": "d",
+      "label": "Left down"
+    },
+    {
+      "id": "RH",
+      "hand": "right",
+      "x": 0.65,
+      "y": 1.65,
+      "key": "j",
+      "label": "Right up"
+    },
+    {
+      "id": "RM",
+      "hand": "right",
+      "x": 0.75,
+      "y": 1.2,
+      "key": "k",
+      "label": "Right out"
+    },
+    {
+      "id": "RL",
+      "hand": "right",
+      "x": 0.5,
+      "y": 0.8,
+      "key": "l",
+      "label": "Right down"
+    }
+  ],
+  "colors": {
+    "left": "#7cf4ff",
+    "right": "#ff7ce5",
+    "bar": "#c3ff5c",
+    "floor": "#1d0f3a",
+    "fog": "#0c0620"
+  },
+  "target": {
+    "shape": "star",
+    "size": 0.16
+  },
+  "travelBeats": 4,
+  "sections": [
+    {
+      "name": "Intro groove",
+      "beats": 32,
+      "every": 2,
+      "pattern": [
+        "LM",
+        "RM"
+      ],
+      "bars": 0
+    },
+    {
+      "name": "Wave",
+      "beats": 48,
+      "every": 1,
+      "pattern": [
+        "LL",
+        "LM",
+        "LH",
+        "RH",
+        "RM",
+        "RL"
+      ],
+      "bars": 12
+    },
+    {
+      "name": "Cross over",
+      "beats": 48,
+      "every": 1,
+      "pattern": [
+        "LH",
+        "RL",
+        "RH",
+        "LL",
+        "LM",
+        "RM"
+      ],
+      "bars": 8,
+      "doubles": 6
+    },
+    {
+      "name": "Finale",
+      "beats": 40,
+      "every": 1,
+      "pattern": [
+        "LH",
+        "RH",
+        "LM",
+        "RM",
+        "LL",
+        "RL"
+      ],
+      "bars": 8,
+      "doubles": 4
+    },
+    {
+      "name": "Slow down",
+      "beats": 24,
+      "every": 2,
+      "pattern": [
+        "LM",
+        "RM"
+      ],
+      "bars": 0
+    }
+  ],
+  "scoring": {
+    "perfect": 100,
+    "good": 60,
+    "comboStep": 10,
+    "comboMax": 8,
+    "windowMs": {
+      "perfect": 90,
+      "good": 200
+    }
+  },
+  "levels": {
+    "easy": {
+      "tempo": 0.85,
+      "window": 1.4,
+      "thin": 2,
+      "bars": false
+    },
+    "normal": {},
+    "hard": {
+      "tempo": 1.12,
+      "window": 0.85
+    }
+  },
+  "effort": {
+    "met": 5.5,
+    "note": "Estimate from session length and intensity, not a measurement."
+  },
+  "music": {
+    "kick": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "hat": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "bass": [
+      "F#1",
+      "F#1",
+      "A1",
+      "E1"
+    ]
+  },
+  "text": {
+    "rules": [
+      "Sweep an arm through each star as it reaches its light. Cyan is left, pink is right.",
+      "Six lights: up, out and down on each side. Keys A S D and J K L, or tap, or swipe through in VR.",
+      "A green bar is a dip: hold Space, or the Duck button, or bend your knees.",
+      "Move your whole body if you like. Only your hands are scored."
+    ],
+    "coach": [
+      "Tap each star as it reaches its light."
+    ]
+  }
+}

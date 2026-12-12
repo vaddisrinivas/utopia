@@ -1,7 +1,7 @@
 # workflows — Workflows
 
 ## data
-start #ceba8211f6 flows:[0] draft:object view:object yamlIn:string yamlErr:string
+start #05e39de9f1 flows:[0] draft:object view:object yamlIn:string yamlErr:string $me:object
 computed /view/n = 0
 computed /view/on = 0
 computed /view/apps = 0
@@ -17,7 +17,7 @@ computed /view/whenLabel = "… gets a new item"
 computed /view/noList = false
 reload same; reopen same
 without /flows: filled
-migrate 0→1: /$golden = 31; /$version = 1
+migrate 0→1: /$golden = 35; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -137,21 +137,21 @@ newer data kept: 2
 
 ## actions
 applyYaml button={} toast=["Workflows updated from YAML"]
-  headless ok "Workflows updated from YAML" unchanged
+  headless ok "Workflows updated from YAML" #67e19d7b69
 blocks button={} →blocks
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 copyHook button={} toast=["Set up a sync relay first (Settings → Storage)"]
 new button={} →new
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 pickOn args={} native=[["haptic",null]]
   /draft/on = ∅
   /draft/onLabel = ∅
-  headless ok "Done" #7e7f181ac7
+  headless ok "Done" #009a812bd5
 pickRun args={} native=[["haptic",null]]
   /draft/run = ∅
   /draft/thenLabel = "▶️ Run "
   /view/summary = "When … gets a new item → ▶️ Run "
-  headless ok "Done" #2c3ddfb960
+  headless ok "Done" #92ba84796b
 pickSet button={} native=[["haptic",null]]
   /draft/doSet = true
   /draft/thenLabel = "✏️ Change the item"
@@ -159,29 +159,29 @@ pickSet button={} native=[["haptic",null]]
   /view/hasStep = true
   /view/mapping = "Sets { text: “{text}{name}{title}” }"
   /view/summary = "When … gets a new item → ✏️ Change the item"
-  headless ok "Done" #d5190fb14b
+  headless ok "Done" #abdc94f52d
 pickThen button={"label":"🔔 Notify me","value":"notify"} native=[["haptic",null]]
   /draft/then = "notify"
   /draft/thenLabel = "🔔 Notify me"
   /view/hasStep = true
   /view/summary = "When … gets a new item → 🔔 Notify me"
-  headless ok "Done" #5065434c7e
+  headless ok "Done" #661ed17dbc
 pickWatch args={} native=[["haptic",null]]
   /draft/use = ∅
   /draft/useLabel = ∅
-  headless ok "Done" #ad52c15e17
+  headless ok "Done" #1fa755aef9
 recipeYaml button={"y":"alias: New note → notify me\nid: note-alert\nmode: singl…#d9d1309a01 toast=["Recipe is in the YAML box: check it, then tap Apply"]
   /draft/yaml = "alias: New note → notify me\nid: note-alert\nmode: si…#5bc2b8d403
-  headless ok "Recipe is in the YAML box: check it, then tap Apply" #a4660d0377
+  headless ok "Recipe is in the YAML box: check it, then tap Apply" #3af05211af
 remind args={} native=[["notify",{"at":"2026-03-14T15:09:31.000Z","body":"0 of 0 workflows are on","title":"Workflows"}]]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove args={} toast=["Workflow deleted"]
-  headless ok "Workflow deleted" unchanged
+  headless ok "Workflow deleted" #67e19d7b69
 save button={} toast=["Pick what starts it (When…)"]
-  headless ok "Pick what starts it (When…)" unchanged
+  headless ok "Pick what starts it (When…)" #67e19d7b69
 showYaml button={}
   /draft/yaml = ∅
-  headless ok "Done" #07498c0088
+  headless ok "Done" #40e876f70d
 
 ## expressions ×52
 {"@call":"addSeconds","args":{"seconds":5}} → "2026-03-14T15:09:31.000Z"

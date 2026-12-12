@@ -1,7 +1,7 @@
 # vocab-japanese — Kanji Tracker
 
 ## data
-start #5c8de68951 kanji:[3] draft:object ui:object view:object
+start #4bb69b4feb kanji:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","kanji":"勉強","reading":"benkyou","recall":…#92a0b02df4
 computed /view/s/count = 3
 computed /view/s/total = 11
@@ -9,7 +9,7 @@ computed /view/s/avg = 3.7
 computed /view/s/done = 1
 reload same; reopen same
 without /kanji: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,7 +69,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kanji = "勉強"
@@ -77,19 +77,19 @@ edit button={"id":"s3"} →edit
   /draft/recall = 2
   /draft/review = true
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Kanji deleted"]
-  headless ok "Kanji deleted" unchanged
+  headless ok "Kanji deleted" #67e19d7b69
 save button={} toast=["Kanji is required"]
-  headless ok "Kanji is required" unchanged
+  headless ok "Kanji is required" #67e19d7b69
 share button={} native=[["share","🈶 Kanji Tracker\n• 勉強\n• 水\n• 食べる"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /kanji/2/review = false
   /view/list/0/review = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🈶 Kan…#033ed9dd20 → "🈶 Kanji Tracker\n• 勉強\n• 水\n• 食べる"

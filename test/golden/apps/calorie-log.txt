@@ -1,7 +1,7 @@
 # calorie-log — Calorie Log
 
 ## data
-start #959cc82a36 foods:[36] myfoods:[5] weights:[8] waterlog:[10] exercise:[6] fasts:[4] fastcur:[0] goals:object prof:object stats:object rem:object ex:object draft:object ui:object view:object
+start #89dc67b60a foods:[36] myfoods:[5] weights:[8] waterlog:[10] exercise:[6] fasts:[4] fastcur:[0] goals:object prof:object stats:object rem:object ex:object draft:object ui:object view:object $me:object
 computed /view/today = []
 computed /view/m/Breakfast = []
 computed /view/m/Lunch = []
@@ -46,7 +46,7 @@ computed /view/calc/carbs = 214
 computed /view/macrokcal = [{"label":"Protein","value":0},{"label":"Carbs","value…#54cf474865
 reload same; reopen same
 without /foods: filled
-migrate 0→1: /$golden = 91; /$version = 1
+migrate 0→1: /$golden = 95; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -382,14 +382,14 @@ add_found args={} toast=["Added"] native=[["haptic",null]]
   /view/m/Breakfast = [{"at":"2026-03-14T15:09:26.000Z","carbs":0,"date":"20…#ce0429a424
   /view/streak = 1
   /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":0,"date":"20…#ce0429a424
-  headless ok "Added" #3c0c5edf6e
+  headless ok "Added" #9113bbdf3c
 add_now button={} →add
   /ui/meal/0 = "Snack"
-  headless ok "Done" #42f106fdf6
+  headless ok "Done" #f265ff0055
 add_open button={"meal":"Breakfast"} →add
-  headless ok "Done" #5c8c047a49
+  headless ok "Done" #9749fb0075
 add_scanned button={} toast=["Scan a barcode first"]
-  headless ok "Scan a barcode first" unchanged
+  headless ok "Scan a barcode first" #67e19d7b69
 again button={"carbs":54,"fat":7,"food":"Oatmeal and berries","kcal":320,"m…#c9707741af toast=["Added to today"] native=[["haptic",null]]
   /foods = [{"at":"2026-03-14T15:09:26.000Z","carbs":54,"date":"2…#47b4c8c2ae
   /stats/last = "2026-03-14"
@@ -411,15 +411,15 @@ again button={"carbs":54,"fat":7,"food":"Oatmeal and berries","kcal":320,"m…#c
   /view/streak = 1
   /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":54,"date":"2…#a00d7b1690
   /view/trend/13/value = 320
-  headless ok "Added to today" #1466959f7e
+  headless ok "Added to today" #cfeae98cbb
 ai_est button={} toast=["Describe what you ate first"]
-  headless ok "Describe what you ate first" unchanged
+  headless ok "Describe what you ate first" #67e19d7b69
 ai_use button={} toast=["Tap Estimate first"]
-  headless ok "Tap Estimate first" unchanged
+  headless ok "Tap Estimate first" #67e19d7b69
 apply button={} toast=["Daily target updated"] native=[["haptic",null]]
-  headless ok "Daily target updated" unchanged
+  headless ok "Daily target updated" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 coach button={}
   /ui/tip = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -434,26 +434,26 @@ edit button={"id":"f0b","meal":"Breakfast"} →edit
   /draft/kcal = 320
   /draft/protein = 11
   /ui/editing = "f0b"
-  headless ok "Done" #709a1a7c7f
+  headless ok "Done" #dad4f5f2b3
 ex_preset button={"kcal":120,"mins":30,"name":"Walk"}
   /ex/kcal = 120
   /ex/name = "Walk"
-  headless ok "Done" #8d064c8696
+  headless ok "Done" #86481151de
 ex_rm button={"id":"e5"}
   /exercise = [{"date":"2026-12-06","id":"e0","kcal":160,"mins":45,"…#f8f0128d49
   /view/exlist = [{"date":"2026-12-06","id":"e0","kcal":160,"mins":45,"…#f8f0128d49
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 ex_save button={} toast=["Enter the calories burned"]
-  headless ok "Enter the calories burned" unchanged
+  headless ok "Enter the calories burned" #67e19d7b69
 fast_done args={} toast=["Fast complete"] native=[["haptic",null]]
   /fastcur = ∅
   /fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#0b922c4a1e
   /view/fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#0b922c4a1e
-  headless ok "Fast complete" #8efc98ce7e
+  headless ok "Fast complete" #eeabff7570
 fast_toggle button={} toast=["Fast started"] native=[["notify",{"at":"2026-03-15T07:09:26.000Z","body":"You made it to 16 hours. Time to eat.","id":"fast","title":"Fast complete"}],["haptic",null]]
   /fastcur = [{"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07…#5ac3935013
   /view/fc = {"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07:…#7827b2b619
-  headless ok "Fast started" #c0a805f688
+  headless ok "Fast started" #30eccd1da1
 log_my button={"carbs":52,"fat":9,"kcal":340,"name":"Overnight oats","protein":14} toast=["Logged"] native=[["haptic",null]]
   /foods = [{"at":"2026-03-14T15:09:26.000Z","carbs":52,"date":"2…#2adfb61e95
   /stats/last = "2026-03-14"
@@ -475,7 +475,7 @@ log_my button={"carbs":52,"fat":9,"kcal":340,"name":"Overnight oats","protein":1
   /view/streak = 1
   /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":52,"date":"2…#fc5b3fbaab
   /view/trend/13/value = 340
-  headless ok "Logged" #d2ec5275b3
+  headless ok "Logged" #7f801b71aa
 log_plan args={} toast=["Logged from your plan"] native=[["haptic",null]]
   /foods = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#b0c358e201
   /stats/last = "2026-03-14"
@@ -483,17 +483,17 @@ log_plan args={} toast=["Logged from your plan"] native=[["haptic",null]]
   /view/list = [{"carbs":54,"date":"2026-12-07","fat":7,"food":"Oatme…#2471f07c89
   /view/streak = 1
   /view/today = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#e5542033f9
-  headless ok "Logged from your plan" #780c2b00c8
+  headless ok "Logged from your plan" #9ed2769d6f
 manual button={} →edit
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 rem_save button={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T12:30","body":"A minute now keeps the day honest.","id":"meals","repeat":"day","title":"Log your meals"}],["notif…#05a829ec46
-  headless ok "Reminders saved" unchanged
+  headless ok "Reminders saved" #67e19d7b69
 remove button={} toast=["Food deleted"]
-  headless ok "Food deleted" unchanged
+  headless ok "Food deleted" #67e19d7b69
 rm_my button={"id":"m1"} toast=["Removed from My foods"]
   /myfoods = [{"carbs":72,"fat":16,"id":"m2","kcal":620,"meal":"Lun…#d4a7439673
-  headless ok "Removed from My foods" unchanged
+  headless ok "Removed from My foods" #67e19d7b69
 rm_w button={"id":"w7"}
   /view/wchange = -1.5
   /view/wdesc = [{"date":"2026-12-05","id":"w6","kg":82.7},{"date":"20…#182bdeb975
@@ -502,27 +502,27 @@ rm_w button={"id":"w7"}
   /view/wlast/kg = 82.7
   /view/wsort = [{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#60852a04cd
   /weights = [{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#60852a04cd
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 save button={} toast=["Name the food first"]
-  headless ok "Name the food first" unchanged
+  headless ok "Name the food first" #67e19d7b69
 save_my button={} toast=["Name the food first"]
-  headless ok "Name the food first" unchanged
+  headless ok "Name the food first" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name,brands,nutriments"}]]
   /ui/code = "https://utopia.dev"
 search button={} toast=["Type a food to search"]
-  headless ok "Type a food to search" unchanged
+  headless ok "Type a food to search" #67e19d7b69
 steps button={} native=[["steps",null],["haptic",null]]
   /ui/steps = 4321
-  headless ok "Done" #89305e2bdc
+  headless ok "Done" #f51e81acf8
 water_down button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 water_up button={} native=[["haptic",null]]
   /view/s/water = 1
   /view/wt = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#22c0b080a1
   /waterlog = [{"date":"2026-12-07","glasses":6,"id":"h0"},{"date":"…#8279f925f5
-  headless ok "Done" #008aee852c
+  headless ok "Done" #ad23bb6c9a
 weigh button={} toast=["Enter your weight"]
-  headless ok "Enter your weight" unchanged
+  headless ok "Enter your weight" #67e19d7b69
 
 ## expressions ×136
 {"@call":"add","args":{"a":{"@call":"first…#31ba2cf89e → 16

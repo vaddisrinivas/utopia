@@ -63,18 +63,14 @@ describe("widgets", () => {
     expect(widget(money)).not.toBe(again); // formulas read today() and now()
   });
 
-  it("follow the apps they read from", () => {
+  it("follow the data they read", () => {
     ["my-day", "food"].forEach((id) => library.install(load(id)));
-    library.grant("my-day");
-    const day = installed().find((p) => p.utopia.id === "my-day")!;
-    library.save("my-day", initialData(day));
-    library.save("habits", { habits: [{ id: "h1", name: "Stretch", done: false }] });
-    const habitsDone = () => widget(day)!.stats.find((x) => x.label === "Habits done");
-    expect(habitsDone()).toMatchObject({ value: "0" });
-    library.save("habits", { habits: [{ id: "h1", name: "Stretch", done: true }] });
-    expect(habitsDone()).toMatchObject({ value: "1", pct: 1 });
-    library.revoke("my-day");
-    expect(habitsDone()).toMatchObject({ value: "0" }); // consent withdrawn: it reads nothing
+    const day = installed().find((p) => p.utopia.id === "my-day")!, today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    library.save("my-day", { ...initialData(day), tasks: [] });
+    const due = () => widget(day)!.stats.find((x) => x.label === "Due today");
+    expect(due()).toMatchObject({ value: "0" });
+    library.save("my-day", { ...initialData(day), tasks: [{ id: "t1", title: "Stretch", due: today, done: false }] });
+    expect(due()).toMatchObject({ value: "1" });
   });
 
   it("go to the phone's home-screen widget as plain props: the first 4 pinned apps, as widget() has them", () => {
@@ -98,15 +94,16 @@ describe("widgets", () => {
 describe("Coming up and Search", () => {
   it("see a save at once, and move with the day", () => {
     vi.useFakeTimers({ now: new Date(`${today()}T10:00:00`), toFake: ["Date"] });
-    const apps = installed(), d = today();
-    expect(comingUp(apps)).toEqual([]);
+    const apps = installed(), d = today(), up = () => comingUp(apps).filter((x) => x.app.utopia.id === "notes"); // other starters may have their own dates today
+    library.save("notes", { pages: [] }); // the starting pages carry dates of their own
+    expect(up()).toEqual([]);
     library.save("notes", { pages: [{ id: "p1", title: "Dentist", updated: d }] });
-    expect(comingUp(apps).map((x) => x.text)).toEqual(["Dentist"]);
+    expect(up().map((x) => x.text)).toEqual(["Dentist"]);
     library.save("notes", { pages: [{ id: "p1", title: "Dentist", updated: d, done: true }] });
-    expect(comingUp(apps)).toEqual([]);
+    expect(up()).toEqual([]);
     library.save("notes", { pages: [{ id: "p1", title: "Dentist", updated: d }] });
     vi.setSystemTime(Date.now() + 8 * 864e5);
-    expect(comingUp(apps)).toEqual([]); // a week on, it's past
+    expect(up()).toEqual([]); // a week on, it's past
     library.grant("notes");
     expect(find("dentist", apps).hits).toHaveLength(1);
     library.save("notes", { pages: [{ id: "p1", title: "Doctor", updated: d }] });

@@ -1,7 +1,7 @@
 # okr-company-priorities — Priority Stack
 
 ## data
-start #4588fe93a6 priorities:[3] draft:object ui:object view:object
+start #f8cfb5fd5f priorities:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","owner":"Raj","rank":2,"status":"At risk",…#26323f41d0
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -9,7 +9,7 @@ computed /view/s/avg = 2
 computed /view/chart = [{"label":"On track","value":4},{"label":"At risk","value":2}]
 reload same; reopen same
 without /priorities: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/owner = "Raj"
@@ -76,13 +76,13 @@ edit button={"id":"s2"} →edit
   /draft/status = "At risk"
   /draft/title = "Cut costs"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Priority deleted"]
-  headless ok "Priority deleted" unchanged
+  headless ok "Priority deleted" #67e19d7b69
 save button={} toast=["Priority is required"]
-  headless ok "Priority is required" unchanged
+  headless ok "Priority is required" #67e19d7b69
 share button={} native=[["share","🏔️ Priority Stack\n• Cut costs\n• Hire two\n• Launch v2"]]
 
 ## expressions ×14

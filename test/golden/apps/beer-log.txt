@@ -1,7 +1,7 @@
 # beer-log — Beer Log
 
 ## data
-start #43d68463e9 beers:[3] draft:object ui:object view:object
+start #f4852d7204 beers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-04","id":"s3","name":"Pilsner","rati…#0f9227f9ea
 computed /view/s/count = 3
 computed /view/s/total = 12
@@ -11,7 +11,7 @@ computed /view/s/week = 12
 computed /view/chart = [{"label":"IPA","value":4},{"label":"Stout","value":5}…#e77b5289a2
 reload same; reopen same
 without /beers: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -94,7 +94,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍺 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/date = "2026-12-04"
@@ -105,17 +105,17 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/style = "Lager"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Beer deleted"]
-  headless ok "Beer deleted" unchanged
+  headless ok "Beer deleted" #67e19d7b69
 save button={} toast=["Beer is required"]
-  headless ok "Beer is required" unchanged
+  headless ok "Beer is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🍺 Beer Log\n• Pilsner\n• Oatmeal stout\n• Hazy IPA"]]

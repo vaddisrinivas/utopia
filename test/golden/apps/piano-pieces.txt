@@ -1,7 +1,7 @@
 # piano-pieces — Piano Repertoire
 
 ## data
-start #ae111c320c pieces:[3] draft:object ui:object view:object
+start #e4a9c1f09f pieces:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bpm":60,"composer":"Debussy","id":"s1","piece":"Cla…#a466fc9eab
 computed /view/s/count = 3
 computed /view/s/total = 222
@@ -9,7 +9,7 @@ computed /view/s/avg = 74
 computed /view/chart = [{"label":"Learning","value":60},{"label":"Performance…#3719fec78e
 reload same; reopen same
 without /pieces: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/bpm = 60
   /draft/composer = "Debussy"
@@ -76,13 +76,13 @@ edit button={"id":"s1"} →edit
   /draft/piece = "Clair de Lune"
   /draft/status = "Learning"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Piece deleted"]
-  headless ok "Piece deleted" unchanged
+  headless ok "Piece deleted" #67e19d7b69
 save button={} toast=["Piece is required"]
-  headless ok "Piece is required" unchanged
+  headless ok "Piece is required" #67e19d7b69
 share button={} native=[["share","🎹 Piano Repertoire\n• Clair de Lune\n• Gymnopédie 1\n• Prelude in C"]]
 
 ## expressions ×14

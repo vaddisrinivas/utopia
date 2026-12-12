@@ -1,7 +1,7 @@
 # recipe-costing — Recipe Costing
 
 ## data
-start #7ced43dc88 recipes:[3] draft:object ui:object view:object
+start #c3913c1e28 recipes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":0.9,"id":"s2","menu":"Bakes","name":"Cinnamon…#b2b5e527a7
 computed /view/s/count = 3
 computed /view/s/total = 3.6
@@ -9,7 +9,7 @@ computed /view/s/avg = 1.2
 computed /view/chart = [{"label":"Drinks","value":1.1},{"label":"Bakes","valu…#360ed3d4f4
 reload same; reopen same
 without /recipes: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -91,15 +91,15 @@ edit button={"id":"s2"} →edit
   /draft/notes = "Flour, butter, cinnamon, sugar"
   /draft/photo = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Recipe deleted"]
-  headless ok "Recipe deleted" unchanged
+  headless ok "Recipe deleted" #67e19d7b69
 save button={} toast=["Recipe is required"]
-  headless ok "Recipe is required" unchanged
+  headless ok "Recipe is required" #67e19d7b69
 share button={} native=[["share","🍰 Recipe Costing\n• Cinnamon bun\n• Flat white\n• Gingerbread latte"]]
 
 ## expressions ×16

@@ -5,11 +5,11 @@
       "id": "app.file",
       "surface": "app",
       "title": "App file (.utopia.json)",
-      "version": "1.14.0",
+      "version": "1.15.0",
       "owner": "packages/spec/src/format.ts",
       "carries": "apps/*.utopia.json, the catalog, share and install, backups",
-      "schema": "docs/contracts/app.file/1.14.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/app.file/1.14.0.schema.json",
+      "schema": "docs/contracts/app.file/1.15.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.file/1.15.0.schema.json",
       "published": [
         "1.6.1",
         "1.7.0",
@@ -19,7 +19,8 @@
         "1.11.0",
         "1.12.0",
         "1.13.0",
-        "1.14.0"
+        "1.14.0",
+        "1.15.0"
       ],
       "compat": {
         "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
@@ -129,6 +130,147 @@
       "deprecation": "A deprecated field keeps working for at least 2 minor releases and 6 months, flagged by lint() the whole time; it is removed only with a major version.",
       "migrations": [],
       "goldens": "contracts/goldens/app.game"
+    },
+    {
+      "id": "app.web-game",
+      "surface": "app",
+      "title": "Web game entry (games/<id>/entry.json)",
+      "version": "1.0.0",
+      "owner": "src/games/entry.ts",
+      "carries": "games/<id>/entry.json, the games index's entries, \"Add a game\"",
+      "schema": "docs/contracts/app.web-game/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.web-game/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
+        "major": "Remove or rename a field, op or component; narrow a type; make an optional field required; change what an existing op means. Needs a migration that keeps every installed app and its data."
+      },
+      "deprecation": "A deprecated field keeps working for at least 2 minor releases and 6 months, flagged by lint() the whole time; it is removed only with a major version.",
+      "migrations": [],
+      "goldens": "contracts/goldens/app.web-game"
+    },
+    {
+      "id": "game.live",
+      "surface": "game",
+      "title": "Live play messages (controllers and the screen)",
+      "version": "1.0.0",
+      "owner": "src/utopia/live.ts",
+      "carries": "every message on a live-play data channel (ADR 0032): from a controller to the screen (btn, tap, pick, tilt, motion, hr, say, ping) and back (layout, players, tell, bye, pong); the shape a watch companion sends through its phone",
+      "schema": "docs/contracts/game.live/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/game.live/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, move kind, scoring rule or theme key. An older engine ignores what it does not know and still plays the game (the engine's manifest names what it lacks).",
+        "major": "Remove or rename a field; narrow a type; change what an existing rule means (so a game plays differently). Needs a migration that keeps every saved game and room playable."
+      },
+      "deprecation": "2 minor releases. A game in a room carries its own copy of the file, so a running game never changes under its players.",
+      "migrations": [],
+      "goldens": "contracts/goldens/game.live"
+    },
+    {
+      "id": "game.stack",
+      "surface": "game",
+      "title": "Stack game file (games/stack/games/<id>.stack.json)",
+      "version": "1.0.0",
+      "owner": "games/stack/schema.ts",
+      "carries": "the game file the Stack engine reads: games/stack/games/*.stack.json, a game pasted into the engine",
+      "schema": "docs/contracts/game.stack/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/game.stack/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, move kind, scoring rule or theme key. An older engine ignores what it does not know and still plays the game (the engine's manifest names what it lacks).",
+        "major": "Remove or rename a field; narrow a type; change what an existing rule means (so a game plays differently). Needs a migration that keeps every saved game and room playable."
+      },
+      "deprecation": "2 minor releases. A game in a room carries its own copy of the file, so a running game never changes under its players.",
+      "migrations": [],
+      "goldens": "contracts/goldens/game.stack"
+    },
+    {
+      "id": "game.build",
+      "surface": "game",
+      "title": "Build kit file (games/build/games/<id>.build.json)",
+      "version": "1.0.0",
+      "owner": "games/build/schema.ts",
+      "carries": "the kit the Build engine reads: games/build/games/*.build.json, a kit pasted into the engine",
+      "schema": "docs/contracts/game.build/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/game.build/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, move kind, scoring rule or theme key. An older engine ignores what it does not know and still plays the game (the engine's manifest names what it lacks).",
+        "major": "Remove or rename a field; narrow a type; change what an existing rule means (so a game plays differently). Needs a migration that keeps every saved game and room playable."
+      },
+      "deprecation": "2 minor releases. A game in a room carries its own copy of the file, so a running game never changes under its players.",
+      "migrations": [],
+      "goldens": "contracts/goldens/game.build"
+    },
+    {
+      "id": "game.move",
+      "surface": "game",
+      "title": "Move routine file (games/move/games/<id>.move.json)",
+      "version": "1.0.0",
+      "owner": "games/move/schema.ts",
+      "carries": "the routine the Move engine reads: games/move/games/*.move.json, a routine pasted into the engine",
+      "schema": "docs/contracts/game.move/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/game.move/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, move kind, scoring rule or theme key. An older engine ignores what it does not know and still plays the game (the engine's manifest names what it lacks).",
+        "major": "Remove or rename a field; narrow a type; change what an existing rule means (so a game plays differently). Needs a migration that keeps every saved game and room playable."
+      },
+      "deprecation": "2 minor releases. A game in a room carries its own copy of the file, so a running game never changes under its players.",
+      "migrations": [],
+      "goldens": "contracts/goldens/game.move"
+    },
+    {
+      "id": "game.tap",
+      "surface": "game",
+      "title": "Tap game file (games/tap/games/<id>.tap.json)",
+      "version": "1.0.0",
+      "owner": "games/tap/schema.ts",
+      "carries": "the game file the Tap engine reads: games/tap/games/*.tap.json, a game pasted into the engine, a challenge link's game",
+      "schema": "docs/contracts/game.tap/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/game.tap/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, move kind, scoring rule or theme key. An older engine ignores what it does not know and still plays the game (the engine's manifest names what it lacks).",
+        "major": "Remove or rename a field; narrow a type; change what an existing rule means (so a game plays differently). Needs a migration that keeps every saved game and room playable."
+      },
+      "deprecation": "2 minor releases. A game in a room carries its own copy of the file, so a running game never changes under its players.",
+      "migrations": [],
+      "goldens": "contracts/goldens/game.tap"
+    },
+    {
+      "id": "game.board",
+      "surface": "game",
+      "title": "Board game file (games/board/games/<id>.board.json)",
+      "version": "1.1.0",
+      "owner": "games/board/schema.ts",
+      "carries": "the game file the Board engine reads: games/board/games/*.board.json, a game pasted into the engine, the copy of the file a room carries",
+      "schema": "docs/contracts/game.board/1.1.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/game.board/1.1.0.schema.json",
+      "published": [
+        "1.0.0",
+        "1.1.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field, move kind, scoring rule or theme key. An older engine ignores what it does not know and still plays the game (the engine's manifest names what it lacks).",
+        "major": "Remove or rename a field; narrow a type; change what an existing rule means (so a game plays differently). Needs a migration that keeps every saved game and room playable."
+      },
+      "deprecation": "2 minor releases. A game in a room carries its own copy of the file, so a running game never changes under its players.",
+      "migrations": [],
+      "goldens": "contracts/goldens/game.board"
     },
     {
       "id": "data.sync.snapshot",

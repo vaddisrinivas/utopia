@@ -1,14 +1,14 @@
 # song-wishlist — Song Wishlist
 
 ## data
-start #e87a64a7a7 songs:[3] draft:object ui:object view:object
+start #388433e45a songs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"artist":"The Beatles","difficulty":"Medium","id":"s…#e14a2d2e76
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Medium","value":1},{"label":"Easy","value":…#3d7c09d4ca
 reload same; reopen same
 without /songs: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,26 +69,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/artist = "The Beatles"
   /draft/difficulty = "Medium"
   /draft/id = "s1"
   /draft/song = "Blackbird"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Song deleted"]
-  headless ok "Song deleted" unchanged
+  headless ok "Song deleted" #67e19d7b69
 save button={} toast=["Song is required"]
-  headless ok "Song is required" unchanged
+  headless ok "Song is required" #67e19d7b69
 share button={} native=[["share","🎶 Song Wishlist\n• Blackbird\n• Bohemian Rhapsody\n• Hallelujah"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /songs/0/learned = true
   /view/list/0/learned = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🎶 Son…#e5e79482cc → "🎶 Song Wishlist\n• Blackbird\n• Bohemian Rhap…#f6f9599e46

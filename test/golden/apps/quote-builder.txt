@@ -1,7 +1,7 @@
 # quote-builder — Quote Builder
 
 ## data
-start #09d3015254 quotes:[3] draft:object ui:object view:object
+start #84d287838d quotes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":900,"id":"s3","project":"Photo shoot","sent…#798263e80b
 computed /view/s/count = 3
 computed /view/s/total = 7200
@@ -11,7 +11,7 @@ computed /view/s/week = 7200
 computed /view/chart = [{"label":"Sent","value":4800},{"label":"Accepted","va…#51b78f852f
 reload same; reopen same
 without /quotes: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧮 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/amount = 900
   /draft/id = "s3"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/sent = "2026-12-05"
   /draft/status = "Draft"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/sent = "2026-03-14"
-  headless ok "Done" #8aabe579d4
+  headless ok "Done" #c297595381
 remove button={} toast=["Quote deleted"]
-  headless ok "Quote deleted" unchanged
+  headless ok "Quote deleted" #67e19d7b69
 save button={} toast=["Project is required"]
-  headless ok "Project is required" unchanged
+  headless ok "Project is required" #67e19d7b69
 share button={} native=[["share","🧮 Quote Builder\n• Photo shoot\n• Website rebuild\n• Brand kit"]]
 
 ## expressions ×20

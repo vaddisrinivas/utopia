@@ -1312,7 +1312,87 @@
      "to": ""
     }
    ]
-  }
+  },
+  "settings": [
+   {
+    "label": "Focus minutes",
+    "type": "number",
+    "path": "/cfg/mins",
+    "min": 5,
+    "max": 90,
+    "step": 5,
+    "default": 25
+   },
+   {
+    "label": "Break minutes",
+    "type": "number",
+    "path": "/cfg/brk",
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "default": 5
+   },
+   {
+    "label": "Long break minutes",
+    "type": "number",
+    "path": "/cfg/long",
+    "min": 10,
+    "max": 45,
+    "step": 5,
+    "default": 15
+   },
+   {
+    "label": "Long break after this many rounds",
+    "type": "number",
+    "path": "/cfg/every",
+    "min": 2,
+    "max": 6,
+    "step": 1,
+    "default": 4
+   },
+   {
+    "label": "Daily goal (min)",
+    "type": "number",
+    "path": "/cfg/goal",
+    "min": 30,
+    "max": 300,
+    "step": 15,
+    "default": 120
+   },
+   {
+    "label": "Working on",
+    "type": "choice",
+    "path": "/cfg/tag",
+    "options": [
+     {
+      "label": "Writing",
+      "value": "Writing"
+     },
+     {
+      "label": "Code",
+      "value": "Code"
+     },
+     {
+      "label": "Study",
+      "value": "Study"
+     },
+     {
+      "label": "Design",
+      "value": "Design"
+     },
+     {
+      "label": "Admin",
+      "value": "Admin"
+     },
+     {
+      "label": "Reading",
+      "value": "Reading"
+     }
+    ],
+    "default": "Writing",
+    "hint": "A timer keeps the end time, so it still rings when the app is closed. Open the app and tap Finish & log to record it."
+   }
+  ]
  },
  "messages": [
   {
@@ -2043,8 +2123,7 @@
       "component": "Row",
       "children": [
        "n_hist",
-       "n_stats",
-       "n_set"
+       "n_stats"
       ],
       "align": "center",
       "justify": "spaceBetween"
@@ -2086,25 +2165,6 @@
       "id": "n_stats_t",
       "component": "Text",
       "text": "Stats"
-     },
-     {
-      "id": "n_set",
-      "component": "Button",
-      "child": "n_set_t",
-      "action": {
-       "event": {
-        "name": "go",
-        "context": {
-         "to": "settings"
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "n_set_t",
-      "component": "Text",
-      "text": "Settings"
      },
      {
       "id": "music_h",
@@ -2586,169 +2646,6 @@
         }
        }
       },
-      "variant": "caption"
-     }
-    ]
-   }
-  },
-  {
-   "version": "1.0",
-   "createSurface": {
-    "surfaceId": "settings",
-    "catalogId": "https://utopia.dev/catalog/v1",
-    "components": [
-     {
-      "id": "root",
-      "component": "Column",
-      "children": [
-       "bar",
-       "card",
-       "hint"
-      ]
-     },
-     {
-      "id": "bar",
-      "component": "Row",
-      "children": [
-       "back",
-       "title"
-      ],
-      "align": "center"
-     },
-     {
-      "id": "back",
-      "component": "Button",
-      "child": "back_t",
-      "action": {
-       "event": {
-        "name": "back"
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "back_t",
-      "component": "Text",
-      "text": "← Back"
-     },
-     {
-      "id": "title",
-      "component": "Text",
-      "text": "## Settings",
-      "weight": 1
-     },
-     {
-      "id": "card",
-      "component": "Card",
-      "child": "card_col"
-     },
-     {
-      "id": "card_col",
-      "component": "Column",
-      "children": [
-       "s_m",
-       "s_b",
-       "s_l",
-       "s_e",
-       "s_g",
-       "s_tag"
-      ]
-     },
-     {
-      "id": "s_m",
-      "component": "Slider",
-      "label": "Focus minutes",
-      "min": 5,
-      "max": 90,
-      "steps": 17,
-      "value": {
-       "@path": "/cfg/mins"
-      }
-     },
-     {
-      "id": "s_b",
-      "component": "Slider",
-      "label": "Break minutes",
-      "min": 1,
-      "max": 20,
-      "steps": 19,
-      "value": {
-       "@path": "/cfg/brk"
-      }
-     },
-     {
-      "id": "s_l",
-      "component": "Slider",
-      "label": "Long break minutes",
-      "min": 10,
-      "max": 45,
-      "steps": 7,
-      "value": {
-       "@path": "/cfg/long"
-      }
-     },
-     {
-      "id": "s_e",
-      "component": "Slider",
-      "label": "Long break after this many rounds",
-      "min": 2,
-      "max": 6,
-      "steps": 4,
-      "value": {
-       "@path": "/cfg/every"
-      }
-     },
-     {
-      "id": "s_g",
-      "component": "Slider",
-      "label": "Daily goal (min)",
-      "min": 30,
-      "max": 300,
-      "steps": 18,
-      "value": {
-       "@path": "/cfg/goal"
-      }
-     },
-     {
-      "id": "s_tag",
-      "component": "ChoicePicker",
-      "label": "Working on",
-      "displayStyle": "chips",
-      "variant": "mutuallyExclusive",
-      "value": {
-       "@path": "/cfg/tag"
-      },
-      "options": [
-       {
-        "label": "Writing",
-        "value": "Writing"
-       },
-       {
-        "label": "Code",
-        "value": "Code"
-       },
-       {
-        "label": "Study",
-        "value": "Study"
-       },
-       {
-        "label": "Design",
-        "value": "Design"
-       },
-       {
-        "label": "Admin",
-        "value": "Admin"
-       },
-       {
-        "label": "Reading",
-        "value": "Reading"
-       }
-      ]
-     },
-     {
-      "id": "hint",
-      "component": "Text",
-      "text": "A timer keeps the end time, so it still rings when the app is closed. Open the app and tap Finish & log to record it.",
       "variant": "caption"
      }
     ]

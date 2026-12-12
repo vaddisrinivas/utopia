@@ -1,7 +1,7 @@
 # recallcards-exam-bank — Exam Question Bank
 
 ## data
-start #931d384b04 questions:[3] draft:object ui:object view:object
+start #06d4cf2366 questions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","q":"Analyse a metaphor","retry":true,"sco…#ece2487f8b
 computed /view/s/count = 3
 computed /view/s/total = 23
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Science","value":7},{"label":"Maths","value…#27cacb6f9b
 reload same; reopen same
 without /questions: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/q = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -97,21 +97,21 @@ edit button={"id":"s3"} →edit
   /draft/score = 6
   /draft/subject = "English"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Question deleted"]
-  headless ok "Question deleted" unchanged
+  headless ok "Question deleted" #67e19d7b69
 save button={} toast=["Question is required"]
-  headless ok "Question is required" unchanged
+  headless ok "Question is required" #67e19d7b69
 share button={} native=[["share","📝 Exam Question Bank\n• Analyse a metaphor\n• Explain osmosis\n• Solve 3x+5=20"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /questions/2/retry = false
   /view/list/0/retry = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

@@ -1,7 +1,7 @@
 # scalebook-practice — Practice Journal
 
 ## data
-start #339219f4e5 sessions:[3] draft:object ui:object view:object
+start #65da35729d sessions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-04","focus":"Sight-reading","id":"s3"…#676ffdd5eb
 computed /view/s/count = 3
 computed /view/s/total = 70
@@ -11,7 +11,7 @@ computed /view/s/week = 70
 computed /view/chart = [{"label":"Repertoire","value":30},{"label":"Scales","…#e6ffbba89c
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -94,7 +94,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎹 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/day = "2026-12-04"
@@ -105,17 +105,17 @@ edit button={"id":"s3"} →edit
   /draft/piece = "Sonatina"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" unchanged
+  headless ok "Session deleted" #67e19d7b69
 save button={} toast=["Piece is required"]
-  headless ok "Piece is required" unchanged
+  headless ok "Piece is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🎹 Practice Journal\n• Sonatina\n• C major scales\n• Clair de Lune"]]

@@ -1,7 +1,7 @@
 # car-service — Car Service
 
 ## data
-start #38bbf34c18 jobs:[3] draft:object ui:object view:object
+start #9301eae249 jobs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":"$520","day":"2026-11-15","id":"s3","job":"Wi…#0e38e53049
 computed /view/s/count = 3
 computed /view/s/total = 145400
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 145400
 reload same; reopen same
 without /jobs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚗 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cost = "$520"
   /draft/day = "2026-11-15"
@@ -91,16 +91,16 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Job deleted"]
-  headless ok "Job deleted" unchanged
+  headless ok "Job deleted" #67e19d7b69
 save button={} toast=["Job is required"]
-  headless ok "Job is required" unchanged
+  headless ok "Job is required" #67e19d7b69
 share button={} native=[["share","🚗 Car Service\n• Winter tyres\n• Oil change\n• Front brake pads"]]
 
 ## expressions ×19

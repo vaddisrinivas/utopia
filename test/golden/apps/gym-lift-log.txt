@@ -1,7 +1,7 @@
 # gym-lift-log — Lift Log
 
 ## data
-start #cf4b844911 lifts:[147] exercises:[24] routines:[9] programs:[4] sessions:[9] body:[8] cfg:object ui:object draft:object xdraft:object bdraft:object view:object
+start #8ea4ab19a8 lifts:[147] exercises:[24] routines:[9] programs:[4] sessions:[9] body:[8] cfg:object ui:object draft:object xdraft:object bdraft:object view:object $me:object
 computed /view/exn = "Back squat"
 computed /view/exlist = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#d911d95d8c
 computed /view/wk = [{"custom":false,"e1rm":93.3,"id":"x2","inc":2.5,"kg":…#92a257eb04
@@ -51,7 +51,7 @@ computed /view/pl/left = "Bar totals 100 kg."
 computed /view/sug = []
 reload same; reopen same
 without /lifts: filled
-migrate 0→1: /$golden = 79; /$version = 1
+migrate 0→1: /$golden = 83; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -392,7 +392,7 @@ newer data kept: 2
 
 ## actions
 body_cancel button={}
-  headless ok "Done" #ef06e54f68
+  headless ok "Done" #3cd77ef397
 body_edit button={"id":"b8"} →body_add
   /bdraft/arm = 37.8
   /bdraft/chest = 105.5
@@ -401,18 +401,18 @@ body_edit button={"id":"b8"} →body_add
   /bdraft/waist = 85.2
   /bdraft/weight = 81.6
   /ui/bedit = "b8"
-  headless ok "Done" #44f088846b
+  headless ok "Done" #244ebe7a6f
 body_new button={} →body_add
   /bdraft/date = "2026-03-14"
-  headless ok "Done" #453aacd1d7
+  headless ok "Done" #60a5118a71
 body_remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #ef06e54f68
+  headless ok "Entry deleted" #3cd77ef397
 body_save button={} toast=["Enter your weight"]
-  headless ok "Enter your weight" #ef06e54f68
+  headless ok "Enter your weight" #3cd77ef397
 cancel_log button={}
-  headless ok "Done" #ef06e54f68
+  headless ok "Done" #3cd77ef397
 chart_home button={} →chart
-  headless ok "Done" #ef06e54f68
+  headless ok "Done" #3cd77ef397
 coach button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -428,7 +428,7 @@ edit_log button={"id":"l131","muscle":"Legs"} →log
   /draft/warm = true
   /ui/editing = "l131"
   /view/sug = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#0814fed944
-  headless ok "Done" #c617e9c4d0
+  headless ok "Done" #967b2e9afa
 ex_chart button={"name":"Leg press"} →chart
   /ui/ex/0 = "Leg press"
   /view/exdata/0/e1rm = 193.3
@@ -504,7 +504,7 @@ ex_chart button={"name":"Leg press"} →chart
   /view/exi/sets = 3
   /view/exi/tags = "#legs #lower"
   /view/exn = "Leg press"
-  headless ok "Done" #e8d0f8685b
+  headless ok "Done" #3bc37b427d
 finish button={} toast=["Workout logged"] native=[["notify",{"cancel":"rest"}],["awake",false],["haptic",null],["speak","Workout logged. Nice work."]]
   /cfg/last = 1
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#9687004774
@@ -518,7 +518,7 @@ finish button={} toast=["Workout logged"] native=[["notify",{"cancel":"rest"}],[
   /view/s/mins = 709
   /view/s/n = 18
 lib_cancel button={}
-  headless ok "Done" #ef06e54f68
+  headless ok "Done" #3cd77ef397
 lib_edit button={"id":"x1","muscle":"Legs"} →exercise
   /ui/xedit = "x1"
   /xdraft/custom = false
@@ -534,13 +534,13 @@ lib_edit button={"id":"x1","muscle":"Legs"} →exercise
   /xdraft/ss = ""
   /xdraft/ssn = 0
   /xdraft/tags = "#legs #fa #fb #lower"
-  headless ok "Done" #2fac762c01
+  headless ok "Done" #3ef843455a
 lib_new button={} →exercise
-  headless ok "Done" #ef06e54f68
+  headless ok "Done" #3cd77ef397
 lib_remove button={} toast=["Exercise deleted"]
-  headless ok "Exercise deleted" #ef06e54f68
+  headless ok "Exercise deleted" #3cd77ef397
 lib_save button={} toast=["Name the exercise"]
-  headless ok "Name the exercise" #ef06e54f68
+  headless ok "Name the exercise" #3cd77ef397
 log_ex button={"id":"x1"} →log
   /draft/date = "2026-03-14"
   /draft/kg = 105
@@ -561,7 +561,7 @@ log_ex button={"id":"x1"} →log
   /ui/cur/ssn = 0
   /ui/cur/tags = "#legs #fa #fb #lower"
   /view/sug = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#0814fed944
-  headless ok "Done" #4146630056
+  headless ok "Done" #5f5cdf99fa
 log_set button={"id":"x2"} toast=["🏆 New personal record"] native=[["haptic",null],["notify",{"at":"2026-03-14T15:10:56.000Z","body":"Next set","id":"rest","title":"Rest over"}],["awake",null]]
   /exercises/1/e1rm = 96.3
   /exercises/1/pr = 82.5
@@ -602,16 +602,16 @@ log_set button={"id":"x2"} toast=["🏆 New personal record"] native=[["haptic",
   /view/work = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#59bdc01f1a
 new_log button={} →log
   /draft/date = "2026-03-14"
-  headless ok "Done" #b13675c935
+  headless ok "Done" #b29388e512
 pick_ex args={}
   /draft/kg = ∅
   /draft/muscle = [null]
   /draft/name = ∅
   /draft/reps = ∅
   /ui/cur = ∅
-  headless ok "Done" #b2e1f3ddfc
+  headless ok "Done" #ca44b97389
 plates button={} →plates
-  headless ok "Done" #ef06e54f68
+  headless ok "Done" #3cd77ef397
 plates_for button={"kg":82.5} →plates
   /ui/plate = 82.5
   /view/pl/left = "Bar totals 82.5 kg."
@@ -627,31 +627,31 @@ plates_for button={"kg":82.5} →plates
   /view/pl/side = 31.25
   /view/pl/text = "1 × 25 kg  1 × 5 kg  1 × 1.25 kg  "
   /view/pl/total = 82.5
-  headless ok "Done" #a8fcba9064
+  headless ok "Done" #8f289926c0
 programs button={} →programs
-  headless ok "Done" #ef06e54f68
+  headless ok "Done" #3cd77ef397
 remove_log button={} toast=["Set deleted"]
-  headless ok "Set deleted" #ef06e54f68
+  headless ok "Set deleted" #3cd77ef397
 rest_done button={} toast=["Rest over"] native=[["haptic",null],["speak","Rest over. Next set."]]
-  headless ok "Rest over" #ef06e54f68
+  headless ok "Rest over" #3cd77ef397
 rest_start button={} native=[["notify",{"at":"2026-03-14T15:10:56.000Z","body":"Next set","id":"rest","title":"Rest over"}],["awake",null],["haptic",null]]
   /ui/end = "2026-03-14T15:10:56.000Z"
 rest_stop button={} native=[["notify",{"cancel":"rest"}],["awake",false]]
 save_log button={} toast=["Pick or type an exercise"]
-  headless ok "Pick or type an exercise" #ef06e54f68
+  headless ok "Pick or type an exercise" #3cd77ef397
 share button={} native=[["share","🏋️ Legs · 68 min · 15 sets · 11618 kg volume\n• Back squat\n• Romanian deadlift\n• Leg press\n• Leg curl\n• Calf raise"]]
 start_free button={} →workout
   /ui/order = 0
   /ui/routine = "Free workout"
   /ui/tag = ""
   /view/wk = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#56e8fdb6d8
-  headless ok "Done" #a414fce6a4
+  headless ok "Done" #a29d333a94
 start_program button={"name":"Push Pull Legs"} toast=["Push Pull Legs started"] native=[["haptic",null]]
   /cfg/last = 0
   /view/after = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr…#8d57a19c05
-  headless ok "Sample started" #68d64e096d
+  headless ok "Sample started" #c4c8bcc31e
 start_routine button={"name":"Push","order":1,"tag":"#push"} →workout
-  headless ok "Done" #aab0c67786
+  headless ok "Done" #b3948e964d
 warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]]
   /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#7a2616976f
   /ui/cur/custom = false
@@ -668,7 +668,7 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
   /ui/cur/ss = ""
   /ui/cur/ssn = 0
   /ui/cur/tags = "#push #fa #upper"
-  headless ok "Warm-up ramp logged" #5bb4e03bcb
+  headless ok "Warm-up ramp logged" #450f46fc09
 
 ## expressions ×155
 {"@call":"add","args":{"a":{"@call":"count…#1b970beae8 → 17

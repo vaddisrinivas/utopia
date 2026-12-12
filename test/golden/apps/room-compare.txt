@@ -1,7 +1,7 @@
 # room-compare — Room Compare
 
 ## data
-start #bbba9b6e22 options:[3] draft:object ui:object view:object
+start #8b88f287f6 options:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Airport","breakfast":false,"id":"s3","name":…#c4e4bb767c
 computed /view/s/count = 3
 computed /view/s/total = 365
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Center","value":120},{"label":"Beach","valu…#caca06e215
 reload same; reopen same
 without /options: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,26 +74,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/area = "Airport"
   /draft/id = "s3"
   /draft/name = "Airport Stay"
   /draft/price = 85
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Option deleted"]
-  headless ok "Option deleted" unchanged
+  headless ok "Option deleted" #67e19d7b69
 save button={} toast=["Hotel is required"]
-  headless ok "Hotel is required" unchanged
+  headless ok "Hotel is required" #67e19d7b69
 share button={} native=[["share","🛏️ Room Compare\n• Airport Stay\n• Harbor Inn\n• Sea Breeze"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /options/2/breakfast = true
   /view/list/0/breakfast = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

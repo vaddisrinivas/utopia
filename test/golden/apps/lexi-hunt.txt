@@ -1,7 +1,7 @@
 # lexi-hunt — Lexi Hunt
 
 ## data
-start #aac1dbd641 words:[40] guesses:[0] history:[4] stats:object ui:object view:object
+start #486f21f206 words:[40] guesses:[0] history:[4] stats:object ui:object view:object $me:object
 computed /view/typed = "_ _ _ _ _"
 computed /view/answer = "PLANT"
 computed /view/left = 6
@@ -9,7 +9,7 @@ computed /view/dist = [{"label":"3","value":1},{"label":"4","value":2},{"lab…#
 computed /view/rate = 100
 reload same; reopen same
 without /words: filled
-migrate 0→1: /$golden = 35; /$version = 1
+migrate 0→1: /$golden = 39; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -95,18 +95,18 @@ newer data kept: 2
 
 ## actions
 del button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 enter button={} toast=["Five letters, please"]
-  headless ok "Five letters, please" unchanged
+  headless ok "Five letters, please" #67e19d7b69
 key button={"k":"Q"}
   /ui/g = ["Q"]
   /view/typed = "Q"
-  headless ok "Done" #abe61135ab
+  headless ok "Done" #56f4f9245c
 new button={} toast=["New word — six tries"]
   /ui/pick/id = "w0"
   /ui/pick/l = ["P","L","A","N","T"]
   /ui/pick/set = [{"l":"P"},{"l":"L"},{"l":"A"},{"l":"N"},{"l":"T"}]
-  headless ok "New word — six tries" #132522244d
+  headless ok "New word — six tries" #3dc22c0af8
 share button={} native=[["share","Lexi Hunt: 4/4 found · streak 4 🔤"]]
 
 ## expressions ×28

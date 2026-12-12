@@ -1,7 +1,7 @@
 # loan-lent — Loans Lent
 
 ## data
-start #cc130db14d loans:[3] draft:object ui:object view:object
+start #7f3829ed95 loans:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":40,"due":"2026-11-30","id":"s2","person":"N…#1d3642d271
 computed /view/s/count = 3
 computed /view/s/total = 740
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /loans: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🤲 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/amount = 40
   /draft/due = "2026-11-30"
@@ -85,20 +85,20 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/repaid = true
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Loan deleted"]
-  headless ok "Loan deleted" unchanged
+  headless ok "Loan deleted" #67e19d7b69
 save button={} toast=["Person is required"]
-  headless ok "Person is required" unchanged
+  headless ok "Person is required" #67e19d7b69
 share button={} native=[["share","🤲 Loans Lent\n• Neighbour Ellie\n• Cousin Raj\n• Old friend Mo"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /loans/1/repaid = false
   /view/list/0/repaid = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

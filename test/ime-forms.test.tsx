@@ -83,12 +83,13 @@ describe("TextField action while composing", () => {
 describe("long and mixed-direction text", () => {
   it("a clamped Text expands on tap and cuts again", async () => {
     await mount([{ id: "root", component: "Text", text: "x".repeat(200), maxLines: 1 }]);
-    const t = screen.getByText("x".repeat(200));
-    expect(t.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(t);
-    expect(screen.getByText("x".repeat(200)).getAttribute("aria-expanded")).toBe("true");
+    const clamp = () => /textOverflow|lineClamp/.test(screen.getByText("x".repeat(200)).className) ? "cut" : "all"; // plain text carries no aria-expanded (not valid ARIA on it); the clamp itself shows the state
+    const cut = clamp();
+    expect(cut).toBe("cut");
     fireEvent.click(screen.getByText("x".repeat(200)));
-    expect(screen.getByText("x".repeat(200)).getAttribute("aria-expanded")).toBe("false");
+    expect(clamp()).not.toBe(cut);
+    fireEvent.click(screen.getByText("x".repeat(200)));
+    expect(clamp()).toBe(cut);
   });
   it("text and fields take their own direction on the web", async () => {
     await mount(field(), { v: "అ" });

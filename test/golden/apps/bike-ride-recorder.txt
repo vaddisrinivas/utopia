@@ -1,7 +1,7 @@
 # bike-ride-recorder — Ride Recorder
 
 ## data
-start #94ad1a0b37 rides:[4] draft:object ui:object view:object
+start #c7b040d902 rides:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"climb":420,"date":"2026-12-07","id":"s4","km":38,"m…#39d8fd66a9
 computed /view/s/count = 4
 computed /view/s/total = 157
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 157
 reload same; reopen same
 without /rides: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -100,7 +100,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚴 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/climb = 420
   /draft/code = ∅
@@ -113,21 +113,21 @@ edit button={"id":"s4"} →edit
   /draft/place = ∅
   /draft/remind = ∅
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 look button={"code":""} toast=["Scan a code first"]
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Ride deleted"]
-  headless ok "Ride deleted" unchanged
+  headless ok "Ride deleted" #67e19d7b69
 save button={} toast=["Ride is required"]
-  headless ok "Ride is required" unchanged
+  headless ok "Ride is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🚴 Ride Recorder\n• Gravel spin\n• Hill club ride\n• Commute\n• Coast loop"]]

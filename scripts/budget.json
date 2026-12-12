@@ -1,8 +1,8 @@
 {
   "growth": 10,
   "slowdown": 5,
-  "webGzipKB": 3712,
-  "webEntryGzipKB": 2117,
+  "webGzipKB": 4564,
+  "webEntryGzipKB": 2087,
   "toolFamilyGzipKB": 2801,
   "toolFamilyLoadMs": 125
 }

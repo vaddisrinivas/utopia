@@ -1,7 +1,7 @@
 # referral-ledger — Referral Ledger
 
 ## data
-start #47ec79b5c3 referrals:[3] draft:object ui:object view:object
+start #1c283d82cd referrals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","lead":"Pixel Print","referrer":"Dan K.","…#cb1d1ecef8
 computed /view/s/count = 3
 computed /view/s/total = 8200
@@ -9,7 +9,7 @@ computed /view/s/avg = 2733.3
 computed /view/s/done = 1
 reload same; reopen same
 without /referrals: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/contact = ∅
   /draft/id = "s2"
@@ -89,20 +89,20 @@ edit button={"id":"s2"} →edit
   /draft/referrer = "Dan K."
   /draft/value = 1200
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Referral deleted"]
-  headless ok "Referral deleted" unchanged
+  headless ok "Referral deleted" #67e19d7b69
 save button={} toast=["Referred by is required"]
-  headless ok "Referred by is required" unchanged
+  headless ok "Referred by is required" #67e19d7b69
 share button={} native=[["share","🔗 Referral Ledger\n• Dan K.\n• Nora\n• Sara Lopez"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /referrals/1/thanked = true
   /view/list/0/thanked = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/referrer = "Ada Lovelace"

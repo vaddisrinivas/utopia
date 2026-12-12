@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Move: a rhythm workout in 2D, 3D, VR and AR. A routine is one JSON file.">
+<title>Move</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="stage"><canvas id="c2d" aria-label="The lanes"></canvas><div id="c3d" hidden></div></div>
+<div class="top">
+  <div class="glass title"><h1 id="name">Move</h1><p id="tagline" class="muted"></p></div>
+  <div class="tools">
+    <div class="seg" id="views" role="tablist" aria-label="View"><button data-v="2d" class="on" role="tab">2D</button><button data-v="3d" role="tab">3D</button></div>
+    <span id="xr"></span>
+    <button class="btn glass" id="b-sound" aria-label="Sound">♪</button>
+    <button class="btn glass" id="b-menu" aria-label="Menu">☰</button>
+  </div>
+</div>
+<div class="hud glass" id="hud">
+  <div><b data-k="score">0</b><span>Score</span></div>
+  <div><b data-k="combo">x1</b><span>Streak <i data-k="streak">0</i></span></div>
+  <div><b data-k="acc">100%</b><span data-k="section">Get ready</span></div>
+</div>
+<div id="flash" aria-live="polite"></div>
+<div class="prog"><i id="prog"></i></div>
+<button class="duck glass" id="duck">Hold to duck</button>
+<noscript>Move needs JavaScript.</noscript>
+<script>/*SHIM*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

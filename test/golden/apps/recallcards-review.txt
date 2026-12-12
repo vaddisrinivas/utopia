@@ -1,7 +1,7 @@
 # recallcards-review — Review Tally
 
 ## data
-start #b28f84b5c0 review days:[3] draft:object ui:object view:object
+start #c862f62646 review days:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cards":50,"correct":38,"day":"2026-12-05","id":"s3"…#f799da3e91
 computed /view/s/count = 3
 computed /view/s/total = 125
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /review days: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -92,11 +92,11 @@ bump button={"id":"s3","v":50} native=[["haptic",null]]
   /view/list/0/cards = 51
   /view/s/avg = 42
   /view/s/total = 126
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔁 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cards = 50
   /draft/correct = 38
@@ -106,20 +106,20 @@ edit button={"id":"s3"} →edit
   /draft/place = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Review day deleted"]
-  headless ok "Review day deleted" unchanged
+  headless ok "Review day deleted" #67e19d7b69
 save button={} toast=["Day is required"]
-  headless ok "Day is required" unchanged
+  headless ok "Day is required" #67e19d7b69
 share button={} native=[["share","🔁 Review Tally\n• 2026-12-05\n• 2026-12-04\n• 2026-12-03"]]
 
 ## expressions ×23

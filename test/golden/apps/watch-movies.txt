@@ -1,7 +1,7 @@
 # watch-movies — Movie Watchlist
 
 ## data
-start #9321e6701c movies:[3] draft:object ui:object view:object
+start #c5ae090b0a movies:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","rating":8,"seen":true,"service":"Netflix"…#93cf0a0802
 computed /view/s/count = 3
 computed /view/s/total = 17
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Prime","value":9},{"label":"Netflix","value…#015ced15f3
 reload same; reopen same
 without /movies: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/photo = ∅
@@ -88,21 +88,21 @@ edit button={"id":"s2"} →edit
   /draft/service = "Netflix"
   /draft/title = "Dune Part Two"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Movie deleted"]
-  headless ok "Movie deleted" unchanged
+  headless ok "Movie deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 share button={} native=[["share","🎬 Movie Watchlist\n• Dune Part Two\n• Past Lives\n• Perfect Days"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /movies/1/seen = false
   /view/list/0/seen = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["🎬 Mov…#e6fc511c44 → "🎬 Movie Watchlist\n• Dune Part Two\n• Past Li…#59643897ce

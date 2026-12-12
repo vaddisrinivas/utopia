@@ -1,7 +1,7 @@
 # pixelpile-sessions — Play Log
 
 ## data
-start #89702def21 sessions:[3] draft:object ui:object view:object
+start #b5525a1d13 sessions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-05","game":"Hollow Depths","id":"s3",…#213cc592ac
 computed /view/s/count = 3
 computed /view/s/total = 270
@@ -11,7 +11,7 @@ computed /view/s/week = 270
 computed /view/chart = [{"label":"Fun","value":90},{"label":"Chill","value":6…#b0cd8c693d
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🕹️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-05"
   /draft/game = "Hollow Depths"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/mood = "Stuck"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" unchanged
+  headless ok "Session deleted" #67e19d7b69
 save button={} toast=["Game is required"]
-  headless ok "Game is required" unchanged
+  headless ok "Game is required" #67e19d7b69
 share button={} native=[["share","🕹️ Play Log\n• Hollow Depths\n• Tiny Kingdom\n• Hollow Depths"]]
 
 ## expressions ×20

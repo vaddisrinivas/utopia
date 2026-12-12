@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "id": "ultimate-tic-tac-toe",
+  "name": "Ultimate Tic-Tac-Toe",
+  "tagline": "Nine small boards, one big one.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Crosses",
+      "Noughts"
+    ]
+  },
+  "rules": {
+    "module": "ultimate"
+  },
+  "look": {
+    "squares": [
+      "#e8e1d2",
+      "#e8e1d2"
+    ],
+    "frame": "#6b5b45",
+    "accent": "#e6a23c"
+  },
+  "text": {
+    "rules": [
+      "The board is nine small tic-tac-toe boards.",
+      "Where you play inside a small board decides which small board your opponent plays next.",
+      "Win a small board with three in a row. Win three small boards in a row to win the game.",
+      "If you are sent to a finished board, you may play anywhere open."
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 # calm-guided-playlist — Guided Session Playlist
 
 ## data
-start #793e457977 sessions:[4] draft:object ui:object view:object
+start #2144640b9b sessions:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s1","mins":20,"name":"Body scan f…#7d128621fa
 computed /view/s/count = 4
 computed /view/s/total = 53
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Sleep","value":20},{"label":"Stress","value…#358e7a3ad8
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,26 +74,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/mins = 20
   /draft/name = "Body scan for sleep"
   /draft/theme = "Sleep"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" unchanged
+  headless ok "Session deleted" #67e19d7b69
 save button={} toast=["Session is required"]
-  headless ok "Session is required" unchanged
+  headless ok "Session is required" #67e19d7b69
 share button={} native=[["share","🎧 Guided Session Playlist\n• Body scan for sleep\n• Deep focus\n• Morning gratitude\n• Ten minute reset"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /sessions/0/done = true
   /view/list/0/done = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

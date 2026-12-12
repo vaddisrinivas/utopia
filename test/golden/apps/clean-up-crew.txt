@@ -1,7 +1,7 @@
 # clean-up-crew — Cleanup Crews
 
 ## data
-start #7c1cbb741b crews:[3] draft:object ui:object view:object
+start #57c30e9d72 crews:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bags":0,"done":false,"id":"s2","lead":"Sal","zone":…#21b6ab896f
 computed /view/s/count = 3
 computed /view/s/total = 17
@@ -9,7 +9,7 @@ computed /view/s/avg = 5.7
 computed /view/s/done = 1
 reload same; reopen same
 without /crews: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,25 +69,25 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/lead = "Sal"
   /draft/zone = "Boat ramp"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Crew deleted"]
-  headless ok "Crew deleted" unchanged
+  headless ok "Crew deleted" #67e19d7b69
 save button={} toast=["Zone is required"]
-  headless ok "Zone is required" unchanged
+  headless ok "Zone is required" #67e19d7b69
 share button={} native=[["share","🧹 Cleanup Crews\n• Boat ramp\n• Dunes\n• North beach"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /crews/1/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🧹 Cle…#304ccecc61 → "🧹 Cleanup Crews\n• Boat ramp\n• Dunes\n• North beach"

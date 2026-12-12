@@ -1,14 +1,14 @@
 # solecase-pairs — Sole Case
 
 ## data
-start #02caeace80 pairs:[3] draft:object ui:object view:object
+start #f33ceb010a pairs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"brand":"White/Green","id":"s1","name":"Court Classi…#f734d2d8a6
 computed /view/s/count = 3
 computed /view/s/total = 27
 computed /view/s/avg = 9
 reload same; reopen same
 without /pairs: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -64,7 +64,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/brand = "White/Green"
   /draft/id = "s1"
@@ -72,13 +72,13 @@ edit button={"id":"s1"} →edit
   /draft/paid = 90
   /draft/size = 9
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Pair deleted"]
-  headless ok "Pair deleted" unchanged
+  headless ok "Pair deleted" #67e19d7b69
 save button={} toast=["Pair is required"]
-  headless ok "Pair is required" unchanged
+  headless ok "Pair is required" #67e19d7b69
 share button={} native=[["share","👟 Sole Case\n• Court Classic\n• High Top\n• Trail Runner"]]
 
 ## expressions ×12

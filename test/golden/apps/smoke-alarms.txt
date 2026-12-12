@@ -1,7 +1,7 @@
 # smoke-alarms — Alarm Checks
 
 ## data
-start #975809e314 alarms:[3] draft:object ui:object view:object
+start #ce6799c7f0 alarms:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","kind":"Smoke","ok":true,"spot":"Hallway u…#7640828602
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Smoke","value":1},{"label":"Combo","value":…#f2d3943197
 reload same; reopen same
 without /alarms: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚨 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/kind = "Smoke"
@@ -88,20 +88,20 @@ edit button={"id":"s1"} →edit
   /draft/spot = "Hallway upstairs"
   /draft/tested = "2026-11-01"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/tested = "2026-03-14"
-  headless ok "Done" #2601fbad9e
+  headless ok "Done" #6ca5251ad4
 remove button={} toast=["Alarm deleted"]
-  headless ok "Alarm deleted" unchanged
+  headless ok "Alarm deleted" #67e19d7b69
 save button={} toast=["Location is required"]
-  headless ok "Location is required" unchanged
+  headless ok "Location is required" #67e19d7b69
 share button={} native=[["share","🚨 Alarm Checks\n• Hallway upstairs\n• Kitchen\n• Basement"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /alarms/0/ok = false
   /view/list/0/ok = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#d45ce92be0 → false

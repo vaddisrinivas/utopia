@@ -1,14 +1,14 @@
 # lunchbox-planner — Lunchbox Planner
 
 ## data
-start #29b885937f lunches:[3] draft:object ui:object view:object
+start #f531d7c99b lunches:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"Mon","id":"s1","kid":"Ava","meal":"Cheese wra…#04c989d3ac
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Mon","value":1},{"label":"Tue","value":1},{…#60b080742b
 reload same; reopen same
 without /lunches: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,7 +69,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/day = "Mon"
   /draft/id = "s1"
@@ -77,19 +77,19 @@ edit button={"id":"s1"} →edit
   /draft/meal = "Cheese wrap + grapes"
   /draft/packed = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Lunch deleted"]
-  headless ok "Lunch deleted" unchanged
+  headless ok "Lunch deleted" #67e19d7b69
 save button={} toast=["Lunch is required"]
-  headless ok "Lunch is required" unchanged
+  headless ok "Lunch is required" #67e19d7b69
 share button={} native=[["share","🍱 Lunchbox Planner\n• Cheese wrap + grapes\n• Hummus pitta\n• Pasta salad"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /lunches/0/packed = false
   /view/list/0/packed = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🍱 Lun…#3fdd6ab232 → "🍱 Lunchbox Planner\n• Cheese wrap + grapes\n•…#dc2bc8ee91

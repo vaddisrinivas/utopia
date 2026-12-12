@@ -1,13 +1,13 @@
 # client-jobs — Clients & Jobs
 
 ## data
-start #894a79e47c clients:[2] jobs:[2] draft:object ui:object view:object $model:object
+start #a4e51f777b clients:[2] jobs:[2] draft:object ui:object view:object $me:object $model:object
 computed /view/impact = {"archive":[],"blocked":[],"canDelete":true,"cascade":…#2e15362528
 computed /view/blocked = 0
 computed /view/who = ["Alder Bakery","Birch Studio"]
 reload same; reopen same
 without /clients: filled
-migrate 0→1: /$golden = 33; /$version = 1
+migrate 0→1: /$golden = 37; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,18 +83,18 @@ newer data kept: 2
 ## actions
 advance button={"id":"j1","status":"booked"}
   /jobs/0/status = "done"
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 askDelete button={"id":"c1"} →confirm
   /ui/del = "c1"
   /view/blocked = 2
   /view/impact/blocked = [{"count":2,"field":"client","list":"jobs"}]
   /view/impact/canDelete = false
   /view/impact/total = 2
-  headless ok "Done" #c693e0ba11
+  headless ok "Done" #d359396b37
 cancel button={}
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 doDelete button={} toast=["Client deleted"]
-  headless ok "Client deleted" #4a753f32d1
+  headless ok "Client deleted" #81bc50f9af
 editJob button={"id":"j1"} →job
   /draft/j/amount = 420
   /draft/j/client = "c1"
@@ -105,19 +105,19 @@ editJob button={"id":"j1"} →job
   /draft/j/title = "Weekend catering"
   /ui/editing = "j1"
   /view/who = ["Alder Bakery"]
-  headless ok "Done" #f109c360bc
+  headless ok "Done" #c76f7c257c
 newClient button={} →client
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 newJob button={"client":"c1"} →job
   /draft/j/client = "c1"
   /view/who = ["Alder Bakery"]
-  headless ok "Done" #09f35fb612
+  headless ok "Done" #d180c271b9
 removeJob button={}
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 saveClient button={} toast=["Fix the marked fields first"]
-  headless ok "Fix the marked fields first" #4a753f32d1
+  headless ok "Fix the marked fields first" #81bc50f9af
 saveJob button={} toast=["Fix the marked fields first"]
-  headless ok "Fix the marked fields first" #4a753f32d1
+  headless ok "Fix the marked fields first" #81bc50f9af
 
 ## expressions ×22
 {"@call":"deleteImpact","args":{"id":{"@pa…#3a3ad8d089 → {"archive":[],"blocked":[],"canDelete":true,"c…#2e15362528

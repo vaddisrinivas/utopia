@@ -1,7 +1,7 @@
 # kid-bank — Kid Bank
 
 ## data
-start #b4539718a6 kids:[2] tx:[8] cfg:object draft:object ui:object view:object
+start #ef9f401233 kids:[2] tx:[8] cfg:object draft:object ui:object view:object $me:object
 computed /view/kid = {"goal":60,"goalName":"Roller skates","id":"k0","name":"Mia"}
 computed /view/tx = [{"amount":-6,"date":"2026-12-03","id":"t7","kid":"Mia…#9b00ff53bd
 computed /view/bal = 14
@@ -13,7 +13,7 @@ computed /view/split = [{"label":"Mia","value":14},{"label":"Leo","value":10.5}]
 computed /view/pts = 25
 reload same; reopen same
 without /kids: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,15 +72,13 @@ newer data kept: 2
         Text#b_rem_t text="Weekly reminder"
       Button#b_share action=share{} variant="borderless"
         Text#b_share_t text="Share"
-      Button#b_set action=go{"to":"settings"} variant="borderless"
+      Button#b_set action=go{"to":"kids"} variant="borderless"
         Text#b_set_t text="Settings"
     Plot#split variant="pie" title="Family savings" data=[{"label":"Mia","value":14},{"label":"Leo","value":10.5}] labelKey="label" valueKey="value"
 
-## screen settings
+## screen kids
   Column#root
-    Text#t text="## Bank rules"
-    Slider#al label="Weekly allowance" min=1 max=20 steps=1 value=5
-    Slider#rt label="Interest per payout (%)" min=0 max=10 steps=1 value=2
+    Text#t text="## Kids"
     TextField#f_kid label="Add a kid" variant="shortText" value="" placeholder="Sam"
     Button#b_kid action=addKid{} variant="borderless"
       Text#b_kid_t text="Add kid"
@@ -89,7 +87,7 @@ newer data kept: 2
 
 ## actions
 addKid button={} toast=["Type a name"]
-  headless ok "Type a name" #2d92cbb901
+  headless ok "Type a name" #25dbacf424
 allowance button={} toast=["Paid 5 to everyone"] native=[["haptic",null]]
   /tx = [{"amount":5,"date":"2026-11-22","id":"t0","kid":"Mia"…#a3356d6755
   /view/bal = 19
@@ -99,14 +97,14 @@ allowance button={} toast=["Paid 5 to everyone"] native=[["haptic",null]]
   /view/split/1/value = 15.5
   /view/total = 34.5
   /view/tx = [{"amount":-6,"date":"2026-12-03","id":"t7","kid":"Mia…#dc8d94bcb5
-  headless ok "Paid 5 to everyone" #5401e31bd2
+  headless ok "Paid 5 to everyone" #b239ec2a8f
 goal button={} toast=["New goal set"]
   /kids/0/goal = 0
   /kids/0/goalName = ""
   /view/kid/goal = 0
   /view/kid/goalName = ""
   /view/left = -14
-  headless ok "New goal set" #0a490d57e2
+  headless ok "New goal set" #20cd80a6a4
 interest button={} toast=["Interest paid — money grows when you leave it!"]
   /tx = [{"amount":5,"date":"2026-11-22","id":"t0","kid":"Mia"…#ddbfdf2c6e
   /view/bal = 14.28
@@ -116,13 +114,13 @@ interest button={} toast=["Interest paid — money grows when you leave it!"]
   /view/split/1/value = 10.71
   /view/total = 24.99
   /view/tx = [{"amount":-6,"date":"2026-12-03","id":"t7","kid":"Mia…#9163a6b02d
-  headless ok "Interest paid — money grows when you leave it!" #e8c313a912
+  headless ok "Interest paid — money grows when you leave it!" #a78a99df35
 money button={"dir":1} toast=["Enter an amount"]
-  headless ok "Enter an amount" #2d92cbb901
+  headless ok "Enter an amount" #25dbacf424
 pickKid button={"id":"k0"} native=[["haptic",null]]
-  headless ok "Done" #4b51392491
+  headless ok "Done" #eef58f9771
 remind button={} toast=["Reminder in a week"] native=[["notify",{"at":"2026-03-21T15:09:26.000Z","body":"It's allowance day 💰","title":"Kid Bank"}]]
-  headless ok "Reminder in a week" #2d92cbb901
+  headless ok "Reminder in a week" #25dbacf424
 share button={} native=[["share","💰 Mia has 14 saved — 46 to go for the Roller skates"]]
 
 ## expressions ×36

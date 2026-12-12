@@ -1,14 +1,14 @@
 # hearth-birthday-party — Birthday Party Plan
 
 ## data
-start #0767742feb tasks:[3] draft:object ui:object view:object
+start #8bd0401dc3 tasks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"due":"2026-12-08","id":"s1","task":"Boo…#7de719b5ab
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -93,7 +93,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥳 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/done = true
@@ -103,23 +103,23 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/task = "Book venue"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" unchanged
+  headless ok "Task deleted" #67e19d7b69
 save button={} toast=["Task is required"]
-  headless ok "Task is required" unchanged
+  headless ok "Task is required" #67e19d7b69
 share button={} native=[["share","🥳 Birthday Party Plan\n• Book venue\n• Order cake\n• Buy goodie bags"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /tasks/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/task = "Ada Lovelace"

@@ -1417,11 +1417,6 @@
      }
     }
    ],
-   "done": [
-    {
-     "back": true
-    }
-   ],
    "all_rooms": [
     {
      "set": "/ui/room",
@@ -1471,7 +1466,26 @@
     "text": "name",
     "file": "photo"
    }
-  }
+  },
+  "settings": [
+   {
+    "label": "season",
+    "type": "choice",
+    "path": "/settings/season",
+    "options": [
+     {
+      "label": "Growing (spring, summer)",
+      "value": "growing"
+     },
+     {
+      "label": "Resting (autumn, winter)",
+      "value": "resting"
+     }
+    ],
+    "default": "growing",
+    "hint": "Plants drink less in autumn and winter. Resting stretches every interval by half from the next watering."
+   }
+  ]
  },
  "messages": [
   {
@@ -1653,7 +1667,6 @@
       "component": "Row",
       "children": [
        "wx_btn",
-       "settings",
        "share",
        "add"
       ],
@@ -1683,28 +1696,6 @@
       "id": "wx_btn_i",
       "component": "Icon",
       "name": "cloud"
-     },
-     {
-      "id": "settings",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "settings_i",
-      "action": {
-       "event": {
-        "name": "go",
-        "context": {
-         "to": "settings"
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Season"
-      }
-     },
-     {
-      "id": "settings_i",
-      "component": "Icon",
-      "name": "settings"
      },
      {
       "id": "share",
@@ -2943,70 +2934,6 @@
       "id": "cancel_t",
       "component": "Text",
       "text": "Cancel"
-     }
-    ]
-   }
-  },
-  {
-   "version": "1.0",
-   "createSurface": {
-    "surfaceId": "settings",
-    "catalogId": "https://utopia.dev/catalog/v1",
-    "components": [
-     {
-      "id": "root",
-      "component": "Column",
-      "children": [
-       "title",
-       "tip",
-       "season",
-       "done"
-      ]
-     },
-     {
-      "id": "title",
-      "component": "Text",
-      "text": "## Season"
-     },
-     {
-      "id": "tip",
-      "component": "Text",
-      "text": "Plants drink less in autumn and winter. Resting stretches every interval by half from the next watering.",
-      "variant": "caption"
-     },
-     {
-      "id": "season",
-      "component": "ChoicePicker",
-      "displayStyle": "chips",
-      "value": {
-       "@path": "/settings/season"
-      },
-      "options": [
-       {
-        "label": "Growing (spring, summer)",
-        "value": "growing"
-       },
-       {
-        "label": "Resting (autumn, winter)",
-        "value": "resting"
-       }
-      ]
-     },
-     {
-      "id": "done",
-      "component": "Button",
-      "child": "done_t",
-      "action": {
-       "event": {
-        "name": "done"
-       }
-      },
-      "variant": "primary"
-     },
-     {
-      "id": "done_t",
-      "component": "Text",
-      "text": "Done"
      }
     ]
    }

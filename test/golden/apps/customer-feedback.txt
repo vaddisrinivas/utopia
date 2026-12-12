@@ -1,7 +1,7 @@
 # customer-feedback — Customer Feedback
 
 ## data
-start #f9eac65298 comments:[3] draft:object ui:object view:object
+start #a357e9b19a comments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"actioned":false,"date":"2026-12-05","id":"s3","mood…#202c78ae13
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Complaint","value":2},{"label":"Love","value":1}]
 reload same; reopen same
 without /comments: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -91,7 +91,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💬 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/date = "2026-12-05"
@@ -100,21 +100,21 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/summary = "Wait was long"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Comment deleted"]
-  headless ok "Comment deleted" unchanged
+  headless ok "Comment deleted" #67e19d7b69
 save button={} toast=["Comment is required"]
-  headless ok "Comment is required" unchanged
+  headless ok "Comment is required" #67e19d7b69
 share button={} native=[["share","💬 Customer Feedback\n• Wait was long\n• Loved the new menu\n• Coffee was cold"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /comments/2/actioned = true
   /view/list/0/actioned = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/summary = "Ada Lovelace"

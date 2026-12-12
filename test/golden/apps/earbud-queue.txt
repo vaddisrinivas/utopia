@@ -1,7 +1,7 @@
 # earbud-queue — Earbud Queue
 
 ## data
-start #dfffeae83d episodes:[3] draft:object ui:object view:object
+start #145cd2f89d episodes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","mins":55,"show":"True Echoes","status":"D…#8998a51f75
 computed /view/s/count = 3
 computed /view/s/total = 115
@@ -9,7 +9,7 @@ computed /view/s/avg = 38.3
 computed /view/chart = [{"label":"Queued","value":42},{"label":"Listening","v…#7a0e0e6f3a
 reload same; reopen same
 without /episodes: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/mins = 55
@@ -76,13 +76,13 @@ edit button={"id":"s3"} →edit
   /draft/status = "Done"
   /draft/title = "Lost Tapes"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Episode deleted"]
-  headless ok "Episode deleted" unchanged
+  headless ok "Episode deleted" #67e19d7b69
 save button={} toast=["Episode is required"]
-  headless ok "Episode is required" unchanged
+  headless ok "Episode is required" #67e19d7b69
 share button={} native=[["share","🎧 Earbud Queue\n• Lost Tapes\n• Market Moves\n• The Deep Sea"]]
 
 ## expressions ×14

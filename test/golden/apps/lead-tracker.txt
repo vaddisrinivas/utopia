@@ -1,7 +1,7 @@
 # lead-tracker — Lead Tracker
 
 ## data
-start #72da1c5bcf leads:[3] draft:object ui:object view:object
+start #fefc2a3fba leads:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"company":"Pixel Print","id":"s2","next":"2026-12-07…#b0bf823ef3
 computed /view/s/count = 3
 computed /view/s/total = 10400
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Demo","value":5400},{"label":"New","value":…#d3ecddacb2
 reload same; reopen same
 without /leads: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧲 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/company = "Pixel Print"
   /draft/contact = ∅
@@ -97,14 +97,14 @@ edit button={"id":"s2"} →edit
   /draft/stage = "New"
   /draft/value = 1200
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/next = "2026-03-14"
-  headless ok "Done" #b752415a51
+  headless ok "Done" #b8a4d90e6b
 remove button={} toast=["Lead deleted"]
-  headless ok "Lead deleted" unchanged
+  headless ok "Lead deleted" #67e19d7b69
 save button={} toast=["Company is required"]
-  headless ok "Company is required" unchanged
+  headless ok "Company is required" #67e19d7b69
 share button={} native=[["share","🧲 Lead Tracker\n• Pixel Print\n• Greenway Foods\n• Halo Gym"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

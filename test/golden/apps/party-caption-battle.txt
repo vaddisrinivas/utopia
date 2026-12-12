@@ -1,7 +1,7 @@
 # party-caption-battle — Caption Battle
 
 ## data
-start #fcc2764d7d sessions:[0] moves:[0] prompts:[8] draft:object ui:object view:object $session:object
+start #9d8686e34f sessions:[0] moves:[0] prompts:[8] draft:object ui:object view:object $me:object $session:object
 computed /view/cur = ∅
 computed /view/live = {"accepted":[],"done":false,"label":"Write a caption",…#e5e94d3489
 computed /view/s = {"accepted":[],"done":false,"label":"Write a caption",…#e5e94d3489
@@ -16,7 +16,7 @@ computed /view/score = []
 computed /view/writing = true
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 45; /$version = 1
+migrate 0→1: /$golden = 49; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -96,30 +96,30 @@ branch button={} toast=["Branched: the first session is untouched"]
   /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"b11803582","nam…#50106cc416
   /view/live/sid = "b11803582"
   /view/s/sid = "b11803582"
-  headless ok "Branched: the first session is untouched" #38ff32d20d
+  headless ok "Branched: the first session is untouched" #ea5f63746d
 caption button={} toast=["Write a caption in the writing phase"]
-  headless ok "Write a caption in the writing phase" #2a882c84e2
+  headless ok "Write a caption in the writing phase" #e8f80509f6
 close button={}
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 delPrompt button={"id":"1"}
   /prompts = [{"id":"2","text":"Caption this: the moment the spaghe…#fd4934d05f
   /view/prompt/id = "4"
   /view/prompt/text = "Caption this: grandma's first day on a skateboard."
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 exportAll button={} native=[["shareFile",{"name":"party-caption-battle-all.jsonl","text":"\n"}]]
 exportOne button={} native=[["shareFile",{"name":"party-caption-battle-session.jsonl","text":"\n"}]]
 next button={} toast=["Everyone votes first"]
-  headless ok "Everyone votes first" #2a882c84e2
+  headless ok "Everyone votes first" #e8f80509f6
 now button={}
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 open args={} →play
   /ui/sid = ∅
-  headless ok "Done" #ca4bda1afa
+  headless ok "Done" #75c689d23f
 savePrompt button={}
   /prompts = [{"id":"1","text":"Caption this: a cat in a boardroom,…#eaeda47d70
   /view/prompt/id = "2"
   /view/prompt/text = "Caption this: the moment the spaghetti hits the ceiling."
-  headless ok "Done" #a5ef174d59
+  headless ok "Done" #d707c3047b
 start button={} →play native=[["haptic",null]]
   /draft/id = "g624418206"
   /draft/seed = "624418206"
@@ -136,17 +136,17 @@ start button={} →play native=[["haptic",null]]
   /view/s/seed = "624418206"
   /view/s/sid = "g624418206"
   /view/s/waiting = ["Ann","Ben","Cy"]
-  headless ok "Done" #d13649fd54
+  headless ok "Done" #ea10fb45b0
 view args={}
   /ui/at = ∅
-  headless ok "Done" #5a541487b8
+  headless ok "Done" #8922c21fa4
 vote args={} native=[["haptic",null]]
   /moves = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"","i…#1341d68fe6
   /view/live/rejected = [{"by":"","id":"-1-","why":"not a player"}]
   /view/mine = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"","i…#1341d68fe6
   /view/nrej = 1
   /view/s/rejected = [{"by":"","id":"-1-","why":"not a player"}]
-  headless ok "Done" #4cc484814f
+  headless ok "Done" #f8000698fc
 
 ## expressions ×37
 {"@call":"and","args":{"values":[{"@path":…#9ec4850089 → false

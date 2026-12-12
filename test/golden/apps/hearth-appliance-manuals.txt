@@ -1,14 +1,14 @@
 # hearth-appliance-manuals — Manual Shelf
 
 ## data
-start #ebd5ecf6ce appliances:[3] draft:object ui:object view:object
+start #cd6aa550af appliances:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"appliance":"Dishwasher","bought":"2024-05-03","id":…#2dbb685bc1
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 0
 reload same; reopen same
 without /appliances: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📚 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -96,16 +96,16 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/bought = "2026-03-14"
-  headless ok "Done" #9c650ccd13
+  headless ok "Done" #6a69d12867
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Appliance deleted"]
-  headless ok "Appliance deleted" unchanged
+  headless ok "Appliance deleted" #67e19d7b69
 save button={} toast=["Appliance is required"]
-  headless ok "Appliance is required" unchanged
+  headless ok "Appliance is required" #67e19d7b69
 share button={} native=[["share","📚 Manual Shelf\n• Dishwasher\n• Fridge\n• Oven"]]
 
 ## expressions ×18

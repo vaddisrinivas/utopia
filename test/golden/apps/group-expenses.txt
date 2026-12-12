@@ -1,7 +1,7 @@
 # group-expenses — Group Expenses
 
 ## data
-start #14c3f496a3 members:[4] groups:[2] settings:object expenses:[6] splits:[27] payments:[1] draft:object pay:object ui:object view:object
+start #646843a4e2 members:[4] groups:[2] settings:object expenses:[6] splits:[27] payments:[1] draft:object pay:object ui:object view:object $me:object
 computed /view/s/me = -214.33
 computed /view/s/total = 841
 computed /view/s/week = 841
@@ -22,7 +22,7 @@ computed /view/draftSharesTotal = 0
 computed /view/meText = "You owe the group. Tap Settle up to see who to pay."
 reload same; reopen same
 without /members: filled
-migrate 0→1: /$golden = 66; /$version = 1
+migrate 0→1: /$golden = 70; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -33,12 +33,6 @@ newer data kept: 2
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Expense"
-    Row#sharebar align="center"
-      List#sharebar__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar__bt text="👥 Invite"
     Row#stats align="center"
       Stat#st_me label="My balance" value="-$214"
       Stat#st_total label="Group spend" value="$841"
@@ -218,26 +212,26 @@ newer data kept: 2
 ## actions
 add_group button={} toast=["Type a group name first."]
   /ui/err = "Type a group name first."
-  headless ok "Type a group name first." #6799d0913a
+  headless ok "Type a group name first." #79f6bcaee2
 add_member button={} toast=["Type a name first."]
   /ui/err = "Type a name first."
-  headless ok "Type a name first." #fd58fd3b5a
+  headless ok "Type a name first." #d8c3d45943
 all_groups button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 del_group button={"id":"g1","value":"Cabin trip"} toast=["Expenses still use Cabin trip."]
-  headless ok "Group removed." unchanged
+  headless ok "Group removed." #67e19d7b69
 del_member button={"id":"m1","value":"Me"} toast=["Me stays: that's you."]
   /ui/err = "Me stays: that's you."
-  headless ok "Removed from the group." unchanged
+  headless ok "Removed from the group." #67e19d7b69
 del_payment button={"id":"pay1"} toast=["Payment removed."]
   /payments = []
   /splits = [{"exp":"x6","id":"s1","net":-15,"person":"Me"},{"exp"…#1c5ada823e
   /view/payments = []
-  headless ok "Payment removed." unchanged
+  headless ok "Payment removed." #67e19d7b69
 done button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"x6"} →add
   /draft/amount = 45
   /draft/date = "2026-12-05"
@@ -264,33 +258,32 @@ edit button={"id":"x6"} →add
   /view/draftPeopleCount = 3
   /view/draftShare = 15
   /view/draftSharesTotal = 45
-  headless ok "That expense is gone." #d61e24cdb5
-invite button={} native=[["invite",null]]
+  headless ok "That expense is gone." #8815db9218
 members button={} →members
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 new button={} →add
   /draft/date = "2026-03-14"
   /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#410499882c
   /view/draftSharesTotal = 4
-  headless ok "Done" #ec2d561270
+  headless ok "Done" #2f6e5566be
 nudge button={"name":"Me","net":-214.32999999999998} toast=["That's you."]
   /ui/amt = 214.33
   /ui/err = "That's you."
 pay_new button={} →pay
   /pay/date = "2026-03-14"
-  headless ok "Done" #5e79897683
+  headless ok "Done" #5f7fe65021
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 record args={} toast=["Nothing to record."]
-  headless ok "Recorded: Sample paid Sample 3." #36fdc0f573
+  headless ok "Recorded: Sample paid Sample 3." #1bc88c84eb
 remove button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 save button={} toast=["Add what it was for."]
   /ui/err = "Add what it was for."
-  headless ok "Add what it was for." #431710a209
+  headless ok "Add what it was for." #64081ecc0f
 save_payment button={} toast=["Choose who got the money."]
   /ui/err = "Choose who got the money."
-  headless ok "Choose who got the money." #4bffdc2c1b
+  headless ok "Choose who got the money." #8c638440c5
 settle_up button={} →settle
   /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"9bbcf47d3a95cb…#ecb8190f8f
   /ui/cur = 40.34
@@ -300,7 +293,7 @@ settle_up button={} →settle
   /ui/d/net = -40.34
   /ui/pay = 40.34
   /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#d78967bc11
-  headless ok "Done" #986295c02b
+  headless ok "Done" #5c0b01c8e5
 share button={} native=[["share","💸 Group Expenses: settle up\n• Me pays Alex 181.17\n• Me pays Bri 33.16\n• Chris pays Bri 40.34"]]
   /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"8664e8db87e847…#c751572c3b
   /ui/cur = 40.34

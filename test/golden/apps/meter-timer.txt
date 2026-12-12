@@ -1,7 +1,7 @@
 # meter-timer — Meter Timer
 
 ## data
-start #3a6e342533 meters:[3] draft:object ui:object view:object
+start #81b72f8b6b meters:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":4,"date":"2026-12-01","id":"s1","place":"Elm …#e6a9dc690a
 computed /view/s/count = 3
 computed /view/s/total = 24
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Short","value":4},{"label":"Standard","valu…#4a5a8cc8e4
 reload same; reopen same
 without /meters: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏲️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/cost = 4
   /draft/date = "2026-12-01"
@@ -86,14 +86,14 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/zone = "Short"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Meter deleted"]
-  headless ok "Meter deleted" unchanged
+  headless ok "Meter deleted" #67e19d7b69
 save button={} toast=["Place is required"]
-  headless ok "Place is required" unchanged
+  headless ok "Place is required" #67e19d7b69
 share button={} native=[["share","⏲️ Meter Timer\n• Elm St\n• Main St\n• Dock Lot"]]
 
 ## expressions ×19

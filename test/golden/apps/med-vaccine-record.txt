@@ -1,7 +1,7 @@
 # med-vaccine-record — Vaccine Record
 
 ## data
-start #27221e8c29 vaccines:[3] draft:object ui:object view:object
+start #68d01af363 vaccines:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"given":"2026-12-03","id":"s3","name":"…#87107afa4a
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /vaccines: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -93,7 +93,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💉 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/given = "2026-12-03"
@@ -103,17 +103,17 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/given = "2026-03-14"
-  headless ok "Done" #3effb3d61f
+  headless ok "Done" #2b181101e9
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Vaccine deleted"]
-  headless ok "Vaccine deleted" unchanged
+  headless ok "Vaccine deleted" #67e19d7b69
 save button={} toast=["Vaccine is required"]
-  headless ok "Vaccine is required" unchanged
+  headless ok "Vaccine is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","💉 Vaccine Record\n• Travel typhoid\n• Tetanus\n• Flu shot"]]
@@ -121,7 +121,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /vaccines/2/done = true
   /view/list/0/done = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×27
 {"@call":"and","args":{"values":[{"@path":…#2d90b6f761 → false

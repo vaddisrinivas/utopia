@@ -1,1213 +1,1417 @@
-# household-os — Household OS
+# household-os — Household
 
 ## data
-start #2e92073723 settings:object members:[4] accounts:[3] txns:[11] budgets:[6] bills:[5] chores:[5] chorelog:[4] rewards:[3] recipes:[3] ingredients:[10] pantry:[6] meals:[4] shopping:[2] items:[4] events:[4] nav:[9] draft:object ui:object $model:object view:object accountOpts:[3] memberOpts:[4] recipeOpts:[3]
-computed /view/month = "2026-03"
-computed /accountOpts = [{"label":"Joint checking","value":"a1"},{"label":"Fam…#07e67c1085
+start #50ff413a40 settings:object members:[4] rooms:[8] chores:[9] chorelog:[16] rewards:[5] claims:[1] events:[7] notes:[4] shopping:[9] items:[9] upkeep:[8] upkeeplog:[4] accounts:[0] txns:[0] budgets:[0] bills:[0] recipes:[0] ingredients:[0] pantry:[0] meals:[0] draft:object ui:object view:object $version:number $me:object $model:object nav:[7] memberOpts:[4] roomOpts:[8] personNames:[4]
+computed /nav = [{"label":"🏠 Today","to":"home"},{"label":"✅ Chores","…#f8aaf27ce8
 computed /memberOpts = [{"label":"Asha","value":"m1"},{"label":"Dev","value":…#7ffa92fed5
-computed /recipeOpts = [{"label":"Chickpea curry","value":"r1"},{"label":"Veg…#15bbd08f15
-computed /view/s/balance = 13550.5
-computed /view/s/spent = 0
-computed /view/s/earned = 0
-computed /view/s/limit = 1230
-computed /view/s/left = 1230
-computed /view/byCat = []
-computed /view/byWho = []
-computed /view/txns = [{"account":"a1","amount":61.3,"cat":"Food","date":"20…#2ac3d00f0c
-computed /view/billsDue = []
-computed /view/bills = [{"account":"a1","amount":60,"cat":"Kids","every":"wee…#470a621f9f
-computed /view/s/billsMonth = 1783.9
-computed /view/chDue = []
-computed /view/chores = [{"every":"week","id":"ch1","next":"2026-12-12","point…#d8d871939d
-computed /view/s/choresDue = 0
-computed /view/board = [{"color":"#c026d3","id":"m3","kid":true,"name":"Mira"…#ef77f81901
-computed /view/log = [{"chore":"Wash up after dinner","date":"2026-12-11","…#5466bff8dd
-computed /view/pts = [{"label":"Asha","value":10},{"label":"Mira","value":5…#09b00e16a0
-computed /view/week = []
-computed /view/mealsToday = []
-computed /view/s/meals = 0
-computed /view/rc/ing = [{"id":"g1","name":"Chickpeas","qty":2,"recipe":"r1","…#425562ea34
-computed /view/rc/title = "Chickpea curry"
-computed /view/rc/steps = "1. Soften the onion.\n2. Add spices, tomatoes and chi…#33178196b5
-computed /view/rc/serves = 4
-computed /view/s/low = 2
-computed /view/pantry = [{"id":"p4","low":true,"min":2,"name":"Chickpeas","qty…#44e20a67ad
-computed /view/shop = [{"got":false,"id":"s1","name":"Bread","qty":2,"src":"…#ba777012a7
-computed /view/shopDone = [{"got":true,"id":"s2","name":"Bananas","qty":6,"src":…#38515a0234
-computed /view/s/shop = 1
-computed /view/items = [{"bought":"2024-06-20","code":"HH-0003","id":"i3","na…#7189189396
-computed /view/s/warn = 0
-computed /view/warn = []
-computed /view/s/value = 2400
-computed /view/it/name = "Washing machine"
-computed /view/it/code = "HH-0001"
-computed /view/it/warranty = "2027-03-14"
-computed /view/it/serial = "WM-48121"
-computed /view/it/room = "Utility"
-computed /view/it/photo = ""
-computed /view/it/left = 365
+computed /roomOpts = [{"label":"Kitchen","value":"Kitchen"},{"label":"Livin…#ab4474a731
+computed /view/today = "2026-03-14"
+computed /view/tomorrow = "2026-03-15"
+computed /view/horizon = "2026-05-13"
+computed /view/upHorizon = "2026-03-28"
+computed /view/due = [{"every":"day","id":"ch1","last":"","next":"","points…#fe0bbd98e7
+computed /view/s/due = 3
+computed /view/doneToday = 0
+computed /view/total = 3
+computed /view/ringMax = 3
+computed /view/cDue = [{"every":"day","id":"ch1","last":"","next":"","points…#fe0bbd98e7
+computed /view/cSoon = [{"every":"week","id":"ch4","last":"","next":"2026-12-…#cab0ba43a8
+computed /view/fmOn = []
+computed /view/frOn = []
+computed /view/rmOn = []
+computed /view/choresEmpty = []
+computed /view/dueEmpty = []
+computed /view/todayEmpty = []
+computed /view/log = [{"at":"2026-12-11T09:00:00.000Z","chore":"Wash up aft…#a8569de679
+computed /view/weekLog = [{"at":"2026-12-11T09:00:00.000Z","chore":"Wash up aft…#184c4cace4
+computed /view/week = [{"label":"Dev","value":55},{"label":"Mira","value":25…#861ce329fc
+computed /view/weekDone = 16
+computed /view/board = [{"color":"#0f766e","emoji":"🦊","id":"m1","kid":false,…#de6476bebd
+computed /view/kidBoard = [{"color":"#c026d3","emoji":"🦄","id":"m3","kid":true,"…#d902a52b18
+computed /view/s/weekPts = 150
+computed /view/spender = {"color":"#c026d3","emoji":"🦄","id":"m3","kid":true,"n…#d3a97d8ad8
+computed /view/claims = [{"at":"2026-12-08T09:00:00.000Z","cost":20,"date":"20…#2a781b3048
+computed /view/s/members = 4
+computed /view/legacy = 0
+computed /view/legacyOn = []
+computed /view/shown = "2026-03-14"
 computed /view/day = []
-computed /view/next = [{"date":"2026-12-14","id":"ev4","place":"High Street"…#bacaabc391
-computed /view/s/events = 0
-computed /view/budgetRows = [{"cat":"Food","id":"b1","limit":520},{"cat":"Home","i…#58aa593ee3
+computed /view/dayEmpty = [{"x":1}]
+computed /view/evToday = []
+computed /view/s/evToday = 0
+computed /view/evNext = [{"date":"2026-12-12","id":"e3","place":"Living room",…#67c8eca4ef
+computed /view/evEmpty = []
+computed /view/pinned = [{"at":"2026-12-11T09:00:00.000Z","by":"Asha","id":"n1…#2c88c38020
+computed /view/others = [{"at":"2026-12-09T09:00:00.000Z","by":"Asha","id":"n3…#4e86f70cb1
+computed /view/pinText = "Pizza night: Friday is pizza night. Dev is making the…#e1ba09b930
+computed /view/notesEmpty = []
+computed /view/shop = [{"got":false,"id":"s2","list":"Groceries","name":"Ban…#e12e79414c
+computed /view/shopDone = [{"got":true,"id":"s4","list":"Groceries","name":"Cher…#2ba5e3d06d
+computed /view/shopEmpty = []
+computed /view/s/shop = 8
+computed /view/s/shopDone = 1
+computed /view/shopDoneOn = [{"x":1}]
+computed /view/low = [{"bought":"2026-09-18","brand":"Lumina","code":"HH-10…#1b81dfb0d1
+computed /view/lowOn = [{"x":1}]
+computed /view/items = [{"bought":"2021-06-10","brand":"Lumina","code":"HH-10…#848c2a831c
+computed /view/itemsEmpty = []
+computed /view/s/items = 9
+computed /view/s/value = 5385
+computed /view/s/warn = 0
+computed /view/s/expired = 0
+computed /view/warn = []
+computed /view/it = ∅
+computed /view/itLeft = 1
+computed /view/itHasWarranty = []
+computed /view/itStock = []
+computed /view/itHasPhoto = []
+computed /view/itHasReceipt = []
+computed /view/roomSel = []
+computed /view/roomsEmpty = []
+computed /view/upDue = []
+computed /view/upLater = [{"cost":18,"every":"3 months","id":"up1","last":"2026…#360e2b8ec4
+computed /view/s/upDue = 0
+computed /view/s/upOver = 0
+computed /view/upLog = [{"at":"2026-11-21T09:00:00.000Z","cost":3,"date":"202…#67369a36d4
+computed /view/s/upYear = 21
+computed /view/upEmpty = []
+computed /view/upDueEmpty = [{"x":1}]
+computed /view/ringUp = 8
+computed /personNames = [{"label":"Asha","value":"Asha"},{"label":"Dev","value…#0a330af133
+computed /view/editing/chore = []
+computed /view/editing/member = []
+computed /view/editing/reward = []
+computed /view/editing/event = []
+computed /view/editing/note = []
+computed /view/editing/room = []
+computed /view/editing/task = []
+computed /view/editing/item = []
 reload same; reopen same
 without /settings: filled
-migrate 0→1: /$golden = 182; /$version = 1
+migrate 0→1: none
 newer data kept: 2
 
 ## screen home
   Column#root
-    List#list16 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button15 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text14 text="Home"
-        … 8 more rows #f85f6658ee
-    Text#text17 text="# The Marlow house"
-    Text#text18 text="One home, everyone's data, works offline and syncs wh…#3a1283e1e2 variant="caption"
-    Row#sharebar13 align="center"
-      List#sharebar13__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar13__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar13__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar13__bt text="👥 Invite"
-    Row#row3 align="center"
-      Stat#stat1 label="Left this month" value="$1,230.00" weight=1
-      Stat#stat2 label="Chores due" value=0 weight=1
-    Row#row6 align="center"
-      Stat#stat4 label="Low in pantry" value=2 weight=1
-      Stat#stat5 label="On the list" value=1 weight=1
-    Text#text19 text="## Today's meals"
-    Text#text20 text="Nothing planned for today." variant="caption"
-    List#list8
-      rows /view/mealsToday ×0
-    Text#text21 text="## Coming up"
-    Text#text22 text="" variant="caption"
-    List#list10
-      rows /view/next ×4
-        Text#text9 text="2026-12-14 15:00 · Dentist"
-        … 3 more rows #4cfc4874be
-    Plot#plot11 variant="donut" title="Spending this month" data=[] @accessibility={"label":"Spending by category this month"}
-    Heatmap#heatmap12 title="Chores done" data=[{"chore":"Take out the bins","date":"2026-12-05","id"…#9323fe621b dateKey="date" weeks=12 @accessibility={"label":"Heatmap of days chores were done"}
-
-## screen money
-  Column#root
-    List#list21 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button20 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text19 text="Home"
-        … 8 more rows #4fd29d3e03
-    Text#text22 text="# Family money"
-    Text#text23 text="Shared accounts, budgets and bills." variant="caption"
-    Stat#stat24 label="Total across accounts" value="$13,550.50"
-    List#list7 direction="horizontal"
-      rows /accounts ×3
-        Card#card6
-          Column#column5
-            Text#text1 text="Joint checking · Checking"
-            Stat#stat2 label="Balance" value="$4,280.50"
-            Button#button4 variant="borderless" action=edit_account{"id":"a1"}
-              Text#text3 text="Edit"
-        … 2 more rows #ea4eb79b9f
-    Row#row33 align="center"
-      Button#button26 variant="primary" action=new_txn{}
-        Text#text25 text="Add transaction"
-      Button#button28 variant="borderless" action=go{"to":"budgets"}
-        Text#text27 text="Budgets"
-      Button#button30 variant="borderless" action=go{"to":"bills"}
-        Text#text29 text="Bills"
-      Button#button32 variant="borderless" action=new_account{}
-        Text#text31 text="New account"
-    Plot#plot17 variant="bar" title="Spent by category (month)" data=[] @accessibility={"label":"Spent by category this month"}
-    Plot#plot18 variant="donut" title="Spent by person" data=[] @accessibility={"label":"Spent by person"}
-    Text#text34 text="## Recent"
-    Text#text35 text="" variant="caption"
-    List#list16
-      rows /view/txns ×11
-        Card#card15
-          Column#column14
-            Row#row10 align="center"
-              Text#text8 text="Groceries" weight=1
-              Badge#badge9 text="Expense" tone="muted"
-            Text#text11 text="2026-12-11 · Food · Asha · $61.30" variant="caption"
-            Button#button13 variant="danger" action=del_txn{"id":"t9"}
-              Text#text12 text="Remove"
-        … 10 more rows #30973a694d
-
-## screen txn
-  Column#root
-    Text#text1 text="# Add a transaction"
-    TextField#textfield2 label="What" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#4904f976d2
-    TextField#textfield3 label="Amount" variant="number" value=0 @checks=[{"condition":{"code":"MODEL","message":"Enter an amou…#7b9f78d107
-    ChoicePicker#choicepicker4 label="Type" displayStyle="chips" value=["Expense"] options=[{"label":"Expense","value":"Expense"},{"label":"Incom…#b54e821d77
-    ChoicePicker#choicepicker5 label="Category" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Home","valu…#423d84093f
-    ChoicePicker#choicepicker6 label="Account" displayStyle="chips" value="" options=[{"label":"Joint checking","value":"a1"},{"label":"Fam…#07e67c1085
-    DateTimeInput#datetimeinput7 label="Day" enableDate=true value=""
-    TextField#textfield8 label="Who" variant="shortText" value=""
-    Button#button10 variant="primary" action=save_txn{}
-      Text#text9 text="Save"
-    Button#button12 variant="borderless" action=back{}
-      Text#text11 text="Cancel"
-
-## screen account
-  Column#root
-    Text#text1 text="# Account"
-    TextField#textfield2 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#e3ab990967
-    ChoicePicker#choicepicker3 label="Kind" displayStyle="chips" value=["Checking"] options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#1c4a32c261
-    TextField#textfield4 label="Opening balance" variant="number" value=0
-    TextField#textfield5 label="Whose" variant="shortText" value=""
-    Button#button7 variant="primary" action=save_account{}
-      Text#text6 text="Save"
-    Button#button9 variant="borderless" action=back{}
-      Text#text8 text="Cancel"
-
-## screen budget
-  Column#root
-    Text#text1 text="# Monthly budget"
-    ChoicePicker#choicepicker2 label="Category" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Home","valu…#45c4321ecb
-    TextField#textfield3 label="Limit per month" variant="number" value=0 @checks=[{"condition":{"valid":true},"message":"Enter a limit"}]
-    Button#button5 variant="primary" action=save_budget{}
-      Text#text4 text="Save"
-    Button#button7 variant="borderless" action=back{}
-      Text#text6 text="Cancel"
-
-## screen bill
-  Column#root
-    Text#text1 text="# Recurring bill"
-    TextField#textfield2 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#ebaaf3b840
-    TextField#textfield3 label="Amount" variant="number" value=0 @checks=[{"condition":{"valid":true},"message":"Enter an amount"}]
-    DateTimeInput#datetimeinput4 label="Next due" enableDate=true value=""
-    ChoicePicker#choicepicker5 label="Repeats" displayStyle="chips" value=["week"] options=[{"label":"week","value":"week"},{"label":"month","val…#91c0c04949
-    ChoicePicker#choicepicker6 label="Pay from" displayStyle="chips" value="" options=[{"label":"Joint checking","value":"a1"},{"label":"Fam…#07e67c1085
-    ChoicePicker#choicepicker7 label="Category" displayStyle="chips" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Home","valu…#45c4321ecb
-    Button#button9 variant="primary" action=save_bill{}
-      Text#text8 text="Save"
-    Button#button11 variant="borderless" action=back{}
-      Text#text10 text="Cancel"
-
-## screen member
-  Column#root
-    Text#text1 text="# Family member"
-    TextField#textfield2 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#9dca7631d9
-    TextField#textfield3 label="Rotation order (1 first)" variant="number" value=0
-    CheckBox#checkbox4 label="A child" value=false
-    Button#button6 variant="primary" action=save_member{}
-      Text#text5 text="Save"
-    Button#button8 variant="borderless" action=back{}
-      Text#text7 text="Cancel"
-
-## screen chore
-  Column#root
-    Text#text1 text="# Chore"
-    TextField#textfield2 label="Chore" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#f54b6c0d42
-    ChoicePicker#choicepicker3 label="Whose turn" displayStyle="chips" value="" options=[{"label":"Asha","value":"m1"},{"label":"Dev","value":…#7ffa92fed5
-    ChoicePicker#choicepicker4 label="Repeats" displayStyle="chips" value=["day"] options=[{"label":"day","value":"day"},{"label":"week","value"…#2dd340172a
-    TextField#textfield5 label="Points" variant="number" value=0
-    DateTimeInput#datetimeinput6 label="Next due" enableDate=true value=""
-    Button#button8 variant="primary" action=save_chore{}
-      Text#text7 text="Save"
-    Button#button10 variant="borderless" action=back{}
-      Text#text9 text="Cancel"
-
-## screen recipe_edit
-  Column#root
-    Text#text1 text="# Recipe"
-    TextField#textfield2 label="Title" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#9d1805f64e
-    TextField#textfield3 label="Serves" variant="number" value=0
-    TextField#textfield4 label="Minutes" variant="number" value=0
-    TextField#textfield5 label="Tags" variant="shortText" value=""
-    TextField#textfield6 label="Steps (Markdown)" variant="longText" value=""
-    Button#button8 variant="primary" action=save_recipe{}
-      Text#text7 text="Save"
-    Button#button10 variant="borderless" action=back{}
-      Text#text9 text="Cancel"
-
-## screen meal
-  Column#root
-    Text#text1 text="# Plan a meal"
-    DateTimeInput#datetimeinput2 label="Day" enableDate=true value=""
-    ChoicePicker#choicepicker3 label="Meal" displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#bcb0f287b0
-    ChoicePicker#choicepicker4 label="Recipe" displayStyle="chips" value="" options=[{"label":"Chickpea curry","value":"r1"},{"label":"Veg…#15bbd08f15
-    TextField#textfield5 label="Or just a name" variant="shortText" value=""
-    Button#button7 variant="primary" action=save_meal{}
-      Text#text6 text="Save"
-    Button#button9 variant="borderless" action=back{}
-      Text#text8 text="Cancel"
-
-## screen pantry_item
-  Column#root
-    Text#text1 text="# Pantry item"
-    TextField#textfield2 label="Item" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#c1ce6a380a
-    TextField#textfield3 label="How much" variant="number" value=0
-    TextField#textfield4 label="Unit" variant="shortText" value=""
-    TextField#textfield5 label="Restock below" variant="number" value=0
-    ChoicePicker#choicepicker6 label="Where" displayStyle="chips" value=["Fridge"] options=[{"label":"Fridge","value":"Fridge"},{"label":"Freezer…#8031342b81
-    Button#button8 variant="primary" action=save_pantry{}
-      Text#text7 text="Save"
-    Button#button10 variant="borderless" action=back{}
-      Text#text9 text="Cancel"
-
-## screen item
-  Column#root
-    Text#text1 text="# Home item"
-    TextField#textfield2 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#c1ce6a380a
-    ChoicePicker#choicepicker3 label="Room" displayStyle="chips" value=["Living room"] options=[{"label":"Living room","value":"Living room"},{"label…#0decc97baf
-    TextField#textfield4 label="Value" variant="number" value=0
-    DateTimeInput#datetimeinput5 label="Bought" enableDate=true value=""
-    DateTimeInput#datetimeinput6 label="Warranty ends" enableDate=true value=""
-    TextField#textfield7 label="Serial number (kept as text)" variant="shortText" value=""
-    Image#image8 url="" description="Photo photo" visible=false
-    Button#button10 variant="borderless" action=photo_item{}
-      Text#text9 text="Take or pick: Photo"
-    Button#button12 variant="primary" action=save_item{}
-      Text#text11 text="Save"
-    Button#button14 variant="borderless" action=back{}
-      Text#text13 text="Cancel"
-
-## screen event
-  Column#root
-    Text#text1 text="# Family event"
-    TextField#textfield2 label="What" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#29a487567f
-    DateTimeInput#datetimeinput3 label="Day" enableDate=true value={"@path":"/ui/day"}
-    TextField#textfield4 label="Time (HH:MM)" variant="shortText" value=""
-    TextField#textfield5 label="Who" variant="shortText" value=""
-    TextField#textfield6 label="Where" variant="shortText" value=""
-    Button#button8 variant="primary" action=save_event{}
-      Text#text7 text="Save"
-    Button#button10 variant="borderless" action=back{}
-      Text#text9 text="Cancel"
-
-## screen budgets
-  Column#root
-    List#list11 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button10 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text9 text="Home"
-        … 8 more rows #2b50d8d3e3
-    Text#text12 text="# Budgets"
-    Stat#stat13 label="Left this month" value="$1,230.00"
-    Button#button15 variant="primary" action=new_budget{}
-      Text#text14 text="New budget"
-    Text#text16 text="" variant="caption"
-    List#list17
-      rows /budgets ×6
-        Card#card8
-          Column#column7
-            Row#row3 align="center"
-              Text#text1 text="Food" weight=1
-              Text#text2 text="$520.00 / month" variant="caption"
-            Progress#progress4 value=0 max=520 label="spent so far this month"
-            Button#button6 variant="borderless" action=edit_budget{"id":"b1"}
-              Text#text5 text="Edit"
-        … 5 more rows #1d074a161c
-
-## screen bills
-  Column#root
-    List#list14 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button13 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text12 text="Home"
-        … 8 more rows #748ef8eafe
-    Text#text15 text="# Recurring bills"
-    Text#text16 text="Paid moves the date on and records the spend." variant="caption"
-    Stat#stat17 label="Monthly bills" value="$1,783.90"
-    Button#button19 variant="primary" action=new_bill{}
-      Text#text18 text="New bill"
-    Button#button21 variant="borderless" action=remind_bills{}
-      Text#text20 text="Remind me about bills due soon"
-    Text#text22 text="" variant="caption"
-    List#list23
-      rows /view/bills ×5
-        Card#card11
-          Column#column10
-            Row#row3 align="center"
-              Text#text1 text="Swim club" weight=1
-              Text#text2 text="$60.00"
-            Text#text4 text="next 2026-12-13 · every week" variant="caption"
-            Row#row9 align="center"
-              Button#button6 variant="primary" action=pay_bill{"id":"bl4"}
-                Text#text5 text="Paid"
-              Button#button8 variant="borderless" action=edit_bill{"id":"bl4"}
-                Text#text7 text="Edit"
-        … 4 more rows #1b5b862955
+    List#nl3 direction="horizontal" @accessibility={"label":"Household sections"}
+      rows /nav ×7
+        Button#nb2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open 🏠 Today"}
+          Text#nt1 text="🏠 Today"
+        … 6 more rows #045b884746
+    Row#r7 align="center"
+      Text#t6 text="🏡 The Okafor-Lindqvist home" weight=1
+      Button#b5 action=fridge_open{} variant="borderless" @accessibility={"label":"Open the fridge display"}
+        Text#bt4 text="Fridge view"
+    Text#t8 text="Saturday, March 14 · 4 people at home" variant="caption"
+    Gradient#hero15 colors=["#5eead4","#7dd3fc"]
+      Row#r14 align="center"
+        Ring#ring9 value=0 max=3 size=104 label="3 to go" color="#0f766e"
+        Column#c13 weight=1
+          Text#t10 text="Today's chores" variant="caption" color="onFill"
+          Text#t11 text="# 0 of 3 done" color="onFill"
+          Text#t12 text=∅ variant="caption" color="onFill"
+    Row#r20 align="stretch"
+      Stat#s16 label="Chores due" value=3 weight=1
+      Stat#s17 label="Events today" value=0 weight=1
+      Stat#s18 label="To buy" value=8 weight=1
+      Stat#s19 label="Upkeep due" value=0 weight=1
+    Row#wide92 stackBelow="medium" align="stretch"
+      Column#c58 weight=1
+        Column#c57
+          Text#t40 text="### To do today"
+          List#l41
+            rows /view/due ×3
+              Card#k39
+                Column#c38
+                  Row#r29 align="start"
+                    Avatar#av21 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
+                    Column#c25 weight=1
+                      Column#c24
+                        Text#t22 text="**Wash up after dinner**"
+                        Text#t23 text=∅ variant="caption"
+                    Column#c28 align="end"
+                      Badge#g27 text=∅ tone=∅
+                      Badge#g26 text="5 pts" tone="accent" score=true
+                  Row#r37 align="center"
+                    Row#sp36 weight=1
+                    Button#b31 action=edit_chore{"id":"ch1"} variant="borderless" @accessibility={"label":"Edit Wash up after dinner"}
+                      Text#bt30 text="Edit"
+                    Button#b33 action=skip_chore{"id":"ch1"} variant="borderless" @accessibility={"label":"Pass Wash up after dinner to the next person"}
+                      Text#bt32 text="Skip"
+                    Button#b35 action=complete_chore{"id":"ch1"} variant="primary" @accessibility={"label":"Mark Wash up after dinner done"}
+                      Text#bt34 text="Done"
+              … 2 more rows #45a5aed341
+          List#l46
+            rows /view/todayEmpty ×0
+          List#l55
+            rows /view/choresEmpty ×0
+          Row#r56 align="center"
+            Button#b48 action=new_chore{} variant="primary"
+              Text#bt47 text="+ New chore"
+      Column#c91 weight=1
+        Column#c90
+          Text#t66 text="### Coming up"
+          List#l67
+            rows /view/evNext ×6
+              Card#k65
+                Row#r64 align="center"
+                  Column#c61 weight=1
+                    Text#t59 text="**Family movie night**"
+                    Text#t60 text="Sat, Dec 12 · 19:00 · Living room" variant="caption"
+                  Button#b63 action=edit_event{"id":"e3"} variant="borderless" @accessibility={"label":"Edit Family movie night"}
+                    Text#bt62 text="Edit"
+              … 5 more rows #ac3ac99d01
+          List#l74
+            rows /view/evEmpty ×0
+          Text#t75 text="### On the board"
+          List#l89
+            rows /view/pinned ×2
+              Card#k88
+                Column#c87
+                  Row#r78 align="center"
+                    Text#t76 text="📌 **Pizza night**" weight=1
+                    Badge#g77 text="Plan" tone="muted"
+                  Text#t79 text="Friday is pizza night. Dev is making the dough, Mira …#cd66a70283
+                  Row#r86 align="center"
+                    Text#t80 text="by Asha" variant="caption"
+                    Row#sp85 weight=1
+                    Button#b82 action=pin_note{"id":"n1"} variant="borderless" @accessibility={"label":"Pin or unpin Pizza night"}
+                      Text#bt81 text="Unpin"
+                    Button#b84 action=edit_note{"id":"n1"} variant="borderless" @accessibility={"label":"Edit Pizza night"}
+                      Text#bt83 text="Edit"
+              … 1 more rows #3a27593a3a
 
 ## screen chores
   Column#root
-    List#list17 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button16 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text15 text="Home"
-        … 8 more rows #21e11f123e
-    Text#text18 text="# Chores"
-    Text#text19 text="Done passes the turn to the next person and gives points." variant="caption"
-    Ring#ring14 value=1 max=1 size=70 label="All clear"
-    Row#row26 align="center"
-      Button#button21 variant="primary" action=new_chore{}
-        Text#text20 text="New chore"
-      Button#button23 variant="borderless" action=go{"to":"rewards"}
-        Text#text22 text="Rewards"
-      Button#button25 variant="borderless" action=remind_chores{}
-        Text#text24 text="Remind now"
-    Text#text27 text="" variant="caption"
-    List#list28
-      rows /view/chores ×5
-        Card#card11
-          Column#column10
-            Row#row3 align="center"
-              Text#text1 text="Take out the bins" weight=1
-              Badge#badge2 text="10 pts" tone="accent"
-            Text#text4 text="Turn: Asha · week · due 2026-12-12" variant="caption"
-            Row#row9 align="center"
-              Button#button6 variant="primary" action=complete_chore{"id":"ch1"}
-                Text#text5 text="Done"
-              Button#button8 variant="borderless" action=edit_chore{"id":"ch1"}
-                Text#text7 text="Edit"
-        … 4 more rows #b4d2a555c1
-    Text#text29 text="## Recently done"
-    List#list13
-      rows /view/log ×4
-        Text#text12 text="2026-12-11: Mira did Wash up after dinner (5)"
-        … 3 more rows #f02300891a
+    List#nl3 direction="horizontal" @accessibility={"label":"Household sections"}
+      rows /nav ×7
+        Button#nb2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open 🏠 Today"}
+          Text#nt1 text="🏠 Today"
+        … 6 more rows #045b884746
+    Row#r7 align="center"
+      Text#t6 text="# Chores" weight=1
+      Button#b5 action=new_chore{} variant="primary"
+        Text#bt4 text="+ New chore"
+    Text#t8 text="Done passes the turn to the next person and earns poi…#0c9c50fb3e variant="caption"
+    Column#c13
+      ChoicePicker#pk9 displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"Asha","value":"m1"},{"label":"Dev","value":…#7ffa92fed5 direction="horizontal" @accessibility={"label":"Filter by person"}
+      List#l12
+        rows /view/fmOn ×0
+    Column#c18
+      ChoicePicker#pk14 displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Livin…#ab4474a731 direction="horizontal" @accessibility={"label":"Filter by room"}
+      List#l17
+        rows /view/frOn ×0
+    Row#wide86 stackBelow="medium" align="stretch"
+      Column#c83 weight=1
+        Column#c82
+          Text#t38 text="### Due now"
+          List#l39
+            rows /view/cDue ×3
+              Card#k37
+                Column#c36
+                  Row#r27 align="start"
+                    Avatar#av19 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
+                    Column#c23 weight=1
+                      Column#c22
+                        Text#t20 text="**Wash up after dinner**"
+                        Text#t21 text=∅ variant="caption"
+                    Column#c26 align="end"
+                      Badge#g25 text=∅ tone=∅
+                      Badge#g24 text="5 pts" tone="accent" score=true
+                  Row#r35 align="center"
+                    Row#sp34 weight=1
+                    Button#b29 action=edit_chore{"id":"ch1"} variant="borderless" @accessibility={"label":"Edit Wash up after dinner"}
+                      Text#bt28 text="Edit"
+                    Button#b31 action=skip_chore{"id":"ch1"} variant="borderless" @accessibility={"label":"Pass Wash up after dinner to the next person"}
+                      Text#bt30 text="Skip"
+                    Button#b33 action=complete_chore{"id":"ch1"} variant="primary" @accessibility={"label":"Mark Wash up after dinner done"}
+                      Text#bt32 text="Done"
+              … 2 more rows #a267bbc2c5
+          List#l44
+            rows /view/dueEmpty ×0
+          List#l72
+            rows /view/choresEmpty ×0
+          Text#t45 text="### Coming up"
+          List#l65
+            rows /view/cSoon ×6
+              Card#k64
+                Column#c63
+                  Row#r54 align="start"
+                    Avatar#av46 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
+                    Column#c50 weight=1
+                      Column#c49
+                        Text#t47 text="**Take out the bins**"
+                        Text#t48 text=∅ variant="caption"
+                    Column#c53 align="end"
+                      Badge#g52 text=∅ tone=∅
+                      Badge#g51 text="10 pts" tone="accent" score=true
+                  Row#r62 align="center"
+                    Row#sp61 weight=1
+                    Button#b56 action=edit_chore{"id":"ch4"} variant="borderless" @accessibility={"label":"Edit Take out the bins"}
+                      Text#bt55 text="Edit"
+                    Button#b58 action=skip_chore{"id":"ch4"} variant="borderless" @accessibility={"label":"Pass Take out the bins to the next person"}
+                      Text#bt57 text="Skip"
+                    Button#b60 action=complete_chore{"id":"ch4"} variant="primary" @accessibility={"label":"Mark Take out the bins done"}
+                      Text#bt59 text="Done"
+              … 5 more rows #cf1c118f4b
+      Column#c85 weight=1
+        Column#c84
+          Text#t73 text="### Points this week"
+          Column#c81
+            Card#k79
+              Plot#plot74 variant="bar" title="Points earned in the last 7 days" data=[{"label":"Dev","value":55},{"label":"Mira","value":25…#861ce329fc @accessibility={"label":"Points earned this week by person"}
+            Card#k80
+              Heatmap#heat75 title="Days chores got done" data=[{"at":"2026-12-11T09:00:00.000Z","chore":"Wash up aft…#184c4cace4 dateKey="date" weeks=12 @accessibility={"label":"Heatmap of days chores were done"}
+          Text#t77 text="### Recently done"
+          List#l78
+            rows /view/log ×8
+              Text#t76 text="2026-12-11: Dev did Wash up after dinner (+5)"
+              … 7 more rows #9dc003e362
 
-## screen rewards
+## screen board
   Column#root
-    List#list16 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button15 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text14 text="Home"
-        … 8 more rows #f85f6658ee
-    Text#text17 text="# Leaderboard and rewards"
-    Text#text18 text="Tap Choose, then redeem for them." variant="caption"
-    Plot#plot19 variant="bar" title="Points earned" data=[{"label":"Asha","value":10},{"label":"Mira","value":5…#09b00e16a0 @accessibility={"label":"Points earned per person"}
-    List#list20
-      rows /view/board ×4
-        Card#card7
-          Row#row6 align="center"
-            Avatar#avatar1 name="Mira" size=36
-            Text#text2 text="Mira" weight=1
-            Text#text3 text="70 pts"
-            Button#button5 variant="borderless" action=pick_member{"id":"m3"} @accessibility={"label":"Choose Mira"}
-              Text#text4 text="Choose"
-        … 3 more rows #e5be0f4fd3
-    Text#text21 text="## Rewards"
-    List#list22
-      rows /rewards ×3
-        Card#card13
-          Row#row12 align="center"
-            Text#text8 text="Pick the movie" weight=1
-            Text#text9 text="30 pts"
-            Button#button11 variant="primary" action=redeem{"id":"rw1"}
-              Text#text10 text="Redeem"
-        … 2 more rows #3a2c7288a3
+    List#nl3 direction="horizontal" @accessibility={"label":"Household sections"}
+      rows /nav ×7
+        Button#nb2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open 🏠 Today"}
+          Text#nt1 text="🏠 Today"
+        … 6 more rows #045b884746
+    Row#r9 align="center"
+      Text#t8 text="# Family board" weight=1
+      Button#b5 action=new_event{} variant="borderless"
+        Text#bt4 text="+ Event"
+      Button#b7 action=new_note{} variant="primary"
+        Text#bt6 text="+ Note"
+    Row#wide78 stackBelow="medium" align="stretch"
+      Column#c37 weight=1
+        Column#c36
+          Calendar#cal10 data=[{"date":"2026-12-13","id":"e1","place":"Riverside Poo…#df4ba499bc dateKey="date" value="" @accessibility={"label":"Family calendar. Pick a day to see its plans."}
+          Text#t11 text="Saturday, Mar 14"
+          List#l19
+            rows /view/day ×0
+          List#l26
+            rows /view/dayEmpty ×1
+              Card#k25
+                Column#c24
+                  Text#t20 text="**Nothing planned**"
+                  Text#t21 text="Pick another day, or add something for this one." variant="caption"
+                  Button#b23 action=show_all_events{} variant="borderless"
+                    Text#bt22 text="Show today"
+          Text#t27 text="### Coming up"
+          List#l35
+            rows /view/evNext ×6
+              Card#k34
+                Row#r33 align="center"
+                  Column#c30 weight=1
+                    Text#t28 text="**Family movie night**"
+                    Text#t29 text="Sat, Dec 12 · 19:00 · Living room" variant="caption"
+                  Button#b32 action=edit_event{"id":"e3"} variant="borderless" @accessibility={"label":"Edit Family movie night"}
+                    Text#bt31 text="Edit"
+              … 5 more rows #3442ed6f33
+      Column#c77 weight=1
+        Column#c76
+          TextField#qn38 label="Post a quick note" variant="shortText" value="" placeholder="Dinner at 7, who needs a lift?…"
+          Button#b40 action=quick_note{} variant="primary"
+            Text#bt39 text="Post"
+          Text#t54 text="### Pinned"
+          List#l55
+            rows /view/pinned ×2
+              Card#k53
+                Column#c52
+                  Row#r43 align="center"
+                    Text#t41 text="📌 **Pizza night**" weight=1
+                    Badge#g42 text="Plan" tone="muted"
+                  Text#t44 text="Friday is pizza night. Dev is making the dough, Mira …#cd66a70283
+                  Row#r51 align="center"
+                    Text#t45 text="by Asha" variant="caption"
+                    Row#sp50 weight=1
+                    Button#b47 action=pin_note{"id":"n1"} variant="borderless" @accessibility={"label":"Pin or unpin Pizza night"}
+                      Text#bt46 text="Unpin"
+                    Button#b49 action=edit_note{"id":"n1"} variant="borderless" @accessibility={"label":"Edit Pizza night"}
+                      Text#bt48 text="Edit"
+              … 1 more rows #5dc44c9000
+          Text#t69 text="### Notes"
+          List#l70
+            rows /view/others ×2
+              Card#k68
+                Column#c67
+                  Row#r58 align="center"
+                    Text#t56 text="**Holiday card list**" weight=1
+                    Badge#g57 text="Reminder" tone="muted"
+                  Text#t59 text="Send cards to the grandparents, Aunt Priya and the ne…#6d34b9c5e2
+                  Row#r66 align="center"
+                    Text#t60 text="by Asha" variant="caption"
+                    Row#sp65 weight=1
+                    Button#b62 action=pin_note{"id":"n3"} variant="borderless" @accessibility={"label":"Pin or unpin Holiday card list"}
+                      Text#bt61 text="Pin"
+                    Button#b64 action=edit_note{"id":"n3"} variant="borderless" @accessibility={"label":"Edit Holiday card list"}
+                      Text#bt63 text="Edit"
+              … 1 more rows #5fe495523b
+          List#l75
+            rows /view/notesEmpty ×0
 
-## screen meals
+## screen lists
   Column#root
-    List#list19 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button18 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text17 text="Home"
-        … 8 more rows #b0e1bc0a64
-    Text#text20 text="# Meal plan"
-    Text#text21 text="The week ahead; Fill the shopping list works out what is missing." variant="caption"
-    Row#row26 align="center"
-      Button#button23 variant="primary" action=new_meal{}
-        Text#text22 text="Plan a meal"
-      Button#button25 variant="borderless" action=fill_list{}
-        Text#text24 text="Fill shopping list"
-    Text#text27 text="Nothing planned this week." variant="caption"
-    List#list28
-      rows /view/week ×0
-    Text#text29 text="## Recipes"
-    Button#button31 variant="borderless" action=new_recipe{}
-      Text#text30 text="New recipe"
-    List#list32
-      rows /recipes ×3
-        Card#card16
-          Column#column15
-            Row#row12 align="center"
-              Text#text10 text="Chickpea curry" weight=1
-              Text#text11 text="35 min · serves 4" variant="caption"
-            Button#button14 variant="borderless" action=open_recipe{"id":"r1"}
-              Text#text13 text="Open"
-        … 2 more rows #dd8ace471a
+    List#nl3 direction="horizontal" @accessibility={"label":"Household sections"}
+      rows /nav ×7
+        Button#nb2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open 🏠 Today"}
+          Text#nt1 text="🏠 Today"
+        … 6 more rows #045b884746
+    Row#r7 align="center"
+      Text#t6 text="# Lists" weight=1
+      Button#b5 action=share_list{} variant="borderless" @accessibility={"label":"Share this list as text"}
+        Text#bt4 text="Share"
+    Row#r15 align="stretch"
+      Stat#s12 label="To get" value=8 weight=1
+      Stat#s13 label="Got" value=1 weight=1
+      Stat#s14 label="Running low" value=2 weight=1
+    Row#wide58 stackBelow="medium" align="stretch"
+      Column#c55 weight=1
+        Column#c54
+          ChoicePicker#ls8 displayStyle="chips" variant="mutuallyExclusive" value="" direction="horizontal" options=[{"label":"All","value":""},{"label":"Groceries","valu…#76f8fd638f @accessibility={"label":"Choose a list"}
+          TextField#q9 label="Add to the list" variant="shortText" value="" placeholder="Oat milk, call the plumber…"
+          Button#b11 action=add_shop{} variant="primary"
+            Text#bt10 text="Add"
+          List#l23
+            rows /view/shop ×8
+              Card#k22
+                Row#r21 align="center"
+                  Column#c20 weight=1
+                    CheckBox#cb16 label="Bananas" value=false
+                    Text#t17 text="6  · Groceries" variant="caption"
+                  Button#b19 action=del_shop{"id":"s2"} variant="borderless" @accessibility={"label":"Remove Bananas"}
+                    Text#bt18 text="✕"
+              … 7 more rows #3be9ba0156
+          List#l28
+            rows /view/shopEmpty ×0
+          List#l40
+            rows /view/shopDoneOn ×1
+              Row#r39 align="center"
+                Text#t36 text="### Got it" weight=1
+                Button#b38 action=clear_done{} variant="danger"
+                  Text#bt37 text="Clear got items"
+          List#l35
+            rows /view/shopDone ×1
+              Card#k34
+                Row#r33 align="center"
+                  CheckBox#cb29 label="Cherry tomatoes" value=true
+                  Row#sp30 weight=1
+                  Button#b32 action=del_shop{"id":"s4"} variant="borderless" @accessibility={"label":"Remove Cherry tomatoes"}
+                    Text#bt31 text="✕"
+      Column#c57 weight=1
+        Column#c56
+          List#l45
+            rows /view/lowOn ×1
+              Row#r44 align="center"
+                Text#t41 text="### Running low at home" weight=1
+                Button#b43 action=restock_all{} variant="borderless"
+                  Text#bt42 text="Add all"
+          List#l53
+            rows /view/low ×2
+              Card#k52
+                Row#r51 align="center"
+                  Column#c50 weight=1
+                    Text#t46 text="**Light bulbs (E27)**" weight=1
+                    Text#t47 text="3 left, you like to keep 6" variant="caption"
+                  Button#b49 action=restock_item{"id":"it9"} variant="borderless" @accessibility={"label":"Add Light bulbs (E27) to the shopping list"}
+                    Text#bt48 text="Add to list"
+              … 1 more rows #de3d1233bd
 
-## screen recipe
+## screen house
   Column#root
-    List#list8 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button7 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text6 text="Home"
-        … 8 more rows #692d822890
-    Text#text9 text="# [object Object]"
-    Text#text10 text="Serves 4" variant="caption"
-    Markdown#markdown11 text="1. Soften the onion.\n2. Add spices, tomatoes and chi…#33178196b5
-    Text#text12 text="## Ingredients"
-    Text#text13 text="" variant="caption"
-    List#list14
-      rows /view/rc/ing ×4
-        Card#card5
-          Row#row4 align="center"
-            Text#text1 text="2 tins Chickpeas" weight=1
-            Button#button3 variant="danger" action=del_ing{"id":"g1"}
-              Text#text2 text="Remove"
-        … 3 more rows #3a959253a9
-    Row#row18 align="center"
-      TextField#textfield15 label="Name" variant="shortText" value="" weight=2
-      TextField#textfield16 label="Qty" variant="number" value=1 weight=1
-      TextField#textfield17 label="Unit" variant="shortText" value="pcs" weight=1
-    Button#button20 variant="primary" action=add_ing{}
-      Text#text19 text="Add ingredient"
-    Row#row27 align="center"
-      Button#button22 variant="borderless" action=plan_recipe{}
-        Text#text21 text="Plan it"
-      Button#button24 variant="borderless" action=cook{}
-        Text#text23 text="I cooked it"
-      Button#button26 variant="borderless" action=edit_recipe{"id":"r1"}
-        Text#text25 text="Edit recipe"
+    List#nl3 direction="horizontal" @accessibility={"label":"Household sections"}
+      rows /nav ×7
+        Button#nb2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open 🏠 Today"}
+          Text#nt1 text="🏠 Today"
+        … 6 more rows #045b884746
+    Row#r9 align="center"
+      Text#t8 text="# Inventory" weight=1
+      Button#b5 action=scan_item{} variant="borderless" @accessibility={"label":"Scan an item label"}
+        Text#bt4 text="Scan"
+      Button#b7 action=new_item{} variant="primary"
+        Text#bt6 text="+ Item"
+    Row#r14 align="stretch"
+      Stat#s10 label="Items" value=9 weight=1
+      Stat#s11 label="Value" value=5385 weight=1 currency="USD"
+      Stat#s12 label="Warranty ending" value=0 weight=1
+      Stat#s13 label="Expired" value=0 weight=1
+    Row#r21 align="center"
+      Text#t18 text="### Rooms" weight=1
+      List#l17
+        rows /view/roomSel ×0
+      Button#b20 action=new_room{} variant="borderless"
+        Text#bt19 text="+ Room"
+    Row#wide61 stackBelow="medium" align="stretch"
+      Column#c58 weight=2
+        Column#c57
+          Column#c26
+            ChoicePicker#pk22 displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Livin…#ab4474a731 direction="horizontal" @accessibility={"label":"Filter by room"}
+            List#l25
+              rows /view/rmOn ×0
+          TextField#search27 label="Search" variant="shortText" value="" placeholder="Name, brand, serial…"
+          List#l39
+            rows /view/items ×9
+              Card#k38
+                Row#r37 align="center"
+                  Column#c36 weight=1
+                    Text#t29 text="**55-inch TV**"
+                    Text#t30 text="Living room · Lumina" variant="caption"
+                    Row#r35 align="center"
+                      Badge#g31 text=∅ tone=∅
+                      Text#t32 text="$640.00" variant="caption"
+                  Button#b34 action=open_item{"id":"it4"} variant="borderless" @accessibility={"label":"Open 55-inch TV"}
+                    Text#bt33 text="Open"
+              … 8 more rows #ae693124ce
+          List#l46
+            rows /view/itemsEmpty ×0
+      Column#c60 weight=1
+        Column#c59
+          Text#t47 text="### Warranties to watch"
+          List#l54
+            rows /view/warn ×0
+          Button#b56 action=remind_warranty{} variant="borderless"
+            Text#bt55 text="Remind me about warranties"
 
-## screen pantry
+## screen upkeep
   Column#root
-    List#list14 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button13 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text12 text="Home"
-        … 8 more rows #748ef8eafe
-    Text#text15 text="# Pantry"
-    Stat#stat16 label="Running low" value=2
-    Button#button18 variant="primary" action=new_pantry{}
-      Text#text17 text="Add to pantry"
-    Text#text19 text="" variant="caption"
-    List#list20
-      rows /view/pantry ×6
-        Card#card11
-          Column#column10
-            Row#row3 align="center"
-              Text#text1 text="Chickpeas" weight=1
-              Badge#badge2 text="Low" tone="warn"
-            Text#text4 text="1 tins · Cupboard · restock below 2" variant="caption"
-            Row#row9 align="center"
-              Button#button6 variant="borderless" action=use_pantry{"id":"p4"}
-                Text#text5 text="Used one"
-              Button#button8 variant="borderless" action=edit_pantry{"id":"p4"}
-                Text#text7 text="Edit"
-        … 5 more rows #7496a60bc9
-
-## screen shopping
-  Column#root
-    List#list14 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button13 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text12 text="Home"
-        … 8 more rows #748ef8eafe
-    Text#text15 text="# Shopping list"
-    Text#text16 text="Filled from the meal plan and what runs low. Got it m…#ffaa089758 variant="caption"
-    Row#row23 align="center"
-      Button#button18 variant="primary" action=fill_list{}
-        Text#text17 text="Fill from plan"
-      Button#button20 variant="borderless" action=share_list{}
-        Text#text19 text="Share"
-      Button#button22 variant="danger" action=clear_done{}
-        Text#text21 text="Clear ticked"
-    Row#row26 align="center"
-      TextField#textfield24 label="Item" variant="shortText" value="" weight=2
-      TextField#textfield25 label="Qty" variant="number" value=1 weight=1
-    Button#button28 variant="borderless" action=add_shop{}
-      Text#text27 text="Add"
-    Text#text29 text="" variant="caption"
-    List#list30
-      rows /view/shop ×1
-        Card#card6
-          Row#row5 align="center"
-            Text#text1 text="2 loaves Bread" weight=1
-            Badge#badge2 text="manual" tone="muted"
-            Button#button4 variant="primary" action=got{"id":"s1","name":"Bread","qty":2,"unit":"loaves"}
-              Text#text3 text="Got it"
-    Text#text31 text="## In the basket"
-    List#list32
-      rows /view/shopDone ×1
-        Card#card11
-          Row#row10 align="center"
-            Text#text7 text="Bananas" weight=1
-            Button#button9 variant="borderless" action=untick{"id":"s2"}
-              Text#text8 text="Put back"
-
-## screen inventory
-  Column#root
-    List#list11 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button10 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text9 text="Home"
-        … 8 more rows #2b50d8d3e3
-    Text#text12 text="# Things we own"
-    Text#text13 text="Labels with QR codes, warranties and values." variant="caption"
-    Row#row16 align="center"
-      Stat#stat14 label="Insured value" value="$2,400.00" weight=1
-      Stat#stat15 label="Warranties ending" value=0 weight=1
-    Row#row23 align="center"
-      Button#button18 variant="primary" action=new_item{}
-        Text#text17 text="Add an item"
-      Button#button20 variant="borderless" action=scan_item{}
-        Text#text19 text="Scan a label"
-      Button#button22 variant="borderless" action=remind_warranty{}
-        Text#text21 text="Warranty reminders"
-    Text#text24 text="" variant="caption"
-    List#list25
-      rows /view/items ×4
-        Card#card8
-          Column#column7
-            Row#row3 align="center"
-              Text#text1 text="Bicycle" weight=1
-              Text#text2 text="Garage" variant="caption"
-            Text#text4 text="HH-0003 · warranty 2026-06-20" variant="caption"
-            Button#button6 variant="borderless" action=open_item{"id":"i3"}
-              Text#text5 text="Open"
-        … 3 more rows #8d1bb9a9cf
-
-## screen item_view
-  Column#root
-    List#list3 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text1 text="Home"
-        … 8 more rows #52534339c8
-    Text#text4 text="# [object Object]"
-    Text#text5 text="Utility · serial WM-48121" variant="caption"
-    Image#image6 url="" description="Photo of the item" visible=false
-    QR#qr7 value="HH-0001" size=180 @accessibility={"label":"QR label for this item"}
-    Text#text8 text="Label code **HH-0001**. Print it and stick it on the …#28b0c558cf
-    Countdown#countdown9 label="Warranty ends in" to="2027-03-14"
-    Text#text10 text="365 days of warranty left."
-    Row#row15 align="center"
-      Button#button12 variant="primary" action=label_pdf{}
-        Text#text11 text="Share label (PDF)"
-      Button#button14 variant="borderless" action=edit_item{"id":"i1"}
-        Text#text13 text="Edit"
-
-## screen calendar
-  Column#root
-    List#list13 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button12 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text11 text="Home"
-        … 8 more rows #a217ef470f
-    Text#text14 text="# Family calendar"
-    Text#text15 text="Tap a day to see its plans." variant="caption"
-    Calendar#calendar1 data=[{"date":"2026-12-16","id":"ev1","place":"School hall"…#1bdd50aa2b dateKey="date" value="2026-12-12" @accessibility={"label":"Family calendar"}
-    Text#text16 text="## [object Object]"
-    Text#text17 text="Nothing planned for this day." variant="caption"
-    List#list18
-      rows /view/day ×0
-    Button#button20 variant="primary" action=new_event{}
-      Text#text19 text="Add an event"
+    List#nl3 direction="horizontal" @accessibility={"label":"Household sections"}
+      rows /nav ×7
+        Button#nb2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open 🏠 Today"}
+          Text#nt1 text="🏠 Today"
+        … 6 more rows #045b884746
+    Row#r7 align="center"
+      Text#t6 text="# Home upkeep" weight=1
+      Button#b5 action=new_task{} variant="primary"
+        Text#bt4 text="+ Task"
+    Text#t8 text="Maintenance that comes round again: filters, alarms, …#758179b9b7 variant="caption"
+    Row#r12 align="stretch"
+      Stat#s9 label="Due soon" value=0 weight=1
+      Stat#s10 label="Overdue" value=0 weight=1
+      Stat#s11 label="Spent this year" value=21 weight=1 currency="USD"
+    Row#wide62 stackBelow="medium" align="stretch"
+      Column#c59 weight=1
+        Column#c58
+          Text#t13 text="### Due now and soon"
+          List#l27
+            rows /view/upDue ×0
+          List#l32
+            rows /view/upDueEmpty ×1
+              Card#k31
+                Column#c30
+                  Text#t28 text="**Nothing due in the next while** 🔧"
+                  Text#t29 text="Your home is on top of its schedule." variant="caption"
+          List#l54
+            rows /view/upEmpty ×0
+          Text#t33 text="### Later"
+          List#l47
+            rows /view/upLater ×8
+              Card#k46
+                Column#c45
+                  Row#r42 align="center"
+                    Column#c41 weight=1
+                      Text#t34 text="**Replace the HVAC filter**"
+                      Text#t35 text=∅ variant="caption"
+                    Badge#g36 text=∅ tone=∅
+                  Row#r44 align="center"
+                    Row#sp43 weight=1
+                    Button#b38 action=edit_task{"id":"up1"} variant="borderless" @accessibility={"label":"Edit Replace the HVAC filter"}
+                      Text#bt37 text="Edit"
+                    Button#b40 action=done_task{"id":"up1"} variant="primary" @accessibility={"label":"Mark Replace the HVAC filter done"}
+                      Text#bt39 text="Done"
+              … 7 more rows #49b8fc0262
+      Column#c61 weight=1
+        Column#c60
+          Text#t55 text="### History"
+          List#l57
+            rows /view/upLog ×4
+              Text#t56 text="2026-11-21: Descale the kettle and coffee maker · Asha"
+              … 3 more rows #b09227cdf5
 
 ## screen family
   Column#root
-    List#list10 direction="horizontal" @accessibility={"label":"Household sections"}
-      rows /nav ×9
-        Button#button9 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
-          Text#text8 text="Home"
-        … 8 more rows #1f9a21510c
-    Text#text11 text="# Family"
-    Text#text12 text="Share the household live. Owner and editors change th…#5251b0e494 variant="caption"
-    Row#sharebar13 align="center"
-      List#sharebar13__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar13__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar13__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar13__bt text="👥 Invite"
-    Text#text14 text="Not shared yet. Invite the family to see and edit the same data."
-    Button#button16 variant="primary" action=invite{}
-      Text#text15 text="Invite or manage people"
-    Text#text17 text="## Members"
-    Button#button19 variant="borderless" action=new_member{}
-      Text#text18 text="Add a member"
-    List#list20
-      rows /members ×4
-        Card#card6
-          Row#row5 align="center"
-            Avatar#avatar1 name="Asha" size=36
-            Text#text2 text="Asha (turn 1)" weight=1
-            Button#button4 variant="borderless" action=edit_member{"id":"m1"}
-              Text#text3 text="Edit"
-        … 3 more rows #811de76baf
-    Text#text21 text="## Offline"
-    Text#text22 text="Everything works without a connection. Changes made o…#a984a35d57
+    List#nl3 direction="horizontal" @accessibility={"label":"Household sections"}
+      rows /nav ×7
+        Button#nb2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open 🏠 Today"}
+          Text#nt1 text="🏠 Today"
+        … 6 more rows #045b884746
+    Row#r7 align="center"
+      Text#t6 text="# Family" weight=1
+      Button#b5 action=new_member{} variant="primary"
+        Text#bt4 text="+ Person"
+    Row#wide48 stackBelow="medium" align="stretch"
+      Column#c44 weight=1
+        Column#c43
+          List#l17 score=true
+            rows /view/board ×4
+              Card#k16
+                Row#r15 align="center"
+                  Avatar#av8 name="Asha" icon="🦊" color="#0f766e" size=48 @accessibility={"label":"Asha"}
+                  Column#c14 weight=1
+                    Text#t9 text="**Asha**"
+                    Text#t10 text="135 points" variant="caption"
+                  Badge#g11 text="Adult" tone="muted"
+                  Button#b13 action=edit_member{"id":"m1"} variant="borderless" @accessibility={"label":"Edit Asha"}
+                    Text#bt12 text="Edit"
+              … 3 more rows #1f22fcbe98
+          Card#k42
+            Plot#plot35 variant="bar" title="Points this week" data=[{"label":"Dev","value":55},{"label":"Mira","value":25…#861ce329fc score=true @accessibility={"label":"Points earned this week by person"}
+      Column#c47 weight=1
+        Column#c46
+          Row#r45 align="center"
+            Text#t18 text="### Rewards"
+            Button#b31 action=new_reward{} variant="borderless"
+              Text#bt30 text="+ Reward"
+          ChoicePicker#who19 displayStyle="chips" variant="mutuallyExclusive" label="Spending points" value="m3" options=[{"label":"Asha","value":"m1"},{"label":"Dev","value":…#7ffa92fed5 direction="horizontal" @accessibility={"label":"Who is claiming a reward"}
+          Text#t20 text="Mira has 85 points to spend" variant="caption"
+          List#l29
+            rows /rewards ×5
+              Card#k28
+                Row#r27 align="center"
+                  Text#t21 text="🎬 **Pick the movie tonight**" weight=1
+                  Badge#g22 text="20 pts" tone="accent"
+                  Button#b26 action=edit_reward{"id":"rw1"} variant="borderless" @accessibility={"label":"Edit reward Pick the movie tonight"}
+                    Text#bt25 text="Edit"
+                  Button#b24 action=claim{"id":"rw1"} variant="primary" @accessibility={"label":"Claim Pick the movie tonight"}
+                    Text#bt23 text="Claim"
+              … 4 more rows #e2d61d45f9
+          Text#t32 text="### Claimed lately"
+          List#l34
+            rows /view/claims ×1
+              Text#t33 text="2026-12-08: Mira claimed Pick the movie tonight (-20)"
+    List#l40
+      rows /view/legacyOn ×0
+    Text#t41 text="Options like the family name, what a point is worth, …#5a145ed28e variant="caption"
+
+## screen fridge
+  Column#root
+    Row#r4 align="center"
+      Text#t3 text="Saturday, March 14" weight=1
+      Button#b2 action=back{} variant="borderless"
+        Text#bt1 text="Close"
+    Text#t5 text="## The Okafor-Lindqvist home"
+    Row#wide35 stackBelow="medium" align="stretch"
+      Column#c27 weight=1
+        Column#c26
+          Text#t24 text="### Chores today"
+          List#l10
+            rows /view/due ×3
+              Card#k9
+                Row#r8 align="center"
+                  Text#t6 text="## Wash up after dinner" weight=1
+                  Text#t7 text=∅
+              … 2 more rows #44953341c5
+          List#l13
+            rows /view/todayEmpty ×0
+          Text#t25 text="### Pinned"
+          List#l19
+            rows /view/pinned ×2
+              Card#k18
+                Text#t17 text="### Pizza night\nFriday is pizza night. Dev is making…#528a0c22a7
+              … 1 more rows #2225b6cdfb
+      Column#c31 weight=1
+        Column#c30
+          Text#t28 text="### Coming up"
+          List#l16
+            rows /view/evNext ×6
+              Card#k15
+                Text#t14 text="## 19:00 Family movie night"
+              … 5 more rows #41ff692f3a
+          Text#t29 text="### To buy"
+          List#l21
+            rows /view/shop ×8
+              Text#t20 text="### 6 Bananas"
+              … 7 more rows #fcb14f4233
+      Column#c34 weight=1
+        Column#c33
+          Text#t32 text="### Points"
+          List#l23 score=true
+            rows /view/board ×4
+              Text#t22 text="## 🦊 Asha · 135 pts"
+              … 3 more rows #37e6e9c38d
+
+## screen chore
+  Column#root
+    Text#t15 text="# Chore"
+    TextField#f1 label="Chore" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#f54b6c0d42
+    ChoicePicker#p2 label="Whose turn" displayStyle="chips" variant="mutuallyExclusive" value="m1" options=[{"label":"Asha","value":"m1"},{"label":"Dev","value":…#7ffa92fed5
+    ChoicePicker#p3 label="Repeats" displayStyle="chips" variant="mutuallyExclusive" value="week" options=[{"label":"Daily","value":"day"},{"label":"Every 2 day…#48842c56f2
+    ChoicePicker#p4 label="Turns" displayStyle="chips" variant="mutuallyExclusive" value="rotate" options=[{"label":"Rotate through the family","value":"rotate"…#784cf35e32
+    TextField#f5 label="Points" variant="number" value=10
+    ChoicePicker#p6 label="Room" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Livin…#ab4474a731
+    DateTimeInput#d7 label="Next due (blank means today)" enableDate=true value=""
+    Row#r16 align="center"
+      Button#b9 action=save_chore{} variant="primary"
+        Text#bt8 text="Save"
+      Button#b11 action=back{} variant="borderless"
+        Text#bt10 text="Cancel"
+    List#l14
+      rows /view/editing/chore ×0
+
+## screen member
+  Column#root
+    Text#t12 text="# Person"
+    TextField#f1 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#17ad814473
+    ChoicePicker#p2 label="Colour" displayStyle="chips" variant="mutuallyExclusive" value="#0f766e" options=[{"label":"Teal","value":"#0f766e"},{"label":"Blue","v…#d6475edb03
+    ChoicePicker#p3 label="Face" displayStyle="chips" variant="mutuallyExclusive" value="🦊" options=[{"label":"🦊","value":"🦊"},{"label":"🐻","value":"🐻"},{…#445940677d
+    CheckBox#kid4 label="This is a kid (shows pocket-money value)" value=false variant="switch"
+    Row#r13 align="center"
+      Button#b6 action=save_member{} variant="primary"
+        Text#bt5 text="Save"
+      Button#b8 action=back{} variant="borderless"
+        Text#bt7 text="Cancel"
+    List#l11
+      rows /view/editing/member ×0
+
+## screen reward
+  Column#root
+    Text#t11 text="# Reward"
+    TextField#f1 label="Reward" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#5dd62b1561
+    TextField#f2 label="Cost in points" variant="number" value=30
+    ChoicePicker#p3 label="Icon" displayStyle="chips" variant="mutuallyExclusive" value="🎁" options=[{"label":"🎬","value":"🎬"},{"label":"🎮","value":"🎮"},{…#268f10afa7
+    Row#r12 align="center"
+      Button#b5 action=save_reward{} variant="primary"
+        Text#bt4 text="Save"
+      Button#b7 action=back{} variant="borderless"
+        Text#bt6 text="Cancel"
+    List#l10
+      rows /view/editing/reward ×0
+
+## screen event
+  Column#root
+    Text#t13 text="# Event"
+    TextField#f1 label="What" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#29a487567f
+    DateTimeInput#d2 label="Date" enableDate=true value=""
+    TextField#f3 label="Time" variant="shortText" value="" placeholder="18:30"
+    TextField#f4 label="Who" variant="shortText" value="" placeholder="Mira, Dev"
+    TextField#f5 label="Where" variant="shortText" value=""
+    Row#r14 align="center"
+      Button#b7 action=save_event{} variant="primary"
+        Text#bt6 text="Save"
+      Button#b9 action=back{} variant="borderless"
+        Text#bt8 text="Cancel"
+    List#l12
+      rows /view/editing/event ×0
+
+## screen note
+  Column#root
+    Text#t13 text="# Note"
+    TextField#f1 label="Title" variant="shortText" value=""
+    TextField#f2 label="Note" variant="longText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#693fde252d
+    ChoicePicker#p3 label="Kind" displayStyle="chips" variant="mutuallyExclusive" value="Info" options=[{"label":"Plan","value":"Plan"},{"label":"Info","valu…#ae0227d3ce
+    ChoicePicker#p4 label="From" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"Asha","value":"Asha"},{"label":"Dev","value…#0a330af133
+    CheckBox#pin5 label="Pin to the top of the board and Today" value=false variant="switch"
+    Row#r14 align="center"
+      Button#b7 action=save_note{} variant="primary"
+        Text#bt6 text="Save"
+      Button#b9 action=back{} variant="borderless"
+        Text#bt8 text="Cancel"
+    List#l12
+      rows /view/editing/note ×0
+
+## screen room
+  Column#root
+    Text#t10 text="# Room"
+    TextField#f1 label="Room" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#4129aa5e33
+    ChoicePicker#p2 label="Icon" displayStyle="chips" variant="mutuallyExclusive" value="🚪" options=[{"label":"🍳","value":"🍳"},{"label":"🛋️","value":"🛋️"}…#08a837c66a
+    Row#r11 align="center"
+      Button#b4 action=save_room{} variant="primary"
+        Text#bt3 text="Save"
+      Button#b6 action=back{} variant="borderless"
+        Text#bt5 text="Cancel"
+    List#l9
+      rows /view/editing/room ×0
+
+## screen task
+  Column#root
+    Text#t15 text="# Upkeep task"
+    TextField#f1 label="Task" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#c06b9b8c61
+    ChoicePicker#p2 label="Repeats" displayStyle="chips" variant="mutuallyExclusive" value="6 months" options=[{"label":"Monthly","value":"month"},{"label":"Every 3…#d05048be99
+    DateTimeInput#d3 label="Next due" enableDate=true value=""
+    ChoicePicker#p4 label="Looked after by" displayStyle="chips" variant="mutuallyExclusive" value="m1" options=[{"label":"Asha","value":"m1"},{"label":"Dev","value":…#7ffa92fed5
+    ChoicePicker#p5 label="Room" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Livin…#ab4474a731
+    TextField#f6 label="Usual cost" variant="number" value=0
+    TextField#f7 label="Notes" variant="longText" value=""
+    Row#r16 align="center"
+      Button#b9 action=save_task{} variant="primary"
+        Text#bt8 text="Save"
+      Button#b11 action=back{} variant="borderless"
+        Text#bt10 text="Cancel"
+    List#l14
+      rows /view/editing/task ×0
+
+## screen item
+  Column#root
+    Text#t24 text="# Home item"
+    TextField#f1 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"MODEL","message":"required","va…#c1ce6a380a
+    ChoicePicker#p2 label="Room" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"Kitchen","value":"Kitchen"},{"label":"Livin…#ab4474a731
+    TextField#f3 label="Brand" variant="shortText" value=""
+    TextField#f4 label="Value" variant="number" value=0
+    DateTimeInput#d5 label="Bought" enableDate=true value=""
+    DateTimeInput#d6 label="Warranty ends" enableDate=true value=""
+    TextField#f7 label="Serial number (kept as text)" variant="shortText" value=""
+    TextField#f8 label="How many you have" variant="number" value=1
+    TextField#f9 label="Warn me below (0 means never)" variant="number" value=0
+    Image#ph10 url="" description="Photo of the item" variant="header"
+    Button#b12 action=photo_item{} variant="borderless"
+      Text#bt11 text="Take or pick a photo"
+    Image#rc13 url="" description="Photo of the receipt" variant="header"
+    Button#b15 action=receipt_item{} variant="borderless"
+      Text#bt14 text="Add a receipt photo"
+    TextField#f16 label="Notes" variant="longText" value=""
+    Row#r25 align="center"
+      Button#b18 action=save_item{} variant="primary"
+        Text#bt17 text="Save"
+      Button#b20 action=back{} variant="borderless"
+        Text#bt19 text="Cancel"
+    List#l23
+      rows /view/editing/item ×0
+
+## screen item_view
+  Column#root
+    List#nl3 direction="horizontal" @accessibility={"label":"Household sections"}
+      rows /nav ×7
+        Button#nb2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open 🏠 Today"}
+          Text#nt1 text="🏠 Today"
+        … 6 more rows #045b884746
+    Text#t4 text="# "
+    Text#t5 text=" ·  · serial " variant="caption"
+    List#l7
+      rows /view/itHasPhoto ×0
+    Row#r27 align="stretch"
+      Stat#s12 label="Value" value=∅ weight=1 currency="USD"
+      Stat#s13 label="Quantity" value=∅ weight=1
+      Stat#s14 label="Warranty" value=∅ weight=1
+    List#l16
+      rows /view/itHasWarranty ×0
+    Text#t19 text=∅
+    List#l11
+      rows /view/itHasReceipt ×0
+    QR#qr17 value=∅ size=170 @accessibility={"label":"QR label for this item"}
+    Text#t18 text="Label ****. Print it, stick it on, and Scan finds it again." variant="caption"
+    Row#r28 align="center"
+      Button#b24 action=label_pdf{} variant="primary"
+        Text#bt23 text="Share label (PDF)"
+      List#l22
+        rows /view/itStock ×0
+      Button#b26 action=edit_item{"id":""} variant="borderless"
+        Text#bt25 text="Edit"
 
 ## actions
-add_ing button={} toast=["Name the ingredient"]
-  headless ok "Name the ingredient" #4a753f32d1
-add_shop button={} toast=["Name the item"]
-  headless ok "Name the item" #4a753f32d1
+add_shop button={}
+  headless ok "Done" #81bc50f9af
+claim button={"id":"rw1"} toast=["Enjoy, Mira! Pick the movie tonight"] native=[["haptic",null]]
+  /claims = [{"at":"2026-03-14T15:09:26.000Z","cost":20,"date":"20…#4f0a0984b9
+  /members/2/points = 65
+  /ui/r/cost = 20
+  /ui/r/emoji = "🎬"
+  /ui/r/id = "rw1"
+  /ui/r/title = "Pick the movie tonight"
+  /ui/w/color = "#c026d3"
+  /ui/w/emoji = "🦄"
+  /ui/w/id = "m3"
+  /ui/w/kid = true
+  /ui/w/name = "Mira"
+  /ui/w/order = 3
+  /ui/w/points = 85
+  /view/board/2/points = 65
+  /view/claims = [{"at":"2026-12-08T09:00:00.000Z","cost":20,"date":"20…#1a704099e9
+  /view/kidBoard/0/points = 65
+  /view/spender/points = 65
+  headless ok "Enjoy, Mira! " #a4c029a966
 clear_done button={}
-  /shopping = [{"got":false,"id":"s1","name":"Bread","qty":2,"src":"…#ba777012a7
+  /shopping = [{"got":false,"id":"s1","list":"Groceries","name":"Oat…#101dc0e2d2
+  /view/s/shopDone = 0
   /view/shopDone = []
-  headless ok "Done" #ee2ba7cc5c
-complete_chore button={"id":"ch1"} toast=["+10 points for Take out the bins"]
-  /chorelog = [{"at":"2026-03-14T15:09:26.000Z","chore":"Take out th…#e83ba06e1f
-  /chores/0/next = "2026-03-21"
+  /view/shopDoneOn = []
+  headless ok "Done" #6ed820587c
+clear_fm args={}
+  headless ok "Done" #81bc50f9af
+clear_fr args={}
+  headless ok "Done" #81bc50f9af
+clear_rm args={}
+  headless ok "Done" #81bc50f9af
+complete_chore button={"id":"ch1"} toast=["Nice work, Asha! +5 points"] native=[["haptic",null]]
+  /chorelog = [{"at":"2026-03-14T15:09:26.000Z","chore":"Wash up aft…#9aba054d99
+  /chores/0/last = "2026-03-14"
+  /chores/0/next = "2026-03-15"
   /chores/0/who = "m2"
-  /members/0/points = 50
-  /ui/cand/every = "week"
-  /ui/cand/id = "ch1"
-  /ui/cand/next = "2026-12-12"
-  /ui/cand/points = 10
-  /ui/cand/title = "Take out the bins"
-  /ui/cand/who = "m1"
-  /ui/rid = 1
-  /view/board/2/points = 50
-  /view/chores/0/next = "2026-03-21"
-  /view/chores/0/who = "m2"
-  /view/log = [{"chore":"Wash up after dinner","date":"2026-12-11","…#ebc8c55fcd
-  /view/pts/0/value = 20
-  headless ok "+ points for " #d9aad2b2f7
-cook button={} toast=["Pantry updated for this recipe"]
-  /pantry/0/qty = 1200
-  /pantry/2/qty = 2
-  /pantry/3/qty = 0
-  /ui/cand/id = "p1"
-  /ui/cand/low = false
-  /ui/cand/min = 500
-  /ui/cand/name = "Rice"
-  /ui/cand/qty = 1200
-  /ui/cand/unit = "g"
-  /ui/cand/where = "Cupboard"
-  /ui/rid = ∅
-  /view/pantry/0/qty = 0
-  /view/pantry/2/qty = 2
-  /view/pantry/5/qty = 1200
-  headless ok "Pantry updated for this recipe" #6ef4450dc5
-del_event args={}
-  headless ok "Done" #4a753f32d1
-del_ing button={"id":"g1"}
-  /ingredients = [{"id":"g2","name":"Onion","qty":2,"recipe":"r1","unit…#922487ae3e
-  /view/rc/ing = [{"id":"g2","name":"Onion","qty":2,"recipe":"r1","unit…#af94d14036
-  headless ok "Done" #4a753f32d1
-del_meal args={}
-  headless ok "Done" #4a753f32d1
-del_txn button={"id":"t9"} toast=["Removed, balance corrected"]
-  /accounts/0/balance = 4341.8
-  /txns = [{"account":"a1","amount":3800,"cat":"Income","date":"…#2301beafbf
-  /ui/cand/account = "a1"
-  /ui/cand/amount = 61.3
-  /ui/cand/cat = "Food"
-  /ui/cand/date = "2026-12-11"
-  /ui/cand/id = "t9"
-  /ui/cand/kind = "Expense"
-  /ui/cand/month = "2026-12"
-  /ui/cand/what = "Groceries"
-  /ui/cand/who = "Asha"
-  /view/s/balance = 13611.8
-  /view/txns = [{"account":"a1","amount":18.75,"cat":"Health","date":…#a1ba072ec0
-  headless ok "Removed, balance corrected" #9da89c6110
-edit_account button={"id":"a1"} →account
-  /draft/account/balance = 4280.5
-  /draft/account/id = "a1"
-  /draft/account/kind = "Checking"
-  /draft/account/name = "Joint checking"
-  /draft/account/owner = "Shared"
-  /ui/editing/account = "a1"
-  headless ok "Done" #eb340d0f6b
-edit_bill button={"id":"bl4"} →bill
-  /draft/bill/account = "a1"
-  /draft/bill/amount = 60
-  /draft/bill/cat = "Kids"
-  /draft/bill/every = "week"
-  /draft/bill/id = "bl4"
-  /draft/bill/name = "Swim club"
-  /draft/bill/next = "2026-12-13"
-  /ui/editing/bill = "bl4"
-  headless ok "Done" #9d700070c6
-edit_budget button={"id":"b1"} →budget
-  /draft/budget/cat = "Food"
-  /draft/budget/id = "b1"
-  /draft/budget/limit = 520
-  /ui/editing/budget = "b1"
-  headless ok "Done" #a6cbe89927
+  /members/0/points = 140
+  /ui/c/every = "day"
+  /ui/c/id = "ch1"
+  /ui/c/last = ""
+  /ui/c/next = ""
+  /ui/c/points = 5
+  /ui/c/room = "Kitchen"
+  /ui/c/title = "Wash up after dinner"
+  /ui/c/turn = "rotate"
+  /ui/c/who = "m1"
+  /ui/nx/color = "#2563eb"
+  /ui/nx/emoji = "🐻"
+  /ui/nx/id = "m2"
+  /ui/nx/kid = false
+  /ui/nx/name = "Dev"
+  /ui/nx/order = 2
+  /ui/nx/points = 110
+  /ui/w/color = "#0f766e"
+  /ui/w/emoji = "🦊"
+  /ui/w/id = "m1"
+  /ui/w/kid = false
+  /ui/w/name = "Asha"
+  /ui/w/order = 1
+  /ui/w/points = 135
+  /view/board/0/points = 140
+  /view/cDue = [{"every":"2 days","id":"ch2","last":"","next":"","poi…#598420e76d
+  /view/cSoon = [{"every":"day","id":"ch1","last":"2026-03-14","next":…#08348abd1e
+  /view/doneToday = 1
+  /view/due = [{"every":"2 days","id":"ch2","last":"","next":"","poi…#598420e76d
+  /view/s/due = 2
+  /view/s/weekPts = 155
+  /view/week/0/label = "Asha"
+  /view/week/1/label = "Dev"
+  /view/week/1/value = 55
+  /view/week/2/label = "Mira"
+  /view/week/2/value = 25
+  /view/weekDone = 17
+  /view/weekLog = [{"at":"2026-03-14T15:09:26.000Z","chore":"Wash up aft…#9aba054d99
+  headless ok "Nice work, ! + points" #25da18a6e7
+del_chore args={} toast=["Removed."]
+  headless ok "Removed." #81bc50f9af
+del_event args={} toast=["Removed."]
+  headless ok "Removed." #81bc50f9af
+del_item args={} toast=["Removed."]
+  headless ok "Removed." #81bc50f9af
+del_member args={} toast=["Removed."]
+  headless ok "Removed." #81bc50f9af
+del_note args={} toast=["Removed."]
+  headless ok "Removed." #81bc50f9af
+del_reward args={} toast=["Removed."]
+  headless ok "Removed." #81bc50f9af
+del_room args={} toast=["Removed."]
+  headless ok "Removed." #81bc50f9af
+del_shop button={"id":"s2"}
+  /shopping = [{"got":false,"id":"s1","list":"Groceries","name":"Oat…#e78e5ac2c9
+  /view/s/shop = 7
+  /view/shop = [{"got":false,"id":"s8","list":"To-do","name":"Book th…#0599a9b9ba
+  headless ok "Done" #81bc50f9af
+del_task args={} toast=["Removed."]
+  headless ok "Removed." #81bc50f9af
+done_task button={"id":"up1"} toast=["Done. Next Replace the HVAC filter is due 2026-06-14"] native=[["haptic",null]]
+  /ui/c/cost = 18
+  /ui/c/every = "3 months"
+  /ui/c/id = "up1"
+  /ui/c/last = "2026-09-11"
+  /ui/c/next = "2026-12-10"
+  /ui/c/note = ""
+  /ui/c/room = "Utility"
+  /ui/c/title = "Replace the HVAC filter"
+  /ui/c/who = "m2"
+  /upkeep/0/last = "2026-03-14"
+  /upkeep/0/next = "2026-06-14"
+  /upkeeplog = [{"at":"2026-03-14T15:09:26.000Z","cost":18,"date":"20…#9062e7cfa9
+  /view/s/upYear = 39
+  /view/upLater/0/last = "2026-03-14"
+  /view/upLater/0/next = "2026-06-14"
+  /view/upLog = [{"at":"2026-11-21T09:00:00.000Z","cost":3,"date":"202…#8e3f3d6ef1
+  headless ok "Done. Next  is due " #bd96801a80
 edit_chore button={"id":"ch1"} →chore
-  /draft/chore/every = "week"
+  /draft/chore/every = "day"
   /draft/chore/id = "ch1"
-  /draft/chore/next = "2026-12-12"
-  /draft/chore/points = 10
-  /draft/chore/title = "Take out the bins"
-  /draft/chore/who = "m1"
+  /draft/chore/last = ""
+  /draft/chore/points = 5
+  /draft/chore/room = "Kitchen"
+  /draft/chore/title = "Wash up after dinner"
   /ui/editing/chore = "ch1"
-  headless ok "Done" #f5824885f1
-edit_event args={} →event
-  /draft/event = ∅
-  /ui/editing/event = ∅
-  headless ok "Done" #7cae256810
-edit_item button={"id":"i1"} →item
-  /draft/item/bought = "2025-03-14"
-  /draft/item/code = "HH-0001"
-  /draft/item/id = "i1"
-  /draft/item/name = "Washing machine"
-  /draft/item/room = "Utility"
-  /draft/item/serial = "WM-48121"
-  /draft/item/value = 540
-  /draft/item/warranty = "2027-03-14"
-  /ui/editing/item = "i1"
-  headless ok "Done" #af9648e1c5
-edit_meal args={} →meal
-  /draft/meal = ∅
-  /ui/editing/meal = ∅
-  headless ok "Done" #52fca3863c
+  /view/editing/chore = [{"x":1}]
+  headless ok "Done" #5ea380930d
+edit_event button={"id":"e3"} →event
+  /draft/event/date = "2026-12-12"
+  /draft/event/id = "e3"
+  /draft/event/place = "Living room"
+  /draft/event/time = "19:00"
+  /draft/event/title = "Family movie night"
+  /draft/event/who = "Everyone"
+  /ui/editing/event = "e3"
+  /view/editing/event = [{"x":1}]
+  headless ok "Done" #43048beb5e
+edit_item button={"id":""} →item
+  /draft/item = ∅
+  headless ok "Done" #2387017f92
 edit_member button={"id":"m1"} →member
-  /draft/member/color = "#0f766e"
   /draft/member/id = "m1"
   /draft/member/name = "Asha"
   /draft/member/order = 1
-  /draft/member/points = 40
+  /draft/member/points = 135
   /ui/editing/member = "m1"
-  headless ok "Done" #be38c604c8
-edit_pantry button={"id":"p4"} →pantry_item
-  /draft/pantry/id = "p4"
-  /draft/pantry/low = true
-  /draft/pantry/min = 2
-  /draft/pantry/name = "Chickpeas"
-  /draft/pantry/qty = 1
-  /draft/pantry/unit = "tins"
-  /draft/pantry/where = "Cupboard"
-  /ui/editing/pantry = "p4"
-  headless ok "Done" #c00f4d1952
-edit_recipe button={"id":"r1"} →recipe_edit
-  /draft/recipe/id = "r1"
-  /draft/recipe/minutes = 35
-  /draft/recipe/serves = 4
-  /draft/recipe/steps = "1. Soften the onion.\n2. Add spices, tomatoes and chi…#33178196b5
-  /draft/recipe/tags = "veg"
-  /draft/recipe/title = "Chickpea curry"
-  /ui/editing/recipe = "r1"
-  headless ok "Done" #084e5a8750
-fill_list button={} toast=["Shopping list has 3 things"]
-  /shopping = [{"got":false,"id":"s1","name":"Bread","qty":2,"src":"…#ec97ac201d
-  /view/s/shop = 3
-  /view/shop = [{"got":false,"id":"s1","name":"Bread","qty":2,"src":"…#46606c7245
-  headless ok "Shopping list has 3 things" #b2c59afe83
-got button={"id":"s1","name":"Bread","qty":2,"unit":"loaves"}
-  /pantry = [{"id":"p1","low":false,"min":500,"name":"Rice","qty":…#fe60bc6de5
-  /shopping/0/got = true
-  /ui/rid = ∅
-  /view/pantry = [{"at":"2026-03-14T15:09:26.000Z","id":"b4b0545b2322e9…#6ab80965a1
-  /view/s/shop = 0
-  /view/shop = []
-  /view/shopDone = [{"got":true,"id":"s1","name":"Bread","qty":2,"src":"m…#d8d40efeef
-  headless ok "Done" #80a718223d
-invite button={} native=[["invite",null]]
-label_pdf button={} native=[["tool",{"id":"export-qr-as-pdf-svg","input":{"format":"pdf","text":"HH-0001"}}],["shareFile",""]]
-new_account button={} →account
-  headless ok "Done" #4a753f32d1
-new_bill button={} →bill
-  headless ok "Done" #4a753f32d1
-new_budget button={} →budget
-  headless ok "Done" #4a753f32d1
+  /view/editing/member = [{"x":1}]
+  headless ok "Done" #351b5d4f50
+edit_note button={"id":"n1"} →note
+  /draft/note/at = "2026-12-11T09:00:00.000Z"
+  /draft/note/by = "Asha"
+  /draft/note/id = "n1"
+  /draft/note/kind = "Plan"
+  /draft/note/pinned = true
+  /draft/note/text = "Friday is pizza night. Dev is making the dough, Mira …#cd66a70283
+  /draft/note/title = "Pizza night"
+  /ui/editing/note = "n1"
+  /view/editing/note = [{"x":1}]
+  headless ok "Done" #19eee84d6d
+edit_reward button={"id":"rw1"} →reward
+  /draft/reward/cost = 20
+  /draft/reward/emoji = "🎬"
+  /draft/reward/id = "rw1"
+  /draft/reward/title = "Pick the movie tonight"
+  /ui/editing/reward = "rw1"
+  /view/editing/reward = [{"x":1}]
+  headless ok "Done" #8f91d67e73
+edit_room args={} →room
+  /draft/room = ∅
+  /ui/editing/room = ∅
+  headless ok "Done" #8ef9719b00
+edit_task button={"id":"up1"} →task
+  /draft/task/cost = 18
+  /draft/task/every = "3 months"
+  /draft/task/id = "up1"
+  /draft/task/last = "2026-09-11"
+  /draft/task/next = "2026-12-10"
+  /draft/task/room = "Utility"
+  /draft/task/title = "Replace the HVAC filter"
+  /draft/task/who = "m2"
+  /ui/editing/task = "up1"
+  /view/editing/task = [{"x":1}]
+  headless ok "Done" #ef9abdc6ec
+fridge_open button={} →fridge
+  headless ok "Done" #81bc50f9af
+label_pdf button={} native=[["tool",{"id":"export-qr-as-pdf-svg","input":{"format":"pdf"}}],["shareFile",""]]
 new_chore button={} →chore
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 new_event button={} →event
-  /draft/event/date = "2026-12-12"
-  headless ok "Done" #4a9f788293
+  /draft/event/date = "2026-03-14"
+  headless ok "Done" #e030861791
 new_item button={} →item
-  headless ok "Done" #4a753f32d1
-new_meal button={} →meal
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 new_member button={} →member
-  headless ok "Done" #4a753f32d1
-new_pantry button={} →pantry_item
-  headless ok "Done" #4a753f32d1
-new_recipe button={} →recipe_edit
-  headless ok "Done" #4a753f32d1
-new_txn button={} →txn
-  headless ok "Done" #4a753f32d1
-open_item button={"id":"i3"} →item_view
-  /ui/item = "i3"
-  /view/it/code = "HH-0003"
-  /view/it/left = 98
-  /view/it/name = "Bicycle"
-  /view/it/room = "Garage"
-  /view/it/serial = "BK-9904"
-  /view/it/warranty = "2026-06-20"
-  headless ok "Done" #c2a4c1273f
-open_recipe button={"id":"r1"} →recipe
-  headless ok "Done" #e990474013
-pay_bill button={"id":"bl4"} toast=["Swim club paid"]
-  /accounts/0/balance = 4220.5
-  /bills/3/next = "2026-12-20"
-  /txns = [{"account":"a1","amount":60,"at":"2026-03-14T15:09:26…#0ac806ac93
-  /ui/cand/account = "a1"
-  /ui/cand/amount = 60
-  /ui/cand/cat = "Kids"
-  /ui/cand/every = "week"
-  /ui/cand/id = "bl4"
-  /ui/cand/name = "Swim club"
-  /ui/cand/next = "2026-12-13"
-  /view/bills/0/amount = 1650
-  /view/bills/0/cat = "Home"
-  /view/bills/0/every = "month"
-  /view/bills/0/id = "bl1"
-  /view/bills/0/name = "Rent"
-  /view/bills/0/next = "2026-12-15"
-  /view/bills/1/amount = 45
-  /view/bills/1/id = "bl2"
-  /view/bills/1/name = "Internet"
-  /view/bills/1/next = "2026-12-20"
-  /view/bills/2/amount = 60
-  /view/bills/2/cat = "Kids"
-  /view/bills/2/every = "week"
-  /view/bills/2/id = "bl4"
-  /view/bills/2/name = "Swim club"
-  /view/byCat = [{"label":"Kids","value":60}]
-  /view/byWho = [{"label":"Bills","value":60}]
-  /view/s/balance = 13490.5
-  /view/s/left = 1170
-  /view/s/spent = 60
-  /view/txns = [{"account":"a1","amount":61.3,"cat":"Food","date":"20…#adc7114396
-  headless ok " paid" #8fe8d55fd9
+  headless ok "Done" #81bc50f9af
+new_note button={} →note
+  headless ok "Done" #81bc50f9af
+new_reward button={} →reward
+  headless ok "Done" #81bc50f9af
+new_room button={} →room
+  headless ok "Done" #81bc50f9af
+new_task button={} →task
+  headless ok "Done" #81bc50f9af
+open_item button={"id":"it4"} →item_view
+  /ui/item = "it4"
+  /view/it = {"bought":"2021-06-10","brand":"Lumina","code":"HH-104…#598c6d5f25
+  /view/itHasWarranty = [{"x":1}]
+  /view/itLeft = 88
+  headless ok "Done" #4ab3471763
 photo_item button={} native=[["pickImage",{"camera":true}]]
   /draft/item/photo = "data:image/jpeg;base64,/9j/AAAA"
-pick_member button={"id":"m3"}
-  /ui/member = "m3"
-  headless ok "Done" #628c544ec5
-plan_recipe button={} toast=["Added to the plan"]
-  /meals = [{"date":"2026-12-12","id":"ml1","recipe":"r2","slot":…#7cf9e3bc7d
-  headless ok "Added to the plan" #42ecb47ad7
-post_bills args={}
-  headless ok "Done" #4a753f32d1
-redeem button={"id":"rw1"} toast=["Enjoy!"]
-  /chorelog = [{"at":"2026-03-14T15:09:26.000Z","chore":"Reward: Pic…#cc2c9d5b3e
-  /members/0/points = 10
-  /ui/cand/cost = 30
-  /ui/cand/id = "rw1"
-  /ui/cand/title = "Pick the movie"
-  /view/board/2/color = "#ea580c"
-  /view/board/2/id = "m4"
-  /view/board/2/kid = true
-  /view/board/2/name = "Kabir"
-  /view/board/2/order = 4
-  /view/board/2/points = 25
-  /view/board/3/color = "#0f766e"
-  /view/board/3/id = "m1"
-  /view/board/3/kid = false
-  /view/board/3/name = "Asha"
-  /view/board/3/order = 1
-  /view/board/3/points = 10
-  /view/log = [{"chore":"Wash up after dinner","date":"2026-12-11","…#fd66c7ab90
-  /view/pts/0/value = -20
-  headless ok "Enjoy!" #050b11cb0f
-remind_bills button={}
-  headless ok "Done" #4a753f32d1
-remind_chores button={}
-  headless ok "Done" #4a753f32d1
-remind_warranty button={}
-  headless ok "Done" #4a753f32d1
-save_account button={} toast=["Fix the marked fields first"]
-  /ui/cand/balance = 0
-  /ui/cand/kind = "Checking"
-  /ui/cand/name = ""
-  /ui/cand/owner = ""
-  headless ok "Fix the marked fields first" #728ab6b549
-save_bill button={} toast=["Fix the marked fields first"]
-  /ui/cand/account = ""
-  /ui/cand/amount = 0
-  /ui/cand/cat = "Food"
-  /ui/cand/every = "week"
-  /ui/cand/name = ""
-  /ui/cand/next = ""
-  headless ok "Fix the marked fields first" #75bf922cf7
-save_budget button={} toast=["Saved"]
-  /budgets = [{"cat":"Food","id":"b1","limit":520},{"cat":"Home","i…#ec01c57c88
-  /ui/cand/cat = "Food"
-  /ui/cand/limit = 0
-  /view/budgetRows = [{"cat":"Food","id":"b1","limit":520},{"cat":"Home","i…#ec01c57c88
-  headless ok "Saved" #b78f50ffd1
+pin_note button={"id":"n1"}
+  /notes/0/pinned = false
+  /ui/c/at = "2026-12-11T09:00:00.000Z"
+  /ui/c/by = "Asha"
+  /ui/c/id = "n1"
+  /ui/c/kind = "Plan"
+  /ui/c/pinned = true
+  /ui/c/text = "Friday is pizza night. Dev is making the dough, Mira …#cd66a70283
+  /ui/c/title = "Pizza night"
+  /view/others = [{"at":"2026-12-11T09:00:00.000Z","by":"Asha","id":"n1…#76faf822be
+  /view/pinText = "Back door key: Spare key is in the blue pot by the sh…#c691891dbf
+  /view/pinned = [{"at":"2026-12-10T09:00:00.000Z","by":"Dev","id":"n2"…#de593f5871
+  headless ok "Done" #a1bafd137f
+quick_note button={}
+  headless ok "Done" #81bc50f9af
+receipt_item button={} native=[["pickImage",{}]]
+  /draft/item/receipt = "data:image/jpeg;base64,/9j/AAAA"
+remind_chores args={} native=[["notify",{"body":"Wash up after dinner: Asha","id":"chore-ch1","inSeconds":5,"title":"Chore due"}],["notify",{"body":"Laundry: wash and fold…#4bf24c781b
+  headless ok "Done" #81bc50f9af
+remind_upkeep args={}
+  headless ok "Done" #81bc50f9af
+remind_warranty button={} toast=["Reminders set"]
+  headless ok "Reminders set" #81bc50f9af
+restock_all button={} toast=["Already on the list","Added to your Home & DIY list"]
+  /shopping = [{"got":false,"id":"s1","list":"Groceries","name":"Oat…#4aaf0bcf5c
+  /ui/c/bought = "2026-06-01"
+  /ui/c/brand = "Voltra"
+  /ui/c/code = "HH-107"
+  /ui/c/id = "it7"
+  /ui/c/low = true
+  /ui/c/min = 4
+  /ui/c/name = "Smoke alarm batteries (9V)"
+  /ui/c/note = ""
+  /ui/c/photo = ""
+  /ui/c/qty = 2
+  /ui/c/receipt = ""
+  /ui/c/room = "Utility"
+  /ui/c/serial = ""
+  /ui/c/value = 12
+  /ui/c/warranty = ""
+  /view/s/shop = 9
+  /view/shop = [{"got":false,"id":"s2","list":"Groceries","name":"Ban…#1849ba7368
+  headless ok "Added to your Home & DIY list" #a4c61d1f21
+restock_item button={"id":"it9"} toast=["Already on the list"]
+  /ui/c/bought = "2026-09-18"
+  /ui/c/brand = "Lumina"
+  /ui/c/code = "HH-109"
+  /ui/c/id = "it9"
+  /ui/c/low = true
+  /ui/c/min = 6
+  /ui/c/name = "Light bulbs (E27)"
+  /ui/c/note = ""
+  /ui/c/photo = ""
+  /ui/c/qty = 3
+  /ui/c/receipt = ""
+  /ui/c/room = "Utility"
+  /ui/c/serial = ""
+  /ui/c/value = 14
+  /ui/c/warranty = ""
+  headless ok "Already on the list" #a1bafd137f
 save_chore button={} toast=["Fix the marked fields first"]
-  /ui/cand/every = "day"
+  /ui/cand/every = "week"
   /ui/cand/next = ""
-  /ui/cand/points = 0
+  /ui/cand/points = 10
+  /ui/cand/room = ""
   /ui/cand/title = ""
-  /ui/cand/who = ""
-  headless ok "Fix the marked fields first" #f46880731f
+  /ui/cand/turn = "rotate"
+  /ui/cand/who = "m1"
+  headless ok "Fix the marked fields first" #98eec19b68
 save_event button={} toast=["Fix the marked fields first"]
-  /ui/cand/date = {"@path":"/ui/day"}
+  /ui/cand/date = ""
   /ui/cand/place = ""
   /ui/cand/time = ""
   /ui/cand/title = ""
   /ui/cand/who = ""
-  headless ok "Fix the marked fields first" #2182dd544b
+  headless ok "Fix the marked fields first" #38f441c2cb
 save_item button={} toast=["Fix the marked fields first"]
   /ui/cand/bought = ""
-  /ui/cand/code = "HH-5"
-  /ui/cand/name = ""
-  /ui/cand/photo = ""
-  /ui/cand/room = "Living room"
-  /ui/cand/serial = ""
-  /ui/cand/value = 0
-  /ui/cand/warranty = ""
-  headless ok "Fix the marked fields first" #fdaa95ea9a
-save_meal button={} toast=["Saved"]
-  /meals = [{"date":"2026-12-12","id":"ml1","recipe":"r2","slot":…#3ed453d477
-  /ui/cand/date = ""
-  /ui/cand/recipe = ""
-  /ui/cand/slot = "Breakfast"
-  /ui/cand/title = "Chickpea curry"
-  headless ok "Saved" #8f32e52486
-save_member button={} toast=["Fix the marked fields first"]
-  /ui/cand/color = "#0f766e"
-  /ui/cand/kid = false
-  /ui/cand/name = ""
-  /ui/cand/order = 0
-  /ui/cand/points = 0
-  headless ok "Fix the marked fields first" #4eadbcec8d
-save_pantry button={} toast=["Fix the marked fields first"]
+  /ui/cand/brand = ""
+  /ui/cand/code = "HH-110"
   /ui/cand/low = false
   /ui/cand/min = 0
   /ui/cand/name = ""
-  /ui/cand/qty = 0
-  /ui/cand/unit = ""
-  /ui/cand/where = "Fridge"
-  headless ok "Fix the marked fields first" #647756ee52
-save_recipe button={} toast=["Fix the marked fields first"]
-  /ui/cand/minutes = 0
-  /ui/cand/serves = 0
-  /ui/cand/steps = ""
-  /ui/cand/tags = ""
+  /ui/cand/note = ""
+  /ui/cand/photo = ""
+  /ui/cand/qty = 1
+  /ui/cand/receipt = ""
+  /ui/cand/room = ""
+  /ui/cand/serial = ""
+  /ui/cand/value = 0
+  /ui/cand/warranty = ""
+  headless ok "Fix the marked fields first" #64d956d8a6
+save_member button={} toast=["Fix the marked fields first"]
+  /ui/cand/color = "#0f766e"
+  /ui/cand/emoji = "🦊"
+  /ui/cand/kid = false
+  /ui/cand/name = ""
+  headless ok "Fix the marked fields first" #ed4ec42644
+save_note button={} toast=["Fix the marked fields first"]
+  /ui/cand/by = ""
+  /ui/cand/kind = "Info"
+  /ui/cand/pinned = false
+  /ui/cand/text = ""
   /ui/cand/title = ""
-  headless ok "Fix the marked fields first" #4710b686eb
-save_txn button={} toast=["Fix the marked fields first"]
-  /ui/cand/account = ""
-  /ui/cand/amount = 0
-  /ui/cand/cat = "Food"
-  /ui/cand/date = "2026-03-14"
-  /ui/cand/kind = "Expense"
-  /ui/cand/month = ""
-  /ui/cand/what = ""
-  /ui/cand/who = ""
-  headless ok "Fix the marked fields first" #a8da62cbce
+  headless ok "Fix the marked fields first" #825d191421
+save_reward button={} toast=["Fix the marked fields first"]
+  /ui/cand/cost = 30
+  /ui/cand/emoji = "🎁"
+  /ui/cand/title = ""
+  headless ok "Fix the marked fields first" #cfdfaed124
+save_room button={} toast=["Fix the marked fields first"]
+  /ui/cand/emoji = "🚪"
+  /ui/cand/name = ""
+  headless ok "Fix the marked fields first" #480c605fbe
+save_task button={} toast=["Fix the marked fields first"]
+  /ui/cand/cost = 0
+  /ui/cand/every = "6 months"
+  /ui/cand/next = ""
+  /ui/cand/note = ""
+  /ui/cand/room = ""
+  /ui/cand/title = ""
+  /ui/cand/who = "m1"
+  headless ok "Fix the marked fields first" #a2361a0086
 scan_item button={} toast=["No item has that label"] native=[["scan",null]]
   /ui/rid = ∅
   /ui/scan = "https://utopia.dev"
-share_list button={} native=[["share","Shopping list\n- 2 loaves Bread\n"]]
-  /ui/cand = "Shopping list\n- 2 loaves Bread\n"
-untick button={"id":"s2"}
-  /shopping/1/got = false
-  /view/s/shop = 2
-  /view/shop = [{"got":false,"id":"s2","name":"Bananas","qty":6,"src"…#6165694123
-  /view/shopDone = []
-  headless ok "Done" #4a753f32d1
-use_pantry button={"id":"p4"}
-  /pantry/3/qty = 0
-  /ui/rid = "p4"
-  /view/pantry/0/qty = 0
-  headless ok "Done" #31216131da
+seed_chores args={}
+  /chores = [{"every":"day","id":"ch1","last":"","next":"","points…#e8636534e0
+  /view/cDue = [{"every":"day","id":"ch1","last":"","next":"","points…#8b544aa919
+  /view/due = [{"every":"day","id":"ch1","last":"","next":"","points…#8b544aa919
+  /view/ringMax = 6
+  /view/s/due = 6
+  /view/total = 6
+  headless ok "Done" #a22708a7a3
+seed_upkeep args={}
+  /upkeep = [{"cost":18,"every":"3 months","id":"up1","last":"2026…#26aba612b1
+  /view/s/upDue = 6
+  /view/upDue = [{"at":"2026-03-14T15:09:26.000Z","cost":0,"every":"3 …#24e1fcab8d
+  /view/upDueEmpty = []
+  headless ok "Done" #efd8e2c469
+share_list button={} native=[["share","Our lists\n- 6  Bananas\n- 1  Book the car for its MOT\n- 1  Call the plumber about the drip\n- 6  Light bulbs (E27)\n- 2 cartons O…#731986e023
+  /ui/txt = "Our lists\n- 6  Bananas\n- 1  Book the car for its MO…#bd015765f1
+show_all_events button={}
+  headless ok "Done" #81bc50f9af
+skip_chore button={"id":"ch1"} toast=["Passed to Dev"]
+  /chores/0/who = "m2"
+  /ui/c/every = "day"
+  /ui/c/id = "ch1"
+  /ui/c/last = ""
+  /ui/c/next = ""
+  /ui/c/points = 5
+  /ui/c/room = "Kitchen"
+  /ui/c/title = "Wash up after dinner"
+  /ui/c/turn = "rotate"
+  /ui/c/who = "m1"
+  /ui/nx/color = "#2563eb"
+  /ui/nx/emoji = "🐻"
+  /ui/nx/id = "m2"
+  /ui/nx/kid = false
+  /ui/nx/name = "Dev"
+  /ui/nx/order = 2
+  /ui/nx/points = 110
+  /ui/w/color = "#0f766e"
+  /ui/w/emoji = "🦊"
+  /ui/w/id = "m1"
+  /ui/w/kid = false
+  /ui/w/name = "Asha"
+  /ui/w/order = 1
+  /ui/w/points = 135
+  /view/cDue/0/who = "m2"
+  /view/due/0/who = "m2"
+  headless ok "Passed to Asha" #d06c17eb91
+use_one args={}
+  /ui/c = ∅
+  headless ok "Done" #a1bafd137f
 
-## expressions ×213
-{"@call":"add","args":{"a":{"@call":"first…#fc65846b04 → 40
-{"@call":"add","args":{"a":{"@call":"first…#2210e9b643 → 1500
-{"@call":"and","args":{"values":[{"@call":…#413815cbdf → false
-{"@call":"concat","args":{"values":["Turn:…#a0e64e1f03 → "Turn: Asha ·  · due "
-{"@call":"concat","args":{"values":[{"@pat…#0a61c34474 → ": Asha"
-{"@call":"count","args":{"above":{"date":{…#2ed585ede7 → 0
-{"@call":"count","args":{"above":{"date":{…#b0d0c5bd60 → 0
-{"@call":"count","args":{"above":{"warrant…#37a58228ed → 0
-{"@call":"count","args":{"below":{"next":{…#f5cd2eada1 → 0
-{"@call":"count","args":{"list":{"@path":"…#329ec349de → 2
-{"@call":"count","args":{"list":{"@path":"…#da58318bef → 1
-{"@call":"daysBetween","args":{"from":{"@c…#55e39c6bc8 → 365
-{"@call":"eq","args":{"a":{"@call":"count"…#b786c059f1 → false
-{"@call":"fieldError","args":{"field":"amo…#5b63d0997b → {"valid":true}
-{"@call":"fieldError","args":{"field":"amo…#85df526cb0 → {"code":"MODEL","message":"Enter an amount abo…#e0df8db248
-{"@call":"fieldError","args":{"field":"lim…#73a991fca1 → {"valid":true}
-{"@call":"fieldError","args":{"field":"nam…#190e24a550 → {"code":"MODEL","message":"required","valid":false}
-{"@call":"fieldError","args":{"field":"nam…#e6e07dd0f6 → {"code":"MODEL","message":"required","valid":false}
+## expressions ×232
+{"@call":"add","args":{"a":{"@call":"add",…#1b35b44b94 → 0
+{"@call":"add","args":{"a":{"@call":"max",…#8c355158aa → 5
+{"@call":"add","args":{"a":{"@path":"/ui/w…#a3e4ca2942 → 0
+{"@call":"add","args":{"a":{"@path":"/view…#b219ecab76 → 3
+{"@call":"addDays","args":{"date":{"@call"…#6181cc472d → "2026-03-15"
+{"@call":"addDays","args":{"date":{"@call"…#8cc140c265 → "2026-03-28"
+{"@call":"addDays","args":{"date":{"@call"…#46915b398c → "2026-05-13"
+{"@call":"and","args":{"values":[{"@call":…#a6bbcf6f66 → false
+{"@call":"concat","args":{"values":["## ",…#f6ac6c2fa4 → ! Unknown function mem
+{"@call":"concat","args":{"values":["Assig…#d475cee10e → ! Unknown function mem
+{"@call":"concat","args":{"values":["Done.…#728e8c28b6 → "Done. Next  is due "
+{"@call":"concat","args":{"values":["Enjoy…#71dedec3c2 → "Enjoy, ! "
+{"@call":"concat","args":{"values":["Nice …#69a7a9cbc1 → "Nice work, ! + points"
+{"@call":"concat","args":{"values":["Passe…#69555f684f → "Passed to "
+{"@call":"concat","args":{"values":[{"@cal…#b7c3eec7b4 → "Pizza night: Friday is pizza night. Dev is ma…#e1ba09b930
+{"@call":"concat","args":{"values":[{"@cal…#a8598489cc → " · "
+{"@call":"concat","args":{"values":[{"@cal…#1fcc62f33d → "Our lists\n"
+{"@call":"concat","args":{"values":[{"@cal…#a56bd3080e → " · "
+{"@call":"concat","args":{"values":[{"@cal…#0e14ef28a0 → "****"
+{"@call":"concat","args":{"values":[{"@cal…#bdf1b459d7 → ! Unknown function mem
+{"@call":"concat","args":{"values":[{"@cal…#8ceabba729 → ! Unknown function mem
+{"@call":"concat","args":{"values":[{"@pat…#6b02412195 → ! Unknown function mem
+{"@call":"concat","args":{"values":[{"@pat…#3f845d51f8 → "-   \n"
+{"@call":"concat","args":{"values":[{"@pat…#9fcf405ace → " needs 0 more points"
+{"@call":"concat","args":{"values":[{"@pat…#17240218bc → " points"
+{"@call":"concat","args":{"values":[{"@pat…#9db96f581e → ""
+{"@call":"count","args":{"above":{"warrant…#6ac6c28c5d → 0
+{"@call":"count","args":{"above":{"warrant…#ae486d1e70 → 0
+{"@call":"count","args":{"below":{"next":{…#f5cd2eada1 → 3
+{"@call":"count","args":{"below":{"next":{…#a72f0f8beb → 0
+{"@call":"count","args":{"below":{"next":{…#6e34889891 → 0
+{"@call":"count","args":{"list":{"@path":"…#b59805bcb4 → 0
+{"@call":"count","args":{"list":{"@path":"…#52cd53ad8c → 0
+{"@call":"count","args":{"list":{"@path":"…#c113585074 → 2
+{"@call":"count","args":{"list":{"@path":"…#da58318bef → 8
+{"@call":"count","args":{"list":{"@path":"…#e02538b267 → 1
+{"@call":"count","args":{"list":{"@path":"/view/weekLog"}}} → 16
+{"@call":"daysBetween","args":{"from":{"@c…#106e5bb7d7 → 1
+{"@call":"dueLabel","args":{"d":{"@path":"next"}}} → ! Unknown function dueLabel
+{"@call":"dueTone","args":{"d":{"@path":"next"}}} → ! Unknown function dueTone
+{"@call":"eq","args":{"a":{"@call":"count"…#d337a68007 → false
+{"@call":"eq","args":{"a":{"@path":"/ui/c/…#dc41a8de09 → false
 {"@call":"fieldError","args":{"field":"nam…#d6a5ecb283 → {"code":"MODEL","message":"required","valid":false}
 {"@call":"fieldError","args":{"field":"nam…#1db383ce25 → {"code":"MODEL","message":"required","valid":false}
-{"@call":"fieldError","args":{"field":"nam…#ebe6ab65e5 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"nam…#f978136234 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"tex…#68e3de599d → {"code":"MODEL","message":"required","valid":false}
 {"@call":"fieldError","args":{"field":"tit…#2ecf2204bd → {"code":"MODEL","message":"required","valid":false}
 {"@call":"fieldError","args":{"field":"tit…#2977ab080f → {"code":"MODEL","message":"required","valid":false}
-{"@call":"fieldError","args":{"field":"tit…#b0c541b148 → {"code":"MODEL","message":"required","valid":false}
-{"@call":"fieldError","args":{"field":"wha…#02ee5b05a5 → {"code":"MODEL","message":"required","valid":false}
-{"@call":"filter","args":{"above":{"next":…#98550554f8 → []
-{"@call":"filter","args":{"below":{"next":…#5363bfc3f4 → []
-{"@call":"filter","args":{"below":{"next":…#952c1b10ef → []
-{"@call":"filter","args":{"list":{"@path":…#454c781711 → [{"id":"g1","name":"Chickpeas","qty":2,"recipe…#425562ea34
-{"@call":"filter","args":{"list":{"@path":…#64e3e12a02 → []
-{"@call":"filter","args":{"list":{"@path":…#7c6aea82e1 → [{"id":"p2","low":true,"min":400,"name":"Pasta…#624fb8f15c
-{"@call":"filter","args":{"list":{"@path":…#d784eb3c5a → [{"got":true,"id":"s2","name":"Bananas","qty":…#38515a0234
-{"@call":"find","args":{"id":{"@path":"/$e…#20eeccbef0 → null
-{"@call":"find","args":{"id":{"@path":"/$e…#5f81c17958 → null
-{"@call":"find","args":{"id":{"@path":"/$e…#d4f685e400 → null
+{"@call":"fieldError","args":{"field":"tit…#9da80bded3 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"fieldError","args":{"field":"tit…#05e80b1278 → {"code":"MODEL","message":"required","valid":false}
+{"@call":"filter","args":{"above":{"date":…#a9820edc76 → [{"at":"2026-12-11T09:00:00.000Z","chore":"Was…#184c4cace4
+{"@call":"filter","args":{"list":{"@path":…#315376eb76 → [{"at":"2026-12-11T09:00:00.000Z","by":"Asha",…#2c88c38020
+{"@call":"filter","args":{"list":{"@path":…#b26a974daa → [{"got":true,"id":"s4","list":"Groceries","nam…#2ba5e3d06d
+{"@call":"find","args":{"id":{"@call":"fir…#c308c9e3e6 → {"color":"#c026d3","emoji":"🦄","id":"m3","kid"…#d3a97d8ad8
 {"@call":"find","args":{"id":{"@path":"/$e…#0a717aca71 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#652bdd9f5e → null
 {"@call":"find","args":{"id":{"@path":"/$e…#2eee6f769e → null
-{"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#6a2ad1bb98 → null
-{"@call":"find","args":{"id":{"@path":"/$e…#6a6f0dce43 → null
-{"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
 {"@call":"find","args":{"id":{"@path":"/$e…#130703abf8 → null
-{"@call":"find","args":{"id":{"@path":"/$e…#0eaed8fe26 → null
-{"@call":"find","args":{"id":{"@path":"/ui…#19fbf7a802 → null
-{"@call":"first","args":{"value":{"@call":…#9c722faf1f → "HH-0001"
-{"@call":"first","args":{"value":{"@call":…#9aa89b0e9a → "i1"
-{"@call":"first","args":{"value":{"@call":…#ff1c2edb8f → "m1"
-{"@call":"first","args":{"value":{"@call":…#2d19093cf5 → "p1"
-{"@call":"first","args":{"value":{"@call":…#2ebc5b59ba → "p1"
-{"@call":"first","args":{"value":{"@call":…#bf0b89cd2b → "Washing machine"
-{"@call":"first","args":{"value":{"@call":…#6350f1e6ee → "Asha"
-{"@call":"first","args":{"value":{"@call":…#817a9ef8f5 → "Asha"
-{"@call":"first","args":{"value":{"@call":…#b5d1a878e8 → 1
-{"@call":"first","args":{"value":{"@call":…#81e5626eef → ""
-{"@call":"first","args":{"value":{"@call":…#5a29fb2c7c → "Utility"
-{"@call":"first","args":{"value":{"@call":…#384fff823a → "WM-48121"
-{"@call":"first","args":{"value":{"@call":…#31c4ff67d4 → 4
-{"@call":"first","args":{"value":{"@call":…#94d18d79dd → "1. Soften the onion.\n2. Add spices, tomatoes…#33178196b5
-{"@call":"first","args":{"value":{"@call":…#34268f34b7 → "Chickpea curry"
-{"@call":"first","args":{"value":{"@call":…#8e7d61b157 → "2027-03-14"
-{"@call":"first","args":{"value":{"@path":…#e9c9f1ee6a → "Checking"
-{"@call":"first","args":{"value":{"@path":…#ee6bb33eb3 → ""
-{"@call":"first","args":{"value":{"@path":…#2712e8909e → "Food"
-{"@call":"first","args":{"value":{"@path":…#a942320644 → "week"
-{"@call":"first","args":{"value":{"@path":…#b136fe31f5 → "Food"
-{"@call":"first","args":{"value":{"@path":…#f016af748a → "day"
-{"@call":"first","args":{"value":{"@path":…#79b9ef0f9e → ""
-{"@call":"first","args":{"value":{"@path":…#c055b83d12 → "Living room"
-{"@call":"first","args":{"value":{"@path":…#bce52acda2 → ""
-{"@call":"first","args":{"value":{"@path":…#7a425c242a → "Breakfast"
-{"@call":"first","args":{"value":{"@path":…#6ba9bad7d9 → "Fridge"
-{"@call":"first","args":{"value":{"@path":…#0ed56b9759 → ""
-{"@call":"first","args":{"value":{"@path":…#3806dd8dca → "Food"
-{"@call":"first","args":{"value":{"@path":…#72168c8168 → "Expense"
-{"@call":"formatDate","args":{"format":"yy…#4f8666f21f → "2026-03"
-{"@call":"formatDate","args":{"format":"yy…#0b047589ec → ""
-{"@call":"formatString","args":{"value":"#…#ed9cb784b9 → "# The Marlow house"
+{"@call":"find","args":{"id":{"@path":"/$e…#838da768de → null
+{"@call":"find","args":{"id":{"@path":"/$e…#b6b98d2de4 → null
+{"@call":"find","args":{"id":{"@path":"/ui…#e9f52e1d58 → null
+{"@call":"find","args":{"id":{"@path":"/ui…#0f324bd737 → null
+{"@call":"first","args":{"value":{"@call":…#9aa89b0e9a → "it1"
+{"@call":"first","args":{"value":{"@call":…#c9db1c1813 → "m1"
+{"@call":"first","args":{"value":{"@call":…#661303e8ff → {"color":"#0f766e","emoji":"🦊","id":"m1","kid"…#cf94d3e8b6
+{"@call":"first","args":{"value":{"@call":…#b2d3a59c99 → {"color":"#0f766e","emoji":"🦊","id":"m1","kid"…#cf94d3e8b6
+{"@call":"first","args":{"value":{"@path":…#f016af748a → "week"
+{"@call":"first","args":{"value":{"@path":…#d1795eac56 → ""
+{"@call":"first","args":{"value":{"@path":…#6a7c3986e1 → "rotate"
+{"@call":"first","args":{"value":{"@path":…#79b9ef0f9e → "m1"
+{"@call":"first","args":{"value":{"@path":…#c055b83d12 → ""
+{"@call":"first","args":{"value":{"@path":…#774df6e426 → "#0f766e"
+{"@call":"first","args":{"value":{"@path":…#76ac54cf3d → "🦊"
+{"@call":"first","args":{"value":{"@path":…#03d9e39d3d → ""
+{"@call":"first","args":{"value":{"@path":…#a5087b353f → "Info"
+{"@call":"first","args":{"value":{"@path":…#7a594afd14 → "🎁"
+{"@call":"first","args":{"value":{"@path":…#192e32f2b2 → "🚪"
+{"@call":"first","args":{"value":{"@path":…#fa7694cd09 → "6 months"
+{"@call":"first","args":{"value":{"@path":…#570ba1fa0d → ""
+{"@call":"first","args":{"value":{"@path":…#c9dfde3dfe → "m1"
+{"@call":"formatString","args":{"value":"#…#624b8193d0 → "# 0 of 3 done"
+{"@call":"formatString","args":{"value":"#…#f5098c787f → "# "
+{"@call":"formatString","args":{"value":"#…#ac38c32fc7 → "## The Okafor-Lindqvist home"
+{"@call":"formatString","args":{"value":"#…#9693f3f3c3 → "##   ·  pts"
+{"@call":"formatString","args":{"value":"#…#5fadf6fe7c → "##  "
+{"@call":"formatString","args":{"value":"## ${title}"}} → "## "
+{"@call":"formatString","args":{"value":"#…#f924e81460 → "###  "
+{"@call":"formatString","args":{"value":"#…#1030e2f372 → "### \n"
 {"@call":"formatString","args":{"value":"$…#62acf65731 → " is covered until "
-{"@call":"formatString","args":{"value":"$…#29f0d983ea → ":  due "
-{"@call":"formatString","args":{"value":"$…#2bbd9417d5 → " paid"
-{"@call":"formatString","args":{"value":"$…#4309104fd6 → "{}-   \n"
-{"@call":"formatString","args":{"value":"$…#6afab3ef7b → "Utility · serial WM-48121"
-{"@call":"formatString","args":{"value":"$…#0bae3f224f → " · warranty "
+{"@call":"formatString","args":{"value":"$…#ca53d56f2e → " is due "
+{"@call":"formatString","args":{"value":"$…#09d4a3bb5b → " ·  · serial "
+{"@call":"formatString","args":{"value":"$…#3004881eb4 → "0 money, meal and pantry records from the old…#4de7b03782
 {"@call":"formatString","args":{"value":"${cost} pts"}} → " pts"
-{"@call":"formatString","args":{"value":"$…#585ea8446e → "  · "
-{"@call":"formatString","args":{"value":"$…#bf57c32327 → " ·  ·  · $NaN"
-{"@call":"formatString","args":{"value":"$…#631b7d8a82 → " · "
-{"@call":"formatString","args":{"value":"$…#42cae940ac → ":  did  ()"
-{"@call":"formatString","args":{"value":"$…#9356ce0ea3 → "$13,550.50"
-{"@call":"formatString","args":{"value":"$…#59fdbdd000 → "$1,783.90"
-{"@call":"formatString","args":{"value":"$…#8f8fb415af → "$1,230.00"
-{"@call":"formatString","args":{"value":"$…#05d9e95d27 → "$2,400.00"
-{"@call":"formatString","args":{"value":"$…#f9b4ee8dd7 → "$NaN"
-{"@call":"formatString","args":{"value":"$…#18d9cbaa9f → "$NaN"
-{"@call":"formatString","args":{"value":"$…#9bfd2d3052 → "$NaN / month"
-{"@call":"formatString","args":{"value":"$…#04ca749548 → " min · serves "
-{"@call":"formatString","args":{"value":"$…#4da7de22a4 → " (turn )"
-{"@call":"formatString","args":{"value":"$…#45d6413fff → " · "
+{"@call":"formatString","args":{"value":"$…#e55c03b354 → ":  · "
+{"@call":"formatString","args":{"value":"$…#7be7549b62 → ":  claimed  (-)"
+{"@call":"formatString","args":{"value":"$…#a0e6ae22c5 → ":  did  (+)"
+{"@call":"formatString","args":{"value":"$…#30879229af → " ****"
+{"@call":"formatString","args":{"value":"$…#c6883a7ed6 → "$NaN"
+{"@call":"formatString","args":{"value":"$…#0ab8171011 → "Saturday, Mar 14"
+{"@call":"formatString","args":{"value":"$…#07962e205e → "Saturday, March 14 · 4 people at home"
+{"@call":"formatString","args":{"value":"$…#2c32fa6307 → "Saturday, March 14"
 {"@call":"formatString","args":{"value":"${points} pts"}} → " pts"
-{"@call":"formatString","args":{"value":"$…#9d4fac19b4 → "  "
-{"@call":"formatString","args":{"value":"$…#a9fd67b730 → "  ·  · restock below "
-{"@call":"formatString","args":{"value":"$…#f0911216a2 → ": "
-{"@call":"formatString","args":{"value":"$…#b8649b6656 → " · "
-{"@call":"formatString","args":{"value":"$…#c52263122e → " · "
-{"@call":"formatString","args":{"value":"+…#c273289bd1 → "+ points for "
-{"@call":"formatString","args":{"value":"Choose ${name}"}} → "Choose "
-{"@call":"formatString","args":{"value":"L…#3fa5cb1b5c → "Label code **HH-0001**. Print it and stick it…#28b0c558cf
+{"@call":"formatString","args":{"value":"$…#b1a35c4f2b → " left, you like to keep "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#26e56269ef → "Add  to the shopping list"
+{"@call":"formatString","args":{"value":"Claim ${title}"}} → "Claim "
+{"@call":"formatString","args":{"value":"Edit ${name}"}} → "Edit "
+{"@call":"formatString","args":{"value":"Edit ${title}"}} → "Edit "
+{"@call":"formatString","args":{"value":"E…#9c9f553a65 → "Edit reward "
+{"@call":"formatString","args":{"value":"L…#e66f9a8ffa → "Label ****. Print it, stick it on, and Scan finds it again."
+{"@call":"formatString","args":{"value":"M…#ff47a766f3 → "Mark  done"
 {"@call":"formatString","args":{"value":"Open ${label}"}} → "Open "
-{"@call":"formatString","args":{"value":"R…#04422ca808 → "Reward: "
-{"@call":"formatString","args":{"value":"S…#1612bbc213 → "Serves 4"
-{"@call":"formatString","args":{"value":"S…#6e320f0ec3 → "Shopping list has 1 things"
-{"@call":"formatString","args":{"value":"Shopping list\n"}} → "Shopping list\n"
-{"@call":"formatString","args":{"value":"b…#ebd9d3b4bc → "bill-"
+{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
+{"@call":"formatString","args":{"value":"P…#124739bede → "Pass  to the next person"
+{"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "
+{"@call":"formatString","args":{"value":"P…#be6cc7d4ac → "Pin or unpin "
+{"@call":"formatString","args":{"value":"Remove ${name}"}} → "Remove "
 {"@call":"formatString","args":{"value":"c…#9a9ec9f3d7 → "chore-"
-{"@call":"formatString","args":{"value":"n…#7737f69625 → "next  · every "
-{"@call":"formatString","args":{"value":"s…#179c96d6da → "spent so far this month"
+{"@call":"formatString","args":{"value":"c…#34595d6033 → "covered until "
+{"@call":"formatString","args":{"value":"u…#6f5c05503e → "upkeep-"
 {"@call":"formatString","args":{"value":"w…#099998d672 → "warranty-"
-{"@call":"groupSum","args":{"by":"cat","fi…#2a9c0458aa → []
-{"@call":"groupSum","args":{"by":"who","fi…#0bee0b8c39 → []
-{"@call":"groupSum","args":{"by":"who","fi…#46c0a080a7 → [{"label":"Asha","value":10},{"label":"Mira","…#09b00e16a0
-{"@call":"if","args":{"condition":{"@call"…#8d9da097d8 → "All clear"
-{"@call":"if","args":{"condition":{"@call"…#3e9296994e → 1
-{"@call":"if","args":{"condition":{"@call"…#83477d6263 → 1
-{"@call":"if","args":{"condition":{"@call"…#5b855797db → ""
-{"@call":"if","args":{"condition":{"@call"…#9d39ed5ac5 → ""
-{"@call":"if","args":{"condition":{"@call"…#ef88c5cada → ""
-{"@call":"if","args":{"condition":{"@call"…#5ee7ca9971 → "HH-5"
-{"@call":"if","args":{"condition":{"@call"…#e7d4947c14 → "Chickpea curry"
-{"@call":"if","args":{"condition":{"@call"…#6eeca87293 → "2026-03-14"
-{"@call":"if","args":{"condition":{"@call"…#55ba4c5a75 → ""
-{"@call":"if","args":{"condition":{"@call"…#807026aa6e → ""
-{"@call":"if","args":{"condition":{"@call"…#4002c2cca4 → ""
-{"@call":"if","args":{"condition":{"@call"…#12edee4e28 → "2026-12-12"
-{"@call":"if","args":{"condition":{"@call"…#b02afc2f56 → "Nothing planned for this day."
-{"@call":"if","args":{"condition":{"@call"…#58c5e34d26 → "Nothing planned for today."
-{"@call":"if","args":{"condition":{"@call"…#10bb2faed0 → ""
-{"@call":"if","args":{"condition":{"@call"…#d65dbc4819 → ""
-{"@call":"if","args":{"condition":{"@call"…#eb9befb248 → ""
-{"@call":"if","args":{"condition":{"@call"…#f86d9dac82 → "Nothing planned this week."
-{"@call":"if","args":{"condition":{"@call"…#4cacd66632 → "365 days of warranty left."
-{"@call":"if","args":{"condition":{"@call"…#a058e8d35c → "muted"
-{"@call":"if","args":{"condition":{"@path"…#053a019c99 → "Not shared yet. Invite the family to see and …#87af562a6f
-{"@call":"if","args":{"condition":{"@path"…#92bfd43099 → "OK"
-{"@call":"if","args":{"condition":{"@path"…#7c2c4dded6 → "good"
-{"@call":"isEmpty","args":{"value":{"@path…#fbc3d52915 → true
-{"@call":"isEmpty","args":{"value":{"@path…#94e5595e53 → true
-{"@call":"isEmpty","args":{"value":{"@path…#309b0ca5f0 → true
-{"@call":"isEmpty","args":{"value":{"@path…#d5dc7cbd40 → true
-{"@call":"isEmpty","args":{"value":{"@path…#d81656d3fe → true
+{"@call":"formatString","args":{"value":"🏡…#12fe0a9966 → "🏡 The Okafor-Lindqvist home"
+{"@call":"groupSum","args":{"by":"who","fi…#09d9a4590c → [{"label":"Dev","value":55},{"label":"Mira","v…#861ce329fc
+{"@call":"if","args":{"condition":{"@call"…#47216f2673 → null
+{"@call":"if","args":{"condition":{"@call"…#152f9eb903 → 1
+{"@call":"if","args":{"condition":{"@call"…#cd9c52009c → 0
+{"@call":"if","args":{"condition":{"@call"…#c86b59f277 → []
+{"@call":"if","args":{"condition":{"@call"…#80ce5fc8c8 → []
+{"@call":"if","args":{"condition":{"@call"…#e5834e3838 → [{"x":1}]
+{"@call":"if","args":{"condition":{"@call"…#f754e2604e → 3
+{"@call":"if","args":{"condition":{"@call"…#790ba112c7 → []
+{"@call":"if","args":{"condition":{"@call"…#ea13623998 → []
+{"@call":"if","args":{"condition":{"@call"…#1e85d144a0 → "Groceries"
+{"@call":"if","args":{"condition":{"@call"…#1c99395c24 → []
+{"@call":"if","args":{"condition":{"@call"…#57ff16e974 → []
+{"@call":"if","args":{"condition":{"@call"…#6f9d4aad83 → []
+{"@call":"if","args":{"condition":{"@call"…#5ee7ca9971 → "HH-110"
+{"@call":"if","args":{"condition":{"@call"…#3389a25264 → []
+{"@call":"if","args":{"condition":{"@call"…#b046ad850a → []
+{"@call":"if","args":{"condition":{"@call"…#12edee4e28 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#dfc181af0e → []
+{"@call":"if","args":{"condition":{"@call"…#a989ff7757 → []
+{"@call":"if","args":{"condition":{"@call"…#1d4cfee2ac → []
+{"@call":"if","args":{"condition":{"@call"…#8c8fce402f → []
+{"@call":"if","args":{"condition":{"@call"…#1f735342b5 → []
+{"@call":"if","args":{"condition":{"@call"…#9e4eea8dd2 → []
+{"@call":"if","args":{"condition":{"@call"…#f867250afa → []
+{"@call":"if","args":{"condition":{"@call"…#8a73dbdc4e → []
+{"@call":"if","args":{"condition":{"@call"…#7d1499ed05 → []
+{"@call":"if","args":{"condition":{"@call"…#0772bbca69 → []
+{"@call":"if","args":{"condition":{"@call"…#1d8d28df69 → [{"x":1}]
+{"@call":"if","args":{"condition":{"@call"…#83ab75819a → []
+{"@call":"if","args":{"condition":{"@call"…#ab31645775 → ! Unknown function mem
+{"@call":"if","args":{"condition":{"@call"…#65270e0aaa → "3 to go"
+{"@call":"if","args":{"condition":{"@call"…#e45ff5b23b → []
+{"@call":"if","args":{"condition":{"@call"…#027174abe6 → []
+{"@call":"if","args":{"condition":{"@call"…#57258f7b1b → []
+{"@call":"if","args":{"condition":{"@call"…#619974b33e → []
+{"@call":"if","args":{"condition":{"@call"…#22c7185440 → []
+{"@call":"if","args":{"condition":{"@call"…#82bd816cc6 → [{"x":1}]
+{"@call":"if","args":{"condition":{"@call"…#b93ac55f3b → []
+{"@call":"if","args":{"condition":{"@call"…#f682533e72 → "Mira has 85 points to spend"
+{"@call":"if","args":{"condition":{"@call"…#a232dc8ca8 → [{"x":1}]
+{"@call":"if","args":{"condition":{"@call"…#b30eefb126 → ""
+{"@call":"if","args":{"condition":{"@path"…#8c226eeea4 → "Adult"
+{"@call":"if","args":{"condition":{"@path"…#10fe42c200 → "Pin"
+{"@call":"isEmpty","args":{"value":{"@path…#a2163b515a → true
 {"@call":"isEmpty","args":{"value":{"@path…#6b3a24aed5 → true
 {"@call":"isEmpty","args":{"value":{"@path…#aa030a8612 → true
 {"@call":"isEmpty","args":{"value":{"@path…#29d7e902cc → true
-{"@call":"isEmpty","args":{"value":{"@path…#bd5f123734 → true
 {"@call":"isEmpty","args":{"value":{"@path…#fd0c6f66e3 → true
-{"@call":"isEmpty","args":{"value":{"@path…#e010105c9f → true
-{"@call":"isEmpty","args":{"value":{"@path…#45306f1632 → true
-{"@call":"isEmpty","args":{"value":{"@path…#b65cdd2ff6 → true
+{"@call":"isEmpty","args":{"value":{"@path…#79a9b13433 → true
+{"@call":"isEmpty","args":{"value":{"@path…#4fb2060576 → true
+{"@call":"isEmpty","args":{"value":{"@path…#e93b63a708 → true
+{"@call":"isEmpty","args":{"value":{"@path…#0e40592bb0 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/nx"}}} → false
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/rid"}}} → true
-{"@call":"isValid","args":{"of":"accounts"…#965d1e7bee → false
-{"@call":"isValid","args":{"of":"bills","v…#e9e83629a8 → false
-{"@call":"isValid","args":{"of":"budgets",…#416f72762e → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/w"}}} → false
 {"@call":"isValid","args":{"of":"chores","…#ece28305f2 → false
 {"@call":"isValid","args":{"of":"events","…#7356735906 → false
 {"@call":"isValid","args":{"of":"items","v…#ef4b33843b → false
-{"@call":"isValid","args":{"of":"meals","v…#ea1a63a0c1 → true
 {"@call":"isValid","args":{"of":"members",…#4e34c7312e → false
-{"@call":"isValid","args":{"of":"pantry","…#a9d7495c70 → false
-{"@call":"isValid","args":{"of":"recipes",…#9072d70693 → false
-{"@call":"isValid","args":{"of":"txns","va…#f1adb3ac7b → false
-{"@call":"lt","args":{"a":{"@call":"first"…#b3bebe390c → false
-{"@call":"lt","args":{"a":{"@call":"first"…#0f37eece1c → false
-{"@call":"lt","args":{"a":{"@call":"first"…#31fb52610e → false
-{"@call":"lt","args":{"a":{"@path":"/draft…#c184ce1e15 → false
-{"@call":"max","args":{"list":[0,{"@call":…#16a6780e69 → 1499
-{"@call":"max","args":{"list":[0,{"@call":…#1fa8c653f9 → 1500
-{"@call":"mul","args":{"a":{"@path":"/ui/c…#1dbdf8a9cb → 0
-{"@call":"nextDate","args":{"date":{"@call…#3c9265d547 → ""
-{"@call":"nextDate","args":{"date":{"@path…#d8023a071a → ""
-{"@call":"not","args":{"value":{"@call":"i…#da65ff8e6d → false
-{"@call":"not","args":{"value":{"@call":"i…#8a0e471ed2 → false
-{"@call":"not","args":{"value":{"@call":"i…#45357441e8 → false
-{"@call":"not","args":{"value":{"@call":"i…#957b4cbfc9 → false
-{"@call":"options","args":{"label":"name",…#5f5e955086 → [{"label":"Joint checking","value":"a1"},{"lab…#07e67c1085
+{"@call":"isValid","args":{"of":"notes","v…#22870c9ff8 → false
+{"@call":"isValid","args":{"of":"rewards",…#9a4a75dd3c → false
+{"@call":"isValid","args":{"of":"rooms","v…#9eaa02e6f4 → false
+{"@call":"isValid","args":{"of":"upkeep","…#f8d4e4ac29 → false
+{"@call":"length","args":{"value":{"@path":"/items"}}} → 9
+{"@call":"length","args":{"value":{"@path":"/members"}}} → 4
+{"@call":"lt","args":{"a":{"@call":"sub","…#e090f2ce73 → true
+{"@call":"lt","args":{"a":{"@path":"/ui/w/…#5de4a0f725 → false
+{"@call":"mem","args":{"f":"color","id":{"@path":"who"}}} → ! Unknown function mem
+{"@call":"mem","args":{"f":"emoji","id":{"@path":"who"}}} → ! Unknown function mem
+{"@call":"mem","args":{"f":"name","id":{"@…#c53901a6fb → ! Unknown function mem
+{"@call":"mem","args":{"f":"name","id":{"@path":"who"}}} → ! Unknown function mem
+{"@call":"nextDate","args":{"date":{"@call…#c3e94ff5a6 → "2026-03-21"
+{"@call":"nextDate","args":{"date":{"@call…#c05cf6c492 → ""
+{"@call":"not","args":{"value":{"@call":"i…#593696375b → false
+{"@call":"not","args":{"value":{"@call":"i…#93092757df → false
+{"@call":"not","args":{"value":{"@path":"/ui/c/pinned"}}} → true
 {"@call":"options","args":{"label":"name",…#04918b4914 → [{"label":"Asha","value":"m1"},{"label":"Dev",…#7ffa92fed5
-{"@call":"options","args":{"label":"title"…#99bace2218 → [{"label":"Chickpea curry","value":"r1"},{"lab…#15bbd08f15
-{"@call":"round","args":{"digits":0,"value…#8402cbad3c → 2400
-{"@call":"round","args":{"digits":2,"value…#5838147984 → 4280.5
-{"@call":"round","args":{"digits":2,"value…#973af29409 → 4280.5
-{"@call":"round","args":{"digits":2,"value…#dfda4b3914 → 4280.5
-{"@call":"round","args":{"digits":2,"value…#fbdcdb0387 → 1230
-{"@call":"round","args":{"digits":2,"value…#c007e28a37 → 1783.9
-{"@call":"round","args":{"digits":2,"value…#78400fed6c → 0
-{"@call":"round","args":{"digits":2,"value…#f73926e126 → 0
-{"@call":"round","args":{"digits":2,"value…#44b5f50024 → 13550.5
-{"@call":"round","args":{"digits":2,"value…#baa9a0a59f → 1230
-{"@call":"sort","args":{"by":"date","list"…#20909326a9 → []
-{"@call":"sort","args":{"by":"name","list"…#fbdbccf7ae → [{"got":false,"id":"s1","name":"Bread","qty":2…#ba777012a7
-{"@call":"sort","args":{"by":"name","list"…#6d02935609 → [{"id":"p4","low":true,"min":2,"name":"Chickpe…#44e20a67ad
-{"@call":"sort","args":{"by":"next","list"…#f10d7606eb → []
-{"@call":"sort","args":{"by":"next","list"…#02f95b6040 → []
-{"@call":"sort","args":{"by":"next","list"…#5929f0d496 → [{"account":"a1","amount":60,"cat":"Kids","eve…#470a621f9f
-{"@call":"sort","args":{"by":"next","list"…#d310c14491 → [{"every":"week","id":"ch1","next":"2026-12-12…#d8d871939d
-{"@call":"sort","args":{"by":"points","des…#b6b208a5bf → [{"color":"#c026d3","id":"m3","kid":true,"name…#ef77f81901
-{"@call":"sort","args":{"by":"room","list"…#b4b6594e32 → [{"bought":"2024-06-20","code":"HH-0003","id":…#7189189396
-{"@call":"sort","args":{"by":"time","list"…#6194ebc1c2 → []
-{"@call":"sort","args":{"by":"warranty","l…#c6afe8610f → []
-{"@call":"sub","args":{"a":{"@call":"first…#cd285af8ab → 40
-{"@call":"sum","args":{"field":"value","li…#5757331e83 → 0
-{"@call":"take","args":{"list":{"@call":"s…#36aff7a18a → [{"chore":"Wash up after dinner","date":"2026-…#5466bff8dd
-{"@call":"take","args":{"list":{"@call":"s…#693741e2ac → [{"account":"a1","amount":61.3,"cat":"Food","d…#2ac3d00f0c
-{"@call":"take","args":{"list":{"@call":"s…#727f8a21a9 → [{"date":"2026-12-14","id":"ev4","place":"High…#bacaabc391
+{"@call":"options","args":{"label":"name",…#8d9a227128 → [{"label":"Asha","value":"Asha"},{"label":"Dev…#0a330af133
+{"@call":"options","args":{"label":"name",…#cc607a4a38 → [{"label":"Kitchen","value":"Kitchen"},{"label…#ab4474a731
+{"@call":"round","args":{"digits":0,"value…#7ff3b3ff20 → 21
+{"@call":"round","args":{"digits":0,"value…#8402cbad3c → 5385
+{"@call":"sort","args":{"by":"at","desc":t…#39c21e1d37 → [{"at":"2026-12-09T09:00:00.000Z","by":"Asha",…#4e86f70cb1
+{"@call":"sort","args":{"by":"name","list"…#1ce8bc82ea → [{"bought":"2021-06-10","brand":"Lumina","code…#848c2a831c
+{"@call":"sort","args":{"by":"name","list"…#2718f5714e → [{"bought":"2026-09-18","brand":"Lumina","code…#1b81dfb0d1
+{"@call":"sort","args":{"by":"name","list"…#d2e161e1ca → [{"got":false,"id":"s2","list":"Groceries","na…#e12e79414c
+{"@call":"sort","args":{"by":"next","list"…#e9f891d839 → [{"cost":18,"every":"3 months","id":"up1","las…#360e2b8ec4
+{"@call":"sort","args":{"by":"next","list"…#b352a58348 → [{"every":"week","id":"ch4","last":"","next":"…#cab0ba43a8
+{"@call":"sort","args":{"by":"next","list"…#a6d4016ab6 → [{"every":"day","id":"ch1","last":"","next":""…#fe0bbd98e7
+{"@call":"sort","args":{"by":"next","list"…#f10d7606eb → [{"every":"day","id":"ch1","last":"","next":""…#fe0bbd98e7
+{"@call":"sort","args":{"by":"next","list"…#29d693acbe → []
+{"@call":"sort","args":{"by":"points","des…#7314053cd9 → [{"color":"#c026d3","emoji":"🦄","id":"m3","kid…#d902a52b18
+{"@call":"sort","args":{"by":"points","des…#b6b208a5bf → [{"color":"#0f766e","emoji":"🦊","id":"m1","kid…#de6476bebd
+{"@call":"sort","args":{"by":"time","list"…#7f0473520a → []
+{"@call":"sort","args":{"by":"time","list"…#3519c52679 → []
+{"@call":"sort","args":{"by":"warranty","l…#370fae428b → []
+{"@call":"sub","args":{"a":{"@call":"count…#91759adbad → 8
+{"@call":"sub","args":{"a":{"@path":"/ui/w…#4343ee8803 → 0
+{"@call":"sum","args":{"field":"points","l…#e35717fd96 → 150
+{"@call":"take","args":{"list":{"@call":"s…#36aff7a18a → [{"at":"2026-12-11T09:00:00.000Z","chore":"Was…#a8569de679
+{"@call":"take","args":{"list":{"@call":"s…#91b1b41695 → [{"at":"2026-12-08T09:00:00.000Z","cost":20,"d…#2a781b3048
+{"@call":"take","args":{"list":{"@call":"s…#177992a2a4 → [{"at":"2026-11-21T09:00:00.000Z","cost":3,"da…#67369a36d4
+{"@call":"take","args":{"list":{"@call":"s…#bb18370356 → [{"date":"2026-12-12","id":"e3","place":"Livin…#67c8eca4ef
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"wLabel","args":{"d":{"@path":"/v…#028ca4224a → ! Unknown function wLabel
+{"@call":"wLabel","args":{"d":{"@path":"warranty"}}} → ! Unknown function wLabel
+{"@call":"wTone","args":{"d":{"@path":"warranty"}}} → ! Unknown function wTone

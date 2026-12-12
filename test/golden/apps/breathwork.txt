@@ -1,7 +1,7 @@
 # breathwork — Breathwork
 
 ## data
-start #166f0babff patterns:[6] rounds:[3] sessions:[11] program:[7] cfg:object ui:object draft:object pd:object view:object
+start #62a9c967e7 patterns:[6] rounds:[3] sessions:[11] program:[7] cfg:object ui:object draft:object pd:object view:object $me:object
 computed /view/list = [{"after":3,"before":2,"date":"2026-12-06","id":"b11",…#44de0fe542
 computed /view/s/count = 11
 computed /view/s/mins = 27.1
@@ -60,7 +60,7 @@ computed /view/st/0 = 0
 computed /view/streak = 0
 reload same; reopen same
 without /patterns: filled
-migrate 0→1: /$golden = 53; /$version = 1
+migrate 0→1: /$golden = 57; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -319,11 +319,11 @@ begin button={} →run native=[["awake",null],["haptic",null],["speak","Breathe 
 bump button={"id":"r1","v":6} native=[["haptic",null]]
   /rounds/0/rounds = 7
   /view/t/rounds = 21
-  headless ok "Done" #657c45f576
+  headless ok "Done" #7064849d73
 cancel button={}
-  headless ok "Done" #657c45f576
+  headless ok "Done" #7064849d73
 cancelp button={}
-  headless ok "Done" #657c45f576
+  headless ok "Done" #7064849d73
 coach button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -332,7 +332,7 @@ edit button={"id":"r1","pattern":"Box breathing 4-4-4-4","rounds":6,"type":"Focu
   /draft/rounds = 6
   /draft/type/0 = "Focus"
   /ui/editing = "r1"
-  headless ok "Done" #8a32aaeec6
+  headless ok "Done" #8dba0805cf
 editp button={"id":"p1"} →pattern
   /pd/b = 4
   /pd/c = 4
@@ -342,16 +342,16 @@ editp button={"id":"p1"} →pattern
   /pd/name = "Box breathing"
   /pd/tip = "Equal sides, like tracing a square. Steady the mind b…#a6cf3fab06
   /ui/editp = "p1"
-  headless ok "Done" #7c80fa2fc7
+  headless ok "Done" #e7a476e193
 edits button={"after":3,"id":"b11","note":""} →sess
   /draft/after/0 = "3"
   /ui/editing = "b11"
-  headless ok "Done" #c63dd46309
+  headless ok "Done" #d87cd42f9b
 finish button={} toast=["Finish one full round first, or tap Stop"]
 new button={} →add
-  headless ok "Done" #657c45f576
+  headless ok "Done" #7064849d73
 newp button={} →pattern
-  headless ok "Done" #657c45f576
+  headless ok "Done" #7064849d73
 own button={} toast=["Your sound will loop for the whole session"] native=[["pickFile",null]]
   /cfg/own = "file:///docs/a.pdf"
   /cfg/ownname = "a.pdf"
@@ -359,15 +359,15 @@ own button={} toast=["Your sound will loop for the whole session"] native=[["pic
   /ui/pf/size = 1200
   /ui/pf/uri = "file:///docs/a.pdf"
 rate button={} toast=["Saved to your log"]
-  headless ok "Saved to your log" #657c45f576
+  headless ok "Saved to your log" #7064849d73
 remind button={} toast=["Reminder off"] native=[["notify",{"cancel":"breath-daily"}]]
-  headless ok "Reminder off" #657c45f576
+  headless ok "Reminder off" #7064849d73
 remove button={} toast=["Round set deleted"]
-  headless ok "Round set deleted" #657c45f576
+  headless ok "Round set deleted" #7064849d73
 removep button={} toast=["Pattern deleted"]
-  headless ok "Pattern deleted" #657c45f576
+  headless ok "Pattern deleted" #7064849d73
 removes button={} toast=["Session deleted"]
-  headless ok "Session deleted" #657c45f576
+  headless ok "Session deleted" #7064849d73
 restart button={} toast=["Program restarted"]
   /program/0/done = false
   /program/1/done = false
@@ -381,19 +381,19 @@ restart button={} toast=["Program restarted"]
   /view/p/day/title = "Belly breath"
   /view/p/done = 0
   /view/p/next = 1
-  headless ok "Program restarted" #52197a7b24
+  headless ok "Program restarted" #899f435bbd
 save button={} toast=["Pattern is required"]
-  headless ok "Pattern is required" #657c45f576
+  headless ok "Pattern is required" #7064849d73
 savep button={} toast=["Name your pattern"]
-  headless ok "Name your pattern" #657c45f576
+  headless ok "Name your pattern" #7064849d73
 saves button={} toast=["Session updated"]
-  headless ok "Session updated" #657c45f576
+  headless ok "Session updated" #7064849d73
 share button={} native=[["share","🌬️ 11 breathing sessions, 27.1 minutes, streak 0 days. 169.1 mindful min this week."]]
 skip_rate button={}
-  headless ok "Done" #657c45f576
+  headless ok "Done" #7064849d73
 sound button={"url":"https://www.youtube.com/watch?v=mPZkdNFkNps"}
   /cfg/sound = "https://www.youtube.com/watch?v=mPZkdNFkNps"
-  headless ok "Done" #de3b230bbf
+  headless ok "Done" #e52d39ab1d
 start_day button={"a":4,"b":0,"c":6,"d":0,"id":"d3","n":3,"name":"Longer out","rounds":8} →ready
   /ui/run/b = 0
   /ui/run/c = 6
@@ -407,7 +407,7 @@ start_day button={"a":4,"b":0,"c":6,"d":0,"id":"d3","n":3,"name":"Longer out","r
   /view/run/min = 2
   /view/run/total = 80
   /view/who = "Program"
-  headless ok "Done" #f213282d12
+  headless ok "Done" #e16b909ebe
 start_pat button={"a":5,"b":0,"c":5,"d":0,"name":"Coherent breathing"} →ready
   /ui/run/a = 5
   /ui/run/b = 0
@@ -420,7 +420,7 @@ start_pat button={"a":5,"b":0,"c":5,"d":0,"name":"Coherent breathing"} →ready
   /view/nx/name = "Exhale"
   /view/run/min = 2
   /view/run/total = 80
-  headless ok "Done" #28d7b735f0
+  headless ok "Done" #db6deebd7d
 stop button={} toast=["Stopped. Nothing logged."] native=[["loop",{"stop":true}],["awake",false],["notify",{"cancel":"breath"}]]
 timeup button={}
 

@@ -1,7 +1,7 @@
 # jobapp-resume-tweaks — Resume Variants
 
 ## data
-start #2a266b81b0 versions:[3] draft:object ui:object view:object
+start #6d6a4f571b versions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","result":"No reply","role":"Engineer","sen…#7a1b15f617
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Callback","value":1},{"label":"Pending","va…#2609775d44
 reload same; reopen same
 without /versions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📄 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/remind = ∅
@@ -85,14 +85,14 @@ edit button={"id":"s3"} →edit
   /draft/sent = "2026-12-03"
   /draft/version = "v4"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/sent = "2026-03-14"
-  headless ok "Done" #8aabe579d4
+  headless ok "Done" #c297595381
 remove button={} toast=["Version deleted"]
-  headless ok "Version deleted" unchanged
+  headless ok "Version deleted" #67e19d7b69
 save button={} toast=["Role is required"]
-  headless ok "Role is required" unchanged
+  headless ok "Role is required" #67e19d7b69
 share button={} native=[["share","📄 Resume Variants\n• Engineer\n• PM\n• Designer"]]
 
 ## expressions ×18

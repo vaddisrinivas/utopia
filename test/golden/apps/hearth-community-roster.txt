@@ -1,7 +1,7 @@
 # hearth-community-roster — Group Roster
 
 ## data
-start #1d28be18a9 members:[3] draft:object ui:object view:object
+start #e57e97a91a members:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","joined":"2025-09-01","member":"Maya","pho…#49817af92d
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 0
 computed /view/chart = [{"label":"Leader","value":1},{"label":"Host","value":…#217a67beaa
 reload same; reopen same
 without /members: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -95,7 +95,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⛪ "
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/id = "s3"
@@ -106,16 +106,16 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/role = "Member"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/joined = "2026-03-14"
-  headless ok "Done" #fb088bd583
+  headless ok "Done" #bd07837b62
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Member deleted"]
-  headless ok "Member deleted" unchanged
+  headless ok "Member deleted" #67e19d7b69
 save button={} toast=["Member is required"]
-  headless ok "Member is required" unchanged
+  headless ok "Member is required" #67e19d7b69
 share button={} native=[["share","⛪ Group Roster\n• Maya\n• Sam\n• Ruth"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

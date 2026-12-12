@@ -1,7 +1,7 @@
 # booking-calendar — Booking Calendar
 
 ## data
-start #c34a5d3bbd bookings:[3] draft:object ui:object view:object
+start #a28ccd6c64 bookings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","in":"2026-12-30","name":"Lodge","price":3…#651254ab48
 computed /view/s/count = 3
 computed /view/s/total = 1190
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /bookings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📆 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/in = "2026-12-30"
@@ -97,22 +97,22 @@ edit button={"id":"s3"} →edit
   /draft/refund = true
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/in = "2026-03-14"
-  headless ok "Done" #bad76e08bc
+  headless ok "Done" #1d011e1afd
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Booking deleted"]
-  headless ok "Booking deleted" unchanged
+  headless ok "Booking deleted" #67e19d7b69
 save button={} toast=["Place is required"]
-  headless ok "Place is required" unchanged
+  headless ok "Place is required" #67e19d7b69
 share button={} native=[["share","📆 Booking Calendar\n• Lodge\n• City Loft\n• Harbor Inn"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /bookings/2/refund = false
   /view/list/0/refund = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"and","args":{"values":[{"@path":…#1900b4fcaa → false

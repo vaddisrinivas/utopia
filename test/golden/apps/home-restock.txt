@@ -1,7 +1,7 @@
 # home-restock — Home Restock
 
 ## data
-start #545492be8b supplies:[4] draft:object ui:object view:object
+start #15132e448a supplies:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":true,"id":"s3","name":"Detergent","qty":1,"…#151c07670d
 computed /view/s/count = 4
 computed /view/s/total = 19
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Kitchen","value":2},{"label":"Bath","value"…#e34e54e69e
 reload same; reopen same
 without /supplies: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/bought = true
   /draft/code = ∅
@@ -91,14 +91,14 @@ edit button={"id":"s3"} →edit
   /draft/qty = 1
   /draft/room = "Laundry"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Supply deleted"]
-  headless ok "Supply deleted" unchanged
+  headless ok "Supply deleted" #67e19d7b69
 save button={} toast=["Supply is required"]
-  headless ok "Supply is required" unchanged
+  headless ok "Supply is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🧴 Home Restock\n• Detergent\n• Dish soap\n• Light bulbs\n• Toilet paper"]]
@@ -106,7 +106,7 @@ toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /supplies/2/bought = false
   /view/list/0/bought = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

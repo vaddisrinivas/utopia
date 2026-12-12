@@ -1,7 +1,7 @@
 # hourly-rate — Rate Planner
 
 ## data
-start #1861d1c0ff scenarios:[4] draft:object ui:object view:object draft_calc:object
+start #16a29c15eb scenarios:[4] draft:object ui:object view:object draft_calc:object $me:object
 computed /view/list = [{"annualHours":1104,"annualNeed":265441,"billableHour…#16f0096a4f
 computed /view/overdue = []
 computed /view/dueSoon = []
@@ -23,7 +23,7 @@ computed /draft_calc/annualNeed = 0
 computed /draft_calc/rate = 0
 reload same; reopen same
 without /scenarios: filled
-migrate 0→1: /$golden = 34; /$version = 1
+migrate 0→1: /$golden = 38; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -125,7 +125,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 delete_card button={"id":"s3"} toast=["Scenario deleted"]
   /scenarios = [{"annualHours":1316,"annualNeed":172639,"billableHour…#53d4286020
   /view/list = [{"annualHours":1316,"annualNeed":172639,"billableHour…#c387808097
@@ -135,7 +135,7 @@ delete_card button={"id":"s3"} toast=["Scenario deleted"]
   /view/s/totalExpenses = 39000
   /view/s/totalTarget = 240000
   /view/s/visible = 3
-  headless ok "Scenario deleted" unchanged
+  headless ok "Scenario deleted" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/annualHours = 1104
   /draft/annualNeed = 265441
@@ -159,14 +159,14 @@ edit button={"id":"s3"} →edit
   /draft_calc/taxKeep = 0.6799999999999999
   /draft_calc/workingWeeks = 46
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/reviewDate = "2026-04-13"
-  headless ok "Done" #435ff7714b
+  headless ok "Done" #ee7a420554
 remove_current button={} toast=["Scenario deleted"]
-  headless ok "Scenario deleted" unchanged
+  headless ok "Scenario deleted" #67e19d7b69
 save button={} toast=["Add a name and complete every number field"]
-  headless ok "Add a name and complete every number field" unchanged
+  headless ok "Add a name and complete every number field" #67e19d7b69
 
 ## expressions ×46
 {"@call":"addDays","args":{"date":{"@call"…#36f73445fc → "2026-04-13"

@@ -1,0 +1,224 @@
+{
+  "v": 1,
+  "randomizer": "bag",
+  "preview": 3,
+  "hold": true,
+  "ghost": true,
+  "speed": {
+    "startMs": 700,
+    "factor": 0.85,
+    "minMs": 80,
+    "linesPerLevel": 10
+  },
+  "lockDelayMs": 450,
+  "scoring": {
+    "rows": [
+      0,
+      100,
+      300,
+      500,
+      800
+    ],
+    "softDrop": 1,
+    "hardDrop": 2,
+    "levelMultiplier": true,
+    "combo": 50
+  },
+  "clear": {
+    "kind": "rows"
+  },
+  "id": "rubble-race",
+  "name": "Rubble Race",
+  "tagline": "Two players. Every row you clear drops rubble on the other board.",
+  "credit": "Utopia",
+  "board": {
+    "width": 10,
+    "height": 20
+  },
+  "pieces": [
+    {
+      "id": "bar",
+      "color": "#5ee7ff",
+      "cells": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "block",
+      "color": "#ffd166",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "tee",
+      "color": "#c77dff",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "hook",
+      "color": "#ff9f5a",
+      "cells": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "crook",
+      "color": "#4d8bff",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "step",
+      "color": "#6ee7a8",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "kink",
+      "color": "#ff6b8b",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    }
+  ],
+  "versus": {
+    "garbage": [
+      0,
+      0,
+      1,
+      2,
+      4
+    ]
+  },
+  "theme": {
+    "mode": "dark",
+    "background": [
+      "#4a1d2c",
+      "#160810"
+    ],
+    "grid": "rgba(255,200,180,0.06)",
+    "accent": "#ff7a59"
+  },
+  "text": {
+    "rules": [
+      "Host a room and send the invite, or join a friend's room. Both boards get the same pieces.",
+      "Clear 2 rows to send 1 row of rubble, 3 rows to send 2, 4 rows to send 4. Rubble has one hole.",
+      "Clearing a row first cancels rubble that is about to land on you.",
+      "The first board to reach the top loses."
+    ],
+    "coach": [
+      "Wait for your friend, then both start together.",
+      "Clear several rows at once to hit harder."
+    ]
+  }
+}

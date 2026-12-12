@@ -38,7 +38,7 @@ expect("wide: clicking an app in the sidebar opens it", path(wide) === "/app/hab
 await wide.screenshot({ path: `${out}/1-wide.png` });
 
 // 1b. Accessibility (axe-core): no serious or critical violation on home, Settings, Storage and an app
-for (const [name, route] of [["home", "/"], ["settings", "/settings"], ["storage", "/settings/storage"], ["an app", "/app/habits"]] as const) {
+for (const [name, route] of [["home", "/"], ["settings", "/settings"], ["storage", "/settings/storage"], ["an app", "/app/habits"], ["data", "/data"], ["sync", "/settings/sync"], ["modes", "/settings/modes"]] as const) {
   await wide.goto(`${url}${route}`, { waitUntil: "networkidle" });
   await allow(wide);
   await settle(wide);

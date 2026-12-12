@@ -1,7 +1,7 @@
 # yoga-pose-library — Pose Library
 
 ## data
-start #93126047a9 poses:[4] draft:object ui:object view:object
+start #5a6eca7312 poses:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","level":"Advanced","name":"Crow","notes":"…#e6ff9d7517
 computed /view/s/count = 4
 computed /view/s/total = 150
@@ -9,7 +9,7 @@ computed /view/s/avg = 37.5
 computed /view/chart = [{"label":"Beginner","value":75},{"label":"Advanced","…#13960c6f55
 reload same; reopen same
 without /poses: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,14 +92,14 @@ edit button={"id":"s3"} →edit
   /draft/notes = "Gaze forward"
   /draft/secs = 15
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Pose deleted"]
-  headless ok "Pose deleted" unchanged
+  headless ok "Pose deleted" #67e19d7b69
 save button={} toast=["Pose is required"]
-  headless ok "Pose is required" unchanged
+  headless ok "Pose is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🧘 Pose Library\n• Crow\n• Downward dog\n• Pigeon\n• Warrior II"]]

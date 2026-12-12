@@ -1,14 +1,14 @@
 # doc-appointment-book — Doctor Appointments
 
 ## data
-start #d95b866c02 appointments:[3] draft:object ui:object view:object
+start #f1c5148726 appointments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-10","doctor":"Dr. Shah","id":"s1","k…#722278c765
 computed /view/s/count = 3
 computed /view/s/soon = 0
 computed /view/chart = [{"label":"GP","value":1},{"label":"Dentist","value":1…#a0a6bfcc9a
 reload same; reopen same
 without /appointments: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -93,7 +93,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏥 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/date = "2026-12-10"
@@ -104,16 +104,16 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Appointment deleted"]
-  headless ok "Appointment deleted" unchanged
+  headless ok "Appointment deleted" #67e19d7b69
 save button={} toast=["Appointment is required"]
-  headless ok "Appointment is required" unchanged
+  headless ok "Appointment is required" #67e19d7b69
 share button={} native=[["share","🏥 Doctor Appointments\n• Annual physical\n• Teeth clean\n• Skin check"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

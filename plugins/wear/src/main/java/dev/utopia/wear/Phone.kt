@@ -59,7 +59,11 @@ object Phone {
 /** The phone's new glance, and its answer to what was asked. */
 class FromPhone : WearableListenerService() {
   override fun onDataChanged(events: DataEventBuffer) {
-    events.forEach { e -> DataMapItem.fromDataItem(e.dataItem).dataMap.getString("json")?.let { Phone.keep(this, it) } }
+    events.forEach { e ->
+      val m = DataMapItem.fromDataItem(e.dataItem).dataMap
+      if (e.dataItem.uri.path == Pad.CTL) Pad.take(m, this) // a live game's session and layout (Controller.kt)
+      else m.getString("json")?.let { Phone.keep(this, it) }
+    }
   }
   override fun onMessageReceived(e: MessageEvent) {
     Phone.say(this, JSONObject(String(e.data)).optString("text"))

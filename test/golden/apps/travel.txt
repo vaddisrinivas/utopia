@@ -1,0 +1,1473 @@
+# travel — Travel
+
+## data
+start #99661e3740 settings:object trips:[3] plan:[20] places:[9] pack:[18] spend:[9] people:[9] docs:[4] notes:[3] tpl:[90] tplOpts:[8] stops:[0] things:[0] expenses:[0] costs:[0] stays:[0] tasks:[0] packing:[0] trip:object draft:object ui:object view:object $version:number $me:object $model:object
+computed /view/trip = {"budget":1400,"cur":"EUR","dest":"Lisbon, Portugal","…#325272ad29
+computed /view/up = [{"budget":400,"cur":"USD","dest":"Lake Fernhill","emo…#b024000041
+computed /view/past = []
+computed /view/next = {"budget":400,"cur":"USD","dest":"Lake Fernhill","emoj…#4694e4d34f
+computed /view/s/up = 3
+computed /view/s/past = 0
+computed /view/s/places = 9
+computed /view/s/docs = 4
+computed /view/s/days = 5
+computed /view/s/toGo = 306
+computed /view/when = "In 306 days"
+computed /view/plan = [{"at":"2027-01-14T08:30","booked":true,"cost":320,"da…#9d48acafd5
+computed /view/day = [{"at":"2027-01-14T08:30","booked":true,"cost":320,"da…#a2ea137317
+computed /view/flights = [{"at":"2027-01-14T08:30","booked":true,"cost":320,"da…#f1f34e6558
+computed /view/stays = [{"at":"2027-01-14T14:00","booked":true,"cost":540,"da…#53c6fb46eb
+computed /view/moves = [{"at":"2027-01-14T12:15","booked":false,"cost":2,"dat…#5eafce21a9
+computed /view/rsv = [{"at":"2027-01-14T20:00","booked":true,"cost":0,"date…#8c2f3f8d57
+computed /view/depart = "2027-01-14T08:30"
+computed /view/upNext = {"at":"2027-01-14T08:30","booked":true,"cost":320,"dat…#8d0b3ff25e
+computed /view/dayChips = [{"id":"0","n":0},{"id":"1","n":1},{"id":"2","n":2},{"…#9d04ebdd0e
+computed /view/s/stops = 14
+computed /view/s/unbooked = 0
+computed /view/places = [{"id":"p1","kind":"Sight","lat":38.7139,"lng":-9.1306…#11e2478c24
+computed /view/s/seen = 1
+computed /view/pack = [{"cat":"Clothes","done":false,"id":"k5","name":"Under…#4f0545c53d
+computed /view/s/packN = 15
+computed /view/s/packDone = 5
+computed /view/s/packLeft = 10
+computed /view/s/todo = 2
+computed /view/s/packPct = 33
+computed /view/spend = [{"amt":31.4,"cat":"Food","date":"2027-01-15","id":"s3…#b8331a5be9
+computed /view/s/spent = 59.1
+computed /view/s/commit = 1105
+computed /view/s/total = 1164.1
+computed /view/s/budgetLeft = 235.9000000000001
+computed /view/s/perDay = 11.82
+computed /view/s/budgetPct = 83
+computed /view/bycat = [{"label":"Food","value":37.9},{"label":"Transport","v…#1488062f89
+computed /view/people = [{"id":"m1","name":"Ana","trip":"t1"},{"id":"m2","name…#8b8a2067db
+computed /view/peopleOpts = [{"label":"Ana","value":"Ana"},{"label":"Ben","value":…#4ca91a2f7b
+computed /view/s/n = 3
+computed /view/s/shared = 43.4
+computed /view/s/share = 14.47
+computed /view/notes = [{"body":"Crowded after 10:00. Go early or walk the ro…#7ace74d61b
+computed /view/wallet = [{"expires":"","id":"d4","kind":"Health","note":"","ph…#83ed658966
+computed /view/s/docWarn = 1
+computed /view/wxText = "8°C to 15°C · 22 mm of rain · typical for these dates"
+computed /view/s/hasTrip = true
+computed /view/agenda = "**Thursday, January 14**\n\n- 08:30–09:30 SK 214 · Sk…#2c156f6c08
+computed /view/shareText = "🏙️ Lisbon long weekend\nLisbon, Portugal · 2027-01-14…#7fd45d34f4
+computed /view/w/toGo = 237
+computed /view/w/packN = 3
+computed /view/w/packDone = 3
+reload same; reopen same
+without /settings: filled
+migrate 0→1: none
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#row4 align="center"
+      Text#t1 text="# ✈️ Travel" weight=1
+      Button#b3 variant="primary" @accessibility={"label":"Plan a new trip"} action=new_trip{}
+        Text#t2 text="+ New trip"
+    Gradient#hero12 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} colors=["#fcd34d","#5eead4"] visible=true
+      Column#col11
+        Text#t5 text="NEXT TRIP" variant="caption" color="onFill"
+        Text#t6 text="# 🏕️ Cabin weekend" color="onFill"
+        Text#t7 text="Lake Fernhill · Fri, Nov 6 to Sun, Nov 8" color="onFill"
+        Text#t8 text=∅ color="onFill"
+        Button#b10 variant="primary" action=open_trip{"id":"t3","start":"2026-11-06"}
+          Text#t9 text="Open trip"
+    Row#row17 align="center"
+      Stat#stat13 label="Upcoming" value=3
+      Stat#stat14 label="Past trips" value=0
+      Stat#stat15 label="Places saved" value=9
+      Stat#stat16 label="Documents" value=4
+    Text#t42 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Upcoming" visible=true
+    List#list43 @accessibility={"label":"Upcoming trips"}
+      rows /view/up ×3
+        Card#card29
+          Row#row28 align="center"
+            Avatar#av18 name="Cabin weekend" icon="🏕️" color="#bae6fd" size=48
+            Column#col22 weight=1
+              Text#t19 text="**Cabin weekend**"
+              Text#t20 text="Lake Fernhill · Fri, Nov 6 to Sun, Nov 8" variant="caption"
+              Badge#bd21 text=∅ tone="accent"
+            Column#col27
+              Button#b24 variant="primary" @accessibility={"label":"Open Cabin weekend"} action=open_trip{"id":"t3","start":"2026-11-06"}
+                Text#t23 text="Open"
+              Button#b26 variant="borderless" @accessibility={"label":"Edit Cabin weekend"} action=edit_trip{"id":"t3"}
+                Text#t25 text="Edit"
+        … 2 more rows #33651703aa
+    Text#t46 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Start with a trip" visible=false
+    Card#card52 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=false
+      Column#col51
+        Text#t47 text="**1. Name it and pick dates.** Add a destination and …#9f32eca09f
+        Text#t48 text="**2. Add the bookings.** Flights, stays and tables wi…#510fb6ed70
+        Text#t49 text="**3. Build the packing list.** Pick what you will do …#bebe193ddd
+        Text#t50 text="**4. Split the costs.** List who is going and shared …#0146fd3f13
+    Button#b54 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="primary" visible=false action=new_trip{}
+      Text#t53 text="Plan my first trip"
+    Text#t44 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Past trips" visible=false
+    List#list45 @accessibility={"label":"Past trips"}
+      rows /view/past ×0
+    Button#b56 variant="borderless" action=wallet{}
+      Text#t55 text="🛂 Travel wallet: passports, visas and insurance"
+
+## screen trip
+  Column#root
+    Text#t1 text="# 🏙️ Lisbon long weekend"
+    Text#t2 text="Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days" variant="caption"
+    List#nav19 direction="horizontal" @accessibility={"label":"Trip sections"}
+      Button#b4 variant="borderless" action=tab_trip{"to":"trip"}
+        Text#t3 text="Overview"
+      Button#b6 variant="borderless" action=tab_plan{"to":"plan"}
+        Text#t5 text="Plan"
+      Button#b8 variant="borderless" action=tab_book{"to":"book"}
+        Text#t7 text="Bookings"
+      Button#b10 variant="borderless" action=tab_places{"to":"places"}
+        Text#t9 text="Map"
+      Button#b12 variant="borderless" action=tab_pack{"to":"pack"}
+        Text#t11 text="Pack"
+      Button#b14 variant="borderless" action=tab_budget{"to":"budget"}
+        Text#t13 text="Budget"
+      Button#b16 variant="borderless" action=tab_docs{"to":"docs"}
+        Text#t15 text="Docs"
+      Button#b18 variant="borderless" action=tab_mates{"to":"mates"}
+        Text#t17 text="Mates"
+    Card#card21 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=true
+      Countdown#cd20 label="Departure in" to="2027-01-14T08:30"
+    Row#row26 align="center"
+      Stat#stat22 label="Days" value=5
+      Stat#stat23 label="Stops" value=14
+      Stat#stat24 label="Packed" value="5/15"
+      Stat#stat25 label="Budget left" value=235.9000000000001 currency="EUR"
+    Text#t27 text="## Next up"
+    Card#card33
+      Column#col32
+        Text#t28 text=∅
+        Text#t29 text="Thu, Jan 14 08:30 Hub Intl (HUB)" variant="caption"
+        Button#b31 variant="borderless" action=tab_plan{"to":"plan"}
+          Text#t30 text="Open plan"
+    Text#t34 text="## Weather"
+    Card#card41
+      Column#col40
+        Text#t35 text="8°C to 15°C · 22 mm of rain · typical for these dates"
+        Text#t36 text="Packing lists use this to add or skip rain gear and w…#133f1f8e68 variant="caption"
+        Button#b38 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="primary" visible=true action=weather{}
+          Text#t37 text="Check weather"
+        Text#t39 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Weather lookups are off in this app's settings." variant="caption" visible=false
+    Text#t42 text="## Before you go"
+    Card#card50
+      Column#col49
+        Text#t43 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="🧳 10 things left to pack" visible=true
+        Text#t44 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="✅ 2 to-dos open" visible=true
+        Text#t45 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="🏨 0 flights or stays not confirmed yet" visible=false
+        Text#t46 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="🛂 A passport expires within six months of your return…#d28caa530d visible=true color="warn"
+        Text#t47 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="🎉 All set. Nothing is waiting on you." visible=false color="good"
+        Text#t48 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Nothing to check yet. Build a packing list and add your bookings." visible=false
+    Text#t51 text="## Share and export"
+    Card#card63
+      Column#col62
+        Row#row61 align="center" justify="spaceBetween"
+          Button#b53 variant="primary" action=share_trip{}
+            Text#t52 text="Share the itinerary"
+          Button#b55 action=trip_pdf{}
+            Text#t54 text="Make a PDF"
+          Button#b57 action=trip_ics{}
+            Text#t56 text="Calendar file (.ics)"
+          Button#b59 variant="borderless" action=edit_trip{"id":"t1"}
+            Text#t58 text="Edit trip"
+        Text#t60 text="Send the plan as text, a PDF or a calendar file. Trav…#aebfbc4d27 variant="caption"
+
+## screen plan
+  Column#root
+    Text#t1 text="# 🏙️ Lisbon long weekend"
+    Text#t2 text="Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days" variant="caption"
+    List#nav19 direction="horizontal" @accessibility={"label":"Trip sections"}
+      Button#b4 variant="borderless" action=tab_trip{"to":"trip"}
+        Text#t3 text="Overview"
+      Button#b6 variant="borderless" action=tab_plan{"to":"plan"}
+        Text#t5 text="Plan"
+      Button#b8 variant="borderless" action=tab_book{"to":"book"}
+        Text#t7 text="Bookings"
+      Button#b10 variant="borderless" action=tab_places{"to":"places"}
+        Text#t9 text="Map"
+      Button#b12 variant="borderless" action=tab_pack{"to":"pack"}
+        Text#t11 text="Pack"
+      Button#b14 variant="borderless" action=tab_budget{"to":"budget"}
+        Text#t13 text="Budget"
+      Button#b16 variant="borderless" action=tab_docs{"to":"docs"}
+        Text#t15 text="Docs"
+      Button#b18 variant="borderless" action=tab_mates{"to":"mates"}
+        Text#t17 text="Mates"
+    Row#row34 align="center" justify="spaceBetween"
+      Button#b27 variant="primary" action=new_item{"kind":"Sight"}
+        Text#t26 text="+ Add stop"
+      Button#b29 action=new_item{"kind":"Flight"}
+        Text#t28 text="✈️ Flight"
+      Button#b31 action=new_item{"kind":"Stay"}
+        Text#t30 text="🏨 Stay"
+      Button#b33 action=new_item{"kind":"Food"}
+        Text#t32 text="🍽️ Meal"
+    List#list25 direction="horizontal" @accessibility={"label":"Days of the trip"}
+      rows /view/dayChips ×5
+        Button#b21 variant="primary" action=pick_day{"d":"2027-01-14"}
+          Text#t20 text="Day 1 · Thu, Jan 14"
+        … 4 more rows #88f1dc1c23
+    Row#row24 align="center"
+      Button#b23 variant="borderless" action=pick_day{"d":""}
+        Text#t22 text="All days"
+    Text#t63 text="## Day 1 · Thursday, January 14, 2027"
+    List#list64 @accessibility={"label":"Plan for the day"}
+      rows /view/day ×4
+        Card#card48
+          Row#row47 align="center"
+            Avatar#av35 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
+            Column#col41 weight=1
+              Text#t36 text="**SK 214 · Skyline Air to Lisbon**"
+              Text#t37 text="08:30 to 11:05 · Hub Intl (HUB) → Lisbon (LIS)" variant="caption"
+              Row#row40 align="center"
+                Badge#bd38 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Ref ZX4Q7P" tone="good" visible=true icon="mdi:check-circle"
+                Badge#bd39 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
+            Column#col46
+              Button#b45 variant="borderless" @accessibility={"label":"Edit SK 214 · Skyline Air to Lisbon"} action=edit_item{"id":"i1"}
+                Text#t44 text="Edit"
+              Button#b43 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Directions to SK 214 · Skyline Air to Lisbon"} action=item_nav{"lat":38.7742,"lng":-9.1342,"place":"Hub Intl (HUB)"}
+                Text#t42 text="Directions"
+        … 3 more rows #97bfde5376
+    Text#t65 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Nothing planned for this day. Add a stop, or save pla…#88e9bcb7e5 variant="caption" visible=false
+    List#list66 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=false @accessibility={"label":"Plan for the whole trip"}
+      rows /view/plan ×14
+        Card#card62
+          Row#row61 align="center"
+            Avatar#av49 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
+            Column#col55 weight=1
+              Text#t50 text="**SK 214 · Skyline Air to Lisbon**"
+              Text#t51 text="Thu, Jan 14 08:30 to 11:05 · Hub Intl (HUB) → Lisbon (LIS)" variant="caption"
+              Row#row54 align="center"
+                Badge#bd52 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Ref ZX4Q7P" tone="good" visible=true icon="mdi:check-circle"
+                Badge#bd53 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
+            Column#col60
+              Button#b59 variant="borderless" @accessibility={"label":"Edit SK 214 · Skyline Air to Lisbon"} action=edit_item{"id":"i1"}
+                Text#t58 text="Edit"
+              Button#b57 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Directions to SK 214 · Skyline Air to Lisbon"} action=item_nav{"lat":38.7742,"lng":-9.1342,"place":"Hub Intl (HUB)"}
+                Text#t56 text="Directions"
+        … 13 more rows #703c46266f
+    Text#t68 text="## Calendar"
+    Calendar#cal67 data=[{"at":"2027-01-14T08:30","booked":true,"cost":320,"da…#9d48acafd5 dateKey="date" value="2027-01-14" month="2027-01-14" @accessibility={"label":"Trip calendar. Pick a day."}
+
+## screen book
+  Column#root
+    Text#t1 text="# 🏙️ Lisbon long weekend"
+    Text#t2 text="Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days" variant="caption"
+    List#nav19 direction="horizontal" @accessibility={"label":"Trip sections"}
+      Button#b4 variant="borderless" action=tab_trip{"to":"trip"}
+        Text#t3 text="Overview"
+      Button#b6 variant="borderless" action=tab_plan{"to":"plan"}
+        Text#t5 text="Plan"
+      Button#b8 variant="borderless" action=tab_book{"to":"book"}
+        Text#t7 text="Bookings"
+      Button#b10 variant="borderless" action=tab_places{"to":"places"}
+        Text#t9 text="Map"
+      Button#b12 variant="borderless" action=tab_pack{"to":"pack"}
+        Text#t11 text="Pack"
+      Button#b14 variant="borderless" action=tab_budget{"to":"budget"}
+        Text#t13 text="Budget"
+      Button#b16 variant="borderless" action=tab_docs{"to":"docs"}
+        Text#t15 text="Docs"
+      Button#b18 variant="borderless" action=tab_mates{"to":"mates"}
+        Text#t17 text="Mates"
+    Row#row28 align="center" justify="spaceBetween"
+      Button#b21 variant="primary" action=new_item{"kind":"Flight"}
+        Text#t20 text="+ Flight"
+      Button#b23 action=new_item{"kind":"Stay"}
+        Text#t22 text="+ Stay"
+      Button#b25 action=new_item{"kind":"Transport"}
+        Text#t24 text="+ Transport"
+      Button#b27 action=new_item{"kind":"Reservation"}
+        Text#t26 text="+ Reservation"
+    Text#t44 text="## ✈️ Flights"
+    Text#t45 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No flights yet. Add one with its confirmation number and times." variant="caption" visible=false
+    List#list46 @accessibility={"label":"Flights"}
+      rows /view/flights ×2
+        Card#card43
+          Row#row42 align="center"
+            Avatar#av29 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
+            Column#col36 weight=1
+              Text#t30 text="**SK 214 · Skyline Air to Lisbon**"
+              Text#t31 text="Thu, Jan 14 08:30 to 11:05" variant="caption"
+              Text#t32 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Hub Intl (HUB) → Lisbon (LIS)" variant="caption" visible=true
+              Row#row35 align="center"
+                Badge#bd33 text="Confirmation ZX4Q7P" tone="good" icon="mdi:check-circle"
+                Badge#bd34 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
+            Column#col41
+              Button#b40 variant="borderless" @accessibility={"label":"Edit SK 214 · Skyline Air to Lisbon"} action=edit_item{"id":"i1"}
+                Text#t39 text="Edit"
+              Button#b38 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Copy confirmation number for SK 214 · Skyline Air to Lisbon"} action=copy_ref{"ref":"ZX4Q7P"}
+                Text#t37 text="Copy ref"
+        … 1 more rows #e2a7ac3d53
+    Text#t62 text="## 🏨 Stays"
+    Text#t63 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No stays yet. Add the address, check-in and check-out." variant="caption" visible=false
+    List#list64 @accessibility={"label":"Stays"}
+      rows /view/stays ×1
+        Card#card61
+          Row#row60 align="center"
+            Avatar#av47 name="Casa Azul guesthouse" icon=∅ color=∅ size=44
+            Column#col54 weight=1
+              Text#t48 text="**Casa Azul guesthouse**"
+              Text#t49 text="Thu, Jan 14 14:00 until Mon, Jan 18" variant="caption"
+              Text#t50 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Rua Augusta 100, Baixa" variant="caption" visible=true
+              Row#row53 align="center"
+                Badge#bd51 text="Confirmation HB-48201" tone="good" icon="mdi:check-circle"
+                Badge#bd52 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€540.00" tone="muted" visible=true
+            Column#col59
+              Button#b58 variant="borderless" @accessibility={"label":"Edit Casa Azul guesthouse"} action=edit_item{"id":"i3"}
+                Text#t57 text="Edit"
+              Button#b56 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Copy confirmation number for Casa Azul guesthouse"} action=copy_ref{"ref":"HB-48201"}
+                Text#t55 text="Copy ref"
+    Text#t80 text="## 🚆 Transport"
+    Text#t81 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Trains, rental cars and transfers go here." variant="caption" visible=false
+    List#list82 @accessibility={"label":"Transport"}
+      rows /view/moves ×1
+        Card#card79
+          Row#row78 align="center"
+            Avatar#av65 name="Metro to Baixa-Chiado" icon=∅ color=∅ size=44
+            Column#col72 weight=1
+              Text#t66 text="**Metro to Baixa-Chiado**"
+              Text#t67 text="Thu, Jan 14 12:15" variant="caption"
+              Text#t68 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Airport station → Baixa-Chiado" variant="caption" visible=true
+              Row#row71 align="center"
+                Badge#bd69 text="No confirmation yet" tone="warn" icon="mdi:alert-circle"
+                Badge#bd70 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€2.00" tone="muted" visible=true
+            Column#col77
+              Button#b76 variant="borderless" @accessibility={"label":"Edit Metro to Baixa-Chiado"} action=edit_item{"id":"i2"}
+                Text#t75 text="Edit"
+              Button#b74 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=false @accessibility={"label":"Copy confirmation number for Metro to Baixa-Chiado"} action=copy_ref{"ref":""}
+                Text#t73 text="Copy ref"
+    Text#t98 text="## 🎟️ Reservations"
+    Text#t99 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Tables, tours and tickets with their confirmation numbers." variant="caption" visible=false
+    List#list100 @accessibility={"label":" Reservations"}
+      rows /view/rsv ×2
+        Card#card97
+          Row#row96 align="center"
+            Avatar#av83 name="Dinner at Tasca do Rei" icon=∅ color=∅ size=44
+            Column#col90 weight=1
+              Text#t84 text="**Dinner at Tasca do Rei**"
+              Text#t85 text="Thu, Jan 14 20:00" variant="caption"
+              Text#t86 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Alfama" variant="caption" visible=true
+              Row#row89 align="center"
+                Badge#bd87 text="Confirmation Table for 3 · TR-77" tone="good" icon="mdi:check-circle"
+                Badge#bd88 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€0.00" tone="muted" visible=false
+            Column#col95
+              Button#b94 variant="borderless" @accessibility={"label":"Edit Dinner at Tasca do Rei"} action=edit_item{"id":"i4"}
+                Text#t93 text="Edit"
+              Button#b92 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Copy confirmation number for Dinner at Tasca do Rei"} action=copy_ref{"ref":"Table for 3 · TR-77"}
+                Text#t91 text="Copy ref"
+        … 1 more rows #a32aa59494
+
+## screen places
+  Column#root
+    Text#t1 text="# 🏙️ Lisbon long weekend"
+    Text#t2 text="Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days" variant="caption"
+    List#nav19 direction="horizontal" @accessibility={"label":"Trip sections"}
+      Button#b4 variant="borderless" action=tab_trip{"to":"trip"}
+        Text#t3 text="Overview"
+      Button#b6 variant="borderless" action=tab_plan{"to":"plan"}
+        Text#t5 text="Plan"
+      Button#b8 variant="borderless" action=tab_book{"to":"book"}
+        Text#t7 text="Bookings"
+      Button#b10 variant="borderless" action=tab_places{"to":"places"}
+        Text#t9 text="Map"
+      Button#b12 variant="borderless" action=tab_pack{"to":"pack"}
+        Text#t11 text="Pack"
+      Button#b14 variant="borderless" action=tab_budget{"to":"budget"}
+        Text#t13 text="Budget"
+      Button#b16 variant="borderless" action=tab_docs{"to":"docs"}
+        Text#t15 text="Docs"
+      Button#b18 variant="borderless" action=tab_mates{"to":"mates"}
+        Text#t17 text="Mates"
+    Row#row27 align="center" justify="spaceBetween"
+      Button#b24 variant="primary" action=new_place{}
+        Text#t23 text="+ Add place"
+      Button#b26 @accessibility={"label":"Suggest ideas with AI"} action=ideas{}
+        Text#t25 text="💡 Ideas"
+    ChoicePicker#cp20 label="Show" displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Sight","value":"…#9e6a02d398 direction="horizontal" @accessibility={"label":"Filter places"}
+    Map#map21 data=[{"id":"p1","kind":"Sight","lat":38.7139,"lng":-9.1306…#11e2478c24 latKey="lat" lngKey="lng" titleKey="name" @accessibility={"label":"Map of saved places"}
+    Text#t22 text="Tap the map to open it in full. Pins and your list ar…#0366f0c4bb variant="caption"
+    Text#t41 text="## Saved places"
+    Text#t42 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No places yet. Save sights, restaurants and shops her…#b8685a3aae variant="caption" visible=false
+    List#list43 @accessibility={"label":"Saved places"}
+      rows /view/places ×7
+        Card#card40
+          Row#row39 align="center"
+            Column#col31 weight=1
+              Text#t28 text="**Portas do Sol viewpoint**"
+              Text#t29 text="Sight · Best before 10:00, before the tour groups" variant="caption"
+              Badge#bd30 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Been there" tone="good" visible=false icon="mdi:check"
+            Column#col38
+              Button#b33 @accessibility={"label":"Add Portas do Sol viewpoint to the plan"} action=to_day{"kind":"Sight","lat":38.7139,"lng":-9.1306,"n…#1fc0ba77a9
+                Text#t32 text="Add to day"
+              Button#b35 variant="borderless" action=seen{"id":"p1","v":false}
+                Text#t34 text="Mark visited"
+              Button#b37 variant="borderless" @accessibility={"label":"Edit Portas do Sol viewpoint"} action=edit_place{"id":"p1"}
+                Text#t36 text="Edit"
+        … 6 more rows #06aa7d86b9
+    Text#t44 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Ideas" visible=false
+    List#list50 @accessibility={"label":"Ideas"}
+      rows /ui/ideas ×0
+
+## screen pack
+  Column#root
+    Text#t1 text="# 🏙️ Lisbon long weekend"
+    Text#t2 text="Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days" variant="caption"
+    List#nav19 direction="horizontal" @accessibility={"label":"Trip sections"}
+      Button#b4 variant="borderless" action=tab_trip{"to":"trip"}
+        Text#t3 text="Overview"
+      Button#b6 variant="borderless" action=tab_plan{"to":"plan"}
+        Text#t5 text="Plan"
+      Button#b8 variant="borderless" action=tab_book{"to":"book"}
+        Text#t7 text="Bookings"
+      Button#b10 variant="borderless" action=tab_places{"to":"places"}
+        Text#t9 text="Map"
+      Button#b12 variant="borderless" action=tab_pack{"to":"pack"}
+        Text#t11 text="Pack"
+      Button#b14 variant="borderless" action=tab_budget{"to":"budget"}
+        Text#t13 text="Budget"
+      Button#b16 variant="borderless" action=tab_docs{"to":"docs"}
+        Text#t15 text="Docs"
+      Button#b18 variant="borderless" action=tab_mates{"to":"mates"}
+        Text#t17 text="Mates"
+    Card#card26
+      Row#row25 align="center"
+        Ring#ring20 value=5 max=15 size=96 label="packed"
+        Column#col24 weight=1
+          Text#t21 text="**5 of 15 packed**"
+          Text#t22 text="5 days · 8°C to 15°C · 22 mm of rain · typical for these dates" variant="caption"
+          Text#t23 text="2 to-dos open" variant="caption"
+    Text#t27 text="## Build your list"
+    Card#card34
+      Column#col33
+        Text#t28 text="Essentials and to-dos are always added. Amounts follo…#a302e64d59 variant="caption"
+        ChoicePicker#cp29 label="What will you do?" displayStyle="chips" variant="multipleSelection" value=["City"] options=[{"label":"Beach","value":"Beach"},{"label":"City","va…#b158f41e81
+        CheckBox#ck30 label="I can do laundry on the way (packs fewer clothes)" value=true variant="switch" action=set_laundry{}
+        Button#b32 variant="primary" action=pack_build{}
+          Text#t31 text="Build my list"
+    Text#t53 text="## Your list"
+    ChoicePicker#cp35 label="Show" displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Clothes","value"…#2e25b304b9 direction="horizontal" @accessibility={"label":"Filter the packing list"}
+    Row#row39 align="center"
+      TextField#in36 label="Add an item" variant="shortText" value="" placeholder="e.g. Travel pillow" weight=1
+      Button#b38 variant="primary" @accessibility={"label":"Add item to the packing list"} action=pack_add{}
+        Text#t37 text="Add"
+    Text#t54 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Nothing here yet. Pick what you will do above and tap…#0a07582898 variant="caption" visible=false
+    List#list55 @accessibility={"label":"Packing list"}
+      rows /view/pack ×15
+        Card#card52
+          Column#col51
+            CheckBox#ck40 label="Underwear" value=false weight=1
+            Row#row50 align="center" justify="spaceBetween"
+              Badge#bd49 text="Clothes" tone="muted"
+              Text#t41 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="" variant="caption" visible=false
+              Button#b43 variant="borderless" @accessibility={"label":"One fewer Underwear"} action=pack_less{"id":"k5","qty":4}
+                Text#t42 text="−"
+              Text#t44 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="×4" visible=true
+              Button#b46 variant="borderless" @accessibility={"label":"One more Underwear"} action=pack_more{"id":"k5","qty":4}
+                Text#t45 text="+"
+              Button#b48 variant="borderless" @accessibility={"label":"Remove Underwear"} action=pack_del{"id":"k5"}
+                Text#t47 text="✕"
+        … 14 more rows #3d383b4e73
+    Column#col60
+      Button#b57 action=pack_uncheck{}
+        Text#t56 text="Uncheck all shown"
+      Button#b59 variant="borderless" action=pack_clear{}
+        Text#t58 text="Remove all shown"
+
+## screen budget
+  Column#root
+    Text#t1 text="# 🏙️ Lisbon long weekend"
+    Text#t2 text="Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days" variant="caption"
+    List#nav19 direction="horizontal" @accessibility={"label":"Trip sections"}
+      Button#b4 variant="borderless" action=tab_trip{"to":"trip"}
+        Text#t3 text="Overview"
+      Button#b6 variant="borderless" action=tab_plan{"to":"plan"}
+        Text#t5 text="Plan"
+      Button#b8 variant="borderless" action=tab_book{"to":"book"}
+        Text#t7 text="Bookings"
+      Button#b10 variant="borderless" action=tab_places{"to":"places"}
+        Text#t9 text="Map"
+      Button#b12 variant="borderless" action=tab_pack{"to":"pack"}
+        Text#t11 text="Pack"
+      Button#b14 variant="borderless" action=tab_budget{"to":"budget"}
+        Text#t13 text="Budget"
+      Button#b16 variant="borderless" action=tab_docs{"to":"docs"}
+        Text#t15 text="Docs"
+      Button#b18 variant="borderless" action=tab_mates{"to":"mates"}
+        Text#t17 text="Mates"
+    Gradient#hero26 colors=["#fde68a","#a7f3d0"]
+      Row#row25 align="center"
+        Ring#ring20 value=1164.1 max=1400 size=96 label="of budget" color="#0f172a"
+        Column#col24 weight=1
+          Text#t21 text="Spent and booked" variant="caption" color="onFill"
+          Text#t22 text="# €1,164.10" color="onFill"
+          Text#t23 text="of €1,400.00 · €235.90 left" color="onFill"
+    Row#row31 align="center"
+      Stat#stat27 label="Booked" value=1105 currency="EUR"
+      Stat#stat28 label="Spent" value=59.1 currency="EUR"
+      Stat#stat29 label="Left" value=235.9000000000001 currency="EUR"
+      Stat#stat30 label="Per day" value=11.82 currency="EUR"
+    Text#t32 text="## Where it went"
+    Text#t35 text="Bookings with a cost are counted in Booked. Log every…#684f9a191d variant="caption"
+    Card#card34
+      Plot#plot33 variant="donut" title="Spending by category" data=[{"label":"Food","value":37.9},{"label":"Transport","v…#1488062f89 labelKey="label" valueKey="value" @accessibility={"label":"Spending by category"}
+    Text#t36 text="## Log an expense"
+    Card#card45
+      Column#col44
+        TextField#in37 label="What" variant="shortText" value="" placeholder="e.g. Taxi to the hotel" weight=2
+        TextField#in38 label="Amount" variant="number" value=0 weight=1
+        Row#row43 align="center" justify="spaceBetween"
+          Button#b40 variant="primary" @accessibility={"label":"Add expense"} action=quick_spend{}
+            Text#t39 text="Add"
+          Button#b42 action=new_spend{}
+            Text#t41 text="More details"
+    Text#t46 text="## Expenses"
+    Text#t47 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No expenses yet. Log a coffee or a taxi above and the…#21e49d30d2 variant="caption" visible=false
+    List#list56 @accessibility={"label":"Expenses"}
+      rows /view/spend ×4
+        Card#card55
+          Row#row54 align="center"
+            Column#col53 weight=1
+              Text#t48 text="**Breakfast groceries**"
+              Text#t49 text="Food · Fri, Jan 15 · paid by Cy · shared" variant="caption"
+            Text#t50 text="**€31.40**"
+            Button#b52 variant="borderless" @accessibility={"label":"Edit Breakfast groceries"} action=edit_spend{"id":"s3"}
+              Text#t51 text="Edit"
+        … 3 more rows #93cb5e7c8d
+    Text#t57 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Who owes whom" visible=true
+    Text#t58 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Shared expenses split 3 ways: €14.47 each." variant="caption" visible=true
+    List#list63 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=true @accessibility={"label":"Balances"}
+      rows /view/people ×3
+        Card#card62
+          Row#row61 align="center"
+            Text#t59 text="**Ana**" weight=1
+            Text#t60 text="owes €14.47" color="warn"
+        … 2 more rows #666296bc1f
+    Button#b65 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=true action=share_balances{}
+      Text#t64 text="Share the balances"
+
+## screen docs
+  Column#root
+    Text#t1 text="# 🏙️ Lisbon long weekend"
+    Text#t2 text="Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days" variant="caption"
+    List#nav19 direction="horizontal" @accessibility={"label":"Trip sections"}
+      Button#b4 variant="borderless" action=tab_trip{"to":"trip"}
+        Text#t3 text="Overview"
+      Button#b6 variant="borderless" action=tab_plan{"to":"plan"}
+        Text#t5 text="Plan"
+      Button#b8 variant="borderless" action=tab_book{"to":"book"}
+        Text#t7 text="Bookings"
+      Button#b10 variant="borderless" action=tab_places{"to":"places"}
+        Text#t9 text="Map"
+      Button#b12 variant="borderless" action=tab_pack{"to":"pack"}
+        Text#t11 text="Pack"
+      Button#b14 variant="borderless" action=tab_budget{"to":"budget"}
+        Text#t13 text="Budget"
+      Button#b16 variant="borderless" action=tab_docs{"to":"docs"}
+        Text#t15 text="Docs"
+      Button#b18 variant="borderless" action=tab_mates{"to":"mates"}
+        Text#t17 text="Mates"
+    Text#t20 text="## Travel wallet"
+    Text#t21 text="Passports, visas, insurance and tickets, kept on this…#592ed35c8e variant="caption"
+    Button#b23 variant="primary" action=new_doc{}
+      Text#t22 text="+ Add document"
+    Text#t34 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No documents yet. Add your passport so its expiry is …#467b68aac8 variant="caption" visible=false
+    List#list35 @accessibility={"label":"Documents"}
+      rows /view/wallet ×4
+        Card#card33
+          Row#row32 align="center"
+            Avatar#av24 name="Vaccination card" icon="🛂" color="#c7d2fe" size=44
+            Column#col31 weight=1
+              Text#t25 text="**Vaccination card**"
+              Text#t27 text="Health · Ana" variant="caption"
+              Badge#bd26 text="No expiry" tone="muted"
+              Image#im28 url="" description="Photo of Vaccination card" variant="smallFeature"
+            Button#b30 variant="borderless" @accessibility={"label":"Edit Vaccination card"} action=edit_doc{"id":"d4"}
+              Text#t29 text="Edit"
+        … 3 more rows #0f02f0b593
+    Text#t36 text="## Notes"
+    Button#b38 action=new_note{}
+      Text#t37 text="+ Add note"
+    Text#t46 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No notes for this trip. Jot down tips, addresses or ideas." variant="caption" visible=false
+    List#list47 @accessibility={"label":"Trip notes"}
+      rows /view/notes ×2
+        Card#card45
+          Row#row44 align="center"
+            Column#col43 weight=1
+              Text#t39 text="**Tram 28**"
+              Text#t40 text="Crowded after 10:00. Go early or walk the route instead." maxLines=3
+            Button#b42 variant="borderless" @accessibility={"label":"Edit note Tram 28"} action=edit_note{"id":"n1"}
+              Text#t41 text="Edit"
+        … 1 more rows #cf3f30f832
+
+## screen mates
+  Column#root
+    Text#t1 text="# 🏙️ Lisbon long weekend"
+    Text#t2 text="Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days" variant="caption"
+    List#nav19 direction="horizontal" @accessibility={"label":"Trip sections"}
+      Button#b4 variant="borderless" action=tab_trip{"to":"trip"}
+        Text#t3 text="Overview"
+      Button#b6 variant="borderless" action=tab_plan{"to":"plan"}
+        Text#t5 text="Plan"
+      Button#b8 variant="borderless" action=tab_book{"to":"book"}
+        Text#t7 text="Bookings"
+      Button#b10 variant="borderless" action=tab_places{"to":"places"}
+        Text#t9 text="Map"
+      Button#b12 variant="borderless" action=tab_pack{"to":"pack"}
+        Text#t11 text="Pack"
+      Button#b14 variant="borderless" action=tab_budget{"to":"budget"}
+        Text#t13 text="Budget"
+      Button#b16 variant="borderless" action=tab_docs{"to":"docs"}
+        Text#t15 text="Docs"
+      Button#b18 variant="borderless" action=tab_mates{"to":"mates"}
+        Text#t17 text="Mates"
+    Text#t20 text="## Travelling together"
+    Card#card23
+      Column#col22
+        Text#t21 text="To plan together live, add travel mates in this app's…#9761f1e7a6 variant="caption"
+    Text#t24 text="## Who is going"
+    Text#t31 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Add the names of everyone going so shared costs can be split." variant="caption" visible=false
+    List#list30 @accessibility={"label":"People on this trip"}
+      rows /view/people ×3
+        Card#card29
+          Row#row28 align="center"
+            Text#t25 text="Ana" weight=1
+            Button#b27 variant="borderless" @accessibility={"label":"Remove Ana"} action=del_person{"id":"m1"}
+              Text#t26 text="Remove"
+        … 2 more rows #4c9f036439
+    Row#row36 align="center"
+      TextField#in32 label="Add a traveller" variant="shortText" value="" placeholder="Name" weight=1
+      Button#b34 variant="primary" @accessibility={"label":"Add traveller"} action=add_person{}
+        Text#t33 text="Add"
+    Text#t35 text="Costs shared on the Budget tab are split between ever…#17fec8c993 variant="caption"
+
+## screen trip_edit
+  Column#root
+    Text#t1 text="# New trip"
+    ChoicePicker#cp2 label="Icon" displayStyle="chips" variant="mutuallyExclusive" value=["✈️"] options=[{"label":"✈️","value":"✈️"},{"label":"🏙️","value":"🏙️…#c581922200
+    TextField#in3 label="Name" variant="shortText" value="" placeholder="e.g. Lisbon long weekend" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#e61961bb98
+    TextField#in4 label="Destination" variant="shortText" value="" placeholder="e.g. Lisbon, Portugal"
+    Button#b6 action=geo_trip{}
+      Text#t5 text="📍 Find on map"
+    Text#t7 text="Not pinned yet. Needed for weather and the map." variant="caption"
+    DateTimeInput#dt8 label="Starts" enableDate=true value=""
+    DateTimeInput#dt9 label="Ends" enableDate=true value=""
+    ChoicePicker#cp10 label="Kind of trip" displayStyle="chips" variant="mutuallyExclusive" value=["Leisure"] options=[{"label":"Leisure","value":"Leisure"},{"label":"City …#451a759779
+    ChoicePicker#cp11 label="Currency" displayStyle="chips" variant="mutuallyExclusive" value=["USD"] options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#d7833f720a
+    TextField#in12 label="Budget" variant="number" value=0
+    TextField#in13 label="Travellers" variant="number" value=1
+    CheckBox#ck14 label="Laundry on the way" value=false variant="switch"
+    TextField#in15 label="Notes" variant="longText" value=""
+    Row#row25 align="center" justify="spaceBetween"
+      Button#b22 variant="primary" action=save_trip{}
+        Text#t21 text="Save"
+      Button#b24 action=cancel{}
+        Text#t23 text="Cancel"
+    Button#b17 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=false action=ask_del_trip{}
+      Text#t16 text="Delete trip"
+    Text#t18 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Delete this trip and everything in it: plan, places, …#11cecfb3e7 visible=false color="warn"
+    Button#b20 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=false action=del_trip{}
+      Text#t19 text="Yes, delete the trip"
+
+## screen item_edit
+  Column#root
+    Text#t1 text="# Add to plan"
+    ChoicePicker#cp2 label="What is it?" displayStyle="chips" variant="mutuallyExclusive" value=["Sight"] options=[{"label":"✈️ Flight","value":"Flight"},{"label":"🏨 St…#beb090ad59
+    TextField#in3 label="Title" variant="shortText" value="" placeholder="e.g. Flight to Lisbon" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#6097ef893a
+    DateTimeInput#dt4 label="Date" enableDate=true value=""
+    DateTimeInput#tm5 label="Time" enableDate=false enableTime=true value=""
+    DateTimeInput#dt6 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} label="Check-out" enableDate=true value="" visible=false
+    DateTimeInput#tm7 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} label="Arrives" enableDate=false enableTime=true value="" visible=false
+    TextField#in8 label="Where" variant="shortText" value="" placeholder="Place or address"
+    TextField#in9 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} label="To" variant="shortText" value="" visible=false placeholder="Destination"
+    Button#b11 action=geo_item{}
+      Text#t10 text="📍 Pin on map"
+    TextField#in12 label="Confirmation number" variant="shortText" value="" placeholder="e.g. ZX4Q7P"
+    CheckBox#ck13 label="Confirmed and booked" value=false
+    TextField#in14 label="Cost" variant="number" value=0
+    TextField#in15 label="Notes" variant="longText" value=""
+    Button#b17 action=item_cal{}
+      Text#t16 text="📅 Add to my calendar"
+    Row#row24 align="center" justify="spaceBetween"
+      Button#b19 variant="primary" action=save_item{}
+        Text#t18 text="Save"
+      Button#b21 action=cancel{}
+        Text#t20 text="Cancel"
+      Button#b23 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=false action=del_item{}
+        Text#t22 text="Delete"
+
+## screen place_edit
+  Column#root
+    Text#t1 text="# Save a place"
+    TextField#in2 label="Name" variant="shortText" value="" placeholder="e.g. Belém Tower" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#9c753ff780
+    ChoicePicker#cp3 label="Kind" displayStyle="chips" variant="mutuallyExclusive" value=["Sight"] options=[{"label":"Sight","value":"Sight"},{"label":"Food","va…#18ee00b528
+    Row#row8 align="center" justify="spaceBetween"
+      Button#b5 action=geo_place{}
+        Text#t4 text="📍 Find on map"
+      Button#b7 action=here{}
+        Text#t6 text="📍 Where I am"
+    Text#t9 text="Not pinned. Pinned places show on the map." variant="caption"
+    TextField#in10 label="Note" variant="shortText" value="" placeholder="Tip, opening hours, why you saved it"
+    CheckBox#ck11 label="Been there" value=false
+    Row#row18 align="center" justify="spaceBetween"
+      Button#b13 variant="primary" action=save_place{}
+        Text#t12 text="Save"
+      Button#b15 action=cancel{}
+        Text#t14 text="Cancel"
+      Button#b17 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=false action=del_place{}
+        Text#t16 text="Delete"
+
+## screen spend_edit
+  Column#root
+    Text#t1 text="# Log an expense"
+    TextField#in2 label="What" variant="shortText" value="" placeholder="e.g. Taxi to the hotel" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#c597a6e80c
+    TextField#in3 label="Amount" variant="number" value=0
+    ChoicePicker#cp4 label="Category" displayStyle="chips" variant="mutuallyExclusive" value=["Food"] options=[{"label":"Food","value":"Food"},{"label":"Transport",…#3ed8da9eef
+    DateTimeInput#dt5 label="Date" enableDate=true value=""
+    ChoicePicker#cp6 label="Paid by" displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"Ana","value":"Ana"},{"label":"Ben","value":…#4ca91a2f7b
+    CheckBox#ck7 label="Split between everyone" value=true
+    Row#row14 align="center" justify="spaceBetween"
+      Button#b9 variant="primary" action=save_spend{}
+        Text#t8 text="Save"
+      Button#b11 action=cancel{}
+        Text#t10 text="Cancel"
+      Button#b13 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=false action=del_spend{}
+        Text#t12 text="Delete"
+
+## screen doc_edit
+  Column#root
+    Text#t1 text="# Add a document"
+    TextField#in2 label="Name" variant="shortText" value="" placeholder="e.g. Passport (Ana)" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#97edbc9924
+    ChoicePicker#cp3 label="Kind" displayStyle="chips" variant="mutuallyExclusive" value=["Passport"] options=[{"label":"Passport","value":"Passport"},{"label":"Vis…#1a4d81ac28
+    TextField#in4 label="Number or reference" variant="shortText" value=""
+    TextField#in5 label="Whose" variant="shortText" value="" placeholder="A name, or Everyone"
+    DateTimeInput#dt6 label="Expires" enableDate=true value=""
+    Image#im7 url="" description="Photo of the document" variant="mediumFeature"
+    Button#b9 action=doc_photo{}
+      Text#t8 text="📷 Add a photo"
+    TextField#in10 label="Notes" variant="longText" value=""
+    Row#row17 align="center" justify="spaceBetween"
+      Button#b12 variant="primary" action=save_doc{}
+        Text#t11 text="Save"
+      Button#b14 action=cancel{}
+        Text#t13 text="Cancel"
+      Button#b16 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=false action=del_doc{}
+        Text#t15 text="Delete"
+
+## screen note_edit
+  Column#root
+    Text#t1 text="# New note"
+    TextField#in2 label="Title" variant="shortText" value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b3d6af88cf
+    TextField#in3 label="Note" variant="longText" value=""
+    Row#row10 align="center" justify="spaceBetween"
+      Button#b5 variant="primary" action=save_note{}
+        Text#t4 text="Save"
+      Button#b7 action=cancel{}
+        Text#t6 text="Cancel"
+      Button#b9 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=false action=del_note{}
+        Text#t8 text="Delete"
+
+## actions
+add_person button={} toast=["Type a name"]
+  headless ok "Type a name" #81bc50f9af
+ask_del_trip button={}
+  /ui/confirm = true
+  headless ok "Done" #0f4b1b9559
+cancel button={}
+  headless ok "Done" #81bc50f9af
+copy_ref button={"ref":"ZX4Q7P"} toast=["Confirmation number copied"] native=[["clipboard","ZX4Q7P"]]
+del_doc button={} toast=["Document removed"]
+  headless ok "Document removed" #81bc50f9af
+del_item button={} toast=["Removed"]
+  headless ok "Removed" #81bc50f9af
+del_note button={} toast=["Note removed"]
+  headless ok "Note removed" #81bc50f9af
+del_person button={"id":"m1"}
+  /people = [{"id":"m2","name":"Ben","trip":"t1"},{"id":"m3","name…#6cbf4d7742
+  /view/people = [{"id":"m2","name":"Ben","trip":"t1"},{"id":"m3","name…#8713c18905
+  /view/peopleOpts = [{"label":"Ben","value":"Ben"},{"label":"Cy","value":"Cy"}]
+  /view/s/n = 2
+  /view/s/share = 21.7
+  headless ok "Done" #81bc50f9af
+del_place button={} toast=["Place removed"]
+  headless ok "Place removed" #81bc50f9af
+del_spend button={} toast=["Expense removed"]
+  headless ok "Expense removed" #81bc50f9af
+del_trip button={} toast=["Trip deleted"]
+  /ui/trip = "t3"
+  /view/agenda = "**Friday, November 6**\n\n- 17:00–18:00 Drive up, gro…#7693ec678d
+  /view/bycat = [{"label":"Stay","value":240},{"label":"Food","value":…#4f1ab675e4
+  /view/day = []
+  /view/dayChips = [{"id":"0","n":0},{"id":"1","n":1},{"id":"2","n":2}]
+  /view/depart = "2026-11-06T00:00"
+  /view/flights = []
+  /view/moves/0/at = "2026-11-06T17:00"
+  /view/moves/0/cost = 41
+  /view/moves/0/date = "2026-11-06"
+  /view/moves/0/id = "i18"
+  /view/moves/0/lat = ∅
+  /view/moves/0/lng = ∅
+  /view/moves/0/place = "Route 9"
+  /view/moves/0/time = "17:00"
+  /view/moves/0/title = "Drive up, grocery stop on the way"
+  /view/moves/0/to = ""
+  /view/moves/0/trip = "t3"
+  /view/notes = []
+  /view/pack = [{"cat":"Gear","done":true,"id":"k16","name":"Sleeping…#a51acd73d6
+  /view/people = [{"id":"m6","name":"Ana","trip":"t3"},{"id":"m7","name…#733236e4ce
+  /view/peopleOpts = [{"label":"Ana","value":"Ana"},{"label":"Ben","value":…#9f6550077f
+  /view/places = []
+  /view/plan = [{"at":"2026-11-06T17:00","booked":false,"cost":41,"da…#7ebc5545ae
+  /view/rsv = []
+  /view/s/budgetLeft = -81.5
+  /view/s/budgetPct = 120
+  /view/s/commit = 41
+  /view/s/days = 3
+  /view/s/n = 4
+  /view/s/packDone = 3
+  /view/s/packLeft = 0
+  /view/s/packN = 3
+  /view/s/packPct = 100
+  /view/s/perDay = 146.83
+  /view/s/seen = 0
+  /view/s/share = 110.13
+  /view/s/shared = 440.5
+  /view/s/spent = 440.5
+  /view/s/stops = 3
+  /view/s/toGo = 237
+  /view/s/todo = 0
+  /view/s/total = 481.5
+  /view/shareText = "🏕️ Cabin weekend\nLake Fernhill · 2026-11-06 to 2026-…#33069c7445
+  /view/spend = [{"amt":38,"cat":"Food","date":"2026-11-08","id":"s9",…#f963349306
+  /view/stays = []
+  /view/trip/budget = 400
+  /view/trip/cur = "USD"
+  /view/trip/dest = "Lake Fernhill"
+  /view/trip/emoji = "🏕️"
+  /view/trip/end = "2026-11-08"
+  /view/trip/id = "t3"
+  /view/trip/kind = "Road trip"
+  /view/trip/lat = 44.12
+  /view/trip/laundry = false
+  /view/trip/lng = -73.9
+  /view/trip/name = "Cabin weekend"
+  /view/trip/note = ""
+  /view/trip/start = "2026-11-06"
+  /view/trip/travelers = 4
+  /view/trip/whi = 9
+  /view/trip/wlo = 1
+  /view/trip/wrain = 4
+  /view/trip/wsrc = "forecast"
+  /view/upNext/at = "2026-11-06T17:00"
+  /view/upNext/booked = false
+  /view/upNext/cost = 41
+  /view/upNext/date = "2026-11-06"
+  /view/upNext/end = ""
+  /view/upNext/id = "i18"
+  /view/upNext/kind = "Transport"
+  /view/upNext/lat = ∅
+  /view/upNext/lng = ∅
+  /view/upNext/note = ""
+  /view/upNext/place = "Route 9"
+  /view/upNext/ref = ""
+  /view/upNext/time = "17:00"
+  /view/upNext/title = "Drive up, grocery stop on the way"
+  /view/upNext/to = ""
+  /view/upNext/trip = "t3"
+  /view/when = "In 237 days"
+  /view/wxText = "1°C to 9°C · 4 mm of rain · forecast"
+  headless ok "Trip deleted" #532c236c5d
+doc_photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/doc/photo = "data:image/jpeg;base64,/9j/AAAA"
+edit_doc button={"id":"d4"} →doc_edit
+  /draft/doc/id = "d4"
+  /draft/doc/kind/0 = "Health"
+  /draft/doc/title = "Vaccination card"
+  /draft/doc/who = "Ana"
+  /ui/editing/doc = "d4"
+  headless ok "Done" #7dbdc48afc
+edit_item button={"id":"i1"} →item_edit
+  /draft/item/at = "2027-01-14T08:30"
+  /draft/item/booked = true
+  /draft/item/cost = 320
+  /draft/item/date = "2027-01-14"
+  /draft/item/end = "11:05"
+  /draft/item/id = "i1"
+  /draft/item/kind/0 = "Flight"
+  /draft/item/lat = 38.7742
+  /draft/item/lng = -9.1342
+  /draft/item/note = "Seats 14A to 14C. Bag drop closes 07:30."
+  /draft/item/place = "Hub Intl (HUB)"
+  /draft/item/ref = "ZX4Q7P"
+  /draft/item/time = "08:30"
+  /draft/item/title = "SK 214 · Skyline Air to Lisbon"
+  /draft/item/to = "Lisbon (LIS)"
+  /draft/item/trip = "t1"
+  /ui/editing/item = "i1"
+  headless ok "Done" #33708b72b2
+edit_note button={"id":"n1"} →note_edit
+  /draft/note/body = "Crowded after 10:00. Go early or walk the route instead."
+  /draft/note/id = "n1"
+  /draft/note/title = "Tram 28"
+  /draft/note/trip = "t1"
+  /ui/editing/note = "n1"
+  headless ok "Done" #c61b107ed1
+edit_place button={"id":"p1"} →place_edit
+  /draft/place/id = "p1"
+  /draft/place/lat = 38.7139
+  /draft/place/lng = -9.1306
+  /draft/place/name = "Portas do Sol viewpoint"
+  /draft/place/note = "Best before 10:00, before the tour groups"
+  /draft/place/trip = "t1"
+  /ui/editing/place = "p1"
+  headless ok "Done" #b5eb796936
+edit_spend button={"id":"s3"} →spend_edit
+  /draft/spend/amt = 31.4
+  /draft/spend/date = "2027-01-15"
+  /draft/spend/id = "s3"
+  /draft/spend/title = "Breakfast groceries"
+  /draft/spend/trip = "t1"
+  /draft/spend/who/0 = "Cy"
+  /ui/editing/spend = "s3"
+  headless ok "Done" #fd8f038ab7
+edit_trip button={"id":"t3"} →trip_edit
+  /draft/trip/budget = 400
+  /draft/trip/dest = "Lake Fernhill"
+  /draft/trip/emoji/0 = "🏕️"
+  /draft/trip/end = "2026-11-08"
+  /draft/trip/id = "t3"
+  /draft/trip/kind/0 = "Road trip"
+  /draft/trip/lat = 44.12
+  /draft/trip/lng = -73.9
+  /draft/trip/name = "Cabin weekend"
+  /draft/trip/start = "2026-11-06"
+  /draft/trip/travelers = 4
+  /draft/trip/whi = 9
+  /draft/trip/wlo = 1
+  /draft/trip/wrain = 4
+  /draft/trip/wsrc = "forecast"
+  /ui/editing/trip = "t3"
+  headless ok "Done" #f3c0249c25
+geo_item button={} toast=["Type a place first"]
+  headless ok "Type a place first" #81bc50f9af
+geo_place button={} toast=["Type a name first"]
+  headless ok "Type a name first" #81bc50f9af
+geo_trip button={} toast=["Type a destination first"]
+  headless ok "Type a destination first" #81bc50f9af
+here button={} toast=["Pinned where you are"] native=[["location",null]]
+  /draft/place/lat = 47.6062
+  /draft/place/lng = -122.3321
+  /ui/loc/lat = 47.6062
+  /ui/loc/lng = -122.3321
+  headless ok "Pinned where you are" #962c4e7d7d
+idea_add args={} toast=["Saved to your places"]
+  /places = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#86c6b7a691
+  /view/places = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#0ec0726284
+  /view/s/places = 10
+  headless ok "Saved to your places" #4387c046da
+ideas button={}
+  /ui/ideas = [{"at":"2026-03-14T15:09:26.000Z","id":"4b884bfa3fe030…#e51730a2f0
+  /ui/raw = ["AI says hi"]
+  headless refused "AI is not connected — add a key in Utopia settings"
+item_cal button={} toast=["Pick a date first"]
+item_nav button={"lat":38.7742,"lng":-9.1342,"place":"Hub Intl (HUB)"} native=[["navigate",{"lat":38.7742,"lng":-9.1342}]]
+new_doc button={} →doc_edit
+  headless ok "Done" #81bc50f9af
+new_item button={"kind":"Sight"} →item_edit
+  /draft/item/date = "2027-01-14"
+  /draft/item/trip = "t1"
+  headless ok "Done" #0d5e296ae9
+new_note button={} →note_edit
+  headless ok "Done" #81bc50f9af
+new_place button={} →place_edit
+  headless ok "Done" #81bc50f9af
+new_spend button={} →spend_edit
+  /draft/spend/date = "2026-03-14"
+  /draft/spend/who/0 = "Ana"
+  headless ok "Done" #398d4dd824
+new_trip button={} →trip_edit
+  /draft/trip/end = "2026-03-16"
+  /draft/trip/start = "2026-03-14"
+  headless ok "Done" #f07dd1dd8b
+nudge args={}
+  headless ok "Done" #81bc50f9af
+open_trip button={"id":"t3","start":"2026-11-06"} →trip
+  /ui/day = "2026-11-06"
+  /ui/trip = "t3"
+  /view/agenda = "**Friday, November 6**\n\n- 17:00–18:00 Drive up, gro…#7693ec678d
+  /view/bycat = [{"label":"Stay","value":240},{"label":"Food","value":…#4f1ab675e4
+  /view/day = [{"at":"2026-11-06T17:00","booked":false,"cost":41,"da…#58a9f80573
+  /view/dayChips = [{"id":"0","n":0},{"id":"1","n":1},{"id":"2","n":2}]
+  /view/depart = "2026-11-06T00:00"
+  /view/flights = []
+  /view/moves/0/at = "2026-11-06T17:00"
+  /view/moves/0/cost = 41
+  /view/moves/0/date = "2026-11-06"
+  /view/moves/0/id = "i18"
+  /view/moves/0/lat = ∅
+  /view/moves/0/lng = ∅
+  /view/moves/0/place = "Route 9"
+  /view/moves/0/time = "17:00"
+  /view/moves/0/title = "Drive up, grocery stop on the way"
+  /view/moves/0/to = ""
+  /view/moves/0/trip = "t3"
+  /view/notes = []
+  /view/pack = [{"cat":"Gear","done":true,"id":"k16","name":"Sleeping…#a51acd73d6
+  /view/people = [{"id":"m6","name":"Ana","trip":"t3"},{"id":"m7","name…#733236e4ce
+  /view/peopleOpts = [{"label":"Ana","value":"Ana"},{"label":"Ben","value":…#9f6550077f
+  /view/places = []
+  /view/plan = [{"at":"2026-11-06T17:00","booked":false,"cost":41,"da…#7ebc5545ae
+  /view/rsv = []
+  /view/s/budgetLeft = -81.5
+  /view/s/budgetPct = 120
+  /view/s/commit = 41
+  /view/s/days = 3
+  /view/s/n = 4
+  /view/s/packDone = 3
+  /view/s/packLeft = 0
+  /view/s/packN = 3
+  /view/s/packPct = 100
+  /view/s/perDay = 146.83
+  /view/s/seen = 0
+  /view/s/share = 110.13
+  /view/s/shared = 440.5
+  /view/s/spent = 440.5
+  /view/s/stops = 3
+  /view/s/toGo = 237
+  /view/s/todo = 0
+  /view/s/total = 481.5
+  /view/shareText = "🏕️ Cabin weekend\nLake Fernhill · 2026-11-06 to 2026-…#33069c7445
+  /view/spend = [{"amt":38,"cat":"Food","date":"2026-11-08","id":"s9",…#f963349306
+  /view/stays = []
+  /view/trip/budget = 400
+  /view/trip/cur = "USD"
+  /view/trip/dest = "Lake Fernhill"
+  /view/trip/emoji = "🏕️"
+  /view/trip/end = "2026-11-08"
+  /view/trip/id = "t3"
+  /view/trip/kind = "Road trip"
+  /view/trip/lat = 44.12
+  /view/trip/laundry = false
+  /view/trip/lng = -73.9
+  /view/trip/name = "Cabin weekend"
+  /view/trip/note = ""
+  /view/trip/start = "2026-11-06"
+  /view/trip/travelers = 4
+  /view/trip/whi = 9
+  /view/trip/wlo = 1
+  /view/trip/wrain = 4
+  /view/trip/wsrc = "forecast"
+  /view/upNext/at = "2026-11-06T17:00"
+  /view/upNext/booked = false
+  /view/upNext/cost = 41
+  /view/upNext/date = "2026-11-06"
+  /view/upNext/end = ""
+  /view/upNext/id = "i18"
+  /view/upNext/kind = "Transport"
+  /view/upNext/lat = ∅
+  /view/upNext/lng = ∅
+  /view/upNext/note = ""
+  /view/upNext/place = "Route 9"
+  /view/upNext/ref = ""
+  /view/upNext/time = "17:00"
+  /view/upNext/title = "Drive up, grocery stop on the way"
+  /view/upNext/to = ""
+  /view/upNext/trip = "t3"
+  /view/when = "In 237 days"
+  /view/wxText = "1°C to 9°C · 4 mm of rain · forecast"
+  headless ok "Done" #c40301b23c
+pack_add button={} toast=["Type what to pack"]
+  headless ok "Type what to pack" #81bc50f9af
+pack_build button={} toast=["Packing list ready. Tweak the amounts as you go."] native=[["haptic",null]]
+  /pack = [{"cat":"Docs","done":true,"id":"k1","name":"Passport"…#a8e7d8550d
+  /view/pack = [{"cat":"Clothes","done":false,"id":"k5","name":"Under…#5d66cad84b
+  /view/s/packLeft = 32
+  /view/s/packN = 37
+  /view/s/packPct = 14
+  /view/s/todo = 7
+  headless ok "Packing list ready. Tweak the amounts as you go." #69b1cda5d4
+pack_clear button={} toast=["List cleared"]
+  /pack = [{"cat":"Gear","done":true,"id":"k16","name":"Sleeping…#a51acd73d6
+  /view/pack = []
+  /view/s/packDone = 0
+  /view/s/packLeft = 0
+  /view/s/packN = 0
+  /view/s/packPct = 0
+  /view/s/todo = 0
+  headless ok "List cleared" #f29ff52b2d
+pack_del button={"id":"k5"}
+  /pack = [{"cat":"Docs","done":true,"id":"k1","name":"Passport"…#819c3e512b
+  /view/pack = [{"cat":"Clothes","done":false,"id":"k6","name":"Socks…#4f9965e14c
+  /view/s/packLeft = 9
+  /view/s/packN = 14
+  /view/s/packPct = 36
+  headless ok "Done" #81bc50f9af
+pack_less button={"id":"k5","qty":4}
+  /pack/4/qty = 3
+  /view/pack/0/qty = 3
+  headless ok "Done" #81bc50f9af
+pack_more button={"id":"k5","qty":4}
+  /pack/4/qty = 5
+  /view/pack/0/qty = 5
+  headless ok "Done" #81bc50f9af
+pack_uncheck button={} toast=["Everything is unchecked"]
+  /pack/0/done = false
+  /pack/1/done = false
+  /pack/2/done = false
+  /pack/9/done = false
+  /pack/14/done = false
+  /view/pack/5/done = false
+  /view/pack/6/done = false
+  /view/pack/7/done = false
+  /view/pack/9/done = false
+  /view/pack/13/done = false
+  /view/s/packDone = 0
+  /view/s/packLeft = 15
+  /view/s/packPct = 0
+  /view/s/todo = 3
+  headless ok "Everything is unchecked" #0f4c684d5b
+pick_day button={"d":"2027-01-14"}
+  headless ok "Done" #38a60f9d6c
+quick_spend button={} toast=["Add what it was and the amount"]
+  headless ok "Add what it was and the amount" #81bc50f9af
+save_doc button={} toast=["Name the document"]
+  headless ok "Name the document" #81bc50f9af
+save_item button={} toast=["Give it a title"]
+  headless ok "Give it a title" #81bc50f9af
+save_note button={} toast=["Give the note a title"]
+  headless ok "Give the note a title" #81bc50f9af
+save_place button={} toast=["Name the place"]
+  headless ok "Name the place" #81bc50f9af
+save_spend button={} toast=["What was it for?"]
+  headless ok "What was it for?" #81bc50f9af
+save_trip button={} toast=["Name your trip"]
+  headless ok "Name your trip" #81bc50f9af
+seen button={"id":"p1","v":false} native=[["haptic",null]]
+  /places/0/seen = true
+  /view/places/0/seen = true
+  /view/s/seen = 2
+  headless ok "Done" #81bc50f9af
+set_laundry button={}
+  /trips/0/laundry = false
+  /view/trip/laundry = false
+  /view/up/1/laundry = false
+  headless ok "Done" #cd33f8cea2
+share_balances button={} native=[["share","Who owes whom for Lisbon long weekend: each share is €14.47 of €43.40 shared."]]
+share_trip button={} native=[["share","🏙️ Lisbon long weekend\nLisbon, Portugal · 2027-01-14 to 2027-01-18\n**Thursday, January 14**\n\n- 08:30–09:30 SK 214 · Skyline Air…#a22c4cfa3a
+tab_book button={"to":"book"} →book
+  headless ok "Done" #81bc50f9af
+tab_budget button={"to":"budget"} →budget
+  headless ok "Done" #81bc50f9af
+tab_docs button={"to":"docs"} →docs
+  headless ok "Done" #81bc50f9af
+tab_mates button={"to":"mates"} →mates
+  headless ok "Done" #81bc50f9af
+tab_pack button={"to":"pack"} →pack
+  headless ok "Done" #81bc50f9af
+tab_places button={"to":"places"} →places
+  headless ok "Done" #81bc50f9af
+tab_plan button={"to":"plan"} →plan
+  headless ok "Done" #81bc50f9af
+tab_trip button={"to":"trip"}
+  headless ok "Done" #81bc50f9af
+to_day button={"kind":"Sight","lat":38.7139,"lng":-9.1306,"name":"Portas do Sol viewpoint"} toast=["Added to your plan"]
+  /plan = [{"at":"2027-01-14T08:30","booked":true,"cost":320,"da…#dc94cc21ff
+  /view/agenda = "**Thursday, January 14**\n\n- All day Portas do Sol v…#d6559c73ea
+  /view/day = [{"at":"2027-01-14T00:00","booked":false,"cost":0,"dat…#15e04a9eb9
+  /view/plan = [{"at":"2027-01-14T00:00","booked":false,"cost":0,"dat…#4faf529e4d
+  /view/s/stops = 15
+  /view/shareText = "🏙️ Lisbon long weekend\nLisbon, Portugal · 2027-01-14…#ebf250a9ea
+  /view/upNext/at = "2027-01-14T00:00"
+  /view/upNext/booked = false
+  /view/upNext/cost = 0
+  /view/upNext/end = ""
+  /view/upNext/id = "c337017baa4f89f0"
+  /view/upNext/kind = "Sight"
+  /view/upNext/lat = 38.7139
+  /view/upNext/lng = -9.1306
+  /view/upNext/note = ""
+  /view/upNext/place = "Portas do Sol viewpoint"
+  /view/upNext/ref = ""
+  /view/upNext/time = ""
+  /view/upNext/title = "Portas do Sol viewpoint"
+  /view/upNext/to = ""
+  headless ok "Added to your plan" #1750953bef
+trip_ics button={} native=[["shareFile",{"mime":"text/calendar","name":"trip.ics","text":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar//EN\r\nCALSCALE:G…#202c352197
+trip_pdf button={} native=[["pdf",{"text":"# 🏙️ Lisbon long weekend\n\nLisbon, Portugal · 2027-01-14 to 2027-01-18\n\n**Thursday, January 14**\n\n- 08:30–09:30 SK 214 ·…#341260cc41
+wallet button={} →docs
+  headless ok "Done" #81bc50f9af
+weather button={} toast=["Weather saved for your packing list"] native=[["fetch",{"url":"https://archive-api.open-meteo.com/v1/archive?latitude=38.7223&longitude=-9.1393&daily=temperature_2m_max,temperature_2m_min…#b8adee9019
+  /trips/0/whi = 0
+  /trips/0/wlo = 0
+  /trips/0/wrain = 0
+  /ui/wf = "2026-01-14"
+  /ui/wt = "2026-01-18"
+  /view/trip/whi = 0
+  /view/trip/wlo = 0
+  /view/trip/wrain = 0
+  /view/up/1/whi = 0
+  /view/up/1/wlo = 0
+  /view/up/1/wrain = 0
+  /view/wxText = "0°C to 0°C · 0 mm of rain · typical for these dates"
+  headless ok "Weather saved for your packing list" #b6d19c0253
+
+## expressions ×255
+{"@call":"add","args":{"a":{"@call":"count…#ff142d0cb4 → 0
+{"@call":"add","args":{"a":{"@path":"/$event/qty"},"b":1}} → 1
+{"@call":"add","args":{"a":{"@path":"/ui/geo/0/lat"},"b":0}} → 0
+{"@call":"add","args":{"a":{"@path":"/ui/geo/0/lon"},"b":0}} → 0
+{"@call":"add","args":{"a":{"@path":"/view…#dd9b9aad09 → 1164.1
+{"@call":"addDays","args":{"date":{"@call"…#6d670455b2 → "2026-03-16"
+{"@call":"addDays","args":{"date":{"@path"…#74eb2c5de6 → ! Invalid time value
+{"@call":"addDays","args":{"date":{"@path"…#ac2e1652cb → "2026-01-18"
+{"@call":"addDays","args":{"date":{"@path"…#2f184fe479 → "2026-01-14"
+{"@call":"addDays","args":{"date":{"@path"…#ca275f6396 → "2027-01-14"
+{"@call":"agendaText","args":{"list":{"@pa…#99d488bec8 → "**Thursday, January 14**\n\n- 08:30–09:30 SK …#2c156f6c08
+{"@call":"and","args":{"values":[{"@call":…#879bcba616 → false
+{"@call":"and","args":{"values":[{"@call":…#29796391f3 → false
+{"@call":"and","args":{"values":[{"@call":…#2c2d52a233 → false
+{"@call":"and","args":{"values":[{"@call":…#e847f9c7d1 → false
+{"@call":"and","args":{"values":[{"@call":…#95d45393a6 → false
+{"@call":"and","args":{"values":[{"@path":…#c69fdc553a → false
+{"@call":"and","args":{"values":[{"@path":…#d3ffe90d6c → false
+{"@call":"concat","args":{"values":["",{"@…#52cd4afc41 → ""
+{"@call":"concat","args":{"values":["# ",{…#02ab35a2e8 → "# €1,164.10"
+{"@call":"concat","args":{"values":["# ",{…#df537b73e7 → "# Add a document"
+{"@call":"concat","args":{"values":["# ",{…#15e812edf2 → "# Add to plan"
+{"@call":"concat","args":{"values":["# ",{…#cd8cd9da87 → "# New note"
+{"@call":"concat","args":{"values":["# ",{…#0a58b3661f → "# Save a place"
+{"@call":"concat","args":{"values":["# ",{…#513efbb44f → "# Log an expense"
+{"@call":"concat","args":{"values":["# ",{…#843d573dff → "# New trip"
+{"@call":"concat","args":{"values":["# ",{…#0583315cbd → "# 🏕️ Cabin weekend"
+{"@call":"concat","args":{"values":["# ",{…#b40753fce5 → "# 🏙️ Lisbon long weekend\n\nLisbon, Portugal …#21fd8aba2e
+{"@call":"concat","args":{"values":["# ",{…#d9ecfdee09 → "# 🏙️ Lisbon long weekend"
+{"@call":"concat","args":{"values":["## ",…#4a3a599739 → "## Day 1 · Thursday, January 14, 2027"
+{"@call":"concat","args":{"values":["**",{…#2e03a8c797 → "**€NaN**"
+{"@call":"concat","args":{"values":["**",{…#d4502dc1b1 → ! Unknown function when
+{"@call":"concat","args":{"values":["**",{…#fc80ecdea1 → "**5 of 15 packed**"
+{"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
+{"@call":"concat","args":{"values":["**",{…#b97aa7247b → "****"
+{"@call":"concat","args":{"values":["Add "…#127d65cf2c → "Add  to the plan"
+{"@call":"concat","args":{"values":["Copy …#031d9e0774 → "Copy confirmation number for "
+{"@call":"concat","args":{"values":["Day "…#7c7a9c26e7 → "Day 1 · Thu, Jan 14"
+{"@call":"concat","args":{"values":["Direc…#18059e4644 → "Directions to "
+{"@call":"concat","args":{"values":["Edit …#148a045837 → "Edit "
+{"@call":"concat","args":{"values":["Edit …#6c62d8090d → "Edit "
+{"@call":"concat","args":{"values":["Edit …#dd5f304ed6 → "Edit note "
+{"@call":"concat","args":{"values":["One f…#a9002abf11 → "One fewer "
+{"@call":"concat","args":{"values":["One m…#46b58bfdef → "One more "
+{"@call":"concat","args":{"values":["Open …#225e245213 → "Open "
+{"@call":"concat","args":{"values":["Photo…#0bd282d65e → "Photo of "
+{"@call":"concat","args":{"values":["Ref "…#7885e4e54e → "Ref "
+{"@call":"concat","args":{"values":["Remov…#3bd0b9129d → "Remove "
+{"@call":"concat","args":{"values":["Save …#2c68d3b686 → "Save "
+{"@call":"concat","args":{"values":["Share…#89859bc0d3 → "Shared expenses split 3 ways: €14.47 each."
+{"@call":"concat","args":{"values":["Sugge…#ab9a661399 → "Suggest 6 well-known things to see or eat in …#86708d9641
+{"@call":"concat","args":{"values":["Who o…#3ee221e5d2 → "Who owes whom for Lisbon long weekend: each s…#85b0666eb6
+{"@call":"concat","args":{"values":["of ",…#f7fb234dc9 → "of €1,400.00 · €235.90 left"
+{"@call":"concat","args":{"values":["trip-…#1041551e29 → "trip-"
+{"@call":"concat","args":{"values":["×",{"@path":"qty"}]}} → "×"
+{"@call":"concat","args":{"values":["✅ ",{…#3f9d43831f → "✅ 2 to-dos open"
+{"@call":"concat","args":{"values":["🏨 ",{…#eb06d0aedb → "🏨 0 flights or stays not confirmed yet"
+{"@call":"concat","args":{"values":["🧳 ",{…#9b3c8167ae → "🧳 10 things left to pack"
+{"@call":"concat","args":{"values":[{"@cal…#1865727261 → " "
+{"@call":"concat","args":{"values":[{"@cal…#3a82ca0fce → " "
+{"@call":"concat","args":{"values":[{"@cal…#b48f24ea4b → "2027-01-14T00:00"
+{"@call":"concat","args":{"values":[{"@cal…#bf29bb2d13 → "0 things still to pack for Cabin weekend"
+{"@call":"concat","args":{"values":[{"@pat…#85f7c8468b → "T00:00"
+{"@call":"concat","args":{"values":[{"@pat…#c3c48e116f → "T09:00"
+{"@call":"concat","args":{"values":[{"@pat…#fd0ba27953 → "Lake Fernhill · Fri, Nov 6 to Sun, Nov 8"
+{"@call":"concat","args":{"values":[{"@pat…#91992badb0 → "5 days · 8°C to 15°C · 22 mm of rain · typical for these dates"
+{"@call":"concat","args":{"values":[{"@pat…#f03991ddeb → "5/15"
+{"@call":"concat","args":{"values":[{"@pat…#c82595d4af → "2 to-dos open"
+{"@call":"concat","args":{"values":[{"@pat…#4ab3927a0f → "🏙️ Lisbon long weekend\nLisbon, Portugal · 20…#7fd45d34f4
+{"@call":"concat","args":{"values":[{"@pat…#9017d57c01 → " · "
+{"@call":"concat","args":{"values":[{"@pat…#8fee46280b → " ·  to "
+{"@call":"concat","args":{"values":[{"@pat…#5e7d05454d → ""
+{"@call":"concat","args":{"values":[{"@pat…#b5ab91022f → ""
+{"@call":"concat","args":{"values":[{"@pat…#b360f1c462 → ""
+{"@call":"count","args":{"below":{"expires…#7cc5ed5db7 → 1
+{"@call":"count","args":{"list":{"@path":"…#b2b924b37f → 2
+{"@call":"count","args":{"list":{"@path":"…#db723c3730 → 5
+{"@call":"count","args":{"list":{"@path":"…#60344b6bf1 → 3
+{"@call":"count","args":{"list":{"@path":"…#f6a7a79668 → 15
+{"@call":"count","args":{"list":{"@path":"…#36128fce76 → 3
+{"@call":"count","args":{"list":{"@path":"…#631f37e5c5 → 1
+{"@call":"daysBetween","args":{"from":{"@c…#67ce743329 → 306
+{"@call":"eq","args":{"a":{"@path":"/view/s/packN"},"b":0}} → false
+{"@call":"filter","args":{"list":{"@path":…#6c8db418d3 → [{"body":"Crowded after 10:00. Go early or wal…#7ace74d61b
+{"@call":"filter","args":{"list":{"@path":…#6c4c58a52f → [{"id":"m1","name":"Ana","trip":"t1"},{"id":"m…#8b8a2067db
+{"@call":"filter","args":{"list":{"@path":…#ec0d3cbc8f → [{"id":"p1","kind":"Sight","lat":38.7139,"lng"…#11e2478c24
+{"@call":"filter","args":{"list":{"@path":…#ee4ec1fcd6 → [{"cap":1,"cat":"To-do","id":"x85","name":"Che…#a72b1bd4fe
+{"@call":"filter","args":{"list":{"@path":…#2a6dcd9841 → [{"cap":1,"cat":"Docs","id":"x1","name":"Passp…#68d842c2f9
+{"@call":"filter","args":{"list":{"@path":…#99e35fdad4 → [{"cap":1,"cat":"Docs","id":"x1","name":"Passp…#6a24e56c92
+{"@call":"filter","args":{"list":{"@path":…#7363a3ab01 → [{"at":"2027-01-14T08:30","booked":true,"cost"…#f1f34e6558
+{"@call":"filter","args":{"list":{"@path":…#c2ba6d4527 → [{"at":"2027-01-14T20:00","booked":true,"cost"…#8c2f3f8d57
+{"@call":"filter","args":{"list":{"@path":…#8a5790839c → [{"at":"2027-01-14T14:00","booked":true,"cost"…#53c6fb46eb
+{"@call":"filter","args":{"list":{"@path":…#7c65436feb → [{"at":"2027-01-14T12:15","booked":false,"cost…#5eafce21a9
+{"@call":"find","args":{"id":{"@path":"/$e…#641681f338 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#f64e2e6ccc → null
+{"@call":"find","args":{"id":{"@path":"/$e…#78345f2d43 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#15c373ba7d → null
+{"@call":"find","args":{"id":{"@path":"/$e…#743e6ae67b → null
+{"@call":"find","args":{"id":{"@path":"/$e…#8f9fecb48c → null
+{"@call":"find","args":{"id":{"@path":"/ui…#97b8fe6905 → {"budget":1400,"cur":"EUR","dest":"Lisbon, Por…#325272ad29
+{"@call":"first","args":{"value":{"@call":…#ea231d5967 → {"at":"2027-01-14T08:30","booked":true,"cost":…#8d0b3ff25e
+{"@call":"first","args":{"value":{"@call":…#b09b6edef7 → "t1"
+{"@call":"first","args":{"value":{"@call":…#a1d7141866 → "t3"
+{"@call":"first","args":{"value":{"@path":…#3f7cd9b48b → "Passport"
+{"@call":"first","args":{"value":{"@path":…#31c270da39 → "Sight"
+{"@call":"first","args":{"value":{"@path":…#6c12940702 → "Sight"
+{"@call":"first","args":{"value":{"@path":…#a17dcbc29c → "Food"
+{"@call":"first","args":{"value":{"@path":…#e3de2ffd77 → ""
+{"@call":"first","args":{"value":{"@path":…#1079bad7f3 → "USD"
+{"@call":"first","args":{"value":{"@path":…#8ca3bbb3a1 → "✈️"
+{"@call":"first","args":{"value":{"@path":…#9d2cf475d5 → "Leisure"
+{"@call":"first","args":{"value":{"@path":"/view/up"}}} → {"budget":400,"cur":"USD","dest":"Lake Fernhil…#4694e4d34f
+{"@call":"formatCurrency","args":{"currenc…#a84cd7be8f → "€NaN"
+{"@call":"formatString","args":{"value":"h…#8dadc0ad29 → "https://api.open-meteo.com/v1/forecast?latitu…#5255745ea6
+{"@call":"formatString","args":{"value":"h…#44823ad765 → "https://archive-api.open-meteo.com/v1/archive…#cf3f493291
+{"@call":"formatString","args":{"value":"h…#7243e963a9 → "https://nominatim.openstreetmap.org/search?fo…#0e0c3295ba
+{"@call":"formatString","args":{"value":"h…#5868042e12 → "https://nominatim.openstreetmap.org/search?fo…#65110669b4
+{"@call":"formatString","args":{"value":"h…#c615a706cf → "https://nominatim.openstreetmap.org/search?fo…#0e0c3295ba
+{"@call":"groupSum","args":{"by":"cat","fi…#55ceb72b5e → [{"label":"Food","value":37.9},{"label":"Trans…#1488062f89
+{"@call":"gt","args":{"a":{"@call":"length…#4129546071 → false
+{"@call":"gt","args":{"a":{"@path":"/view/…#fb251f43a4 → true
+{"@call":"gt","args":{"a":{"@path":"/view/s/n"},"b":1}} → true
+{"@call":"gt","args":{"a":{"@path":"/view/…#fc36f2c0de → true
+{"@call":"gt","args":{"a":{"@path":"/view/s/toGo"},"b":-1}} → true
+{"@call":"gt","args":{"a":{"@path":"/view/s/todo"},"b":0}} → true
+{"@call":"gt","args":{"a":{"@path":"/view/…#6a3fa47ab6 → false
+{"@call":"gt","args":{"a":{"@path":"cost"},"b":0}} → false
+{"@call":"if","args":{"condition":{"@call"…#bbf6ac54da → "primary"
+{"@call":"if","args":{"condition":{"@call"…#003b0949c8 → "is owed €28.93"
+{"@call":"if","args":{"condition":{"@call"…#0b8fef808b → "good"
+{"@call":"if","args":{"condition":{"@call"…#f0631358a7 → 15
+{"@call":"if","args":{"condition":{"@call"…#2ae9d65fea → 1400
+{"@call":"if","args":{"condition":{"@call"…#42fff3caf9 → "Other"
+{"@call":"if","args":{"condition":{"@call"…#135b24c82b → "Sight"
+{"@call":"if","args":{"condition":{"@call"…#4cdd13ff29 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#ec7b4ff88c → "2027-01-14"
+{"@call":"if","args":{"condition":{"@call"…#0dc98158a4 → ! Unknown function deg
+{"@call":"if","args":{"condition":{"@call"…#816dd2f7f4 → "No expiry"
+{"@call":"if","args":{"condition":{"@call"…#674d843c00 → "muted"
+{"@call":"if","args":{"condition":{"@call"…#12df66c655 → "Not pinned. Pinned places show on the map."
+{"@call":"if","args":{"condition":{"@call"…#5089faa448 → "Not pinned yet. Needed for weather and the map."
+{"@call":"if","args":{"condition":{"@call"…#63ca662875 → "2027-01-14T08:30"
+{"@call":"if","args":{"condition":{"@call"…#7e2b288c45 → 237
+{"@call":"if","args":{"condition":{"@call"…#af174bb821 → "Ana"
+{"@call":"if","args":{"condition":{"@call"…#f1bd4d7ffc → 5
+{"@call":"if","args":{"condition":{"@call"…#6ed94c18ca → "Lisbon, Portugal · Thu, Jan 14 to Mon, Jan 18 · In 306 days"
+{"@call":"if","args":{"condition":{"@call"…#0f5003ca27 → "Thu, Jan 14 08:30 Hub Intl (HUB)"
+{"@call":"if","args":{"condition":{"@call"…#89f8051a8e → ! Unknown function kicon
+{"@call":"if","args":{"condition":{"@call"…#cec3edfe7a → "No confirmation yet"
+{"@call":"if","args":{"condition":{"@call"…#03e62ae549 → "Where"
+{"@call":"if","args":{"condition":{"@call"…#b6c3ec8cef → "Date"
+{"@call":"if","args":{"condition":{"@call"…#bba1f2c636 → "Time"
+{"@call":"if","args":{"condition":{"@call"…#d4c6c6c7c7 → "Activity"
+{"@call":"if","args":{"condition":{"@path"…#9ded9fcb2d → "mdi:alert-circle"
+{"@call":"if","args":{"condition":{"@path"…#2600c8dc31 → "warn"
+{"@call":"if","args":{"condition":{"@path"…#03342c008b → "Mark visited"
+{"@call":"isEmpty","args":{"value":{"@path":"/docs"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path…#3108b47388 → true
+{"@call":"isEmpty","args":{"value":{"@path…#81e0bba273 → true
+{"@call":"isEmpty","args":{"value":{"@path…#9cb7cfa902 → true
+{"@call":"isEmpty","args":{"value":{"@path…#0da80b4079 → true
+{"@call":"isEmpty","args":{"value":{"@path…#16a354784e → true
+{"@call":"isEmpty","args":{"value":{"@path…#62cbc2ea9a → true
+{"@call":"isEmpty","args":{"value":{"@path…#5589ed92e4 → true
+{"@call":"isEmpty","args":{"value":{"@path…#27913c0936 → true
+{"@call":"isEmpty","args":{"value":{"@path…#0c6e5b731c → true
+{"@call":"isEmpty","args":{"value":{"@path":"/trips"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/day"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path…#ed38600f08 → true
+{"@call":"isEmpty","args":{"value":{"@path…#29d7e902cc → true
+{"@call":"isEmpty","args":{"value":{"@path…#79a9b13433 → true
+{"@call":"isEmpty","args":{"value":{"@path…#e7a9c78227 → true
+{"@call":"isEmpty","args":{"value":{"@path…#3c0f3d0fad → true
+{"@call":"isEmpty","args":{"value":{"@path…#b2c27d660d → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/pn"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/qp"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#b022e6abc2 → false
+{"@call":"isEmpty","args":{"value":{"@path":"/view/moves"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/view/notes"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/view/pack"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path…#90af731ed9 → false
+{"@call":"isEmpty","args":{"value":{"@path…#b62e43d760 → false
+{"@call":"isEmpty","args":{"value":{"@path":"/view/rsv"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/view/spend"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path":"/view/stays"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path…#bcacbc1601 → false
+{"@call":"kcol","args":{"kind":{"@path":"kind"}}} → ! Unknown function kcol
+{"@call":"kicon","args":{"kind":{"@path":"kind"}}} → ! Unknown function kicon
+{"@call":"length","args":{"value":{"@path":"/docs"}}} → 4
+{"@call":"length","args":{"value":{"@path":"/places"}}} → 9
+{"@call":"length","args":{"value":{"@path":"/view/past"}}} → 0
+{"@call":"length","args":{"value":{"@path":"/view/plan"}}} → 14
+{"@call":"length","args":{"value":{"@path":"/view/up"}}} → 3
+{"@call":"lt","args":{"a":{"@call":"daysBe…#dc96e1cfa1 → false
+{"@call":"max","args":{"list":[1,{"@call":…#889b30c30b → 3
+{"@call":"max","args":{"list":[1,{"@call":…#6e3ae528c4 → 1
+{"@call":"max","args":{"list":[1,{"@call":…#0b9dde51b2 → 1
+{"@call":"max","args":{"list":{"@path":"/u…#dd16c88def → 0
+{"@call":"min","args":{"list":{"@path":"/u…#998e81d7eb → 0
+{"@call":"not","args":{"value":{"@call":"e…#887c8da5f5 → true
+{"@call":"not","args":{"value":{"@call":"g…#2333e12e15 → true
+{"@call":"not","args":{"value":{"@call":"i…#7f466ca46a → false
+{"@call":"not","args":{"value":{"@call":"i…#a34935c02e → false
+{"@call":"not","args":{"value":{"@call":"i…#b3ccbcc31f → false
+{"@call":"not","args":{"value":{"@call":"i…#33d11f7279 → false
+{"@call":"not","args":{"value":{"@call":"i…#b8e9a3de95 → false
+{"@call":"not","args":{"value":{"@call":"i…#e0dc350851 → false
+{"@call":"not","args":{"value":{"@call":"i…#872386c0dd → false
+{"@call":"not","args":{"value":{"@call":"i…#f2d9cf70c3 → true
+{"@call":"not","args":{"value":{"@call":"i…#3a0938fb67 → false
+{"@call":"not","args":{"value":{"@call":"i…#64ee9214c0 → true
+{"@call":"not","args":{"value":{"@call":"i…#c8322dbe0a → true
+{"@call":"not","args":{"value":{"@call":"i…#0097e80b2a → false
+{"@call":"not","args":{"value":{"@call":"i…#61b396b780 → false
+{"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"not","args":{"value":{"@path":"/…#90455db76e → false
+{"@call":"not","args":{"value":{"@path":"/…#d770d507a6 → false
+{"@call":"options","args":{"label":"name",…#a4e558d0ad → [{"label":"Ana","value":"Ana"},{"label":"Ben",…#4ca91a2f7b
+{"@call":"or","args":{"values":[{"@call":"…#5d9fce01b1 → false
+{"@call":"or","args":{"values":[{"@call":"…#672ce4d496 → false
+{"@call":"or","args":{"values":[{"@call":"…#d5d266c25e → false
+{"@call":"or","args":{"values":[{"@call":"…#1f0685e453 → true
+{"@call":"or","args":{"values":[{"@call":"…#e3fd570d7e → true
+{"@call":"or","args":{"values":[{"@call":"…#abf18e04dc → false
+{"@call":"or","args":{"values":[{"@call":"…#9e8f32734c → false
+{"@call":"or","args":{"values":[{"@call":"…#787168d705 → false
+{"@call":"percent","args":{"total":{"@call…#890ed9ccd0 → 83
+{"@call":"percent","args":{"total":{"@path…#70ede2eb1f → 33
+{"@call":"qty","args":{"cap":{"@path":"/$e…#ff364350e8 → ! Unknown function qty
+{"@call":"range","args":{"n":{"@path":"/view/s/days"}}} → [{"id":"0","n":0},{"id":"1","n":1},{"id":"2","…#9d04ebdd0e
+{"@call":"required","args":{"value":{"@pat…#9a63c8714e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#66f7611cdf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#a2d5b782cc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#faec3789d7 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#e48423b120 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"required","args":{"value":{"@pat…#bd979d69dc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"round","args":{"digits":2,"value…#3fc8547134 → 14.47
+{"@call":"round","args":{"digits":2,"value…#c32b470a24 → 11.82
+{"@call":"round","args":{"digits":2,"value…#daeb07355d → 43.4
+{"@call":"round","args":{"digits":2,"value…#0fcbe97b14 → 59.1
+{"@call":"round","args":{"digits":2,"value…#18ca8cd402 → 1105
+{"@call":"sort","args":{"by":"at","list":{…#31965a7c4e → [{"at":"2027-01-14T08:30","booked":true,"cost"…#a2ea137317
+{"@call":"sort","args":{"by":"at","list":{…#8ffa31fbab → [{"at":"2027-01-14T08:30","booked":true,"cost"…#9d48acafd5
+{"@call":"sort","args":{"by":"cat","list":…#67b9dd6e09 → [{"cat":"Clothes","done":false,"id":"k5","name…#4f0545c53d
+{"@call":"sort","args":{"by":"date","desc"…#93c8076ba0 → [{"amt":31.4,"cat":"Food","date":"2027-01-15",…#b8331a5be9
+{"@call":"sort","args":{"by":"expires","li…#8ef75065eb → [{"expires":"","id":"d4","kind":"Health","note…#83ed658966
+{"@call":"sort","args":{"by":"start","desc…#cc49a3c89e → []
+{"@call":"sort","args":{"by":"start","list…#4c045f0d58 → [{"budget":400,"cur":"USD","dest":"Lake Fernhi…#b024000041
+{"@call":"sub","args":{"a":{"@path":"/view…#221339963f → 10
+{"@call":"sub","args":{"a":{"@path":"/view…#b8c00ca176 → 235.9000000000001
+{"@call":"sum","args":{"list":{"@path":"/u…#f407ac5fac → 0
+{"@call":"today","args":{}} → "2026-03-14"
+{"@call":"when","args":{"end":{"@path":"/v…#1873aad9c1 → ! Unknown function when
+{"@call":"when","args":{"end":{"@path":"en…#996ac92dfb → ! Unknown function when
+{"@call":"writeIcs","args":{"list":{"@path":"/view/plan"}}} → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#f3b1e6de1d

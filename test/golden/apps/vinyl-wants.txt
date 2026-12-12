@@ -1,7 +1,7 @@
 # vinyl-wants — Vinyl Wants
 
 ## data
-start #1704e5dc47 records:[3] draft:object ui:object view:object
+start #84ff4575f1 records:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"album":"Blue","artist":"Joni Mitchell","cap":30,"fo…#7c0a6bbcd3
 computed /view/s/count = 3
 computed /view/s/total = 105
@@ -9,7 +9,7 @@ computed /view/s/avg = 35
 computed /view/s/done = 1
 reload same; reopen same
 without /records: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/album = "Blue"
   /draft/artist = "Joni Mitchell"
@@ -94,16 +94,16 @@ edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/photo = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Record deleted"]
-  headless ok "Record deleted" unchanged
+  headless ok "Record deleted" #67e19d7b69
 save button={} toast=["Album is required"]
-  headless ok "Album is required" unchanged
+  headless ok "Album is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🔎 Vinyl Wants\n• Blue\n• Nevermind\n• Pet Sounds"]]
@@ -111,7 +111,7 @@ toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /records/1/found = false
   /view/list/0/found = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"concat","args":{"values":["🔎 Vin…#3ba9732e86 → "🔎 Vinyl Wants\n• Blue\n• Nevermind\n• Pet Sounds"

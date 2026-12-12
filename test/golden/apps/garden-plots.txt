@@ -1,13 +1,13 @@
 # garden-plots — Community Garden
 
 ## data
-start #a85500f5d5 plots:[3] draft:object ui:object view:object
+start #c0849b1734 plots:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"crop":"Tomatoes","gardener":"Elena","id":"s1","paid…#5ed33f11aa
 computed /view/s/count = 3
 computed /view/s/done = 2
 reload same; reopen same
 without /plots: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/crop = "Tomatoes"
   /draft/gardener = "Elena"
@@ -82,21 +82,21 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/plot = "A1"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Plot deleted"]
-  headless ok "Plot deleted" unchanged
+  headless ok "Plot deleted" #67e19d7b69
 save button={} toast=["Plot is required"]
-  headless ok "Plot is required" unchanged
+  headless ok "Plot is required" #67e19d7b69
 share button={} native=[["share","🌻 Community Garden\n• A1\n• A2\n• B1"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /plots/0/paid = false
   /view/list/0/paid = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×16
 {"@call":"concat","args":{"values":["🌻 Com…#1335c6448e → "🌻 Community Garden\n• A1\n• A2\n• B1"

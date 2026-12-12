@@ -1,7 +1,7 @@
 # paint-palette — Paint Inventory
 
 ## data
-start #9e9d38a74b paints:[3] draft:object ui:object view:object
+start #7fa611d751 paints:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"brand":"Winsor","color":"Burnt sienna","id":"s1","l…#be278df32b
 computed /view/s/count = 3
 computed /view/s/total = 75
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Winsor","value":40},{"label":"Daniel Smith"…#66d57d51f2
 reload same; reopen same
 without /paints: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/brand = "Winsor"
   /draft/code = ∅
@@ -96,16 +96,16 @@ edit button={"id":"s1"} →edit
   /draft/left = 40
   /draft/photo = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Paint deleted"]
-  headless ok "Paint deleted" unchanged
+  headless ok "Paint deleted" #67e19d7b69
 save button={} toast=["Colour is required"]
-  headless ok "Colour is required" unchanged
+  headless ok "Colour is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🖌️ Paint Inventory\n• Burnt sienna\n• Titanium white\n• Ultramarine"]]
@@ -113,7 +113,7 @@ toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /paints/0/rebuy = true
   /view/list/0/rebuy = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["🖌️ Pa…#2b93ecfd55 → "🖌️ Paint Inventory\n• Burnt sienna\n• Titaniu…#693d39903e

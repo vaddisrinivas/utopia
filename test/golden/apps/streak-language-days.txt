@@ -1,7 +1,7 @@
 # streak-language-days — Daily Language
 
 ## data
-start #ae89e6dcbe lessons:[3] draft:object ui:object view:object
+start #ba0ffd7c23 lessons:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-03","id":"s3","lang":"Japanese","min…#705e898816
 computed /view/s/count = 3
 computed /view/s/total = 45
@@ -11,7 +11,7 @@ computed /view/s/week = 45
 computed /view/chart = [{"label":"Spanish","value":15},{"label":"French","val…#e6ee1f47c9
 reload same; reopen same
 without /lessons: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗣️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-03"
   /draft/id = "s3"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/topic = "Hiragana"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Lesson deleted"]
-  headless ok "Lesson deleted" unchanged
+  headless ok "Lesson deleted" #67e19d7b69
 save button={} toast=["Topic is required"]
-  headless ok "Topic is required" unchanged
+  headless ok "Topic is required" #67e19d7b69
 share button={} native=[["share","🗣️ Daily Language\n• Hiragana\n• Food words\n• Verbs"]]
 
 ## expressions ×20

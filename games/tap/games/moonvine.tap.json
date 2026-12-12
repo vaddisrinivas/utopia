@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "moonvine",
+  "name": "Moonvine",
+  "tagline": "Hold to swing, let go to fly, catch the next hook.",
+  "credit": "Utopia",
+  "mode": "swing",
+  "input": { "kind": "hold" },
+  "lives": 2,
+  "speed": { "start": 1, "max": 1.5, "ramp": 40 },
+  "scoring": { "hit": 1, "perfect": 2, "combo": 3 },
+  "play": { "g": 24, "reach": 4.4, "ay": 4.4, "dx": [5, 7], "rope": 3.4, "drive": 2.4 },
+  "sound": { "wave": "sine", "root": 58, "scale": [0, 2, 5, 7, 9, 12] },
+  "theme": {
+    "dark": { "sky": ["#0a1a2f", "#2b6f7a"], "ground": "#10242c", "accent": "#fff0a8", "danger": "#ff6a3d", "colors": ["#b8f2e6", "#f6d6ff", "#ffd6a5"] },
+    "light": { "sky": ["#d7f3ee", "#fff4d6"], "ground": "#b8d8d0", "accent": "#d97706", "danger": "#e8501f", "colors": ["#2ec4b6", "#b56cf0", "#f09a3e"] }
+  },
+  "text": {
+    "how": "Hold to hang and swing. Let go to fly.",
+    "rules": ["Press and hold to hang from a hook and swing.", "Let go at the right moment to fly toward the next hook.", "Hold again when a hook is close to catch it.", "Fall into the glow below and you lose a life."]
+  }
+}

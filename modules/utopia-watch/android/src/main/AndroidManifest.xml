@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- What the watch app sends (plugins/wear Controller): live input and heart rate -->
+    <service android:name="expo.modules.utopiawatch.WatchIn" android:exported="true">
+      <intent-filter>
+        <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+        <data android:scheme="wear" android:host="*" android:path="/utopia/watch/in" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

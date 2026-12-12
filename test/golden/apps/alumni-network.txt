@@ -1,7 +1,7 @@
 # alumni-network — Alumni Network
 
 ## data
-start #f3c7cbdfaa alumni:[5] draft:object ui:object stats:object view:object
+start #64da787f28 alumni:[5] draft:object ui:object stats:object view:object $me:object
 computed /view/all = [{"city":"Denver","email":"ines.pace@example.com","fav…#e66b1aaa9f
 computed /view/due = []
 computed /view/overdue = []
@@ -17,7 +17,7 @@ computed /stats/touches = 26
 computed /stats/cityChart = [{"label":"Denver","value":1},{"label":"Austin","value…#0f61b25e4f
 reload same; reopen same
 without /alumni: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -161,7 +161,7 @@ newer data kept: 2
 ## actions
 call_phone button={"phone":"+13035550144"} native=[["openUrl","tel:+13035550144"]]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"a1"} →edit
   /draft/city = "Denver"
   /draft/email = "ines.pace@example.com"
@@ -179,7 +179,7 @@ edit button={"id":"a1"} →edit
   /draft/tags = ["mentor","local"]
   /draft/year = 2008
   /ui/editing = "a1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 email button={"email":"ines.pace@example.com"} native=[["openUrl","mailto:ines.pace@example.com"]]
 log_contact button={"id":"a1","interactions":5} toast=["Contact logged. Follow-up set for 30 days."] native=[["haptic",null]]
   /alumni/0/interactions = 6
@@ -195,22 +195,22 @@ log_contact button={"id":"a1","interactions":5} toast=["Contact logged. Follow-u
   /view/week/0/interactions = 6
   /view/week/0/lastContact = "2026-03-14"
   /view/week/0/nextFollowUp = "2026-04-13"
-  headless ok "Contact logged. Follow-up set for 30 days." unchanged
+  headless ok "Contact logged. Follow-up set for 30 days." #67e19d7b69
 new button={} →add
   /draft/lastContact = "2026-03-14"
   /draft/nextFollowUp = "2026-03-28"
-  headless ok "Done" #966d6a94a3
+  headless ok "Done" #b0d5a30d25
 open_profile button={"url":"https://www.linkedin.com/in/inespace"} native=[["openUrl","https://www.linkedin.com/in/inespace"]]
 remove button={} toast=["Alum deleted"]
-  headless ok "Alum deleted" unchanged
+  headless ok "Alum deleted" #67e19d7b69
 save button={} toast=["Complete name, class year, city, and job."]
-  headless ok "Complete name, class year, city, and job." unchanged
+  headless ok "Complete name, class year, city, and job." #67e19d7b69
 toggle_favorite button={"favorite":true,"id":"a1"}
   /alumni/0/favorite = false
   /view/all/0/favorite = false
   /view/favorites = [{"city":"Seattle","email":"leo.martinez@example.com",…#85c235c793
   /view/week/0/favorite = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×41
 {"@call":"add","args":{"a":{"@path":"/$eve…#02602d1526 → 1

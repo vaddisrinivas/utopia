@@ -1,7 +1,7 @@
 # bird-life-list — Bird Life List
 
 ## data
-start #aeb3ef85c7 birds:[3] draft:object ui:object view:object
+start #210e0ec7be birds:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-18","id":"s3","photo":true,"place":"…#552c7ac9d3
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /birds: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🐦 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-18"
   /draft/id = "s3"
@@ -85,20 +85,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/species = "Goldcrest"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Bird deleted"]
-  headless ok "Bird deleted" unchanged
+  headless ok "Bird deleted" #67e19d7b69
 save button={} toast=["Species is required"]
-  headless ok "Species is required" unchanged
+  headless ok "Species is required" #67e19d7b69
 share button={} native=[["share","🐦 Bird Life List\n• Goldcrest\n• Kingfisher\n• Barn owl"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /birds/2/photo = false
   /view/list/0/photo = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

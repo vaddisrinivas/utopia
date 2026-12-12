@@ -1,7 +1,7 @@
 # cycle-symptom-notes — Cycle Symptom Notes
 
 ## data
-start #d3e5418f02 periods:[4] entries:[4] draft:object pdraft:object settings:object ui:object view:object
+start #cc6c7d2e36 periods:[4] entries:[4] draft:object pdraft:object settings:object ui:object view:object $me:object
 computed /view/locked = false
 computed /view/sorted = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#1153ba4df4
 computed /view/periods = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#1153ba4df4
@@ -28,7 +28,7 @@ computed /view/cal = [{"date":"2026-09-08","days":5,"flow":"Medium","id":"c…#b
 computed /view/dayEntries = [{"date":"2026-12-02","id":"s2","level":4,"mood":"😐 Ok…#eefb1eb3e8
 reload same; reopen same
 without /periods: filled
-migrate 0→1: /$golden = 45; /$version = 1
+migrate 0→1: /$golden = 49; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -38,8 +38,6 @@ newer data kept: 2
       Row#head_btns align="center" justify="end"
         Button#lock action=lock_toggle{} variant="borderless"
           Text#lock_t text="🔒 Lock"
-        Button#settings variant="borderless" action=go{"to":"settings"} @accessibility={"label":"Reminders and privacy"}
-          Icon#settings_i name="settings"
         Button#share variant="borderless" action=share{} @accessibility={"label":"Share a summary"}
           Icon#share_i name="share"
         Button#add action=new{} variant="primary"
@@ -157,23 +155,11 @@ newer data kept: 2
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
-## screen settings
-  Column#root
-    Text#title text="## Reminders and privacy"
-    CheckBox#remind label="Remind me before my period" value=true
-    Slider#before label="Days before" value=2 min=0 max=7
-    TextField#cycle label="Usual cycle length (until two periods are logged)" variant="number" value=28
-    Text#lock_t text="### Privacy"
-    CheckBox#lock_on label="Hide entries until Face ID or fingerprint" value=false
-    Text#privacy text="Everything stays on this device unless you turn on sy…#5b1685a6a7 variant="caption"
-    Button#done action=settings_done{} variant="primary"
-      Text#done_t text="Save"
-
 ## actions
 all_phases button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/date = "2026-12-02"
   /draft/id = "s2"
@@ -181,7 +167,7 @@ edit button={"id":"s2"} →edit
   /draft/mood/0 = "😐 Okay"
   /draft/name = "Headache"
   /ui/editing = "s2"
-  headless ok "Done" #f7aa83d546
+  headless ok "Done" #f2142fa8f3
 import button={} toast=["Periods copied from Period Tracker"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
   /periods/0/at = "2026-03-14T15:09:26.000Z"
   /periods/1/at = "2026-03-14T15:09:26.000Z"
@@ -201,7 +187,7 @@ import button={} toast=["Periods copied from Period Tracker"] native=[["notify",
   /view/sorted/1/at = "2026-03-14T15:09:26.000Z"
   /view/sorted/2/at = "2026-03-14T15:09:26.000Z"
   /view/sorted/3/at = "2026-03-14T15:09:26.000Z"
-  headless ok "Periods copied from Period Tracker" unchanged
+  headless ok "Periods copied from Period Tracker" #67e19d7b69
 lock_toggle button={} toast=["Locked: entries hidden until Face ID or fingerprint"]
   /settings/lock = true
   /view/cal = []
@@ -211,21 +197,21 @@ lock_toggle button={} toast=["Locked: entries hidden until Face ID or fingerprin
   /view/periods = []
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 pcancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 pedit button={"id":"c4"} →pedit
   /pdraft/date = "2026-12-01"
   /pdraft/flow/0 = "Medium"
   /pdraft/id = "c4"
   /pdraft/name = "Started at night"
   /ui/pediting = "c4"
-  headless ok "Done" #9a3e599339
+  headless ok "Done" #8b9de2bc97
 pnew button={} →padd
   /pdraft/date = "2026-03-14"
-  headless ok "Done" #e0987dae5b
+  headless ok "Done" #dca1718767
 premove button={} toast=["Period deleted"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
-  headless ok "Period deleted" unchanged
+  headless ok "Period deleted" #67e19d7b69
 psave button={} toast=["Period saved"] native=[["notify",{"at":"2026-11-29","body":"Expected around 2026-12-01.","id":"next-period","title":"🌸 Period due soon"}],["haptic",null]]
   /periods = [{"at":"2026-03-14T15:09:26.000Z","date":"","days":5,"…#bc4c9500e7
   /view/cal = [{"at":"2026-03-14T15:09:26.000Z","date":"","days":5,"…#bc4c9500e7
@@ -243,13 +229,13 @@ psave button={} toast=["Period saved"] native=[["notify",{"at":"2026-11-29","bod
   /view/s/count = 5
   /view/s/daysTo = 262
   /view/sorted = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#f71eb9248d
-  headless ok "Period saved" #5a8a041b7f
+  headless ok "Period saved" #9257397c57
 remove button={} toast=["Symptom deleted"]
-  headless ok "Symptom deleted" unchanged
+  headless ok "Symptom deleted" #67e19d7b69
 save button={} toast=["Name the symptom"]
-  headless ok "Name the symptom" unchanged
-settings_done button={} toast=["Saved"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
-  headless ok "Saved" unchanged
+  headless ok "Name the symptom" #67e19d7b69
+settings_done args={} toast=["Saved"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
+  headless ok "Saved" #67e19d7b69
 share button={} native=[["share","🌸 Cycle summary\nAverage cycle 28 days, period 4.8 days (4 logged).\nNext period around 2026-12-29; fertile window about 2026-12-10…#22f8d2f12a
 
 ## expressions ×52

@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "whirlspire",
+  "name": "Whirlspire",
+  "tagline": "Hop down a spinning tower. Reverse the spin to find the gap.",
+  "credit": "Utopia",
+  "mode": "helix",
+  "input": { "kind": "tap" },
+  "lives": 2,
+  "speed": { "start": 1, "max": 1.7, "ramp": 35 },
+  "scoring": { "hit": 1, "perfect": 3, "combo": 3 },
+  "play": { "segs": 12, "gap": 3, "haz": 3, "spacing": 2.6, "spin": 2.1, "bounce": 9.6, "g": 32 },
+  "sound": { "wave": "square", "root": 57, "scale": [0, 3, 5, 7, 10, 12] },
+  "theme": {
+    "dark": { "sky": ["#12082b", "#4b2a8f"], "ground": "#1a0f3d", "accent": "#ffe66d", "danger": "#ff3b5c", "colors": ["#6ee7b7", "#38bdf8", "#c084fc", "#fb7185"] },
+    "light": { "sky": ["#efe6ff", "#d3e9ff"], "ground": "#cdbff0", "accent": "#e8590c", "danger": "#e0194a", "colors": ["#20c997", "#1c9be6", "#9b5de5", "#f0506e"] }
+  },
+  "text": {
+    "how": "Tap to reverse the spin and line up a gap.",
+    "rules": ["The ball bounces by itself. The tower spins around it.", "Tap to spin the other way, so a gap slides under the ball.", "Fall through two gaps in a row for a perfect.", "Red segments hurt: never land on one."]
+  }
+}

@@ -1,7 +1,7 @@
 # nutri-recipe-box — Healthy Recipe Box
 
 ## data
-start #3624b5ef40 recipes:[4] draft:object ui:object view:object
+start #38432534be recipes:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","kcal":410,"mins":30,"name":"Baked cod","t…#7ae42c0004
 computed /view/s/count = 4
 computed /view/s/total = 1430
@@ -9,7 +9,7 @@ computed /view/s/avg = 357.5
 computed /view/chart = [{"label":"Lunch","value":480},{"label":"Breakfast","v…#57647b2e75
 reload same; reopen same
 without /recipes: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kcal = 410
@@ -84,15 +84,15 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/type = "Dinner"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Recipe deleted"]
-  headless ok "Recipe deleted" unchanged
+  headless ok "Recipe deleted" #67e19d7b69
 save button={} toast=["Recipe is required"]
-  headless ok "Recipe is required" unchanged
+  headless ok "Recipe is required" #67e19d7b69
 share button={} native=[["share","🥗 Healthy Recipe Box\n• Baked cod\n• Hummus plate\n• Quinoa bowl\n• Veggie omelette"]]
 
 ## expressions ×15

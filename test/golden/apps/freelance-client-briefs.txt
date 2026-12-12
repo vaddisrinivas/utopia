@@ -1,14 +1,14 @@
 # freelance-client-briefs — Client Briefs
 
 ## data
-start #c6e48e4772 briefs:[3] draft:object ui:object view:object
+start #5472403d63 briefs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"client":"Acme","due":"2026-12-10","id":"s2","kind":…#be5ac0050b
 computed /view/s/count = 3
 computed /view/s/soon = 0
 computed /view/chart = [{"label":"Design","value":1},{"label":"Writing","valu…#da0de4d0b7
 reload same; reopen same
 without /briefs: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -91,7 +91,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📨 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/scope = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -104,14 +104,14 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/scope = "3 articles"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Brief deleted"]
-  headless ok "Brief deleted" unchanged
+  headless ok "Brief deleted" #67e19d7b69
 save button={} toast=["Client is required"]
-  headless ok "Client is required" unchanged
+  headless ok "Client is required" #67e19d7b69
 share button={} native=[["share","📨 Client Briefs\n• Acme\n• Nova\n• Orbit"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

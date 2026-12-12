@@ -1,7 +1,7 @@
 # mood-journal — Mood Journal
 
 ## data
-start #bea5bf6e9e entries:[6] prompts:[8] streak:object draft:object ui:object view:object
+start #f5336f40c3 entries:[6] prompts:[8] streak:object draft:object ui:object view:object $me:object
 computed /view/list = [{"body":"Laughed a lot. Should do this **every month*…#91d7e2dc54
 computed /view/entry = ∅
 computed /view/day = [{"body":"Laughed a lot. Should do this **every month*…#91d7e2dc54
@@ -13,7 +13,7 @@ computed /view/s/avg = 6.3
 computed /view/s/streak = 4
 reload same; reopen same
 without /entries: filled
-migrate 0→1: /$golden = 36; /$version = 1
+migrate 0→1: /$golden = 40; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -165,23 +165,23 @@ ai_prompt button={}
   /ui/prompt = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 edit button={} →edit
   /draft = ∅
-  headless ok "Done" #c5da129b34
+  headless ok "Done" #4ef04eaee3
 from_prompt button={} →edit
   /draft/body = "_What made today different from yesterday?_\n\n"
   /draft/date = "2026-03-14"
-  headless ok "Done" #d05f4e8f30
+  headless ok "Done" #dfdaad03b1
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this entry"}]]
 new button={} →edit
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 next_prompt button={}
-  headless ok "Done" #31738ca2ef
+  headless ok "Done" #b78d2ab9ff
 open button={"id":"s1","locked":false} →entry
   /ui/open = "s1"
   /view/entry = {"body":"Laughed a lot. Should do this **every month**…#2db938c8c2
@@ -193,43 +193,43 @@ place button={} native=[["location",null],["fetch",{"url":"https://api.open-mete
   /draft/weather = "☀️ 0°C"
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
-  headless ok "Done" #93bbb0d072
+  headless ok "Done" #4cfa181f51
 quick_Good button={} →edit
   /draft/date = "2026-03-14"
   /draft/mood = "Good"
-  headless ok "Done" #e7813650b2
+  headless ok "Done" #e7ee35b384
 quick_Great button={} →edit
   /draft/date = "2026-03-14"
   /draft/mood = "Great"
   /draft/score = 9
-  headless ok "Done" #3cb988442a
+  headless ok "Done" #da18eb6664
 quick_Low button={} →edit
   /draft/date = "2026-03-14"
   /draft/mood = "Low"
   /draft/score = 2
-  headless ok "Done" #22d6bbfc70
+  headless ok "Done" #02644da42e
 quick_Meh button={} →edit
   /draft/date = "2026-03-14"
   /draft/mood = "Meh"
   /draft/score = 3
-  headless ok "Done" #0ee1d45aef
+  headless ok "Done" #8c92049ef4
 quick_Okay button={} →edit
   /draft/date = "2026-03-14"
   /draft/mood = "Okay"
   /draft/score = 5
-  headless ok "Done" #60cc29471f
+  headless ok "Done" #998968404c
 reflect button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" unchanged
+  headless ok "Pick a day and time first" #67e19d7b69
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" unchanged
+  headless ok "Entry deleted" #67e19d7b69
 save button={} toast=["What happened is required"]
-  headless ok "What happened is required" unchanged
+  headless ok "What happened is required" #67e19d7b69
 share button={} native=[["share","🙂  · \n\n"]]
 unphoto button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 week_ai button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"

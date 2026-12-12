@@ -1,0 +1,25 @@
+{
+ "bills": [
+  {
+   "id": "s1",
+   "bill": "Electricity",
+   "total": 120,
+   "payer": "Alex",
+   "settled": false
+  },
+  {
+   "id": "s2",
+   "bill": "Internet",
+   "total": 45,
+   "payer": "Jo",
+   "settled": true
+  },
+  {
+   "id": "s3",
+   "bill": "Gas",
+   "total": 88,
+   "payer": "Sam",
+   "settled": false
+  }
+ ]
+}

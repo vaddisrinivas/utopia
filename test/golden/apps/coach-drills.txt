@@ -1,7 +1,7 @@
 # coach-drills — Drill Library
 
 ## data
-start #e757f32180 drills:[3] draft:object ui:object view:object
+start #34a340ee33 drills:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","name":"Corner shots","notes":"Two lines",…#62ddaf16ff
 computed /view/s/count = 3
 computed /view/s/total = 26
@@ -9,7 +9,7 @@ computed /view/s/avg = 8.7
 computed /view/chart = [{"label":"Passing","value":6},{"label":"Shooting","va…#257d03569d
 reload same; reopen same
 without /drills: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -96,13 +96,13 @@ edit button={"id":"s2"} →edit
   /draft/players = 8
   /draft/skill = "Shooting"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Drill deleted"]
-  headless ok "Drill deleted" unchanged
+  headless ok "Drill deleted" #67e19d7b69
 save button={} toast=["Drill is required"]
-  headless ok "Drill is required" unchanged
+  headless ok "Drill is required" #67e19d7b69
 share button={} native=[["share","🧠 Drill Library\n• Corner shots\n• Rondo\n• Shuttle runs"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

@@ -1,7 +1,7 @@
 # kanban-sprint-board — Sprint Cards
 
 ## data
-start #af6960887d cards:[8] checks:[4] cycle:object draft:object ui:object view:object columns:[3] boards:[1]
+start #64ac8955c7 cards:[8] checks:[4] cycle:object draft:object ui:object view:object columns:[3] boards:[1] $me:object
 computed /view/scopeN = 12
 computed /view/scoped = [{"cycle":12,"done":"2026-12-04","due":"2026-12-05","i…#995695508a
 computed /view/todo = [{"cycle":12,"done":"","due":"2026-12-12","id":"s3","o…#13afd5ac02
@@ -28,7 +28,7 @@ computed /view/s/checks = 4
 computed /view/s/checksDone = 2
 reload same; reopen same
 without /cards: filled
-migrate 0→1: /$golden = 47; /$version = 1
+migrate 0→1: /$golden = 51; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -39,12 +39,6 @@ newer data kept: 2
         Glyph#share_i name="mdi:share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Card"
-    Row#sharebar align="center"
-      List#sharebar__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar__bt text="👥 Invite"
     Card#cyc
       Column#cyc_col
         Row#cyc_top align="center"
@@ -156,28 +150,28 @@ newer data kept: 2
 
 ## actions
 add_board button={} toast=["Name the board first"]
-  headless ok "Name the board first" unchanged
+  headless ok "Name the board first" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗂️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 check_add button={} toast=["Type a step first"]
-  headless ok "Type a step first" unchanged
+  headless ok "Type a step first" #67e19d7b69
 check_del button={"id":"k1"}
   /checks = [{"card":"s1","done":false,"id":"k2","text":"Error mes…#0cf5856924
   /view/checks = [{"card":"s1","done":false,"id":"k2","text":"Error mes…#0cf5856924
   /view/s/checks = 3
   /view/s/checksDone = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 check_toggle button={"id":"k1","v":true} native=[["haptic",null]]
   /checks/0/done = false
   /view/checks/0/done = false
   /view/s/checksDone = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cycle button={} →cycle
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cycle_done button={} toast=["Sprint 12 · ends Dec 19"]
-  headless ok "Sprint 12 · ends Dec 19" unchanged
+  headless ok "Sprint 12 · ends Dec 19" #67e19d7b69
 cycle_next button={} toast=["Sprint 13 started · 4 unfinished carried over"] native=[["haptic",null]]
   /cards/0/cycle = 13
   /cards/1/cycle = 13
@@ -206,7 +200,7 @@ cycle_next button={} toast=["Sprint 13 started · 4 unfinished carried over"] na
   /view/scoped = [{"cycle":13,"done":"","due":"2026-12-09","id":"s1","o…#b600a123e5
   /view/todo/0/cycle = 13
   /view/todo/1/cycle = 13
-  headless ok "Sprint 13 started · 4 unfinished carried over" #ad215f75dd
+  headless ok "Sprint 13 started · 4 unfinished carried over" #baf3dc2fc3
 edit args={} →edit
   /draft/done = ∅
   /draft/due = ∅
@@ -219,11 +213,10 @@ edit args={} →edit
   /draft/title = ∅
   /draft/type = ∅
   /ui/editing = ∅
-  headless ok "Done" #74085352aa
-invite button={} native=[["invite",null]]
+  headless ok "Done" #8b32f9cf49
 new button={} →add
   /draft/due = "2026-03-21"
-  headless ok "Done" #6bf809dd6c
+  headless ok "Done" #270c8181db
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Card deleted"]
@@ -231,9 +224,9 @@ remove button={} toast=["Card deleted"]
   /view/checks = []
   /view/s/checks = 0
   /view/s/checksDone = 0
-  headless ok "Card deleted" #1a60b7c2c1
+  headless ok "Card deleted" #7423874322
 save button={} toast=["Give the card a title first"]
-  headless ok "Give the card a title first" unchanged
+  headless ok "Give the card a title first" #67e19d7b69
 share button={} native=[["share","🗂️ Sprint Cards · Sprint 12\n• Login page\n• Crash on photo upload\n• Fix signup email typo\n• Onboarding tips\n• API docs for /ord…#24a3bba90a
 
 ## expressions ×68

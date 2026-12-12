@@ -1,7 +1,7 @@
 # party-timeline — Party Timeline
 
 ## data
-start #22a261055a steps:[3] draft:object ui:object view:object
+start #7090cbb1bc steps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s2","time":"2026-12-13","what":"S…#0af62be9ab
 computed /view/s/count = 3
 computed /view/s/done = 0
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /steps: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏰ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/photo = ∅
@@ -92,22 +92,22 @@ edit button={"id":"s2"} →edit
   /draft/what = "Set up tables"
   /draft/who = "Dad"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/time = "2026-03-14"
-  headless ok "Done" #7e63d9d21b
+  headless ok "Done" #0c1b324697
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Step deleted"]
-  headless ok "Step deleted" unchanged
+  headless ok "Step deleted" #67e19d7b69
 save button={} toast=["Step is required"]
-  headless ok "Step is required" unchanged
+  headless ok "Step is required" #67e19d7b69
 share button={} native=[["share","⏰ Party Timeline\n• Set up tables\n• Guests arrive\n• Bake cake"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /steps/1/done = true
   /view/list/0/done = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#c8f895dade → false

@@ -1,14 +1,14 @@
 # recallcards-decks — Recall Cards
 
 ## data
-start #671f43f21a cards:[3] draft:object ui:object view:object
+start #abd7444d4c cards:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"back":"2x","deck":"Maths","front":"Derivative of x …#1007ad7f54
 computed /view/s/count = 3
 computed /view/s/done = 2
 computed /view/chart = [{"label":"Biology","value":1},{"label":"History","val…#c46691b198
 reload same; reopen same
 without /cards: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/back = "2x"
   /draft/deck = "Maths"
@@ -86,21 +86,21 @@ edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/photo = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Card deleted"]
-  headless ok "Card deleted" unchanged
+  headless ok "Card deleted" #67e19d7b69
 save button={} toast=["Question is required"]
-  headless ok "Question is required" unchanged
+  headless ok "Question is required" #67e19d7b69
 share button={} native=[["share","🗂️ Recall Cards\n• Derivative of x squared?\n• Powerhouse of the cell?\n• Year WWII ended?"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /cards/2/mastered = true
   /view/list/0/mastered = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

@@ -1,7 +1,7 @@
 # choir-songs — Choir Setlist
 
 ## data
-start #4439f1bb1a songs:[3] draft:object ui:object view:object
+start #68ea017fbd songs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-24","id":"s3","learned":false,"part"…#ac53c5bef1
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"All","value":2},{"label":"Soprano","value":1}]
 reload same; reopen same
 without /songs: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎶 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-24"
   /draft/id = "s3"
@@ -87,20 +87,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/song = "O Holy Night"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Song deleted"]
-  headless ok "Song deleted" unchanged
+  headless ok "Song deleted" #67e19d7b69
 save button={} toast=["Song is required"]
-  headless ok "Song is required" unchanged
+  headless ok "Song is required" #67e19d7b69
 share button={} native=[["share","🎶 Choir Setlist\n• O Holy Night\n• Silent Night\n• Joy to the World"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /songs/2/learned = true
   /view/list/0/learned = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

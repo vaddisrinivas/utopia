@@ -1,7 +1,7 @@
 # yoga-flows — Yoga Flows
 
 ## data
-start #56c1153062 flows:[3] draft:object ui:object view:object
+start #c2813db83d flows:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s3","min":20,"name":"Bedtime unwi…#5f186a47c6
 computed /view/s/count = 3
 computed /view/s/total = 65
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Vinyasa","value":15},{"label":"Yin","value"…#520868aaef
 reload same; reopen same
 without /flows: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/min = 20
   /draft/name = "Bedtime unwind"
   /draft/style = "Restorative"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Flow deleted"]
-  headless ok "Flow deleted" unchanged
+  headless ok "Flow deleted" #67e19d7b69
 save button={} toast=["Flow is required"]
-  headless ok "Flow is required" unchanged
+  headless ok "Flow is required" #67e19d7b69
 share button={} native=[["share","🧘 Yoga Flows\n• Bedtime unwind\n• Hip openers\n• Sun salutations"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /flows/2/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🧘 Yog…#3e417afa18 → "🧘 Yoga Flows\n• Bedtime unwind\n• Hip openers…#a1431b0777

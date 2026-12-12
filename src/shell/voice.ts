@@ -3,7 +3,6 @@
 // the watch and Android Auto draw, and answers what they send the same way. No module (web, tests, a build without it): nothing happens.
 import { requireOptionalNativeModule } from "expo";
 import { AppState } from "react-native";
-import { assistant } from "../utopia/agent";
 import { probeDevice } from "../utopia/brain";
 import { library } from "../utopia/device";
 import { glance } from "../utopia/glance";
@@ -17,7 +16,7 @@ type Native = { setIndex(json: string, scheme: string): void; setGlance?(json: s
 const mod = requireOptionalNativeModule<Native>("UtopiaVoice");
 
 /** The assistant's answer (this device's model first, brain.ts), when there is an AI: Siri says it. */
-const ai = async (text: string) => (await assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null;
+const ai = async (text: string) => (await (await import("./Chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
 
 let last = "", lastGlance = "";
 const write = () => {

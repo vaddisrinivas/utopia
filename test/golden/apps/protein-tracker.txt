@@ -1,7 +1,7 @@
 # protein-tracker — Protein Tracker
 
 ## data
-start #86ac796ec6 meals:[3] draft:object ui:object view:object
+start #4bc81729ee meals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"food":"Chicken wrap","grams":35,"id":"s2","meal":"L…#09c0d0b525
 computed /view/s/count = 3
 computed /view/s/total = 80
@@ -9,7 +9,7 @@ computed /view/s/avg = 26.7
 computed /view/chart = [{"label":"Breakfast","value":20},{"label":"Lunch","va…#f0b7150e29
 reload same; reopen same
 without /meals: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,9 +80,9 @@ bump button={"id":"s2","v":35} native=[["haptic",null]]
   /view/list/0/grams = 36
   /view/s/avg = 27
   /view/s/total = 81
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/food = "Chicken wrap"
   /draft/grams = 35
@@ -90,15 +90,15 @@ edit button={"id":"s2"} →edit
   /draft/meal = "Lunch"
   /draft/photo = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Meal deleted"]
-  headless ok "Meal deleted" unchanged
+  headless ok "Meal deleted" #67e19d7b69
 save button={} toast=["Food is required"]
-  headless ok "Food is required" unchanged
+  headless ok "Food is required" #67e19d7b69
 share button={} native=[["share","🥩 Protein Tracker\n• Chicken wrap\n• Greek yogurt\n• Protein shake"]]
 
 ## expressions ×16

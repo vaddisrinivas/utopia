@@ -1,7 +1,7 @@
 # therapy-homework — Therapy Homework
 
 ## data
-start #2537cc1cd6 tasks:[3] draft:object ui:object view:object
+start #8d3006820d tasks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"given":"2026-11-18","id":"s3","task":"…#c2ad551ae4
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Worksheet","value":1},{"label":"Exercise","…#44756279f0
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📝 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/given = "2026-11-18"
   /draft/id = "s3"
@@ -87,20 +87,20 @@ edit button={"id":"s3"} →edit
   /draft/task = "Read ch. 4"
   /draft/type = "Reading"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/given = "2026-03-14"
-  headless ok "Done" #3effb3d61f
+  headless ok "Done" #2b181101e9
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" unchanged
+  headless ok "Task deleted" #67e19d7b69
 save button={} toast=["Assignment is required"]
-  headless ok "Assignment is required" unchanged
+  headless ok "Assignment is required" #67e19d7b69
 share button={} native=[["share","📝 Therapy Homework\n• Read ch. 4\n• Daily 5-min breathing\n• Thought record x3"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /tasks/2/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#2d90b6f761 → false

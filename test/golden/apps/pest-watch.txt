@@ -1,7 +1,7 @@
 # pest-watch — Pest Watch
 
 ## data
-start #07bb012dfe sightings:[3] draft:object ui:object view:object
+start #d276789602 sightings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"action":"","day":"2026-11-15","id":"s3","pest":"Aph…#827dd15b51
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Veg patch","value":2},{"label":"Loft","value":1}]
 reload same; reopen same
 without /sightings: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🐛 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/action = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -97,16 +97,16 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/where = "Veg patch"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Sighting deleted"]
-  headless ok "Sighting deleted" unchanged
+  headless ok "Sighting deleted" #67e19d7b69
 save button={} toast=["Pest is required"]
-  headless ok "Pest is required" unchanged
+  headless ok "Pest is required" #67e19d7b69
 share button={} native=[["share","🐛 Pest Watch\n• Aphids\n• Mice\n• Slugs"]]
 
 ## expressions ×20

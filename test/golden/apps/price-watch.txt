@@ -1,7 +1,7 @@
 # price-watch — Price Watch
 
 ## data
-start #58a433a724 items:[3] draft:object ui:object view:object
+start #5606e19bf7 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":true,"id":"s3","name":"Monitor arm","price"…#7e4fd28485
 computed /view/s/count = 3
 computed /view/s/total = 674
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Brand site","value":420},{"label":"Amazon",…#a1dcf47b56
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/bought = true
   /draft/id = "s3"
@@ -88,21 +88,21 @@ edit button={"id":"s3"} →edit
   /draft/price = 55
   /draft/store = "Used"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","👀 Price Watch\n• Monitor arm\n• Noise-cancelling headphones\n• Standing desk"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /items/2/bought = false
   /view/list/0/bought = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["👀 Pri…#70880f75f9 → "👀 Price Watch\n• Monitor arm\n• Noise-cancell…#fe482a9658

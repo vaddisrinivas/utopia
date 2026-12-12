@@ -1,14 +1,14 @@
 # hearth-playlist-requests — Party Playlist
 
 ## data
-start #02f17c4ff1 songs:[3] draft:object ui:object view:object
+start #036104a87c songs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"by":"Dana","id":"s1","played":false,"song":"Dancing…#ba9b110a14
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Singalong","value":1},{"label":"Dance","val…#a6485975d8
 reload same; reopen same
 without /songs: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/by = "Dana"
   /draft/id = "s1"
@@ -86,21 +86,21 @@ edit button={"id":"s1"} →edit
   /draft/song = "Dancing Queen"
   /draft/vibe = "Singalong"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Song deleted"]
-  headless ok "Song deleted" unchanged
+  headless ok "Song deleted" #67e19d7b69
 save button={} toast=["Song is required"]
-  headless ok "Song is required" unchanged
+  headless ok "Song is required" #67e19d7b69
 share button={} native=[["share","🎶 Party Playlist\n• Dancing Queen\n• Levitating\n• Slow Jam"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /songs/0/played = true
   /view/list/0/played = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

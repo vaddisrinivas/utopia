@@ -5,17 +5,17 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from "r
 import { SafeAreaView } from "react-native-safe-area-context";
 import { glyph } from "../renderer/kit";
 import { appColor, theme } from "../renderer/theme";
-import { Banner, Btn, Field, held, Icon, IconBtn, Row, Section, SideNav, Tile } from "../renderer/ui";
+import { Btn, held, Icon, IconBtn, Row, Section, SideNav, Tile } from "../renderer/ui";
 import { useAppMenu } from "../shell/AppMenu";
 import { AppIcon } from "../shell/AppIcon";
 import { SyncDot } from "../shell/SyncDot";
+import { OneBox } from "../shell/OneBox";
+import { LangGlobe, seenGlobe } from "../shell/LangSwitch";
 import { Fold, FolderIcon, shelve, type Shelf } from "../shell/Folders";
 import { listen } from "../shell/undo";
-import { catalog } from "../utopia/bundled";
-import { library, type Listing } from "../utopia/device";
-import { searchApps } from "../utopia/search";
+import { library } from "../utopia/device";
 import { awayOf, hideAway, parked, type Away } from "../utopia/resume";
-import { archived, bigWidgets, comingUp, homeCards, find as findData, gridMetrics, homeBackground, homeStyle, installed, isToday, onHome, showLabels, when, widget, type Widget } from "../utopia/home";
+import { archived, bigWidgets, comingUp, homeCards, gridMetrics, homeBackground, homeStyle, installed, isToday, onHome, showLabels, when, widget, type Widget } from "../utopia/home";
 import { Image } from "expo-image";
 import type { UtopiaPackage } from "../utopia/package";
 import { soloLive } from "../utopia/solo";
@@ -23,6 +23,9 @@ import { onMode, plainHome, showsWidget, shownApps } from "../utopia/modes";
 import { hidden, hiddenRoute } from "../utopia/bundle";
 import { ago as agoText, fmtDate, fmtTime, t as tr } from "../shell/strings";
 import { localize, w as tw } from "../shell/strings/localize";
+import { openParams, pinnedGames, queuePick, togglePin, type Listed } from "../games/hub";
+import { installedGames } from "../games/store";
+import { isTV } from "../utopia/tv";
 
 const { color: c, size: t, round: r, space: s } = theme;
 
@@ -57,7 +60,7 @@ function useHome() {
   const news = library.inbox().filter((n) => !n.info && n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length + library.conflicts().filter((c) => !c.done).length; // and every conflict still to settle
   const away = awayOf({ inbox: library.inbox(), changed: (since) => library.ids().filter((id) => library.history(id)[0]?.why === "Before a sync" && library.history(id)[0].at > since) }), [, setHide] = useState(0), put2 = parked().filter((p) => byId.has(p.app)); // while you were away, and what you set aside
   const { shelves, loose } = shelve(ranked); // apps in a folder (a built-in tool in Tools) show in it
-  return { apps, ranked, away, hideAway: (a: Away) => (hideAway(a), setHide((n) => n + 1)), parked: put2, favorites, widgets, widgetOf, soon, cards, recent, news, use, shelves, loose, menu: useAppMenu() };
+  return { games: pinnedGames(), apps, ranked, away, hideAway: (a: Away) => (hideAway(a), setHide((n) => n + 1)), parked: put2, favorites, widgets, widgetOf, soon, cards, recent, news, use, shelves, loose, menu: useAppMenu() };
 }
 type Home = ReturnType<typeof useHome>;
 
@@ -65,6 +68,9 @@ type Home = ReturnType<typeof useHome>;
 const Bare = ({ w, label, onPress, onHold, children }: { w: number; label: string; onPress: () => void; onHold: () => void; children: ReactNode }) => (
   <Pressable onPress={onPress} {...held(onHold)} accessibilityLabel={label} style={{ width: w, alignItems: "center", paddingVertical: s(2) }}>{children}</Pressable>
 );
+/** A game pinned from the Games place: its own icon on home. */
+const playGame = (g: Listed) => void queuePick(g).catch(() => undefined).then(() => router.push({ pathname: "/game/[id]", params: openParams(g) }));
+const GameTile = ({ g, w, size }: { g: Listed; w: number; size: number }) => <Tile label={g.name} width={w} onPress={() => playGame(g)} onLongPress={() => (togglePin(g.key), router.replace("/"))}><Icon color={g.accent} size={size}>{glyph("sports-esports", Math.round(size * 0.55), c.accentText)}</Icon></Tile>;
 const AppTile = ({ a, h, w, size = 56, labels = true }: { a: UtopiaPackage; h: Home; w: number; size?: number; labels?: boolean }) =>
   labels ? (
     <Tile label={a.name} width={w} onPress={() => go(a.utopia.id)} onLongPress={() => h.menu.app(a)}><AppIcon app={a} size={size} /></Tile>
@@ -79,13 +85,12 @@ const FolderTile = ({ f, h, w, size = 56, labels = true }: { f: Shelf; h: Home; 
     <Bare w={w} label={tw("Folder {name}", { name: f.name })} onPress={() => h.menu.folder(f)} onHold={() => h.menu.folder(f)}><FolderIcon f={f} size={size} /></Bare>
   );
 const isApp = (x: UtopiaPackage | Shelf): x is UtopiaPackage => "utopia" in x;
-/** Chat is the way in: Home's box and bar hand what you type to Ask Utopia. */
-const chat = () => !hiddenRoute("/chat"), ask = (q = "") => q.trim() ? router.push({ pathname: "/chat", params: { q: q.trim() } }) : router.push("/chat");
-const AskBar = () => chat() ? (
-  <Pressable role="button" accessibilityLabel={tr("launch.ask")} onPress={() => ask()} style={{ flexDirection: "row", alignItems: "center", gap: s(2), alignSelf: "stretch", marginHorizontal: s(4), paddingHorizontal: s(4), paddingVertical: s(3), borderRadius: r.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
-    {glyph("auto-awesome", 20, c.accent)}<Text style={{ color: c.muted, fontSize: t.md }}>{tr("launch.ask")}…</Text>
+/** The one box on Home's phone layout: a bar that opens it full-screen. */
+const BoxBar = ({ onPress }: { onPress: () => void }) => (
+  <Pressable role="button" accessibilityLabel={tr("launch.box")} onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: s(2), alignSelf: "stretch", marginHorizontal: s(4), paddingHorizontal: s(4), paddingVertical: s(3), borderRadius: r.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+    {glyph("search", 20, c.accent)}<Text style={{ color: c.muted, fontSize: t.md }}>{tr("launch.box")}</Text>
   </Pressable>
-) : null;
+);
 /** "Since you were away" (collapsible) and the apps you parked with a note: quiet lines at the top of Home. */
 const HomeNotes = ({ h }: { h: Home }) => (!h.away && !h.parked.length ? null : (
   <View style={{ gap: s(2) }}>
@@ -98,55 +103,14 @@ const HomeNotes = ({ h }: { h: Home }) => (!h.away && !h.parked.length ? null : 
   </View>
 ));
 /** The top-right buttons every layout has. */
-const Head = ({ h, ask = true }: { h: Home; ask?: boolean }) => (
+const Head = ({ h }: { h: Home }) => (
   <>
-    <IconBtn icon="search" label={tr("launch.searchApps")} onPress={() => router.push("/find")} />
+    <LangGlobe />
     <IconBtn icon={h.news ? "notifications-active" : "notifications-none"} label={tr("nav.inbox")} badge={h.news} onPress={() => router.push("/inbox")} />
-    {ask && <IconBtn icon="auto-awesome" label={tr("nav.chat")} onPress={() => router.push("/chat")} />}
+    <IconBtn icon="directions-car" label={tw("Back seat")} onPress={() => router.push("/backseat")} />
     <IconBtn icon="settings" label={tr("settings.title")} onPress={() => router.push("/settings")} />
   </>
 );
-
-/** Search your apps, your folders (by name) and every app you could get (the built-in tools too). */
-function Search({ q, setQ, h, onClose }: { q: string; setQ: (s: string) => void; h: Home; onClose?: () => void }) {
-  const [all, setAll] = useState<Listing[]>([]), [failed, setFailed] = useState({ q: "", msg: "" }); // for the search it happened in
-  useEffect(() => void catalog().then(setAll), []);
-  const [dq, setDq] = useState("");
-  useEffect(() => { const id = setTimeout(() => setDq(q), 150); return () => clearTimeout(id); }, [q]); // typing stays smooth
-  const data = useMemo(() => (dq.trim() ? findData(dq, h.apps) : { hits: [], more: false }), [dq, h.apps]);
-  /* mine: by name, then by what each app says it is for (searchApps) */ const find = q.trim().toLowerCase(), hit = (p: UtopiaPackage) => `${p.name} ${p.description}`.toLowerCase().includes(find);
-  const mine = find ? [...new Set([...h.apps.filter(hit), ...searchApps(h.apps, find)])].slice(0, 8) : [], more = find ? all.filter((p) => hit(p) && !library.get(p.utopia.id)).slice(0, 12) : [];
-  const shelf = find ? h.shelves.filter((f) => f.name.toLowerCase().includes(find)) : [];
-  const shown = find && dq.trim() === q.trim() ? data.hits : []; // not the last letters' hits
-  const get = async (p: Listing) => {
-    try {
-      library.install(await library.fetchApp(p));
-      go(p.utopia.id);
-    } catch (e) {
-      setFailed({ q, msg: (e as Error).message.split("\n")[0] }); // a download that doesn't match its listing, a refused publisher, no network
-    }
-  };
-  return (
-    <View style={{ gap: s(3) }}>
-      <Row>
-        <Field style={{ flex: 1 }} value={q} onChangeText={setQ} autoFocus={!!onClose} placeholder={chat() ? tr("launch.searchAsk") : tr("launch.searchTools")} returnKeyType="search" onSubmitEditing={() => (mine[0] ? go(mine[0].utopia.id) : shelf[0] ? h.menu.folder(shelf[0]) : more[0] ? get(more[0]) : shown[0] ? go(shown[0].app.utopia.id) : ask(q))} />
-        {onClose && <Pressable onPress={onClose} hitSlop={s(2)}><Text style={{ color: c.accent, fontSize: t.md, fontWeight: "600" }}>{tr("common.cancel")}</Text></Pressable>}
-      </Row>
-      {failed.msg && failed.q === q ? <Banner>{failed.msg}</Banner> : null}
-      {chat() && find.length > 0 && <Row onPress={() => ask(q)} left={<Icon size={36}>{glyph("auto-awesome", 20, c.accent)}</Icon>} title={tr("launch.askQ", { q: q.trim() })} sub={<Text style={small}>{tr("launch.askSub")}</Text>} />}
-      {[...mine.map((p) => [p, "Open"] as const), ...shelf.map((f) => [f, "Open"] as const), ...more.map((p) => [p, "Get"] as const)].map(([p, act]) => isApp(p) ? (
-        <Row key={p.utopia.id} onPress={() => (act === "Open" ? go(p.utopia.id) : get(p))} left={<AppIcon app={p} size={36} />} title={p.name}
-          sub={<Text numberOfLines={1} style={small}>{p.description}</Text>} right={<Text style={{ color: act === "Get" ? c.accent : c.muted, fontSize: t.md, fontWeight: "600" }}>{tr(act === "Get" ? "launch.get" : "launch.open")}</Text>} />
-      ) : (
-        <Row key={`folder:${p.id}`} onPress={() => h.menu.folder(p)} onLongPress={() => h.menu.folder(p)} accessibilityLabel={tw("Folder {name}", { name: p.name })} left={<FolderIcon f={p} size={36} />} title={p.name}
-          sub={<Text numberOfLines={1} style={small}>{tw("Folder")} · {p.list.length === 1 ? tw("1 app") : tw("{n} apps", { n: p.list.length })}</Text>} right={<Text style={{ color: c.muted, fontSize: t.md, fontWeight: "600" }}>{tw(act)}</Text>} />
-      ))}
-      {shown.map((x, i) => <Row key={`hit:${i}`} onPress={() => go(x.app.utopia.id)} accessibilityLabel={tw("{text} in {app}", { text: x.text, app: x.app.name })} left={<AppIcon app={x.app} size={36} />} title={x.text} sub={<Text numberOfLines={1} style={small}>{x.app.name}</Text>} />)}
-      {shown.length > 0 && data.more && <Text style={small}>{tw("more…")}</Text>}
-      {!chat() && find.length > 0 && !mine.length && !shelf.length && !more.length && !shown.length && dq.trim() === q.trim() && <Text style={small}>{tw("Nothing matches “{q}”.", { q: q.trim() })}</Text>}
-    </View>
-  );
-}
 
 const Clock = () => {
   const [now, setNow] = useState(new Date());
@@ -174,17 +138,17 @@ function Springboard({ h }: { h: Home }) {
   const next = h.soon[0], stats = h.widgets((cols > 4 ? 4 : 2) - (next ? 1 : 0));
   const grid = [...h.shelves, ...h.loose.filter((a) => !h.favorites.includes(a))], first = cols * 3, per = cols * 6;
   const pages = [grid.slice(0, first), ...Array.from({ length: Math.ceil(Math.max(0, grid.length - first) / per) }, (_, i) => grid.slice(first + i * per, first + (i + 1) * per))];
-  if (q !== null) return <ScrollView contentContainerStyle={[frame, { paddingTop: s(3) }]} keyboardShouldPersistTaps="handled"><Search q={q} setQ={setQ} h={h} onClose={() => setQ(null)} /></ScrollView>;
+  if (q !== null) return <ScrollView contentContainerStyle={[frame, { paddingTop: s(3) }]} keyboardShouldPersistTaps="handled"><OneBox q={q} setQ={setQ} onClose={() => setQ(null)} onFolder={h.menu.folder} /></ScrollView>;
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       <View style={[wide, { flexDirection: "row", alignItems: "center", paddingTop: s(2) }]}>
         <View style={{ flex: 1 }}><Clock /><Text style={small}>{today()}</Text><SyncDot /></View>
-        {!side && <Head h={h} ask={!chat()} /* the Ask bar below is the way in */ />}
+        {!side && <Head h={h} />}
       </View>
       {w > 0 && (
         <ScrollView ref={pager as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={64} onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / w))} style={{ flex: 1 }}>
           {pages.map((apps, i) => (
-            <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[wide, { paddingTop: s(4), paddingBottom: chat() ? 190 : 130, gap: s(3) }]}>
+            <ScrollView key={i} style={{ width: w }} showsVerticalScrollIndicator={false} contentContainerStyle={[wide, { paddingTop: s(4), paddingBottom: 190, gap: s(3) }]}>
               {i === 0 && <HomeNotes h={h} />}
               {i === 0 && (stats.length > 0 || next) && (
                 <View style={{ flexDirection: "row", gap: s(3) }}>
@@ -200,6 +164,8 @@ function Springboard({ h }: { h: Home }) {
               )}
               <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
                 {apps.map((x) => (isApp(x) ? <AppTile key={x.utopia.id} a={x} h={h} w={cell} size={gm.icon} labels={labels} /> : <FolderTile key={x.id} f={x} h={h} w={cell} size={gm.icon} labels={labels} />))}
+                {i === 0 && h.games.map((g) => <GameTile key={g.key} g={g} w={cell} size={gm.icon} />)}
+                {i === pages.length - 1 && <Tile label={tw("Games")} dim width={cell} onPress={() => router.push("/games")}><Icon dashed size={gm.icon}>{glyph("sports-esports", 26, c.muted)}</Icon></Tile>}
                 {i === pages.length - 1 && !hidden("discover") && <Tile label={tr("launch.getMore")} accessibilityLabel={tr("nav.discover")} dim width={cell} onPress={() => router.push("/discover")}><Icon dashed size={gm.icon}>{glyph("add", 26, c.muted)}</Icon></Tile>}
               </View>
             </ScrollView>
@@ -207,16 +173,54 @@ function Springboard({ h }: { h: Home }) {
         </ScrollView>
       )}
       <View style={{ position: "absolute", left: 0, right: 0, bottom: s(4), alignItems: "center", gap: s(3) }} pointerEvents="box-none">
-        <View style={{ maxWidth: 520, width: "100%" }}><AskBar /></View>
+        <View style={{ maxWidth: 520, width: "100%" }}><BoxBar onPress={() => setQ("")} /></View>
         {pages.length > 1 && <View style={{ flexDirection: "row", gap: s(2) }}>{pages.map((_, i) => <Pressable key={i} onPress={() => pager.current?.scrollTo({ x: i * w, animated: !still })} hitSlop={s(3)} accessibilityLabel={tw("Page {n}", { n: i + 1 })} style={{ padding: s(2) }}><View style={{ width: 6, height: 6, borderRadius: r.pill, backgroundColor: i === page ? c.text : c.border }} /></Pressable>)}</View>}
-        {!side && <View style={{ flexDirection: "row", gap: s(2), padding: s(1.5), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>{/* six fit inside the Ask bar's width on a phone */}
+        {!side && <View style={{ flexDirection: "row", gap: s(2), padding: s(1.5), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
           {h.favorites.map((a) => <Pressable key={a.utopia.id} onPress={() => go(a.utopia.id)} {...held(() => h.menu.app(a))} accessibilityLabel={a.name}><AppIcon app={a} size={48} /></Pressable>)}
-          {([["search", tr("launch.search"), () => setQ("")], ["add", tr("nav.create"), () => router.push("/create")]] as const).map(([icon, label, on]) => (
-            <Pressable key={label} role="button" onPress={on} accessibilityLabel={label}><Icon size={48}>{glyph(icon, 24, c.text)}</Icon></Pressable>
-          ))}
         </View>}
       </View>
     </View>
+  );
+}
+
+/** A big tile you reach with a remote: the icon, its name, a note under it. */
+const BigTile = ({ label, note, first, onPress, onHold, children }: { label: string; note?: string; first?: boolean; onPress: () => void; onHold?: () => void; children: ReactNode }) => (
+  <Pressable role="button" {...(first && ({ dataSet: { tvFirst: "1" } } as object))} accessibilityLabel={label} onPress={onPress} {...held(onHold)} style={{ width: 240, minHeight: 168, alignItems: "center", justifyContent: "center", gap: s(2), padding: s(4), borderRadius: r.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+    {children}
+    <Text numberOfLines={2} style={{ color: c.text, fontSize: t.lg, fontWeight: "600", textAlign: "center" }}>{label}</Text>
+    {note ? <Text numberOfLines={1} style={small}>{note}</Text> : null}
+  </Pressable>
+);
+const MEDIA = /\b(music|movies?|anime|shows?|podcasts?|audio\w*|video|film|photo\w*|radio|playlists?|watch\w*|tv)\b/i, GAMEY = /\b(games?|puzzle\w*|trivia|quiz|play)\b/i;
+const Shelf2 = ({ title, children }: { title: string; children: ReactNode }) => (
+  <View style={{ gap: s(3) }}><Text style={{ color: c.text, fontSize: t.xl, fontWeight: "700" }}>{title}</Text><View style={{ flexDirection: "row", flexWrap: "wrap", gap: s(4) }}>{children}</View></View>
+);
+
+/** TV: big tiles in rows for a remote (docs/decisions/0034-tv.md). Games, media and live play first, then every app. */
+function TvHome({ h }: { h: Home }) {
+  const play = h.ranked.filter((a) => GAMEY.test(`${a.utopia.id} ${a.name}`)).slice(0, 8), watch = h.ranked.filter((a) => MEDIA.test(`${a.utopia.id} ${a.name}`) && !play.includes(a)).slice(0, 8), games = installedGames().slice(0, 8);
+  const app = (a: UtopiaPackage) => <BigTile key={a.utopia.id} label={a.name} onPress={() => go(a.utopia.id)} onHold={() => h.menu.app(a)}><AppIcon app={a} size={88} /></BigTile>;
+  const tool = (label: string, icon: string, to: string, note?: string) => <BigTile key={to} label={label} note={note} first={to.startsWith("/discover?")} onPress={() => router.push(to as never)}><Icon size={88}>{glyph(icon, 44, c.accent)}</Icon></BigTile>;
+  return (
+    <ScrollView contentContainerStyle={{ padding: s(6), gap: s(8) }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: s(6) }}>
+        {tool(tr("launch.box"), "search", "/find")}
+        {tool(tr("nav.inbox"), h.news ? "notifications-active" : "notifications-none", "/inbox")}
+        {tool(tr("settings.title"), "settings", "/settings")}
+        <View style={{ flex: 1, alignItems: "flex-end" }}><Clock /><Text style={small}>{today()}</Text></View>
+      </View>
+      <Shelf2 title={tw("Play")}>
+        {tool(tw("Games"), "sports-esports", "/discover?cat=Games")}
+        {games.map((g) => <BigTile key={g.id} label={g.entry.name} onPress={() => router.push({ pathname: "/game/[id]", params: { id: g.id } })}><Icon size={88}>{glyph("sports-esports", 44, c.accent)}</Icon></BigTile>)}
+        {play.map(app)}
+      </Shelf2>
+      <Shelf2 title={tw("Live play")}>{tool(tw("Host a room"), "qr-code-2", "/live", tw("Phones join, or act as the remote"))}</Shelf2>
+      {watch.length > 0 && <Shelf2 title={tw("Watch and listen")}>{watch.map(app)}</Shelf2>}
+      <Shelf2 title={tr("launch.all")}>
+        {h.ranked.map(app)}
+        {!hidden("discover") && tool(tr("launch.getMore"), "add", "/discover")}
+      </Shelf2>
+    </ScrollView>
   );
 }
 
@@ -235,7 +239,7 @@ function IndexPage({ h }: { h: Home }) {
         </View>
         <Head h={h} />
       </View>
-      <View style={{ marginTop: s(4) }}><Search q={q} setQ={setQ} h={h} /></View>
+      <View style={{ marginTop: s(4) }}><OneBox q={q} setQ={setQ} onFolder={h.menu.folder} /></View>
       {!q && (
         <>
           <HomeNotes h={h} />
@@ -251,10 +255,12 @@ function IndexPage({ h }: { h: Home }) {
           )}
           <Section bare title={tr("launch.pinned")}>
             {h.favorites.map((a) => { const w = h.widgetOf(a); return <AppRow key={a.utopia.id} a={a} h={h} right={w ? `${w.stats[0].value} ${w.stats[0].label.toLowerCase()}` : undefined} />; })}
+            {h.games.map((g) => <Row line key={g.key} left={<Icon color={g.accent} size={32}>{glyph("sports-esports", 18, c.accentText)}</Icon>} title={g.name} onPress={() => playGame(g)} onLongPress={() => (togglePin(g.key), router.replace("/"))} />)}
           </Section>
           <Section bare title={`${tr("launch.all")} · ${h.apps.length}`}>
             {h.loose.filter((a) => !h.favorites.includes(a)).map((a) => <AppRow key={a.utopia.id} a={a} h={h} right={ago(h, a)} />)}
             {h.shelves.map((f) => <Fold key={f.id} f={f} onHold={() => h.menu.folder(f)} row={(a) => <AppRow a={a} h={h} right={ago(h, a)} />} />)}
+            <Row line left={glyph("sports-esports", 22, c.accent)} title={tw("Games")} onPress={() => router.push("/games")} />
             {!hidden("discover") && <Row line left={glyph("add", 22, c.accent)} title={tr("launch.getMoreTools")} onPress={() => router.push("/discover")} />}
           </Section>
         </>
@@ -269,16 +275,18 @@ function Command({ h }: { h: Home }) {
   return (
     <ScrollView contentContainerStyle={[frame, { paddingTop: s(3), paddingBottom: s(15), gap: s(3) }]} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-        <Head h={h} ask={false} />
+        <Head h={h} />
       </View>
       <Text style={{ color: c.text, fontSize: t.xl, fontWeight: "700", textAlign: "center", marginTop: s(6) }}>{tr("launch.what")}</Text>
-      <Search q={q} setQ={setQ} h={h} />
+      <OneBox q={q} setQ={setQ} onFolder={h.menu.folder} />
       {!q && (
         <>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: s(2) }}>
-            {([[tr("launch.askAI"), "auto-awesome", "/chat"], [tr("launch.scan"), "qr-code-scanner", "/scan"], [tr("nav.create"), "add", "/create"], [tr("launch.discover"), "apps", "/discover"]] as const).filter(([, , to]) => !hiddenRoute(to)).map(([label, icon, to]) => (
+            {([[tr("launch.scan"), "qr-code-scanner", "/scan"], [tr("launch.discover"), "apps", "/discover"]] as const).filter(([, , to]) => !hiddenRoute(to)).map(([label, icon, to]) => (
               <Btn key={to} small icon={icon} label={label} onPress={() => router.push(to)} />
             ))}
+            <Btn small icon="sports-esports" label={tw("Games")} onPress={() => router.push("/games")} />
+            {h.games.map((g) => <Btn key={g.key} small icon="casino" label={g.name} onPress={() => playGame(g)} />)}
           </View>
           {h.recent.length > 0 && (
             <Section bare title={tr("launch.recent")}>
@@ -300,8 +308,8 @@ function Command({ h }: { h: Home }) {
 /** Home: one of three layouts (Settings → Home screen). Long-press (or right-click) any app for its menu: Pin, Move to a folder, Share, Remove. */
 export default function Home() {
   const h = useHome(), [style, setStyle] = useState(homeStyle());
-  useFocusEffect(useCallback(() => setStyle(homeStyle()), []));
-  const Layout = { springboard: Springboard, index: IndexPage, command: Command }[style] ?? Springboard;
+  useFocusEffect(useCallback(() => { setStyle(homeStyle()); return seenGlobe; }, [])); // the first-run globe goes once you have left Home
+  const Layout = isTV() ? TvHome : ({ springboard: Springboard, index: IndexPage, command: Command }[style] ?? Springboard);
   const one = soloLive(library.get), back = one ? library.get(one) : null; // shown as one app, opened from its menu: the way back
   const bg = homeBackground(); // your wallpaper: a colour or an image behind every layout
   return (

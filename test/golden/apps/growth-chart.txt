@@ -1,7 +1,7 @@
 # growth-chart — Growth Chart
 
 ## data
-start #52658dca2b measurements:[3] draft:object ui:object view:object
+start #10a0e7c169 measurements:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-01","height":132,"id":"s1","kid":"Sa…#0ec5119328
 computed /view/s/count = 3
 computed /view/s/total = 342
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 342
 reload same; reopen same
 without /measurements: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📏 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/date = "2026-11-01"
   /draft/height = 132
@@ -91,16 +91,16 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Measurement deleted"]
-  headless ok "Measurement deleted" unchanged
+  headless ok "Measurement deleted" #67e19d7b69
 save button={} toast=["Child is required"]
-  headless ok "Child is required" unchanged
+  headless ok "Child is required" #67e19d7b69
 share button={} native=[["share","📏 Growth Chart\n• Sam\n• Ava\n• Leo"]]
 
 ## expressions ×19

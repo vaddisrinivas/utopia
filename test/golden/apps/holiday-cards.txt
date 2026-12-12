@@ -1,14 +1,14 @@
 # holiday-cards — Holiday Cards
 
 ## data
-start #29056f1d66 recipients:[3] draft:object ui:object view:object
+start #cfe3a663c3 recipients:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"address":"12 Oak Rd, Leeds","id":"s1","name":"Aunt …#89a04d1e76
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"National","value":2},{"label":"Abroad","value":1}]
 reload same; reopen same
 without /recipients: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/address = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,21 +92,21 @@ edit button={"id":"s1"} →edit
   /draft/region = "National"
   /draft/sent = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Recipient deleted"]
-  headless ok "Recipient deleted" unchanged
+  headless ok "Recipient deleted" #67e19d7b69
 save button={} toast=["Recipient is required"]
-  headless ok "Recipient is required" unchanged
+  headless ok "Recipient is required" #67e19d7b69
 share button={} native=[["share","💌 Holiday Cards\n• Aunt Meera\n• Cousin Ana\n• The Hendersons"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /recipients/0/sent = false
   /view/list/0/sent = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["💌 Hol…#1c087e1862 → "💌 Holiday Cards\n• Aunt Meera\n• Cousin Ana\n• The Hendersons"

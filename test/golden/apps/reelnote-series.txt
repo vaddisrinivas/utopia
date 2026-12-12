@@ -1,7 +1,7 @@
 # reelnote-series — Series Tracker
 
 ## data
-start #a8a3df2d2c seriess:[3] draft:object ui:object view:object
+start #c99ef4b052 seriess:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"ep":1,"id":"s2","season":2,"show":"Severance","stat…#d8a00ea1b2
 computed /view/s/count = 3
 computed /view/s/total = 8
@@ -9,7 +9,7 @@ computed /view/s/avg = 2.7
 computed /view/chart = [{"label":"Watching","value":3},{"label":"Paused","val…#782f1340f8
 reload same; reopen same
 without /seriess: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/ep = 1
   /draft/id = "s2"
@@ -76,13 +76,13 @@ edit button={"id":"s2"} →edit
   /draft/show = "Severance"
   /draft/status = "Paused"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Series deleted"]
-  headless ok "Series deleted" unchanged
+  headless ok "Series deleted" #67e19d7b69
 save button={} toast=["Show is required"]
-  headless ok "Show is required" unchanged
+  headless ok "Show is required" #67e19d7b69
 share button={} native=[["share","📺 Series Tracker\n• Severance\n• Slow Horses\n• Ted Lasso"]]
 
 ## expressions ×14

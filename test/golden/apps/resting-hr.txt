@@ -1,7 +1,7 @@
 # resting-hr — Resting Heart Rate
 
 ## data
-start #7c1d995876 readings:[6] draft:object ui:object view:object
+start #7342199c5b readings:[6] draft:object ui:object view:object $me:object
 computed /view/today = "2026-03-14"
 computed /view/week_start = "2026-03-08"
 computed /view/month_start = "2026-02-13"
@@ -26,7 +26,7 @@ computed /view/s/due_status = "Due now"
 computed /view/s/next_action = "Measure before getting out of bed, then add today's BPM."
 reload same; reopen same
 without /readings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -137,9 +137,9 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 clear_search button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"r6"} →edit
   /draft/bpm = 55
   /draft/confirmed = true
@@ -147,19 +147,19 @@ edit button={"id":"r6"} →edit
   /draft/id = "r6"
   /draft/note = "Easy morning"
   /ui/editing = "r6"
-  headless ok "Done" #879b368305
+  headless ok "Done" #7bd08d8ffd
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remind button={} toast=["Reminder set for tomorrow morning"] native=[["notify",{"body":"Measure your resting heart rate before getting out of bed.","inSeconds":75600,"title":"Morning RHR"}]]
-  headless ok "Reminder set for tomorrow morning" unchanged
+  headless ok "Reminder set for tomorrow morning" #67e19d7b69
 remove button={} toast=["Reading deleted"]
-  headless ok "Reading deleted" unchanged
+  headless ok "Reading deleted" #67e19d7b69
 save button={} toast=["Enter a realistic resting BPM from 40 to 100."]
-  headless ok "Enter a realistic resting BPM from 40 to 100." unchanged
+  headless ok "Enter a realistic resting BPM from 40 to 100." #67e19d7b69
 set_bpm button={"bpm":54} native=[["haptic",null]]
   /draft/bpm = 54
-  headless ok "Done" #846150ac83
+  headless ok "Done" #320b8d14f3
 
 ## expressions ×40
 {"@call":"addDays","args":{"date":{"@path"…#2e0fc5707c → "2026-02-13"

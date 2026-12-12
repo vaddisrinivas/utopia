@@ -1,7 +1,7 @@
 # caffeine-tracker — Caffeine Tracker
 
 ## data
-start #5089ecebe0 cups:[3] draft:object ui:object view:object
+start #3ba47ec5f6 cups:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-04","drink":"Cold brew","id":"s3","m…#0e0bd27cff
 computed /view/s/count = 3
 computed /view/s/total = 390
@@ -11,7 +11,7 @@ computed /view/s/week = 390
 computed /view/chart = [{"label":"Morning","value":120},{"label":"Midday","va…#c1654d318b
 reload same; reopen same
 without /cups: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"☕ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-04"
   /draft/drink = "Cold brew"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/time = "Afternoon"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Cup deleted"]
-  headless ok "Cup deleted" unchanged
+  headless ok "Cup deleted" #67e19d7b69
 save button={} toast=["Drink is required"]
-  headless ok "Drink is required" unchanged
+  headless ok "Drink is required" #67e19d7b69
 share button={} native=[["share","☕ Caffeine Tracker\n• Cold brew\n• Flat white\n• Matcha"]]
 
 ## expressions ×20

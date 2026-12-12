@@ -1,7 +1,7 @@
 # fuel-budget — Fuel Budget
 
 ## data
-start #36df2b9602 spends:[3] draft:object ui:object view:object
+start #a0e6c03261 spends:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":25,"date":"2026-12-09","id":"s3","note":"Erra…#43fa4d1907
 computed /view/s/count = 3
 computed /view/s/total = 145
@@ -11,7 +11,7 @@ computed /view/s/week = 145
 computed /view/chart = [{"label":"Commute","value":48},{"label":"Trip","value…#eeb84843a2
 reload same; reopen same
 without /spends: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💸 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cost = 25
   /draft/date = "2026-12-09"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/type = "Errands"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Spend deleted"]
-  headless ok "Spend deleted" unchanged
+  headless ok "Spend deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","💸 Fuel Budget\n• Errands\n• Weekend trip\n• Commute week"]]
 
 ## expressions ×20

@@ -1,7 +1,7 @@
 # sneaker-drops — Sneaker Drops
 
 ## data
-start #ee21ae4eee drops:[3] draft:object ui:object view:object
+start #2eafc60b0b drops:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"entered":false,"id":"s3","release":"2026-12-12","re…#94a2178e3e
 computed /view/s/count = 3
 computed /view/s/total = 470
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /drops: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/photo = ∅
@@ -94,22 +94,22 @@ edit button={"id":"s3"} →edit
   /draft/retail = 100
   /draft/shoe = "Samba OG"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/release = "2026-03-14"
-  headless ok "Done" #e055fc5a72
+  headless ok "Done" #499f126848
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Drop deleted"]
-  headless ok "Drop deleted" unchanged
+  headless ok "Drop deleted" #67e19d7b69
 save button={} toast=["Sneaker is required"]
-  headless ok "Sneaker is required" unchanged
+  headless ok "Sneaker is required" #67e19d7b69
 share button={} native=[["share","📅 Sneaker Drops\n• Samba OG\n• Jordan 4 Military\n• Asics Gel-Kayano"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /drops/2/entered = true
   /view/list/0/entered = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#571cdd745f → false

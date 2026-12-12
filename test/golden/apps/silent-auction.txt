@@ -1,7 +1,7 @@
 # silent-auction — Silent Auction
 
 ## data
-start #be18d6f437 lots:[3] draft:object ui:object view:object
+start #4c96da1b77 lots:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bid":90,"bidder":"Esa","id":"s3","item":"Dinner for…#330609897d
 computed /view/s/count = 3
 computed /view/s/total = 460
@@ -9,7 +9,7 @@ computed /view/s/avg = 153.3
 computed /view/s/done = 1
 reload same; reopen same
 without /lots: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,26 +69,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/bid = 90
   /draft/bidder = "Esa"
   /draft/id = "s3"
   /draft/item = "Dinner for 4"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Lot deleted"]
-  headless ok "Lot deleted" unchanged
+  headless ok "Lot deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🔔 Silent Auction\n• Dinner for 4\n• Signed jersey\n• Spa day"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /lots/2/sold = true
   /view/list/0/sold = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🔔 Sil…#d00bb0e2be → "🔔 Silent Auction\n• Dinner for 4\n• Signed jersey\n• Spa day"

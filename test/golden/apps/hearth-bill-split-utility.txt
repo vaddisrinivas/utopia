@@ -1,7 +1,7 @@
 # hearth-bill-split-utility — Utility Split
 
 ## data
-start #769107e2c6 bills:[3] draft:object ui:object view:object
+start #081eaedf95 bills:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":60,"bill":"Internet","due":"2026-12-05","id…#2943b8e12b
 computed /view/s/count = 3
 computed /view/s/total = 210
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /bills: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"➗ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/amount = 60
   /draft/bill = "Internet"
@@ -95,22 +95,22 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Bill deleted"]
-  headless ok "Bill deleted" unchanged
+  headless ok "Bill deleted" #67e19d7b69
 save button={} toast=["Bill is required"]
-  headless ok "Bill is required" unchanged
+  headless ok "Bill is required" #67e19d7b69
 share button={} native=[["share","➗ Utility Split\n• Internet\n• Electric\n• Water"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /bills/2/paid = false
   /view/list/0/paid = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

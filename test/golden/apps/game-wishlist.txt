@@ -1,7 +1,7 @@
 # game-wishlist — Game Wishlist
 
 ## data
-start #69e8534935 games:[3] draft:object ui:object view:object
+start #842771962a games:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"game":"Astro Bot","id":"s3","owned":false,"platform…#ef48707136
 computed /view/s/count = 3
 computed /view/s/total = 90
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"PC","value":20},{"label":"Switch","value":4…#e0c04b3be6
 reload same; reopen same
 without /games: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/game = "Astro Bot"
   /draft/id = "s3"
   /draft/platform = "PS5"
   /draft/target = 30
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Game deleted"]
-  headless ok "Game deleted" unchanged
+  headless ok "Game deleted" #67e19d7b69
 save button={} toast=["Game is required"]
-  headless ok "Game is required" unchanged
+  headless ok "Game is required" #67e19d7b69
 share button={} native=[["share","🛒 Game Wishlist\n• Astro Bot\n• Metroid Prime 4\n• Silksong"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /games/2/owned = true
   /view/list/0/owned = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🛒 Gam…#fc116568b7 → "🛒 Game Wishlist\n• Astro Bot\n• Metroid Prime 4\n• Silksong"

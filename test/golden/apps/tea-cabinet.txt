@@ -1,7 +1,7 @@
 # tea-cabinet — Tea Cabinet
 
 ## data
-start #710264e78c teas:[3] draft:object ui:object view:object
+start #2becef7b29 teas:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","low":true,"tea":"Assam","temp":95,"type":…#2c874caa28
 computed /view/s/count = 3
 computed /view/s/total = 260
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Green","value":75},{"label":"Black","value"…#3c6d57c270
 reload same; reopen same
 without /teas: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/low = true
@@ -88,21 +88,21 @@ edit button={"id":"s2"} →edit
   /draft/temp = 95
   /draft/type = "Black"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Tea deleted"]
-  headless ok "Tea deleted" unchanged
+  headless ok "Tea deleted" #67e19d7b69
 save button={} toast=["Tea is required"]
-  headless ok "Tea is required" unchanged
+  headless ok "Tea is required" #67e19d7b69
 share button={} native=[["share","🍵 Tea Cabinet\n• Assam\n• Sencha\n• Tieguanyin"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /teas/1/low = false
   /view/list/0/low = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["🍵 Tea…#9b0a6d3180 → "🍵 Tea Cabinet\n• Assam\n• Sencha\n• Tieguanyin"

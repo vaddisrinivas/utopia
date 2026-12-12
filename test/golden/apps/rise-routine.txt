@@ -1,7 +1,7 @@
 # rise-routine — Rise
 
 ## data
-start #f2b00932fd steps:[6] log:[9] cfg:object draft:object ui:object view:object
+start #4dbef007f9 steps:[6] log:[9] cfg:object draft:object ui:object view:object $me:object
 computed /view/cur = {"done":false,"icon":"💧","id":"s0","mins":1,"title":"Glass of water"}
 computed /view/doneN = 0
 computed /view/n = 6
@@ -12,7 +12,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/todayDone = 0
 reload same; reopen same
 without /steps: filled
-migrate 0→1: /$golden = 27; /$version = 1
+migrate 0→1: /$golden = 31; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,9 +78,9 @@ newer data kept: 2
 
 ## actions
 add button={} toast=["Name the step"]
-  headless ok "Name the step" unchanged
+  headless ok "Name the step" #67e19d7b69
 alarm button={} toast=["Tomorrow at 06:45"] native=[["notify",{"at":"2026-03-15T06:45","body":"6 steps · 17 minutes. Start when you're up.","title":"🌅 Rise"}]]
-  headless ok "Tomorrow at 06:45" unchanged
+  headless ok "Tomorrow at 06:45" #67e19d7b69
 next button={}
 remove button={"id":"s0"}
   /steps = [{"done":false,"icon":"🧘","id":"s1","mins":5,"title":"…#a52e870fa2
@@ -91,9 +91,9 @@ remove button={"id":"s0"}
   /view/left = 16
   /view/mins = 16
   /view/n = 5
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 reset button={} toast=["Fresh morning"]
-  headless ok "Fresh morning" unchanged
+  headless ok "Fresh morning" #67e19d7b69
 skip button={} toast=["Skipped"]
   /steps/0/done = true
   /view/cur/icon = "🧘"
@@ -102,7 +102,7 @@ skip button={} toast=["Skipped"]
   /view/cur/title = "Stretch"
   /view/doneN = 1
   /view/left = 16
-  headless ok "Skipped" #eb3c974c62
+  headless ok "Skipped" #721689372e
 start button={} native=[["awake",null],["speak","Glass of water. 1 min."],["haptic",null]]
   /ui/end = "2026-03-14T15:10:26.000Z"
   /ui/run = true
@@ -115,7 +115,7 @@ toggle button={"done":false,"id":"s0"}
   /view/cur/title = "Stretch"
   /view/doneN = 1
   /view/left = 16
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×32
 {"@call":"addSeconds","args":{"seconds":{"…#fd39edd305 → "2026-03-14T15:10:26.000Z"

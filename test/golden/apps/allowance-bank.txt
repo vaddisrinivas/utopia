@@ -1,7 +1,7 @@
 # allowance-bank — Allowance Bank
 
 ## data
-start #a5625e8277 entries:[4] draft:object ui:object view:object
+start #d5ca4f423f entries:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"amt":12,"date":"2026-12-06","id":"s4","kind":"Earne…#3044e3762f
 computed /view/s/count = 4
 computed /view/s/total = 43
@@ -11,7 +11,7 @@ computed /view/s/week = 43
 computed /view/chart = [{"label":"Earned","value":17},{"label":"Spent","value…#8403a72714
 reload same; reopen same
 without /entries: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏦 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/amt = 12
   /draft/date = "2026-12-06"
@@ -88,14 +88,14 @@ edit button={"id":"s4"} →edit
   /draft/remind = ∅
   /draft/what = "Lemonade stand"
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" unchanged
+  headless ok "Entry deleted" #67e19d7b69
 save button={} toast=["What is required"]
-  headless ok "What is required" unchanged
+  headless ok "What is required" #67e19d7b69
 share button={} native=[["share","🏦 Allowance Bank\n• Lemonade stand\n• Birthday card\n• Comic book\n• Chores"]]
 
 ## expressions ×20

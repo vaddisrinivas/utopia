@@ -1,7 +1,7 @@
 # goal-small-wins — Small Wins
 
 ## data
-start #ee1dd9c9a0 wins:[3] draft:object ui:object view:object
+start #20f68c9f14 wins:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-03","goal":"Money","id":"s3","points…#967a68eb60
 computed /view/s/count = 3
 computed /view/s/total = 10
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 10
 reload same; reopen same
 without /wins: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏅 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-03"
   /draft/goal = "Money"
@@ -84,14 +84,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/win = "Saved $50"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Win deleted"]
-  headless ok "Win deleted" unchanged
+  headless ok "Win deleted" #67e19d7b69
 save button={} toast=["Win is required"]
-  headless ok "Win is required" unchanged
+  headless ok "Win is required" #67e19d7b69
 share button={} native=[["share","🏅 Small Wins\n• Saved $50\n• Ran 5k\n• Wrote 500 words"]]
 
 ## expressions ×18

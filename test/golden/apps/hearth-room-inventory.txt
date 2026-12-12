@@ -1,7 +1,7 @@
 # hearth-room-inventory — Room Inventory
 
 ## data
-start #db07ce1d15 items:[3] draft:object ui:object view:object
+start #ee33ee7c07 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":"2025-01-15","id":"s2","item":"Laptop","roo…#9f50fa9282
 computed /view/s/count = 3
 computed /view/s/total = 2350
@@ -11,7 +11,7 @@ computed /view/s/week = 0
 computed /view/chart = [{"label":"Living","value":900},{"label":"Bedroom","va…#804d4d6de9
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -94,7 +94,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛋️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/bought = "2025-01-15"
   /draft/code = ∅
@@ -105,17 +105,17 @@ edit button={"id":"s2"} →edit
   /draft/room = "Bedroom"
   /draft/value = 1200
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/bought = "2026-03-14"
-  headless ok "Done" #9c650ccd13
+  headless ok "Done" #6a69d12867
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🛋️ Room Inventory\n• Laptop\n• Sofa\n• Mixer"]]

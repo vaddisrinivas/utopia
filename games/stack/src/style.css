@@ -1,0 +1,37 @@
+body { background: linear-gradient(180deg, var(--bg0, #1a1440), var(--bg1, #0b1020)) fixed; touch-action: none; }
+#app { height: 100%; display: grid; grid-template-columns: 1fr minmax(0, 440px) 1fr; grid-template-rows: auto 1fr auto; gap: 16px; padding: max(14px, env(safe-area-inset-top)) 20px max(14px, env(safe-area-inset-bottom)); }
+.top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand h1 { font-size: 22px; font-weight: 760; letter-spacing: .01em; white-space: nowrap; }
+.brand span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools { display: flex; align-items: center; gap: 8px; } #xr { display: contents; }
+.tools .btn { min-width: 44px; padding: 0 12px; }
+.well { grid-column: 2; position: relative; min-height: 0; }
+#c2d { width: 100%; height: 100%; }
+#c3d { position: absolute; inset: 0; } #c3d canvas { width: 100% !important; height: 100% !important; }
+#opp { position: absolute; right: 6px; top: 6px; width: 84px; height: 140px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+#flash { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 26px; font-weight: 800; letter-spacing: .02em; opacity: 0; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,.4); color: var(--accent); }
+#flash.on { opacity: 1; transform: translateY(-10px); transition: transform .5s, opacity .5s; }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.left { grid-column: 1; align-items: flex-end; } .right { grid-column: 3; align-items: flex-start; }
+.card { width: 168px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.card h3 { margin: 0 0 8px; font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.stat { font-size: 28px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.row { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-top: 4px; } .row b { color: var(--fg); font-variant-numeric: tabular-nums; }
+canvas.mini { width: 100%; height: 56px; display: block; }
+.keys { font-size: 12px; color: var(--muted); line-height: 1.9; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; color: var(--fg); }
+.pad { grid-column: 1 / -1; display: none; justify-content: center; gap: 10px; }
+.pad button { width: 62px; height: 56px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); font-size: 20px; }
+.phonebar { display: none; }
+@media (max-width: 760px) {
+  #app { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; gap: 10px; padding-left: 12px; padding-right: 12px; }
+  .left, .right { display: none; }
+  .well { grid-column: 1; }
+  .phonebar { display: grid; grid-template-columns: 54px 1fr 1fr 54px; gap: 8px; align-items: center; }
+  .phonebar .card { width: auto; padding: 6px 8px; border-radius: 12px; } .phonebar .card h3 { margin: 0 0 2px; font-size: 9px; } .phonebar .stat { font-size: 18px; } .phonebar canvas.mini { height: 34px; }
+  .pad { display: flex; }
+  .brand span { display: none; } .brand h1 { font-size: 19px; }
+  #opp { width: 64px; height: 108px; }
+  .tools .seg button { min-width: 40px; padding: 0 9px; } .tools .btn { min-width: 40px; padding: 0 9px; }
+}

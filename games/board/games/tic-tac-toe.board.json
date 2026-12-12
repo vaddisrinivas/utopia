@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "id": "tic-tac-toe",
+  "name": "Tic-Tac-Toe",
+  "tagline": "Three in a row. Quick and neat.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Crosses",
+      "Noughts"
+    ]
+  },
+  "rules": {
+    "module": "mnk",
+    "options": {
+      "w": 3,
+      "h": 3,
+      "k": 3
+    }
+  },
+  "look": {
+    "squares": [
+      "#e8e1d2",
+      "#e8e1d2"
+    ],
+    "frame": "#6b5b45",
+    "accent": "#e6a23c"
+  },
+  "text": {
+    "rules": [
+      "Take turns marking an empty square.",
+      "Three of your marks in a row, column or diagonal wins.",
+      "A full board is a draw."
+    ]
+  }
+}

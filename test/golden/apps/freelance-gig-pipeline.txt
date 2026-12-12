@@ -1,7 +1,7 @@
 # freelance-gig-pipeline — Gig Pipeline
 
 ## data
-start #3310e532b0 gigs:[3] draft:object ui:object view:object
+start #0341af8530 gigs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"due":"2026-12-02","gig":"Icon pack","id":"s3","rate…#d36c5fd932
 computed /view/s/count = 3
 computed /view/s/total = 2500
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Active","value":800},{"label":"Pitch","valu…#52ece27e44
 reload same; reopen same
 without /gigs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎨 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/due = "2026-12-02"
   /draft/gig = "Icon pack"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/stage = "Paid"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Gig deleted"]
-  headless ok "Gig deleted" unchanged
+  headless ok "Gig deleted" #67e19d7b69
 save button={} toast=["Gig is required"]
-  headless ok "Gig is required" unchanged
+  headless ok "Gig is required" #67e19d7b69
 share button={} native=[["share","🎨 Gig Pipeline\n• Icon pack\n• Logo set\n• Blog posts"]]
 
 ## expressions ×19

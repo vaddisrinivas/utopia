@@ -1,14 +1,14 @@
 # music-theory — Theory Concepts
 
 ## data
-start #0620d49ebe concepts:[3] draft:object ui:object view:object
+start #efd3654ef1 concepts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Scales","concept":"Circle of fifths","explai…#8508129780
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Scales","value":1},{"label":"Harmony","valu…#422e61bdc9
 reload same; reopen same
 without /concepts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/explain = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -84,19 +84,19 @@ edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/solid = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Concept deleted"]
-  headless ok "Concept deleted" unchanged
+  headless ok "Concept deleted" #67e19d7b69
 save button={} toast=["Concept is required"]
-  headless ok "Concept is required" unchanged
+  headless ok "Concept is required" #67e19d7b69
 share button={} native=[["share","🎵 Theory Concepts\n• Circle of fifths\n• Hemiola\n• Secondary dominants"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /concepts/0/solid = false
   /view/list/0/solid = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🎵 The…#f6e9677caa → "🎵 Theory Concepts\n• Circle of fifths\n• Hemi…#66b8a9bc94

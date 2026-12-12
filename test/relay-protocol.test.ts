@@ -2,7 +2,7 @@
 // rely on, so the relay can change underneath without the devices noticing. Runs against whatever relay.mts serves.
 import { createHash } from "node:crypto";
 import { parse } from "yaml";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -182,6 +182,51 @@ describe("/metrics", () => {
   });
 });
 
+describe("/signal/<room>/<box>: live play introductions (ADR 0032)", () => {
+  const ROOM = "7".repeat(32), A = "a1".repeat(8);
+  const post = (box: string, from: string, blob: string, room = ROOM) => call(`/signal/${room}/${box}`, { method: "POST", body: JSON.stringify({ from, blob }), headers: { "content-type": "application/json" } });
+  it("a room that was never made is 404, and a letter can't make one", async () => {
+    expect((await call(`/signal/${ROOM}/h?wait=0`)).status).toBe(404);
+    const r = await post("h", A, "ab");
+    expect([r.status, r.headers.get("x-relay-error")]).toEqual([404, "no such room"]);
+  });
+  it("the host makes it, a letter arrives, reading forgets what was read", async () => {
+    expect((await call(`/signal/${ROOM}`, { method: "PUT" })).status).toBe(200);
+    expect(await json(await post("h", A, "abcd"))).toEqual({ status: 200, body: { n: 1 } });
+    expect(await json(await post("h", A, "ef"))).toEqual({ status: 200, body: { n: 2 } });
+    expect((await json(await call(`/signal/${ROOM}/h?after=0`))).body).toEqual({ msgs: [{ n: 1, from: A, blob: "abcd" }, { n: 2, from: A, blob: "ef" }] });
+    expect((await json(await call(`/signal/${ROOM}/h?after=1`))).body).toEqual({ msgs: [{ n: 2, from: A, blob: "ef" }] });
+    expect((await json(await call(`/signal/${ROOM}/h?after=2`))).body).toEqual({ msgs: [] });
+    expect((await json(await call(`/signal/${ROOM}/h?after=0`))).body).toEqual({ msgs: [] }); // forgotten
+  });
+  it("a read waits for a letter and answers the moment it comes, or empty at the end of the wait", async () => {
+    const t = Date.now(), slow = call(`/signal/${ROOM}/${A}?after=0&wait=5000`);
+    await new Promise((r) => setTimeout(r, 100));
+    await post(A, "h", "0102");
+    expect((await json(await slow)).body).toEqual({ msgs: [{ n: 1, from: "h", blob: "0102" }] });
+    expect(Date.now() - t).toBeLessThan(2000);
+    const t2 = Date.now();
+    expect((await json(await call(`/signal/${ROOM}/${A}?after=1&wait=150`))).body).toEqual({ msgs: [] });
+    expect(Date.now() - t2).toBeGreaterThanOrEqual(140);
+  });
+  it("refuses what isn't a letter, a letter that is too big, and a full mailbox or room", async () => {
+    expect((await post("h", "x", "ab")).status).toBe(400); // from isn't a box id
+    expect((await post("h", A, "not hex")).status).toBe(400);
+    expect((await post("h", A, "ab".repeat(9000))).status).toBe(413);
+    expect((await call(`/signal/${ROOM}/nope`)).status).toBe(404); // not a box id: no route
+    const R2 = "8".repeat(32);
+    await call(`/signal/${R2}`, { method: "PUT" });
+    for (let i = 0; i < 64; i++) await post("h", A, "ab", R2);
+    const full = await post("h", A, "ab", R2);
+    expect([full.status, full.headers.get("x-relay-error")]).toEqual([429, "this mailbox is full"]);
+    for (let i = 0; i < 15; i++) expect((await post(i.toString(16).padStart(16, "0"), A, "ab", R2)).status).toBe(200);
+    expect((await post("f".repeat(16), A, "ab", R2)).status).toBe(429); // 17th mailbox
+  });
+  it("is memory only: nothing about a room reaches the data directory", async () => {
+    expect(readdirSync(dir).filter((f) => f.includes("7".repeat(8)))).toEqual([]);
+  });
+});
+
 describe("/health and the OpenAPI description", () => {
   it("GET /health is 200 {ok:true}", async () => {
     expect(await json(await call(`/health`))).toEqual({ status: 200, body: { ok: true } });
@@ -189,7 +234,7 @@ describe("/health and the OpenAPI description", () => {
   it("docs/reference/relay-openapi.yaml names every route", async () => {
     const doc = parse(readFileSync(new URL("../docs/reference/relay-openapi.yaml", import.meta.url), "utf8")) as { openapi: string; paths: Record<string, Record<string, unknown>> };
     expect(doc.openapi).toMatch(/^3\./);
-    expect(Object.keys(doc.paths).sort()).toEqual(["/fwd", "/health", "/hook/{id}", "/metrics", "/p/{id}", "/p/{id}.ics", "/p/{id}.json", "/p/{id}.rss", "/s/{id}"]);
+    expect(Object.keys(doc.paths).sort()).toEqual(["/fwd", "/health", "/hook/{id}", "/metrics", "/p/{id}", "/p/{id}.ics", "/p/{id}.json", "/p/{id}.rss", "/s/{id}", "/signal/{room}", "/signal/{room}/{box}"]);
     expect(Object.keys(doc.paths["/s/{id}"]!)).toEqual(expect.arrayContaining(["get", "put"]));
   });
 });

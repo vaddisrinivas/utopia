@@ -1,7 +1,7 @@
 # water-bottle-refills — Bottle Refills
 
 ## data
-start #afb0ad10b6 refills:[3] draft:object ui:object view:object
+start #fb53fb2885 refills:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-02","id":"s3","ml":600,"name":"Gym s…#b4983e6056
 computed /view/s/count = 3
 computed /view/s/total = 2100
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /refills: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,11 +77,11 @@ bump button={"id":"s3","v":600} native=[["haptic",null]]
   /view/list/0/ml = 601
   /view/s/avg = 700.3
   /view/s/total = 2101
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍼 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-02"
   /draft/id = "s3"
@@ -89,14 +89,14 @@ edit button={"id":"s3"} →edit
   /draft/name = "Gym shaker"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Refill deleted"]
-  headless ok "Refill deleted" unchanged
+  headless ok "Refill deleted" #67e19d7b69
 save button={} toast=["Bottle is required"]
-  headless ok "Bottle is required" unchanged
+  headless ok "Bottle is required" #67e19d7b69
 share button={} native=[["share","🍼 Bottle Refills\n• Gym shaker\n• Steel bottle\n• Steel bottle"]]
 
 ## expressions ×19

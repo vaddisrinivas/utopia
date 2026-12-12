@@ -1,14 +1,14 @@
 # address-change — Address Change
 
 ## data
-start #cd8a3b7cac accounts:[4] draft:object ui:object view:object
+start #647b7c0c25 accounts:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","kind":"Bank","note":"Online form","org":"…#3367d1f2f4
 computed /view/s/count = 4
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Bank","value":1},{"label":"Utility","value"…#1da2445b31
 reload same; reopen same
 without /accounts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,7 +69,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/kind = "Bank"
@@ -77,19 +77,19 @@ edit button={"id":"s1"} →edit
   /draft/org = "Bank"
   /draft/updated = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Account deleted"]
-  headless ok "Account deleted" unchanged
+  headless ok "Account deleted" #67e19d7b69
 save button={} toast=["Organisation is required"]
-  headless ok "Organisation is required" unchanged
+  headless ok "Organisation is required" #67e19d7b69
 share button={} native=[["share","📬 Address Change\n• Bank\n• Car insurance\n• Driving licence\n• Electric supplier"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /accounts/0/updated = false
   /view/list/0/updated = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["📬 Add…#d5acf2e36d → "📬 Address Change\n• Bank\n• Car insurance\n• …#768cd35d5c

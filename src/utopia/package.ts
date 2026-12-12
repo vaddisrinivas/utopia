@@ -1,4 +1,4 @@
-import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePointer, type CatalogSpec, type JsonObject } from "../a2ui";
+import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePointer, setAt, type CatalogSpec, type JsonObject } from "../a2ui";
 import { aboutProblems } from "./about";
 import { blockMap, blocksProblems, expandMessages } from "../renderer/blocks";
 import { connectorProblems } from "./connector";
@@ -10,10 +10,10 @@ import { authoringLint, isExtensionKey } from "./authoring";
 import { missing, modelOf, modelProblems, problems, flat } from "./model";
 import { knownType, TYPE_IDS, typeAccepts, typeShape } from "./types";
 import { contributesProblems, pointersOf } from "./contributes";
-import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM } from "../../packages/spec/src/format";
+import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM, SETTING_TYPES, type SettingField } from "../../packages/spec/src/format";
 import "../../packages/native/catalog";
 import { NATIVE as NATIVES } from "../../packages/native/registry";
-export { type Op, type UtopiaMeta, CATEGORIES, type Category, categoryOf, EXTRA_CATEGORIES, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY,  CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, type Repeat, repeatOf, SCREEN, needsScreen, scheduleOf, schedules, connectorAsks } from "../../packages/spec/src/format";
+export { type Op, type UtopiaMeta, CATEGORIES, type Category, categoryOf, EXTRA_CATEGORIES, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY,  CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, type Repeat, repeatOf, SCREEN, needsScreen, scheduleOf, schedules, connectorAsks, type SettingField } from "../../packages/spec/src/format";
 /** Op → the permission it needs (null: none), derived from the native registry (packages/native/registry.ts): each native says its own. */
 export const NATIVE = NATIVES as Record<string, Permission | null | undefined>;
 /** The host's gate for every native call: declared permission, and for fetch an https URL on a declared host. Null = allowed. */
@@ -88,7 +88,15 @@ const TEXT_ROLES = ["text", "muted", "accent", "danger", "good", "warn", "onFill
 const creates = (p: UtopiaPackage) => p.messages.flatMap((m) => ("createSurface" in m ? [m.createSurface] : []));
 export const surfaces = (p: UtopiaPackage) => creates(p).map((s) => s.surfaceId);
 /** The starting data is at the app's dataVersion, so data first saved from it (a workflow, the share sheet, a fresh install) runs no migrations. */
-export const initialData = (p: UtopiaPackage): JsonObject => Object.assign({}, ...creates(p).map((s) => s.dataModel ?? {}), dataVersionOf(p) ? { [DATA_VERSION]: dataVersionOf(p) } : {});
+const SETTING_KEYS = ["label", "type", "path", "default", "options", "min", "max", "step", "unit", "hint", "run"];
+/** The options an app declares that this Utopia can draw: a known type and a data path (lint says why one is left out). */
+export const optionsOf = (p: UtopiaPackage): SettingField[] => (Array.isArray(p.utopia.settings) ? p.utopia.settings : []).filter((f) => isObj(f) && typeof f.label === "string" && (SETTING_TYPES as readonly unknown[]).includes(f.type) && !!parsePointer(String(f.path))?.length);
+/** The app's starting data: its screens' data models, then each declared option's `default` where nothing starts there. */
+export const initialData = (p: UtopiaPackage): JsonObject => {
+  let d: JsonObject = Object.assign({}, ...creates(p).map((s) => s.dataModel ?? {}), dataVersionOf(p) ? { [DATA_VERSION]: dataVersionOf(p) } : {});
+  for (const f of optionsOf(p)) if (f.default !== undefined && getAt(d, parsePointer(f.path)!) === undefined) d = setAt(d, parsePointer(f.path)!, f.default);
+  return d;
+};
 /** The app's data version: a whole number, 0 when it declares none or a bad one (lint flags that). */
 export const dataVersionOf = (p: UtopiaPackage) => { const v: unknown = p.utopia?.dataVersion; return Number.isInteger(v) && (v as number) > 0 ? (v as number) : 0; };
 /** The migrations data saved at version `from` still needs: each whole-number version above it up to dataVersion, in order. */
@@ -281,7 +289,7 @@ const TARGETS = ["set", "add", "remove", "patch", "toggle", "inc", "move", "rese
  */
 function dataPaths(p: UtopiaPackage, all = false): [path: string, at: string, listOp?: string][] {
   const out: [string, string, string?][] = [];
-  const see = (path: unknown, at: string, listOp?: string) => void (typeof path === "string" && path.startsWith("/") && (all || (!path.includes("${") && !/^\/\$(apps|event|sys|row|model)(\/|$)/.test(path))) && out.push([path, at, listOp]));
+  const see = (path: unknown, at: string, listOp?: string) => void (typeof path === "string" && path.startsWith("/") && (all || (!path.includes("${") && !/^\/\$(apps|event|sys|row|model|me)(\/|$)/.test(path))) && out.push([path, at, listOp]));
   const refs = (v: unknown, at: string) => reads(v).forEach((path) => see(path, at));
   const ops = (list: unknown, at: string): void => void (Array.isArray(list) && list.forEach((op, i) => isObj(op) && Object.entries(op).forEach(([k, v]) => {
     if (k === "then" || k === "else" || k === "do") ops(v, `${at} op ${i} ${k}`);
@@ -330,7 +338,7 @@ export function coerce(v: unknown, t: string | undefined): unknown {
 }
 
 /** Saved data without what is mounted at run time: other apps' shared data (`$apps`), the app's own words (`$t`) and the declared model (`$model`, read by the model functions). */
-export const ownData = (d: JsonObject): JsonObject => { const { $apps: _a, $t: _t, $model: _m, $session: _s, ...own } = d; return own; };
+export const ownData = (d: JsonObject): JsonObject => { const { $apps: _a, $me: _me, $t: _t, $model: _m, $session: _s, ...own } = d; return own; };
 
 /** Row-keeping calls: what they return has the same fields as the list they take. */
 const ROWS = ["filter", "sort", "take", "shuffle"];
@@ -414,6 +422,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   const out: string[] = [], events = new Set<unknown>(), data = initialData(p);
   JSON.stringify(expandMessages(p.messages, blockMap(p.utopia.blocks)), (_, v) => (isObj(v) && isObj(v.event) && events.add(v.event.name), v)); // every component's event (an action, a Board's open…), blocks' too, at any depth
   (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).forEach((s: unknown) => isObj(s) && events.add(s.run)); // a schedule triggers its run
+  (Array.isArray(p.utopia.settings) ? p.utopia.settings : []).forEach((f: unknown) => isObj(f) && events.add(f.run)); // so does a changed option
   JSON.stringify(p.utopia.actions, (_, v) => (isObj(v) && typeof v.call === "string" && events.add(v.call), v)); // an action another calls is triggered
   Object.keys(p.utopia).forEach((k) => KEYS.utopia.includes(k) || isExtensionKey(k) || out.push(`utopia: unknown key "${k}"; ${suggest(k, KEYS.utopia)}${nearest(k, KEYS.utopia) ? "" : `; a key of your own is named x-<you>-${k} or com.example.${k}`}`));
   const walk = (ops: Op[], at: string, migration = false): void => ops.forEach((op, i) => {
@@ -441,6 +450,23 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   for (const [key, m] of Object.entries(isObj(p.utopia.model) ? model : {})) if (isObj(m) && (m.required?.length || m.checks?.length) && drafted.has(key) && !submitted.has(key))
     out.push(`model ${key}: it has required fields or checks, but no action saves it with "submit": true, so they never run and every record stays a draft`);
   if ((p.utopia.widget?.length ?? 0) > 3) out.push("widget: the home screen shows only the first 3 entries");
+  const sett: unknown = p.utopia.settings, acts = isObj(p.utopia.actions) ? p.utopia.actions : {};
+  if (sett !== undefined && !Array.isArray(sett)) out.push('settings: must be a list like [{"label": "Focus minutes", "type": "number", "path": "/cfg/mins"}]');
+  (Array.isArray(sett) ? sett : []).forEach((f: unknown, i) => { // an older or newer Utopia draws what it can read; this says what it can't
+    const at = `settings ${i}`;
+    if (!isObj(f)) return void out.push(`${at}: must be an object`);
+    Object.keys(f).forEach((k) => SETTING_KEYS.includes(k) || out.push(`${at}: unknown key "${k}"; ${suggest(k, SETTING_KEYS)}`));
+    if (typeof f.label !== "string" || !f.label.trim()) out.push(`${at}: needs a label`);
+    if (!(SETTING_TYPES as readonly unknown[]).includes(f.type)) out.push(`${at}: type ${JSON.stringify(f.type)?.slice(0, 40)} isn't known; use ${SETTING_TYPES.join(", ")}`);
+    if (typeof f.path !== "string" || !parsePointer(f.path)?.length) out.push(`${at}: path must be a data path like "/cfg/mins"`);
+    if (f.type === "choice" && !(Array.isArray(f.options) && f.options.length)) out.push(`${at}: a choice needs options`);
+    if (f.type === "time" && f.default !== undefined && !HHMM.test(String(f.default))) out.push(`${at}: a time's default looks like "07:30"`);
+    if (f.run !== undefined) { // it runs without the screen, like a schedule's
+      const screen = typeof f.run === "string" && Object.hasOwn(acts, f.run) ? needsScreen(acts[f.run]) : null;
+      if (screen === null) out.push(`${at}: run ${JSON.stringify(f.run)?.slice(0, 40)} isn't one of its actions`);
+      else if (screen) out.push(`${at}: run ${String(f.run)} uses ${screen}, which needs the app on screen; it runs without it`);
+    }
+  });
   const cat = p.utopia.category;
   if (cat !== undefined && categoryOf(p) === "Other") out.push(`category: unknown category ${JSON.stringify(cat)}; ${suggest(String(cat), CATEGORIES)}`);
   const need = neededPerms(p);

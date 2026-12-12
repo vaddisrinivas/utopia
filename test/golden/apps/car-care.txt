@@ -1,7 +1,7 @@
 # car-care — Car Care
 
 ## data
-start #0f862e98e1 services:[3] fillups:[2] vehicles:[2] settings:object vehicle:object draft:object fdraft:object ui:object view:object
+start #c2290545ab services:[3] fillups:[2] vehicles:[2] settings:object vehicle:object draft:object fdraft:object ui:object view:object $me:object
 computed /view/services = [{"cost":40,"date":"2026-12-04","id":"s2","km":42400,"…#28abffe450
 computed /view/due = []
 computed /view/odoF = 42380
@@ -26,7 +26,7 @@ computed /fdraft/cost = 0
 computed /fdraft/economy = 0
 reload same; reopen same
 without /services: filled
-migrate 0→1: /$golden = 63; /$version = 1
+migrate 0→1: /$golden = 67; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -223,12 +223,12 @@ all_vehicles button={}
   /view/s/due = 2
   /view/s/odo = 88900
   /view/services = [{"cost":40,"date":"2026-12-04","id":"s2","km":42400,"…#2fd361c839
-  headless ok "Done" #00c531f94e
+  headless ok "Done" #ea4ecaec23
 back_home button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={} toast=["Set a next due date first"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/cost = 40
   /draft/date = "2026-12-04"
@@ -238,9 +238,9 @@ edit button={"id":"s2"} →edit
   /draft/nextKm = 42800
   /draft/vehicle = ["Family car"]
   /ui/editing = "s2"
-  headless ok "Done" #fa2715354d
+  headless ok "Done" #7c187a5e3a
 fcancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 fedit button={"id":"f2"} →fedit
   /fdraft/cost = 61.5
   /fdraft/day = "2026-12-05"
@@ -254,17 +254,17 @@ fedit button={"id":"f2"} →fedit
   /fdraft/tripKm = 560
   /fdraft/vehicle = ["Family car"]
   /ui/fediting = "f2"
-  headless ok "Done" #261fb6fe3b
+  headless ok "Done" #4f4cea4de8
 fnew button={} →fadd
   /fdraft/day = "2026-03-14"
   /fdraft/vehicle = ["Family car"]
-  headless ok "Done" #cacde15224
+  headless ok "Done" #e076341261
 fphoto_photo button={} native=[["pickImage",{"camera":true}]]
   /fdraft/photo = "data:image/jpeg;base64,/9j/AAAA"
 fremove button={} toast=["Fill-up deleted"]
-  headless ok "Fill-up deleted" unchanged
+  headless ok "Fill-up deleted" #67e19d7b69
 fsave button={} toast=["Add the station"]
-  headless ok "Add the station" unchanged
+  headless ok "Add the station" #67e19d7b69
 import_fuel button={} toast=["Fill-ups from Fuel Log: 5"]
   /fillups = [{"at":"2026-03-14T15:09:26.000Z","cost":70.78,"day":"…#2ba734f918
   /view/dueKm = [{"cost":70,"date":"2026-12-01","id":"s1","km":42100,"…#938a905cef
@@ -279,24 +279,24 @@ import_fuel button={} toast=["Fill-ups from Fuel Log: 5"]
   /view/s/fuel_cost = 255.35
   /view/s/litres = 160.2
   /view/s/odo = 65210
-  headless ok "Fill-ups from Fuel Log: 2" unchanged
+  headless ok "Fill-ups from Fuel Log: 2" #67e19d7b69
 new button={} →add
   /draft/date = "2026-03-14"
   /draft/km = 42400
   /draft/vehicle = ["Family car"]
-  headless ok "Done" #260ab426fa
+  headless ok "Done" #17f40511d4
 photo_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Service deleted"] native=[["notify",{"cancel":"svc-"}]]
-  headless ok "Service deleted" unchanged
+  headless ok "Service deleted" #67e19d7b69
 save button={} toast=["Name the service"]
-  headless ok "Name the service" unchanged
+  headless ok "Name the service" #67e19d7b69
 share button={} native=[["share","🔧 Car Care: 3 services, 330 spent; 1 coming due. Fuel: 79.7 L, average 7.12 L/100km."]]
 vadd button={} toast=["Name the vehicle"]
-  headless ok "Name the vehicle" unchanged
+  headless ok "Name the vehicle" #67e19d7b69
 vdel button={"id":"v1"}
   /vehicles = [{"id":"v2","label":"Van","value":"Van"}]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×64
 {"@call":"add","args":{"a":{"@call":"lengt…#1f3b036f9c → 1

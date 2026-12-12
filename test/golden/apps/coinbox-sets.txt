@@ -1,7 +1,7 @@
 # coinbox-sets — Coin Set Progress
 
 ## data
-start #22fbc35a77 years:[3] draft:object ui:object view:object
+start #4609b1ce83 years:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":1,"have":true,"id":"s1","series":"Penny","yea…#61849af1ae
 computed /view/s/count = 3
 computed /view/s/total = 3
@@ -9,7 +9,7 @@ computed /view/s/avg = 1
 computed /view/s/done = 2
 reload same; reopen same
 without /years: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/cost = 1
   /draft/have = true
@@ -86,21 +86,21 @@ edit button={"id":"s1"} →edit
   /draft/series = "Penny"
   /draft/year = "1950"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Year deleted"]
-  headless ok "Year deleted" unchanged
+  headless ok "Year deleted" #67e19d7b69
 save button={} toast=["Year is required"]
-  headless ok "Year is required" unchanged
+  headless ok "Year is required" #67e19d7b69
 share button={} native=[["share","📊 Coin Set Progress\n• 1950\n• 1951\n• 1952"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /view/list/0/have = false
   /view/s/done = 1
   /years/0/have = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

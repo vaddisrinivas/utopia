@@ -1,7 +1,7 @@
 # no-spend-days — No-Spend Days
 
 ## data
-start #7b452e1b20 weeks:[3] draft:object ui:object view:object
+start #4b1c0cbe1e weeks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"days":3,"id":"s1","start":"2026-11-23","week":"Week…#f57ca4e6cb
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -9,7 +9,7 @@ computed /view/s/avg = 3
 computed /view/s/soon = 0
 reload same; reopen same
 without /weeks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,11 +74,11 @@ bump button={"id":"s1","v":3} native=[["haptic",null]]
   /view/s/avg = 3.3
   /view/s/total = 10
   /weeks/0/days = 4
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚫 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/days = 3
   /draft/id = "s1"
@@ -86,14 +86,14 @@ edit button={"id":"s1"} →edit
   /draft/start = "2026-11-23"
   /draft/week = "Week 1"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/start = "2026-03-14"
-  headless ok "Done" #3043d0b237
+  headless ok "Done" #7b6b4720f7
 remove button={} toast=["Week deleted"]
-  headless ok "Week deleted" unchanged
+  headless ok "Week deleted" #67e19d7b69
 save button={} toast=["Week is required"]
-  headless ok "Week is required" unchanged
+  headless ok "Week is required" #67e19d7b69
 share button={} native=[["share","🚫 No-Spend Days\n• Week 1\n• Week 2\n• Week 3"]]
 
 ## expressions ×18

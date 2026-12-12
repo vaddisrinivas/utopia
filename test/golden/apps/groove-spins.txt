@@ -1,7 +1,7 @@
 # groove-spins — Spin Log
 
 ## data
-start #5a5448b226 spins:[3] draft:object ui:object view:object
+start #8385573643 spins:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-05","id":"s3","side":"B","stars":5,"t…#ab6bc4981b
 computed /view/s/count = 3
 computed /view/s/total = 14
@@ -11,7 +11,7 @@ computed /view/s/week = 14
 computed /view/chart = [{"label":"Both","value":5},{"label":"A","value":4},{"…#e56febdba4
 reload same; reopen same
 without /spins: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔁 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-05"
   /draft/id = "s3"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/stars = 5
   /draft/title = "Blue"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Spin deleted"]
-  headless ok "Spin deleted" unchanged
+  headless ok "Spin deleted" #67e19d7b69
 save button={} toast=["Album is required"]
-  headless ok "Album is required" unchanged
+  headless ok "Album is required" #67e19d7b69
 share button={} native=[["share","🔁 Spin Log\n• Blue\n• Rumours\n• Kind of Blue"]]
 
 ## expressions ×20

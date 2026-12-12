@@ -1,7 +1,7 @@
 # hearth-materials-list — Materials List
 
 ## data
-start #dfbd48755d materials:[3] draft:object ui:object view:object
+start #c14b403dfd materials:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":true,"id":"s1","material":"2x4 boards","qty…#d60ed9e342
 computed /view/s/count = 3
 computed /view/s/total = 11
@@ -9,7 +9,7 @@ computed /view/s/avg = 3.7
 computed /view/s/done = 1
 reload same; reopen same
 without /materials: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/bought = true
   /draft/id = "s1"
@@ -83,21 +83,21 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/qty = 8
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Material deleted"]
-  headless ok "Material deleted" unchanged
+  headless ok "Material deleted" #67e19d7b69
 save button={} toast=["Material is required"]
-  headless ok "Material is required" unchanged
+  headless ok "Material is required" #67e19d7b69
 share button={} native=[["share","🪵 Materials List\n• 2x4 boards\n• Wood screws\n• Wood stain"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /materials/0/bought = false
   /view/list/0/bought = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

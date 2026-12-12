@@ -1,7 +1,7 @@
 # fit-ringday — Ring Day
 
 ## data
-start #0fd9db32ce goals:[4] draft:object ui:object view:object
+start #76709ec0a9 goals:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s3","kind":"Stand","name":"12 sta…#8dfac77638
 computed /view/s/count = 4
 computed /view/s/total = 742
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Move","value":700},{"label":"Exercise","val…#7bacde861f
 reload same; reopen same
 without /goals: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,26 +74,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kind = "Stand"
   /draft/name = "12 stand hours"
   /draft/target = 12
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Goal deleted"]
-  headless ok "Goal deleted" unchanged
+  headless ok "Goal deleted" #67e19d7b69
 save button={} toast=["Ring is required"]
-  headless ok "Ring is required" unchanged
+  headless ok "Ring is required" #67e19d7b69
 share button={} native=[["share","🎯 Ring Day\n• 12 stand hours\n• 30 min brisk\n• Burn 500 kcal\n• Evening walk"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /goals/2/done = true
   /view/list/0/done = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

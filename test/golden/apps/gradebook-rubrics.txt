@@ -1,13 +1,13 @@
 # gradebook-rubrics — Rubric Notes
 
 ## data
-start #1e561d4ae7 feedbacks:[3] draft:object ui:object view:object
+start #c6f903bde9 feedbacks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"comment":"Strong thesis","id":"s1","level":"Exceeds…#edd9eff98b
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Exceeds","value":1},{"label":"Approaching",…#e0ebc6ef2b
 reload same; reopen same
 without /feedbacks: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/comment = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -97,16 +97,16 @@ edit button={"id":"s1"} →edit
   /draft/student = "Ava Lee"
   /draft/work = "Essay"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Feedback deleted"]
-  headless ok "Feedback deleted" unchanged
+  headless ok "Feedback deleted" #67e19d7b69
 save button={} toast=["Student is required"]
-  headless ok "Student is required" unchanged
+  headless ok "Student is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📏 Rubric Notes\n• Ava Lee\n• Ben Cruz\n• Cleo Dang"]]

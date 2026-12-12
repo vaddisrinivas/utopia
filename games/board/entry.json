@@ -1,0 +1,40 @@
+{
+  "name": "Board",
+  "description": "Board games for two: chess, checkers, reversi, go, kalah, four in a row and more, in 2D, 3D, AR and VR, against the AI or friends in a room. Each game is one JSON file.",
+  "repo": "https://github.com/vaddisrinivas/utopia",
+  "commit": "790ce35fd65cda4a5d5065a5b45617c5755c4a92",
+  "licence": "MIT",
+  "credit": "Original engine and games by the Utopia project; three.js (MIT) by mrdoob and contributors",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "1834d12ddeb0a9ec74d60c2fdc295118fed1e1d7daa4568cda9b06158da696cc",
+      "bytes": 1242014
+    },
+    {
+      "path": "thumb.svg",
+      "sha256": "0850e4bc64a527f4d7605cd1ea9f5d71e8fd836227808ef9223f3a3919370efd",
+      "bytes": 566
+    },
+    {
+      "path": "utopia-game.js",
+      "sha256": "8288481c74104adbca73dcfa61036d138e836bace4f11816e525bfdab4278053",
+      "bytes": 3738
+    }
+  ],
+  "hosts": [],
+  "inputs": [
+    "touch",
+    "keyboard",
+    "mouse",
+    "xr"
+  ],
+  "needs": {
+    "xr": true
+  },
+  "category": "3D",
+  "thumbnail": "thumb.svg",
+  "icon": "♟️",
+  "color": "#5a4a7a"
+}

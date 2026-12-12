@@ -1,7 +1,7 @@
 # hearth-project-steps — Project Steps
 
 ## data
-start #04bd245c09 steps:[3] draft:object ui:object view:object
+start #2eeb609aa0 steps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"est":3,"id":"s2","step":"Assemble fram…#6737841f07
 computed /view/s/count = 3
 computed /view/s/total = 7
@@ -9,7 +9,7 @@ computed /view/s/avg = 2.3
 computed /view/s/done = 1
 reload same; reopen same
 without /steps: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,28 +75,28 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/est = 3
   /draft/id = "s2"
   /draft/photo = ∅
   /draft/step = "Assemble frame"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Step deleted"]
-  headless ok "Step deleted" unchanged
+  headless ok "Step deleted" #67e19d7b69
 save button={} toast=["Step is required"]
-  headless ok "Step is required" unchanged
+  headless ok "Step is required" #67e19d7b69
 share button={} native=[["share","📐 Project Steps\n• Assemble frame\n• Finish and seal\n• Sand wood"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /steps/1/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

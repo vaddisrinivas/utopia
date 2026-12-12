@@ -1,7 +1,7 @@
 # past-papers — Past Papers
 
 ## data
-start #6f1424196a papers:[3] draft:object ui:object view:object
+start #2303835c51 papers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-20","id":"s3","paper":"2024 Paper 2"…#ce1da425e9
 computed /view/s/count = 3
 computed /view/s/total = 225
@@ -11,7 +11,7 @@ computed /view/s/week = 225
 computed /view/chart = [{"label":"Math","value":78},{"label":"Physics","value…#138e5a0231
 reload same; reopen same
 without /papers: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📄 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-20"
   /draft/id = "s3"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/score = 82
   /draft/subject = "Chem"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Paper deleted"]
-  headless ok "Paper deleted" unchanged
+  headless ok "Paper deleted" #67e19d7b69
 save button={} toast=["Paper is required"]
-  headless ok "Paper is required" unchanged
+  headless ok "Paper is required" #67e19d7b69
 share button={} native=[["share","📄 Past Papers\n• 2024 Paper 2\n• 2023 Paper 2\n• 2024 Paper 1"]]
 
 ## expressions ×20

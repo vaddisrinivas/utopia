@@ -1,14 +1,14 @@
 # flight-watch — Flight Watch
 
 ## data
-start #9eda57d467 flights:[3] draft:object ui:object view:object
+start #246f6a326c flights:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-14","id":"s1","name":"BA 245","route…#868c6168d3
 computed /view/s/count = 3
 computed /view/s/soon = 0
 computed /view/chart = [{"label":"Booked","value":3}]
 reload same; reopen same
 without /flights: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✈️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-14"
   /draft/id = "s1"
@@ -91,16 +91,16 @@ edit button={"id":"s1"} →edit
   /draft/route = "JFK to LIS"
   /draft/status = "Booked"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Flight deleted"]
-  headless ok "Flight deleted" unchanged
+  headless ok "Flight deleted" #67e19d7b69
 save button={} toast=["Flight is required"]
-  headless ok "Flight is required" unchanged
+  headless ok "Flight is required" #67e19d7b69
 share button={} native=[["share","✈️ Flight Watch\n• BA 245\n• TP 912\n• IB 331"]]
 
 ## expressions ×18

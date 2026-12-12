@@ -1,7 +1,7 @@
 # budget-buckets — Budget Buckets
 
 ## data
-start #5cc341b787 buckets:[4] draft:object ui:object view:object
+start #67d4c888e7 buckets:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","kind":"Wants","name":"Dining out","planne…#42bee26bef
 computed /view/s/count = 4
 computed /view/s/total = 1730
@@ -9,7 +9,7 @@ computed /view/s/avg = 432.5
 computed /view/chart = [{"label":"Needs","value":1200},{"label":"Wants","valu…#d23e10c82d
 reload same; reopen same
 without /buckets: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/kind = "Wants"
@@ -76,13 +76,13 @@ edit button={"id":"s2"} →edit
   /draft/planned = 150
   /draft/spent = 96
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Bucket deleted"]
-  headless ok "Bucket deleted" unchanged
+  headless ok "Bucket deleted" #67e19d7b69
 save button={} toast=["Bucket is required"]
-  headless ok "Bucket is required" unchanged
+  headless ok "Bucket is required" #67e19d7b69
 share button={} native=[["share","🪣 Budget Buckets\n• Dining out\n• Emergency fund\n• Hobbies\n• Rent"]]
 
 ## expressions ×14

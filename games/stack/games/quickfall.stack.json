@@ -1,0 +1,218 @@
+{
+  "v": 1,
+  "randomizer": "bag",
+  "preview": 4,
+  "hold": true,
+  "ghost": true,
+  "speed": {
+    "startMs": 520,
+    "factor": 0.9,
+    "minMs": 60,
+    "linesPerLevel": 10
+  },
+  "lockDelayMs": 450,
+  "scoring": {
+    "rows": [
+      0,
+      100,
+      300,
+      500,
+      800
+    ],
+    "softDrop": 1,
+    "hardDrop": 2,
+    "levelMultiplier": true,
+    "combo": 50
+  },
+  "clear": {
+    "kind": "rows"
+  },
+  "id": "quickfall",
+  "name": "Quickfall",
+  "tagline": "Clear forty rows as fast as you can.",
+  "credit": "Utopia",
+  "board": {
+    "width": 10,
+    "height": 20
+  },
+  "pieces": [
+    {
+      "id": "bar",
+      "color": "#5ee7ff",
+      "cells": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "block",
+      "color": "#ffd166",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "tee",
+      "color": "#c77dff",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "hook",
+      "color": "#ff9f5a",
+      "cells": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "crook",
+      "color": "#4d8bff",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "step",
+      "color": "#6ee7a8",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "kink",
+      "color": "#ff6b8b",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    }
+  ],
+  "goal": {
+    "clears": 40,
+    "parMs": 150000
+  },
+  "theme": {
+    "mode": "light",
+    "background": [
+      "#eaf5ff",
+      "#c7e0ff"
+    ],
+    "grid": "rgba(20,50,110,0.09)",
+    "accent": "#0a6cff"
+  },
+  "text": {
+    "rules": [
+      "A sprint: clear 40 rows and the run ends.",
+      "Finish under two and a half minutes for a time bonus, a little more for every second saved.",
+      "Drop pieces fast with a swipe down. Hold keeps a piece for later."
+    ],
+    "coach": [
+      "Swipe down to drop at once.",
+      "Press and hold to put a piece aside."
+    ]
+  }
+}

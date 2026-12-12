@@ -1,7 +1,7 @@
 # kitchen-timer-orders — Kitchen Tickets
 
 ## data
-start #7a11478b15 tickets:[3] draft:object ui:object view:object
+start #9088b42213 tickets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","name":"Pasta","qty":2,"status":"Prepping"…#c265611a3c
 computed /view/s/count = 3
 computed /view/s/total = 13
@@ -9,7 +9,7 @@ computed /view/s/avg = 4.3
 computed /view/chart = [{"label":"Prepping","value":4},{"label":"Ready","valu…#a5c240f90a
 reload same; reopen same
 without /tickets: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/code = ∅
   /draft/id = "s1"
@@ -85,14 +85,14 @@ edit button={"id":"s1"} →edit
   /draft/status = "Prepping"
   /draft/table = 4
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Ticket deleted"]
-  headless ok "Ticket deleted" unchanged
+  headless ok "Ticket deleted" #67e19d7b69
 save button={} toast=["Dish is required"]
-  headless ok "Dish is required" unchanged
+  headless ok "Dish is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🎫 Kitchen Tickets\n• Pasta\n• Salad\n• Soup"]]

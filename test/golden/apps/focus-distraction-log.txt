@@ -1,14 +1,14 @@
 # focus-distraction-log — Distraction Log
 
 ## data
-start #a074929506 events:[3] draft:object ui:object view:object
+start #9887d784e3 events:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"count":9,"fix":"Mute","id":"s2","trigger":"Slack pi…#c49f988a40
 computed /view/s/count = 3
 computed /view/s/total = 17
 computed /view/s/avg = 5.7
 reload same; reopen same
 without /events: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,22 +69,22 @@ bump button={"id":"s2","v":9} native=[["haptic",null]]
   /view/list/0/count = 10
   /view/s/avg = 6
   /view/s/total = 18
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/count = 9
   /draft/fix = "Mute"
   /draft/id = "s2"
   /draft/trigger = "Slack pings"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Event deleted"]
-  headless ok "Event deleted" unchanged
+  headless ok "Event deleted" #67e19d7b69
 save button={} toast=["Trigger is required"]
-  headless ok "Trigger is required" unchanged
+  headless ok "Trigger is required" #67e19d7b69
 share button={} native=[["share","🚫 Distraction Log\n• Slack pings\n• Snack run\n• Social feed"]]
 
 ## expressions ×13

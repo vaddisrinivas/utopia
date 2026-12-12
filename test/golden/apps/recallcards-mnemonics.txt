@@ -1,13 +1,13 @@
 # recallcards-mnemonics — Memory Tricks
 
 ## data
-start #44ecfce703 tricks:[3] draft:object ui:object view:object
+start #e453f20e4b tricks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","stuck":true,"topic":"Compass points","tri…#eb5300ef96
 computed /view/s/count = 3
 computed /view/s/done = 2
 reload same; reopen same
 without /tricks: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/photo = ∅
@@ -80,21 +80,21 @@ edit button={"id":"s1"} →edit
   /draft/topic = "Compass points"
   /draft/trick = "Never Eat Shredded Wheat"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Trick deleted"]
-  headless ok "Trick deleted" unchanged
+  headless ok "Trick deleted" #67e19d7b69
 save button={} toast=["Mnemonic is required"]
-  headless ok "Mnemonic is required" unchanged
+  headless ok "Mnemonic is required" #67e19d7b69
 share button={} native=[["share","🧠 Memory Tricks\n• Never Eat Shredded Wheat\n• PEMDAS\n• ROYGBIV"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /tricks/0/stuck = false
   /view/list/0/stuck = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

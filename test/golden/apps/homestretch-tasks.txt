@@ -1,7 +1,7 @@
 # homestretch-tasks — Homework Hub
 
 ## data
-start #9b2a174479 assignments:[6] steps:[5] draft:object ui:object view:object
+start #d27473356c assignments:[6] steps:[5] draft:object ui:object view:object $me:object
 computed /view/now = "2026-03-14"
 computed /view/all = [{"done":true,"due":"2026-12-07","id":"s3","notes":"",…#eec637b009
 computed /view/open = [{"done":false,"due":"2026-12-07","id":"s4","notes":""…#d4f1d3694a
@@ -20,7 +20,7 @@ computed /view/s/count = 6
 computed /view/chart/groups = [{"label":"Maths","value":1},{"label":"English","value…#b35fe94b79
 reload same; reopen same
 without /assignments: filled
-migrate 0→1: /$golden = 31; /$version = 1
+migrate 0→1: /$golden = 35; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -31,12 +31,6 @@ newer data kept: 2
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Assignment"
-    Row#sharebar align="center"
-      List#sharebar__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar__bt text="👥 Invite"
     Row#quick_row align="end"
       TextField#quick_in label="Quick add" placeholder="maths worksheet due Friday, high" value="" weight=1
       Button#quick_b action=quick{}
@@ -180,10 +174,10 @@ newer data kept: 2
 
 ## actions
 all_groups button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={} toast=["Pick a due date first"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/due = "2026-12-07"
   /draft/id = "s4"
@@ -196,8 +190,7 @@ edit button={"id":"s4"} →edit
   /view/s/steps = 0
   /view/s/stepsDone = 0
   /view/steps = []
-  headless ok "Done" #3cb10704f2
-invite button={} native=[["invite",null]]
+  headless ok "Done" #3f0bb4f550
 move_down button={} toast=["Moved down (My order)"]
   /ui/sort/0 = "mine"
   /view/all/0/done = false
@@ -325,7 +318,7 @@ move_down button={} toast=["Moved down (My order)"]
   /view/upcoming/4/subject = "Languages"
   /view/upcoming/4/tags = "#quiz"
   /view/upcoming/4/task = "French vocab quiz"
-  headless ok "Moved down (My order)" #9be601bdd6
+  headless ok "Moved down (My order)" #d717c2534a
 move_up button={} toast=["Moved up (My order)"]
   /ui/sort/0 = "mine"
   /view/all/0/done = false
@@ -453,36 +446,36 @@ move_up button={} toast=["Moved up (My order)"]
   /view/upcoming/4/subject = "Languages"
   /view/upcoming/4/tags = "#quiz"
   /view/upcoming/4/task = "French vocab quiz"
-  headless ok "Moved up (My order)" #9be601bdd6
+  headless ok "Moved up (My order)" #d717c2534a
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 quick button={} toast=["Type it like: maths worksheet due Friday, high"]
-  headless ok "Type it like: maths worksheet due Friday, high" unchanged
+  headless ok "Type it like: maths worksheet due Friday, high" #67e19d7b69
 remove button={} toast=["Assignment deleted"] native=[["notify",{"cancel":"hw-"}]]
   /steps = []
   /view/s/steps = 0
   /view/s/stepsDone = 0
   /view/steps = []
-  headless ok "Assignment deleted" #5500e55dd1
+  headless ok "Assignment deleted" #ed50f460cb
 save button={} toast=["Give it a name"]
-  headless ok "Give it a name" unchanged
+  headless ok "Give it a name" #67e19d7b69
 share button={} native=[["share","📚 Homework: 5 to do, 0 overdue.\n• Spelling practice\n• Fractions worksheet\n• French vocab quiz\n• Book report\n• Volcano project"]]
 step_add button={} toast=["Type a step"]
-  headless ok "Type a step" unchanged
+  headless ok "Type a step" #67e19d7b69
 step_del button={"id":"p1"}
   /steps = [{"done":false,"id":"p2","name":"Build the model","par…#8f114154af
   /view/s/steps = 4
   /view/s/stepsDone = 1
   /view/steps = [{"done":false,"id":"p2","name":"Build the model","par…#8f114154af
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 step_toggle button={"done":true,"id":"p1"}
   /steps/0/done = false
   /view/s/stepsDone = 1
   /view/steps/0/done = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 toggle button={"done":false,"due":"2026-12-07","id":"s4","name":"Spelling pr…#453cc46897 toast=["Done. Next one due 2026-12-08"] native=[["notify",{"at":"2026-12-08T17:00","body":"Due today","id":"hw-s4","title":"📌 Spelling practice"}],["haptic",null]]
   /assignments/3/due = "2026-12-08"
   /ui/next = "2026-12-08"
@@ -532,7 +525,7 @@ toggle button={"done":false,"due":"2026-12-07","id":"s4","name":"Spelling pr…#
   /view/upcoming/1/tags = ""
   /view/upcoming/1/task = "Spelling practice"
   /view/upcoming/1/time = "17:00"
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×64
 {"@call":"and","args":{"values":[{"@call":…#3c4cc22761 → false

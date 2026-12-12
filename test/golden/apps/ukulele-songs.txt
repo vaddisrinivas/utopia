@@ -1,7 +1,7 @@
 # ukulele-songs — Uke Songbook
 
 ## data
-start #2046de6362 songs:[3] draft:object ui:object view:object
+start #e421bf6dd3 songs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"chords":4,"ease":"Easy","id":"s3","know":true,"song…#0684784871
 computed /view/s/count = 3
 computed /view/s/total = 14
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Easy","value":8},{"label":"Medium","value":6}]
 reload same; reopen same
 without /songs: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/chords = 4
   /draft/code = ∅
@@ -97,16 +97,16 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/song = "Hey Soul Sister"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Song deleted"]
-  headless ok "Song deleted" unchanged
+  headless ok "Song deleted" #67e19d7b69
 save button={} toast=["Song is required"]
-  headless ok "Song is required" unchanged
+  headless ok "Song is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🎶 Uke Songbook\n• Hey Soul Sister\n• Riptide\n• Somewhere Over the Rainbow"]]
@@ -114,7 +114,7 @@ toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /songs/2/know = false
   /view/list/0/know = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["🎶 Uke…#3abb145ac6 → "🎶 Uke Songbook\n• Hey Soul Sister\n• Riptide\…#12ba350dcb

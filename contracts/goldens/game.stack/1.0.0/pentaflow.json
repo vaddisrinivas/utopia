@@ -1,0 +1,374 @@
+{
+  "v": 1,
+  "randomizer": "bag",
+  "preview": 2,
+  "hold": true,
+  "ghost": true,
+  "speed": {
+    "startMs": 950,
+    "factor": 0.85,
+    "minMs": 90,
+    "linesPerLevel": 8
+  },
+  "lockDelayMs": 450,
+  "scoring": {
+    "rows": [
+      0,
+      150,
+      400,
+      700,
+      1100,
+      1600
+    ],
+    "softDrop": 1,
+    "hardDrop": 2,
+    "levelMultiplier": true,
+    "combo": 60
+  },
+  "clear": {
+    "kind": "rows"
+  },
+  "id": "pentaflow",
+  "name": "Pentaflow",
+  "tagline": "Twelve five-square shapes. Every one fits somewhere.",
+  "credit": "Utopia",
+  "board": {
+    "width": 10,
+    "height": 20
+  },
+  "pieces": [
+    {
+      "id": "flag",
+      "color": "#ff7a90",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "pole",
+      "color": "#5ee7ff",
+      "cells": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "ell",
+      "color": "#ffb35c",
+      "cells": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "wave",
+      "color": "#7dd87d",
+      "cells": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "cap",
+      "color": "#ffd166",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "tee",
+      "color": "#c77dff",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "arch",
+      "color": "#4d8bff",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "bend",
+      "color": "#ff9fd0",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "stair",
+      "color": "#3ddcc2",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "cross",
+      "color": "#f2f2f2",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "spur",
+      "color": "#b8e04a",
+      "cells": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "zig",
+      "color": "#ff6b3d",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    }
+  ],
+  "theme": {
+    "mode": "dark",
+    "background": [
+      "#10343a",
+      "#06141a"
+    ],
+    "grid": "rgba(180,255,240,0.06)",
+    "accent": "#3ddcc2"
+  },
+  "text": {
+    "rules": [
+      "Every piece has five squares, and there are twelve shapes.",
+      "Fill whole rows to clear them. Big shapes leave awkward holes, so look ahead.",
+      "Each shape shows up once in every set of twelve, so you can plan.",
+      "The game ends when a piece cannot enter."
+    ],
+    "coach": [
+      "Tap to turn a piece, swipe to move it.",
+      "The Next list shows the pieces coming."
+    ]
+  }
+}

@@ -1,14 +1,14 @@
 # hearth-holiday-menu — Holiday Menu
 
 ## data
-start #1214642357 dishes:[3] draft:object ui:object view:object
+start #e0b8d5d49b dishes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cook":"Aunt Rose","course":"Dessert","dish":"Pumpki…#153a4ec611
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Main","value":1},{"label":"Side","value":1}…#d5d4831115
 reload same; reopen same
 without /dishes: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cook = "Aunt Rose"
   /draft/course = "Dessert"
@@ -87,21 +87,21 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/ready = true
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Dish deleted"]
-  headless ok "Dish deleted" unchanged
+  headless ok "Dish deleted" #67e19d7b69
 save button={} toast=["Dish is required"]
-  headless ok "Dish is required" unchanged
+  headless ok "Dish is required" #67e19d7b69
 share button={} native=[["share","🦃 Holiday Menu\n• Pumpkin pie\n• Roast turkey\n• Stuffing"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /dishes/2/ready = false
   /view/list/0/ready = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

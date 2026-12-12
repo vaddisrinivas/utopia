@@ -1,7 +1,7 @@
 # jump-rope — Jump Rope
 
 ## data
-start #582a9d7446 rounds:[3] draft:object ui:object view:object
+start #573332cd2d rounds:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","name":"Finisher","style":"Boxer","tens":1…#a133c0ff2e
 computed /view/s/count = 3
 computed /view/s/total = 28
@@ -9,7 +9,7 @@ computed /view/s/avg = 9.3
 computed /view/chart = [{"label":"Basic","value":10},{"label":"Double-under",…#02e8320cde
 reload same; reopen same
 without /rounds: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,22 +73,22 @@ bump button={"id":"s3","v":15} native=[["haptic",null]]
   /view/list/0/tens = 16
   /view/s/avg = 9.7
   /view/s/total = 29
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/name = "Finisher"
   /draft/style = "Boxer"
   /draft/tens = 15
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Round deleted"]
-  headless ok "Round deleted" unchanged
+  headless ok "Round deleted" #67e19d7b69
 save button={} toast=["Round is required"]
-  headless ok "Round is required" unchanged
+  headless ok "Round is required" #67e19d7b69
 share button={} native=[["share","🪢 Jump Rope\n• Finisher\n• Skill round\n• Warm-up"]]
 
 ## expressions ×15

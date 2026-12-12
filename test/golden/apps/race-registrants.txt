@@ -1,7 +1,7 @@
 # race-registrants — Race Entries
 
 ## data
-start #c69f67c888 runners:[3] draft:object ui:object view:object
+start #b364e02b79 runners:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bib":101,"dist":"5K","id":"s1","name":"Ellis R.","p…#a0d8528251
 computed /view/s/count = 3
 computed /view/s/total = 620
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"5K","value":101},{"label":"10K","value":214…#03c30c5c69
 reload same; reopen same
 without /runners: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/bib = 101
   /draft/dist = "5K"
@@ -80,19 +80,19 @@ edit button={"id":"s1"} →edit
   /draft/name = "Ellis R."
   /draft/picked = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Runner deleted"]
-  headless ok "Runner deleted" unchanged
+  headless ok "Runner deleted" #67e19d7b69
 save button={} toast=["Runner is required"]
-  headless ok "Runner is required" unchanged
+  headless ok "Runner is required" #67e19d7b69
 share button={} native=[["share","🏃 Race Entries\n• Ellis R.\n• Fran K.\n• Gil M."]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /runners/0/picked = false
   /view/list/0/picked = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🏃 Rac…#99294243a0 → "🏃 Race Entries\n• Ellis R.\n• Fran K.\n• Gil M."

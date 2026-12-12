@@ -1,7 +1,7 @@
 # big-purchase — Big Purchase
 
 ## data
-start #7b380dc07b options:[3] draft:object ui:object view:object
+start #ca657ec433 options:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"decide":"2026-12-14","id":"s1","name":"Washer A","p…#252b3b3470
 computed /view/s/count = 3
 computed /view/s/total = 3550
@@ -9,7 +9,7 @@ computed /view/s/avg = 1183.3
 computed /view/s/soon = 0
 reload same; reopen same
 without /options: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏷️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/decide = "2026-12-14"
   /draft/id = "s1"
@@ -82,14 +82,14 @@ edit button={"id":"s1"} →edit
   /draft/rating = 4
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/decide = "2026-03-14"
-  headless ok "Done" #a78f85cc8e
+  headless ok "Done" #fbc9e823bf
 remove button={} toast=["Option deleted"]
-  headless ok "Option deleted" unchanged
+  headless ok "Option deleted" #67e19d7b69
 save button={} toast=["Option is required"]
-  headless ok "Option is required" unchanged
+  headless ok "Option is required" #67e19d7b69
 share button={} native=[["share","🏷️ Big Purchase\n• Washer A\n• Washer B\n• Washer C"]]
 
 ## expressions ×17

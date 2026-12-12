@@ -1,7 +1,7 @@
 # homework-due — Homework Due
 
 ## data
-start #86dc0e775c assignments:[3] draft:object ui:object view:object
+start #19eb2b19fd assignments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"class":"Period 2","collected":true,"due":"2026-12-0…#6439f57492
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Period 1","value":1},{"label":"Period 3","v…#34b665ab41
 reload same; reopen same
 without /assignments: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📚 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/class = "Period 2"
   /draft/collected = true
@@ -86,20 +86,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/title = "Reading log"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Assignment deleted"]
-  headless ok "Assignment deleted" unchanged
+  headless ok "Assignment deleted" #67e19d7b69
 save button={} toast=["Assignment is required"]
-  headless ok "Assignment is required" unchanged
+  headless ok "Assignment is required" #67e19d7b69
 share button={} native=[["share","📚 Homework Due\n• Reading log\n• Ch.4 worksheet\n• Lab report"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /assignments/2/collected = false
   /view/list/0/collected = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

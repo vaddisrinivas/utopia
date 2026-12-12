@@ -1,5 +1,6 @@
 // What the home screen shows across apps: widgets, what's coming up, and where a shared thing can go.
 import { isShut } from "./shut";
+import { isGameApp } from "../games/entry";
 import { getAt, parsePointer, type JsonObject } from "../a2ui";
 import { open } from "./channel";
 import { library } from "./device";
@@ -31,7 +32,7 @@ const kept = <T,>(k: string, load: () => T): T => {
 };
 /** The installed apps, in order (as `library.all()`), each file parsed once until it changes. */
 export function installed(): UtopiaPackage[] {
-  const ids = library.ids(), have = new Set(ids);
+  const ids = library.ids().filter((id) => !isGameApp(id)), have = new Set(ids);
   for (const k of parsed.keys()) if (!have.has(k.replace(/^utopia:(pkg|data):/, ""))) parsed.delete(k); // removed apps
   const all = ids.flatMap((id) => kept(`utopia:pkg:${id}`, () => library.get(id)) ?? []);
   adopt(all);
@@ -56,7 +57,7 @@ const per = <T,>(cache: Map<string, { at: unknown[]; v: T }>, app: UtopiaPackage
   return v;
 };
 
-const SKIP = ["view", "ui", "draft", "stats", "$apps", "$model"];
+const SKIP = ["view", "ui", "draft", "stats", "$apps", "$me", "$model"];
 /** An app's lists as stored (the ones search and Coming up read). */
 export const lists = (pkg: UtopiaPackage) => (Object.entries(dataOf(pkg.utopia.id) ?? initialData(pkg)) as [string, unknown][]).filter((e): e is [string, Row[]] => Array.isArray(e[1]) && !SKIP.includes(e[0]) && !e[0].startsWith("$"));
 

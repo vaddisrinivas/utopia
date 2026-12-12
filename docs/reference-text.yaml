@@ -21,6 +21,7 @@ fields:
   computed: Data path → value worked out from other data, recomputed after every change.
   contributes: 'What the app adds to the shell once installed and allowed: `settings` (one of its screens, under Settings), `home` (a card), `widget` (up to 6 lines: numbers, progress, text, lists, pictures), `shortcuts`, `types` and `categories`. See Shell contributions in the guide.'
   functions: 'The app''s own functions: name → `{params, body}`, called like a built-in with `{"@call": name, "args": {…}}`; the body reads its arguments at `/$arg/<param>`.'
+  settings: 'The app''s own options, drawn on its settings page in the shell''s style: a list of `{label, type, path, default}` with `type` one of switch, choice (`options`), number (`min`, `max`, `step`, `unit`), text or time (HH:MM). Each writes its value at the data `path`, so it syncs and backs up with the app''s data; `run` names an action that runs without the screen after a change (to set a reminder again). Replaces a settings screen the app drew itself.'
   widget: '1–3 numbers for the home-screen widget: `label`, `value` (a data path) and optional `of`.'
   lists: Each top-level list's fields and their types (`id` for codes and references, which are never turned into numbers).
   model: 'Each list''s kind (ordered, set or bag), relations to other lists, delete rules, unique fields, required fields, cross-field checks and process states, enforced when the app runs. See [Data model](../guide/data-model.md).'

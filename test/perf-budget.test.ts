@@ -70,7 +70,7 @@ describe(`${N} apps through the storage mirror`, { timeout: 300_000 }, () => {
     cpu("sync: one app changed (edit)", () => crdt.edit(store, snap, after as never, () => Date.now()), 1);
     expect(Object.keys(makeBackup().apps)).toHaveLength(N);
   });
-  it("stays within the budgets", () => {
+  it.skipIf(process.env.UTOPIA_COVERAGE)("stays within the budgets", () => { // not under coverage: instrumented code runs far slower than any budget; the test shards check it plain
     const over = rows.filter(([name, ms, budget]) => !(ms <= budget) || !budgets[name]).map(([name, ms, budget]) => `${name}: ${ms.toFixed(0)} ms, budget ${budget} ms`);
     expect(over, "over budget (scripts/perf-budgets.json)").toEqual([]);
   });

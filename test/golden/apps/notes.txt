@@ -1,143 +1,199 @@
 # notes — Notes
 
 ## data
-start #6af8b407eb pages:[5] draft:object ui:object view:object checks:[6] images:[0] views:[1]
-computed /view/pinned = [{"archived":false,"body":"## Goals\n- Ship **encrypte…#e5e20068df
-computed /view/rest = [{"archived":false,"body":"Weekly shop. Tick things of…#0e4f18933b
+start #e19c1b9f9e pages:[15] checks:[7] images:[0] views:[1] tagset:[8] templates:[10] books:[5] quotes:[4] draft:object bd:object qd:object settings:object imported:object ui:object view:object $me:object
+computed /view/live = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#99eabe4d43
+computed /view/arch = [{"archived":true,"at":"2026-10-01T10:00:00","body":"M…#68ba1b8e09
+computed /view/trash = [{"archived":false,"at":"2026-12-03T10:00:00","body":"…#d3019311e2
+computed /view/tagq = ""
+computed /view/found = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#99eabe4d43
+computed /view/sortby = "updated"
+computed /view/sortdesc = true
+computed /view/pinned = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#04f246ec5a
+computed /view/rest = [{"archived":false,"at":"2026-12-12T07:50:00","body":"…#f6d58fb0a2
+computed /view/filtering = false
+computed /view/scope = ""
+computed /view/folders = [{"label":"All folders","value":""},{"label":"Journal"…#ade8253648
+computed /view/tagrows = [{"id":"t1","key":"Work","name":"Work"},{"id":"t2","ke…#af59907054
+computed /view/tagopts = [{"label":"All","value":""},{"label":"Work","value":"W…#b2ab65ce2d
+computed /view/tagpick = [{"label":"Work","value":"Work"},{"label":"Personal","…#9c204bd981
 computed /view/page = ∅
 computed /view/page_tags = ""
-computed /view/s/count = 5
-computed /view/s/pinned = 2
-computed /view/s/week = 5
-computed /view/s/words = 609
-computed /view/checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#8c30529cf3
+computed /view/page_folder = ""
+computed /view/checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#a4c9d3efa6
 computed /view/s/ck_done = 2
+computed /view/s/ck_total = 7
+computed /view/s/ck_max = 7
 computed /view/backlinks = []
 computed /view/images = []
-computed /view/folders = [{"label":"All folders","value":""},{"label":"Personal…#09c278eb31
-computed /view/page_folder = ""
+computed /view/s/count = 13
+computed /view/s/pinned = 4
+computed /view/s/week = 13
+computed /view/s/trash = 1
+computed /view/s/arch = 1
+computed /view/pinnedTop = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#04f246ec5a
+computed /view/oldn = 16
+computed /view/offer = [{"n":16}]
+computed /view/books = [{"author":"Robin Wall Kimmerer","cover":"","finished"…#e1a8ace527
+computed /view/b = ∅
+computed /view/bnotes = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#21906c3244
+computed /view/quotes = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#2c0f0c7c07
+computed /view/s/books = 5
+computed /view/s/quotes = 4
+computed /view/s/reading = 2
+computed /view/y0 = "2025-12-31"
+computed /view/s/yearBooks = 2
+computed /view/liked = ["Piranesi","Project Hail Mary"]
+computed /view/book_has_pages = false
+computed /view/bmax = 1
+computed /view/qbook = [{"label":"Piranesi","value":"Piranesi"},{"label":"Dun…#b9025de42b
+computed /view/trashq = [{"archived":false,"at":"2026-12-03T10:00:00","body":"…#d3019311e2
 reload same; reopen same
 without /pages: filled
-migrate 0→1: /$golden = 39; /$version = 1
+migrate 0→1: /$golden = 97; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 📝 Notes" weight=1
-      Button#b_new action=new{} variant="primary"
-        Text#b_new_t text="+ Page"
-    Text#sub text="Pages with markdown, checklists, tags and templates. …#64b725a37a variant="caption"
-    Row#stats
-      Stat#st_pages label="Pages" value=5
-      Stat#st_pinned label="Pinned" value=2
-      Stat#st_week label="Edited this week" value=5
-    Text#tpl_h text="### Start from a template"
-    Row#tpls justify="spaceBetween"
-      Button#b_todo action=tpl_todo{"day":"2026-03-14"}
-        Text#b_todo_t text="✅ To-do"
-      Button#b_meet action=tpl_meeting{"day":"2026-03-14"}
-        Text#b_meet_t text="🗓️ Meeting"
-      Button#b_journal action=tpl_journal{"day":"2026-03-14"}
-        Text#b_journal_t text="📓 Journal"
-    TextField#search label="Search" variant="shortText" value="" placeholder="Search titles and text…"
-    List#views direction="horizontal"
-      rows /views ×1
-        Row#vw align="center"
-          Button#vw_b action=view_use{"folder":"","q":"","tag":"Work"}
-            Text#vw_t text="📌 Work"
-          Button#vw_x variant="borderless" action=view_del{"id":"v1"} @accessibility={"label":"Remove this saved view"}
-            Icon#vw_x_i name="close"
-    Row#view_row align="center" justify="spaceBetween"
-      Button#b_view variant="borderless" action=view_save{}
+      Text#sub text="13 notes · 4 pinned · 13 edited this week" variant="caption" weight=1
+      Button#b_tpls action=templates{} variant="borderless"
+        Text#b_tpls_t text="📋 Templates"
+      Button#b_new @accessibility={"label":"New note"} action=new{} variant="primary"
+        Text#b_new_t text="+ Note"
+    Row#quick_row align="end"
+      TextField#quick label="Jot something down" placeholder="Call the plumber, an idea, a number…" value="" variant="shortText" weight=1
+      Button#b_quick @accessibility={"label":"Add this quick note"} action=quick{} variant="primary"
+        Text#b_quick_t text="Add"
+    List#offer
+      rows /view/offer ×1
+        Card#of
+          Column#of_c
+            Text#of_t text="**Found 16 older notes**\nQuick Pad and Book Notes ar…#9c479f7b14
+            Row#of_btns
+              Button#of_go action=import_old{} variant="primary"
+                Text#of_go_t text="Bring them in"
+              Button#of_no action=import_skip{} variant="borderless"
+                Text#of_no_t text="Not now"
+    List#nav direction="horizontal"
+      Button#nav_home @accessibility={"label":"Show Notes"} action=reset_notes{"to":"home"} variant="borderless"
+        Text#nav_home_t text="Notes"
+      Button#nav_books @accessibility={"label":"Show Books"} action=go_books{"to":"books"} variant="borderless"
+        Text#nav_books_t text="Books"
+      Button#nav_trash @accessibility={"label":"Show Trash"} action=go_trash{"to":"trash"} variant="borderless"
+        Text#nav_trash_t text="Trash (1)"
+    TextField#search label="Search" placeholder="Search titles and text…" value="" variant="shortText"
+    ChoicePicker#tags direction="horizontal" displayStyle="chips" options=[{"label":"All","value":""},{"label":"Work","value":"W…#b2ab65ce2d value=[""] variant="mutuallyExclusive"
+    ChoicePicker#folders direction="horizontal" displayStyle="chips" options=[{"label":"All folders","value":""},{"label":"Journal"…#ade8253648 value=[""] variant="mutuallyExclusive"
+    Row#view_row align="center" justify="spaceBetween" stackBelow="medium"
+      List#views direction="horizontal"
+        rows /views ×1
+          Row#vw align="center"
+            Button#vw_b action=view_use{"folder":"","q":"","tag":"Work"}
+              Text#vw_b_t text="🔎 #Work"
+            Button#vw_x @accessibility={"label":"Remove the saved view 🔎 #Work"} action=view_del{"id":"v1"} variant="borderless"
+              Glyph#vw_x_g name="mdi:close" size=16
+      Button#b_view action=view_save{} variant="borderless"
         Text#b_view_t text="＋ Save this view"
-      CheckBox#f_arch label="🗄 Archive" value=false
-    ChoicePicker#folders displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All folders","value":""},{"label":"Personal…#09c278eb31
-    ChoicePicker#tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#787636b951
-    Text#pinned_h text="### 📌 Pinned"
-    List#pinned
-      rows /view/pinned ×2
+      CheckBox#f_arch label="🗄 Archived" value=false
+    Text#pin_h text="### 📌 Pinned"
+    List#pinned empty="Pin a note and it waits for you here."
+      rows /view/pinned ×4
         Card#r
-          Row#r_body align="center"
-            Text#r_icon text="## 🚀"
-            Column#r_info weight=1
-              Text#r_title text="**Q1 roadmap**"
-              Text#r_meta text="Edited Dec 5, 10:00 AM" variant="caption"
-            Glyph#r_dot name="mdi:circle" size=14 color="#3b82f6" @accessibility={"label":"Colour"}
-            Badge#r_tag text="Work" tone="muted"
-            Button#r_open action=open{"body":"## Goals\n- Ship **encrypted sync**\n…#62384e180d variant="borderless" @accessibility={"label":"Open page"}
-              Text#r_open_t text="Open"
-        … 1 more rows #7d51262a6c
-    Text#rest_h text="### All pages"
-    List#rest
-      rows /view/rest ×3
+          Column#r_row
+            Button#r_open @accessibility={"label":"Open Welcome to Notes"} action=open{"body":"Notes is for everything you want to k…#fc793feadc variant="borderless"
+              Column#r_info
+                Text#r_title text="👋  **Welcome to Notes**"
+                Text#r_prev markdown=false text="Notes is for everything you want to keep.\n\n## Try t…#f2b0607690 variant="caption"
+            Row#r_foot align="center"
+              Glyph#r_dot @accessibility={"label":"Colour"} color="#8b5cf6" name="mdi:circle" size=12
+              Text#r_meta text="Dec 12 · Ideas" variant="caption"
+              Text#r_meta_sp text="" weight=1
+              Button#r_pin @accessibility={"label":"Pin or unpin Welcome to Notes"} action=pin_row{"id":"p0","pinned":true} variant="borderless"
+                Glyph#r_pin_g name="mdi:pin" size=18
+        … 3 more rows #79f386fee4
+    Text#rest_h text="### All notes"
+    List#rest empty="A blank page. Tap + Note, or jot something down above." scope=""
+      rows /view/rest ×9
         Card#r
-          Row#r_body align="center"
-            Text#r_icon text="## 🛒"
-            Column#r_info weight=1
-              Text#r_title text="**Groceries**"
-              Text#r_meta text="Edited Dec 6, 8:30 AM" variant="caption"
-            Glyph#r_dot name="mdi:circle" size=14 color="#00000000" @accessibility={"label":"Colour"}
-            Badge#r_tag text="Personal" tone="muted"
-            Button#r_open action=open{"body":"Weekly shop. Tick things off in the c…#42fd81bc20 variant="borderless" @accessibility={"label":"Open page"}
-              Text#r_open_t text="Open"
-        … 2 more rows #dd9e067bb8
-    Text#empty text="" variant="caption"
-    Heatmap#heat title="Writing days" data=[{"archived":false,"body":"## Goals\n- Ship **encrypte…#3627ec9731 dateKey="updated" weeks=12
+          Column#r_row
+            Button#r_open @accessibility={"label":"Open Call the plumber"} action=open{"body":"Ask about Tuesday morning and a quote…#8b40c69354 variant="borderless"
+              Column#r_info
+                Text#r_title text="📞  **Call the plumber**"
+                Text#r_prev markdown=false text="Ask about Tuesday morning and a quote for the tap." variant="caption"
+            Row#r_foot align="center"
+              Glyph#r_dot @accessibility={"label":"Colour"} color="#00000000" name="mdi:circle" size=12
+              Text#r_meta text="Dec 12 · Quick · 📁 Quick" variant="caption"
+              Text#r_meta_sp text="" weight=1
+              Button#r_pin @accessibility={"label":"Pin or unpin Call the plumber"} action=pin_row{"id":"p11","pinned":false} variant="borderless"
+                Glyph#r_pin_g name="mdi:pin-outline" size=18
+        … 8 more rows #a1f17c7028
+    Text#heat_h text="### Writing days"
+    Heatmap#heat data=[{"archived":false,"at":"2026-12-12T08:00:00","body":"…#1065e42be6 dateKey="updated" title="Writing days" weeks=12
+    Row#foot justify="spaceBetween"
+      Button#b_tags action=tags{} variant="borderless"
+        Text#b_tags_t text="🏷 Manage tags"
+      Button#b_export action=export_all{} variant="borderless"
+        Text#b_export_t text="⬇ Export all as Markdown"
 
 ## screen page
   Column#root
+    Row#p_nav align="center"
+      Button#p_back @accessibility={"label":"Back to notes"} action=back{} variant="borderless"
+        Glyph#p_back_g name="mdi:arrow-left" size=20
+      Text#p_sp text="" weight=1
+      Button#p_pin @accessibility={"label":"Pin or unpin this note"} action=pin{} variant="borderless"
+        Glyph#p_pin_g name="mdi:pin-outline" size=20
+      Button#p_edit action=edit{} variant="primary"
+        Text#p_edit_t text="✏️ Edit"
     Text#p_title text="#  "
     Text#p_meta text="Edited  · " variant="caption"
-    Image#p_photo url=∅ variant="mediumFeature" description="Photo on "
+    Image#p_photo description="Photo on " url=∅ variant="mediumFeature"
     Card#p_body
-      RichText#p_md mode="view" value="" link="" linkAction={"event":{"name":"open_link"}} changeAction={"event":{"name":"tick"}} placeholder="No text yet."
-    Sketch#v_sketch readOnly=true value=∅ @accessibility={"label":"Sketch"}
-    Card#v_files
+      RichText#p_md changeAction={"event":{"name":"tick"}} link="" linkAction={"event":{"name":"open_link"}} mode="view" placeholder="No text yet. Tap Edit to write." value=""
+    Sketch#v_sketch @accessibility={"label":"Sketch"} readOnly=true value=∅
+    Card#p_check
+      Column#ck_col
+        Text#ck_h text="### ☑️ Checklist · 2/7"
+        Progress#ck_prog max=7 value=2
+        List#ck_list empty="Nothing here yet. Add the first item below."
+          rows /view/checks ×7
+            Row#ck_row align="center"
+              Button#ck_tog @accessibility={"label":"Tick or untick Oat milk"} action=check_toggle{"done":false,"id":"c1"} variant="borderless"
+                Text#ck_tog_t text="⬜️"
+              Text#ck_text text="Oat milk" weight=1
+              Button#ck_del @accessibility={"label":"Remove Oat milk"} action=check_del{"id":"c1"} variant="borderless"
+                Glyph#ck_del_g name="mdi:close" size=16
+            … 6 more rows #3586e50b62
+        Row#ck_new align="end"
+          TextField#ck_field label="New item" placeholder="e.g. Call the plumber" value="" weight=1
+          Button#ck_add action=check_add{}
+            Text#ck_add_t text="Add"
+        Button#ck_clear action=check_clear{} variant="borderless"
+          Text#ck_clear_t text="Clear ticked"
+    Card#p_files
       Column#vf_col
         Text#vf_h text="### 📎 Attachments · 0"
-        List#vf_list
+        List#vf_list empty="Photos, files and voice notes you add show up here."
           rows /view/images ×0
-        Row#vf_row
+        Row#vf_row justify="spaceBetween"
           Button#b_addimg action=add_image{}
-            Text#b_addimg_t text="📷 Add photo"
+            Text#b_addimg_t text="📷 Photo"
           Button#b_scan action=scan_text{}
             Text#b_scan_t text="🔍 Text from photo"
           Button#b_file action=add_file{}
             Text#b_file_t text="📎 File"
           Button#b_rec action=record{}
             Text#b_rec_t text="🎙 Record"
-    Text#bl_h text=""
-    List#bl_list
-      rows /view/backlinks ×0
-    Row#p_actions justify="spaceBetween"
-      Button#b_edit action=edit{} variant="primary"
-        Text#b_edit_t text="✏️ Edit"
-      Button#b_pin action=pin{}
-        Text#b_pin_t text="📌 Pin"
-      Button#b_share action=share{}
-        Text#b_share_t text="Share"
-    Card#p_check
-      Column#ck_col
-        Text#ck_h text="### ☑️ Checklist · 2/6"
-        List#ck_list
-          rows /view/checks ×6
-            Row#ck_row align="center"
-              Button#ck_tog action=check_toggle{"done":false,"id":"c1"} variant="borderless" @accessibility={"label":"Tick or untick this item"}
-                Text#ck_tog_t text="⬜️"
-              Text#ck_text text="Oat milk" weight=1
-              Button#ck_del variant="borderless" action=check_del{"id":"c1"} @accessibility={"label":"Remove this item"}
-                Icon#ck_del_i name="close"
-            … 5 more rows #719870727b
-        Text#ck_empty text="" variant="caption"
-        Row#ck_new align="end"
-          TextField#ck_field label="New item" value="" placeholder="e.g. Call the plumber" weight=1
-          Button#ck_add action=check_add{}
-            Text#ck_add_t text="Add"
+    Card#p_links
+      Column#bl_col
+        Text#bl_h text="### 🔗 Linked from"
+        List#bl_list empty="No other note links here. Write [[this note's title]] in another note."
+          rows /view/backlinks ×0
     Card#p_remind
       Column#rm_col
         Text#rm_h text="### 🔔 Reminder"
-        DateTimeInput#rm_when label="When" enableDate=true enableTime=true value=""
+        DateTimeInput#rm_when enableDate=true enableTime=true label="When" value=""
         Button#rm_btn action=remind{}
           Text#rm_btn_t text="Remind me"
         Text#rm_set text="" variant="caption"
@@ -147,236 +203,817 @@ newer data kept: 2
         Text#ai_text text="Ask the AI for a three-line summary and a next step."
         Button#ai_btn action=summarize{}
           Text#ai_btn_t text="Summarize"
-    Row#p_more
-      Button#b_speak action=speak{} variant="borderless"
-        Text#b_speak_t text="🔊 Read aloud"
-      Button#b_pdf action=pdf{} variant="borderless"
-        Text#b_pdf_t text="📄 PDF"
-      Button#b_lock action=lock{} variant="borderless"
-        Text#b_lock_t text="🔒 Lock"
-      Button#b_arch variant="borderless" action=archive{}
-        Text#b_arch_t text="🗄 Archive"
-      Button#b_dup variant="borderless" action=duplicate{}
-        Text#b_dup_t text="⧉ Copy"
-    Button#p_del action=remove{}
-      Text#p_del_t text="Delete page"
-    Button#p_back action=back{} variant="borderless"
-      Text#p_back_t text="Back"
+    Card#p_more
+      Column#mo_col
+        Text#mo_h text="### More"
+        Row#mo_row justify="spaceBetween"
+          Button#b_share action=share{} variant="borderless"
+            Text#b_share_t text="Share"
+          Button#b_copy action=copy_md{} variant="borderless"
+            Text#b_copy_t text="Copy as Markdown"
+          Button#b_pdf action=pdf{} variant="borderless"
+            Text#b_pdf_t text="📄 PDF"
+          Button#b_print action=print{} variant="borderless"
+            Text#b_print_t text="🖨 Print"
+          Button#b_speak action=speak{} variant="borderless"
+            Text#b_speak_t text="🔊 Read aloud"
+          Button#b_lock action=lock{} variant="borderless"
+            Text#b_lock_t text="🔒 Lock"
+          Button#b_arch action=archive{} variant="borderless"
+            Text#b_arch_t text="🗄 Archive"
+          Button#b_dup action=duplicate{} variant="borderless"
+            Text#b_dup_t text="⧉ Duplicate"
+          Button#b_tpl action=tpl_save{} variant="borderless"
+            Text#b_tpl_t text="📋 Save as template"
+        Button#p_del action=trash{} variant="borderless"
+          Text#p_del_t text="🗑 Move to Trash"
 
 ## screen edit
   Column#root
-    Text#t text="## New page"
+    Text#t text="## New note"
     Row#head
-      TextField#f_icon label="Icon" variant="shortText" value="📄" placeholder="📄" weight=1
-      TextField#f_title label="Title" variant="shortText" value="" placeholder="Untitled" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854 weight=4
-    RichText#f_body label="Text" value="" placeholder="Write here. [[Another page]] links to it; ☑ adds a checklist."
-    Button#b_dictate action=dictate{}
+      TextField#f_icon label="Icon" placeholder="📄" value="📄" variant="shortText" weight=1
+      TextField#f_title label="Title" placeholder="Untitled" value="" variant="shortText" weight=4
+    RichText#f_body label="Text" placeholder="Write here. [[Another note]] links to it; ☑ adds a checklist." value=""
+    Button#b_dictate action=dictate{} variant="borderless"
       Text#b_dictate_t text="🎙️ Dictate"
-    Image#f_photo url="" variant="mediumFeature" description="The page's photo"
+    ChoicePicker#f_tags displayStyle="chips" label="Tags" options=[{"label":"Work","value":"Work"},{"label":"Personal","…#9c204bd981 value=[] variant="multipleSelection"
+    Row#newtag_row align="end"
+      TextField#f_newtag label="New tag" placeholder="e.g. Recipes" value="" weight=1
+      Button#b_newtag action=tag_add{}
+        Text#b_newtag_t text="Add tag"
+    TextField#f_folder label="Folder" placeholder="e.g. Work/Projects (a / makes a folder inside a folder)" value="" variant="shortText"
+    CheckBox#f_pin label="📌 Pin to top" value=false variant="switch"
+    ChoicePicker#f_color displayStyle="chips" label="Colour" options=[{"label":"None","value":""},{"label":"🟥 Red","value":…#f6ba6e3e00 value="" variant="mutuallyExclusive"
+    Image#f_photo description="The note's photo" url="" variant="mediumFeature"
     Row#photo_row
       Button#b_photo action=photo{}
         Text#b_photo_t text="📷 Photo"
       Button#b_unphoto action=unphoto{} variant="borderless"
         Text#b_unphoto_t text="Remove photo"
-    ChoicePicker#f_tags label="Tags" displayStyle="chips" variant="multipleSelection" value=[] options=[{"label":"Work","value":"Work"},{"label":"Personal","…#8493437abe
-    CheckBox#f_pin label="📌 Pin to top" value=false
-    TextField#f_folder label="Folder" variant="shortText" value="" placeholder="e.g. Work/Projects (a / makes a folder inside a folder)"
-    ChoicePicker#f_color label="Colour" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"None","value":""},{"label":"🟥 Red","value":…#f6ba6e3e00
     Sketch#f_sketch label="Sketch" value=""
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
+    Row#actions
+      Button#save action=save{} variant="primary"
+        Text#save_t text="Save"
+      Button#cancel action=cancel{} variant="borderless"
+        Text#cancel_t text="Cancel"
+
+## screen templates
+  Column#root
+    Row#head align="center"
+      Button#t_back @accessibility={"label":"Back to notes"} action=back{} variant="borderless"
+        Glyph#t_back_g name="mdi:arrow-left" size=20
+      Text#t_title text="# 📋 Templates" weight=1
+    Text#sub text="Start a note from a ready-made shape. Open any note a…#6c80e6073c variant="caption"
+    List#list empty="No templates yet. Open a note and choose Save as template."
+      rows /templates ×10
+        Card#tp
+          Row#tp_row align="center"
+            Text#tp_ic text="## ✅"
+            Column#tp_info weight=1
+              Text#tp_n text="**To-do**"
+              Text#tp_d text="A checklist for the day" variant="caption"
+            Button#tp_use @accessibility={"label":"Start a note from the To-do template"} action=tpl{"body":"- [ ] \n- [ ] \n- [ ] ","day":"2026-0…#d645042a54 variant="primary"
+              Text#tp_use_t text="Use"
+            Button#tp_del @accessibility={"label":"Delete the To-do template"} action=tpl_del{"id":"tp1"} variant="borderless"
+              Glyph#tp_del_g name="mdi:delete-outline" size=18
+        … 9 more rows #aab769447a
+
+## screen tags
+  Column#root
+    Row#head align="center"
+      Button#g_back @accessibility={"label":"Back to notes"} action=back{} variant="borderless"
+        Glyph#g_back_g name="mdi:arrow-left" size=20
+      Text#g_title text="# 🏷 Tags" weight=1
+    Text#sub text="Tags you can put on a note. Removing one here keeps i…#e243b10dac variant="caption"
+    Row#new_row align="end"
+      TextField#g_new label="New tag" placeholder="e.g. Recipes" value="" weight=1
+      Button#g_add action=tag_new{} variant="primary"
+        Text#g_add_t text="Add"
+    List#list empty="No tags yet."
+      rows /view/tagrows ×7
+        Card#g
+          Row#g_row align="center"
+            Text#g_n text="**Work**" weight=1
+            Button#g_del @accessibility={"label":"Remove the tag Work"} action=tag_del{"id":"t1"} variant="borderless"
+              Glyph#g_del_g name="mdi:delete-outline" size=18
+        … 6 more rows #76828b72e0
+
+## screen trash
+  Column#root
+    Row#head align="center"
+      Text#title text="# 🗑 Trash" weight=1
+      Button#b_empty @accessibility={"label":"Delete everything in the Trash for good"} action=empty_trash{} variant="borderless"
+        Text#b_empty_t text="Empty Trash"
+    Text#sub text="Deleted notes wait here. Restore one, or delete it for good." variant="caption"
+    List#nav direction="horizontal"
+      Button#nav_home @accessibility={"label":"Show Notes"} action=go_notes{"to":"home"} variant="borderless"
+        Text#nav_home_t text="Notes"
+      Button#nav_books @accessibility={"label":"Show Books"} action=go_books{"to":"books"} variant="borderless"
+        Text#nav_books_t text="Books"
+      Button#nav_trash @accessibility={"label":"Show Trash"} action=reset_trash{"to":"trash"} variant="borderless"
+        Text#nav_trash_t text="Trash (1)"
+    TextField#tq label="Search the Trash" placeholder="Search deleted notes…" value="" variant="shortText"
+    List#list empty="The Trash is empty. Notes you delete wait here until you empty it."
+      rows /view/trashq ×1
+        Card#tr
+          Row#tr_row align="center"
+            Column#tr_info weight=1
+              Text#tr_t text="✉️  **Draft: holiday card**"
+              Text#tr_m text="Deleted Dec 11" variant="caption"
+            Button#tr_rest @accessibility={"label":"Restore Draft: holiday card"} action=restore{"id":"p14"} variant="primary"
+              Text#tr_rest_t text="Restore"
+            Button#tr_del @accessibility={"label":"Delete Draft: holiday card for good"} action=purge{"id":"p14"} variant="borderless"
+              Glyph#tr_del_g name="mdi:delete-forever-outline" size=20
+
+## screen books
+  Column#root
+    Row#head align="center"
+      Text#title text="# 📚 Books" weight=1
+      Button#b_find @accessibility={"label":"Find a book online"} action=find_go{}
+        Text#b_find_t text="🔍 Find"
+      Button#b_new @accessibility={"label":"Add a book"} action=book_new{} variant="primary"
+        Text#b_new_t text="+ Book"
+    Row#stats
+      Stat#st0 label="Reading now" value=2
+      Stat#st1 label="Read this year" value=2
+      Stat#st2 label="Highlights" value=4
+    List#nav direction="horizontal"
+      Button#nav_home @accessibility={"label":"Show Notes"} action=go_notes{"to":"home"} variant="borderless"
+        Text#nav_home_t text="Notes"
+      Button#nav_books @accessibility={"label":"Show Books"} action=reset_books{"to":"books"} variant="borderless"
+        Text#nav_books_t text="Books"
+      Button#nav_trash @accessibility={"label":"Show Trash"} action=go_trash{"to":"trash"} variant="borderless"
+        Text#nav_trash_t text="Trash (1)"
+    Card#rev
+      Column#rv_col
+        Text#rv_h text="### ✨ Remember this"
+        Text#rv_q text="Tap Shuffle for a highlight you saved. A little look …#3b0d5dcff6
+        Button#rv_btn action=quote_shuffle{}
+          Text#rv_btn_t text="🔀 Shuffle"
+    Text#sh_h text="### Your shelf"
+    ChoicePicker#shelf direction="horizontal" displayStyle="chips" options=[{"label":"All","value":""},{"label":"Reading","value"…#e3dd6da08d value=[""] variant="mutuallyExclusive"
+    List#blist empty="No books here yet. Tap + Book, or Find one online."
+      rows /view/books ×5
+        Card#bk
+          Button#bk_open @accessibility={"label":"Open Braiding Sweetgrass"} action=book_open{"id":"b4"} variant="borderless"
+            Row#bk_body align="center"
+              Image#bk_cover description="Cover of Braiding Sweetgrass" url="" variant="avatar"
+              Column#bk_info weight=1
+                Text#bk_t text="**Braiding Sweetgrass**"
+                Text#bk_m text="Robin Wall Kimmerer · Want to read" variant="caption"
+                Progress#bk_prog max=408 value=0
+        … 4 more rows #02aa48fda3
+    Text#q_h text="### Highlights and thoughts"
+    TextField#bq label="Search" placeholder="Search highlights…" value="" variant="shortText"
+    ChoicePicker#kind direction="horizontal" displayStyle="chips" options=[{"label":"All","value":""},{"label":"Quote","value":"…#e920cd6103 value=[""] variant="mutuallyExclusive"
+    Button#b_q action=quote_new{} variant="primary"
+      Text#b_q_t text="✍️ Add a highlight"
+    List#qlist empty="Save the lines that stay with you. Tap Add a highlight."
+      rows /view/quotes ×4
+        Card#qt
+          Column#qt_c
+            Column#qt_info weight=1
+              Text#qt_n text="“Fear is the mind-killer. I want to remember this as …#d46f33a718
+              Text#qt_m text="Dune, p. 8 · Quote" variant="caption"
+            Row#qt_btns
+              Button#qt_fav @accessibility={"label":"Favourite the highlight from Dune"} action=quote_fav{"fav":true,"id":"s1"} variant="borderless"
+                Glyph#qt_fav_g name="mdi:star" size=20
+              Button#qt_edit @accessibility={"label":"Edit the highlight from Dune"} action=quote_edit{"id":"s1"} variant="borderless"
+                Glyph#qt_edit_g name="mdi:pencil-outline" size=20
+              Button#qt_share @accessibility={"label":"Share the highlight from Dune"} action=quote_share{"book":"Dune","note":"Fear is the mind-killer…#bed2b1f3ed variant="borderless"
+                Glyph#qt_share_g name="mdi:share-variant-outline" size=20
+        … 3 more rows #b31dc72fac
+    Card#recs
+      Column#rc_col
+        Text#rc_h text="### Next reads"
+        Text#rc_t text="Ask the AI for three books you might like, based on w…#dd73e182fe
+        Button#rc_btn action=recs{}
+          Text#rc_btn_t text="Suggest books"
+
+## screen book
+  Column#root
+    Row#v_nav align="center"
+      Button#v_back @accessibility={"label":"Back to books"} action=back{} variant="borderless"
+        Glyph#v_back_g name="mdi:arrow-left" size=20
+      Text#v_sp text="" weight=1
+      Button#v_edit action=book_edit{} variant="primary"
+        Text#v_edit_t text="✏️ Edit"
+    Image#v_cover description="Cover of " fit="scaleDown" url=∅ variant="mediumFeature"
+    Text#v_title text="# "
+    Text#v_author text="" variant="caption"
+    Row#v_shelf justify="spaceBetween"
+      Button#sh0 @accessibility={"label":"Move to Want to read"} action=shelf{"s":"Want to read"} variant="borderless"
+        Text#sh0_t text="Want to read"
+      Button#sh1 @accessibility={"label":"Move to Reading"} action=shelf{"s":"Reading"} variant="borderless"
+        Text#sh1_t text="Reading"
+      Button#sh2 @accessibility={"label":"Move to Read"} action=shelf{"s":"Read"} variant="borderless"
+        Text#sh2_t text="Read"
+      Button#sh3 @accessibility={"label":"Move to Did not finish"} action=shelf{"s":"Did not finish"} variant="borderless"
+        Text#sh3_t text="DNF"
+    Progress#v_prog label="Page  of  · 0%" max=1 value=∅
+    Row#v_page align="end"
+      TextField#pg_field label="I'm on page" value=0 variant="number" weight=1
+      Button#pg_btn action=set_page{}
+        Text#pg_btn_t text="Update"
+    Row#v_rate align="center"
+      Text#rate_t text="Rating" weight=1
+      Button#st1 @accessibility={"label":"Rate 1 of 5"} action=rate{"r":1} variant="borderless"
+        Text#st1_t text="☆"
+      Button#st2 @accessibility={"label":"Rate 2 of 5"} action=rate{"r":2} variant="borderless"
+        Text#st2_t text="☆"
+      Button#st3 @accessibility={"label":"Rate 3 of 5"} action=rate{"r":3} variant="borderless"
+        Text#st3_t text="☆"
+      Button#st4 @accessibility={"label":"Rate 4 of 5"} action=rate{"r":4} variant="borderless"
+        Text#st4_t text="☆"
+      Button#st5 @accessibility={"label":"Rate 5 of 5"} action=rate{"r":5} variant="borderless"
+        Text#st5_t text="☆"
+    Text#v_tags text="" variant="caption"
+    Text#v_rev_h text="### Review"
+    Markdown#v_rev text="_No review yet: tap Edit to write one._"
+    Button#v_add action=quote_for{} variant="primary"
+      Text#v_add_t text="✍️ Add a highlight"
+    Text#v_notes_h text="### Your highlights"
+    List#v_notes empty="No highlights for this book yet."
+      rows /view/bnotes ×4
+        Row#vn align="center"
+          Text#vn_t text="“Fear is the mind-killer. I want to remember this as …#362a0ee79f weight=1
+          Button#vn_edit @accessibility={"label":"Edit the highlight on page 8"} action=quote_edit{"id":"s1"} variant="borderless"
+            Glyph#vn_edit_g name="mdi:pencil-outline" size=20
+        … 3 more rows #4185aa1948
+    Row#v_actions
+      Button#v_share action=book_share{} variant="borderless"
+        Text#v_share_t text="Share"
+      Button#v_del action=book_remove{} variant="borderless"
+        Text#v_del_t text="Remove book"
+
+## screen book_edit
+  Column#root
+    Text#t text="## Add a book"
+    Image#e_cover description="The book's cover" fit="scaleDown" url="" variant="smallFeature"
+    Row#e_row
+      Button#e_scan action=scan_isbn{}
+        Text#e_scan_t text="▦ Scan ISBN"
+      Button#e_photo action=cover_photo{} variant="borderless"
+        Text#e_photo_t text="📷 Cover photo"
+    TextField#e_title @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854 label="Title" placeholder="e.g. Dune" value=""
+    TextField#e_author label="Author" placeholder="e.g. Frank Herbert" value=""
+    Row#e_nums
+      TextField#e_page label="On page" value=0 variant="number" weight=1
+      TextField#e_pages label="Pages" value=0 variant="number" weight=1
+    ChoicePicker#e_shelf displayStyle="chips" label="Shelf" options=[{"label":"Want to read","value":"Want to read"},{"lab…#c80938e5a5 value=["Want to read"] variant="mutuallyExclusive"
+    ChoicePicker#e_tags displayStyle="chips" label="Genre and mood" options=[{"label":"Fiction","value":"Fiction"},{"label":"Nonfi…#3c3a463595 value=[] variant="multipleSelection"
+    DateTimeInput#e_done enableDate=true label="Finished on" value=""
+    TextField#e_rev label="Review (markdown)" placeholder="What stayed with you?" value="" variant="longText"
+    Row#actions
+      Button#save action=book_save{} variant="primary"
+        Text#save_t text="Save"
+      Button#cancel action=book_cancel{} variant="borderless"
+        Text#cancel_t text="Cancel"
+
+## screen quote
+  Column#root
+    Text#t text="## Add a highlight"
+    ChoicePicker#q_pick displayStyle="chips" label="From which book?" options=[{"label":"Piranesi","value":"Piranesi"},{"label":"Dun…#b9025de42b value=[] variant="mutuallyExclusive"
+    TextField#q_book label="Or type the title" placeholder="e.g. Dune" value=""
+    TextField#q_note label="The line or thought" placeholder="What do you want to remember?" value="" variant="longText"
+    TextField#q_page label="Page" value="" variant="number"
+    ChoicePicker#q_kind displayStyle="chips" label="Kind" options=[{"label":"Quote","value":"Quote"},{"label":"Thought",…#4ba4f84e88 value=["Quote"] variant="mutuallyExclusive"
+    ChoicePicker#q_tags displayStyle="chips" label="Tags" options=[{"label":"Calm","value":"Calm"},{"label":"Wonder","va…#75a0a1327a value=[] variant="multipleSelection"
+    CheckBox#q_fav label="⭐ Favourite" value=false variant="switch"
+    Row#actions
+      Button#save action=quote_save{} variant="primary"
+        Text#save_t text="Save"
+      Button#cancel action=quote_cancel{} variant="borderless"
+        Text#cancel_t text="Cancel"
+      Button#del action=quote_del_open{} variant="borderless"
+        Text#del_t text="Delete"
+
+## screen find
+  Column#root
+    Row#head align="center"
+      Button#f_back @accessibility={"label":"Back to books"} action=back{} variant="borderless"
+        Glyph#f_back_g name="mdi:arrow-left" size=20
+      Text#f_title text="## 🔍 Find a book" weight=1
+    Text#about text="Search Open Library's catalogue of millions of books.…#d963ff10b8 variant="caption"
+    Row#q_row align="end"
+      TextField#q label="Title or author" placeholder="e.g. Ursula Le Guin" value="" weight=1
+      Button#q_go action=find{} variant="primary"
+        Text#q_go_t text="Search"
+    List#found empty="Results show here."
+      rows /ui/found/docs ×0
 
 ## actions
 add_file button={} toast=["File added"] native=[["pickFile",null]]
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#acd315c7f1
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#acd315c7f1
+add_found args={} toast=[": added to Want to read"]
+  /books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#ee0c466d9a
+  /view/books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#080dfbb447
+  /view/qbook = [{},{"label":"Piranesi","value":"Piranesi"},{"label":"…#0b277488ec
+  /view/s/books = 6
+  headless ok "Sample: added to Want to read" #232f12e49a
 add_image button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["haptic",null]]
-  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#82df59d050
-  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#82df59d050
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"274a8cc313e98d…#c4b93dcd25
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"274a8cc313e98d…#c4b93dcd25
 archive button={} toast=["Back from the archive"] native=[["haptic",null]]
-  headless ok "Back from the archive" unchanged
+  headless ok "Back from the archive" #4be39be27c
+book_cancel button={}
+  headless ok "Done" #4be39be27c
+book_edit button={} →book_edit
+  /bd = ∅
+  headless ok "Done" #b50611c79d
+book_new button={} →book_edit
+  headless ok "Done" #4be39be27c
+book_open button={"id":"b4"} →book
+  /ui/book = "b4"
+  /view/b = {"author":"Robin Wall Kimmerer","cover":"","finished":…#c5137a618c
+  /view/bmax = 408
+  /view/bnotes = [{"at":"2026-11-23T17:05:00Z","book":"Braiding Sweetgr…#1fb7da9311
+  /view/book_has_pages = true
+  headless ok "Done" #0fbb81afea
+book_remove button={} toast=["Book removed. Its quotes are kept"]
+  headless ok "Book removed. Its quotes are kept" #4be39be27c
+book_save button={} toast=["Add the book's title"]
+  headless ok "Add the book's title" #4be39be27c
+book_share button={} native=[["share","📚  by : /5\n\n"]]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #4be39be27c
 check_add button={} toast=["Type an item first"]
-  headless ok "Type an item first" unchanged
+  headless ok "Type an item first" #4be39be27c
+check_clear button={} toast=["Cleared the ticked items"]
+  /checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#662b25414a
+  /view/checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#662b25414a
+  /view/s/ck_done = 0
+  /view/s/ck_max = 5
+  /view/s/ck_total = 5
+  headless ok "Cleared the ticked items" #bf9a546dd7
 check_del button={"id":"c1"}
-  /checks = [{"done":true,"id":"c2","page":"p2","text":"Sourdough"…#637e3e11e7
-  /view/checks = [{"done":true,"id":"c2","page":"p2","text":"Sourdough"…#637e3e11e7
-  headless ok "Done" unchanged
+  /checks = [{"done":true,"id":"c2","page":"p2","text":"Sourdough"…#ac7f990851
+  /view/checks = [{"done":true,"id":"c2","page":"p2","text":"Sourdough"…#ac7f990851
+  /view/s/ck_max = 6
+  /view/s/ck_total = 6
+  headless ok "Done" #4be39be27c
 check_toggle button={"done":false,"id":"c1"} native=[["haptic",null]]
   /checks/0/done = true
   /view/checks/0/done = true
   /view/s/ck_done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #4be39be27c
+copy_md button={} toast=["Copied as Markdown"] native=[["clipboard","#  \n\n"]]
+cover_photo button={} native=[["pickImage",{"camera":true}]]
+  /bd/cover = "data:image/jpeg;base64,/9j/AAAA"
 dictate button={} toast=["Added what you said"] native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
-duplicate button={} toast=["Made a copy of the page"]
-  /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","id…#4fdc821d7e
-  /view/rest = [{"archived":false,"body":"Weekly shop. Tick things of…#c0e3fd2a7b
-  /view/s/count = 6
-  /view/s/week = 6
-  /view/s/words = 610
-  headless ok "Made a copy of the page" #c71fe20ca9
+duplicate button={} toast=["Made a copy"]
+  /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","cr…#f4f20468a2
+  /view/found = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","cr…#c10bd4049b
+  /view/live = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","cr…#c10bd4049b
+  /view/rest = [{"archived":false,"at":"2026-12-12T07:50:00","body":"…#a81f3a9515
+  /view/s/count = 14
+  /view/s/week = 14
+  headless ok "Made a copy" #136911c1eb
 edit button={} →edit
   /draft = ∅
-  headless ok "Done" #c5da129b34
+  headless ok "Done" #7ade1a6398
+empty_trash button={} toast=["Trash emptied"]
+  /pages = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#c94918a050
+  /ui/tid = "p14"
+  /view/s/trash = 0
+  /view/trash = []
+  /view/trashq = []
+  headless ok "Trash emptied" #4532bc69f9
+export_all button={} toast=["Locked notes were left out"] native=[["share","# 👋 Welcome to Notes\n\nNotes is for everything you want to keep.\n\n## Try these\n- [x] Tap a note to read it, **Edit** to change …#8972f21364
+  /ui/md = "# 👋 Welcome to Notes\n\nNotes is for everything you w…#93dd9dcad7
+find button={} toast=["Type a title or an author"]
+  headless ok "Type a title or an author" #4be39be27c
+find_go button={} →find
+  headless ok "Done" #4be39be27c
+go_books button={"to":"books"} →books
+  headless ok "Done" #4be39be27c
+go_notes button={"to":"home"} →home
+  headless ok "Done" #4be39be27c
+go_trash button={"to":"trash"} →trash
+  headless ok "Done" #4be39be27c
 image_del args={}
-  headless ok "Done" unchanged
-lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this page"}]]
+  headless ok "Done" #4be39be27c
+import_old button={} toast=["Brought your old notes in. The old apps are untouched"]
+  /books = [{"author":"Susanna Clarke","cover":"","finished":"202…#0e4c204bb1
+  /checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#cc2c835446
+  /imported/done = true
+  /pages = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#8d4499e175
+  /quotes = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#2d28bc5e98
+  /ui/tid = "bn-s5"
+  /view/bnotes = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#f4412048a4
+  /view/books = [{"author":"Amor Towles","cover":"","finished":"","id"…#8116ac2b68
+  /view/checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#cc2c835446
+  /view/found = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#ee8e5be139
+  /view/liked = ["Piranesi","Project Hail Mary","Piranesi","Project Hail Mary"]
+  /view/live = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#ee8e5be139
+  /view/offer = []
+  /view/pinned = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#1234862bd4
+  /view/qbook = [{"label":"Piranesi","value":"Piranesi"},{"label":"Dun…#95bf45a545
+  /view/quotes = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#3361fb09bd
+  /view/rest = [{"archived":false,"at":"2026-12-12T07:50:00","body":"…#b5bdcfff47
+  /view/s/books = 11
+  /view/s/ck_done = 3
+  /view/s/ck_max = 10
+  /view/s/ck_total = 10
+  /view/s/count = 18
+  /view/s/pinned = 6
+  /view/s/quotes = 9
+  /view/s/reading = 4
+  /view/s/week = 18
+  /view/s/yearBooks = 4
+  headless ok "Brought your old notes in. The old apps are untouched" #02cb1aa52f
+import_skip button={}
+  /imported/done = true
+  /view/offer = []
+  headless ok "Done" #02cb1aa52f
+lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this note"}]]
 new button={} →edit
-  headless ok "Done" unchanged
-open button={"body":"## Goals\n- Ship **encrypted sync**\n- 1,000 apps in …#62384e180d →page
-  /ui/body = "## Goals\n- Ship **encrypted sync**\n- 1,000 apps in …#74d037e03a
-  /ui/open = "p1"
-  /view/backlinks = [{"archived":false,"body":"Weekly shop. Tick things of…#5d48d90afe
+  headless ok "Done" #4be39be27c
+open button={"body":"Notes is for everything you want to keep.\n\n## Try t…#fc793feadc →page
+  /ui/body = "Notes is for everything you want to keep.\n\n## Try t…#0d17832a8a
+  /ui/open = "p0"
   /view/checks = []
-  /view/page = {"archived":false,"body":"## Goals\n- Ship **encrypted…#63173d0693
-  /view/page_folder = "📁 Work/Projects · "
-  /view/page_tags = "Work"
+  /view/page = {"archived":false,"at":"2026-12-12T08:00:00","body":"N…#926bd8d98e
+  /view/page_tags = "Ideas"
   /view/s/ck_done = 0
+  /view/s/ck_max = 1
+  /view/s/ck_total = 0
 open_link event={} →page
-  /ui/body = "## Goals\n- Ship **encrypted sync**\n- 1,000 apps in …#74d037e03a
-  /ui/hit = {"archived":false,"body":"## Goals\n- Ship **encrypted…#63173d0693
-  /ui/open = "p1"
-  /view/backlinks = [{"archived":false,"body":"Weekly shop. Tick things of…#5d48d90afe
+  /ui/body = "Notes is for everything you want to keep.\n\n## Try t…#0d17832a8a
+  /ui/hit = {"archived":false,"at":"2026-12-12T08:00:00","body":"N…#926bd8d98e
+  /ui/open = "p0"
   /view/checks = []
-  /view/page = {"archived":false,"body":"## Goals\n- Ship **encrypted…#63173d0693
-  /view/page_folder = "📁 Work/Projects · "
-  /view/page_tags = "Work"
+  /view/page = {"archived":false,"at":"2026-12-12T08:00:00","body":"N…#926bd8d98e
+  /view/page_tags = "Ideas"
   /view/s/ck_done = 0
+  /view/s/ck_max = 1
+  /view/s/ck_total = 0
 pdf button={} native=[["pdf",{"title":" "}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 pin button={} toast=["Unpinned"] native=[["haptic",null]]
-  headless ok "Unpinned" unchanged
+  headless ok "Unpinned" #4be39be27c
+pin_row button={"id":"p0","pinned":true} native=[["haptic",null]]
+  /pages/0/pinned = false
+  /view/found/0/pinned = false
+  /view/live/0/pinned = false
+  /view/pinned = [{"archived":false,"at":"2026-12-11T16:20:00","body":"…#7c4c8c1313
+  /view/pinnedTop = [{"archived":false,"at":"2026-12-11T16:20:00","body":"…#7c4c8c1313
+  /view/rest = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#19427e0657
+  /view/s/pinned = 3
+  headless ok "Done" #4be39be27c
+print button={} native=[["print","#  \n\n"]]
+purge button={"id":"p14"} toast=["Deleted for good"]
+  /pages = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#c94918a050
+  /ui/tid = "p14"
+  /view/s/trash = 0
+  /view/trash = []
+  /view/trashq = []
+  headless ok "Deleted for good" #e050ae09bb
+quick button={} toast=["Type a note first"]
+  headless ok "Type a note first" #4be39be27c
+quote_cancel button={}
+  headless ok "Done" #4be39be27c
+quote_del_open button={} toast=["Quote deleted"]
+  headless ok "Quote deleted" #4be39be27c
+quote_edit button={"id":"s1"} →quote
+  /qd/at = "2026-12-05T09:12:00Z"
+  /qd/book = "Dune"
+  /qd/fav = true
+  /qd/id = "s1"
+  /qd/kind = "Quote"
+  /qd/note = "Fear is the mind-killer. I want to remember this as a…#fa6c181bc8
+  /qd/page = 8
+  /qd/pick = ∅
+  /qd/tags = ["Calm"]
+  /ui/qedit = "s1"
+  headless ok "Done" #51dd33aeaf
+quote_fav button={"fav":true,"id":"s1"} native=[["haptic",null]]
+  /quotes/0/fav = false
+  /view/bnotes/0/fav = false
+  /view/quotes/0/fav = false
+  headless ok "Done" #4be39be27c
+quote_for button={} →quote
+  /qd/book = ∅
+  /qd/page = ∅
+  headless ok "Done" #be7c4fa3a1
+quote_new button={} →quote
+  headless ok "Done" #4be39be27c
+quote_save button={} toast=["Which book is it from?"]
+  headless ok "Which book is it from?" #4be39be27c
+quote_share button={"book":"Dune","note":"Fear is the mind-killer. I want to reme…#bed2b1f3ed native=[["share","“Fear is the mind-killer. I want to remember this as a prompt to pause before reacting.”\n— Dune, p. 8"]]
+quote_shuffle button={}
+  /ui/rev/at = "2026-12-04T19:35:00Z"
+  /ui/rev/book = "Piranesi"
+  /ui/rev/fav = false
+  /ui/rev/id = "s2"
+  /ui/rev/kind = "Quote"
+  /ui/rev/note = "The beauty of the House is immeasurable; its kindness…#030d5d7251
+  /ui/rev/page = 34
+  /ui/rev/tags = ["Wonder"]
+  headless ok "Done" #0c1349d145
+rate button={"r":1} native=[["haptic",null]]
+  headless ok "Done" #4be39be27c
 record button={} toast=["Voice note added"] native=[["record",null]]
-  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#196065c4dc
-  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#196065c4dc
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"11b8edc8d4f639…#72d007cfd8
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"11b8edc8d4f639…#72d007cfd8
+recs button={}
+  /ui/recs = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" unchanged
-remove button={} toast=["Page deleted"]
-  headless ok "Page deleted" unchanged
-save button={} toast=["Give the page a title"]
-  headless ok "Give the page a title" unchanged
+  headless ok "Pick a day and time first" #4be39be27c
+reset_books button={"to":"books"}
+  headless ok "Done" #4be39be27c
+reset_notes button={"to":"home"}
+  headless ok "Done" #4be39be27c
+reset_trash button={"to":"trash"}
+  headless ok "Done" #4be39be27c
+restore button={"id":"p14"} toast=["Restored"]
+  /pages/14/deleted = ""
+  /pages/14/trashed = false
+  /view/found = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#eb08813890
+  /view/live = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#eb08813890
+  /view/rest = [{"archived":false,"at":"2026-12-12T07:50:00","body":"…#4cf36c1b49
+  /view/s/count = 14
+  /view/s/trash = 0
+  /view/s/week = 14
+  /view/trash = []
+  /view/trashq = []
+  headless ok "Restored" #4be39be27c
+save button={} toast=["Write a title or some text first"]
+  headless ok "Write a title or some text first" #4be39be27c
+scan_isbn button={} toast=["No match for that code: type the title"] native=[["scan",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
+  /bd/cover = "https://covers.openlibrary.org/b/isbn/https://utopia.dev-M.jpg"
+  /bd/pages = ∅
+  /bd/title = ∅
+  /ui/code = "https://utopia.dev"
 scan_text button={} toast=["No text found in that photo"] native=[["pickImage",{"camera":true}],["ocr",{"uri":"data:image/jpeg;base64,/9j/AAAA"}]]
+set_page button={} toast=["On page 0"]
+  headless ok "On page 0" #4be39be27c
 share button={} native=[["share"," \n\n"]]
+shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
+  headless ok "Moved to Sample" #4be39be27c
 speak button={} native=[["speak",". "]]
-  headless ok "Done" unchanged
+  headless ok "Done" #4be39be27c
 summarize button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
+tag_add button={} toast=["Type a tag first"]
+  headless ok "Type a tag first" #4be39be27c
+tag_del button={"id":"t1"} toast=["Tag removed from the list. Notes keep their tag"]
+  /tagset = [{"id":"t0","key":"","name":"All"},{"id":"t2","key":"P…#adff96b88e
+  /view/tagopts = [{"label":"All","value":""},{"label":"Personal","value…#53a971823f
+  /view/tagpick = [{"label":"Personal","value":"Personal"},{"label":"Ide…#a0b3995221
+  /view/tagrows = [{"id":"t2","key":"Personal","name":"Personal"},{"id":…#807018f7d5
+  headless ok "Tag removed from the list. Notes keep their tag" #4be39be27c
+tag_new button={} toast=["Type a tag first"]
+  headless ok "Type a tag first" #4be39be27c
+tags button={} →tags
+  headless ok "Done" #4be39be27c
+templates button={} →templates
+  headless ok "Done" #4be39be27c
 tick args={} native=[["haptic",null]]
-  headless ok "Done" unchanged
-tpl_journal button={"day":"2026-03-14"} →edit
-  /draft/body = "**Mood:** \n\n**Grateful for:** \n\n**Today I…**\n"
-  /draft/icon = "📓"
-  /draft/tags = ["Journal"]
-  /draft/title = "Journal — Mar 14"
-  headless refused "formatDate: Invalid time value"
-tpl_meeting button={"day":"2026-03-14"} →edit
-  /draft/body = "## Attendees\n- \n\n## Agenda\n- \n\n## Decisions\n- …#a889bd3b6f
-  /draft/icon = "🗓️"
-  /draft/tags = ["Work"]
-  /draft/title = "Meeting — Mar 14"
-  headless refused "formatDate: Invalid time value"
-tpl_todo button={"day":"2026-03-14"} →edit
+  headless ok "Done" #4be39be27c
+tpl button={"body":"- [ ] \n- [ ] \n- [ ] ","day":"2026-03-14","icon":"✅"…#d645042a54 →edit
   /draft/body = "- [ ] \n- [ ] \n- [ ] "
   /draft/icon = "✅"
   /draft/tags = ["Todo"]
   /draft/title = "To-do — Mar 14"
   headless refused "formatDate: Invalid time value"
+tpl_del button={"id":"tp1"}
+  /templates = [{"body":"## Attendees\n- \n\n## Agenda\n- \n\n## Deci…#85ac4af748
+  headless ok "Done" #4be39be27c
+tpl_save button={} toast=["Saved as a template"]
+  /templates = [{"body":"- [ ] \n- [ ] \n- [ ] ","desc":"A checklist …#7e5c012134
+  headless ok "Saved as a template" #b2ae5e4d35
+trash button={} toast=["Moved to Trash"]
+  headless ok "Moved to Trash" #4be39be27c
 unphoto button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #4be39be27c
 view_del button={"id":"v1"}
   /views = []
-  headless ok "Done" unchanged
+  headless ok "Done" #4be39be27c
 view_save button={} toast=["Pick a folder or tag, or search, then save the view"]
-  headless ok "Pick a folder or tag, or search, then save the view" unchanged
+  headless ok "Pick a folder or tag, or search, then save the view" #4be39be27c
 view_use button={"folder":"","q":"","tag":"Work"}
   /ui/tag/0 = "Work"
-  /view/pinned = [{"archived":false,"body":"## Goals\n- Ship **encrypte…#e538bf6730
-  /view/rest = [{"archived":false,"body":"## Agenda\n- Wins this week…#ef87130a4b
-  headless ok "Done" #6885638714
+  /view/filtering = true
+  /view/found = [{"archived":false,"at":"2026-12-11T16:20:00","body":"…#5f5a5cc2c3
+  /view/pinned = [{"archived":false,"at":"2026-12-11T16:20:00","body":"…#1a3d1a3d83
+  /view/rest = [{"archived":false,"at":"2026-12-09T11:00:00","body":"…#570bd5c4ba
+  /view/scope = "Clear the search and filters to see every note."
+  /view/tagq = "\"Work\""
+  headless ok "Done" #75a4a335ac
 
-## expressions ×78
+## expressions ×207
+{"@call":"add","args":{"a":{"@call":"add",…#973ad13750 → 16
+{"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"
+{"@call":"and","args":{"values":[{"@call":…#039c11746b → false
 {"@call":"and","args":{"values":[{"@call":…#32ba5ed8f9 → true
+{"@call":"and","args":{"values":[{"@path":…#5300930d78 → false
+{"@call":"concat","args":{"values":["Delet…#468a968975 → "Deleted "
+{"@call":"concat","args":{"values":["bn-",…#9a3b8c02f6 → "bn-"
+{"@call":"concat","args":{"values":["qp-",…#be81c50f76 → "qp-"
+{"@call":"concat","args":{"values":["qp-",…#3ca2c0c5de → "qp-"
 {"@call":"concat","args":{"values":["🔎 ",{…#3de06e0a0a → "🔎 "
+{"@call":"concat","args":{"values":[{"@cal…#a5d197d82f → ""
+{"@call":"concat","args":{"values":[{"@pat…#a7d4869509 → ""
 {"@call":"concat","args":{"values":[{"@pat…#63a0073acb → ""
 {"@call":"concat","args":{"values":[{"@pat…#dfcbbb3f6e → ""
+{"@call":"concat","args":{"values":[{"@pat…#d00ab08bd2 → "#  \n\n\n\n---\n\n"
+{"@call":"concat","args":{"values":[{"@pat…#dd37f86c8b → ""
 {"@call":"concat","args":{"values":[{"@pat…#31862160c1 → " (copy)"
-{"@call":"count","args":{"above":{"updated…#95bd62b35d → 5
+{"@call":"concat","args":{"values":[{"@pat…#e2952a639d → " · "
+{"@call":"concat","args":{"values":[{"@pat…#2830fa8610 → " · "
+{"@call":"count","args":{"above":{"finishe…#48fe78fc85 → 2
+{"@call":"count","args":{"above":{"updated…#0facf96397 → 13
+{"@call":"count","args":{"list":{"@path":"…#07dc698333 → 2
 {"@call":"count","args":{"list":{"@path":"…#c1ecda1ee2 → 2
-{"@call":"count","args":{"list":{"@path":"…#d9ca1c2ec4 → 2
+{"@call":"count","args":{"list":{"@path":"…#5d20e5262d → 4
+{"@call":"eq","args":{"a":{"@call":"count"…#68ef3cf50e → false
+{"@call":"eq","args":{"a":{"@call":"count"…#a50ae45082 → false
+{"@call":"eq","args":{"a":{"@path":"/$event/s"},"b":"Read"}} → false
 {"@call":"eq","args":{"a":{"@path":"/ui/set"},"b":"past"}} → false
-{"@call":"filter","args":{"list":{"@path":…#aae5f0b1b6 → [{"done":false,"id":"c1","page":"p2","text":"O…#8c30529cf3
+{"@call":"exclude","args":{"list":{"@call"…#c13deebbec → [{"archived":false,"at":"2026-12-12T08:00:00",…#99eabe4d43
+{"@call":"exclude","args":{"list":{"@path"…#ede0f803c6 → [{"id":"t1","key":"Work","name":"Work"},{"id":…#af59907054
+{"@call":"filter","args":{"list":{"@call":…#9893107c6b → [{"archived":true,"at":"2026-10-01T10:00:00","…#68ba1b8e09
+{"@call":"filter","args":{"list":{"@call":…#9a47f99710 → [{"archived":false,"at":"2026-12-12T08:00:00",…#99eabe4d43
+{"@call":"filter","args":{"list":{"@path":…#be77a2f0b8 → [{"done":true,"id":"c2","page":"p2","text":"So…#1d9acc9e6e
+{"@call":"filter","args":{"list":{"@path":…#aae5f0b1b6 → [{"done":false,"id":"c1","page":"p2","text":"O…#a4c9d3efa6
+{"@call":"filter","args":{"list":{"@path":…#36b5a8d8b7 → [{"done":false,"id":"c1","page":"p2","text":"O…#a4c9d3efa6
 {"@call":"filter","args":{"list":{"@path":…#25f0ca6dd7 → []
+{"@call":"filter","args":{"list":{"@path":…#09014ab800 → []
+{"@call":"filter","args":{"list":{"@path":…#b58774c282 → [{"archived":false,"at":"2026-12-12T08:00:00",…#38ba9a1ef8
+{"@call":"find","args":{"id":{"@path":"/$e…#33d844009f → null
+{"@call":"find","args":{"id":{"@path":"/ui…#8eb11152da → null
 {"@call":"find","args":{"id":{"@path":"/ui…#0de3fe96ae → null
-{"@call":"first","args":{"value":{"@call":…#bd14075079 → {"archived":false,"body":"## Goals\n- Ship **e…#63173d0693
+{"@call":"first","args":{"value":{"@call":…#bd14075079 → {"archived":false,"at":"2026-12-12T08:00:00","…#926bd8d98e
+{"@call":"first","args":{"value":{"@path":"/bd/shelf"}}} → "Want to read"
 {"@call":"first","args":{"value":{"@path":"/draft/color"}}} → ""
+{"@call":"first","args":{"value":{"@path":"/qd/kind"}}} → "Quote"
 {"@call":"first","args":{"value":{"@path":"/ui/folder"}}} → ""
 {"@call":"first","args":{"value":{"@path":"/ui/tag"}}} → ""
-{"@call":"first","args":{"value":{"@path":"tags"}}} → null
-{"@call":"folders","args":{"all":"All fold…#a6b49de233 → [{"label":"All folders","value":""},{"label":"…#09c278eb31
+{"@call":"folders","args":{"all":"All fold…#a6b49de233 → [{"label":"All folders","value":""},{"label":"…#ade8253648
+{"@call":"formatString","args":{"value":"#…#880cb8dce5 → "# "
 {"@call":"formatString","args":{"value":"#…#065af223be → "#  "
+{"@call":"formatString","args":{"value":"#…#28010faa2f → "#  \n\n"
 {"@call":"formatString","args":{"value":"## ${icon}"}} → "## "
-{"@call":"formatString","args":{"value":"#…#b139f365a1 → "### ☑️ Checklist · 2/6"
+{"@call":"formatString","args":{"value":"#…#381704c7e0 → "### ☑️ Checklist · 2/7"
 {"@call":"formatString","args":{"value":"#…#b8b91278b1 → "### 📎 Attachments · 0"
+{"@call":"formatString","args":{"value":"$…#1c3a3b1639 → ": added to Want to read"
 {"@call":"formatString","args":{"value":"$…#3f629f1c63 → " "
 {"@call":"formatString","args":{"value":"$…#bf81f8384e → " \n\n"
 {"@call":"formatString","args":{"value":"$…#1288817359 → ". "
 {"@call":"formatString","args":{"value":"$…#7f36be379c → "Edited  · "
+{"@call":"formatString","args":{"value":"$…#1c7532901f → "13 notes · 4 pinned · 13 edited this week"
+{"@call":"formatString","args":{"value":"$…#a6c1545aa6 → "  ****"
 {"@call":"formatString","args":{"value":"${icon} ${title}"}} → " "
+{"@call":"formatString","args":{"value":"$…#55625b2318 → ""
+{"@call":"formatString","args":{"value":"$…#821b59ed23 → " · "
+{"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
-{"@call":"formatString","args":{"value":"E…#6d8f8bc703 → "Edited "
-{"@call":"formatString","args":{"value":"J…#8e74e265ab → "Journal — "
-{"@call":"formatString","args":{"value":"M…#ffcbfe8cc6 → "Meeting — "
-{"@call":"formatString","args":{"value":"N…#7dadad1143 → "New page: "
+{"@call":"formatString","args":{"value":"*…#8db428b071 → "**Found  older notes**\nQuick Pad and Book No…#b4414df58f
+{"@call":"formatString","args":{"value":"A…#2e9e42aa1d → "Add  to Want to read"
+{"@call":"formatString","args":{"value":"C…#8ab75fcc5c → "Cover of "
+{"@call":"formatString","args":{"value":"C…#f3a398ecee → "Cover of "
+{"@call":"formatString","args":{"value":"D…#1a976fa888 → "Delete  for good"
+{"@call":"formatString","args":{"value":"D…#3a79e952f9 → "Delete the  template"
+{"@call":"formatString","args":{"value":"E…#b1f24c2c89 → "Edit the highlight from "
+{"@call":"formatString","args":{"value":"E…#ef18078ac6 → "Edit the highlight on page "
+{"@call":"formatString","args":{"value":"F…#2364d4ac1f → "Favourite the highlight from "
+{"@call":"formatString","args":{"value":"I…#495e0a3380 → "I loved these books: Piranesi; Project Hail M…#b7ae6b842e
+{"@call":"formatString","args":{"value":"M…#b86b2f537f → "Moved to "
+{"@call":"formatString","args":{"value":"N…#54c413474b → "New note: "
+{"@call":"formatString","args":{"value":"O…#0519384feb → "On page 0"
+{"@call":"formatString","args":{"value":"Open ${title}"}} → "Open "
+{"@call":"formatString","args":{"value":"P…#f07af43b1e → "Page  of  · 0%"
 {"@call":"formatString","args":{"value":"P…#d097f690f0 → "Photo on "
-{"@call":"formatString","args":{"value":"S…#4becaefaf9 → "Summarize this page in three short bullet poi…#f188b58d50
-{"@call":"formatString","args":{"value":"T…#69340e54cb → "To-do — "
+{"@call":"formatString","args":{"value":"P…#be6cc7d4ac → "Pin or unpin "
+{"@call":"formatString","args":{"value":"Remove ${text}"}} → "Remove "
+{"@call":"formatString","args":{"value":"R…#5da89c3e23 → "Remove the attachment "
+{"@call":"formatString","args":{"value":"R…#e1d0de59cc → "Remove the saved view "
+{"@call":"formatString","args":{"value":"R…#2285493cc2 → "Remove the tag "
+{"@call":"formatString","args":{"value":"Restore ${title}"}} → "Restore "
+{"@call":"formatString","args":{"value":"S…#4bf4954490 → "Share the highlight from "
+{"@call":"formatString","args":{"value":"S…#60b66ab28c → "Start a note from the  template"
+{"@call":"formatString","args":{"value":"S…#78d49dd49a → "Summarize this note in three short bullet poi…#ab008a5e95
+{"@call":"formatString","args":{"value":"T…#e739f2fdd8 → "Tick or untick "
+{"@call":"formatString","args":{"value":"h…#40b2678001 → "https://covers.openlibrary.org/b/id/-M.jpg"
+{"@call":"formatString","args":{"value":"h…#00b44694ea → "https://covers.openlibrary.org/b/id/-S.jpg"
+{"@call":"formatString","args":{"value":"h…#9f4cc49caf → "https://covers.openlibrary.org/b/isbn/-M.jpg"
+{"@call":"formatString","args":{"value":"h…#343f23af0c → "https://openlibrary.org/isbn/.json"
+{"@call":"formatString","args":{"value":"h…#a34b3fcb24 → "https://openlibrary.org/search.json?limit=15&…#f0c433fd3b
+{"@call":"formatString","args":{"value":"“…#f8938a3d80 → "“”\n— , p. "
+{"@call":"formatString","args":{"value":"“${note}”"}} → "“”"
+{"@call":"formatString","args":{"value":"“…#0d2071ccee → "“”\n*p. *"
 {"@call":"formatString","args":{"value":"🎙…#ec999205fd → "🎙 Voice note, Mar 14, 3:09 PM"
+{"@call":"formatString","args":{"value":"📚…#8db9ff8aa3 → "📚  by : /5\n\n"
 {"@call":"formatString","args":{"value":"🔔…#086efea469 → "🔔 Reminder set for "
-{"@call":"if","args":{"condition":{"@call"…#73861b0c4e → ""
+{"@call":"gt","args":{"a":{"@path":"/view/b/pages"},"b":0}} → false
+{"@call":"if","args":{"condition":{"@call"…#d1fdd64772 → [{"n":16}]
+{"@call":"if","args":{"condition":{"@call"…#7539ec56df → "updated"
+{"@call":"if","args":{"condition":{"@call"…#22e6175ac6 → "DNF"
+{"@call":"if","args":{"condition":{"@call"…#ecc653b33b → "Read"
+{"@call":"if","args":{"condition":{"@call"…#d91f2603d1 → "Reading"
+{"@call":"if","args":{"condition":{"@call"…#922dc44c9f → "Want to read"
+{"@call":"if","args":{"condition":{"@call"…#87c491cee6 → ""
+{"@call":"if","args":{"condition":{"@call"…#1dca5169cc → "Trash (1)"
+{"@call":"if","args":{"condition":{"@call"…#6901f47c67 → ""
+{"@call":"if","args":{"condition":{"@call"…#d89c5505b5 → ""
+{"@call":"if","args":{"condition":{"@call"…#ce20ac5c3e → ""
+{"@call":"if","args":{"condition":{"@call"…#56b486e566 → "Quick"
+{"@call":"if","args":{"condition":{"@call"…#c3fbfa5bdc → "No match for that code: type the title"
 {"@call":"if","args":{"condition":{"@call"…#880c3e228a → "Ask the AI for a three-line summary and a next step."
-{"@call":"if","args":{"condition":{"@call"…#9b19891c1f → "## New page"
-{"@call":"if","args":{"condition":{"@call"…#e05b4242ee → ""
-{"@call":"if","args":{"condition":{"@call"…#2c1d545c99 → ""
+{"@call":"if","args":{"condition":{"@call"…#b9453be63c → "## Add a book"
+{"@call":"if","args":{"condition":{"@call"…#47a31a270e → "## New note"
+{"@call":"if","args":{"condition":{"@call"…#5da3c3ed00 → "## Add a highlight"
+{"@call":"if","args":{"condition":{"@call"…#cfe88cb33b → "Ask the AI for three books you might like, ba…#dd73e182fe
+{"@call":"if","args":{"condition":{"@call"…#58bb0849d5 → "Tap Shuffle for a highlight you saved. A litt…#3b0d5dcff6
+{"@call":"if","args":{"condition":{"@call"…#032452224a → "_No review yet: tap Edit to write one._"
 {"@call":"if","args":{"condition":{"@call"…#f7d05b586d → ""
 {"@call":"if","args":{"condition":{"@call"…#226b8578a6 → ""
-{"@call":"if","args":{"condition":{"@call"…#9a819ce1cf → "### 📌 Pinned"
-{"@call":"if","args":{"condition":{"@call"…#d347bcf7d2 → "### All pages"
 {"@call":"if","args":{"condition":{"@call"…#6005ee3139 → "#00000000"
+{"@call":"if","args":{"condition":{"@call"…#7a8685c360 → "☆"
+{"@call":"if","args":{"condition":{"@call"…#94312b2e6a → "☆"
+{"@call":"if","args":{"condition":{"@call"…#5b079644a3 → "☆"
+{"@call":"if","args":{"condition":{"@call"…#69d91c57a9 → "☆"
+{"@call":"if","args":{"condition":{"@call"…#152e927df4 → "☆"
+{"@call":"if","args":{"condition":{"@path"…#f5185f5f06 → ""
 {"@call":"if","args":{"condition":{"@path"…#0527634cbd → "🎙 Record"
+{"@call":"if","args":{"condition":{"@path"…#4b4c2f489d → 1
+{"@call":"if","args":{"condition":{"@path"…#62147a4b5f → ""
 {"@call":"if","args":{"condition":{"@path"…#2347dbf6bc → "Back from the archive"
 {"@call":"if","args":{"condition":{"@path"…#34249029ae → "🗄 Archive"
 {"@call":"if","args":{"condition":{"@path"…#5cba43b264 → "Unlocked"
 {"@call":"if","args":{"condition":{"@path"…#c447ada884 → "🔒 Lock"
 {"@call":"if","args":{"condition":{"@path"…#4efce6fff5 → "Unpinned"
-{"@call":"if","args":{"condition":{"@path"…#2698f27f3c → "📌 Pin"
+{"@call":"if","args":{"condition":{"@path"…#2ed35649e0 → "mdi:pin-outline"
+{"@call":"if","args":{"condition":{"@path"…#07a2fd6e6c → 7
 {"@call":"if","args":{"condition":{"@path"…#9efede2980 → "⬜️"
+{"@call":"if","args":{"condition":{"@path"…#aa9dc1eb3d → "mdi:star-outline"
+{"@call":"if","args":{"condition":{"@path"…#2ecab5c200 → 1
+{"@call":"if","args":{"condition":{"@path"…#38789ab65a → "mdi:pin-outline"
+{"@call":"isEmpty","args":{"value":{"@call…#8769231272 → true
+{"@call":"isEmpty","args":{"value":{"@call…#1afed633b7 → true
+{"@call":"isEmpty","args":{"value":{"@call…#393947d612 → true
+{"@call":"isEmpty","args":{"value":{"@call…#4bfa3bdb44 → true
+{"@call":"isEmpty","args":{"value":{"@call…#713ae1b6d8 → true
+{"@call":"isEmpty","args":{"value":{"@call…#df9123c673 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/bd/title"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#e950fd6148 → true
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/qd/note"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/bedit"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/check"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/fq"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/hit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/newtag"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/qedit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/scanned"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/when"}}} → true
 {"@call":"join","args":{"list":{"@path":"/…#836c07a8db → ""
-{"@call":"length","args":{"value":{"@call"…#fab213086f → 609
-{"@call":"length","args":{"value":{"@path":"/pages"}}} → 5
-{"@call":"linksTo","args":{"except":{"@pat…#31a06d9695 → []
+{"@call":"join","args":{"list":{"@path":"a…#e26c127e86 → ""
+{"@call":"length","args":{"value":{"@path":"/books"}}} → 5
+{"@call":"length","args":{"value":{"@path":"/quotes"}}} → 4
+{"@call":"length","args":{"value":{"@path":"/view/arch"}}} → 1
+{"@call":"length","args":{"value":{"@path":"/view/checks"}}} → 7
+{"@call":"length","args":{"value":{"@path":"/view/live"}}} → 13
+{"@call":"length","args":{"value":{"@path":"/view/trash"}}} → 1
+{"@call":"linksTo","args":{"except":{"@pat…#08c4059ea7 → []
+{"@call":"not","args":{"value":{"@call":"e…#70e9bacf90 → true
+{"@call":"not","args":{"value":{"@call":"i…#724e64fcdb → false
 {"@call":"not","args":{"value":{"@call":"i…#95019d099f → false
 {"@call":"not","args":{"value":{"@call":"i…#6a8596c966 → false
 {"@call":"not","args":{"value":{"@call":"i…#2d6af94fd8 → false
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"not","args":{"value":{"@path":"/$event/fav"}}} → true
+{"@call":"not","args":{"value":{"@path":"/$event/pinned"}}} → true
 {"@call":"not","args":{"value":{"@path":"/ui/recording"}}} → true
 {"@call":"not","args":{"value":{"@path":"/…#c0aa9649bb → true
 {"@call":"not","args":{"value":{"@path":"/…#0e52bd750f → true
 {"@call":"not","args":{"value":{"@path":"/…#bc3622ae5e → true
 {"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
-{"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"updated","de…#b78132ef67 → [{"archived":false,"body":"Weekly shop. Tick t…#0e4f18933b
-{"@call":"sort","args":{"by":"updated","de…#3a00caa4d9 → [{"archived":false,"body":"## Goals\n- Ship **…#e5e20068df
+{"@call":"options","args":{"label":"name",…#8aab791f9a → [{"label":"All","value":""},{"label":"Work","v…#b2ab65ce2d
+{"@call":"options","args":{"label":"name",…#9ae1a68177 → [{"label":"Work","value":"Work"},{"label":"Per…#9c204bd981
+{"@call":"options","args":{"label":"title"…#1bd0296724 → [{"label":"Piranesi","value":"Piranesi"},{"lab…#b9025de42b
+{"@call":"or","args":{"values":[{"@call":"…#f5d6103424 → false
+{"@call":"pick","args":{"list":{"@path":"/quotes"}}} → {"at":"2026-12-01T08:20:00Z","book":"The Creat…#fc6bdc67f3
+{"@call":"pluck","args":{"field":"title","…#3123bec9c2 → ["Piranesi","Project Hail Mary"]
+{"@call":"required","args":{"value":{"@path":"/bd/title"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"at","desc":t…#d84b882ab8 → [{"at":"2026-12-05T09:12:00Z","book":"Dune","f…#2c0f0c7c07
+{"@call":"sort","args":{"by":"deleted","de…#ab6eee3477 → [{"archived":false,"at":"2026-12-03T10:00:00",…#d3019311e2
+{"@call":"sort","args":{"by":"deleted","de…#b6bae15164 → [{"archived":false,"at":"2026-12-03T10:00:00",…#d3019311e2
+{"@call":"sort","args":{"by":"page","desc"…#df8a51df1c → [{"at":"2026-12-05T09:12:00Z","book":"Dune","f…#21906c3244
+{"@call":"sort","args":{"by":"title","desc…#b7d61463fd → [{"author":"Robin Wall Kimmerer","cover":"","f…#e1a8ace527
+{"@call":"sort","args":{"by":{"@path":"/vi…#f881242ed9 → [{"archived":false,"at":"2026-12-12T07:50:00",…#f6d58fb0a2
+{"@call":"sort","args":{"by":{"@path":"/vi…#374b6feef9 → [{"archived":false,"at":"2026-12-12T08:00:00",…#04f246ec5a
+{"@call":"take","args":{"list":{"@call":"s…#e9c3552f6e → [{"archived":false,"at":"2026-12-12T08:00:00",…#04f246ec5a
+{"@call":"textCut","args":{"max":48,"value…#8aacafca00 → ""
+{"@call":"textCut","args":{"max":48,"value…#2c4b51d497 → ""
 {"@call":"today","args":{}} → "2026-03-14"

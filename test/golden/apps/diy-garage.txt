@@ -1,7 +1,7 @@
 # diy-garage — DIY Garage
 
 ## data
-start #3e69d923eb jobs:[3] draft:object ui:object view:object
+start #e657de2bc1 jobs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s3","level":"Hard","name":"Brake …#1c00dd4d4f
 computed /view/s/count = 3
 computed /view/s/total = 145
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Easy","value":20},{"label":"Medium","value"…#02dedb098a
 reload same; reopen same
 without /jobs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,26 +74,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/level = "Hard"
   /draft/name = "Brake pads"
   /draft/parts = 80
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Job deleted"]
-  headless ok "Job deleted" unchanged
+  headless ok "Job deleted" #67e19d7b69
 save button={} toast=["Job is required"]
-  headless ok "Job is required" unchanged
+  headless ok "Job is required" #67e19d7b69
 share button={} native=[["share","🧰 DIY Garage\n• Brake pads\n• Spark plugs\n• Wiper blades"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /jobs/2/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

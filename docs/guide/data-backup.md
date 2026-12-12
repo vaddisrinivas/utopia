@@ -14,14 +14,15 @@ Your apps and their data live on your device. This page covers three tools: **Yo
 
 Open **Settings → Data → Your data & workflows**. The screen is titled "Your data".
 
-It lists every app. For each one you can see:
+It lists every app, as a read-only summary. For each one you can see:
 
 - **Shares:** the lists it lets other apps read.
-- **Reads:** lists it reads from other apps. Each has a switch. Turn it off and the app stops reading that list. It says "not allowed yet" until you have allowed the app on its first open.
-- **Links can run actions:** a switch for apps with actions that links, Shortcuts, Tasker or NFC tags can start. Off until you turn it on.
-- A switch on the right for whether [workflows](workflows.md) may use the app.
+- **Reads:** lists it reads from other apps, and whether each is switched off.
+- Whether [workflows](workflows.md) may use the app, and whether links, Shortcuts, Tasker or NFC tags may run its actions.
 
-Under the list you also see your workflow rules (each has a **Test** button that tests it without doing anything), your apps' schedules, and the latest runs.
+Tap an app to open its settings at **Permissions**. That is where the switches are: one per list it reads, **Workflows can use** and **Links can run**. Each setting has one home, so this screen never has a second copy of a switch.
+
+Under the list you also see your workflow rules (each has a **Test** button that tests it without doing anything), your apps' schedules (each opens that app's **Notifications & background**), and the latest runs.
 
 **Publish a list…** is at the top. It makes a read-only web page or feed. See [Publishing](publishing.md).
 
@@ -106,13 +107,17 @@ Before Utopia replaces an app or its data, it keeps a copy. That includes update
 
 To use it:
 
-1. Open the app's menu → **History**.
+1. Open the app's menu → **Settings** → **Data** → **History**.
 2. Find the version by its reason and time ("Before an update", "Before an import"…).
 3. Tap **Restore data** to bring back the data. If the app file differed then, **Restore app and data** also restores the app.
 
 A restore keeps what it replaces, so you can undo the undo. An app signed by a different publisher than the one you installed from can't be restored over the pinned one. See [Publisher keys](publisher-keys.md).
 
-Many actions also show a short **Undo** message at the bottom, for example after **Remove** or **Reset data**.
+Many actions also show a short **Undo** message at the bottom, for example after **Remove** or **Reset data**. Both are on the app's settings page: **Data → Reset data** and **Remove**, and each asks first.
+
+## One app's data
+
+Everything about one app's data is under **Data** on its settings page (menu → **Settings**): sync status, conflicts, **Export a list as CSV**, **Import CSV**, **History** and **Reset data**. Whether your whole library syncs is a Utopia setting, not an app's, so that row links to **Settings → Sync**.
 
 ## Keeping data in sync
 

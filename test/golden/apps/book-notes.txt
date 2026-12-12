@@ -1,7 +1,7 @@
 # book-notes — Book Notes
 
 ## data
-start #e75e9550fc notes:[5] books:[6] bd:object goal:object streak:object draft:object ui:object view:object
+start #43d21f43a6 notes:[5] books:[6] bd:object goal:object streak:object draft:object ui:object view:object $me:object
 computed /view/list = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#1d2b353a39
 computed /view/favs = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#fba870c2cc
 computed /view/reading = [{"author":"Frank Herbert","cover":"","finished":"","i…#bb169cfcb3
@@ -24,7 +24,7 @@ computed /view/s/avgRating = 4.5
 computed /view/s/yearNotes = 5
 reload same; reopen same
 without /notes: filled
-migrate 0→1: /$golden = 40; /$version = 1
+migrate 0→1: /$golden = 44; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -269,31 +269,31 @@ add_found args={} toast=[": added to Want to read"]
   /view/byShelf/2/label = "Reading"
   /view/byShelf/2/value = 2
   /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#1661d9d44a
-  headless ok "Sample: added to Want to read" #2afb3545bc
+  headless ok "Sample: added to Want to read" #d6f34b7e10
 book_cancel button={}
-  headless ok "Done" #59a31d15c6
+  headless ok "Done" #9fd17b9663
 book_edit button={} →book_edit
   /bd = ∅
-  headless ok "Done" #21a610b73e
+  headless ok "Done" #3100fdbd2f
 book_new button={} →book_edit
-  headless ok "Done" #59a31d15c6
+  headless ok "Done" #9fd17b9663
 book_open button={"id":"b6"} →book
   /ui/book = "b6"
   /ui/page = 90
   /view/b = {"author":"Amor Towles","cover":"","finished":"","id":…#beeb184661
   /view/bnotes = []
-  headless ok "Done" #34ca50b0ce
+  headless ok "Done" #a51e3dbe2c
 book_remove button={} toast=["Book removed"]
-  headless ok "Book removed" #59a31d15c6
+  headless ok "Book removed" #9fd17b9663
 book_save button={} toast=["Add the book's title"]
-  headless ok "Add the book's title" #59a31d15c6
+  headless ok "Add the book's title" #9fd17b9663
 book_share button={} native=[["share","📚  by : /5\n\n"]]
 cancel button={}
-  headless ok "Done" #59a31d15c6
+  headless ok "Done" #9fd17b9663
 cover_photo button={} native=[["pickImage",{"camera":true}]]
   /bd/cover = "data:image/jpeg;base64,/9j/AAAA"
 delete_current button={} toast=["Note deleted"]
-  headless ok "Note deleted" #59a31d15c6
+  headless ok "Note deleted" #9fd17b9663
 delete_note button={"id":"s1"} toast=["Note deleted"]
   /notes = [{"at":"2026-12-04T19:35:00Z","book":"Piranesi","fav":…#b6b2896cb4
   /view/bnotes = [{"at":"2026-12-04T19:35:00Z","book":"Piranesi","fav":…#7fefd9ac2f
@@ -307,7 +307,7 @@ delete_note button={"id":"s1"} toast=["Note deleted"]
   /view/s/count = 4
   /view/s/week = 4
   /view/s/yearNotes = 4
-  headless ok "Note deleted" #59a31d15c6
+  headless ok "Note deleted" #9fd17b9663
 edit button={"id":"s1"} →edit
   /draft/at = "2026-12-05T09:12:00Z"
   /draft/book = "Dune"
@@ -318,44 +318,44 @@ edit button={"id":"s1"} →edit
   /draft/page = 8
   /draft/tags = ["Calm"]
   /ui/editing = "s1"
-  headless ok "Done" #218e567763
+  headless ok "Done" #9d4e89f8c1
 fav button={"fav":true,"id":"s1"} native=[["haptic",null]]
   /notes/0/fav = false
   /view/bnotes/0/fav = false
   /view/favs = [{"at":"2026-12-01T08:20:00Z","book":"The Creative Act…#3fa6949c10
   /view/list/0/fav = false
-  headless ok "Done" #59a31d15c6
+  headless ok "Done" #9fd17b9663
 find button={} toast=["Type a title or an author"]
-  headless ok "Type a title or an author" #59a31d15c6
+  headless ok "Type a title or an author" #9fd17b9663
 new button={} →add
-  headless ok "Done" #59a31d15c6
+  headless ok "Done" #9fd17b9663
 note_for button={} →add
   /draft/book = ∅
   /draft/page = ∅
-  headless ok "Done" #5a0faf1553
+  headless ok "Done" #c8ab02bc4c
 note_reading button={"page":188,"title":"Dune"} →add
   /draft/book = "Dune"
   /draft/page = 188
-  headless ok "Done" #79cac4f35a
+  headless ok "Done" #1fada430af
 rate button={"r":1} native=[["haptic",null]]
-  headless ok "Done" #59a31d15c6
+  headless ok "Done" #9fd17b9663
 recs button={}
   /ui/recs = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #59a31d15c6
+  headless ok "Pick a day and time first" #9fd17b9663
 save button={} toast=["Add the book title first"]
-  headless ok "Add the book title first" #59a31d15c6
+  headless ok "Add the book title first" #9fd17b9663
 scan_isbn button={} toast=["No match for that code: type the title"] native=[["scan",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /bd/cover = "https://covers.openlibrary.org/b/isbn/https://utopia.dev-M.jpg"
   /bd/pages = ∅
   /bd/title = ∅
   /ui/code = "https://utopia.dev"
 set_page button={} toast=["On page 0"]
-  headless ok "On page 0" #59a31d15c6
+  headless ok "On page 0" #9fd17b9663
 share_note button={"book":"Dune","note":"Fear is the mind-killer. I want to reme…#bed2b1f3ed native=[["share","“Fear is the mind-killer. I want to remember this as a prompt to pause before reacting.”\n— Dune, p. 8"]]
 shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
-  headless ok "Moved to Sample" #59a31d15c6
+  headless ok "Moved to Sample" #9fd17b9663
 shuffle button={}
   /ui/rev/at = "2026-12-04T19:35:00Z"
   /ui/rev/book = "Piranesi"
@@ -365,7 +365,7 @@ shuffle button={}
   /ui/rev/note = "The beauty of the House is immeasurable; its kindness…#030d5d7251
   /ui/rev/page = 34
   /ui/rev/tags = ["Wonder"]
-  headless ok "Done" #ad6766223f
+  headless ok "Done" #7f46917b02
 
 ## expressions ×97
 {"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"

@@ -1,7 +1,7 @@
 # weight-trend — Weight Trend
 
 ## data
-start #07d5bd7e52 weighins:[3] draft:object ui:object view:object
+start #c0b7d5a599 weighins:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-16","id":"s3","kg":73,"note":"Back o…#052ac8c66e
 computed /view/s/count = 3
 computed /view/s/total = 221
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 221
 reload same; reopen same
 without /weighins: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚖️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-16"
   /draft/id = "s3"
@@ -80,14 +80,14 @@ edit button={"id":"s3"} →edit
   /draft/note = "Back on track"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Weigh-in deleted"]
-  headless ok "Weigh-in deleted" unchanged
+  headless ok "Weigh-in deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","⚖️ Weight Trend\n• Back on track\n• After holiday\n• Fasted morning"]]
 
 ## expressions ×18

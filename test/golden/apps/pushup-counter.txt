@@ -1,7 +1,7 @@
 # pushup-counter — Push-ups
 
 ## data
-start #0bb1c9282c sets:[6] draft:object ui:object settings:object view:object
+start #5ad5ad573f sets:[6] draft:object ui:object settings:object view:object $me:object
 computed /view/today = "2026-03-14"
 computed /view/week_start = "2026-03-07"
 computed /view/today_sets = []
@@ -25,15 +25,13 @@ computed /view/due_body = "Do 20 reps now. 60 left to reach today’s goal."
 computed /view/chart = [{"label":"2026-12-03","value":16},{"label":"2026-12-0…#36b0fc7e94
 reload same; reopen same
 without /sets: filled
-migrate 0→1: /$golden = 27; /$version = 1
+migrate 0→1: /$golden = 31; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# 💪 Push-ups" weight=1
-      Button#settings_btn variant="borderless" action=go{"to":"settings"}
-        Icon#settings_icon name="settings"
       Button#add action=new{} variant="primary"
         Text#add_t text="Log set"
     Card#hero
@@ -124,16 +122,6 @@ newer data kept: 2
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
-## screen settings
-  Column#root
-    Text#title text="## Goal"
-    TextField#goal label="Daily push-up goal" variant="number" value=60 placeholder="60" @checks=[{"condition":{"valid":true},"message":"Goal must be at least 1"}]
-    Text#expl variant="caption" text="This goal powers the Today progress, remaining reps, …#056399e698
-    Button#reset action=reset_goal{}
-      Text#reset_t text="Reset to 60"
-    Button#back variant="primary" action=back{}
-      Text#back_t text="Done"
-
 ## actions
 bump_set button={"by":5,"id":"s3","reps":12} toast=["Updated latest set"]
   /sets/2/reps = 17
@@ -144,21 +132,21 @@ bump_set button={"by":5,"id":"s3","reps":12} toast=["Updated latest set"]
   /view/week_avg = 16.7
   /view/week_sets/2/reps = 17
   /view/week_total = 100
-  headless ok "Updated latest set" unchanged
+  headless ok "Updated latest set" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 draft_add button={"by":-1}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/at = "2026-12-06T07:26:00Z"
   /draft/id = "s3"
   /draft/note = "Finisher"
   /draft/reps = 12
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 quick_add button={"reps":5} toast=["Logged 5 reps"]
   /sets = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-03-14","…#fcae69d9da
   /view/active_days = 4
@@ -174,13 +162,11 @@ quick_add button={"reps":5} toast=["Logged 5 reps"]
   /view/week_avg = 14.3
   /view/week_sets = [{"at":"2026-03-14T15:09:26.000Z","day":"2026-03-14","…#fcae69d9da
   /view/week_total = 100
-  headless ok "Logged 3 reps" #148f32869f
+  headless ok "Logged 3 reps" #6bc8b6649d
 remove button={} toast=["Set deleted"]
-  headless ok "Set deleted" unchanged
-reset_goal button={} toast=["Goal reset to 60"]
-  headless ok "Goal reset to 60" unchanged
+  headless ok "Set deleted" #67e19d7b69
 save button={} toast=["Enter reps greater than 0 and choose a date"]
-  headless ok "Enter reps greater than 0 and choose a date" unchanged
+  headless ok "Enter reps greater than 0 and choose a date" #67e19d7b69
 undo_latest button={"id":"s3"} toast=["Latest set removed"]
   /sets = [{"at":"2026-12-06T07:12:00Z","day":"2026-12-06","id":…#f3431366b1
   /view/all_total = 83
@@ -193,9 +179,9 @@ undo_latest button={"id":"s3"} toast=["Latest set removed"]
   /view/week_avg = 16.6
   /view/week_sets = [{"at":"2026-12-06T07:12:00Z","day":"2026-12-06","id":…#f3431366b1
   /view/week_total = 83
-  headless ok "Latest set removed" unchanged
+  headless ok "Latest set removed" #67e19d7b69
 
-## expressions ×43
+## expressions ×42
 {"@call":"add","args":{"a":{"@path":"/$eve…#f8efe77da3 → 0
 {"@call":"addDays","args":{"date":{"@call"…#417d84382a → "2026-03-07"
 {"@call":"and","args":{"values":[{"@call":…#7d73df7736 → true
@@ -227,7 +213,6 @@ undo_latest button={"id":"s3"} toast=["Latest set removed"]
 {"@call":"length","args":{"value":{"@call"…#d0e84adb92 → 3
 {"@call":"length","args":{"value":{"@path"…#5425b9ee55 → 0
 {"@call":"lt","args":{"a":{"@call":"add","…#e1f3986ac4 → false
-{"@call":"numeric","args":{"max":1000,"min…#7c226e3e44 → {"valid":true}
 {"@call":"numeric","args":{"max":500,"min"…#0f19c312bd → {"code":"OUT_OF_RANGE","message":"Must be at l…#42eade6774
 {"@call":"or","args":{"values":[{"@call":"…#fbab86ebca → true
 {"@call":"required","args":{"value":{"@path":"/draft/day"}}} → {"valid":true}

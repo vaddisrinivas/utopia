@@ -1,7 +1,7 @@
 # focus-pomo-rounds — Pomo Rounds
 
 ## data
-start #649f0d8bb3 tasks:[5] sessions:[13] cfg:object draft:object ui:object view:object
+start #c7acdae9e3 tasks:[5] sessions:[13] cfg:object draft:object ui:object view:object $me:object
 computed /view/todayRounds = 0
 computed /view/today = 0
 computed /view/week = 325
@@ -26,7 +26,7 @@ computed /view/histMins = 325
 computed /view/histHead = "All sessions · 325 min"
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 32; /$version = 1
+migrate 0→1: /$golden = 36; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,8 +81,6 @@ newer data kept: 2
         Text#n_hist_t text="History"
       Button#n_stats action=go{"to":"stats"} variant="borderless"
         Text#n_stats_t text="Stats"
-      Button#n_set action=go{"to":"settings"} variant="borderless"
-        Text#n_set_t text="Settings"
     Text#music_h text="### Ambient sound"
     Media#music url="https://www.youtube.com/watch?v=jfKfPfyJRdk" title="Lo-fi radio for focus"
 
@@ -153,24 +151,9 @@ newer data kept: 2
         … 12 more rows #7e74638e12
     Text#empty text="" variant="caption"
 
-## screen settings
-  Column#root
-    Row#bar align="center"
-      Button#back action=back{} variant="borderless"
-        Text#back_t text="← Back"
-      Text#title text="## Settings" weight=1
-    Card#card
-      Column#card_col
-        Slider#s_m label="Focus minutes" min=5 max=90 steps=17 value=25
-        Slider#s_b label="Short break minutes" min=1 max=20 steps=19 value=5
-        Slider#s_l label="Long break minutes" min=10 max=45 steps=7 value=15
-        Slider#s_e label="Long break after this many rounds" min=2 max=6 steps=4 value=4
-        Slider#s_g label="Daily goal (rounds)" min=2 max=16 steps=14 value=8
-    Text#hint text="A timer keeps the end time, so it still rings when th…#921478b5a0 variant="caption"
-
 ## actions
 allDays button={}
-  headless ok "Done" #fd41779c09
+  headless ok "Done" #0528f613c5
 bump button={"id":"s1","project":"Writing","task":"Write chapter","v":3} native=[["haptic",null]]
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#4ff4a22608
   /tasks/0/rounds = 4
@@ -192,9 +175,9 @@ bump button={"id":"s1","project":"Writing","task":"Write chapter","v":3} native=
   /view/today = 25
   /view/todayRounds = 1
   /view/week = 350
-  headless ok "Done" #517e0dea0b
+  headless ok "Done" #d817ce50e4
 cancel button={}
-  headless ok "Done" #fd41779c09
+  headless ok "Done" #0528f613c5
 edit button={"id":"s1"} →edit
   /draft/goal = 6
   /draft/id = "s1"
@@ -202,17 +185,17 @@ edit button={"id":"s1"} →edit
   /draft/rounds = 3
   /draft/task = "Write chapter"
   /ui/editing = "s1"
-  headless ok "Done" #31c5e1906e
+  headless ok "Done" #724043f280
 finish button={} toast=["No round is running."]
-  headless ok "No round is running." #fd41779c09
+  headless ok "No round is running." #0528f613c5
 new button={} →add
-  headless ok "Done" #fd41779c09
+  headless ok "Done" #0528f613c5
 pick button={"id":"s1"} toast=["Task picked"]
-  headless ok "Task picked" #562562e386
+  headless ok "Task picked" #9a2f2ae59f
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" #fd41779c09
+  headless ok "Task deleted" #0528f613c5
 save button={} toast=["Task is required"]
-  headless ok "Task is required" #fd41779c09
+  headless ok "Task is required" #0528f613c5
 sessionDel button={"id":"p11"} toast=["Session removed"]
   /sessions = [{"date":"2026-11-25","id":"p0","mins":25,"note":"","t…#b07a4c82a8
   /view/allWeek = 875
@@ -224,7 +207,7 @@ sessionDel button={"id":"p11"} toast=["Session removed"]
   /view/s/hours = 5
   /view/s/rounds = 12
   /view/week = 300
-  headless ok "Session removed" #fd41779c09
+  headless ok "Session removed" #0528f613c5
 share button={} native=[["share","🍅 0 rounds today · 0 focused min today across my apps · 13 rounds in all."]]
 start button={} toast=["25 minutes on Write chapter. Phone down."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:34:26.000Z","body":"Write chapter: 25 min. Take a break.","id":"block","title":"🍅 Round done"}]]
   /ui/end = "2026-03-14T15:34:26.000Z"

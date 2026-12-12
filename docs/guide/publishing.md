@@ -11,7 +11,7 @@ There are two kinds of publishing. You can publish a **list** (such as events or
 
 Publishing puts one list's data on your relay behind a link. Anyone with the link can read it. Nobody can change your data through it.
 
-You need a relay first: **Settings → Storage → Advanced → Encrypted relay**. See [Storage](storage.md).
+You need a relay first: **Settings → Storage → All your devices → More**. See [Storage](storage.md).
 
 ### Turn it on
 

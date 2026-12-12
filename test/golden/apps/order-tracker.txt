@@ -1,7 +1,7 @@
 # order-tracker — Order Tracker
 
 ## data
-start #98aaeccde4 orders:[3] draft:object ui:object view:object
+start #daad562b4b orders:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","name":"Burrito","place":"Taco Stop","stat…#30ed749aa8
 computed /view/s/count = 3
 computed /view/s/total = 62
@@ -9,7 +9,7 @@ computed /view/s/avg = 20.7
 computed /view/chart = [{"label":"On the way","value":18},{"label":"Cooking",…#b4d2191f06
 reload same; reopen same
 without /orders: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/name = "Burrito"
@@ -76,13 +76,13 @@ edit button={"id":"s3"} →edit
   /draft/status = "Delivered"
   /draft/total = 12
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Order deleted"]
-  headless ok "Order deleted" unchanged
+  headless ok "Order deleted" #67e19d7b69
 save button={} toast=["Order is required"]
-  headless ok "Order is required" unchanged
+  headless ok "Order is required" #67e19d7b69
 share button={} native=[["share","🛵 Order Tracker\n• Burrito\n• Pad thai\n• Pizza night"]]
 
 ## expressions ×14

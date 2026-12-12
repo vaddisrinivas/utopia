@@ -1,14 +1,14 @@
 # preg-appointments — Antenatal Appointments
 
 ## data
-start #04f9570cdf appointments:[3] draft:object ui:object view:object
+start #8b204036e6 appointments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-09","id":"s1","kind":"Scan","name":"…#b6d1014a47
 computed /view/s/count = 3
 computed /view/s/soon = 0
 computed /view/chart = [{"label":"Scan","value":1},{"label":"Midwife","value"…#780c2435b5
 reload same; reopen same
 without /appointments: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🩺 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -90,14 +90,14 @@ edit button={"id":"s1"} →edit
   /draft/notes = "Bring full bladder"
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Appointment deleted"]
-  headless ok "Appointment deleted" unchanged
+  headless ok "Appointment deleted" #67e19d7b69
 save button={} toast=["Appointment is required"]
-  headless ok "Appointment is required" unchanged
+  headless ok "Appointment is required" #67e19d7b69
 share button={} native=[["share","🩺 Antenatal Appointments\n• 12-week scan\n• Midwife visit\n• Glucose test"]]
 
 ## expressions ×18

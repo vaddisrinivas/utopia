@@ -1,7 +1,7 @@
 # hearth-party-supplies — Party Supplies
 
 ## data
-start #0750b8cc1b supplies:[4] draft:object ui:object view:object
+start #75d7a36632 supplies:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":true,"id":"s1","qty":30,"supply":"Balloons"…#4ac5f28510
 computed /view/s/count = 4
 computed /view/s/total = 61
@@ -9,7 +9,7 @@ computed /view/s/avg = 15.3
 computed /view/s/done = 1
 reload same; reopen same
 without /supplies: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/bought = true
   /draft/id = "s1"
@@ -83,21 +83,21 @@ edit button={"id":"s1"} →edit
   /draft/qty = 30
   /draft/supply = "Balloons"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Supply deleted"]
-  headless ok "Supply deleted" unchanged
+  headless ok "Supply deleted" #67e19d7b69
 save button={} toast=["Supply is required"]
-  headless ok "Supply is required" unchanged
+  headless ok "Supply is required" #67e19d7b69
 share button={} native=[["share","🎈 Party Supplies\n• Balloons\n• Candles\n• Ice bags\n• Plates"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /supplies/0/bought = false
   /view/list/0/bought = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

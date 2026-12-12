@@ -1,13 +1,13 @@
 # notes-snippet-shelf — Snippet Shelf
 
 ## data
-start #e37a0c51a6 snippets:[3] draft:object ui:object view:object
+start #401247772f snippets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","kind":"Address","text":"12 Elm St","title…#a015c33e78
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Email","value":1},{"label":"Quote","value":…#2e20f6ffc6
 reload same; reopen same
 without /snippets: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/text = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -85,15 +85,15 @@ edit button={"id":"s3"} →edit
   /draft/text = "12 Elm St"
   /draft/title = "Home address"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Snippet deleted"]
-  headless ok "Snippet deleted" unchanged
+  headless ok "Snippet deleted" #67e19d7b69
 save button={} toast=["Name is required"]
-  headless ok "Name is required" unchanged
+  headless ok "Name is required" #67e19d7b69
 share button={} native=[["share","✂️ Snippet Shelf\n• Home address\n• Out of office\n• Stoic line"]]
 
 ## expressions ×14

@@ -1,13 +1,13 @@
 # painting-projects — Painting Projects
 
 ## data
-start #ef7f4d0456 paintings:[3] draft:object ui:object view:object
+start #45f9424953 paintings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","medium":"Oil","stage":"Underpainting","ti…#acbd08f0bd
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Oil","value":1},{"label":"Watercolor","valu…#be3f7ccf5a
 reload same; reopen same
 without /paintings: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -62,20 +62,20 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/medium = "Oil"
   /draft/stage = "Underpainting"
   /draft/title = "Harbour at dawn"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Painting deleted"]
-  headless ok "Painting deleted" unchanged
+  headless ok "Painting deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 share button={} native=[["share","🎨 Painting Projects\n• Harbour at dawn\n• Poppy field\n• Self portrait"]]
 
 ## expressions ×13

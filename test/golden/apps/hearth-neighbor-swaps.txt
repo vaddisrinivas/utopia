@@ -1,14 +1,14 @@
 # hearth-neighbor-swaps — Neighbor Swaps
 
 ## data
-start #fef6691981 swaps:[3] draft:object ui:object view:object
+start #351d6316f6 swaps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"id":"s3","item":"Kids bike","kind":"Off…#0102c895fe
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Offer","value":2},{"label":"Want","value":1}]
 reload same; reopen same
 without /swaps: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -90,7 +90,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/done = true
@@ -100,22 +100,22 @@ edit button={"id":"s3"} →edit
   /draft/neighbor = "Sam"
   /draft/photo = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Swap deleted"]
-  headless ok "Swap deleted" unchanged
+  headless ok "Swap deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🔁 Neighbor Swaps\n• Kids bike\n• Ladder\n• Pressure washer"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /swaps/2/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/item = "Ada Lovelace"

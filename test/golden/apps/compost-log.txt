@@ -1,7 +1,7 @@
 # compost-log — Compost Log
 
 ## data
-start #b50cc64ac3 entries:[3] draft:object ui:object view:object
+start #0259559996 entries:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"added":"Turned the heap","day":"2026-11-21","id":"s…#9951abca66
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Green","value":1},{"label":"Brown","value":…#772da21c57
 reload same; reopen same
 without /entries: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"♻️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/added = "Turned the heap"
   /draft/day = "2026-11-21"
@@ -80,14 +80,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/type = "Turn"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" unchanged
+  headless ok "Entry deleted" #67e19d7b69
 save button={} toast=["Added is required"]
-  headless ok "Added is required" unchanged
+  headless ok "Added is required" #67e19d7b69
 share button={} native=[["share","♻️ Compost Log\n• Turned the heap\n• Cardboard\n• Veg peelings"]]
 
 ## expressions ×18

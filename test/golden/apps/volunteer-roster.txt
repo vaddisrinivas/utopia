@@ -1,14 +1,14 @@
 # volunteer-roster — Volunteer Roster
 
 ## data
-start #443f05ccb7 volunteers:[3] draft:object ui:object view:object
+start #02d7e9578b volunteers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"free":true,"id":"s1","name":"Abe","phone":"555-0201…#e14951d662
 computed /view/s/count = 3
 computed /view/s/done = 2
 computed /view/chart = [{"label":"Driving","value":1},{"label":"Teaching","va…#8f2d6f1d77
 reload same; reopen same
 without /volunteers: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/free = true
@@ -90,20 +90,20 @@ edit button={"id":"s1"} →edit
   /draft/phone = "555-0201"
   /draft/skill = "Driving"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Volunteer deleted"]
-  headless ok "Volunteer deleted" unchanged
+  headless ok "Volunteer deleted" #67e19d7b69
 save button={} toast=["Name is required"]
-  headless ok "Name is required" unchanged
+  headless ok "Name is required" #67e19d7b69
 share button={} native=[["share","🧑‍🤝‍🧑 Volunteer Roster\n• Abe\n• Bea\n• Cal"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /view/list/0/free = false
   /view/s/done = 1
   /volunteers/0/free = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"

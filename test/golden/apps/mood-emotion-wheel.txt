@@ -1,7 +1,7 @@
 # mood-emotion-wheel — Emotion Wheel Log
 
 ## data
-start #4e8d8242ca emotions:[4] draft:object ui:object view:object
+start #aa2afca135 emotions:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","emotion":"Calm","id":"s4","name…#700a54160d
 computed /view/s/count = 4
 computed /view/s/total = 25
@@ -11,7 +11,7 @@ computed /view/s/week = 25
 computed /view/chart = [{"label":"Joy","value":8},{"label":"Anger","value":6}…#8189bcd7f6
 reload same; reopen same
 without /emotions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎡 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/date = "2026-12-05"
   /draft/emotion = "Calm"
@@ -88,14 +88,14 @@ edit button={"id":"s4"} →edit
   /draft/remind = ∅
   /draft/strength = 7
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Emotion deleted"]
-  headless ok "Emotion deleted" unchanged
+  headless ok "Emotion deleted" #67e19d7b69
 save button={} toast=["Trigger is required"]
-  headless ok "Trigger is required" unchanged
+  headless ok "Trigger is required" #67e19d7b69
 share button={} native=[["share","🎡 Emotion Wheel Log\n• Garden time\n• Lost keys\n• Traffic jam\n• Good news"]]
 
 ## expressions ×20

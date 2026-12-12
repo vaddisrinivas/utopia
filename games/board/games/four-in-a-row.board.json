@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "id": "four-in-a-row",
+  "name": "Four in a Row",
+  "tagline": "Drop discs. Line up four.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Amber",
+      "Azure"
+    ],
+    "colors": [
+      "#E69F00",
+      "#56B4E9"
+    ]
+  },
+  "rules": {
+    "module": "mnk",
+    "options": {
+      "w": 7,
+      "h": 6,
+      "k": 4,
+      "gravity": true
+    }
+  },
+  "look": {
+    "squares": [
+      "#2b5fb3",
+      "#2b5fb3"
+    ],
+    "frame": "#1b3a73",
+    "accent": "#ffffff"
+  },
+  "text": {
+    "rules": [
+      "Take turns dropping a disc into a column. It falls to the lowest free space.",
+      "Be the first to line up four discs: across, up or diagonally.",
+      "A full board with no line is a draw."
+    ]
+  }
+}

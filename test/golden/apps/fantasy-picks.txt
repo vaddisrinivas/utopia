@@ -1,7 +1,7 @@
 # fantasy-picks — Pick'em League
 
 ## data
-start #ae3521b0a5 league:object players:[5] picks:[6] draft:object ui:object view:object
+start #f5fd499fff league:object players:[5] picks:[6] draft:object ui:object view:object $me:object
 computed /view/selectedWeek = "14"
 computed /view/list = [{"gameDate":"2026-12-01","id":"p4","player":"Omar Pat…#15fb3a2ee5
 computed /view/selectedWeekList = [{"gameDate":"2026-12-07","id":"p1","player":"Dan Kim"…#6b44e82974
@@ -21,7 +21,7 @@ computed /view/standings = [{"label":"Omar Patel","value":1},{"label":"Dan Kim",
 computed /view/teamChart = [{"label":"Packers","value":1},{"label":"Chiefs","valu…#373837ab02
 reload same; reopen same
 without /league: filled
-migrate 0→1: /$golden = 34; /$version = 1
+migrate 0→1: /$golden = 38; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -130,7 +130,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"gameDate":"2026-12-01","id":"p4","player":"Omar Patel","stat…#95ac36e32e →edit
   /draft/gameDate = "2026-12-01"
   /draft/playerChoice = ["Omar Patel"]
@@ -138,14 +138,14 @@ edit button={"gameDate":"2026-12-01","id":"p4","player":"Omar Patel","stat…#95
   /draft/team = "Eagles"
   /draft/weekChoice/0 = "13"
   /ui/editing = "p4"
-  headless ok "Done" #6af3d3b87a
+  headless ok "Done" #ea200fbccc
 new button={} →add
   /draft/gameDate = "2026-03-16"
-  headless ok "Done" #40d7c4b7d7
+  headless ok "Done" #9bde9690a3
 remove button={} toast=["Pick deleted"]
-  headless ok "Pick deleted" unchanged
+  headless ok "Pick deleted" #67e19d7b69
 save button={} toast=["Choose a player, team, week, and game date."]
-  headless ok "Choose a player, team, week, and game date." unchanged
+  headless ok "Choose a player, team, week, and game date." #67e19d7b69
 
 ## expressions ×45
 {"@call":"add","args":{"a":{"@path":"/view…#4db3dff26b → 2

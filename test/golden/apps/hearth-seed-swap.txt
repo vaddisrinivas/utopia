@@ -1,14 +1,14 @@
 # hearth-seed-swap — Seed Swap Table
 
 ## data
-start #0faf44a7cf seeds:[3] draft:object ui:object view:object
+start #6be30943bb seeds:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","qty":30,"seed":"Cherry tomato","trade":"P…#5f411ea85b
 computed /view/s/count = 3
 computed /view/s/total = 120
 computed /view/s/avg = 40
 reload same; reopen same
 without /seeds: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -71,7 +71,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/photo = ∅
@@ -80,15 +80,15 @@ edit button={"id":"s1"} →edit
   /draft/trade = "Peppers"
   /draft/year = 2026
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Seed deleted"]
-  headless ok "Seed deleted" unchanged
+  headless ok "Seed deleted" #67e19d7b69
 save button={} toast=["Seed is required"]
-  headless ok "Seed is required" unchanged
+  headless ok "Seed is required" #67e19d7b69
 share button={} native=[["share","🌰 Seed Swap Table\n• Cherry tomato\n• Sunflower\n• Zinnia"]]
 
 ## expressions ×13

@@ -1,7 +1,7 @@
 # family-chores — Chore Quest
 
 ## data
-start #f6fc358f14 members:[4] chores:[7] log:[7] draft:object ui:object view:object
+start #8ece457c9f members:[4] chores:[7] log:[7] draft:object ui:object view:object $me:object
 computed /view/open = [{"done":false,"id":"c1","pts":10,"title":"Empty dishw…#0d2a2efed7
 computed /view/doneN = 2
 computed /view/total = 7
@@ -12,7 +12,7 @@ computed /view/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/mine = [{"done":true,"id":"c0","pts":5,"title":"Feed the cat"…#f97b5e8342
 reload same; reopen same
 without /members: filled
-migrate 0→1: /$golden = 32; /$version = 1
+migrate 0→1: /$golden = 36; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -101,24 +101,24 @@ newer data kept: 2
 
 ## actions
 add button={} toast=["Name the chore"]
-  headless ok "Name the chore" unchanged
+  headless ok "Name the chore" #67e19d7b69
 addMember button={} toast=["Type a name"]
-  headless ok "Type a name" unchanged
+  headless ok "Type a name" #67e19d7b69
 done button={"done":true,"id":"c0","pts":5,"title":"Feed the cat","who":"Mia"} toast=["Already done ✓"]
-  headless ok "Already done ✓" unchanged
+  headless ok "Already done ✓" #67e19d7b69
 pickMe button={"name":"Mia"} toast=["Showing Mia's chores"]
-  headless ok "Showing Sample's chores" #250d8d8734
+  headless ok "Showing Sample's chores" #df1ed684e7
 pickWho args={} native=[["haptic",null]]
   /draft/who = ∅
-  headless ok "Done" #c96e88cce2
+  headless ok "Done" #ebe49ce575
 remind button={} toast=["Reminder in an hour"] native=[["notify",{"at":"2026-03-14T16:09:26.000Z","body":"7 chores, 2 done. Points are waiting!","title":"Chore Quest"}]]
-  headless ok "Reminder in an hour" unchanged
+  headless ok "Reminder in an hour" #67e19d7b69
 remove button={"id":"c0"}
   /chores = [{"done":false,"id":"c1","pts":10,"title":"Empty dishw…#142174c5ea
   /view/doneN = 1
   /view/mine = [{"done":false,"id":"c3","pts":15,"title":"Hoover lounge","who":"Mia"}]
   /view/total = 6
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 share button={} native=[["share","🏆 Chore Quest: Mia leads with 25 pts · 2/7 chores done · 70 pts this week"]]
 week button={} toast=["New week — all chores open"]
   /chores/0/done = false
@@ -126,7 +126,7 @@ week button={} toast=["New week — all chores open"]
   /view/doneN = 0
   /view/mine/0/done = false
   /view/open = [{"done":false,"id":"c0","pts":5,"title":"Feed the cat…#74c0ccc699
-  headless ok "New week — all chores open" #fdf0769c64
+  headless ok "New week — all chores open" #e00f070f7b
 
 ## expressions ×31
 {"@call":"addSeconds","args":{"seconds":3600}} → "2026-03-14T16:09:26.000Z"

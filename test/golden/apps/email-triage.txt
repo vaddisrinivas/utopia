@@ -1,7 +1,7 @@
 # email-triage — Email Triage
 
 ## data
-start #7a3babb51f emails:[3] draft:object ui:object view:object
+start #38cd3d177c emails:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"due":"2026-12-07","id":"s1","priority":"High","repl…#a914fa5ca3
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"High","value":1},{"label":"Medium","value":…#4e85696b79
 reload same; reopen same
 without /emails: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📥 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/due = "2026-12-07"
   /draft/id = "s1"
@@ -85,20 +85,20 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/subject = "Contract questions"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Email deleted"]
-  headless ok "Email deleted" unchanged
+  headless ok "Email deleted" #67e19d7b69
 save button={} toast=["Subject is required"]
-  headless ok "Subject is required" unchanged
+  headless ok "Subject is required" #67e19d7b69
 share button={} native=[["share","📥 Email Triage\n• Contract questions\n• Invoice query\n• Newsletter collab"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /emails/0/replied = true
   /view/list/0/replied = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

@@ -1,7 +1,7 @@
 # stock-take — Stock Take
 
 ## data
-start #c994a8b9f8 products:[3] draft:object ui:object view:object
+start #e986685c91 products:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"count":40,"id":"s2","low":false,"name":"Chargers","…#801561470f
 computed /view/s/count = 3
 computed /view/s/total = 166
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Front","value":6},{"label":"Back","value":4…#69bec09a62
 reload same; reopen same
 without /products: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/count = 40
@@ -88,14 +88,14 @@ edit button={"id":"s2"} →edit
   /draft/name = "Chargers"
   /draft/shelf = "Back"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Product deleted"]
-  headless ok "Product deleted" unchanged
+  headless ok "Product deleted" #67e19d7b69
 save button={} toast=["Product is required"]
-  headless ok "Product is required" unchanged
+  headless ok "Product is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📊 Stock Take\n• Chargers\n• Phone cases\n• Screen guards"]]
@@ -103,7 +103,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /products/1/low = true
   /view/list/0/low = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"concat","args":{"values":["📊 Sto…#d5e7392c5d → "📊 Stock Take\n• Chargers\n• Phone cases\n• Screen guards"

@@ -1,7 +1,7 @@
 # crm-contact-book — Contact Book
 
 ## data
-start #32c7a6f943 contacts:[4] touches:[4] draft:object ui:object view:object
+start #cb52ae946e contacts:[4] touches:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#7f34eb3787
 computed /view/due = []
 computed /view/p = ∅
@@ -15,7 +15,7 @@ computed /view/my_vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analyt
 computed /view/my_sig = "Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 …#0a41494913
 reload same; reopen same
 without /contacts: filled
-migrate 0→1: /$golden = 30; /$version = 1
+migrate 0→1: /$golden = 34; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -191,7 +191,7 @@ calendar button={} native=[["addEvent",{"title":"📇 "}]]
   /ui/added = "added"
 call button={} toast=["No phone number saved"]
 cancel button={}
-  headless ok "Done" #0b51474f6d
+  headless ok "Done" #a467c27f1a
 copy_sig button={} toast=["Signature copied"] native=[["clipboard","Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 555 0100 · ada@example.com\nhttps://example.com"]]
 dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
@@ -212,7 +212,7 @@ edit button={} →edit
   /draft/phone = ∅
   /draft/photo = ∅
   /draft/role = ∅
-  headless ok "Done" #362d2a6fcc
+  headless ok "Done" #2d8427b664
 from_card button={"company":"Navy Labs","email":"grace@example.com","met":"2026…#abcd750943 toast=["Added Grace Hopper"] native=[["haptic",null]]
   /contacts = [{"at":"2026-03-14T15:09:26.000Z","company":"Navy Labs…#6ae956b321
   /view/groups/0/label = "Lead"
@@ -220,41 +220,41 @@ from_card button={"company":"Navy Labs","email":"grace@example.com","met":"2026�
   /view/groups/1/label = "Client"
   /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#77ab04d59a
   /view/s/count = 5
-  headless ok "Added Sample" #e4529e4633
+  headless ok "Added Sample" #7f11476658
 log button={} toast=["Logged"] native=[["haptic",null]]
   /touches = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#aea1cd4b55
   /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#b26ffb8453
   /view/s/week = 5
   /view/trend/13/value = 1
-  headless ok "Logged" #768c8e5498
+  headless ok "Logged" #9b7c62ffa7
 log_del button={"id":"t2"}
   /touches = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83
   /view/hist = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83
   /view/s/week = 3
-  headless ok "Done" #0b51474f6d
+  headless ok "Done" #a467c27f1a
 mail button={} toast=["No email saved"]
 new button={} →add
   /draft/last = "2026-03-14"
-  headless ok "Done" #8b55f52d95
+  headless ok "Done" #ed5f958319
 open button={"id":"s1"} →person
   /ui/open = "s1"
   /view/hist = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#f03d3f9767
   /view/p = {"company":"Nova","email":"ana@example.com","every":14…#d878eae3bd
-  headless ok "Done" #6192ee61fc
+  headless ok "Done" #d2f7db53ec
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remind button={} toast=["🔔 Reminder set"] native=[["notify",{"title":"📇 Reach out to "}]]
-  headless ok "🔔 Reminder set" #0b51474f6d
+  headless ok "🔔 Reminder set" #a467c27f1a
 remove button={} toast=["Contact deleted"]
   /touches = []
   /view/hist = []
   /view/s/week = 0
-  headless ok "Contact deleted" #03722006fd
+  headless ok "Contact deleted" #97656a98f2
 save button={} toast=["Add a name first"]
-  headless ok "Add a name first" #0b51474f6d
+  headless ok "Add a name first" #a467c27f1a
 share button={} native=[["share","📇 Contacts to reach out to\n• "]]
 snooze args={} toast=["Moved a week out"]
-  headless ok "Moved a week out" #0b51474f6d
+  headless ok "Moved a week out" #a467c27f1a
 text button={} toast=["No phone number saved"]
 who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}

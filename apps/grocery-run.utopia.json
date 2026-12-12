@@ -2783,16 +2783,8 @@
      "set": "/ui/day",
      "to": ""
     }
-   ],
-   "invite": [
-    {
-     "native": "invite"
-    }
    ]
-  },
-  "blocks": [
-   "sharing"
-  ]
+  }
  },
  "messages": [
   {
@@ -3280,7 +3272,6 @@
       "component": "Column",
       "children": [
        "head",
-       "sharebar",
        "tip",
        "tabs"
       ]
@@ -4694,10 +4685,6 @@
       "id": "r_edit_i",
       "component": "Icon",
       "name": "edit"
-     },
-     {
-      "id": "sharebar",
-      "component": "ShareBar"
      }
     ]
    }

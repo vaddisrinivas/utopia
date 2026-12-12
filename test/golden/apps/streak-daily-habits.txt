@@ -1,14 +1,14 @@
 # streak-daily-habits — Habit Streaks
 
 ## data
-start #d552bfdd1b habits:[3] draft:object ui:object view:object
+start #437a954fb1 habits:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"best":14,"days":3,"habit":"No sugar","id":"s3"},{"b…#c645cbc4b2
 computed /view/s/count = 3
 computed /view/s/total = 20
 computed /view/s/avg = 6.7
 reload same; reopen same
 without /habits: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,22 +69,22 @@ bump button={"id":"s3","v":3} native=[["haptic",null]]
   /view/list/0/days = 4
   /view/s/avg = 7
   /view/s/total = 21
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/best = 14
   /draft/days = 3
   /draft/habit = "No sugar"
   /draft/id = "s3"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Habit deleted"]
-  headless ok "Habit deleted" unchanged
+  headless ok "Habit deleted" #67e19d7b69
 save button={} toast=["Habit is required"]
-  headless ok "Habit is required" unchanged
+  headless ok "Habit is required" #67e19d7b69
 share button={} native=[["share","🔥 Habit Streaks\n• No sugar\n• Read 10 pages\n• Stretch"]]
 
 ## expressions ×13

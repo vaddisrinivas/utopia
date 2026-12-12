@@ -1,7 +1,7 @@
 # where-to-eat — Pick Together
 
 ## data
-start #1e29d97050 q:string options:[5] people:[4] votes:[3] history:[1] draft:object ui:object view:object
+start #4fd75bc1fe q:string options:[5] people:[4] votes:[3] history:[1] draft:object ui:object view:object $me:object
 computed /view/tally = [{"label":"Sushi bar","value":2},{"label":"Taco truck","value":1}]
 computed /view/lead = {"label":"Sushi bar","value":2}
 computed /view/n = 3
@@ -11,7 +11,7 @@ computed /view/waiting = 1
 computed /view/tie = false
 reload same; reopen same
 without /q: filled
-migrate 0→1: /$golden = 44; /$version = 1
+migrate 0→1: /$golden = 48; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,44 +72,44 @@ newer data kept: 2
 
 ## actions
 addOption button={} toast=["Type an option"]
-  headless ok "Type an option" unchanged
+  headless ok "Type an option" #67e19d7b69
 addPerson button={} toast=["Type a name"]
-  headless ok "Type a name" unchanged
+  headless ok "Type a name" #67e19d7b69
 decide button={} native=[["speak","It's decided: Sushi bar"]]
   /history = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#d768bb097c
   /ui/party = 1
   /ui/winner = "Sushi bar"
-  headless ok "Done" #b01b35bd72
+  headless ok "Done" #6eb2913ab4
 fresh button={} toast=["Votes cleared — new round"]
   /view/lead = ∅
   /view/n = 0
   /view/tally = []
   /view/waiting = 4
   /votes = []
-  headless ok "Votes cleared — new round" #8c4b96176e
+  headless ok "Votes cleared — new round" #05a2edb83c
 pickMe button={"name":"Ana"} toast=["Ana, your vote"] native=[["haptic",null]]
   /ui/me = "Ana"
   /view/mine = {"id":"Ana","option":"Sushi bar","who":"Ana"}
-  headless ok "Sample, your vote" #d728ef9e3f
+  headless ok "Sample, your vote" #7ec9014d1d
 removeOption button={"id":"o0"}
   /options = [{"emoji":"🍣","id":"o1","name":"Sushi bar"},{"emoji":"…#7c649fb668
   /view/names = ["Sushi bar","Taco truck","Curry house","Cook at home"]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 shake button={} toast=["Shake the phone to spin…","No shake — tap Spin instead"] native=[["motion",{"shake":6}]]
-  headless ok "No shake — tap Spin instead" unchanged
+  headless ok "No shake — tap Spin instead" #67e19d7b69
 share button={} native=[["share","🗳️ Where should we eat tonight? Vote in Pick Together — 3 so far"]]
 spin button={} native=[["haptic",null],["speak","The wheel says Sushi bar"]]
   /history = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#c47e42b409
   /ui/party = 1
   /ui/winner = "Sushi bar"
-  headless ok "Done" #e3ad09efe1
+  headless ok "Done" #687fb3d4f4
 vote button={"name":"Pizza place"} toast=["Dee → Pizza place"] native=[["haptic",null]]
   /view/mine = {"at":"2026-03-14T15:09:26.000Z","id":"Dee","option":"…#c42dccf82a
   /view/n = 4
   /view/tally = [{"label":"Sushi bar","value":2},{"label":"Taco truck"…#694ed510aa
   /view/waiting = 0
   /votes = [{"id":"Ana","option":"Sushi bar","who":"Ana"},{"id":"…#b87d0be6d0
-  headless ok "Dee → Sample" #833599f303
+  headless ok "Dee → Sample" #11057ecb83
 
 ## expressions ×29
 {"@call":"concat","args":{"values":["## ",…#c35a1c40f1 → "##  "

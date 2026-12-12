@@ -1,7 +1,7 @@
 # chore-wheel — Chore Wheel
 
 ## data
-start #8cf371f85a chores:[3] draft:object ui:object view:object
+start #aab87e1f82 chores:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"effort":1,"id":"s1","name":"Empty dishw…#8be4762e42
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Sam","value":1},{"label":"Dad","value":3},{…#8a24ee03be
 reload same; reopen same
 without /chores: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/done = true
   /draft/id = "s1"
   /draft/name = "Empty dishwasher"
   /draft/who = "Sam"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Chore deleted"]
-  headless ok "Chore deleted" unchanged
+  headless ok "Chore deleted" #67e19d7b69
 save button={} toast=["Chore is required"]
-  headless ok "Chore is required" unchanged
+  headless ok "Chore is required" #67e19d7b69
 share button={} native=[["share","🧹 Chore Wheel\n• Empty dishwasher\n• Mop kitchen\n• Take out bins"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /chores/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🧹 Cho…#06aa8dd1aa → "🧹 Chore Wheel\n• Empty dishwasher\n• Mop kitc…#47093127a2

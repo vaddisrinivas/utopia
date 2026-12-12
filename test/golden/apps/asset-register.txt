@@ -1,7 +1,7 @@
 # asset-register — Asset Register
 
 ## data
-start #cb8ad018bf assets:[3] draft:object ui:object view:object
+start #52aae20cd3 assets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":"2026-10-05","condition":"New","id":"s2","n…#ccb7493b65
 computed /view/s/count = 3
 computed /view/s/total = 3380
@@ -11,7 +11,7 @@ computed /view/s/week = 380
 computed /view/chart = [{"label":"Good","value":2400},{"label":"New","value":…#db9ca430d8
 reload same; reopen same
 without /assets: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🖥️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/bought = "2026-10-05"
   /draft/code = ∅
@@ -95,15 +95,15 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/value = 380
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/bought = "2026-03-14"
-  headless ok "Done" #9c650ccd13
+  headless ok "Done" #6a69d12867
 remove button={} toast=["Asset deleted"]
-  headless ok "Asset deleted" unchanged
+  headless ok "Asset deleted" #67e19d7b69
 save button={} toast=["Asset is required"]
-  headless ok "Asset is required" unchanged
+  headless ok "Asset is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🖥️ Asset Register\n• POS tablet\n• Espresso machine\n• Display shelves"]]

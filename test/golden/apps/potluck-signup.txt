@@ -1,13 +1,13 @@
 # potluck-signup — Potluck Signup
 
 ## data
-start #483d507c7a dishes:[3] draft:object ui:object view:object
+start #ceaeccef89 dishes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cook":"Dad","course":"Dessert","dish":"Apple pie","…#9b926989d7
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Main","value":1},{"label":"Dessert","value"…#90db113603
 reload same; reopen same
 without /dishes: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -71,7 +71,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/cook = "Dad"
   /draft/course = "Dessert"
@@ -79,15 +79,15 @@ edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/photo = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Dish deleted"]
-  headless ok "Dish deleted" unchanged
+  headless ok "Dish deleted" #67e19d7b69
 save button={} toast=["Dish is required"]
-  headless ok "Dish is required" unchanged
+  headless ok "Dish is required" #67e19d7b69
 share button={} native=[["share","🍲 Potluck Signup\n• Apple pie\n• Green salad\n• Lasagne"]]
 
 ## expressions ×13

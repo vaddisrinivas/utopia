@@ -1,6 +1,6 @@
 # ADR 0023: 3D, AR, VR and games as building blocks
 
-- Status: Accepted (owner: in 2.5; system AR viewers and in-app AR both in the first release; game rules stay data)
+- Status: Accepted (owner: in 2.5; system AR viewers and in-app AR both in the first release). Game rules superseded by [ADR 0028](0028-games-as-json-on-engines.md)
 - Date: 2026-12-12
 
 ## Context

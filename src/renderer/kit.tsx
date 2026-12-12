@@ -14,8 +14,10 @@ import { createContext, createElement, lazy, Suspense, useContext, useEffect, us
 import { Linking, Modal, Platform, Pressable, ScrollView, Text, View, type TextStyle } from "react-native";
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { appColor, readable, theme } from "./theme";
-import { lh } from "../shell/strings";
+import { lh, locale, track } from "../shell/strings";
+import { figures } from "./money";
 import { TimeGrid } from "./TimeGrid";
+import { monthLabels, niceTicks, shortDate } from "./chartScale";
 import { sinceWeekStart, weekStart } from "./week";
 import { answer, ASSETS, bridgedPage, type Bridged } from "../utopia/bridge";
 
@@ -48,7 +50,8 @@ export const useLoadable = () => { const hosts = useContext(KitHosts); return (u
 /** Links in text open under openUrl's rule: web, mail and phone links only. */
 const openLink = (url: string) => (/^(https?|mailto|tel):/i.test(url) && void Linking.openURL(url), false);
 const list = (node: NodeApi, v: unknown) => (Array.isArray(node.resolve(v)) ? (node.resolve(v) as Record<string, unknown>[]) : []);
-const Title = ({ node, t }: { node: NodeApi; t: unknown }) => (t === undefined ? null : <Text style={{ color: c.text, fontWeight: "600" }}>{node.string(t)}</Text>);
+/** A chart's or block's title: the same size and weight as a section heading, so one scale runs down the page. */
+const Title = ({ node, t, small }: { node: NodeApi; t: unknown; small?: boolean }) => (t === undefined ? null : small ? <Text style={{ color: c.text, fontWeight: "600" }}>{node.string(t)}</Text> : <Text style={{ color: c.text, fontSize: theme.font.h2, lineHeight: lh(26), fontWeight: "700", letterSpacing: track(-0.2), marginBottom: theme.space(1) }}>{node.string(t)}</Text>);
 
 /** Icon from any @expo/vector-icons set: "mdi:rocket-launch", "ion:heart", "fa6:github", "feather:zap", or a bare MaterialIcons name. */
 const SETS: Record<string, keyof typeof VI> = {
@@ -73,15 +76,24 @@ const Plot: ComponentRenderer = ({ def, node }) => {
   const lk = String(def.labelKey ?? "label"), vk = String(def.valueKey ?? "value"), v = String(def.variant ?? "line");
   const rows = list(node, def.data).slice(0, 60);
   const every = Math.ceil(rows.length / 6); // long series: label every few points so labels never collide
-  const data = rows.map((r, i) => ({ value: Number(r[vk]) || 0, label: rows.length > 12 && i % every ? "" : String(r[lk] ?? ""), text: String(r[lk] ?? ""), color: PALETTE[i % PALETTE.length], frontColor: c.accent }));
+  const data = rows.map((r, i) => ({ value: Number(r[vk]) || 0, label: rows.length > 12 && i % every ? "" : shortDate(String(r[lk] ?? ""), locale()), text: String(r[lk] ?? ""), color: PALETTE[i % PALETTE.length], frontColor: c.accent }));
+  const cur = def.currency === undefined ? "" : node.string(def.currency), ring = w > 520 ? 84 : 70;
+  const { fmt, total: centre } = figures(data.map((d) => d.value), cur, locale());
   const axis = { xAxisLabelTextStyle: { color: c.muted, fontSize: theme.size.xs }, yAxisTextStyle: { color: c.muted, fontSize: theme.size.xs }, rulesColor: c.border, xAxisColor: c.border, yAxisColor: c.border, noOfSections: 4, yAxisLabelWidth: 36, formatYLabel: short, height: 160, isAnimated: !still, width: w - 44, adjustToWidth: true, initialSpacing: 18, endSpacing: 18 };
   const slot = (w - 80) / Math.max(1, rows.length), bars = { adjustToWidth: false, barWidth: Math.min(28, slot * 0.6), spacing: slot - Math.min(28, slot * 0.6) };
+  const top = Math.max(0, ...data.map((d) => d.value)), scale = niceTicks(top), n = data.length;
+  const lineAxis = { ...axis, maxValue: scale.max, noOfSections: scale.sections, stepValue: scale.step, initialSpacing: 26, endSpacing: 26, adjustToWidth: false, spacing: n > 1 ? Math.max(8, (w - 44 - 36 - 52) / (n - 1)) : 40, xAxisLabelTextStyle: { color: c.muted, fontSize: theme.size.xs, width: 52, textAlign: "center" as const } }; // round ticks, the first and last label inside the box, the series across it
   const chart =
     v === "pie" || v === "donut" ? (
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-        <G.PieChart data={data} donut={v === "donut"} radius={70} innerRadius={46} innerCircleColor={c.surface} isAnimated={!still} focusOnPress
-          centerLabelComponent={v === "donut" ? () => <Text style={{ color: c.text, fontSize: theme.size.xl, fontWeight: "700" }}>{data.reduce((a, d) => a + d.value, 0)}</Text> : undefined} />
-        <View style={{ gap: 4, flex: 1 }}>{data.map((d, i) => <Text key={i} style={{ color: c.muted, fontSize: theme.size.sm }}><Text style={{ color: d.color }}>● </Text>{d.label} · {+d.value.toFixed(2)}</Text>)}</View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
+        <G.PieChart data={data} donut={v === "donut"} radius={ring} innerRadius={Math.round(ring * 0.66)} innerCircleColor={c.surface} isAnimated={!still} focusOnPress
+          centerLabelComponent={v === "donut" ? () => <Text numberOfLines={1} style={{ color: c.text, fontSize: Math.max(11, Math.min(theme.size.xl, Math.floor((ring * 1.3 - 4) / (Math.max(1, centre.length) * 0.62)))), fontWeight: "700", fontVariant: ["tabular-nums"] }}>{centre}</Text> : undefined} />
+        <View style={{ gap: theme.space(2), flex: 1, minWidth: 160 }}>{data.map((d, i) => (
+          <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
+            <View style={{ width: 10, height: 10, borderRadius: theme.round.pill, backgroundColor: d.color }} />
+            <Text numberOfLines={1} style={{ flex: 1, color: c.text, fontSize: theme.size.md }}>{d.label}</Text>
+            <Text style={{ color: c.muted, fontSize: theme.size.md, fontVariant: ["tabular-nums"] }}>{fmt(d.value)}</Text>
+          </View>))}</View>
       </View>
     ) : v === "radar" ? (
       <G.RadarChart data={data.map((d) => d.value)} labels={data.map((d) => d.label)} labelConfig={{ stroke: c.muted, fontSize: theme.size.xs }} polygonConfig={{ fill: c.accent, stroke: c.accent, opacity: 0.4 }} gridConfig={{ stroke: c.border, fill: "transparent" }} chartSize={220} />
@@ -90,9 +102,9 @@ const Plot: ComponentRenderer = ({ def, node }) => {
     ) : v === "pyramid" ? (
       <G.PopulationPyramid data={rows.map((r) => ({ left: Number(r[String(def.leftKey ?? "left")]) || 0, right: Number(r[String(def.rightKey ?? "right")]) || 0, yAxisLabel: String(r[lk] ?? "") }))} height={200} />
     ) : v === "bar" ? (
-      <G.BarChart {...axis} {...bars} data={data} barBorderRadius={4} frontColor={c.accent} />
+      <G.BarChart {...axis} maxValue={scale.max} noOfSections={scale.sections} stepValue={scale.step} {...bars} data={data} barBorderRadius={4} frontColor={c.accent} />
     ) : (
-      <G.LineChart {...axis} data={data} curved areaChart={v === "area"} color={c.accent} thickness={3} startFillColor={c.accent} endFillColor={c.bg} startOpacity={0.5} endOpacity={0} dataPointsColor={c.accent} hideRules={false} />
+      <G.LineChart {...lineAxis} data={data} curved areaChart={v === "area"} color={c.accent} thickness={3} startFillColor={c.accent} endFillColor={c.bg} startOpacity={0.5} endOpacity={0} dataPointsColor={c.accent} hideRules={false} />
     );
   return <View onLayout={(e) => e.nativeEvent.layout.width > 0 && setW(e.nativeEvent.layout.width)} /* a hidden screen measures 0: keep the last width */ style={[{ gap: 8, overflow: "hidden" }, node.style]} {...node.a11y}><Title node={node} t={def.title} />{data.length ? chart : <Text style={{ color: c.muted }}>{tw("No data yet")}</Text>}</View>;
 };
@@ -113,20 +125,29 @@ const Calendar: ComponentRenderer = ({ def, node }) => {
 
 /** GitHub-style contribution heatmap of a dated list over `weeks` weeks, ending today or on `end`. */
 const Heatmap: ComponentRenderer = ({ def, node }) => {
-  const key = String(def.dateKey ?? "date"), weeks = node.number(def.weeks) ?? 17, counts: Record<string, number> = {};
+  const [wide, setWide] = useState(0), gap = 3, label = 30, base = node.number(def.weeks) ?? 17;
+  const weeks = wide ? Math.max(base, Math.min(52, Math.floor((wide - label + gap) / (22 + gap)))) : base; // a wide box shows more weeks rather than bigger cells
+  const key = String(def.dateKey ?? "date"), counts: Record<string, number> = {};
   for (const r of list(node, def.data)) if (typeof r[key] === "string") counts[(r[key] as string).slice(0, 10)] = (counts[(r[key] as string).slice(0, 10)] ?? 0) + 1;
   const max = Math.max(1, ...Object.values(counts)), end = def.end ? new Date(`${node.string(def.end).slice(0, 10)}T12:00`) : new Date(), start = new Date(end); // `end`: the last day shown (a year ahead, say); default today
   start.setDate(end.getDate() - sinceWeekStart(end) - (weeks - 1) * 7);
   const day = (w: number, d: number) => { const t = new Date(start); t.setDate(start.getDate() + w * 7 + d); return t; };
   const iso = (t: Date) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  const cell = wide ? Math.max(9, Math.min(28, Math.floor((wide - label - (weeks - 1) * gap) / weeks))) : 14; // cells fill their box, up to a size that stays a cell
+  const names = Array.from({ length: 7 }, (_, d) => day(0, d).toLocaleDateString(locale(), { weekday: "short" }));
+  const months = monthLabels(Array.from({ length: weeks }, (_, w) => { const m = day(w, 0).getMonth(); return w === 0 || m !== day(w - 1, 0).getMonth() ? day(w, 0).toLocaleDateString(locale(), { month: "short" }) : ""; })); // a label only with room: never cut to "J…"
   return (
-    <View style={[{ gap: 6 }, node.style]} {...node.a11y}>
+    <View onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={[{ gap: theme.space(2) }, node.style]} {...node.a11y}>
       <Title node={node} t={def.title} />
-      <View style={{ flexDirection: "row", gap: 3, maxWidth: weeks * 21 }}>
+      <View style={{ flexDirection: "row", gap }}>
+        <View style={{ width: label - gap, gap, paddingTop: theme.size.xs + gap + 4 }}>
+          {names.map((n, d) => <View key={d} style={{ height: cell, justifyContent: "center" }}>{d % 2 === 1 ? <Text numberOfLines={1} style={{ color: c.muted, fontSize: theme.size.xs }}>{n}</Text> : null}</View>)}
+        </View>
         {Array.from({ length: weeks }, (_, w) => (
-          <View key={w} style={{ gap: 3, flex: 1 }}>
+          <View key={w} style={{ gap, width: cell }}>
+            <Text numberOfLines={1} ellipsizeMode="clip" style={{ height: theme.size.xs + 4, color: c.muted, fontSize: theme.size.xs, width: Math.max(cell * 3, 34), lineHeight: theme.size.xs + 4 }}>{months[w]}</Text>
             {Array.from({ length: 7 }, (_, d) => { const t = day(w, d), n = counts[iso(t)] ?? 0;
-              return <View key={d} role="img" accessibilityLabel={`${iso(t)}: ${n}`} style={{ aspectRatio: 1, borderRadius: 3, backgroundColor: t > end ? "transparent" : n ? c.accent : c.raised, opacity: n ? 0.35 + 0.65 * (n / max) : 1 }} />; })}
+              return <View key={d} role="img" accessibilityLabel={`${iso(t)}: ${n}`} style={{ width: cell, height: cell, borderRadius: Math.min(4, cell / 4), backgroundColor: t > end ? "transparent" : n ? c.accent : c.raised, opacity: n ? 0.35 + 0.65 * (n / max) : 1 }} />; })}
           </View>
         ))}
       </View>
@@ -146,7 +167,7 @@ const mdit = MarkdownIt({ linkify: true, typographer: true }); // bare URLs beco
 const MdView = ({ text, b, onLink }: { text: string; b: TextStyle; onLink?: (url: string) => boolean }) => {
   const t = { color: c.text, ...b }, ok = useLoadable();
   const rules = { image: (n: { key: string; attributes: { src: string; alt?: string } }) => (ok(n.attributes.src) ? <Image key={n.key} source={{ uri: n.attributes.src }} contentFit="contain" accessibilityLabel={n.attributes.alt} style={{ width: "100%", height: 200 }} /> : null) };
-  return <MD markdownit={mdit} rules={rules as never} onLinkPress={(u) => (onLink?.(u) ? false : openLink(u))} style={{ body: t, heading1: { ...t, fontSize: theme.font.h1, ...tall(34), fontWeight: "700" }, heading2: { ...t, fontSize: theme.font.h2, ...tall(28), fontWeight: "700" }, heading3: { ...t, fontSize: theme.font.h3, ...tall(24), fontWeight: "700" }, link: { color: c.accent }, code_inline: { backgroundColor: c.raised, color: c.text }, fence: { backgroundColor: c.raised, color: c.text, borderWidth: 0 }, blockquote: { backgroundColor: c.raised, borderLeftColor: c.accent, borderLeftWidth: 3 }, hr: { backgroundColor: c.border } }}>{text}</MD>;
+  return <MD markdownit={mdit} rules={rules as never} onLinkPress={(u) => (onLink?.(u) ? false : openLink(u))} style={{ body: t, heading1: { ...t, fontSize: theme.font.title, ...tall(38), fontWeight: "700", letterSpacing: track(-0.4) }, heading2: { ...t, fontSize: theme.font.h2, ...tall(26), fontWeight: "700", letterSpacing: track(-0.2), marginTop: theme.space(4) }, heading3: { ...t, fontSize: theme.font.h3, ...tall(23), fontWeight: "700", marginTop: theme.space(2) }, link: { color: c.accent }, code_inline: { backgroundColor: c.raised, color: c.text }, fence: { backgroundColor: c.raised, color: c.text, borderWidth: 0 }, blockquote: { backgroundColor: c.raised, borderLeftColor: c.accent, borderLeftWidth: 3 }, hr: { backgroundColor: c.border } }}>{text}</MD>;
 };
 /** `onLink` sees each tapped link first; true means it handled it (an in-app link), else web, mail and phone links open as usual. */
 export const md = (text: string, b: TextStyle = { color: c.text, fontSize: theme.size.lg, lineHeight: lh(23) }, onLink?: (url: string) => boolean) => <MdView text={text} b={b} onLink={onLink} />;
@@ -314,7 +335,7 @@ const Countdown: ComponentRenderer = ({ def, node }) => {
   const ms = Math.abs(to - now), parts: [number, string][] = [[Math.floor(ms / 864e5), tw("days")], [Math.floor(ms / 36e5) % 24, tw("hrs")], [Math.floor(ms / 6e4) % 60, tw("min")], [Math.floor(ms / 1e3) % 60, tw("sec")]];
   return (
     <View style={[{ gap: 6 }, node.style]} {...node.a11y}>
-      <Title node={node} t={def.label} />
+      <Title small node={node} t={def.label} />
       {isNaN(to) ? <Text style={{ color: c.muted }}>{tw("No date")}</Text> : (
         <View style={{ flexDirection: "row", gap: 8 }}>
           {parts.map(([v, u]) => <View key={u} style={{ flex: 1, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, alignItems: "center" }}><Text style={{ color: c.text, fontSize: theme.font.h1, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{v}</Text><Text style={{ color: c.muted, fontSize: theme.size.xs }}>{u}{to < now ? " " + tw("ago") : ""}</Text></View>)}
@@ -367,7 +388,7 @@ const Ring: ComponentRenderer = ({ def, node }) => {
     <View style={[{ alignItems: "center", gap: 6 }, node.style]} aria-label={`${Math.round((v / max) * 100)}%`} {...node.a11y} role="progressbar" aria-valuenow={+v.toFixed(2)}>
       <G.PieChart donut radius={size / 2} innerRadius={size / 2 - 12} innerCircleColor={c.surface} data={[{ value: v, color: def.color ? node.string(def.color) : c.accent }, { value: max - v || 0.0001, color: c.raised }]}
         centerLabelComponent={() => <Text style={{ color: c.text, fontSize: size / 5, fontWeight: "700" }}>{Math.round((v / max) * 100)}%</Text>} />
-      <Title node={node} t={def.label} />
+      <Title small node={node} t={def.label} />
     </View>
   );
 };

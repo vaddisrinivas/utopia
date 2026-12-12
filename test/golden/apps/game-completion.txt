@@ -1,7 +1,7 @@
 # game-completion — Achievements
 
 ## data
-start #6e2ed54413 games:[3] draft:object ui:object view:object
+start #36340240e5 games:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"complete":true,"done":100,"game":"Celeste","goal":"…#697311414a
 computed /view/s/count = 3
 computed /view/s/total = 212
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"100%","value":172},{"label":"Finish","value":40}]
 reload same; reopen same
 without /games: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/complete = true
   /draft/done = 100
@@ -80,19 +80,19 @@ edit button={"id":"s1"} →edit
   /draft/goal = "100%"
   /draft/id = "s1"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Game deleted"]
-  headless ok "Game deleted" unchanged
+  headless ok "Game deleted" #67e19d7b69
 save button={} toast=["Game is required"]
-  headless ok "Game is required" unchanged
+  headless ok "Game is required" #67e19d7b69
 share button={} native=[["share","🏅 Achievements\n• Celeste\n• Control\n• Hades"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /games/0/complete = false
   /view/list/0/complete = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🏅 Ach…#7ffa4d9318 → "🏅 Achievements\n• Celeste\n• Control\n• Hades"

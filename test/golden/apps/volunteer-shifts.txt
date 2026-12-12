@@ -1,7 +1,7 @@
 # volunteer-shifts — Volunteer Shifts
 
 ## data
-start #6ca11b749e shifts:[3] draft:object ui:object view:object
+start #4685e20293 shifts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","ok":true,"role":"Greeter","when":"2026-11…#4968401083
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Greeter","value":1},{"label":"Kitchen","val…#d3e705f4e0
 reload same; reopen same
 without /shifts: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -89,7 +89,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🙋 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/id = "s1"
@@ -99,21 +99,21 @@ edit button={"id":"s1"} →edit
   /draft/when = "2026-11-22"
   /draft/who = "Priya N."
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 remove button={} toast=["Shift deleted"]
-  headless ok "Shift deleted" unchanged
+  headless ok "Shift deleted" #67e19d7b69
 save button={} toast=["Volunteer is required"]
-  headless ok "Volunteer is required" unchanged
+  headless ok "Volunteer is required" #67e19d7b69
 share button={} native=[["share","🙋 Volunteer Shifts\n• Priya N.\n• Marcus T.\n• Lena W."]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /shifts/0/ok = false
   /view/list/0/ok = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/who = "Ada Lovelace"

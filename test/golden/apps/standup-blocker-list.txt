@@ -1,7 +1,7 @@
 # standup-blocker-list — Blocker List
 
 ## data
-start #88466d8006 blockers:[3] draft:object ui:object view:object
+start #4acc12e572 blockers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"blocker":"Waiting design","id":"s2","owner":"Mei","…#3e104cd0cf
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /blockers: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧱 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/blocker = "Waiting design"
   /draft/id = "s2"
@@ -86,20 +86,20 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/since = "2026-12-06"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/since = "2026-03-14"
-  headless ok "Done" #1602a572ca
+  headless ok "Done" #accf139be4
 remove button={} toast=["Blocker deleted"]
-  headless ok "Blocker deleted" unchanged
+  headless ok "Blocker deleted" #67e19d7b69
 save button={} toast=["Blocker is required"]
-  headless ok "Blocker is required" unchanged
+  headless ok "Blocker is required" #67e19d7b69
 share button={} native=[["share","🧱 Blocker List\n• Waiting design\n• Staging down\n• Key access"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /blockers/1/resolved = true
   /view/list/0/resolved = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#168715b47e → false

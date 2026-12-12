@@ -1,14 +1,14 @@
 # reading-list — Reading List
 
 ## data
-start #b93ba9981c books:[3] draft:object ui:object view:object
+start #bae0c4e39a books:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"author":"Frank Herbert","genre":"Sci-fi","id":"s3",…#f8114c6a66
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Fiction","value":1},{"label":"Non-fiction",…#a9844231ec
 reload same; reopen same
 without /books: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/author = "Frank Herbert"
   /draft/code = ∅
@@ -93,16 +93,16 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/title = "Dune"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Book deleted"]
-  headless ok "Book deleted" unchanged
+  headless ok "Book deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📖 Reading List\n• Dune\n• Piranesi\n• The Gene"]]
@@ -110,7 +110,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /books/2/read = true
   /view/list/0/read = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@call":…#b53654816a → false

@@ -1,7 +1,7 @@
 # late-night-bites — Late Night Bites
 
 ## data
-start #ded0b060b3 places:[3] draft:object ui:object view:object
+start #2c64a16ca8 places:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"fee":4,"food":"Burgers","id":"s2","name":"Burger Ba…#9ee4e4df64
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -9,7 +9,7 @@ computed /view/s/avg = 3
 computed /view/chart = [{"label":"Pizza","value":3},{"label":"Burgers","value…#aec6580ea5
 reload same; reopen same
 without /places: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/fee = 4
   /draft/food = "Burgers"
@@ -85,17 +85,17 @@ edit button={"id":"s2"} →edit
   /draft/place = ∅
   /draft/until = "1am"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Place deleted"]
-  headless ok "Place deleted" unchanged
+  headless ok "Place deleted" #67e19d7b69
 save button={} toast=["Place is required"]
-  headless ok "Place is required" unchanged
+  headless ok "Place is required" #67e19d7b69
 share button={} native=[["share","🌙 Late Night Bites\n• Burger Barn\n• Midnight Slice\n• Wok Express"]]
 
 ## expressions ×17

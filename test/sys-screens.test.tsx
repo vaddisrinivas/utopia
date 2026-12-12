@@ -55,11 +55,13 @@ it("history: shows what was kept and restores the data, then opens a fresh app s
   expect(open("history", { id: "nothing" }).state().empty).toHaveLength(1);
 });
 
-it("data: switches workflows per app, dry-runs a rule, and says nothing has run yet", async () => {
-  const s = open("flows"), app = () => (s.state().apps as unknown as { id: string; on: boolean; label: string }[]).find((a) => a.id === "habits")!;
-  expect(app()).toMatchObject({ on: false, label: `Workflows can use ${habits().name}` });
-  await s.act("flows", { id: "habits", on: false });
-  expect([library.flows("habits"), app().on]).toEqual([true, true]);
+it("data: summarises workflows per app and opens its page; dry-runs a rule, and says nothing has run yet", async () => {
+  const s = open("flows"), app = () => (s.state().apps as unknown as { id: string; workflows: string; label: string }[]).find((a) => a.id === "habits")!;
+  expect(app()).toMatchObject({ workflows: "Workflows can't use it", label: `${habits().name} settings` });
+  library.setFlows("habits", true); // switched on the app's page (ADR 0029), seen here
+  expect(app().workflows).toBe("Workflows can use it");
+  await s.act("open", { id: "habits", section: "permissions" });
+  expect(router.push).toHaveBeenCalledWith("/app/habits/settings?section=permissions");
   expect([s.state().noRules.length, s.state().noRuns.length, s.state().anyRuns.length]).toEqual([1, 1, 0]);
   library.save("workflows", { flows: [{ id: "r1", name: "Log runs", on: "habits/habits", then: "notify", text: "{name}" }] });
   await s.act("test", { id: "r1" });

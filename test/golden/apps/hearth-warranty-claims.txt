@@ -1,7 +1,7 @@
 # hearth-warranty-claims — Warranty Claims
 
 ## data
-start #09009bd71e claims:[3] draft:object ui:object view:object
+start #5e30d90036 claims:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"filed":"2026-11-22","id":"s2","product":"Headphones…#e5a3ecb6f9
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Approved","value":1},{"label":"Filed","valu…#b1d0deef67
 reload same; reopen same
 without /claims: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -91,7 +91,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📨 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/filed = "2026-11-22"
@@ -102,17 +102,17 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/status = "Filed"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/filed = "2026-03-14"
-  headless ok "Done" #c16e95041f
+  headless ok "Done" #feb92b249e
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Claim deleted"]
-  headless ok "Claim deleted" unchanged
+  headless ok "Claim deleted" #67e19d7b69
 save button={} toast=["Product is required"]
-  headless ok "Product is required" unchanged
+  headless ok "Product is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📨 Warranty Claims\n• Headphones\n• Blender\n• Dryer belt"]]

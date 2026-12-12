@@ -1,14 +1,14 @@
 # moving-boxes — Moving Boxes
 
 ## data
-start #5587f2e130 boxes:[3] draft:object ui:object view:object
+start #b7132e1298 boxes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"contents":"Bedding, pillows","fragile":false,"id":"…#5831a15a44
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Kitchen","value":1},{"label":"Office","valu…#76b5530a9e
 reload same; reopen same
 without /boxes: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/contents = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,19 +83,19 @@ edit button={"id":"s3"} →edit
   /draft/label = "Bedroom 1"
   /draft/room = "Bedroom"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Box deleted"]
-  headless ok "Box deleted" unchanged
+  headless ok "Box deleted" #67e19d7b69
 save button={} toast=["Box is required"]
-  headless ok "Box is required" unchanged
+  headless ok "Box is required" #67e19d7b69
 share button={} native=[["share","📦 Moving Boxes\n• Bedroom 1\n• Books 2\n• Kitchen 1"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /boxes/2/fragile = true
   /view/list/0/fragile = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["📦 Mov…#e2ef41abc9 → "📦 Moving Boxes\n• Bedroom 1\n• Books 2\n• Kitchen 1"

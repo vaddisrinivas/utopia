@@ -1,7 +1,7 @@
 # reading-log — Reading Log
 
 ## data
-start #62800a4123 books:[6] bd:object sessions:[7] goal:object streak:object draft:object ui:object view:object
+start #51b5ea80ab books:[6] bd:object sessions:[7] goal:object streak:object draft:object ui:object view:object $me:object
 computed /view/shelf = [{"author":"Amor Towles","cover":"","finished":"","id"…#98defa7951
 computed /view/b = ∅
 computed /view/y0 = "2025-12-31"
@@ -23,7 +23,7 @@ computed /view/s/yearMinutes = 235
 computed /view/s/streak = 4
 reload same; reopen same
 without /books: filled
-migrate 0→1: /$golden = 43; /$version = 1
+migrate 0→1: /$golden = 47; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -228,34 +228,34 @@ add_found args={} toast=[": added to Want to read"]
   /view/byShelf/2/label = "Reading"
   /view/byShelf/2/value = 2
   /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#1661d9d44a
-  headless ok "Sample: added to Want to read" #699ebcf402
+  headless ok "Sample: added to Want to read" #3ca32079a7
 book_cancel button={}
-  headless ok "Done" #a14cdc20bf
+  headless ok "Done" #b826f816e2
 book_edit button={} →book_edit
   /bd = ∅
-  headless ok "Done" #5f0e46c782
+  headless ok "Done" #60e6655af1
 book_new button={} →book_edit
-  headless ok "Done" #a14cdc20bf
+  headless ok "Done" #b826f816e2
 book_open button={"id":"b6"} →book
   /ui/book = "b6"
   /ui/page = 90
   /view/b = {"author":"Amor Towles","cover":"","finished":"","id":…#beeb184661
   /view/bnotes = []
   /view/bsessions = []
-  headless ok "Done" #84d05a740b
+  headless ok "Done" #54b253d8aa
 book_remove button={} toast=["Book removed"]
-  headless ok "Book removed" #a14cdc20bf
+  headless ok "Book removed" #b826f816e2
 book_save button={} toast=["Add the book's title"]
-  headless ok "Add the book's title" #a14cdc20bf
+  headless ok "Add the book's title" #b826f816e2
 book_share button={} native=[["share","📚  by : /5\n\n"]]
 cover_photo button={} native=[["pickImage",{"camera":true}]]
   /bd/cover = "data:image/jpeg;base64,/9j/AAAA"
 find button={} toast=["Type a title or an author"]
-  headless ok "Type a title or an author" #a14cdc20bf
+  headless ok "Type a title or an author" #b826f816e2
 log button={} →log
   /draft/book = "Dune"
   /draft/date = "2026-03-14"
-  headless ok "Done" #3be5b914a3
+  headless ok "Done" #c99ca1e323
 log_del button={"id":"s1"}
   /sessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
   /view/bsessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
@@ -263,33 +263,33 @@ log_del button={"id":"s1"}
   /view/s/yearMinutes = 205
   /view/s/yearPages = 174
   /view/sessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
-  headless ok "Done" #a14cdc20bf
+  headless ok "Done" #b826f816e2
 log_for button={} →log
   /draft/book = ∅
   /draft/date = "2026-03-14"
-  headless ok "Done" #6bb6e3bd08
+  headless ok "Done" #5df6a2a014
 log_save button={} toast=["Which book?"]
-  headless ok "Which book?" #a14cdc20bf
+  headless ok "Which book?" #b826f816e2
 pick_book button={"title":"Dune"}
   /draft/book = "Dune"
-  headless ok "Done" #a5f162b33c
+  headless ok "Done" #391eeae8ae
 rate button={"r":1} native=[["haptic",null]]
-  headless ok "Done" #a14cdc20bf
+  headless ok "Done" #b826f816e2
 recs button={}
   /ui/recs = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #a14cdc20bf
+  headless ok "Pick a day and time first" #b826f816e2
 scan_isbn button={} toast=["No match for that code: type the title"] native=[["scan",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /bd/cover = "https://covers.openlibrary.org/b/isbn/https://utopia.dev-M.jpg"
   /bd/pages = ∅
   /bd/title = ∅
   /ui/code = "https://utopia.dev"
 set_page button={} toast=["On page 0"]
-  headless ok "On page 0" #a14cdc20bf
+  headless ok "On page 0" #b826f816e2
 share_year button={} native=[["share","📖 My reading this year: 2 books, 198 pages, 235 minutes."]]
 shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
-  headless ok "Moved to Sample" #a14cdc20bf
+  headless ok "Moved to Sample" #b826f816e2
 
 ## expressions ×86
 {"@call":"add","args":{"a":{"@call":"first…#1febe80b0f → 282

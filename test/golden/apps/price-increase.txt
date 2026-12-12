@@ -1,7 +1,7 @@
 # price-increase — Price Rise
 
 ## data
-start #5f5df0a9db clients:[3] draft:object ui:object view:object
+start #d5f67e2213 clients:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"client":"Bloom Florist","effective":"2027-02-01","i…#2a348f6b4d
 computed /view/s/count = 3
 computed /view/s/total = 2150
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /clients: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -90,7 +90,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📣 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/client = "Bloom Florist"
   /draft/contact = ∅
@@ -99,21 +99,21 @@ edit button={"id":"s2"} →edit
   /draft/newprice = 450
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/effective = "2026-03-14"
-  headless ok "Done" #926035634c
+  headless ok "Done" #60d62d3434
 remove button={} toast=["Client deleted"]
-  headless ok "Client deleted" unchanged
+  headless ok "Client deleted" #67e19d7b69
 save button={} toast=["Client is required"]
-  headless ok "Client is required" unchanged
+  headless ok "Client is required" #67e19d7b69
 share button={} native=[["share","📣 Price Rise\n• Bloom Florist\n• Wavelength\n• Northwind Studio"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /clients/1/told = true
   /view/list/0/told = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/client = "Ada Lovelace"
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}

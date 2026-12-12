@@ -1,7 +1,7 @@
 # todo-inbox-zero — Task Inbox
 
 ## data
-start #425cd8e50f tasks:[4] draft:object ui:object view:object
+start #e88122e6eb tasks:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Health","done":true,"due":"2026-12-07","id":…#722bbbea3b
 computed /view/s/count = 4
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Errands","value":1},{"label":"Work","value"…#544fbf7874
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📥 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/area = "Health"
   /draft/done = true
@@ -89,20 +89,20 @@ edit button={"id":"s4"} →edit
   /draft/remind = ∅
   /draft/title = "Gym session"
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" unchanged
+  headless ok "Task deleted" #67e19d7b69
 save button={} toast=["Task is required"]
-  headless ok "Task is required" unchanged
+  headless ok "Task is required" #67e19d7b69
 share button={} native=[["share","📥 Task Inbox\n• Gym session\n• Prep slides\n• Fix leaky tap\n• Renew passport"]]
 toggle button={"id":"s4","v":true} native=[["haptic",null]]
   /tasks/3/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

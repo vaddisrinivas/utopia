@@ -1,7 +1,7 @@
 # doc-lab-results — Lab Result Tracker
 
 ## data
-start #6af1b7d972 results:[3] draft:object ui:object view:object
+start #bbf070261a results:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-03","flag":"Low","id":"s3","name":"I…#8d3a1ac6c2
 computed /view/s/count = 3
 computed /view/s/total = 198
@@ -11,7 +11,7 @@ computed /view/s/week = 198
 computed /view/chart = [{"label":"High","value":118},{"label":"Normal","value…#bd53124370
 reload same; reopen same
 without /results: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧪 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-03"
   /draft/flag = "Low"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/value = 48
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Result deleted"]
-  headless ok "Result deleted" unchanged
+  headless ok "Result deleted" #67e19d7b69
 save button={} toast=["Test is required"]
-  headless ok "Test is required" unchanged
+  headless ok "Test is required" #67e19d7b69
 share button={} native=[["share","🧪 Lab Result Tracker\n• Iron\n• LDL\n• Vitamin D"]]
 
 ## expressions ×20

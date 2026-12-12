@@ -1,7 +1,7 @@
 # kids-pack — Kids Pack List
 
 ## data
-start #4a5f08b344 items:[3] draft:object ui:object view:object
+start #7d4b1a8a44 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","kid":"Younger","name":"Cuddly toy","packe…#3c0401e603
 computed /view/s/count = 3
 computed /view/s/total = 8
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"All","value":6},{"label":"Older","value":1}…#07cc8d3db8
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kid = "Younger"
@@ -90,21 +90,21 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/qty = 1
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🧸 Kids Pack List\n• Cuddly toy\n• Snacks\n• Tablet"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /items/2/packed = false
   /view/list/0/packed = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

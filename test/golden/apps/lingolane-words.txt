@@ -1,7 +1,7 @@
 # lingolane-words — Lingo Lane
 
 ## data
-start #4a35e37974 words:[7] langs:[4] reviews:[18] draft:object quiz:object ui:object view:object
+start #2722631d56 words:[7] langs:[4] reviews:[18] draft:object quiz:object ui:object view:object $me:object
 computed /view/gf = ""
 computed /view/list = [{"due":"2026-12-11","example":"Schönen Feierabend!","…#b202a99fe2
 computed /view/due = []
@@ -16,7 +16,7 @@ computed /view/byGroup = [{"label":"Spanish","value":2},{"label":"French","valu�
 computed /view/byLevel = [{"label":"0","value":2},{"label":"1","value":1},{"lab…#eb684baef6
 reload same; reopen same
 without /words: filled
-migrate 0→1: /$golden = 38; /$version = 1
+migrate 0→1: /$golden = 42; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -160,21 +160,21 @@ newer data kept: 2
 
 ## actions
 add_group button={} toast=["Type a language name"]
-  headless ok "Type a language name" unchanged
+  headless ok "Type a language name" #67e19d7b69
 again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#7ccc59e00c
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #6ba2261140
+  headless ok "All done for now 🎉" #2edf3d9f64
 ahead button={} toast=["Studying ahead: every card counts"]
   /ui/ahead = true
   /view/cur = {"due":"2026-12-06","example":"Das Café ist sehr gemüt…#7605d04da8
   /view/due = [{"due":"2026-12-06","example":"Das Café ist sehr gemü…#b173c5772f
-  headless ok "Studying ahead: every card counts" #059890dd11
+  headless ok "Studying ahead: every card counts" #84bb41edb2
 all_groups button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/meaning = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -183,7 +183,7 @@ easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #1e4d0e3ee6
+  headless ok "All done for now 🎉" #1abeb65e10
 edit button={"id":"s5"} →edit
   /draft/due = "2026-12-11"
   /draft/example = "Schönen Feierabend!"
@@ -194,15 +194,15 @@ edit button={"id":"s5"} →edit
   /draft/seen = ""
   /draft/word = "Feierabend"
   /ui/editing = "s5"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#d08142a93c
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #36254ecca3
+  headless ok "All done for now 🎉" #be68c34d97
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 quiz button={} →quiz
@@ -216,7 +216,7 @@ quiz button={} →quiz
   /quiz/q/photo = ""
   /quiz/q/seen = ""
   /quiz/q/word = "Feierabend"
-  headless ok "Done" #70b4cbc5d9
+  headless ok "Done" #a9e512a880
 quiz_next button={}
   /quiz/opts = [{"due":"2026-12-08","example":"La boulangerie ouvre à…#74971c4035
   /quiz/q/due = "2026-12-18"
@@ -228,7 +228,7 @@ quiz_next button={}
   /quiz/q/photo = ""
   /quiz/q/seen = ""
   /quiz/q/word = "biblioteca"
-  headless ok "Done" #07a6ddc726
+  headless ok "Done" #19badbce31
 quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /quiz/picked = ∅
   /quiz/right = 1
@@ -237,20 +237,20 @@ quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "✗ It's “”" #b6c0a2956f
+  headless ok "✗ It's “”" #76ad7d6126
 remove button={} toast=["Word deleted"]
-  headless ok "Word deleted" unchanged
+  headless ok "Word deleted" #67e19d7b69
 save button={} toast=["Write the word first"]
-  headless ok "Write the word first" unchanged
+  headless ok "Write the word first" #67e19d7b69
 say button={"text":"Feierabend"} native=[["speak","Feierabend"]]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 share button={} native=[["share","🗣️ Lingo Lane\n• Feierabend — end of the work day\n• biblioteca — library\n• boulangerie — bakery\n• flâner — to stroll\n• gemütlic…#551976c3ae
   /ui/out = "🗣️ Lingo Lane\n• Feierabend — end of the work day\n• …#734f815f46
 show button={}
   /ui/shown = true
-  headless ok "Done" #6f094c71f4
+  headless ok "Done" #3d630ad9f6
 study button={} →study
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×57
 {"@call":"addDays","args":{"date":{"@call"…#07280a0286 → "2026-03-14"

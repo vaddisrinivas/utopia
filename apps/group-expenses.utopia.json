@@ -2952,16 +2952,8 @@
     {
      "back": true
     }
-   ],
-   "invite": [
-    {
-     "native": "invite"
-    }
    ]
-  },
-  "blocks": [
-   "sharing"
-  ]
+  }
  },
  "messages": [
   {
@@ -3371,7 +3363,6 @@
       "component": "Column",
       "children": [
        "head",
-       "sharebar",
        "stats",
        "me_card",
        "tabs"
@@ -4443,10 +4434,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "sharebar",
-      "component": "ShareBar"
      }
     ]
    }

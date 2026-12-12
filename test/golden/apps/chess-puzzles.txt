@@ -1,7 +1,7 @@
 # chess-puzzles — Puzzle Streak
 
 ## data
-start #6619173a93 sets:[3] draft:object ui:object view:object
+start #5d4b58bf71 sets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"difficulty":"Medium","id":"s2","solved":85,"theme":…#31bf6034d0
 computed /view/s/count = 3
 computed /view/s/total = 219
@@ -9,7 +9,7 @@ computed /view/s/avg = 73
 computed /view/chart = [{"label":"Easy","value":120},{"label":"Medium","value…#04661285a9
 reload same; reopen same
 without /sets: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,22 +73,22 @@ bump button={"id":"s2","v":85} native=[["haptic",null]]
   /view/list/0/solved = 86
   /view/s/avg = 73.3
   /view/s/total = 220
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/difficulty = "Medium"
   /draft/id = "s2"
   /draft/solved = 85
   /draft/theme = "Back-rank mates"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Set deleted"]
-  headless ok "Set deleted" unchanged
+  headless ok "Set deleted" #67e19d7b69
 save button={} toast=["Theme is required"]
-  headless ok "Theme is required" unchanged
+  headless ok "Theme is required" #67e19d7b69
 share button={} native=[["share","🧩 Puzzle Streak\n• Back-rank mates\n• Endgame studies\n• Forks"]]
 
 ## expressions ×15

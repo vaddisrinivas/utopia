@@ -1,7 +1,7 @@
 # dry-month — Sober Days
 
 ## data
-start #626fc7e58f days:[3] draft:object ui:object view:object
+start #08a4ec32a2 days:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-03","drinks":0,"id":"s3","mood":"Gre…#e2b44c1695
 computed /view/s/count = 3
 computed /view/s/total = 2
@@ -11,7 +11,7 @@ computed /view/s/week = 2
 computed /view/chart = [{"label":"Great","value":0},{"label":"Okay","value":2}]
 reload same; reopen same
 without /days: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚫 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-03"
   /draft/id = "s3"
@@ -87,14 +87,14 @@ edit button={"id":"s3"} →edit
   /draft/note = "Gym day"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Day deleted"]
-  headless ok "Day deleted" unchanged
+  headless ok "Day deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","🚫 Sober Days\n• Gym day\n• Work dinner\n• Quiet night"]]
 
 ## expressions ×20

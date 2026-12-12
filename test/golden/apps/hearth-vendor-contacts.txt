@@ -1,7 +1,7 @@
 # hearth-vendor-contacts — Wedding Vendors
 
 ## data
-start #cdbcaf4f57 vendors:[3] draft:object ui:object view:object
+start #c478a9e4e1 vendors:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"deposit":true,"id":"s3","quote":900,"service":"DJ",…#0e21e409d5
 computed /view/s/count = 3
 computed /view/s/total = 4600
@@ -9,7 +9,7 @@ computed /view/s/avg = 1533.3
 computed /view/s/done = 2
 reload same; reopen same
 without /vendors: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -89,7 +89,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/deposit = true
@@ -99,22 +99,22 @@ edit button={"id":"s3"} →edit
   /draft/service = "DJ"
   /draft/vendor = "Beat Box"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Vendor deleted"]
-  headless ok "Vendor deleted" unchanged
+  headless ok "Vendor deleted" #67e19d7b69
 save button={} toast=["Vendor is required"]
-  headless ok "Vendor is required" unchanged
+  headless ok "Vendor is required" #67e19d7b69
 share button={} native=[["share","📇 Wedding Vendors\n• Beat Box\n• Bloom Co\n• Lens & Light"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /vendors/2/deposit = false
   /view/list/0/deposit = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/vendor = "Ada Lovelace"

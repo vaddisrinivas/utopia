@@ -1,0 +1,124 @@
+{
+  "v": 1,
+  "id": "open-yard",
+  "name": "Open Yard",
+  "tagline": "A big plate and every colour. Build it with friends.",
+  "credit": "Utopia",
+  "baseplate": {
+    "size": 32,
+    "color": "#8fbf7a"
+  },
+  "bricks": {
+    "1x1": {
+      "size": [
+        1,
+        1
+      ],
+      "height": 3
+    },
+    "1x2": {
+      "size": [
+        2,
+        1
+      ],
+      "height": 3
+    },
+    "1x4": {
+      "size": [
+        4,
+        1
+      ],
+      "height": 3
+    },
+    "2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 3
+    },
+    "2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 3
+    },
+    "2x6": {
+      "size": [
+        6,
+        2
+      ],
+      "height": 3
+    },
+    "plate2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1
+    },
+    "plate2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 1
+    },
+    "tile2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1,
+      "studs": false
+    }
+  },
+  "palette": {
+    "white": "#f4f4f2",
+    "cream": "#f3ead7",
+    "yellow": "#ffd23f",
+    "orange": "#ff8c42",
+    "red": "#d62839",
+    "pink": "#ff8fab",
+    "purple": "#7b4ea3",
+    "blue": "#2f6bff",
+    "sky": "#5ec8f2",
+    "teal": "#2ec4b6",
+    "green": "#3fa66a",
+    "lime": "#a7d948",
+    "brown": "#7a4e2d",
+    "grey": "#9aa0a6",
+    "black": "#2b2d42"
+  },
+  "materials": {
+    "sky": {
+      "opacity": 0.55,
+      "rough": 0.05
+    }
+  },
+  "challenge": {
+    "title": "Free build",
+    "goal": "Build anything. Press Build together and send the invite: everyone builds on the same plate.",
+    "checks": []
+  },
+  "theme": {
+    "mode": "light",
+    "sky": [
+      "#d6ecff",
+      "#f3f7e8"
+    ],
+    "accent": "#2f6bff"
+  },
+  "text": {
+    "rules": [
+      "No goal: build anything.",
+      "Build together shares the plate with friends in a room. Everyone adds and removes bricks, and nothing is lost: bricks placed on the same spot are stacked.",
+      "Your build is saved, and you can view it on your table in AR."
+    ],
+    "coach": [
+      "Tap the plate to start.",
+      "Press Build together to invite a friend."
+    ]
+  }
+}

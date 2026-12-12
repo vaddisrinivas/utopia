@@ -1,7 +1,7 @@
 # rec-class-signup — Class Signups
 
 ## data
-start #b69c0ea360 signups:[3] draft:object ui:object view:object
+start #56321ab8e0 signups:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"class":"Yoga","date":"2026-12-07","id":"s1","name":…#de73f8ae91
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Yoga","value":1},{"label":"Pottery","value"…#b53cf7070d
 reload same; reopen same
 without /signups: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧘 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/class = "Yoga"
   /draft/date = "2026-12-07"
@@ -86,20 +86,20 @@ edit button={"id":"s1"} →edit
   /draft/paid = true
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Signup deleted"]
-  headless ok "Signup deleted" unchanged
+  headless ok "Signup deleted" #67e19d7b69
 save button={} toast=["Participant is required"]
-  headless ok "Participant is required" unchanged
+  headless ok "Participant is required" #67e19d7b69
 share button={} native=[["share","🧘 Class Signups\n• Pia\n• Quinn\n• Ray"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /signups/0/paid = false
   /view/list/0/paid = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

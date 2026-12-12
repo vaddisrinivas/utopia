@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "id": "kalah",
+  "name": "Kalah",
+  "tagline": "Sow seeds round the board. Fill your store.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "South",
+      "North"
+    ]
+  },
+  "rules": {
+    "module": "mancala",
+    "options": {
+      "pits": 6,
+      "seeds": 4
+    }
+  },
+  "look": {
+    "squares": [
+      "#8a5a3a",
+      "#8a5a3a"
+    ],
+    "frame": "#4b2f1c",
+    "accent": "#f2d16b"
+  },
+  "text": {
+    "rules": [
+      "Pick a pit on your side. Its seeds are dropped one by one, anticlockwise, including your store but not your opponent's.",
+      "End in your store and you move again.",
+      "End in an empty pit of yours opposite seeds and you capture both.",
+      "When one side is empty, the other keeps its seeds. Most in the store wins."
+    ]
+  }
+}

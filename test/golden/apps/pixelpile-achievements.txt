@@ -1,14 +1,14 @@
 # pixelpile-achievements — Trophy Case
 
 ## data
-start #38abe0dfd3 achievements:[3] draft:object ui:object view:object
+start #39fcea2b7f achievements:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"game":"Hollow Depths","got":true,"id":"s1","name":"…#7ed049b31a
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Common","value":1},{"label":"Epic","value":…#2a500c265a
 reload same; reopen same
 without /achievements: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -71,7 +71,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/game = "Hollow Depths"
   /draft/got = true
@@ -79,19 +79,19 @@ edit button={"id":"s1"} →edit
   /draft/name = "First blood"
   /draft/rare = "Common"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Achievement deleted"]
-  headless ok "Achievement deleted" unchanged
+  headless ok "Achievement deleted" #67e19d7b69
 save button={} toast=["Achievement is required"]
-  headless ok "Achievement is required" unchanged
+  headless ok "Achievement is required" #67e19d7b69
 share button={} native=[["share","🏆 Trophy Case\n• First blood\n• Secret room\n• Speed king"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /achievements/0/got = false
   /view/list/0/got = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

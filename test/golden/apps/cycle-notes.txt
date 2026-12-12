@@ -1,7 +1,7 @@
 # cycle-notes — Cycle Notes
 
 ## data
-start #c20bdc849e entries:[3] draft:object ui:object view:object
+start #342a350495 entries:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-24","energy":4,"id":"s3","note":"Moo…#5c2ac026a3
 computed /view/s/count = 3
 computed /view/s/total = 15
@@ -11,7 +11,7 @@ computed /view/s/week = 15
 computed /view/chart = [{"label":"Period","value":3},{"label":"Follicular","v…#4ae7a21031
 reload same; reopen same
 without /entries: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌸 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-24"
   /draft/energy = 4
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/phase = "Luteal"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" unchanged
+  headless ok "Entry deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","🌸 Cycle Notes\n• Mood dip\n• Strong workout\n• Cramps, rest day"]]
 
 ## expressions ×20

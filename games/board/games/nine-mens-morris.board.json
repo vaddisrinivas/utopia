@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "id": "nine-mens-morris",
+  "name": "Nine Men's Morris",
+  "tagline": "Make mills. Take their men.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Ivory",
+      "Ink"
+    ]
+  },
+  "rules": {
+    "module": "morris"
+  },
+  "look": {
+    "squares": [
+      "#6d4c41",
+      "#d9b98a"
+    ],
+    "frame": "#4b3626",
+    "accent": "#e6a23c"
+  },
+  "text": {
+    "rules": [
+      "Each side places nine men on the points, one at a time.",
+      "Three in a line is a mill: take one enemy man that is not in a mill.",
+      "Then move a man along a line to a free neighbour point. With only three men left you may fly anywhere.",
+      "Reduce your opponent to two men, or leave them with no move, to win."
+    ]
+  }
+}

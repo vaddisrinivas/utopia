@@ -1,7 +1,7 @@
 # chess-openings — Chess Openings
 
 ## data
-start #649a92191e openings:[3] draft:object ui:object view:object
+start #0091a2f7c7 openings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"drilled":false,"id":"s2","opening":"Caro-Kann","sid…#3c9dbba642
 computed /view/s/count = 3
 computed /view/s/total = 171
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"White","value":119},{"label":"Black","value":52}]
 reload same; reopen same
 without /openings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/opening = "Caro-Kann"
   /draft/side = "Black"
   /draft/winrate = 52
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Opening deleted"]
-  headless ok "Opening deleted" unchanged
+  headless ok "Opening deleted" #67e19d7b69
 save button={} toast=["Opening is required"]
-  headless ok "Opening is required" unchanged
+  headless ok "Opening is required" #67e19d7b69
 share button={} native=[["share","♞ Chess Openings\n• Caro-Kann\n• Italian Game\n• London System"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /openings/1/drilled = true
   /view/list/0/drilled = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["♞ Che…#74c47f1e43 → "♞ Chess Openings\n• Caro-Kann\n• Italian Game\n• London System"

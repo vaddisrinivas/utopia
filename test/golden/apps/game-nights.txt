@@ -1,7 +1,7 @@
 # game-nights — Game Nights
 
 ## data
-start #81c8c13c56 nights:[3] draft:object ui:object view:object
+start #f81ef44dd6 nights:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-12","game":"Azul","hosted":false,"id…#b95fef9b03
 computed /view/s/count = 3
 computed /view/s/total = 11
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /nights: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"♟️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-12"
   /draft/game = "Azul"
@@ -86,20 +86,20 @@ edit button={"id":"s3"} →edit
   /draft/players = 4
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Night deleted"]
-  headless ok "Night deleted" unchanged
+  headless ok "Night deleted" #67e19d7b69
 save button={} toast=["Game is required"]
-  headless ok "Game is required" unchanged
+  headless ok "Game is required" #67e19d7b69
 share button={} native=[["share","♟️ Game Nights\n• Azul\n• Pandemic\n• Catan"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /nights/2/hosted = true
   /view/list/0/hosted = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

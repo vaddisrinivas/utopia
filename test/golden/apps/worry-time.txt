@@ -1,7 +1,7 @@
 # worry-time — Worry Time
 
 ## data
-start #5c3d12c115 worries:[3] draft:object ui:object view:object
+start #076d2f6e65 worries:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"chance":20,"id":"s1","solved":false,"type":"Work","…#e91579914f
 computed /view/s/count = 3
 computed /view/s/total = 95
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Work","value":20},{"label":"Money","value":…#01b24bca5c
 reload same; reopen same
 without /worries: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/chance = 20
   /draft/id = "s1"
   /draft/type = "Work"
   /draft/worry = "Layoffs rumor"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Worry deleted"]
-  headless ok "Worry deleted" unchanged
+  headless ok "Worry deleted" #67e19d7b69
 save button={} toast=["Worry is required"]
-  headless ok "Worry is required" unchanged
+  headless ok "Worry is required" #67e19d7b69
 share button={} native=[["share","🕰️ Worry Time\n• Layoffs rumor\n• Odd mole\n• Rent increase"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /view/list/0/solved = true
   /view/s/done = 2
   /worries/0/solved = true
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🕰️ Wo…#ed42ef0a34 → "🕰️ Worry Time\n• Layoffs rumor\n• Odd mole\n• Rent increase"

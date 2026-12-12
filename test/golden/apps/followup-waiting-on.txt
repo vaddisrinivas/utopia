@@ -1,14 +1,14 @@
 # followup-waiting-on — Waiting On
 
 ## data
-start #08b618f253 items:[3] draft:object ui:object view:object
+start #8e68193c2b items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"asked":"2026-12-04","due":"2026-12-12","id":"s3","w…#56fb771e16
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 3
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🕰️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/asked = "2026-12-04"
   /draft/due = "2026-12-12"
@@ -89,16 +89,16 @@ edit button={"id":"s3"} →edit
   /draft/what = "Budget"
   /draft/who = "Finance"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/asked = "2026-03-14"
-  headless ok "Done" #70a62825ff
+  headless ok "Done" #a3c9320c2e
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Waiting for is required"]
-  headless ok "Waiting for is required" unchanged
+  headless ok "Waiting for is required" #67e19d7b69
 share button={} native=[["share","🕰️ Waiting On\n• Budget\n• Assets\n• Contract"]]
 
 ## expressions ×17

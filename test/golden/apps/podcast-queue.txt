@@ -1,7 +1,7 @@
 # podcast-queue — Podcast Queue
 
 ## data
-start #219ef10f0c episodes:[3] draft:object ui:object view:object
+start #808fb5bfe2 episodes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"episode":"Ep 112","heard":true,"id":"s3","length":3…#395c54b1e2
 computed /view/s/count = 3
 computed /view/s/total = 295
@@ -9,7 +9,7 @@ computed /view/s/avg = 98.3
 computed /view/s/done = 1
 reload same; reopen same
 without /episodes: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,7 +69,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/episode = "Ep 112"
   /draft/heard = true
@@ -77,19 +77,19 @@ edit button={"id":"s3"} →edit
   /draft/length = 30
   /draft/show = "99% Invisible"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Episode deleted"]
-  headless ok "Episode deleted" unchanged
+  headless ok "Episode deleted" #67e19d7b69
 save button={} toast=["Episode is required"]
-  headless ok "Episode is required" unchanged
+  headless ok "Episode is required" #67e19d7b69
 share button={} native=[["share","🎙️ Podcast Queue\n• Ep 112\n• Hardcore History 70\n• The Ocean's Memory"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /episodes/2/heard = false
   /view/list/0/heard = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🎙️ Po…#5a582ceaf9 → "🎙️ Podcast Queue\n• Ep 112\n• Hardcore Histor…#f3ed692335

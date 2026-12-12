@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "id": "dots-and-boxes",
+  "name": "Dots and Boxes",
+  "tagline": "Close boxes. Keep the move.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Amber",
+      "Azure"
+    ],
+    "colors": [
+      "#E69F00",
+      "#56B4E9"
+    ]
+  },
+  "rules": {
+    "module": "boxes",
+    "options": {
+      "w": 4,
+      "h": 4
+    }
+  },
+  "look": {
+    "squares": [
+      "#f5efe0",
+      "#f5efe0"
+    ],
+    "frame": "#4b4a63",
+    "accent": "#e6a23c"
+  },
+  "text": {
+    "rules": [
+      "Take turns drawing a line between two neighbouring dots.",
+      "Close the fourth side of a box and it is yours: you draw again.",
+      "When all lines are drawn, the most boxes wins."
+    ]
+  }
+}

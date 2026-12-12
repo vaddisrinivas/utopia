@@ -1,7 +1,7 @@
 # sub-sweeper — Sub Sweeper
 
 ## data
-start #5a927c79c9 subscriptions:[4] draft:object ui:object view:object
+start #b26ef868b3 subscriptions:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":20,"id":"s3","name":"Cloud storage","renew":"…#a1a02bd11f
 computed /view/s/count = 4
 computed /view/s/total = 68
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Weekly","value":9},{"label":"Daily","value"…#75c99c1b54
 reload same; reopen same
 without /subscriptions: filled
-migrate 0→1: /$golden = 27; /$version = 1
+migrate 0→1: /$golden = 31; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧹 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cost = 20
   /draft/id = "s3"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/renew = "2026-12-03"
   /draft/use = "Daily"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/renew = "2026-03-14"
-  headless ok "Done" #9be6fbc4d6
+  headless ok "Done" #9ad04a96f2
 remove button={} toast=["Subscription deleted"]
-  headless ok "Subscription deleted" unchanged
+  headless ok "Subscription deleted" #67e19d7b69
 save button={} toast=["Service is required"]
-  headless ok "Service is required" unchanged
+  headless ok "Service is required" #67e19d7b69
 share button={} native=[["share","🧹 Sub Sweeper\n• Cloud storage\n• Music\n• Video streaming\n• Meal kit"]]
 
 ## expressions ×19

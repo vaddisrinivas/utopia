@@ -8,6 +8,7 @@ export const HELP: Record<string, string> = {
   language: "getting-started",
   ai: "making-apps",
   quick: "voice",
+  you: "sharing",
   shortcuts: "getting-started",
   apps: "getting-started",
   features: "devices",

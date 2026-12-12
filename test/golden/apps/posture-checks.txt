@@ -1,7 +1,7 @@
 # posture-checks — Posture Checks
 
 ## data
-start #6c1ca296ad checks:[3] draft:object ui:object view:object
+start #cb03e746cb checks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","note":"Commute","spot":"Car","times":3},{…#1b8aa7f245
 computed /view/s/count = 3
 computed /view/s/total = 13
@@ -9,7 +9,7 @@ computed /view/s/avg = 4.3
 computed /view/chart = [{"label":"Desk","value":6},{"label":"Car","value":3},…#73681bce90
 reload same; reopen same
 without /checks: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,22 +73,22 @@ bump button={"id":"s2","v":3} native=[["haptic",null]]
   /view/list/0/times = 4
   /view/s/avg = 4.7
   /view/s/total = 14
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/note = "Commute"
   /draft/spot = "Car"
   /draft/times = 3
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Check deleted"]
-  headless ok "Check deleted" unchanged
+  headless ok "Check deleted" #67e19d7b69
 save button={} toast=["Context is required"]
-  headless ok "Context is required" unchanged
+  headless ok "Context is required" #67e19d7b69
 share button={} native=[["share","🧍 Posture Checks\n• Commute\n• Evening scroll\n• Morning desk"]]
 
 ## expressions ×15

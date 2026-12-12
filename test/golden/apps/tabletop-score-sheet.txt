@@ -1,14 +1,14 @@
 # tabletop-score-sheet — Score Sheet
 
 ## data
-start #7ba86b65a8 score lines:[3] draft:object ui:object view:object
+start #dfd260d21c score lines:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","player":"Ana","points":42,"round":3},{"id…#61feab4922
 computed /view/s/count = 3
 computed /view/s/total = 131
 computed /view/s/avg = 43.7
 reload same; reopen same
 without /score lines: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,22 +69,22 @@ bump button={"id":"s1","v":42} native=[["haptic",null]]
   /view/list/0/points = 43
   /view/s/avg = 44
   /view/s/total = 132
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/player = "Ana"
   /draft/points = 42
   /draft/round = 3
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Score line deleted"]
-  headless ok "Score line deleted" unchanged
+  headless ok "Score line deleted" #67e19d7b69
 save button={} toast=["Player is required"]
-  headless ok "Player is required" unchanged
+  headless ok "Player is required" #67e19d7b69
 share button={} native=[["share","🧮 Score Sheet\n• Ana\n• Ben\n• Cleo"]]
 
 ## expressions ×13

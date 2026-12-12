@@ -1,7 +1,7 @@
 # aisle-map — Aisle Map
 
 ## data
-start #8c69a742cc items:[4] draft:object ui:object view:object
+start #46ce02453e items:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"got":false,"id":"s1","name":"Apples","price":4,"sec…#e2fbb93b27
 computed /view/s/count = 4
 computed /view/s/total = 21
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Produce","value":4},{"label":"Meat","value"…#09dc3f0ca0
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/name = "Apples"
@@ -89,21 +89,21 @@ edit button={"id":"s1"} →edit
   /draft/price = 4
   /draft/sec = "Produce"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🧭 Aisle Map\n• Apples\n• Chicken\n• Peas\n• Yogurt"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /items/0/got = true
   /view/list/0/got = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

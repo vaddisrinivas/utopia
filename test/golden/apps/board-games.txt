@@ -1,7 +1,7 @@
 # board-games — Board Game Shelf
 
 ## data
-start #a9707f91ad games:[3] draft:object ui:object view:object
+start #91c04c4fae games:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"game":"Codenames","id":"s3","played":true,"players"…#6d1a0c2169
 computed /view/s/count = 3
 computed /view/s/total = 17
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Medium","value":5},{"label":"Heavy","value"…#feb5761e0e
 reload same; reopen same
 without /games: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/game = "Codenames"
@@ -89,14 +89,14 @@ edit button={"id":"s3"} →edit
   /draft/players = 8
   /draft/weight = "Light"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Game deleted"]
-  headless ok "Game deleted" unchanged
+  headless ok "Game deleted" #67e19d7b69
 save button={} toast=["Game is required"]
-  headless ok "Game is required" unchanged
+  headless ok "Game is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🎲 Board Game Shelf\n• Codenames\n• Gloomhaven\n• Wingspan"]]
@@ -104,7 +104,7 @@ toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /games/2/played = false
   /view/list/0/played = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"concat","args":{"values":["🎲 Boa…#c2d6f64c41 → "🎲 Board Game Shelf\n• Codenames\n• Gloomhaven\n• Wingspan"

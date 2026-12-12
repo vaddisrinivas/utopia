@@ -1,14 +1,14 @@
 # lingolane-phrases — Phrase Book
 
 ## data
-start #e24204de6b phrases:[3] draft:object ui:object view:object
+start #b2844a3844 phrases:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","mastered":false,"meaning":"Where is the s…#68a1a421e9
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Food","value":1},{"label":"Travel","value":…#d7f1ee2d3b
 reload same; reopen same
 without /phrases: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/id = "s2"
@@ -95,16 +95,16 @@ edit button={"id":"s2"} →edit
   /draft/phrase = "Où est la gare?"
   /draft/topic = "Travel"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Phrase deleted"]
-  headless ok "Phrase deleted" unchanged
+  headless ok "Phrase deleted" #67e19d7b69
 save button={} toast=["Phrase is required"]
-  headless ok "Phrase is required" unchanged
+  headless ok "Phrase is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","💬 Phrase Book\n• Où est la gare?\n• Una mesa, por favor\n• Wie viel kostet das?"]]
@@ -112,7 +112,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /phrases/1/mastered = true
   /view/list/0/mastered = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"and","args":{"values":[{"@call":…#9635122c6a → false

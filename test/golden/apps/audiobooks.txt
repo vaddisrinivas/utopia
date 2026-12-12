@@ -1,7 +1,7 @@
 # audiobooks — Audiobooks
 
 ## data
-start #4c7732df0b audiobooks:[3] draft:object ui:object view:object
+start #c3d839953d audiobooks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"credit":false,"hours":12,"id":"s3","status":"Queued…#bbe68a2eaa
 computed /view/s/count = 3
 computed /view/s/total = 43
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Finished","value":16},{"label":"Listening",…#eaa871cc6f
 reload same; reopen same
 without /audiobooks: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/hours = 12
@@ -96,16 +96,16 @@ edit button={"id":"s3"} →edit
   /draft/status = "Queued"
   /draft/title = "Educated"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Audiobook deleted"]
-  headless ok "Audiobook deleted" unchanged
+  headless ok "Audiobook deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🎧 Audiobooks\n• Educated\n• Project Hail Mary\n• Sapiens"]]
@@ -113,7 +113,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /audiobooks/2/credit = true
   /view/list/0/credit = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"and","args":{"values":[{"@call":…#b53654816a → false

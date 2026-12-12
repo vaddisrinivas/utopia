@@ -8,6 +8,7 @@ export const DATA_FLOWS: Flow[] = [
   { id: "drive", feature: "Drive services", leaves: "Encrypted files", to: "Google Drive, Drime, WebDAV, OneDrive or Dropbox, as you chose", off: "Settings → Data: sign out", code: "src/utopia/drive.ts" },
   { id: "connectors", feature: "Connectors and MCP servers", leaves: "What an allowed app asks them", to: "The server or account you connected", off: "Privacy dashboard: turn off an app's link", code: "src/utopia/connector.ts" },
   { id: "tools", feature: "Tool packs", leaves: "The request for the pack file (no data of yours)", to: "The tools host", off: "Don't open the tool", code: "src/utopia/toolload.ts" },
+  { id: "live", feature: "Live play", leaves: "Sealed game moves and controller input while you host or join a live game", to: "The relay the host chose", off: "Leave the game; nothing is sent outside one", code: "src/utopia/live.ts" },
   { id: "shared", feature: "Shared spaces", leaves: "Encrypted shared changes", to: "The relay of the space", off: "Settings → Sharing: leave the space", code: "src/utopia/shared.ts" },
   { id: "sources", feature: "App sources and installs", leaves: "The request for a list or app file (no data of yours)", to: "The source or link you added", off: "Settings → Sources: remove it", code: "src/utopia/device.ts" },
   { id: "publish", feature: "Publishing", leaves: "The app file you publish, signed", to: "The place you publish to", off: "Don't publish", code: "src/utopia/publish.ts" },

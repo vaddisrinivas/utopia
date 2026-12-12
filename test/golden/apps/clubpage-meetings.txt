@@ -1,7 +1,7 @@
 # clubpage-meetings — Club Page
 
 ## data
-start #c54ce1cf23 meetings:[3] draft:object ui:object view:object
+start #c11e06ac8b meetings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"book":"Pachinko","host":"Ben","id":"s2","meets":"20…#a1e8cc757a
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Chosen","value":1},{"label":"Voting","value…#0f7fd76f76
 reload same; reopen same
 without /meetings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👥 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/book = "Pachinko"
   /draft/host = "Ben"
@@ -85,14 +85,14 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/status = "Voting"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/meets = "2026-03-14"
-  headless ok "Done" #5c70d760ae
+  headless ok "Done" #977317c501
 remove button={} toast=["Meeting deleted"]
-  headless ok "Meeting deleted" unchanged
+  headless ok "Meeting deleted" #67e19d7b69
 save button={} toast=["Book is required"]
-  headless ok "Book is required" unchanged
+  headless ok "Book is required" #67e19d7b69
 share button={} native=[["share","👥 Club Page\n• Pachinko\n• The Midnight Library\n• Station Eleven"]]
 
 ## expressions ×18

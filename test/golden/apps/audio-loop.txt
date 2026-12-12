@@ -1,7 +1,7 @@
 # audio-loop — Audio Loop
 
 ## data
-start #92f2b47f1b sounds:[0] picked:object rec:object cfg:object yt:object history:[0] ui:object last:object view:object
+start #01afe11971 sounds:[0] picked:object rec:object cfg:object yt:object history:[0] ui:object last:object view:object $me:object
 computed /view/queue = []
 computed /view/queueName = ""
 computed /view/for = "30m"
@@ -14,7 +14,7 @@ computed /view/soundsNote = "No sounds yet: add a track from your files or recor
 computed /view/histNote = "Nothing looped yet. Every loop you start shows up her…#187f5031bc
 reload same; reopen same
 without /sounds: filled
-migrate 0→1: /$golden = 45; /$version = 1
+migrate 0→1: /$golden = 49; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -108,17 +108,17 @@ again event={"for":"Sample","how":"Sample","id":"Sample","name":"Sample","…#18
   /view/histNote = "Your loops, newest first. ▶ Again plays one the same way."
   /yt/url = "Sample"
 clearHistory button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 down args={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dropSound args={} native=[["dropFile",null]]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 forget args={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 less args={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 more args={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 pick button={} native=[["pickFile",{"keep":false}]]
   /sounds = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#2fdb033a3b
   /ui/status = "Added. Add more, or choose when it stops below."
@@ -128,13 +128,13 @@ pick button={} native=[["pickFile",{"keep":false}]]
   /view/ticked = 1
   /view/total = 1
 playFor button={} toast=["Tick at least one sound first (add a track or record one)"]
-  headless ok "Tick at least one sound first (add a track or record one)" unchanged
+  headless ok "Tick at least one sound first (add a track or record one)" #67e19d7b69
 playForever button={} toast=["Tick at least one sound first (add a track or record one)"]
-  headless ok "Tick at least one sound first (add a track or record one)" unchanged
+  headless ok "Tick at least one sound first (add a track or record one)" #67e19d7b69
 playRounds button={} toast=["Tick at least one sound first (add a track or record one)"]
-  headless ok "Tick at least one sound first (add a track or record one)" unchanged
+  headless ok "Tick at least one sound first (add a track or record one)" #67e19d7b69
 playUntil button={} toast=["Tick at least one sound first (add a track or record one)"]
-  headless ok "Tick at least one sound first (add a track or record one)" unchanged
+  headless ok "Tick at least one sound first (add a track or record one)" #67e19d7b69
 rec button={} native=[["record",{"keep":false}]]
   /rec/out = "file:///docs/note.m4a"
   /sounds = [{"at":"2026-03-14T15:09:26.000Z","id":"4b884bfa3fe030…#6cc87f4079
@@ -145,16 +145,16 @@ rec button={} native=[["record",{"keep":false}]]
   /view/ticked = 1
   /view/total = 1
 sortName button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 stop button={} native=[["loop",{"stop":true}],["awake",false]]
 tickAll button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 tickNone button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 toggleSound args={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 up args={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 ytFor button={} toast=["Paste a YouTube link first"]
 ytForever button={} toast=["Paste a YouTube link first"]
 ytUntil button={} toast=["Paste a YouTube link first"]

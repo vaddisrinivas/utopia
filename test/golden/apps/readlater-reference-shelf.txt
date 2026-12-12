@@ -1,13 +1,13 @@
 # readlater-reference-shelf — Reference Shelf
 
 ## data
-start #beb3c1d999 pages:[3] draft:object ui:object view:object
+start #6a943cd619 pages:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","title":"API docs","topic":"Work","url":"e…#524e77ba94
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Work","value":1},{"label":"Travel","value":…#a15b79e6ac
 reload same; reopen same
 without /pages: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -63,20 +63,20 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/title = "API docs"
   /draft/topic = "Work"
   /draft/url = "example.org/api"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Page deleted"]
-  headless ok "Page deleted" unchanged
+  headless ok "Page deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 share button={} native=[["share","🗄️ Reference Shelf\n• API docs\n• Tax guide\n• Visa rules"]]
 
 ## expressions ×12

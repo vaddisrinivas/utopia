@@ -1,7 +1,7 @@
 # hearth-gift-budget-split — Group Gift Pool
 
 ## data
-start #96f845f2d9 contributors:[3] draft:object ui:object view:object
+start #477885dc21 contributors:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":20,"id":"s1","name":"Alex","paid":true},{"a…#949a68bc8b
 computed /view/s/count = 3
 computed /view/s/total = 65
@@ -9,7 +9,7 @@ computed /view/s/avg = 21.7
 computed /view/s/done = 2
 reload same; reopen same
 without /contributors: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/amount = 20
   /draft/id = "s1"
@@ -83,21 +83,21 @@ edit button={"id":"s1"} →edit
   /draft/paid = true
   /draft/photo = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Contributor deleted"]
-  headless ok "Contributor deleted" unchanged
+  headless ok "Contributor deleted" #67e19d7b69
 save button={} toast=["Name is required"]
-  headless ok "Name is required" unchanged
+  headless ok "Name is required" #67e19d7b69
 share button={} native=[["share","🤲 Group Gift Pool\n• Alex\n• Jo\n• Sam"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /contributors/0/paid = false
   /view/list/0/paid = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

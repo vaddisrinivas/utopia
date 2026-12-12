@@ -1,14 +1,14 @@
 # science-experiments — Home Experiments
 
 ## data
-start #bdf370e988 experiments:[3] draft:object ui:object view:object
+start #a6ff1594f3 experiments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"experiment":"Baking soda volcano","fiel…#945e5936f7
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Chem","value":1},{"label":"Physics","value"…#6386fcdcfc
 reload same; reopen same
 without /experiments: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/hypothesis = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -84,19 +84,19 @@ edit button={"id":"s1"} →edit
   /draft/hypothesis = "Gas pressure shows reaction"
   /draft/id = "s1"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Experiment deleted"]
-  headless ok "Experiment deleted" unchanged
+  headless ok "Experiment deleted" #67e19d7b69
 save button={} toast=["Experiment is required"]
-  headless ok "Experiment is required" unchanged
+  headless ok "Experiment is required" #67e19d7b69
 share button={} native=[["share","⚗️ Home Experiments\n• Baking soda volcano\n• Pendulum period\n• Seed germination"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /experiments/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["⚗️ Ho…#3bcdd67b5b → "⚗️ Home Experiments\n• Baking soda volcano\n•…#abfb6bb6ab

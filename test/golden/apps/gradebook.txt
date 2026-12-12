@@ -1,7 +1,7 @@
 # gradebook — Gradebook
 
 ## data
-start #12eb17959c grades:[5] tasks:[4] draft:object ui:object profile:object view:object validation:object
+start #0e066f4cf2 grades:[5] tasks:[4] draft:object ui:object profile:object view:object validation:object $me:object
 computed /view/list = [{"assignment":"Quiz 4","date":"2026-12-05","id":"g5",…#f0eb7ee7d6
 computed /view/s/count = 5
 computed /view/s/avg_raw = 83.6
@@ -27,7 +27,7 @@ computed /view/action_text = "Grade 31 remaining submission(s), soonest due firs
 computed /validation/grade_ready = false
 reload same; reopen same
 without /grades: filled
-migrate 0→1: /$golden = 45; /$version = 1
+migrate 0→1: /$golden = 49; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -135,9 +135,9 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 clear_search args={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"g5"} →edit
   /draft/assignment = "Quiz 4"
   /draft/date = "2026-12-05"
@@ -147,21 +147,21 @@ edit button={"id":"g5"} →edit
   /draft/student = "Ava Johnson"
   /ui/editing = "g5"
   /validation/grade_ready = true
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Grade deleted"]
-  headless ok "Grade deleted" unchanged
+  headless ok "Grade deleted" #67e19d7b69
 save button={} toast=["Complete assignment, student, score, and date before saving"]
-  headless ok "Complete assignment, student, score, and date before saving" unchanged
+  headless ok "Complete assignment, student, score, and date before saving" #67e19d7b69
 task_done button={"id":"t1"} toast=["Marked grading batch complete"]
   /tasks/0/ungraded = 0
   /view/action_text = "Grade 27 remaining submission(s), soonest due first."
   /view/tasks/next = [{"assignment":"Vocabulary Check","due":"2026-12-06","…#5559191b04
   /view/tasks/open = [{"assignment":"Vocabulary Check","due":"2026-12-06","…#5559191b04
   /view/tasks/open_submissions = 27
-  headless ok "Marked grading batch complete" unchanged
+  headless ok "Marked grading batch complete" #67e19d7b69
 
 ## expressions ×42
 {"@call":"addDays","args":{"date":{"@call"…#08e1edc25c → "2026-03-08"

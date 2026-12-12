@@ -1,7 +1,7 @@
 # hearth-leak-watch — Leak Watch
 
 ## data
-start #814990304a spots:[3] draft:object ui:object view:object
+start #7d61ea5e26 spots:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-01","id":"s2","room":"Kitchen","spot…#25e2289ff2
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Bath","value":1},{"label":"Kitchen","value"…#c58d171fb3
 reload same; reopen same
 without /spots: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -91,7 +91,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💧 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/date = "2026-12-01"
   /draft/id = "s2"
@@ -102,20 +102,20 @@ edit button={"id":"s2"} →edit
   /draft/spot = "Under sink drip"
   /draft/status = "New"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Spot deleted"]
-  headless ok "Spot deleted" unchanged
+  headless ok "Spot deleted" #67e19d7b69
 save button={} toast=["Spot is required"]
-  headless ok "Spot is required" unchanged
+  headless ok "Spot is required" #67e19d7b69
 share button={} native=[["share","💧 Leak Watch\n• Under sink drip\n• Ceiling stain\n• Window sweat"]]
 
 ## expressions ×23

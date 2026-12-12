@@ -1,0 +1,25 @@
+{
+ "costs": [
+  {
+   "id": "s1",
+   "what": "Fuel",
+   "date": "2026-12-01",
+   "amt": 60,
+   "who": "Me"
+  },
+  {
+   "id": "s2",
+   "what": "Toll",
+   "date": "2026-12-01",
+   "amt": 12,
+   "who": "Friend 1"
+  },
+  {
+   "id": "s3",
+   "what": "Lunch",
+   "date": "2026-12-02",
+   "amt": 48,
+   "who": "Friend 2"
+  }
+ ]
+}

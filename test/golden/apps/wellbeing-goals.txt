@@ -1,7 +1,7 @@
 # wellbeing-goals — Wellbeing Goals
 
 ## data
-start #8a0cbf49a9 goals:[3] draft:object ui:object view:object
+start #769f26d392 goals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Rest","done":true,"due":"2026-11-20","goal":…#41548930c5
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Body","value":1},{"label":"Social","value":…#2ea887da14
 reload same; reopen same
 without /goals: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌱 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/area = "Rest"
   /draft/done = true
@@ -86,20 +86,20 @@ edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Goal deleted"]
-  headless ok "Goal deleted" unchanged
+  headless ok "Goal deleted" #67e19d7b69
 save button={} toast=["Goal is required"]
-  headless ok "Goal is required" unchanged
+  headless ok "Goal is required" #67e19d7b69
 share button={} native=[["share","🌱 Wellbeing Goals\n• Lights out by 11\n• Walk 20 min daily\n• Call mom weekly"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /goals/2/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

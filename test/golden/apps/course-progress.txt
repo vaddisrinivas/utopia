@@ -1,7 +1,7 @@
 # course-progress — Course Tracker
 
 ## data
-start #6f821bbb96 courses:[3] draft:object ui:object view:object
+start #56393c5010 courses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"course":"Figma Basics","due":"2026-11-10","id":"s2"…#b840e0f23c
 computed /view/s/count = 3
 computed /view/s/total = 185
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Coursera","value":60},{"label":"Udemy","val…#5f4c6d84de
 reload same; reopen same
 without /courses: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎓 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/course = "Figma Basics"
   /draft/due = "2026-11-10"
@@ -84,14 +84,14 @@ edit button={"id":"s2"} →edit
   /draft/progress = 100
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Course deleted"]
-  headless ok "Course deleted" unchanged
+  headless ok "Course deleted" #67e19d7b69
 save button={} toast=["Course is required"]
-  headless ok "Course is required" unchanged
+  headless ok "Course is required" #67e19d7b69
 share button={} native=[["share","🎓 Course Tracker\n• Figma Basics\n• Intro to ML\n• CS50"]]
 
 ## expressions ×19

@@ -1,7 +1,7 @@
 # gift-budget — Gift Budget
 
 ## data
-start #56d3b8ab11 gifts:[3] draft:object ui:object view:object
+start #6d0983d523 gifts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":false,"cost":25,"for":"Dad","id":"s2","idea…#43d9e32347
 computed /view/s/count = 3
 computed /view/s/total = 115
@@ -9,7 +9,7 @@ computed /view/s/avg = 38.3
 computed /view/s/done = 1
 reload same; reopen same
 without /gifts: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/cost = 25
   /draft/for = "Dad"
@@ -84,21 +84,21 @@ edit button={"id":"s2"} →edit
   /draft/idea = "Gardening gloves"
   /draft/photo = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Gift deleted"]
-  headless ok "Gift deleted" unchanged
+  headless ok "Gift deleted" #67e19d7b69
 save button={} toast=["Gift for is required"]
-  headless ok "Gift for is required" unchanged
+  headless ok "Gift for is required" #67e19d7b69
 share button={} native=[["share","🎁 Gift Budget\n• Dad\n• Mum\n• Sis"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /gifts/1/bought = true
   /view/list/0/bought = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🎁 Gif…#6f01b16a01 → "🎁 Gift Budget\n• Dad\n• Mum\n• Sis"

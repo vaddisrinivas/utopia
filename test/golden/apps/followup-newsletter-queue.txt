@@ -1,7 +1,7 @@
 # followup-newsletter-queue — Outreach Queue
 
 ## data
-start #025458cece emails:[3] draft:object ui:object view:object
+start #5bbdb2ceda emails:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","list":"Clients","send":"2026-12-14","sent…#2f18892c30
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Clients","value":1},{"label":"Leads","value…#63e6cbdb41
 reload same; reopen same
 without /emails: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -95,7 +95,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📤 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/id = "s1"
@@ -104,21 +104,21 @@ edit button={"id":"s1"} →edit
   /draft/send = "2026-12-14"
   /draft/subject = "Year recap"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/send = "2026-03-14"
-  headless ok "Done" #7b7fd58e12
+  headless ok "Done" #66a98559cb
 remove button={} toast=["Email deleted"]
-  headless ok "Email deleted" unchanged
+  headless ok "Email deleted" #67e19d7b69
 save button={} toast=["Subject is required"]
-  headless ok "Subject is required" unchanged
+  headless ok "Subject is required" #67e19d7b69
 share button={} native=[["share","📤 Outreach Queue\n• Year recap\n• Offer\n• Hello"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /emails/0/sent = true
   /view/list/0/sent = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/subject = "Ada Lovelace"

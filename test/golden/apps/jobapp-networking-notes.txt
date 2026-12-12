@@ -1,14 +1,14 @@
 # jobapp-networking-notes — Networking Notes
 
 ## data
-start #66034cf8b5 contacts:[3] draft:object ui:object view:object
+start #8d73b14215 contacts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"company":"Orbit","id":"s3","met":"2026-12-04","name…#b018e66555
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 3
 reload same; reopen same
 without /contacts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌐 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/company = "Orbit"
   /draft/contact = ∅
@@ -95,14 +95,14 @@ edit button={"id":"s3"} →edit
   /draft/next = "2026-12-12"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/met = "2026-03-14"
-  headless ok "Done" #06402c2d25
+  headless ok "Done" #069d56abb0
 remove button={} toast=["Contact deleted"]
-  headless ok "Contact deleted" unchanged
+  headless ok "Contact deleted" #67e19d7b69
 save button={} toast=["Name is required"]
-  headless ok "Name is required" unchanged
+  headless ok "Name is required" #67e19d7b69
 share button={} native=[["share","🌐 Networking Notes\n• Mei\n• Raj\n• Ana"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

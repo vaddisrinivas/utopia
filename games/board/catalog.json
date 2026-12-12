@@ -1,0 +1,223 @@
+[
+  {
+    "id": "beacon-isles",
+    "name": "Beacon Isles",
+    "tagline": "Light the island. Most tiles wins.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 4
+    },
+    "online": true,
+    "accent": "#E69F00"
+  },
+  {
+    "id": "checkers",
+    "name": "Checkers",
+    "tagline": "Jump your way across the board.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#e6a23c"
+  },
+  {
+    "id": "chess",
+    "name": "Chess",
+    "tagline": "The old game of kings. Checkmate to win.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#e6a23c"
+  },
+  {
+    "id": "dots-and-boxes",
+    "name": "Dots and Boxes",
+    "tagline": "Close boxes. Keep the move.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#e6a23c"
+  },
+  {
+    "id": "four-in-a-row",
+    "name": "Four in a Row",
+    "tagline": "Drop discs. Line up four.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#ffffff"
+  },
+  {
+    "id": "go-13",
+    "name": "Go 13x13",
+    "tagline": "A bigger board for a longer fight.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#e6a23c"
+  },
+  {
+    "id": "go-9",
+    "name": "Go 9x9",
+    "tagline": "Surround more than your opponent.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#e6a23c"
+  },
+  {
+    "id": "kalah",
+    "name": "Kalah",
+    "tagline": "Sow seeds round the board. Fill your store.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#f2d16b"
+  },
+  {
+    "id": "lantern-grid",
+    "name": "Lantern Grid",
+    "tagline": "A small night market. Out-shine your neighbours.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 3
+    },
+    "online": true,
+    "accent": "#E69F00"
+  },
+  {
+    "id": "nine-mens-morris",
+    "name": "Nine Men's Morris",
+    "tagline": "Make mills. Take their men.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#e6a23c"
+  },
+  {
+    "id": "reversi",
+    "name": "Reversi",
+    "tagline": "Flank to flip. Most discs wins.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#f2d16b"
+  },
+  {
+    "id": "tic-tac-toe",
+    "name": "Tic-Tac-Toe",
+    "tagline": "Three in a row. Quick and neat.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#e6a23c"
+  },
+  {
+    "id": "ultimate-tic-tac-toe",
+    "name": "Ultimate Tic-Tac-Toe",
+    "tagline": "Nine small boards, one big one.",
+    "kinds": [
+      "2D",
+      "3D",
+      "AR",
+      "VR"
+    ],
+    "players": {
+      "min": 1,
+      "max": 2
+    },
+    "online": true,
+    "accent": "#e6a23c"
+  }
+]

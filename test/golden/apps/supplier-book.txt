@@ -1,7 +1,7 @@
 # supplier-book — Supplier Book
 
 ## data
-start #53043a553f suppliers:[3] draft:object ui:object view:object
+start #7606213254 suppliers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","lead":5,"name":"Bean Brothers","notes":"D…#02c3ab91cb
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -9,7 +9,7 @@ computed /view/s/avg = 3
 computed /view/chart = [{"label":"Great","value":1},{"label":"OK","value":3},…#354afccf1b
 reload same; reopen same
 without /suppliers: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -91,7 +91,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -104,15 +104,15 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/rating = "Risky"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Supplier deleted"]
-  headless ok "Supplier deleted" unchanged
+  headless ok "Supplier deleted" #67e19d7b69
 save button={} toast=["Supplier is required"]
-  headless ok "Supplier is required" unchanged
+  headless ok "Supplier is required" #67e19d7b69
 share button={} native=[["share","🚚 Supplier Book\n• Bean Brothers\n• Fresh Dairy Co.\n• Metro Wholesale"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

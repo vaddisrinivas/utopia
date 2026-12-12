@@ -1,14 +1,14 @@
 # doc-watchlist — Documentaries
 
 ## data
-start #8a87539221 docs:[3] draft:object ui:object view:object
+start #d94d8f7461 docs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","title":"Cosmos","topic":"Science","watche…#bceb092ba2
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Nature","value":1},{"label":"History","valu…#c6f629f3e8
 reload same; reopen same
 without /docs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,28 +74,28 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/photo = ∅
   /draft/title = "Cosmos"
   /draft/topic = "Science"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Doc deleted"]
-  headless ok "Doc deleted" unchanged
+  headless ok "Doc deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 share button={} native=[["share","🎥 Documentaries\n• Cosmos\n• Our Planet\n• The Fog of War"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /docs/2/watched = true
   /view/list/0/watched = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🎥 Doc…#2ecb5af70f → "🎥 Documentaries\n• Cosmos\n• Our Planet\n• The Fog of War"

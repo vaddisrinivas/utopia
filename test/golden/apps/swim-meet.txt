@@ -1,7 +1,7 @@
 # swim-meet — Swim Meet Entries
 
 ## data
-start #579ade5b60 entries:[3] draft:object ui:object view:object
+start #6dc2d5d081 entries:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"best":32,"id":"s1","stroke":"Free","swimmer":"Mia"}…#76744df5a9
 computed /view/s/count = 3
 computed /view/s/total = 111
@@ -9,7 +9,7 @@ computed /view/s/avg = 37
 computed /view/chart = [{"label":"Free","value":32},{"label":"Back","value":3…#e5912ed087
 reload same; reopen same
 without /entries: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -66,20 +66,20 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/best = 32
   /draft/id = "s1"
   /draft/stroke = "Free"
   /draft/swimmer = "Mia"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" unchanged
+  headless ok "Entry deleted" #67e19d7b69
 save button={} toast=["Swimmer is required"]
-  headless ok "Swimmer is required" unchanged
+  headless ok "Swimmer is required" #67e19d7b69
 share button={} native=[["share","🏊 Swim Meet Entries\n• Mia\n• Noah\n• Olu"]]
 
 ## expressions ×14

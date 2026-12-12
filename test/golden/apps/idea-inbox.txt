@@ -1,7 +1,7 @@
 # idea-inbox — Idea Inbox
 
 ## data
-start #bc41631d96 ideas:[3] draft:object ui:object view:object
+start #a264a6242a ideas:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"detail":"Peer-to-peer drill sharing.","id":"s3","id…#5d8b16f492
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -9,7 +9,7 @@ computed /view/s/avg = 3
 computed /view/s/done = 1
 reload same; reopen same
 without /ideas: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/detail = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,19 +83,19 @@ edit button={"id":"s3"} →edit
   /draft/idea = "Local tool rental"
   /draft/potential = 2
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Idea deleted"]
-  headless ok "Idea deleted" unchanged
+  headless ok "Idea deleted" #67e19d7b69
 save button={} toast=["Idea is required"]
-  headless ok "Idea is required" unchanged
+  headless ok "Idea is required" #67e19d7b69
 share button={} native=[["share","💡 Idea Inbox\n• Local tool rental\n• Meal-prep subscription\n• Template shop"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /ideas/2/tried = true
   /view/list/0/tried = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["💡 Ide…#6b9d2fabd3 → "💡 Idea Inbox\n• Local tool rental\n• Meal-pre…#0d6b6da856

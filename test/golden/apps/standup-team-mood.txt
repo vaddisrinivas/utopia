@@ -1,7 +1,7 @@
 # standup-team-mood — Team Pulse
 
 ## data
-start #ada255e20f pulses:[3] draft:object ui:object view:object
+start #9775e6dfbd pulses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-02","id":"s3","mood":"Great","note":…#85d73ced17
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Good","value":1},{"label":"Okay","value":1}…#2b950d4c99
 reload same; reopen same
 without /pulses: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💗 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-02"
   /draft/id = "s3"
@@ -93,16 +93,16 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/who = "Mei"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Pulse deleted"]
-  headless ok "Pulse deleted" unchanged
+  headless ok "Pulse deleted" #67e19d7b69
 save button={} toast=["Who is required"]
-  headless ok "Who is required" unchanged
+  headless ok "Who is required" #67e19d7b69
 share button={} native=[["share","💗 Team Pulse\n• Mei\n• Ana\n• Raj"]]
 
 ## expressions ×19

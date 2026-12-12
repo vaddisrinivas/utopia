@@ -1,7 +1,7 @@
 # martial-arts — Martial Arts
 
 ## data
-start #157a25d777 techniques:[3] draft:object ui:object view:object
+start #a30bb267d1 techniques:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"art":"BJJ","id":"s2","name":"Armbar from guard","re…#9944b8ab30
 computed /view/s/count = 3
 computed /view/s/total = 500
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Judo","value":120},{"label":"BJJ","value":8…#b3d3785d4a
 reload same; reopen same
 without /techniques: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/art = "BJJ"
   /draft/id = "s2"
@@ -87,21 +87,21 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /draft/reps = 80
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Technique deleted"]
-  headless ok "Technique deleted" unchanged
+  headless ok "Technique deleted" #67e19d7b69
 save button={} toast=["Technique is required"]
-  headless ok "Technique is required" unchanged
+  headless ok "Technique is required" #67e19d7b69
 share button={} native=[["share","🥋 Martial Arts\n• Armbar from guard\n• Front kick\n• Hip throw"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /techniques/1/solid = true
   /view/list/0/solid = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["🥋 Mar…#8266b77ba1 → "🥋 Martial Arts\n• Armbar from guard\n• Front kick\n• Hip throw"

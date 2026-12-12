@@ -1,14 +1,14 @@
 # sop-library — SOP Library
 
 ## data
-start #420f714129 procedures:[3] draft:object ui:object view:object
+start #ff3834135e procedures:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Closing","id":"s3","reviewed":false,"steps":…#881c1dbe9f
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Opening","value":1},{"label":"Support","val…#1fec72b828
 reload same; reopen same
 without /procedures: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/steps = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,14 +92,14 @@ edit button={"id":"s3"} →edit
   /draft/steps = "Count, bank, lock."
   /draft/title = "Close the till"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Procedure deleted"]
-  headless ok "Procedure deleted" unchanged
+  headless ok "Procedure deleted" #67e19d7b69
 save button={} toast=["Procedure is required"]
-  headless ok "Procedure is required" unchanged
+  headless ok "Procedure is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📚 SOP Library\n• Close the till\n• Open the shop\n• Refund request"]]
@@ -107,7 +107,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /procedures/2/reviewed = true
   /view/list/0/reviewed = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"concat","args":{"values":["📚 SOP…#9396e0b241 → "📚 SOP Library\n• Close the till\n• Open the s…#d52e7a8073

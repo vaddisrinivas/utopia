@@ -1,0 +1,35 @@
+{
+  "name": "Stack",
+  "description": "Falling-block puzzles: Gemfall, Pentaflow, Prismdrop, Quickfall and Rubble Race, in 2D, 3D and AR, alone or against a friend in a room.",
+  "repo": "https://github.com/vaddisrinivas/utopia",
+  "commit": "790ce35fd65cda4a5d5065a5b45617c5755c4a92",
+  "licence": "MIT",
+  "credit": "Original engine and games by the Utopia project; three.js (MIT) by mrdoob and contributors",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "e0cc03fe2af2fb310f84a4a12b091901604547d0b73bf579e40087bef817ff1f",
+      "bytes": 1068189
+    },
+    {
+      "path": "thumb.svg",
+      "sha256": "b08972fe8b15d3c5194ad59a1396e10b2ab6ee342089eb43a1829833ffa3f9a1",
+      "bytes": 478
+    }
+  ],
+  "hosts": [],
+  "inputs": [
+    "touch",
+    "keyboard",
+    "mouse",
+    "xr"
+  ],
+  "needs": {
+    "xr": true
+  },
+  "category": "3D",
+  "thumbnail": "thumb.svg",
+  "icon": "🧩",
+  "color": "#3b5bdb"
+}

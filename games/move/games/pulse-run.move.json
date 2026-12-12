@@ -1,0 +1,173 @@
+{
+  "v": 1,
+  "id": "pulse-run",
+  "name": "Pulse Run",
+  "tagline": "A short cardio session. Punch the beats, duck the bars.",
+  "credit": "Utopia",
+  "kind": "cardio",
+  "bpm": 118,
+  "lanes": [
+    {
+      "id": "LH",
+      "hand": "left",
+      "x": -0.35,
+      "y": 1.45,
+      "key": "d",
+      "label": "L high"
+    },
+    {
+      "id": "LL",
+      "hand": "left",
+      "x": -0.35,
+      "y": 1.05,
+      "key": "f",
+      "label": "L low"
+    },
+    {
+      "id": "RH",
+      "hand": "right",
+      "x": 0.35,
+      "y": 1.45,
+      "key": "j",
+      "label": "R high"
+    },
+    {
+      "id": "RL",
+      "hand": "right",
+      "x": 0.35,
+      "y": 1.05,
+      "key": "k",
+      "label": "R low"
+    }
+  ],
+  "colors": {
+    "left": "#33e1ff",
+    "right": "#ff4fd8",
+    "bar": "#ffd34d",
+    "floor": "#1b1446",
+    "fog": "#0a0820"
+  },
+  "target": {
+    "shape": "orb",
+    "size": 0.15
+  },
+  "travelBeats": 4,
+  "sections": [
+    {
+      "name": "Warm up",
+      "beats": 48,
+      "every": 2,
+      "pattern": [
+        "LH",
+        "RH"
+      ],
+      "bars": 0
+    },
+    {
+      "name": "Build",
+      "beats": 64,
+      "every": 1,
+      "pattern": [
+        "LH",
+        "RH",
+        "LL",
+        "RL"
+      ],
+      "bars": 16
+    },
+    {
+      "name": "Peak",
+      "beats": 96,
+      "every": 1,
+      "pattern": [
+        "LH",
+        "RL",
+        "RH",
+        "LL",
+        "LH",
+        "RH"
+      ],
+      "bars": 8,
+      "doubles": 6
+    },
+    {
+      "name": "Squats",
+      "beats": 32,
+      "every": 2,
+      "pattern": [
+        "LL",
+        "RL"
+      ],
+      "bars": 4
+    },
+    {
+      "name": "Cool down",
+      "beats": 48,
+      "every": 2,
+      "pattern": [
+        "LH",
+        "RH"
+      ],
+      "bars": 0
+    }
+  ],
+  "scoring": {
+    "perfect": 100,
+    "good": 60,
+    "comboStep": 10,
+    "comboMax": 8,
+    "windowMs": {
+      "perfect": 90,
+      "good": 200
+    }
+  },
+  "levels": {
+    "easy": {
+      "tempo": 0.85,
+      "window": 1.4,
+      "thin": 2,
+      "bars": false
+    },
+    "normal": {},
+    "hard": {
+      "tempo": 1.12,
+      "window": 0.85
+    }
+  },
+  "effort": {
+    "met": 7.5,
+    "note": "Estimate from session length and intensity, not a measurement."
+  },
+  "music": {
+    "kick": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "hat": [
+      0,
+      0,
+      1,
+      0
+    ],
+    "bass": [
+      "A1",
+      "A1",
+      "C2",
+      "G1"
+    ]
+  },
+  "text": {
+    "rules": [
+      "Targets fly toward you. Hit each one as it reaches its ring: cyan with the left hand, pink with the right.",
+      "Tap or click a target, or press D F J K. In VR, punch through it with a controller.",
+      "A yellow bar means duck: hold Space, or the Duck button, or crouch in VR.",
+      "Hit on the beat for Perfect. A streak raises your multiplier."
+    ],
+    "coach": [
+      "Tap the targets as they reach the rings.",
+      "Hold Duck when a yellow bar arrives."
+    ]
+  }
+}

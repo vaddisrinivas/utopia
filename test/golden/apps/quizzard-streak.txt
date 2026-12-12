@@ -1,7 +1,7 @@
 # quizzard-streak — Trivia Streak Log
 
 ## data
-start #5ca5c2f969 games:[3] draft:object ui:object view:object
+start #9e649966b7 games:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cat":"Geography","day":"2026-12-05","id":"s3","scor…#dd723e86d0
 computed /view/s/count = 3
 computed /view/s/total = 23
@@ -11,7 +11,7 @@ computed /view/s/week = 23
 computed /view/chart = [{"label":"Science","value":8},{"label":"History","val…#01f217e560
 reload same; reopen same
 without /games: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔥 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cat = "Geography"
   /draft/day = "2026-12-05"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/score = 9
   /draft/topic = "Rivers"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Game deleted"]
-  headless ok "Game deleted" unchanged
+  headless ok "Game deleted" #67e19d7b69
 save button={} toast=["Topic is required"]
-  headless ok "Topic is required" unchanged
+  headless ok "Topic is required" #67e19d7b69
 share button={} native=[["share","🔥 Trivia Streak Log\n• Rivers\n• Kings\n• Space"]]
 
 ## expressions ×20

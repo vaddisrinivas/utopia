@@ -1,0 +1,35 @@
+{
+  "name": "Tap",
+  "description": "One-touch games: stack, beat, flap, helix, lanes, gate, swing and drop. Eight games, one tap to play, in 2D, 3D and AR.",
+  "repo": "https://github.com/vaddisrinivas/utopia",
+  "commit": "790ce35fd65cda4a5d5065a5b45617c5755c4a92",
+  "licence": "MIT",
+  "credit": "Original engine and games by the Utopia project; three.js (MIT) by mrdoob and contributors",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "b4ee7b4be4c68672f9f08775c28c42fbf3999b66fe34a38f18104975cd1b997e",
+      "bytes": 668620
+    },
+    {
+      "path": "thumb.svg",
+      "sha256": "64564b6c4809cb8ee47292189acfaa36ae9c83b507088317d731608e5e4bfc4b",
+      "bytes": 243
+    }
+  ],
+  "hosts": [],
+  "inputs": [
+    "touch",
+    "keyboard",
+    "mouse",
+    "xr"
+  ],
+  "needs": {
+    "xr": true
+  },
+  "category": "2D",
+  "thumbnail": "thumb.svg",
+  "icon": "👆",
+  "color": "#7048e8"
+}

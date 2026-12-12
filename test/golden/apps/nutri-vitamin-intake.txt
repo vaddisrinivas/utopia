@@ -1,7 +1,7 @@
 # nutri-vitamin-intake — Vitamin Checklist
 
 ## data
-start #13a5b1be0c supplements:[4] draft:object ui:object view:object
+start #09865d97ee supplements:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"dose":18,"id":"s4","name":"Iron","time…#011298a707
 computed /view/s/count = 4
 computed /view/s/total = 1343
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Morning","value":1025},{"label":"Evening","…#6467c464fa
 reload same; reopen same
 without /supplements: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/code = ∅
   /draft/dose = 18
@@ -90,14 +90,14 @@ edit button={"id":"s4"} →edit
   /draft/name = "Iron"
   /draft/time = "Midday"
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Supplement deleted"]
-  headless ok "Supplement deleted" unchanged
+  headless ok "Supplement deleted" #67e19d7b69
 save button={} toast=["Supplement is required"]
-  headless ok "Supplement is required" unchanged
+  headless ok "Supplement is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","💊 Vitamin Checklist\n• Iron\n• Magnesium\n• Omega 3\n• Vitamin D"]]
@@ -105,7 +105,7 @@ toggle button={"id":"s4","v":false} native=[["haptic",null]]
   /supplements/3/done = true
   /view/list/0/done = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×27
 {"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false

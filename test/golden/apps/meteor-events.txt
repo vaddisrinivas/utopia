@@ -1,7 +1,7 @@
 # meteor-events — Sky Events
 
 ## data
-start #06b189b59e events:[3] draft:object ui:object view:object
+start #c6e45203b3 events:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-22","event":"Ursids","id":"s2","plan…#adb576daaf
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Meteor shower","value":2},{"label":"Conjunction","value":1}]
 reload same; reopen same
 without /events: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"☄️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/date = "2026-12-22"
   /draft/event = "Ursids"
@@ -87,20 +87,20 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/type = "Meteor shower"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Event deleted"]
-  headless ok "Event deleted" unchanged
+  headless ok "Event deleted" #67e19d7b69
 save button={} toast=["Event is required"]
-  headless ok "Event is required" unchanged
+  headless ok "Event is required" #67e19d7b69
 share button={} native=[["share","☄️ Sky Events\n• Ursids\n• Geminids\n• Venus-Moon pair"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /events/1/plan = true
   /view/list/0/plan = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

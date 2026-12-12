@@ -1,7 +1,7 @@
 # harvest-log — Harvest Log
 
 ## data
-start #ebd7e53528 harvests:[3] draft:object ui:object view:object
+start #6911a142ef harvests:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"crop":"Leeks","day":"2026-11-18","id":"s3","kg":4,"…#7f2ebdcf9d
 computed /view/s/count = 3
 computed /view/s/total = 8
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 8
 reload same; reopen same
 without /harvests: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥕 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/crop = "Leeks"
   /draft/day = "2026-11-18"
@@ -83,14 +83,14 @@ edit button={"id":"s3"} →edit
   /draft/note = "Big ones"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Harvest deleted"]
-  headless ok "Harvest deleted" unchanged
+  headless ok "Harvest deleted" #67e19d7b69
 save button={} toast=["Crop is required"]
-  headless ok "Crop is required" unchanged
+  headless ok "Crop is required" #67e19d7b69
 share button={} native=[["share","🥕 Harvest Log\n• Leeks\n• Kale\n• Carrots"]]
 
 ## expressions ×18

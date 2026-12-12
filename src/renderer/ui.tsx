@@ -8,6 +8,7 @@ import { qrFrames } from "../utopia/qr";
 import { glyph } from "./kit";
 import { appColor, palettes, theme } from "./theme";
 import { lh } from "../shell/strings";
+import { isTV } from "../utopia/tv";
 
 import { w } from "../shell/strings/localize";
 /**
@@ -21,7 +22,7 @@ const { color: c, size: t, round: r, space: s, fontFamily: f } = theme;
 /** A pill button: optional Material icon (e.g. "settings") and/or label. `small` for chips. */
 /** `a11y` names a button that shows only an icon (or an emoji) for screen readers. */
 export const Btn = ({ label = "", icon, a11y, onPress, kind = "default", disabled, small, testID }: { label?: string; icon?: string; a11y?: string; onPress: () => void; kind?: "primary" | "default" | "ghost" | "danger"; disabled?: boolean; small?: boolean; testID?: string }) => {
-  const color = kind === "primary" ? c.accentText : kind === "danger" ? c.danger : c.text;
+  const color = kind === "primary" ? c.accentText : kind === "danger" ? c.danger : c.text, still = useReduceMotion();
   return (
   <Pressable
     role="button"
@@ -36,6 +37,7 @@ export const Btn = ({ label = "", icon, a11y, onPress, kind = "default", disable
       justifyContent: "center", // stretched full width (a sheet's main button), its label stays in the middle
       gap: s(2),
       opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
+      ...(pressed && !still && { transform: [{ scale: 0.97 }] }), // a press you can feel; none with reduced motion
       paddingVertical: s(small ? 2 : 3),
       paddingHorizontal: s(small ? 3 : 4),
       paddingLeft: s((small ? 3 : 4) - (icon && label ? 1 : 0)), // an icon reads as space: a little less on its side
@@ -112,24 +114,27 @@ export const Card = ({ children, style }: { children: ReactNode; style?: StylePr
  * that lights up where you are. With `onPress` it's a button to screen readers; `checked` makes it one choice of several (a radio), `expanded` a header that opens what's under it.
  * With children instead, it just lines them up.
  */
-export const Row = ({ left, title, sub, right, onPress, onLongPress, line, on, checked, expanded, accessibilityLabel, children }: { left?: ReactNode; title?: string; sub?: ReactNode; right?: ReactNode; onPress?: () => void; onLongPress?: () => void; line?: boolean; on?: boolean; checked?: boolean; expanded?: boolean; accessibilityLabel?: string; children?: ReactNode }) => {
+export const Row = ({ left, title, sub, right, side, onPress, onLongPress, line, on, checked, expanded, accessibilityLabel, children }: { left?: ReactNode; title?: string; sub?: ReactNode; right?: ReactNode; side?: ReactNode; onPress?: () => void; onLongPress?: () => void; line?: boolean; on?: boolean; checked?: boolean; expanded?: boolean; accessibilityLabel?: string; children?: ReactNode }) => {
   if (children) return <View style={{ flexDirection: "row", alignItems: "center", gap: s(2) }}>{children}</View>;
   const nav = on !== undefined;
   const base: ViewStyle = { flexDirection: "row", alignItems: "center", gap: s(3), ...(line && { paddingVertical: s(2), borderBottomWidth: 1, borderBottomColor: c.border }), ...(nav && { padding: s(2), borderRadius: r.sm }) };
-  const body = (
+  const lead = (
     <>
       {left}
       <View style={{ flex: 1 }}>
         <Text numberOfLines={sub !== undefined ? 2 : 1} style={{ color: c.text, fontFamily: f, fontSize: t.md, fontWeight: sub !== undefined ? "600" : "400" }}>{title}</Text>
         {typeof sub === "string" ? (sub ? <Muted>{sub}</Muted> : null) : sub}
       </View>
-      {typeof right === "string" ? <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, fontWeight: "600" }}>{right}</Text> : right}
     </>
   );
-  if (!onPress) return <View style={base}>{body}</View>;
+  const tail = typeof right === "string" ? <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, fontWeight: "600" }}>{right}</Text> : right;
+  if (!onPress) return <View style={base}>{lead}{tail}</View>;
+  const press = { onPress, ...held(onLongPress), accessibilityLabel, "aria-expanded": expanded, role: checked === undefined ? "button" : "radio", accessibilityState: checked === undefined ? (nav ? { selected: on } : undefined) : { checked } } as const;
+  // `side` (a button, a switch) sits beside the pressable part, not inside it: a button in a button is invalid HTML and a screen reader can't reach the inner one.
+  if (side) return <View style={base}><Pressable {...press} style={({ pressed }: { pressed: boolean }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: s(3), opacity: pressed ? 0.7 : 1 })}>{lead}{tail}</Pressable>{side}</View>;
   return (
-    <Pressable onPress={onPress} {...held(onLongPress)} accessibilityLabel={accessibilityLabel} aria-expanded={expanded} role={checked === undefined ? "button" : "radio"} accessibilityState={checked === undefined ? (nav ? { selected: on } : undefined) : { checked }} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [base, nav && { backgroundColor: on ? c.raised : hovered ? c.surface : "transparent" }, !nav && pressed && { opacity: 0.7 }]}>
-      {body}
+    <Pressable {...press} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [base, nav && { backgroundColor: on ? c.raised : hovered ? c.surface : "transparent" }, !nav && pressed && { opacity: 0.7 }]}>
+      {lead}{tail}
     </Pressable>
   );
 };
@@ -153,7 +158,7 @@ export const Sheet = ({ open, onClose, panel, children }: { open: boolean; onClo
 const SheetBody = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => (
   <Modal transparent visible={open} animationType={useReduceMotion() ? "none" : "fade"} onRequestClose={onClose}>
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: s(6) }}>
-      <Pressable role="button" onPress={onClose} accessibilityLabel={w("Close")} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />
+      <Pressable role="button" onPress={onClose} tabIndex={isTV() ? -1 : undefined} accessibilityLabel={w("Close")} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />{/* a remote closes with Back, and the scrim would swallow its focus */}
       {panel ? <Card style={{ width: "100%", maxWidth: 420 }}>{children}</Card> : children}
     </View>
   </Modal>
@@ -225,10 +230,10 @@ function useAsk(): [ReactNode, (a: Ask & { onYes: () => void }) => void] {
 
 /** Nothing to show (yet): an optional icon and title, a note, and maybe a way forward. */
 export const Empty = ({ icon, title, note, children }: { icon?: string; title?: string; note?: string; children?: ReactNode }) => (
-  <View style={{ alignItems: "center", gap: s(3), paddingVertical: s(8) }}>
-    {icon ? glyph(icon, 48, c.muted) : null}
+  <View style={{ alignItems: "center", gap: s(3), paddingVertical: s(8), paddingHorizontal: s(4), alignSelf: "center", maxWidth: 420 }}>
+    {icon ? <View style={{ width: 72, height: 72, borderRadius: r.pill, backgroundColor: c.raised, alignItems: "center", justifyContent: "center" }}>{glyph(icon, 36, c.muted)}</View> : null}
     {title ? <H>{title}</H> : null}
-    {note ? <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, lineHeight: 19, textAlign: "center" }}>{note}</Text> : null}
+    {note ? <Text style={{ color: c.muted, fontFamily: f, fontSize: t.md, lineHeight: lh(21), textAlign: "center" }}>{note}</Text> : null}
     {children}
   </View>
 );
@@ -277,6 +282,8 @@ export function Toasts() {
 export const useToast = (): [ReactNode, (m: string) => void] => [null, toast];
 
 export const page = { padding: s(5), gap: s(4), maxWidth: 760, width: "100%", alignSelf: "center" } as const;
+/** An app's page: the same, but a desktop's width is used (up to 1200) instead of a phone-sized column. */
+export const wide = { ...page, maxWidth: 1200 } as const;
 
 /** Shows any text as QR: one code, or a loop of codes the Utopia scanner stitches back together. */
 export const QRSheet = ({ text, title, onClose }: { text: string; title: string; onClose: () => void }) => {

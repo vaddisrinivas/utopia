@@ -1,7 +1,7 @@
 # invoice-payment-chaser — Payment Chaser
 
 ## data
-start #3e85b76d08 invoices:[3] draft:object ui:object view:object
+start #1b6b10f1b8 invoices:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":450,"chase":"2026-12-10","chased":false,"cl…#071586a77b
 computed /view/s/count = 3
 computed /view/s/total = 2750
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /invoices: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏰ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/amount = 450
   /draft/chase = "2026-12-10"
@@ -88,20 +88,20 @@ edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/chase = "2026-03-14"
-  headless ok "Done" #3d6d28d0c1
+  headless ok "Done" #f65fdde854
 remove button={} toast=["Invoice deleted"]
-  headless ok "Invoice deleted" unchanged
+  headless ok "Invoice deleted" #67e19d7b69
 save button={} toast=["Client is required"]
-  headless ok "Client is required" unchanged
+  headless ok "Client is required" #67e19d7b69
 share button={} native=[["share","⏰ Payment Chaser\n• Echo\n• Lumen\n• Acme"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /invoices/2/chased = true
   /view/list/0/chased = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#dd5bad5921 → false

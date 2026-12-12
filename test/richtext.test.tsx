@@ -174,12 +174,12 @@ describe("the Notes apps", () => {
   });
   it("Notes: a [[link]] opens its page, the page lists its backlinks, and a missing one starts a new page", async () => {
     const rt = new AppRuntime(load("notes"), undefined, { save: () => undefined, native: async () => undefined, go: () => undefined } as never);
-    const linker = (rt.data.pages as { id: string; body: string }[]).find((p) => p.body.includes("[[Q1 roadmap]]"))!;
-    await rt.run([{ set: "/ui/link", to: "Q1 roadmap" }], {});
+    const linkers = (rt.data.pages as { id: string; body: string }[]).filter((p) => p.body.includes("[[Launch plan]]")).map((p) => p.id);
+    await rt.run([{ set: "/ui/link", to: "Launch plan" }], {});
     await rt.run(rt.pkg.utopia.actions!.open_link as never, {});
     expect((rt.data.ui as { open: string }).open).toBe("p1");
     expect((rt.data.view as { page_folder: string }).page_folder).toBe("📁 Work/Projects · ");
-    expect(((rt.data.view as { backlinks: { id: string }[] }).backlinks).map((p) => p.id)).toEqual([linker.id]);
+    expect(((rt.data.view as { backlinks: { id: string }[] }).backlinks).map((p) => p.id)).toEqual(linkers);
     await rt.run([{ set: "/ui/link", to: "Brand new idea" }], {});
     await rt.run(rt.pkg.utopia.actions!.open_link as never, {});
     expect((rt.data.draft as { title: string }).title).toBe("Brand new idea");
@@ -187,10 +187,10 @@ describe("the Notes apps", () => {
   it("Notes: a folder chip shows that folder and the ones inside it", async () => {
     const rt = new AppRuntime(load("notes"), undefined, { save: () => undefined } as never);
     const all = (rt.data.view as { pinned: unknown[]; rest: unknown[] }), n = all.pinned.length + all.rest.length;
-    expect(((rt.data.view as { folders: { value: string }[] }).folders).map((f) => f.value)).toEqual(["", "Personal", "Work", "Work/Projects"]);
+    expect(((rt.data.view as { folders: { value: string }[] }).folders).map((f) => f.value)).toEqual(["", "Journal", "Personal", "Personal/Recipes", "Personal/Travel", "Quick", "Work", "Work/Meetings", "Work/Projects"]);
     await rt.run([{ set: "/ui/folder", to: ["Work"] }], {});
     const v = rt.data.view as { pinned: { folder: string }[]; rest: { folder: string }[] };
-    expect([...v.pinned, ...v.rest].map((p) => p.folder)).toEqual(["Work/Projects"]);
+    expect([...v.pinned, ...v.rest].map((p) => p.folder)).toEqual(["Work/Projects", "Work/Meetings"]);
     expect(n).toBeGreaterThan(1);
   });
   it("archive hides a note until the Archive switch is on; a copy is a new unpinned note", async () => {

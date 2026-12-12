@@ -6,7 +6,7 @@ import { parse, Path, type PathCommand } from "opentype.js";
 import * as THREE from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { StereoEffect } from "three/addons/effects/StereoEffect.js";
-import { gltfProblem, MAX_MODEL_BYTES, type Light3D, type Look, type Part, type Scene } from "../../src/utopia/scene3d";
+import { AR_NEEDS_SERVICES, gltfProblem, MAX_MODEL_BYTES, type Light3D, type Look, type Part, type Scene } from "../../src/utopia/scene3d";
 
 export type Target = {
   canvas: unknown;
@@ -18,6 +18,11 @@ export type Target = {
   /** Thumbnails: draw with WebGL, which can be read back as a picture right after a frame. */
   snapshot?: boolean;
 };
+/** The slice of WebXR that AR uses (the DOM lib has no WebXR types). */
+type ArPose = { transform: { matrix: ArrayLike<number>; position: { x: number; y: number; z: number } } };
+type ArAnchor = { anchorSpace: unknown; delete(): void };
+type ArFrame = { getHitTestResults(source: unknown): { getPose(ref: unknown): ArPose | null }[]; getPose(space: unknown, ref: unknown): ArPose | null; createAnchor?(transform: unknown, ref: unknown): Promise<ArAnchor> };
+type ArSession = EventTarget & { end(): Promise<void>; requestReferenceSpace(kind: string): Promise<unknown>; requestHitTestSource(o: { space: unknown }): Promise<unknown> };
 export type Engine = {
   /** Show this scene (what changed is rebuilt; transforms just move). */
   set(scene: Scene): void;
@@ -29,6 +34,10 @@ export type Engine = {
   orient(angles: [number, number, number] | null, screen?: number): void;
   /** Starts a WebXR immersive-vr session (the page must be reacting to a tap); rejects with a plain reason. */
   enterXR(): Promise<void>;
+  /** Starts a WebXR immersive-ar session (Android Chrome, Quest; also from a tap): the scene stands on the floor or table the person taps, at real size. Rejects with a plain reason. */
+  enterAR(): Promise<void>;
+  /** Called with the id of the node a controller ray, the gaze dot or a tap in XR selected (the shell runs that node's onTap). */
+  onSelect: (id: string) => void;
   /** Whether motion (auto-rotate, clips) is off: the picture only redraws when something changes. */
   still: boolean;
   /** The scene as one picture (a PNG data URL), once its models have arrived. Web only: phones have no canvas to read back. */
@@ -140,8 +149,8 @@ export async function createEngine(target: Target, onProblem: (message: string) 
   rig.add(camera);
   scene.add(root, lamps, rig);
   const items = new Map<string, { key: string; group: THREE.Group }>(), mixers: THREE.AnimationMixer[] = [], ray = new THREE.Raycaster(), loading = new Set<Promise<unknown>>();
-  let spec: Scene | undefined, yaw = 0, pitch = 0, dist = 4, dirty = true, last = performance.now();
-  const view = new THREE.Vector3(), engine: Engine = { still: false, set, look, pick, snapshot, orient, enterXR, dispose };
+  let arFrame: ((frame: ArFrame) => void) | null = null, spec: Scene | undefined, yaw = 0, pitch = 0, dist = 4, dirty = true, last = performance.now();
+  const view = new THREE.Vector3(), engine: Engine = { still: false, onSelect: () => undefined, set, look, pick, snapshot, orient, enterXR, enterAR, dispose };
 
   /** The camera from the orbit angles (orbit), or where it stands looking at `yaw`/`pitch` (first). */
   function aim() {
@@ -224,6 +233,40 @@ export async function createEngine(target: Target, onProblem: (message: string) 
     dirty = true;
     aim();
   }
+  /** A node id (`id:n` for a Plot3D copy or face) from what a ray hit. */
+  function hitId(hits: THREE.Intersection[]) {
+    for (const hit of hits) for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) if (o.userData.id !== undefined) {
+      const k = o.userData.sub ? hit.instanceId ?? hit.faceIndex : undefined; // which copy or face of a plot's node was hit
+      return k === undefined || k === null ? (o.userData.id as string) : `${o.userData.id}:${k}`;
+    }
+    return undefined;
+  }
+  if (typeof document !== "undefined") (target.canvas as { __scene3d?: unknown }).__scene3d = { root, scene, pose: () => pose }; // test hook for scripts/xr-check.mts (no data leaves the page)
+  // ---- XR: the scene as a model, put on a table (VR) or on a surface the person taps (AR); controllers, or gaze with a screen tap or a viewer's button, select a node
+  const pose = { scale: 1, lift: 0, q: new THREE.Quaternion(), at: new THREE.Vector3(), base: 1, placing: false, tracked: 0, tilt: false, gestured: false }, UP = new THREE.Vector3(0, 1, 0);
+  const spin = (axis: THREE.Vector3, angle: number) => pose.q.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, angle)); // turn about an axis in world space: any mix of turn, tilt and roll
+  const heading = (from: THREE.Vector3) => pose.q.setFromAxisAngle(UP, Math.atan2(from.x - pose.at.x, from.z - pose.at.z)); // face a point
+  /** Real size in metres, but a scene bigger than 1.5 m (a landscape, a planet system) starts 40 cm across, like a model on a table. */
+  const fit = () => { const side = Math.max(...new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()).toArray()); return side > 1.5 ? 0.4 / side : 1; };
+  const apply = () => { root.scale.setScalar(pose.base * pose.scale); root.position.set(pose.at.x, pose.at.y + pose.lift, pose.at.z); root.quaternion.copy(pose.q); };
+  const dot = new THREE.Mesh(new THREE.RingGeometry(0.004, 0.007, 24), new THREE.MeshBasicMaterial({ color: "#ffffff", depthTest: false })); // the gaze dot: where a viewer with no controller aims
+  dot.position.z = -0.5;
+  dot.renderOrder = 9;
+  dot.visible = false;
+  camera.add(dot);
+  for (let i = 0; i < 2; i++) {
+    const c = renderer.xr.getController(i), ahead = new THREE.Raycaster();
+    c.addEventListener("connected", (e) => { if ((e as unknown as { data: { targetRayMode: string } }).data.targetRayMode === "tracked-pointer") pose.tracked++; });
+    c.addEventListener("disconnected", () => { pose.tracked = Math.max(0, pose.tracked - 1); });
+    c.addEventListener("select", () => {
+      if (pose.placing || pose.gestured || pose.tilt) return; // AR: the frame loop places it; a drag, pinch or tilt is not a tap
+      ahead.ray.origin.setFromMatrixPosition(c.matrixWorld);
+      ahead.ray.direction.set(0, 0, -1).transformDirection(c.matrixWorld);
+      const id = hitId(ahead.intersectObjects(root.children, true));
+      if (id) engine.onSelect(id);
+    });
+    scene.add(c);
+  }
   async function enterXR() {
     const xr = (globalThis.navigator as unknown as { xr?: { requestSession: (m: string, o: object) => Promise<EventTarget> } }).xr;
     if (!xr || !renderer.xr) throw new Error("VR isn't available in this browser");
@@ -232,17 +275,136 @@ export async function createEngine(target: Target, onProblem: (message: string) 
     renderer.xr.enabled = true;
     renderer.xr.setReferenceSpaceType("local-floor");
     await renderer.xr.setSession(session as never);
-    if (spec) rig.position.set(spec.camera.position[0], 0, spec.camera.position[2]); // stand where the scene's camera is, at the floor: the headset gives the height
-    session.addEventListener("end", () => { renderer.xr.enabled = false; rig.position.set(0, 0, 0); dirty = true; aim(); });
+    const before = { x: root.position.x, y: root.position.y, z: root.position.z, q: root.quaternion.clone() };
+    Object.assign(pose, { scale: 1, lift: 0, base: fit(), placing: false, tilt: false, gestured: false });
+    pose.q.identity();
+    pose.at.set(0, 0.75, -0.8); // on a table in front of the person (local-floor: y is up from the floor)
+    apply();
+    session.addEventListener("end", () => { renderer.xr.enabled = false; dot.visible = false; root.scale.setScalar(1); root.position.set(before.x, before.y, before.z); root.quaternion.copy(before.q); dirty = true; aim(); });
+  }
+  async function enterAR() {
+    const xr = (globalThis.navigator as unknown as { xr?: { requestSession: (m: string, o: object) => Promise<ArSession> } }).xr;
+    if (!xr || !renderer.xr) throw new Error("AR isn't available in this browser");
+    if (!(renderer.backend as { isWebGLBackend?: boolean }).isWebGLBackend) throw new Error("AR needs WebGL2, which this scene didn't start with");
+    const ui = document.createElement("div"); // the DOM overlay, on top of the camera picture: a hint, drag and pinch, and buttons
+    ui.setAttribute("data-xr-overlay", "");
+    ui.style.cssText = "position:fixed;inset:0;color:#fff;font:600 16px system-ui,sans-serif;text-align:center;touch-action:none";
+    ui.innerHTML = `<p style="position:absolute;top:16px;left:16px;right:16px;margin:0;text-shadow:0 1px 4px #000"></p><div style="position:absolute;bottom:20px;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${
+      [["smaller", "−", "Smaller"], ["bigger", "+", "Bigger"], ["down", "↓", "Lower"], ["up", "↑", "Raise"], ["left", "⟲", "Turn left"], ["right", "⟳", "Turn right"], ["tilt", "Tilt", "Tilt"], ["level", "Level", "Level"], ["move", "Move", "Move it"], ["exit", "Done", "Exit AR"]]
+        .map(([a, t, l]) => `<button data-a="${a}" aria-label="${l}" style="min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:0;font:inherit;background:#fff;color:#111">${t}</button>`).join("")}</div>`;
+    const hint = ui.querySelector("p") as HTMLElement, say = (t: string) => { hint.textContent = t; };
+    document.body.append(ui);
+    let session: ArSession;
+    try { session = await xr.requestSession("immersive-ar", { optionalFeatures: ["hit-test", "local-floor", "anchors", "dom-overlay"], domOverlay: { root: ui } }); } catch { ui.remove(); throw new Error(AR_NEEDS_SERVICES); }
+    renderer.xr.enabled = true;
+    renderer.xr.setReferenceSpaceType("local-floor");
+    await renderer.xr.setSession(session as never);
+    const before = { bg: scene.background, x: root.position.x, y: root.position.y, z: root.position.z, q: root.quaternion.clone() };
+    scene.background = null; // the camera picture is the background
+    Object.assign(pose, { scale: 1, lift: 0, base: fit(), tilt: false, gestured: false });
+    pose.q.identity();
+    const reticle = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+    reticle.matrixAutoUpdate = false;
+    reticle.visible = false;
+    scene.add(reticle);
+    let source: unknown, tapped = false, anchor: ArAnchor | undefined;
+    const hunt = () => { pose.placing = true; pose.gestured = false; root.visible = false; anchor?.delete(); anchor = undefined; say(source ? "Point at a table or the floor, then tap" : "This phone can't find surfaces, so it goes in front of you"); };
+    try { source = await session.requestHitTestSource({ space: await session.requestReferenceSpace("viewer") }); } catch { source = undefined; } // no hit test: the model goes in front of the person instead
+    hunt();
+    session.addEventListener("select", () => { if (!pose.gestured && !pose.tilt) tapped = true; });
+    const camAxis = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(renderer.xr.getCamera().getWorldQuaternion(new THREE.Quaternion())).normalize();
+    ui.addEventListener("beforexrselect", (e) => { if ((e.target as HTMLElement).closest("button")) e.preventDefault(); }); // a button is not a placement
+    ui.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      const a = b.dataset.a;
+      if (a === "smaller") pose.scale = Math.max(0.2, pose.scale / 1.25);
+      if (a === "bigger") pose.scale = Math.min(6, pose.scale * 1.25);
+      if (a === "down") pose.lift -= 0.05;
+      if (a === "up") pose.lift += 0.05;
+      if (a === "left") spin(UP, Math.PI / 12);
+      if (a === "right") spin(UP, -Math.PI / 12);
+      if (a === "tilt") { pose.tilt = !pose.tilt; b.setAttribute("aria-pressed", String(pose.tilt)); b.style.background = pose.tilt ? "#fde047" : "#fff"; say(pose.tilt ? "Tilt: drag to tip it, twist two fingers to roll, tap Tilt again to finish" : "Pinch to resize, twist to turn, drag up or down to raise it"); }
+      if (a === "level") { const f = new THREE.Vector3(0, 0, 1).applyQuaternion(pose.q); pose.q.setFromAxisAngle(UP, Math.atan2(f.x, f.z)); } // no tilt, the heading stays
+      if (a === "move") hunt();
+      if (a === "exit") void session.end();
+      apply();
+    }));
+    const fingers = new Map<number, { x: number; y: number }>();
+    let pinch: { d: number; ang: number; s: number } | null = null, start: { x: number; y: number } | null = null; // two fingers: pinch resizes, twist turns (rolls, in Tilt); one finger drags up or down to raise (to tip it, in Tilt)
+    const lifted = (e: PointerEvent) => { fingers.delete(e.pointerId); pinch = null; };
+    ui.addEventListener("pointerdown", (e) => {
+      if ((e.target as HTMLElement).closest("button")) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fingers.size === 1) { pose.gestured = false; start = { x: e.clientX, y: e.clientY }; } else pose.gestured = true; // what follows a drag, a pinch or a twist is not a tap
+    });
+    ui.addEventListener("pointerup", lifted);
+    ui.addEventListener("pointercancel", lifted);
+    ui.addEventListener("pointermove", (e) => {
+      const prev = fingers.get(e.pointerId);
+      if (!prev) return;
+      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) pose.gestured = true;
+      if (pose.placing) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      if (fingers.size === 2) {
+        const [p, q] = [...fingers.values()], d = Math.hypot(p.x - q.x, p.y - q.y), ang = Math.atan2(q.y - p.y, q.x - p.x);
+        if (pinch) {
+          pose.scale = Math.min(6, Math.max(0.2, (pinch.s * d) / pinch.d));
+          const da = Math.atan2(Math.sin(ang - pinch.ang), Math.cos(ang - pinch.ang));
+          spin(pose.tilt ? camAxis(0, 0, 1) : UP, -da);
+          pinch.ang = ang;
+          apply();
+        } else pinch = { d, ang, s: pose.scale };
+      } else if (fingers.size === 1 && pose.tilt) { spin(UP, dx / 200); spin(camAxis(1, 0, 0), dy / 200); apply(); }
+      else if (fingers.size === 1 && Math.abs(dy) > Math.abs(dx)) { pose.lift -= dy / 1500; apply(); }
+    });
+    arFrame = (frame) => {
+      const ref = renderer.xr.getReferenceSpace(), cam = new THREE.Vector3(), cq = new THREE.Quaternion(), xrCam = renderer.xr.getCamera();
+      xrCam.getWorldPosition(cam);
+      xrCam.getWorldQuaternion(cq);
+      const hit = source ? frame.getHitTestResults(source)[0]?.getPose(ref) : undefined;
+      reticle.visible = pose.placing && !!hit;
+      if (hit) reticle.matrix.fromArray(hit.transform.matrix);
+      if (pose.placing && !source) { // no hit test: 80 cm ahead of where the person looks, 30 cm below the eyes
+        pose.at.copy(cam).addScaledVector(new THREE.Vector3(0, 0, -1).applyQuaternion(cq).setY(0).normalize(), 0.8).setY(cam.y - 0.3);
+        heading(cam);
+        pose.placing = false;
+        root.visible = true;
+        apply();
+      } else if (tapped && pose.placing && hit) { // where the reticle is, turned to face the person, at real size (or 40 cm across when large), held by an anchor where the device has them
+        pose.at.setFromMatrixPosition(reticle.matrix);
+        heading(cam);
+        pose.placing = false;
+        root.visible = true;
+        reticle.visible = false;
+        say("Pinch to resize, twist to turn, drag up or down to raise it");
+        apply();
+        frame.createAnchor?.(hit.transform, ref).then((a) => { anchor = a; }, () => undefined);
+      }
+      tapped = false;
+      const held = anchor && !pose.placing && frame.getPose(anchor.anchorSpace, ref);
+      if (held) { pose.at.set(held.transform.position.x, held.transform.position.y, held.transform.position.z); apply(); }
+    };
+    session.addEventListener("end", () => {
+      arFrame = null;
+      anchor?.delete();
+      scene.remove(reticle);
+      reticle.geometry.dispose();
+      ui.remove();
+      renderer.xr.enabled = false;
+      scene.background = before.bg;
+      pose.placing = false;
+      root.visible = true;
+      root.scale.setScalar(1);
+      root.position.set(before.x, before.y, before.z);
+      root.quaternion.copy(before.q);
+      dirty = true;
+      aim();
+    });
   }
   function pick(x: number, y: number) {
     if (!spec) return undefined;
     ray.setFromCamera(new THREE.Vector2((x / spec.width) * 2 - 1, -(y / spec.height) * 2 + 1), camera);
-    for (const hit of ray.intersectObjects(root.children, true)) for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) if (o.userData.id !== undefined) {
-      const k = o.userData.sub ? hit.instanceId ?? hit.faceIndex : undefined; // which copy or face of a plot's node was hit
-      return k === undefined || k === null ? (o.userData.id as string) : `${o.userData.id}:${k}`;
-    }
-    return undefined;
+    return hitId(ray.intersectObjects(root.children, true));
   }
   async function snapshot() {
     while (loading.size) await Promise.all(loading);
@@ -255,7 +417,9 @@ export async function createEngine(target: Target, onProblem: (message: string) 
     renderer.dispose();
   }
 
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop((_time: number, frame?: unknown) => {
+    if (frame) arFrame?.(frame as ArFrame);
+    dot.visible = renderer.xr.isPresenting && !arFrame && pose.tracked === 0; // VR with no controller: the gaze dot aims
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (!engine.still) {
@@ -280,7 +444,7 @@ export function useEngine({ scene, still, onEngine, onProblem }: Scene3DProps, t
     let gone = false, mine: Engine | undefined;
     target().then(async (t) => {
       if (!t || gone) return;
-      mine = await createEngine(t, onProblem, latest.current.vr && !!(globalThis.navigator as unknown as { xr?: unknown } | undefined)?.xr);
+      mine = await createEngine(t, onProblem, (latest.current.vr || latest.current.viewInRoom) && !!(globalThis.navigator as unknown as { xr?: unknown } | undefined)?.xr);
       if (gone) return mine.dispose();
       engine.current = mine;
       mine.set(latest.current);

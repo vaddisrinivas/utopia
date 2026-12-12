@@ -1,7 +1,7 @@
 # standup-log — Standup Log
 
 ## data
-start #95137b3ced updates:[3] draft:object ui:object view:object
+start #7ff45e6c3d updates:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"blocked":true,"date":"2026-12-05","id":"s3","today"…#3c6b59ed01
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /updates: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧍 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/yesterday = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,20 +92,20 @@ edit button={"id":"s3"} →edit
   /draft/today = "Wait on design assets"
   /draft/yesterday = "Built settings page"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Update deleted"]
-  headless ok "Update deleted" unchanged
+  headless ok "Update deleted" #67e19d7b69
 save button={} toast=["Today I will is required"]
-  headless ok "Today I will is required" unchanged
+  headless ok "Today I will is required" #67e19d7b69
 share button={} native=[["share","🧍 Standup Log\n• Wait on design assets\n• Review PRs\n• Finish checkout flow"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /updates/2/blocked = false
   /view/list/0/blocked = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

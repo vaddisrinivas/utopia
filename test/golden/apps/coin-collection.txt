@@ -1,7 +1,7 @@
 # coin-collection — Coin Collection
 
 ## data
-start #a632b4440e coins:[3] draft:object ui:object view:object
+start #e18ae81761 coins:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"coin":"Morgan dollar","grade":"XF","id":"s1","slabb…#d3c79a6406
 computed /view/s/count = 3
 computed /view/s/total = 5840
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"XF","value":1881},{"label":"Fine","value":1…#f078b5a671
 reload same; reopen same
 without /coins: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/code = ∅
   /draft/coin = "Morgan dollar"
@@ -97,16 +97,16 @@ edit button={"id":"s1"} →edit
   /draft/slabbed = true
   /draft/year = 1881
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Coin deleted"]
-  headless ok "Coin deleted" unchanged
+  headless ok "Coin deleted" #67e19d7b69
 save button={} toast=["Coin is required"]
-  headless ok "Coin is required" unchanged
+  headless ok "Coin is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🪙 Coin Collection\n• Morgan dollar\n• Silver Eagle\n• Wheat penny"]]
@@ -114,7 +114,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /coins/0/slabbed = false
   /view/list/0/slabbed = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["🪙 Coi…#45ab47eb88 → "🪙 Coin Collection\n• Morgan dollar\n• Silver …#ccebadb320

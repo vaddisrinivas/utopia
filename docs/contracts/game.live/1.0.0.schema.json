@@ -1,0 +1,598 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "anyOf": [
+    {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "ms": {
+              "type": "number"
+            },
+            "src": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
+            },
+            "k": {
+              "type": "string",
+              "const": "btn"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[\\w-]{1,16}$"
+            },
+            "d": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0
+                },
+                {
+                  "type": "number",
+                  "const": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "v",
+            "ms",
+            "k",
+            "id",
+            "d"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "ms": {
+              "type": "number"
+            },
+            "src": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
+            },
+            "k": {
+              "type": "string",
+              "const": "tap"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "v",
+            "ms",
+            "k",
+            "x",
+            "y"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "ms": {
+              "type": "number"
+            },
+            "src": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
+            },
+            "k": {
+              "type": "string",
+              "const": "pick"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[\\w-]{1,16}$"
+            }
+          },
+          "required": [
+            "v",
+            "ms",
+            "k",
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "ms": {
+              "type": "number"
+            },
+            "src": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
+            },
+            "k": {
+              "type": "string",
+              "const": "tilt"
+            },
+            "a": {
+              "type": "number"
+            },
+            "b": {
+              "type": "number"
+            },
+            "g": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "v",
+            "ms",
+            "k",
+            "a",
+            "b",
+            "g"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "ms": {
+              "type": "number"
+            },
+            "src": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
+            },
+            "k": {
+              "type": "string",
+              "const": "motion"
+            },
+            "ax": {
+              "type": "number"
+            },
+            "ay": {
+              "type": "number"
+            },
+            "az": {
+              "type": "number"
+            },
+            "rx": {
+              "type": "number"
+            },
+            "ry": {
+              "type": "number"
+            },
+            "rz": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "v",
+            "ms",
+            "k",
+            "ax",
+            "ay",
+            "az",
+            "rx",
+            "ry",
+            "rz"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "ms": {
+              "type": "number"
+            },
+            "src": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
+            },
+            "k": {
+              "type": "string",
+              "const": "hr"
+            },
+            "bpm": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 260
+            }
+          },
+          "required": [
+            "v",
+            "ms",
+            "k",
+            "bpm"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "ms": {
+              "type": "number"
+            },
+            "src": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
+            },
+            "k": {
+              "type": "string",
+              "const": "say"
+            },
+            "d": {
+              "$ref": "#/definitions/__schema0"
+            }
+          },
+          "required": [
+            "v",
+            "ms",
+            "k",
+            "d"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "ms": {
+              "type": "number"
+            },
+            "src": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "watch"
+              ]
+            },
+            "k": {
+              "type": "string",
+              "const": "ping"
+            }
+          },
+          "required": [
+            "v",
+            "ms",
+            "k"
+          ]
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "k": {
+              "type": "string",
+              "const": "layout"
+            },
+            "layout": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "dpad": {
+                  "type": "boolean"
+                },
+                "buttons": {
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[\\w-]{1,16}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 12
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label"
+                    ]
+                  }
+                },
+                "tap": {
+                  "type": "boolean"
+                },
+                "pick": {
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[\\w-]{1,16}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 24
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "c": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      "off": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  }
+                },
+                "tilt": {
+                  "type": "boolean"
+                },
+                "motion": {
+                  "type": "boolean"
+                },
+                "hr": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "required": [
+            "v",
+            "k",
+            "layout"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "k": {
+              "type": "string",
+              "const": "players"
+            },
+            "you": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "list": {
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "seat": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 31
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "seat"
+                ]
+              }
+            }
+          },
+          "required": [
+            "v",
+            "k",
+            "you",
+            "list"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "k": {
+              "type": "string",
+              "const": "tell"
+            },
+            "d": {
+              "$ref": "#/definitions/__schema1"
+            }
+          },
+          "required": [
+            "v",
+            "k",
+            "d"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "k": {
+              "type": "string",
+              "const": "bye"
+            },
+            "why": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "v",
+            "k",
+            "why"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": "number",
+              "const": 1
+            },
+            "k": {
+              "type": "string",
+              "const": "pong"
+            },
+            "ms": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "v",
+            "k",
+            "ms"
+          ]
+        }
+      ]
+    }
+  ],
+  "definitions": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/__schema0"
+          }
+        }
+      ]
+    },
+    "__schema1": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema1"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/__schema1"
+          }
+        }
+      ]
+    }
+  },
+  "$id": "https://apps.thetechcruise.com/contracts/game.live/1.0.0.schema.json"
+}

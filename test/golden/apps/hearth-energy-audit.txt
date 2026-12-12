@@ -1,7 +1,7 @@
 # hearth-energy-audit — Energy Audit
 
 ## data
-start #fb528f1617 devices:[3] draft:object ui:object view:object
+start #d140132d28 devices:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"device":"Console","id":"s2","room":"Living","unplug…#179818c510
 computed /view/s/count = 3
 computed /view/s/total = 26
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Living","value":25},{"label":"Bedroom","value":1}]
 reload same; reopen same
 without /devices: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/device = "Console"
   /draft/id = "s2"
@@ -89,21 +89,21 @@ edit button={"id":"s2"} →edit
   /draft/room = "Living"
   /draft/watts = 10
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Device deleted"]
-  headless ok "Device deleted" unchanged
+  headless ok "Device deleted" #67e19d7b69
 save button={} toast=["Device is required"]
-  headless ok "Device is required" unchanged
+  headless ok "Device is required" #67e19d7b69
 share button={} native=[["share","🔌 Energy Audit\n• Console\n• Old TV\n• Phone charger"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /devices/1/unplug = true
   /view/list/0/unplug = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

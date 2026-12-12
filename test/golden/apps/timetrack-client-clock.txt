@@ -1,7 +1,7 @@
 # timetrack-client-clock — Client Clock
 
 ## data
-start #21c1149a6d sessions:[3] draft:object ui:object view:object
+start #14d3cd9143 sessions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"billable":true,"client":"Acme","date":"2026-12-03",…#44066d99b7
 computed /view/s/count = 3
 computed /view/s/total = 8
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 8
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -95,7 +95,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧾 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/billable = true
   /draft/client = "Acme"
@@ -106,21 +106,21 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/task = "Report"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" unchanged
+  headless ok "Session deleted" #67e19d7b69
 save button={} toast=["Task is required"]
-  headless ok "Task is required" unchanged
+  headless ok "Task is required" #67e19d7b69
 share button={} native=[["share","🧾 Client Clock\n• Report\n• Call\n• Logo work"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /sessions/2/billable = false
   /view/list/0/billable = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/task = "Ada Lovelace"

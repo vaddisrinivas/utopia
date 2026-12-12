@@ -1,7 +1,7 @@
 # learning-budget — Learning Budget
 
 ## data
-start #4d080dd6ce courses:[3] draft:object ui:object view:object
+start #b44f650cb8 courses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":250,"finished":false,"id":"s2","title":"Negot…#98de1d56cd
 computed /view/s/count = 3
 computed /view/s/total = 415
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Tech","value":120},{"label":"Business","val…#9d22322ef1
 reload same; reopen same
 without /courses: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/cost = 250
   /draft/id = "s2"
   /draft/title = "Negotiation workshop"
   /draft/topic = "Business"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Course deleted"]
-  headless ok "Course deleted" unchanged
+  headless ok "Course deleted" #67e19d7b69
 save button={} toast=["Course / book is required"]
-  headless ok "Course / book is required" unchanged
+  headless ok "Course / book is required" #67e19d7b69
 share button={} native=[["share","🎓 Learning Budget\n• Negotiation workshop\n• SQL for analysts\n• Typography basics"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /courses/1/finished = true
   /view/list/0/finished = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🎓 Lea…#540bb48080 → "🎓 Learning Budget\n• Negotiation workshop\n• …#36c2a0d02c

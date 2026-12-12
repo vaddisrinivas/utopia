@@ -13,7 +13,7 @@ const ticks = (g: Game, n: number) => { for (let i = 0; i < n; i++) g.step(); };
 const play = (def: GameDef) => { const g = new Game(def); g.start(); return g; };
 const ball = (extra: object = {}) => ({ id: "ball", tags: ["ball"], x: 100, y: 10, w: 20, sprite: { shape: "circle" }, body: { type: "dynamic" }, ...extra });
 const floor = { id: "floor", tags: ["floor"], x: 100, y: 200, w: 300, h: 20, body: { type: "static" } };
-const games = readdirSync("games").filter((f) => f.endsWith(".utopia.json")).map((f) => [f, JSON.parse(readFileSync(`games/${f}`, "utf8"))] as const);
+const games = readdirSync("test/fixtures/games").filter((f) => f.endsWith(".utopia.json")).map((f) => [f, JSON.parse(readFileSync(`test/fixtures/games/${f}`, "utf8"))] as const);
 const gameOf = (app: { messages: { createSurface: { components: { component: string; game?: GameDef }[] } }[] }) => app.messages[0].createSurface.components.find((c) => c.component === "Game")!.game!;
 
 describe("the fixed timestep", () => {
@@ -102,7 +102,7 @@ describe("collisions and scoring", () => {
     expect(g.drain().filter((e) => e.k === "end")).toEqual([{ k: "end", outcome: "lost", score: 5, level: 0, time: expect.any(Number) }]);
   });
   it("the finished game's score reaches the app's best-score list through its onEnd action", async () => {
-    const app = JSON.parse(readFileSync("games/sweet-spot.utopia.json", "utf8")), g = play(gameOf(app));
+    const app = JSON.parse(readFileSync("test/fixtures/games/sweet-spot.utopia.json", "utf8")), g = play(gameOf(app));
     ticks(g, 2);
     for (let i = 0; i < 3; i++) { g.things.get("zone")!.x = g.things.get("marker")!.x; g.pulse("tap"); ticks(g, 1); } // three hits in a row: 10 + 20 + 30
     expect(g.score).toBe(60);
@@ -162,7 +162,7 @@ describe("the picture", () => {
 });
 
 describe("the starter games", () => {
-  it("there are three, each in games/ with category Games", () => {
+  it("fixture games each have category Games", () => {
     expect(games.map(([f]) => f).sort()).toEqual(["cairn.utopia.json", "drift-lantern.utopia.json", "sweet-spot.utopia.json"]);
     for (const [, a] of games) expect(a.utopia.category).toBe("Games");
   });
@@ -173,7 +173,7 @@ describe("the starter games", () => {
     expect(g.problems).toEqual([]);
   });
   it("Cairn: a dropped stone falls onto the base and rests", () => {
-    const g = play(gameOf(JSON.parse(readFileSync("games/cairn.utopia.json", "utf8"))));
+    const g = play(gameOf(JSON.parse(readFileSync("test/fixtures/games/cairn.utopia.json", "utf8"))));
     ticks(g, 1); g.pulse("tap"); ticks(g, 240); // the hook is over the base at the start
     const stone = [...g.things.values()].find((t) => t.tags.includes("block"))!;
     expect(g.values.placed).toBe(1);
@@ -181,7 +181,7 @@ describe("the starter games", () => {
     expect(g.status).toBe("playing");
   });
   it("Drift Lantern: a thorn on the lantern costs a light, and the third ends the run", () => {
-    const g = play(gameOf(JSON.parse(readFileSync("games/drift-lantern.utopia.json", "utf8"))));
+    const g = play(gameOf(JSON.parse(readFileSync("test/fixtures/games/drift-lantern.utopia.json", "utf8"))));
     for (let n = 0; n < 3; n++) { g.things.get("lantern")!.body!.setPosition({ x: 160 / 50, y: 410 / 50 }); (g as unknown as { make(d: object): void }).make({ tags: ["thorn"], x: 160, y: 410, w: 22, body: { type: "dynamic", sensor: true } }); ticks(g, 3); }
     expect(g.values.lives).toBe(0);
     expect(g.status).toBe("lost");
@@ -213,7 +213,7 @@ describe("a game can't run code", () => {
     expect(gameProblems({ rules: [{ every: "tick", then: [{ set: "/score", to: P("/$apps/other/secret") }] }] }).join()).toContain("unknown");
   });
   it("code in an app's Game block is refused by check() too", () => {
-    const app = JSON.parse(readFileSync("games/sweet-spot.utopia.json", "utf8"));
+    const app = JSON.parse(readFileSync("test/fixtures/games/sweet-spot.utopia.json", "utf8"));
     app.messages[0].createSurface.components.find((c: { component: string }) => c.component === "Game").game.script = "x";
     expect(check(app).join("\n")).toMatch(/Game|game/);
   });
@@ -293,7 +293,7 @@ describe("what the assistant writes: games that pass and run", () => {
     expect(out).toContain('path /nowhere/x starts with an unknown "nowhere"');
   });
   it("the same fix-it errors come out of check() on an app, naming the component", () => {
-    const app = JSON.parse(readFileSync("games/sweet-spot.utopia.json", "utf8"));
+    const app = JSON.parse(readFileSync("test/fixtures/games/sweet-spot.utopia.json", "utf8"));
     app.messages[0].createSurface.components.find((c: { component: string }) => c.component === "Game").game.rules[1].then[0] = { explode: true };
     expect(check(app).join("\n")).toMatch(/surface home component play: game rules\[1\]\.then\[0\]: has no known effect \(explode\)/);
   });

@@ -1,7 +1,7 @@
 # pilates-moves — Pilates Moves
 
 ## data
-start #73a309d150 moves:[3] draft:object ui:object view:object
+start #b95c19fd10 moves:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Core","done":false,"id":"s2","name":"Roll up…#ab63e9d82d
 computed /view/s/count = 3
 computed /view/s/total = 30
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Core","value":30}]
 reload same; reopen same
 without /moves: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/area = "Core"
   /draft/id = "s2"
   /draft/name = "Roll up"
   /draft/reps = 8
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Move deleted"]
-  headless ok "Move deleted" unchanged
+  headless ok "Move deleted" #67e19d7b69
 save button={} toast=["Move is required"]
-  headless ok "Move is required" unchanged
+  headless ok "Move is required" #67e19d7b69
 share button={} native=[["share","🩰 Pilates Moves\n• Roll up\n• Single leg stretch\n• The hundred"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /moves/1/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🩰 Pil…#cec44f552a → "🩰 Pilates Moves\n• Roll up\n• Single leg stre…#b850ee18fe

@@ -234,7 +234,7 @@ export function sceneProblems(def: Record<string, unknown>, hosts: readonly stri
 
 /** Which system viewer this device has: iOS AR Quick Look, Android Scene Viewer, or neither (web, Mac, Windows). */
 export type Viewer = "ios" | "android" | null;
-export const NO_VIEWER = "View in your room works in the iPhone and Android apps; open this app on a phone to see it in your room";
+export const NO_VIEWER = "View in your room needs a phone (an iPhone, or Android with AR support); open this app on one to see it in your room";
 /**
  * What to open for "View in your room": a link for the system viewer, or one plain sentence on why there isn't one here. The first `model` node is shown.
  * iPhone opens a USDZ (the node's `usdz`; a glb is never converted), Android opens the glb. Both must be https on a declared host, re-checked here every time (`hosts` is the app's list now).
@@ -261,3 +261,8 @@ export async function openInRoom(link: { url: string } | { note: string }, io: {
 }
 /** The comfort line shown with VR: motion that moves the view is off in VR, and says so when reduced motion is also on. */
 export const vrNote = (still: boolean) => `VR comfort: sit down, and stop if you feel dizzy or unwell. Auto-rotate is off in VR.${still ? " Reduce motion is on, so animations are paused too." : ""}`;
+
+/** What a phone is told when Chrome offers AR but the AR service behind it isn't installed (Chrome says "supported" either way, and only fails when a session starts). */
+export const AR_NEEDS_SERVICES = "AR needs Google Play Services for AR. Install it from the Play Store, then try again.";
+/** Whether "Enter VR" is worth showing for this browser: not on an ordinary phone or tablet (Chrome there says VR is supported, but there is no headset; Cardboard is the phone's VR button), yes on headset browsers and on computers. */
+export const vrButtonFor = (userAgent: string) => !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) || /OculusBrowser|Quest|Pico|Wolvic|\bVR\b/i.test(userAgent);

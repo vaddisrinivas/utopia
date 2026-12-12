@@ -27,6 +27,7 @@ object Glance {
 
   fun set(ctx: Context, json: String) {
     file(ctx).writeText(json)
+    runCatching { CarMessages.post(ctx, JSONObject(json)) } // new inbox notes are read out in a car (ADR 0035)
     synchronized(this) { listeners.toList() }.forEach { it() }
     val req = PutDataMapRequest.create(PATH).apply { dataMap.putString("json", json) }.asPutDataRequest().setUrgent()
     runCatching { Wearable.getDataClient(ctx).putDataItem(req) }

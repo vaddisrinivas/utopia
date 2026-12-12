@@ -17,22 +17,22 @@ Sending someone an app file is different. That is covered in [Making apps](makin
 ## Share an app's data
 
 1. Open the app.
-2. Open its menu → **Share data live**.
+2. Open its menu → **Settings**, and go to **People**.
 3. Enter the **Relay URL**.
 4. Optionally type **Your name**. The others see it next to your device code. It defaults to this device's name.
 5. Tap **Start sharing**.
 
-You are now the owner. The sheet shows a **QR** code and a **Copy link** button. The link starts with `utopia-share:`. Only send it to people you want to share with.
+You are now the owner. **People** shows a **QR** code and a **Copy link** button. The link starts with `utopia-share:`. Only send it to people you want to share with.
 
-The menu item changes to **Shared data** once the app is shared.
+Everything about who is in lives on that one section: invite with the QR or link, see who is in and their roles, approve a join, remove someone, leave, stop sharing and **Sync now**. The menu's **Share** only sends the app itself (link, QR, file, or with your data), never your live data.
 
 ## Inside the app
 
-Lists made for sharing show a bar under their title: faces of the people in the share and "Shared live · 3 people", or "Only you". Tap **👥 Invite** to open the same sheet as the menu item. These apps have it: Grocery Run, Cart Pal, Group Expenses, Split Bills, My Day, Homework Hub, Sprint Cards, Project Tasks, Trip Itinerary and Carry-on Check.
+A shared app shows only the faces of the people in it, under its title. Tap them to open **People**. An app that is not shared shows nothing there.
+
+App makers: there is nothing to add. An app's own **Invite** button can run `{"native": "invite"}`, which opens **People**.
 
 Where it fits, items have a field for who's on it: **Who's getting it** (groceries), **Assigned to** (tasks), **Who's booking it** (trip stops), **Who packs it** (packing) and **Owner** (board cards). Rows show it as 👤 and the name.
-
-App makers: add `"sharing"` to `utopia.blocks`, put a `ShareBar` component on the screen, and add an `invite` action of `[{"native": "invite"}]`. Who's in is at `/$apps/$share`. See [native ops](../reference/native.md).
 
 ## Apps reading each other
 
@@ -41,7 +41,7 @@ All your apps' data flows through one channel, but each app only sees its own da
 - An app can read another app's list only if that app shares it.
 - An app can never change or delete another app's data. It can only run that app's own actions, if you allowed it.
 - Apps can't see your settings unless allowed, and never see your keys or passwords.
-- You can switch each link off later in Settings.
+- You can switch each link off later, in the reading app's settings → **Permissions**.
 
 ## Boards
 
@@ -59,7 +59,8 @@ Cards show their labels, owner, due date (red when late) and checklist progress 
 Do one of these:
 
 - Scan their QR with Utopia's scanner.
-- Open **Settings → Storage → Advanced → Encrypted relay**, paste the link under "A shared app's link", and tap **Join**.
+- Paste their link (it starts with `utopia-share:`) into the search box and choose **Join this shared app**.
+- Or open **Settings → Storage → All your devices → More**, paste the link under "A shared app's link", and tap **Join**.
 
 A joined device starts as a viewer. It shows a short device code and "Waiting for the owner to add this device". It can only look until the owner adds it.
 

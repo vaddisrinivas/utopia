@@ -105,7 +105,7 @@ describe("the six packs", () => {
     const k = await got("work");
     put("project-task-board", "tasks", [row("project-task-board", "tasks", { id: "t1", title: "Ship the report", stage: "Todo", due: today(), at: "9999" }), row("project-task-board", "tasks", { id: "t2", title: "Later", due: "2099-01-01" })]);
     expect(names(view("planner-day-blocks").pt, "title")).toEqual(["Ship the report"]);
-    put("planner-event-calendar", "events", [row("planner-event-calendar", "events", { id: "c1", title: "Stand-up", date: today() })]);
+    put("planner-event-calendar", "events", [row("planner-event-calendar", "events", { id: "c1", title: "Stand-up", date: today(), repeat: "", rule: "" })]);
     expect(names(view("planner-day-blocks").ext, "title")).toEqual(["Stand-up"]);
     const mine = view("focus-pomo-rounds").today;
     put("deep-focus", "sessions", [row("deep-focus", "sessions", { id: "f1", date: today(), mins: 25 })]);

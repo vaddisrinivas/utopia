@@ -1,14 +1,14 @@
 # tech-reading — Tech Articles
 
 ## data
-start #a5d578f39e articles:[3] draft:object ui:object view:object
+start #0e8982035f articles:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","read":true,"takeaway":"Transformers use s…#3cfb9e966e
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"AI","value":1},{"label":"Web","value":1},{"…#ebd2c0aabf
 reload same; reopen same
 without /articles: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/takeaway = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,21 +92,21 @@ edit button={"id":"s1"} →edit
   /draft/title = "Attention paper recap"
   /draft/topic = "AI"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Article deleted"]
-  headless ok "Article deleted" unchanged
+  headless ok "Article deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 share button={} native=[["share","📰 Tech Articles\n• Attention paper recap\n• HTTP/3 explained\n• Memory allocators"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /articles/0/read = false
   /view/list/0/read = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["📰 Tec…#a4d57bc7f3 → "📰 Tech Articles\n• Attention paper recap\n• H…#297991316e

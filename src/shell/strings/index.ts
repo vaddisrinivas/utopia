@@ -2,7 +2,7 @@ import * as Localization from "expo-localization";
 import { pluralCategory } from "../../a2ui/functions";
 import { en, type Str, type StringKey } from "./en";
 import { packProblems } from "./check";
-import { LANGUAGES } from "./tables";
+import { LANGUAGES, loadWords } from "./tables";
 
 export { LANGUAGES,  } from "./tables";
 export type { StringKey } from "./en";
@@ -55,6 +55,7 @@ export const lang = (): string => {
   if (now) return now;
   const pick = globalThis.localStorage?.getItem(LANG_KEY), device = locales().map((l) => l.languageCode).find(known);
   now = known(pick) ? pick : (device ?? "en");
+  void loadWords(now).then((first) => first && changed()); // the language's common words arrive a moment after start-up: redraw when they do
   seen = `${now}|${globalThis.localStorage?.getItem(DIGITS_KEY)}`;
   return now;
 };

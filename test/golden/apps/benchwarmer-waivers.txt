@@ -1,7 +1,7 @@
 # benchwarmer-waivers — Waiver Wire Watch
 
 ## data
-start #5a9b9658ba targets:[3] draft:object ui:object view:object
+start #d9dfae034f targets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"claimed":false,"id":"s3","player":"Al Soto","rank":…#3c01f8e942
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -9,7 +9,7 @@ computed /view/s/avg = 2
 computed /view/s/done = 1
 reload same; reopen same
 without /targets: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/photo = ∅
@@ -85,21 +85,21 @@ edit button={"id":"s3"} →edit
   /draft/rank = 3
   /draft/why = "Bye-week fill"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Target deleted"]
-  headless ok "Target deleted" unchanged
+  headless ok "Target deleted" #67e19d7b69
 save button={} toast=["Player is required"]
-  headless ok "Player is required" unchanged
+  headless ok "Player is required" #67e19d7b69
 share button={} native=[["share","🔥 Waiver Wire Watch\n• Al Soto\n• Ray Kim\n• Tim Voss"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /targets/2/claimed = true
   /view/list/0/claimed = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

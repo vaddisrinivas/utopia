@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Utopia reads your heart rate during a live game you joined, and sends it to that game only.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Utopia needs a workout session to keep the heart-rate sensor running. Nothing is saved to Health.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Utopia reads wrist tilt during a live game you joined.</string>
+</dict>
+</plist>

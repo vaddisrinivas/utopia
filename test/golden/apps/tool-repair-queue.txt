@@ -1,14 +1,14 @@
 # tool-repair-queue — Bike Repair Queue
 
 ## data
-start #fdc488c7c8 bikes:[3] draft:object ui:object view:object
+start #dc41d3a13d bikes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bike":"Blue Schwinn","done":true,"fix":"Flat","id":…#4e698f2576
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Flat","value":1},{"label":"Brakes","value":…#7cd3ac2fef
 reload same; reopen same
 without /bikes: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/bike = "Blue Schwinn"
   /draft/done = true
@@ -85,21 +85,21 @@ edit button={"id":"s1"} →edit
   /draft/owner = "Tia"
   /draft/photo = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Bike deleted"]
-  headless ok "Bike deleted" unchanged
+  headless ok "Bike deleted" #67e19d7b69
 save button={} toast=["Bike is required"]
-  headless ok "Bike is required" unchanged
+  headless ok "Bike is required" #67e19d7b69
 share button={} native=[["share","🚲 Bike Repair Queue\n• Blue Schwinn\n• Kid bike\n• Red Trek"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /bikes/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🚲 Bik…#d7774ab028 → "🚲 Bike Repair Queue\n• Blue Schwinn\n• Kid bike\n• Red Trek"

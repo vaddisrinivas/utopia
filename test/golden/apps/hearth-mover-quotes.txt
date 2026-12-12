@@ -1,7 +1,7 @@
 # hearth-mover-quotes — Mover Quotes
 
 ## data
-start #c954ed214e quotes:[3] draft:object ui:object view:object
+start #2ad14f8621 quotes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"company":"Budget Haul","date":"2026-12-29","id":"s2…#b9bcaa4ce3
 computed /view/s/count = 3
 computed /view/s/total = 4200
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /quotes: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💬 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/company = "Budget Haul"
   /draft/date = "2026-12-29"
@@ -92,16 +92,16 @@ edit button={"id":"s2"} →edit
   /draft/rating = 3
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Quote deleted"]
-  headless ok "Quote deleted" unchanged
+  headless ok "Quote deleted" #67e19d7b69
 save button={} toast=["Company is required"]
-  headless ok "Company is required" unchanged
+  headless ok "Company is required" #67e19d7b69
 share button={} native=[["share","💬 Mover Quotes\n• Budget Haul\n• Swift Movers\n• Careful Crew"]]
 
 ## expressions ×19

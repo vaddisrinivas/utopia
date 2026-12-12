@@ -1,7 +1,7 @@
 # attendance — Class Attendance
 
 ## data
-start #7b63cc08bc students:[3] draft:object ui:object view:object
+start #cdc3e23f0d students:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-07","here":true,"id":"s1","name":"Av…#8146ed8f90
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /students: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -92,7 +92,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✅ "
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -104,21 +104,21 @@ edit button={"id":"s1"} →edit
   /draft/name = "Ava M."
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Student deleted"]
-  headless ok "Student deleted" unchanged
+  headless ok "Student deleted" #67e19d7b69
 save button={} toast=["Student is required"]
-  headless ok "Student is required" unchanged
+  headless ok "Student is required" #67e19d7b69
 share button={} native=[["share","✅ Class Attendance\n• Ava M.\n• Ben S.\n• Cleo D."]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /students/0/here = false
   /view/list/0/here = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"

@@ -1,7 +1,7 @@
 # calm-sit-timer — Sit Timer
 
 ## data
-start #861baa282d sits:[13] program:[7] library:[7] cfg:object ui:object draft:object view:object
+start #32e494036f sits:[13] program:[7] library:[7] cfg:object ui:object draft:object view:object $me:object
 computed /view/list = [{"after":4,"before":3,"date":"2026-12-06","id":"s13",…#46f733e6c5
 computed /view/s/count = 13
 computed /view/s/total = 142
@@ -56,7 +56,7 @@ computed /view/streak = 0
 computed /view/p/total = 7
 reload same; reopen same
 without /sits: filled
-migrate 0→1: /$golden = 38; /$version = 1
+migrate 0→1: /$golden = 42; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -281,7 +281,7 @@ begin button={} →run native=[["awake",null],["haptic",null],["notify",{"at":"2
   /ui/active = true
   /ui/end = "2026-03-14T15:19:26.000Z"
 cancel button={}
-  headless ok "Done" #36dd32c5fc
+  headless ok "Done" #9b03a57b86
 coach button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -293,12 +293,12 @@ edit button={"id":"s13"} →edit
   /draft/name = "Morning breath"
   /draft/via = "Timer"
   /ui/editing = "s13"
-  headless ok "Done" #5598c574b9
+  headless ok "Done" #57928c49a7
 finish button={} toast=["Nothing to log yet"]
 finish_home button={} toast=["No sit running"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3b33cea475
+  headless ok "Done" #3f8067921d
 own button={} toast=["Your sound will loop for the whole sit"] native=[["pickFile",null]]
   /cfg/own = "file:///docs/a.pdf"
   /cfg/ownname = "a.pdf"
@@ -307,13 +307,13 @@ own button={} toast=["Your sound will loop for the whole sit"] native=[["pickFil
   /ui/pf/uri = "file:///docs/a.pdf"
 preset button={"m":5}
   /cfg/mins = 5
-  headless ok "Done" #ede94e9005
+  headless ok "Done" #9aa1aaed3d
 rate button={} toast=["Saved to your log"]
-  headless ok "Saved to your log" #36dd32c5fc
+  headless ok "Saved to your log" #9b03a57b86
 remind button={} toast=["Reminder off"] native=[["notify",{"cancel":"sit-daily"}]]
-  headless ok "Reminder off" #36dd32c5fc
+  headless ok "Reminder off" #9b03a57b86
 remove button={} toast=["Sit deleted"]
-  headless ok "Sit deleted" #36dd32c5fc
+  headless ok "Sit deleted" #9b03a57b86
 restart button={} toast=["Program restarted"]
   /program/0/done = false
   /program/1/done = false
@@ -325,19 +325,19 @@ restart button={} toast=["Program restarted"]
   /view/p/day/title = "Arrive"
   /view/p/done = 0
   /view/p/next = 1
-  headless ok "Program restarted" #c07702fd60
+  headless ok "Program restarted" #2fcea4fbcf
 save button={} toast=["Name your sit"]
-  headless ok "Name your sit" #36dd32c5fc
+  headless ok "Name your sit" #9b03a57b86
 share button={} native=[["share","🧘 13 sits, 142 minutes, streak 0 days. 169.1 min this week."]]
 skip_rate button={}
-  headless ok "Done" #36dd32c5fc
+  headless ok "Done" #9b03a57b86
 skipwarm button={} toast=["Already sitting"]
 sound button={"url":"https://www.youtube.com/watch?v=mPZkdNFkNps"}
   /cfg/sound = "https://www.youtube.com/watch?v=mPZkdNFkNps"
-  headless ok "Done" #8eed6e3138
+  headless ok "Done" #40f306b73f
 start button={} →ready
   /ui/run/name = "Breath sit"
-  headless ok "Done" #8a8ad1fe12
+  headless ok "Done" #115a727d30
 start_day button={"id":"d3","mins":6,"n":3,"name":"Body scan","style":"Body scan"} →ready
   /ui/run/mins = 6
   /ui/run/name = "Day 3: Body scan"
@@ -345,11 +345,11 @@ start_day button={"id":"d3","mins":6,"n":3,"name":"Body scan","style":"Body scan
   /ui/run/style = "Body scan"
   /ui/run/via = "Program"
   /view/who = "Intro program"
-  headless ok "Done" #5bc3a41999
+  headless ok "Done" #5304fd2127
 start_feat button={"mins":10,"name":"Kind start","style":"Loving-kindness"} →ready
   /ui/run/name = "Kind start"
   /ui/run/style = "Loving-kindness"
-  headless ok "Done" #795968ee71
+  headless ok "Done" #8ca9a3944c
 stop button={} toast=["Stopped. Nothing logged."] native=[["loop",{"stop":true}],["awake",false],["notify",{"cancel":"sit"}],["notify",{"cancel":"bell1"}],["notify",{"cancel":"bell2"}],["notify",{"ca…#8a265fb5e8
 timeup button={}
 

@@ -1,14 +1,14 @@
 # airport-checklist — Airport Checklist
 
 ## data
-start #916c29bd94 steps:[4] draft:object ui:object view:object
+start #0d087dd74a steps:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","name":"Bag drop","ok":false,"when":"Check…#0918772884
 computed /view/s/count = 4
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Home","value":1},{"label":"Check-in","value…#1e17f27461
 reload same; reopen same
 without /steps: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,25 +69,25 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/name = "Bag drop"
   /draft/when = "Check-in"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Step deleted"]
-  headless ok "Step deleted" unchanged
+  headless ok "Step deleted" #67e19d7b69
 save button={} toast=["Step is required"]
-  headless ok "Step is required" unchanged
+  headless ok "Step is required" #67e19d7b69
 share button={} native=[["share","🧾 Airport Checklist\n• Bag drop\n• Boarding pass\n• Liquids bag\n• Passport"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /steps/1/ok = true
   /view/list/0/ok = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

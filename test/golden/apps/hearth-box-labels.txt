@@ -1,14 +1,14 @@
 # hearth-box-labels — Box Labels
 
 ## data
-start #1944898833 boxes:[3] draft:object ui:object view:object
+start #55b5b71ee6 boxes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"box":"Box 1","contents":"Plates and glasses","fragi…#d14143b5ad
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Kitchen","value":1},{"label":"Bedroom","val…#8e429f439d
 reload same; reopen same
 without /boxes: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/contents = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -94,21 +94,21 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/room = "Kitchen"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Box deleted"]
-  headless ok "Box deleted" unchanged
+  headless ok "Box deleted" #67e19d7b69
 save button={} toast=["Box is required"]
-  headless ok "Box is required" unchanged
+  headless ok "Box is required" #67e19d7b69
 share button={} native=[["share","📦 Box Labels\n• Box 1\n• Box 2\n• Box 3"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /boxes/0/fragile = false
   /view/list/0/fragile = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

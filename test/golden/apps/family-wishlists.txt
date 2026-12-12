@@ -1,7 +1,7 @@
 # family-wishlists — Wishlists
 
 ## data
-start #9779d34503 wishes:[3] draft:object ui:object view:object
+start #cb32d8b6d1 wishes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"got":true,"id":"s3","price":12,"who":"Ava","wish":"…#bc220fd782
 computed /view/s/count = 3
 computed /view/s/total = 67
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Sam","value":30},{"label":"Mum","value":25}…#cd069a85d1
 reload same; reopen same
 without /wishes: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/got = true
@@ -93,20 +93,20 @@ edit button={"id":"s3"} →edit
   /draft/who = "Ava"
   /draft/wish = "Colouring pens"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Wish deleted"]
-  headless ok "Wish deleted" unchanged
+  headless ok "Wish deleted" #67e19d7b69
 save button={} toast=["Wish is required"]
-  headless ok "Wish is required" unchanged
+  headless ok "Wish is required" #67e19d7b69
 share button={} native=[["share","🎄 Wishlists\n• Colouring pens\n• Science kit\n• Warm slippers"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /view/list/0/got = false
   /view/s/done = 0
   /wishes/2/got = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/wish = "Ada Lovelace"

@@ -1,14 +1,14 @@
 # toy-rotation — Toy Rotation
 
 ## data
-start #81a0b18505 toys:[3] draft:object ui:object view:object
+start #2b07a33354 toys:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"clean":false,"id":"s3","kid":"Ava","spot":"Box B","…#673e74de01
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Out","value":1},{"label":"Box A","value":1}…#2ad6dc855f
 reload same; reopen same
 without /toys: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kid = "Ava"
@@ -84,21 +84,21 @@ edit button={"id":"s3"} →edit
   /draft/spot = "Box B"
   /draft/toy = "Dolls house"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Toy deleted"]
-  headless ok "Toy deleted" unchanged
+  headless ok "Toy deleted" #67e19d7b69
 save button={} toast=["Toy is required"]
-  headless ok "Toy is required" unchanged
+  headless ok "Toy is required" #67e19d7b69
 share button={} native=[["share","🧩 Toy Rotation\n• Dolls house\n• Train set\n• Wooden blocks"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /toys/2/clean = true
   /view/list/0/clean = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🧩 Toy…#ad66f4bd99 → "🧩 Toy Rotation\n• Dolls house\n• Train set\n• Wooden blocks"

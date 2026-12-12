@@ -1,7 +1,7 @@
 # tackle-box — Tackle Box
 
 ## data
-start #64a38444d3 tackle:[3] draft:object ui:object view:object
+start #c045dc76f0 tackle:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","item":"Mono 10lb","qty":1,"restock":true,…#f0d71087f5
 computed /view/s/count = 3
 computed /view/s/total = 29
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Lure","value":8},{"label":"Line","value":1}…#c04548fdae
 reload same; reopen same
 without /tackle: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/item = "Mono 10lb"
@@ -80,19 +80,19 @@ edit button={"id":"s2"} →edit
   /draft/restock = true
   /draft/type = "Line"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Tackle deleted"]
-  headless ok "Tackle deleted" unchanged
+  headless ok "Tackle deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🪝 Tackle Box\n• Mono 10lb\n• Size 8 hooks\n• Spinner 5g"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /tackle/1/restock = false
   /view/list/0/restock = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🪝 Tac…#c2891f6460 → "🪝 Tackle Box\n• Mono 10lb\n• Size 8 hooks\n• Spinner 5g"

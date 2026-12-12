@@ -1,7 +1,7 @@
 # grinder-dial — Grinder Dial
 
 ## data
-start #61d532feac settings:[3] draft:object ui:object view:object
+start #f190fa31ec settings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bean":"Espresso roast","grind":8,"id":"s2","method"…#e34e4a4dbe
 computed /view/s/count = 3
 computed /view/s/total = 54
@@ -9,7 +9,7 @@ computed /view/s/avg = 18
 computed /view/chart = [{"label":"Pour over","value":18},{"label":"Espresso",…#a749c51145
 reload same; reopen same
 without /settings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/bean = "Espresso roast"
   /draft/grind = 8
@@ -76,13 +76,13 @@ edit button={"id":"s2"} →edit
   /draft/method = "Espresso"
   /draft/note = "Chocolatey"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Setting deleted"]
-  headless ok "Setting deleted" unchanged
+  headless ok "Setting deleted" #67e19d7b69
 save button={} toast=["Bean is required"]
-  headless ok "Bean is required" unchanged
+  headless ok "Bean is required" #67e19d7b69
 share button={} native=[["share","⚙️ Grinder Dial\n• Espresso roast\n• Morning blend\n• Single origin"]]
 
 ## expressions ×14

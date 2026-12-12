@@ -1,7 +1,7 @@
 # mentor-matches — Mentor Matches
 
 ## data
-start #bd2e7eb069 pairs:[3] draft:object ui:object view:object
+start #33054aca75 pairs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"goal":"Coding","id":"s3","last":"2026-12-02","mtgs"…#6765ce5273
 computed /view/s/count = 3
 computed /view/s/total = 10
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /pairs: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -89,12 +89,12 @@ bump button={"id":"s3","v":2} native=[["haptic",null]]
   /view/list/0/mtgs = 3
   /view/s/avg = 3.7
   /view/s/total = 11
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🤝 "}]]
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/goal = "Coding"
@@ -104,14 +104,14 @@ edit button={"id":"s3"} →edit
   /draft/pair = "Cat and Tim"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/last = "2026-03-14"
-  headless ok "Done" #c45107c186
+  headless ok "Done" #7c5f6ee694
 remove button={} toast=["Pair deleted"]
-  headless ok "Pair deleted" unchanged
+  headless ok "Pair deleted" #67e19d7b69
 save button={} toast=["Pair is required"]
-  headless ok "Pair is required" unchanged
+  headless ok "Pair is required" #67e19d7b69
 share button={} native=[["share","🤝 Mentor Matches\n• Cat and Tim\n• Ben and Sol\n• Ava and Raj"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

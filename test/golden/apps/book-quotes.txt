@@ -1,7 +1,7 @@
 # book-quotes — Quote Keeper
 
 ## data
-start #024688aa70 quotes:[3] draft:object ui:object view:object
+start #ee51eb5ee5 quotes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"fav":false,"id":"s3","page":12,"quote":"Begin anywh…#0bf0e7248b
 computed /view/s/count = 3
 computed /view/s/total = 69
@@ -9,7 +9,7 @@ computed /view/s/avg = 23
 computed /view/s/done = 1
 reload same; reopen same
 without /quotes: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/id = "s3"
@@ -93,16 +93,16 @@ edit button={"id":"s3"} →edit
   /draft/quote = "Begin anywhere."
   /draft/source = "John Cage"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Quote deleted"]
-  headless ok "Quote deleted" unchanged
+  headless ok "Quote deleted" #67e19d7b69
 save button={} toast=["Quote is required"]
-  headless ok "Quote is required" unchanged
+  headless ok "Quote is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","❝ Quote Keeper\n• Begin anywhere.\n• Not all who wander are lost.\n• We are what we repeatedly do."]]
@@ -110,7 +110,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /quotes/2/fav = true
   /view/list/0/fav = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@call":…#6af01df3f8 → false

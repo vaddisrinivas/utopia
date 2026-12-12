@@ -1,0 +1,26 @@
+{
+  "name": "XR Room",
+  "description": "Test fixture for scripts/xr-check.mts: a 3D scene with VR and View in your room, and a tappable box.",
+  "utopia": { "v": 1, "id": "xr-room", "icon": "🥽", "color": "#6366f1", "category": "Tools", "permissions": ["web"], "hosts": ["models.xr.test"], "actions": { "poke": [{ "inc": "/pokes", "by": 1 }] } },
+  "messages": [{
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "home",
+      "catalogId": "https://utopia.dev/catalog/v1",
+      "dataModel": { "pokes": 0 },
+      "components": [
+        { "id": "root", "component": "Column", "children": ["view", "count"] },
+        {
+          "id": "view", "component": "Scene3D", "width": 320, "height": 240, "environment": "studio", "vr": true, "viewInRoom": true,
+          "camera": { "kind": "orbit", "position": [0.8, 0.6, 1.2], "target": [0, 0.15, 0], "fov": 50 },
+          "lights": [{ "kind": "point", "position": [0, 3, 0], "intensity": 1000 }],
+          "nodes": [
+            { "id": "cube", "kind": "box", "size": [0.2, 0.2, 0.2], "position": [0, 0.1, 0], "material": { "preset": "plastic", "color": "accent" }, "onTap": { "event": { "name": "poke" } } },
+            { "id": "thing", "kind": "model", "src": "https://models.xr.test/tetra.glb", "usdz": "https://models.xr.test/tetra.usdz", "size": 0.3, "position": [0.4, 0, 0] }
+          ]
+        },
+        { "id": "count", "component": "Text", "text": { "@call": "formatString", "args": { "value": "Poked ${/pokes} times" } } }
+      ]
+    }
+  }]
+}

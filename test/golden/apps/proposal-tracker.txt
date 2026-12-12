@@ -1,7 +1,7 @@
 # proposal-tracker — Proposals
 
 ## data
-start #a9e44648f2 proposals:[3] draft:object ui:object view:object
+start #ea89dd91fe proposals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"client":"Harbor Trust","id":"s2","sent":"2026-12-01…#9a2497a9b2
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /proposals: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📑 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/client = "Harbor Trust"
   /draft/id = "s2"
@@ -84,20 +84,20 @@ edit button={"id":"s2"} →edit
   /draft/sent = "2026-12-01"
   /draft/title = "Annual report layout"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/sent = "2026-03-14"
-  headless ok "Done" #8aabe579d4
+  headless ok "Done" #c297595381
 remove button={} toast=["Proposal deleted"]
-  headless ok "Proposal deleted" unchanged
+  headless ok "Proposal deleted" #67e19d7b69
 save button={} toast=["Proposal is required"]
-  headless ok "Proposal is required" unchanged
+  headless ok "Proposal is required" #67e19d7b69
 share button={} native=[["share","📑 Proposals\n• Annual report layout\n• Podcast editing retainer\n• Social media pack"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /proposals/1/won = true
   /view/list/0/won = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#b2bc982f1e → false

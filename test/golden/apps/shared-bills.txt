@@ -1,7 +1,7 @@
 # shared-bills — Shared Bills
 
 ## data
-start #afa51a0720 bills:[3] draft:object ui:object view:object
+start #6ef13c1e3b bills:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bill":"Electricity","id":"s1","payer":"Alex","settl…#498b96cfa6
 computed /view/s/count = 3
 computed /view/s/total = 253
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Alex","value":120},{"label":"Jo","value":45…#b4d500ecee
 reload same; reopen same
 without /bills: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/bill = "Electricity"
   /draft/id = "s1"
   /draft/payer = "Alex"
   /draft/total = 120
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Bill deleted"]
-  headless ok "Bill deleted" unchanged
+  headless ok "Bill deleted" #67e19d7b69
 save button={} toast=["Bill is required"]
-  headless ok "Bill is required" unchanged
+  headless ok "Bill is required" #67e19d7b69
 share button={} native=[["share","🧮 Shared Bills\n• Electricity\n• Gas\n• Internet"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /bills/0/settled = true
   /view/list/0/settled = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🧮 Sha…#fa101e4879 → "🧮 Shared Bills\n• Electricity\n• Gas\n• Internet"

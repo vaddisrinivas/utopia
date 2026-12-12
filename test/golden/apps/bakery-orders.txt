@@ -1,7 +1,7 @@
 # bakery-orders — Bakery Orders
 
 ## data
-start #6845148045 orders:[3] draft:object ui:object view:object
+start #e0de6119cc orders:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"collected":false,"customer":"Lena","id":"s1","picku…#d98c329a3d
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Cake","value":1},{"label":"Pastry box","val…#55cf0cae08
 reload same; reopen same
 without /orders: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥐 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/customer = "Lena"
   /draft/id = "s1"
@@ -95,22 +95,22 @@ edit button={"id":"s1"} →edit
   /draft/product = "Cake"
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/pickup = "2026-03-14"
-  headless ok "Done" #62ffc3796a
+  headless ok "Done" #a00a0db957
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Order deleted"]
-  headless ok "Order deleted" unchanged
+  headless ok "Order deleted" #67e19d7b69
 save button={} toast=["Customer is required"]
-  headless ok "Customer is required" unchanged
+  headless ok "Customer is required" #67e19d7b69
 share button={} native=[["share","🥐 Bakery Orders\n• Lena\n• Office Co.\n• Dan"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /orders/0/collected = true
   /view/list/0/collected = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#c49374b9cc → false

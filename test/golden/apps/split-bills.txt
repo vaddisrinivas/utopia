@@ -1,495 +1,871 @@
-# split-bills — Split Bills
+# split-bills — Split
 
 ## data
-start #5a7d7279aa people:[4] groups:[2] settings:object expenses:[5] debts:[9] payments:[1] draft:object pay:object ui:object view:object
-computed /view/openDebts = [{"amount":42,"creditor":"Sam","debtor":"Me","dueDate"…#a1d783677a
-computed /view/debtList = [{"amount":29.33,"creditor":"Me","debtor":"Jo","dueDat…#b4711d71ab
-computed /view/overdue = []
-computed /view/dueNext = []
-computed /view/overdueCount = 0
-computed /view/dueSoonCount = 0
-computed /view/openDebtCount = 7
-computed /view/debtCount = 9
-computed /view/debtProgressMax = 9
-computed /view/s/myNet = 75.86
-computed /view/s/iOwe = 0
-computed /view/s/owed = 75.86
-computed /view/s/open = 7
-computed /view/inGroup = [{"amount":126,"base":126,"cat":"Food","currency":"USD…#07d0a776c3
-computed /view/list = [{"amount":36,"base":36,"cat":"Travel","currency":"USD…#2b236a2885
-computed /view/s/groupTotal = 433.6
-computed /view/s/groupCount = 5
-computed /view/byCat = [{"label":"Fun","value":183.6},{"label":"Food","value"…#0b21961685
-computed /view/byPayer = [{"label":"Me","value":217.6},{"label":"Sam","value":1…#9144d7ceb2
-computed /view/chart = [{"label":"Me","value":60},{"label":"Alex","value":136…#d5bcf5aa26
-computed /view/payments = [{"amount":20,"date":"2026-12-06","from":"Alex","id":"…#e46686b833
-computed /view/draftBase = 0
-computed /view/draftPeopleCount = 2
-computed /view/draftShare = 0
-computed /view/draftSharesTotal = 0
-computed /view/actionText = "No urgent debts. Add a new shared cost when it happens."
+start #78944fb760 settings:object cats:[10] groups:[3] people:[11] expenses:[15] splits:[51] debts:[40] comments:[2] activity:[4] rates:[1] draft:object pay:object gdraft:object quick:object ui:object view:object $version:number $me:object
+computed /view/grp = "Lisbon trip"
+computed /view/g = {"archived":false,"budget":1200,"currency":"EUR","emoj…#51711657c3
+computed /view/cur = "EUR"
+computed /view/groupChips = [{"archived":false,"budget":1200,"currency":"EUR","emo…#f0c497c65b
+computed /view/members = [{"group":"Lisbon trip","id":"p1","label":"Me","value"…#5e2e9b05da
+computed /view/nMembers = 4
+computed /view/share = ∅
+computed /view/me = "Me"
+computed /view/inGroup = [{"amount":240,"base":240,"cat":"Stay","currency":"EUR…#a3211fac36
+computed /view/list = [{"amount":90,"base":90,"cat":"Fun","currency":"EUR","…#34914f884c
+computed /view/total = 547.3
+computed /view/count = 7
+computed /view/mine = 166.32
+computed /view/paid = 66
+computed /view/meNet = -100.32
+computed /view/heroLine = "You owe €100.32"
+computed /view/heroSub = "Group spent €547.30 · your share €166.32"
+computed /view/emptyOn = []
+computed /view/byCat = [{"label":"Stay","value":240},{"label":"Fun","value":1…#36d82461ca
+computed /view/byPayer = [{"label":"Ana","value":258},{"label":"Ben","value":18…#d3efbb190f
+computed /view/byPerson = [{"label":"Me","value":166.32},{"label":"Ben","value":…#fbbe823251
+computed /view/trend = [{"label":"3/8","value":0},{"label":"3/9","value":0},{…#8881083a1e
+computed /view/payments = [{"amount":-40,"creditor":"Ana","date":"2026-12-12","d…#e16f5ffff9
+computed /view/feed = [{"group":"Lisbon trip","icon":"🧾","id":"a1","text":"A…#9cc8a94e77
+computed /view/dueAll = []
+computed /view/due = []
+computed /view/dueN = 0
+computed /view/dueOn = []
+computed /view/isTrip = [{"k":1}]
+computed /view/hasBudget = [{"k":1}]
+computed /view/tripDays = 5
+computed /view/budgetLeft = 652.7
+computed /view/budgetLine = "€652.70 left of €1,200.00"
+computed /view/perDay = " · about €109.46 a day"
+computed /view/budgetMax = 1200
+computed /view/dcur = "USD"
+computed /view/foreign = true
+computed /view/rateOn = [{"k":1}]
+computed /view/known = 0.92
+computed /view/rate = 0.92
+computed /view/dbase = 0
+computed /view/method = "equal"
+computed /view/eqOn = [{"k":1}]
+computed /view/wOn = []
+computed /view/photoOn = []
+computed /view/nOn = 0
+computed /view/wsum = 0
+computed /view/wUnit = " shares"
+computed /view/wHint = "0.00 shares in total"
+computed /view/eachHint = ""
+computed /view/err = "Add what it was for."
+computed /view/payErr = "Choose who paid."
+computed /view/x = {"amount":240,"base":240,"cat":"Stay","currency":"EUR"…#2762be4f1b
+computed /view/xSplits = [{"exp":"e1","group":"Lisbon trip","id":"s1","name":"M…#a824abc552
+computed /view/xComments = [{"exp":"e3","group":"Lisbon trip","id":"c1","text":"W…#95459632c6
+computed /view/xMine = 899.35
+computed /view/qTip = 0
+computed /view/qTotal = 0
+computed /view/qEach = 0
+computed /view/gTrip = []
+computed /view/archived = []
+computed /view/xPhoto = []
+computed /view/confirmOn = []
+computed /view/editOn = []
+computed /view/gEditOn = []
+computed /view/gNewOn = [{"k":1}]
+computed /view/gConfirmOn = []
 reload same; reopen same
-without /people: filled
-migrate 0→1: /$golden = 64; /$version = 1
+without /settings: filled
+migrate 0→1: none
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🍕 Split Bills" weight=1
-      Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share the settle-up plan"}
-        Icon#b_share_i name="share"
+      Text#title text="# 💸 Split" weight=1
+      Button#b_groups @accessibility={"label":"Manage groups and people"} action=groups{} variant="borderless"
+        Text#b_groups_t text="Groups"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Expense"
-    Row#sharebar align="center"
-      List#sharebar__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar__bt text="👥 Invite"
-    Row#stats align="center"
-      Stat#st_owe label="I owe" value="$0.00"
-      Stat#st_owed label="Owed to me" value="$75.86"
-      Stat#st_open label="Open debts" value=7
-    Card#action_card
-      Column#action_body
-        Text#action_label text="### What to do now"
-        Text#action_text text="No urgent debts. Add a new shared cost when it happens."
-        Progress#action_progress label="7 of 9 debts still open" value=7 max=9
-    Tabs#tabs tabs=["Balances","Expenses","Charts"]
-      tab 0:
-        Column#tab_bal
-          Row#bal_h align="center"
-            Text#bal_t text="### Balances" weight=1
-            Button#b_people action=people{} variant="borderless" @accessibility={"label":"Edit people and groups"}
-              Text#b_people_t text="People"
-          List#bal_list
-            rows /people ×4
-              Row#p_row align="center"
-                Avatar#p_av name="Me" size=32
-                Text#p_name text="**Me**" weight=1
-                Badge#p_badge text="$75.86" tone="good"
-              … 3 more rows #ec7f167fb9
-          Text#bal_note text="Plus: owed money back. Minus: owes the group. Counts …#75c9f93590 variant="caption"
+    ChoicePicker#chips @accessibility={"label":"Group"} direction="horizontal" displayStyle="chips" options=[{"archived":false,"budget":1200,"currency":"EUR","emo…#f0c497c65b value="Lisbon trip" variant="mutuallyExclusive"
+    Gradient#hero colors=["#5eead4","#93c5fd"]
+      Column#hero_col
+        Text#hero_k color="onFill" text="✈️ Lisbon trip · 4 people · EUR" variant="caption"
+        Text#hero_v color="onFill" text="# You owe €100.32"
+        Text#hero_s color="onFill" text="Group spent €547.30 · your share €166.32" variant="caption"
+        Row#hero_row align="center" justify="start"
           Button#b_settle action=settle_up{} variant="primary"
             Text#b_settle_t text="⚖️ Settle up"
-          Text#debts_h text="### Who owes whom"
-          List#debt_list
-            rows /view/debtList ×7
-              Card#debt_row
-                Column#debt_body
-                  Row#debt_top align="center"
-                    Text#debt_sentence text="**Jo owes you**" weight=1
-                    Text#debt_amount text="$29.33"
-                  Text#debt_meta text="For Cabin groceries · due Dec 5" variant="caption"
-                  Row#debt_actions align="center"
-                    Badge#debt_status text="Open" tone="accent" weight=1
-                    Button#debt_nudge action=nudge{"amount":29.33,"creditor":"Me","debtor":"Jo",…#32aa8573c0 variant="borderless"
-                      Text#debt_nudge_t text="Nudge"
-                    Button#debt_paid action=toggle_debt{"id":"d3","settled":false}
-                      Text#debt_paid_t text="Mark paid"
-              … 6 more rows #3df5ad17ff
-          Text#empty_debts text="" variant="caption"
+    Row#stats align="center"
+      Stat#st_total currency="EUR" label="Group spent" value=547.3
+      Stat#st_mine currency="EUR" label="Your share" value=166.32
+    List#emptyL
+      rows /view/emptyOn ×0
+    List#dueL
+      rows /view/dueOn ×0
+    List#tripL
+      rows /view/isTrip ×1
+        Card#trip_card
+          Column#trip_col
+            Text#trip_h text="✈️ Lisbon trip · Dec 8 to Dec 12"
+            Text#trip_s text="€547.30 spent in total · about €109.46 a day" variant="caption"
+            List#bud_l
+              rows /view/hasBudget ×1
+                Column#bud_col
+                  Progress#bud_p label="Trip budget" max=1200 value=547.3
+                  Text#bud_t text="€652.70 left of €1,200.00" variant="caption"
+    Tabs#tabs tabs=["Balances","Expenses","Activity","Stats","Quick split"]
+      tab 0:
+        Column#t_bal
+          Text#bal_h text="### Who owes whom"
+          List#bal_list
+            rows /view/members ×4
+              Row#m_row align="center"
+                Avatar#m_av name="Me" size=36
+                Column#m_col weight=1
+                  Text#m_name text="**Me** (you)"
+                  Text#m_note text=∅ variant="caption"
+                Badge#m_badge text=∅ tone=∅
+                Button#m_nudge @accessibility={"label":"Send a reminder to this person"} action=nudge{"name":"Me"} variant="borderless"
+                  Icon#m_nudge_i name="send"
+              … 3 more rows #9daa96c5a9
+          Text#bal_note text="Plus: gets money back. Minus: owes the group. Recorde…#630afc39b2 variant="caption"
+          Button#b_settle2 action=settle_up{} variant="primary"
+            Text#b_settle2_t text="⚖️ Settle up"
+          Text#pay_h text="### Payments"
+          List#pay_list
+            rows /view/payments ×1
+              Row#pay_row align="center"
+                Column#pay_col weight=1
+                  Text#pay_who text=∅
+                  Text#pay_meta text="Dec 12 · Cash at the airport" variant="caption"
+                Text#pay_amt text="**€40.00**"
+                Button#pay_del @accessibility={"label":"Delete this payment"} action=del_payment{"id":"d20"} variant="borderless"
+                  Icon#pay_del_i name="delete"
+          Text#pay_empty text="" variant="caption"
       tab 1:
-        Column#tab_exp
-          Row#gf1 align="center"
-            ChoicePicker#g_pick1 label="Group" variant="mutuallyExclusive" displayStyle="chips" value=[""] options=[{"id":"g1","label":"Friday crew","value":"Friday crew…#7b1788f94f weight=1
-            Button#g_all1 action=all_groups{} variant="borderless"
-              Text#g_all1_t text="All"
-          TextField#search label="Search" variant="shortText" value="" placeholder="Find an expense…"
-          List#expense_list
-            rows /view/list ×5
-              Card#expense_row
-                Column#expense_body
-                  Row#expense_top align="center"
-                    Text#expense_name text="**Airport taxi**" weight=1
-                    Text#expense_total text="**$36.00**"
-                  Text#expense_meta text="Paid by Jo · Cabin trip · Dec 6" variant="caption"
-                  Row#expense_bottom align="center"
-                    Badge#expense_cat text="Travel" tone="accent"
-                    Text#expense_status text="Due Dec 8" variant="caption" weight=1
-                    Button#expense_settle action=settle_expense{"expKey":"k-taxi","id":"e4","settled":false}
-                      Text#expense_settle_t text="Settle all"
-                    Button#expense_edit action=edit{"id":"e4"} variant="borderless" @accessibility={"label":"Edit expense"}
-                      Text#expense_edit_t text="Edit"
-              … 4 more rows #532fb9d69b
-          Text#empty_expenses text="" variant="caption"
+        Column#t_exp
+          TextField#x_search label="Search" placeholder="Find an expense…" value=0 variant="shortText"
+          ChoicePicker#x_cats @accessibility={"label":"Category"} direction="horizontal" displayStyle="chips" options=[{"label":"All","value":""},{"label":"🍽️ Food","value"…#975deac774 value="" variant="mutuallyExclusive"
+          List#x_list
+            rows /view/list ×7
+              Card#x_row
+                Row#x_body align="center"
+                  Text#x_ico text=∅
+                  Column#x_info weight=1
+                    Text#x_what text="**Surf lesson**"
+                    Text#x_meta text=∅ variant="caption"
+                    Text#x_you color=∅ text=∅ variant="caption"
+                  Text#x_amt text="**€90.00**"
+                  Button#x_open @accessibility={"label":"Open this expense"} action=open_x{"id":"e7"} variant="borderless"
+                    Icon#x_open_i name="chevron-right"
+              … 6 more rows #822d66a5b3
+          Text#x_empty text="" variant="caption"
       tab 2:
-        Column#tab_ch
-          Row#gf2 align="center"
-            ChoicePicker#g_pick2 label="Group" variant="mutuallyExclusive" displayStyle="chips" value=[""] options=[{"id":"g1","label":"Friday crew","value":"Friday crew…#7b1788f94f weight=1
-            Button#g_all2 action=all_groups{} variant="borderless"
-              Text#g_all2_t text="All"
-          Row#ch_stats align="center"
-            Stat#ch_total label="Spent" value="$433.60"
-            Stat#ch_count label="Expenses" value=5
-          Card#ch_cat_card
-            Plot#ch_cat variant="donut" title="By category" data=[{"label":"Fun","value":183.6},{"label":"Food","value"…#0b21961685
-          Card#ch_pay_card
-            Plot#ch_pay variant="bar" title="Who paid" data=[{"label":"Me","value":217.6},{"label":"Sam","value":1…#9144d7ceb2
-          Card#ch_owe_card
-            Plot#ch_owe variant="bar" title="Open debts by who owes" data=[{"label":"Me","value":60},{"label":"Alex","value":136…#d5bcf5aa26
-          Text#ch_empty text="" variant="caption"
+        Column#t_act
+          Text#a_h text="### Activity"
+          List#a_list
+            rows /view/feed ×2
+              Row#a_row align="center"
+                Text#a_ico text="🧾"
+                Column#a_col weight=1
+                  Text#a_txt text="Ana added Hostel, 4 nights"
+                  Text#a_when text="" variant="caption"
+              … 1 more rows #564d64097e
+          Text#a_empty text="" variant="caption"
+      tab 3:
+        Column#t_stats
+          Card#s_card_cat
+            Plot#s_cat data=[{"label":"Stay","value":240},{"label":"Fun","value":1…#36d82461ca title="Spending by category" variant="donut"
+          Card#s_card_pay
+            Plot#s_pay data=[{"label":"Ana","value":258},{"label":"Ben","value":18…#d3efbb190f title="Who paid" variant="bar"
+          Card#s_card_person
+            Plot#s_person data=[{"label":"Me","value":166.32},{"label":"Ben","value":…#fbbe823251 title="Who it was for (each person's share)" variant="bar"
+          Card#s_card_trend
+            Plot#s_trend data=[{"label":"3/8","value":0},{"label":"3/9","value":0},{…#8881083a1e title="Daily spend, last 2 weeks" variant="bar"
+          Text#s_empty text="" variant="caption"
+          Button#s_export action=export_csv{} variant="borderless"
+            Text#s_export_t text="Export this group as CSV"
+      tab 4:
+        Column#t_quick
+          Text#q_h text="### Tip and split"
+          Text#q_note text="For one bill on the spot. Nothing is saved until you …#cb7c484d0e variant="caption"
+          TextField#q_bill label="Bill" value=0 variant="number"
+          Row#q_tips align="center"
+            Button#q_t0 action=q_tip{"t":0} variant="borderless"
+              Text#q_t0_t text="0%"
+            Button#q_t10 action=q_tip{"t":10} variant="borderless"
+              Text#q_t10_t text="10%"
+            Button#q_t15 action=q_tip{"t":15} variant="borderless"
+              Text#q_t15_t text="15%"
+            Button#q_t18 action=q_tip{"t":18} variant="primary"
+              Text#q_t18_t text="18%"
+            Button#q_t20 action=q_tip{"t":20} variant="borderless"
+              Text#q_t20_t text="20%"
+            Button#q_t25 action=q_tip{"t":25} variant="borderless"
+              Text#q_t25_t text="25%"
+          TextField#q_tipf label="Tip %" value=18 variant="number"
+          Row#q_ppl align="center"
+            Button#q_pl @accessibility={"label":"One fewer person"} action=q_less{} variant="borderless"
+              Text#q_pl_t text="−"
+            Text#q_pn align="center" text="**2 people**" weight=1
+            Button#q_pm @accessibility={"label":"One more person"} action=q_more{} variant="borderless"
+              Text#q_pm_t text="+"
+          CheckBox#q_round label="Round the total up" value=false variant="switch"
+          Row#q_stats align="center"
+            Stat#qs_tip currency="EUR" label="Tip" value=0
+            Stat#qs_total currency="EUR" label="Total" value=0
+            Stat#qs_each currency="EUR" label="Each pays" value=0
+          Row#q_row align="center"
+            Button#q_add action=q_add{} variant="primary"
+              Text#q_add_t text="Add to this group"
+            Button#q_share action=q_share{} variant="borderless"
+              Text#q_share_t text="Share result"
 
 ## screen add
   Column#root
-    Text#t text="## Add expense"
-    TextField#in_what label="Expense name" variant="shortText" value="" placeholder="e.g. Pizza after soccer" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#2f6f563da6
-    TextField#in_amount label="Total amount" variant="number" value=0 placeholder="Must be more than 0" @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#f2d44979ac
-    ChoicePicker#in_cur label="Currency" variant="mutuallyExclusive" displayStyle="chips" value=["USD"] options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#9ae5181b94
-    TextField#in_rate label="Rate: 1 USD in USD" variant="number" value=1 placeholder="1"
-    Text#conv text="= $0.00 in USD. Debts are kept in USD." variant="caption"
-    ChoicePicker#in_payer label="Who paid?" variant="mutuallyExclusive" displayStyle="chips" value=["Me"] options=[{"id":"p1","label":"Me","value":"Me"},{"id":"p2","lab…#4679b810f1
-    ChoicePicker#in_group label="Group" variant="mutuallyExclusive" displayStyle="chips" value=[""] options=[{"id":"g1","label":"Friday crew","value":"Friday crew…#7b1788f94f
-    ChoicePicker#in_cat label="Category" variant="mutuallyExclusive" displayStyle="chips" value=["Food"] options=[{"label":"🍽️ Food","value":"Food"},{"label":"🛒 Grocer…#bbeb1067bf
-    DateTimeInput#in_date label="Date" value="2026-12-07" enableDate=true enableTime=false
-    DateTimeInput#in_due label="Pay back by" value="2026-12-09" enableDate=true enableTime=false
-    ChoicePicker#in_split label="Split" variant="mutuallyExclusive" displayStyle="chips" value=["equal"] options=[{"label":"Equally","value":"equal"},{"label":"By shar…#bd7e744907
-    Card#eq_card
-      Column#eq_body
-        Text#eq_h text="**Equally** ✓ who shared it?"
-        ChoicePicker#in_people label="People" variant="multipleSelection" displayStyle="checkbox" value=["Me","Alex"] options=[{"id":"p1","label":"Me","value":"Me"},{"id":"p2","lab…#4679b810f1
-        Text#eq_prev text="Each of 2 pays $0.00. The payer is not charged." variant="caption"
-    Card#sh_card
-      Column#sh_body
-        Text#sh_h text="By shares: not in use. Pick “By shares or amounts” above."
-        List#sh_list
-          rows /draft/shares ×0
-        Text#sh_tot text="Shares total 0. Each owes total × share ÷ total shares." variant="caption"
-    Card#photo_card
-      Column#photo_body
-        Image#photo_img variant="mediumFeature" url="" description="Receipt photo"
-        Button#b_photo action=photo{}
-          Text#b_photo_t text="🧾 Receipt photo"
-    CheckBox#in_settled label="Already settled" value=false
-    Button#save action=save{} variant="primary"
-      Text#save_t text="Save expense"
-    Button#del action=remove{} variant="borderless"
-      Text#del_t text=""
-    Button#cancel action=cancel{} variant="borderless"
-      Text#cancel_t text="Cancel"
+    Row#head align="center"
+      Text#title text="# New expense" weight=1
+      Button#b_cancel action=cancel{} variant="borderless"
+        Text#b_cancel_t text="Cancel"
+    TextField#what label="What was it for?" placeholder="Dinner, taxi, tickets…" value="" variant="shortText"
+    Row#amt_row align="center"
+      TextField#amt label="Amount (USD)" value=0 variant="number" weight=1
+    Text#cur_h text="**Currency**"
+    ChoicePicker#cur @accessibility={"label":"Currency"} direction="horizontal" displayStyle="chips" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#2c2bf3f8dc value="USD" variant="mutuallyExclusive"
+    List#rateL
+      rows /view/rateOn ×1
+        Column#rate_col
+          TextField#rate_f label="Rate: 1 USD = ? EUR" value=0 variant="number"
+          Text#rate_h text="Blank uses your last rate, 0.92. Counted as €0.00." variant="caption"
+    Text#paid_h text="**Paid by** (pick two or more to split the payment)"
+    ChoicePicker#payer @accessibility={"label":"Paid by"} direction="horizontal" displayStyle="chips" options=[{"group":"Lisbon trip","id":"p1","label":"Me","value"…#5e2e9b05da value="Me" variant="multipleSelection"
+    DateTimeInput#date enableDate=true label="Date" value=""
+    Text#cat_h text="**Category**"
+    ChoicePicker#cat @accessibility={"label":"Category"} direction="horizontal" displayStyle="chips" options=[{"label":"🍽️ Food","value":"Food"},{"label":"🛒 Grocer…#93df2f6d84 value="Food" variant="mutuallyExclusive"
+    Text#split_h text="**Split**"
+    Row#methods align="center" justify="spaceBetween"
+      Button#mt_equal action=method{"m":"equal"} variant="primary"
+        Text#mt_equal_t text="Equal"
+      Button#mt_shares action=method{"m":"shares"} variant="borderless"
+        Text#mt_shares_t text="Shares"
+      Button#mt_percent action=method{"m":"percent"} variant="borderless"
+        Text#mt_percent_t text="Percent"
+      Button#mt_exact action=method{"m":"exact"} variant="borderless"
+        Text#mt_exact_t text="Exact"
+    List#eqL
+      rows /view/eqOn ×1
+        Column#eq_col
+          List#eq_list
+            rows /draft/rows ×0
+          Row#eq_row align="center"
+            Button#eq_all action=rows_all{} variant="borderless"
+              Text#eq_all_t text="Everyone"
+            Button#eq_none action=rows_none{} variant="borderless"
+              Text#eq_none_t text="No one"
+    List#wL
+      rows /view/wOn ×0
+    Text#hint text="" variant="caption"
+    TextField#note label="Note (optional)" value="" variant="longText"
+    List#photoL
+      rows /view/photoOn ×0
+    Button#b_photo action=photo{} variant="borderless"
+      Text#b_photo_t text="🧾 Add or change the receipt photo"
+    Text#rep_h text="**Repeat**"
+    ChoicePicker#repeat @accessibility={"label":"Repeat"} direction="horizontal" displayStyle="chips" options=[{"label":"Never","value":""},{"label":"Every week","v…#1d78f151b3 value="" variant="mutuallyExclusive"
+    Text#err color="danger" text="" variant="caption"
+    Column#actions
+      Button#b_save action=save{} variant="primary"
+        Text#b_save_t text="Save expense"
+      List#delL
+        rows /view/editOn ×0
+
+## screen expense
+  Column#root
+    Row#head align="center"
+      Text#title text=∅ weight=1
+      Button#b_back action=done{} variant="borderless"
+        Text#b_back_t text="Done"
+    Card#hero
+      Column#hero_col
+        Text#hero_amt text="# €240.00"
+        Text#hero_sub text=∅ variant="caption"
+    Text#meta text=∅ variant="caption"
+    Text#note text=""
+    List#photoL
+      rows /view/xPhoto ×0
+    Text#split_h text="### Who pays what"
+    List#sp_list
+      rows /view/xSplits ×51
+        Row#sp_row align="center"
+          Avatar#sp_av name="Me" size=28
+          Text#sp_name text=∅ weight=1
+          Text#sp_amt text="**€60.00**"
+        … 50 more rows #734c30bea7
+    Text#com_h text="### Comments"
+    List#com_list
+      rows /view/xComments ×2
+        Row#com_row align="center"
+          Column#com_col weight=1
+            Text#com_who text="Ana · " variant="caption"
+            Text#com_txt text="Worth every cent. Best grilled fish!"
+          Button#com_del @accessibility={"label":"Delete this comment"} action=del_comment{"id":"c1"} variant="borderless"
+            Icon#com_del_i name="delete"
+        … 1 more rows #cb0efd9d48
+    Text#com_empty text="" variant="caption"
+    TextField#com_f label="Add a comment" value="" variant="shortText"
+    Button#com_b action=comment_add{} variant="primary"
+      Text#com_b_t text="Post comment"
+    Row#actions align="center" justify="start"
+      Button#b_edit action=edit{"id":""}
+        Text#b_edit_t text="Edit"
+      Button#b_ask action=ask_delete{} variant="borderless"
+        Text#b_ask_t text="Delete…"
+    List#confirm
+      rows /view/confirmOn ×0
 
 ## screen settle
   Column#root
-    Text#t text="## ⚖️ Settle up"
-    Text#sub text="The fewest payments that square everyone, from open d…#9512a6bf6f variant="caption"
+    Row#head align="center"
+      Text#title text="# ⚖️ Settle up" weight=1
+      Button#b_done action=done{} variant="borderless"
+        Text#b_done_t text="Done"
+    Text#sub text="Lisbon trip · fewest payments" variant="caption"
+    Card#hero
+      Text#hero_t text="✅ Everyone is square. Nothing to pay."
     List#plan_list
       rows /ui/plan ×0
-    Text#plan_empty text="Everyone is square. Nothing to pay." variant="caption"
-    Button#b_pay action=pay_new{}
-      Text#b_pay_t text="+ Record a payment"
-    Text#pay_h text="### Payments"
-    List#pay_list
-      rows /view/payments ×1
-        Card#py_row
-          Row#py_body align="center"
-            Column#py_info weight=1
-              Text#py_text text="**Alex paid you**"
-              Text#py_meta text="Dec 6 · Cash at the cabin" variant="caption"
-            Text#py_amt text="$20.00"
-            Button#py_del variant="borderless" action=del_payment{"id":"pay1"} @accessibility={"label":"Delete payment"}
-              Icon#py_del_i name="delete"
-    Text#pay_empty text="" variant="caption"
-    Button#done action=done{} variant="borderless"
-      Text#done_t text="Done"
+    Text#plan_empty text="" variant="caption"
+    Confetti#conf when=true
+    Column#row
+      Button#b_pay action=pay_new{} variant="borderless"
+        Text#b_pay_t text="Record another payment"
+      Button#b_share action=share_plan{} variant="borderless"
+        Text#b_share_t text="Share the plan"
+    Text#note text="Paid adds a payment to the group, so every balance mo…#2747d5e029 variant="caption"
+    CheckBox#mode action=toggle_simplify{} label="Fewest payments (simplify debts)" value=true variant="switch"
 
 ## screen pay
   Column#root
-    Text#t text="## Record a payment"
-    Text#sub text="Money paid back outside the plan. It moves both balances." variant="caption"
-    ChoicePicker#in_from label="Who paid?" variant="mutuallyExclusive" displayStyle="chips" value=["Me"] options=[{"id":"p1","label":"Me","value":"Me"},{"id":"p2","lab…#4679b810f1
-    ChoicePicker#in_to label="Who got it?" variant="mutuallyExclusive" displayStyle="chips" value=[] options=[{"id":"p1","label":"Me","value":"Me"},{"id":"p2","lab…#4679b810f1
-    TextField#in_amt label="Amount (USD)" variant="number" value=0 @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#f2d44979ac
-    DateTimeInput#in_date label="Date" value="2026-12-07" enableDate=true enableTime=false
-    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Bank transfer"
-    Button#save action=save_payment{} variant="primary"
-      Text#save_t text="Save payment"
-    Button#cancel action=done{} variant="borderless"
-      Text#cancel_t text="Cancel"
+    Row#head align="center"
+      Text#title text="# Record a payment" weight=1
+      Button#b_cancel action=cancel_pay{} variant="borderless"
+        Text#b_cancel_t text="Cancel"
+    Text#from_h text="**Who paid**"
+    ChoicePicker#from @accessibility={"label":"Who paid"} direction="horizontal" displayStyle="chips" options=[{"group":"Lisbon trip","id":"p1","label":"Me","value"…#5e2e9b05da value="" variant="mutuallyExclusive"
+    Text#to_h text="**Who got the money**"
+    ChoicePicker#to @accessibility={"label":"Who got the money"} direction="horizontal" displayStyle="chips" options=[{"group":"Lisbon trip","id":"p1","label":"Me","value"…#5e2e9b05da value="" variant="mutuallyExclusive"
+    TextField#amt label="Amount (EUR)" value=0 variant="number"
+    DateTimeInput#date enableDate=true label="Date" value=""
+    TextField#note label="Note (optional)" placeholder="Cash, bank transfer…" value="" variant="shortText"
+    Text#err color="danger" text="" variant="caption"
+    Row#row align="center"
+      Button#b_save action=save_payment{} variant="primary"
+        Text#b_save_t text="Save payment"
 
-## screen people
+## screen groups
   Column#root
-    Text#t text="## People & groups"
-    ChoicePicker#in_base label="Debts are kept in" variant="mutuallyExclusive" displayStyle="chips" value=["USD"] options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#9ae5181b94
-    Text#base_note text="Expenses in other currencies are converted with the r…#3aab958e7e variant="caption"
-    Text#ppl_h text="### People"
-    List#ppl_list
-      rows /people ×4
-        Row#pp_row align="center"
-          Avatar#pp_av name="Me" size=32
-          Text#pp_name text="Me" weight=1
-          Button#pp_del variant="borderless" action=del_person{"id":"p1","value":"Me"} @accessibility={"label":"Remove person"}
-            Icon#pp_del_i name="delete"
-        … 3 more rows #ea5a2a6d46
-    Row#add_p align="center"
-      TextField#in_person label="New person" variant="shortText" value="" placeholder="First name" weight=1
-      Button#b_add_p action=add_person{}
-        Text#b_add_p_t text="Add"
-    Text#grp_h text="### Groups and trips"
-    List#grp_list
-      rows /groups ×2
-        Row#gr_row align="center"
-          Text#gr_name text="Friday crew" weight=1
-          Button#gr_del variant="borderless" action=del_group{"id":"g1","value":"Friday crew"} @accessibility={"label":"Remove group"}
-            Icon#gr_del_i name="delete"
-        … 1 more rows #1e513fad4c
-    Text#grp_empty text="" variant="caption"
-    Row#add_g align="center"
-      TextField#in_group label="New group" variant="shortText" value="" placeholder="e.g. Ski trip" weight=1
-      Button#b_add_g action=add_group{}
-        Text#b_add_g_t text="Add"
-    Button#done action=done{} variant="primary"
-      Text#done_t text="Done"
+    Row#head align="center"
+      Text#title text="# Groups" weight=1
+      Button#b_done action=done{} variant="borderless"
+        Text#b_done_t text="Done"
+    Text#sub text="A group is a trip, a flat, a night out. Each has its …#506fd29bde variant="caption"
+    List#list
+      rows /view/groupChips ×3
+        Card#g_row
+          Row#g_body align="center"
+            Text#g_ico text="✈️"
+            Column#g_col weight=1
+              Text#g_name text="**Lisbon trip**"
+              Text#g_meta text="Trip · EUR · 4 people" variant="caption"
+            Button#g_open action=group_open{"v":"Lisbon trip"} variant="primary"
+              Text#g_open_t text="Open"
+            Button#g_edit @accessibility={"label":"Edit this group"} action=group_edit{"id":"g1"} variant="borderless"
+              Icon#g_edit_i name="edit"
+        … 2 more rows #608ad015d9
+    Button#b_new action=group_new{} variant="primary"
+      Text#b_new_t text="+ New group"
+    Text#arch_h text="" variant="caption"
+    List#arch_list
+      rows /view/archived ×0
+
+## screen group
+  Column#root
+    Row#head align="center"
+      Text#title text="# New group" weight=1
+      Button#b_cancel action=group_cancel{} variant="borderless"
+        Text#b_cancel_t text="Cancel"
+    List#nameL
+      rows /view/gNewOn ×1
+        TextField#name label="Group name" placeholder="Lisbon trip, Flat 12…" value="" variant="shortText"
+    List#nameE
+      rows /view/gEditOn ×0
+    Text#emoji_h text="**Icon**"
+    ChoicePicker#emoji @accessibility={"label":"Icon"} direction="horizontal" displayStyle="chips" options=[{"label":"👥","value":"👥"},{"label":"🏠","value":"🏠"},{…#5551ed675f value="👥" variant="mutuallyExclusive"
+    Text#kind_h text="**Kind**"
+    ChoicePicker#kind @accessibility={"label":"Kind"} direction="horizontal" displayStyle="chips" options=[{"label":"Friends","value":"Friends"},{"label":"Home"…#f83c0e76a0 value="Friends" variant="mutuallyExclusive"
+    Text#cur_h text="**Currency of the group**"
+    ChoicePicker#cur @accessibility={"label":"Currency"} direction="horizontal" displayStyle="chips" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#2c2bf3f8dc value="USD" variant="mutuallyExclusive"
+    List#tripL
+      rows /view/gTrip ×0
+    Text#mem_h text="### People"
+    List#mem_list
+      rows /gdraft/members ×0
+    Row#mem_row align="center"
+      TextField#mem_f label="Add a person" placeholder="Name" value="" variant="shortText" weight=1
+      Button#mem_add action=member_add{} variant="primary"
+        Text#mem_add_t text="Add"
+    Text#err color="danger" text="" variant="caption"
+    Row#row align="center"
+      Button#b_save action=group_save{} variant="primary"
+        Text#b_save_t text="Save group"
+    List#danger
+      rows /view/gEditOn ×0
 
 ## actions
-add_group button={} toast=["Type a group name first."]
-  /ui/err = "Type a group name first."
-  headless ok "Type a group name first." #6799d0913a
-add_person button={} toast=["Type a name first."]
-  /ui/err = "Type a name first."
-  headless ok "Type a name first." #fd58fd3b5a
-all_groups button={}
-  headless ok "Done" unchanged
+ask_delete button={}
+  /ui/confirm = true
+  /view/confirmOn = [{"k":1}]
+  headless ok "Done" #1c46912e4c
+ask_delete2 args={} →expense
+  /ui/confirm = true
+  /view/confirmOn = [{"k":1}]
+  headless ok "Done" #1c46912e4c
+build_plan args={}
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#a80f5031c7
+  /ui/cur2 = 3.86
+  /ui/d = "Cy"
+  /ui/pay = 3.86
+  /ui/plan = [{"amount":100.32,"at":"2026-03-14T15:09:26.000Z","fro…#38acb1cc76
+  headless ok "Done" #a5a5ab97eb
 cancel button={}
-  headless ok "Done" unchanged
-del_group button={"id":"g1","value":"Friday crew"} toast=["Expenses still use Friday crew."]
-  headless ok "Group removed." unchanged
-del_payment button={"id":"pay1"} toast=["Payment removed."]
-  /payments = []
+  headless ok "Done" #67e19d7b69
+cancel_pay button={}
+  headless ok "Done" #67e19d7b69
+comment_add button={} toast=["Write a comment first."]
+  headless ok "Write a comment first." #67e19d7b69
+del_comment button={"id":"c1"}
+  /comments = [{"exp":"e3","group":"Lisbon trip","id":"c2","text":"R…#56276ea5e0
+  /view/xComments = [{"exp":"e3","group":"Lisbon trip","id":"c2","text":"R…#56276ea5e0
+  headless ok "Done" #67e19d7b69
+del_payment button={"id":"d20"} toast=["Payment deleted. Balances updated."]
+  /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#a93802e220
+  /debts = [{"amount":60,"creditor":"Ana","date":"2026-12-08","de…#cc75231fec
+  /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#41ca1b2fea
   /view/payments = []
-  /view/s/myNet = 95.86
-  /view/s/owed = 95.86
-  headless ok "Payment removed." unchanged
-del_person button={"id":"p1","value":"Me"} toast=["Me stays: that's you."]
-  /ui/err = "Me stays: that's you."
-  headless ok "Removed." unchanged
-done button={}
-  headless ok "Done" unchanged
-edit button={"id":"e4"} →add
-  /draft/amount = 36
-  /draft/cat/0 = "Travel"
-  /draft/date = "2026-12-06"
-  /draft/dueDate = "2026-12-08"
-  /draft/group/0 = "Cabin trip"
-  /draft/key = "k-taxi"
-  /draft/participants/1 = "Jo"
-  /draft/payer/0 = "Jo"
-  /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#073cdb3c6a
-  /draft/what = "Airport taxi"
-  /ui/editing = "e4"
-  /ui/owed = 18
-  /ui/x/amount = 36
-  /ui/x/base = 36
-  /ui/x/cat = "Travel"
-  /ui/x/currency = "USD"
-  /ui/x/date = "2026-12-06"
-  /ui/x/dueDate = "2026-12-08"
-  /ui/x/expKey = "k-taxi"
-  /ui/x/group = "Cabin trip"
-  /ui/x/id = "e4"
-  /ui/x/participants = ["Me","Jo"]
-  /ui/x/payer = "Jo"
-  /ui/x/photo = ""
-  /ui/x/rate = 1
-  /ui/x/settled = false
-  /ui/x/splitMethod = "equal"
-  /ui/x/what = "Airport taxi"
-  /ui/xb = 36
-  /view/draftBase = 36
-  /view/draftShare = 18
-  /view/draftSharesTotal = 36
-  headless ok "That expense is gone." #d61e24cdb5
-invite button={} native=[["invite",null]]
+  headless ok "Payment deleted. Balances updated." #92fa582ea8
+delete_x args={} toast=["Nothing to delete."]
+  headless ok "Nothing to delete." #67e19d7b69
+done button={} →home
+  headless ok "Done" #67e19d7b69
+edit button={"id":""} →add
+  /draft/amount = 240
+  /draft/cat = "Stay"
+  /draft/currency = "EUR"
+  /draft/date = "2026-12-08"
+  /draft/payer = ["Ana"]
+  /draft/rows = [{"at":"2026-03-14T15:09:26.000Z","id":"308e7a862e4070…#2a03afa7b2
+  /draft/what = "Hostel, 4 nights"
+  /ui/ex/amount = 240
+  /ui/ex/base = 240
+  /ui/ex/cat = "Stay"
+  /ui/ex/currency = "EUR"
+  /ui/ex/date = "2026-12-08"
+  /ui/ex/expKey = "e1"
+  /ui/ex/group = "Lisbon trip"
+  /ui/ex/id = "e1"
+  /ui/ex/next = ""
+  /ui/ex/note = ""
+  /ui/ex/participants = ["Me","Ana","Ben","Cy"]
+  /ui/ex/payer = "Ana"
+  /ui/ex/payers = ["Ana"]
+  /ui/ex/photo = ""
+  /ui/ex/rate = 1
+  /ui/ex/repeat = ""
+  /ui/ex/settled = false
+  /ui/ex/splitMethod = "equal"
+  /ui/ex/what = "Hostel, 4 nights"
+  /view/dbase = 240
+  /view/dcur = "EUR"
+  /view/eachHint = "Each pays about €60.00"
+  /view/err = ""
+  /view/foreign = false
+  /view/known = ∅
+  /view/nOn = 4
+  /view/rate = 1
+  /view/rateOn = []
+  /view/wHint = "146.00 shares in total"
+  /view/wsum = 146
+  headless ok "Done" #d8b0ced014
+export_csv button={} native=[["shareFile",{"mime":"text/csv","name":"split-Lisbon trip.csv","text":"date,what,paid by,amount,currency,in group currency,category\n2026-12-…#b36deb46c2
+  /ui/lines = ["date,what,paid by,amount,currency,in group currency,…#139e4dc6d3
+group_archive args={} →groups toast=["Archived. Bring it back from Groups."]
+  headless ok "Archived. Bring it back from Groups." #67e19d7b69
+group_ask args={}
+  /ui/gconfirm = true
+  /view/gConfirmOn = [{"k":1}]
+  headless ok "Done" #1ff197b6dd
+group_cancel button={}
+  headless ok "Done" #67e19d7b69
+group_delete args={} →groups toast=["Group deleted."]
+  /ui/gv = ∅
+  headless ok "Group deleted." #a08e7b7a9d
+group_edit button={"id":"g1"} →group
+  /gdraft/budget = 1200
+  /gdraft/currency = "EUR"
+  /gdraft/emoji = "✈️"
+  /gdraft/end = "2026-12-12"
+  /gdraft/kind = "Trip"
+  /gdraft/members = [{"at":"2026-03-14T15:09:26.000Z","id":"9cdb624b17aebb…#37f96712f9
+  /gdraft/name = "Lisbon trip"
+  /gdraft/start = "2026-12-08"
+  /ui/gedit = "g1"
+  /ui/gx/archived = false
+  /ui/gx/budget = 1200
+  /ui/gx/currency = "EUR"
+  /ui/gx/emoji = "✈️"
+  /ui/gx/end = "2026-12-12"
+  /ui/gx/id = "g1"
+  /ui/gx/kind = "Trip"
+  /ui/gx/label = "✈️ Lisbon trip"
+  /ui/gx/start = "2026-12-08"
+  /ui/gx/value = "Lisbon trip"
+  /view/gEditOn = [{"k":1}]
+  /view/gNewOn = []
+  /view/gTrip = [{"k":1}]
+  headless ok "Done" #4f4cbeff4e
+group_new button={} →group
+  /gdraft/members = [{"at":"2026-03-14T15:09:26.000Z","id":"b8d811915e0eeb45","label":"Me"}]
+  headless ok "Done" #73a611b0b4
+group_open button={"v":"Lisbon trip"} →home
+  /ui/q = ""
+  headless ok "Done" #52600d9310
+group_save button={} toast=["Give the group a name."]
+  /ui/err = "Give the group a name."
+  headless ok "Give the group a name." #f0b25c4ad8
+group_unarchive args={}
+  headless ok "Done" #67e19d7b69
+groups button={} →groups
+  headless ok "Done" #67e19d7b69
+log args={}
+  /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#dd4af40e4b
+  /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#42f2fdb07c
+  headless ok "Done" #ec0f272ed2
+member_add button={} toast=["Type a name first."]
+  headless ok "Type a name first." #67e19d7b69
+member_del args={}
+  /ui/mx = ∅
+  headless ok "Done" #93a3144797
+method button={"m":"equal"}
+  headless ok "Done" #e9aa4add50
 new button={} →add
+  /draft/currency = "EUR"
   /draft/date = "2026-03-14"
-  /draft/dueDate = "2026-03-17"
-  /draft/key = "2026-03-14T15:09:26.000Z"
-  /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#5c24fb22fb
-  /view/draftSharesTotal = 4
-  headless ok "Done" #186e692bb0
-nudge button={"amount":29.33,"creditor":"Me","debtor":"Jo","dueDate":"2026-…#32aa8573c0 native=[["share","Hi Jo, a reminder from Split Bills: 29.33 for Cabin groceries to Me, due 2026-12-05."]]
+  /draft/payer = ["Me"]
+  /draft/rows = [{"at":"2026-03-14T15:09:26.000Z","id":"847064d01f8d8a…#a20a546060
+  /view/dcur = "EUR"
+  /view/eachHint = "Each pays about €0.00"
+  /view/foreign = false
+  /view/known = ∅
+  /view/nOn = 4
+  /view/rate = 1
+  /view/rateOn = []
+  /view/wHint = "4.00 shares in total"
+  /view/wsum = 4
+  headless ok "Done" #a082503e22
+nudge button={"name":"Me"} toast=["That's you."]
+  /ui/amt = 100.32
+nudge_plan event={"amount":"Sample","name":"Sample","to":"Sample"} native=[["share","Hi Sample, please pay Sample €NaN to settle Lisbon trip. Open Split for the plan."]]
+open_x button={"id":"e7"} →expense
+  /ui/cur = "e7"
+  /view/x/amount = 90
+  /view/x/base = 90
+  /view/x/cat = "Fun"
+  /view/x/date = "2026-12-11"
+  /view/x/expKey = "e7"
+  /view/x/id = "e7"
+  /view/x/note = "Me booked two spots"
+  /view/x/participants = ["Me","Ben","Cy"]
+  /view/x/payer = "Ben"
+  /view/x/payers/0 = "Ben"
+  /view/x/splitMethod = "shares"
+  /view/x/what = "Surf lesson"
+  /view/xComments = []
+  /view/xMine = 45
+  /view/xSplits = [{"exp":"e7","group":"Lisbon trip","id":"s24","name":"…#cb4fb72484
+  headless ok "Done" #048d100694
 pay_new button={} →pay
   /pay/date = "2026-03-14"
-  headless ok "Done" #5e79897683
-people button={} →people
-  headless ok "Done" unchanged
+  headless ok "Done" #5f7fe65021
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
-record args={} toast=["Nothing to record."]
-  headless ok "Recorded: Sample paid Sample 3." #6b11441179
-remove button={}
-  headless ok "Done" unchanged
-save button={} toast=["Add a short title for the expense."]
-  /ui/err = "Add a short title for the expense."
-  headless ok "Add a short title for the expense." #69fb1554f1
-save_payment button={} toast=["Choose who got the money."]
-  /ui/err = "Choose who got the money."
-  headless ok "Choose who got the money." #4bffdc2c1b
-settle_expense button={"expKey":"k-taxi","id":"e4","settled":false} toast=["Settlement updated."]
-  /debts/6/settled = true
-  /expenses/4/settled = true
-  /view/chart/0/value = 42
-  /view/debtList = [{"amount":29.33,"creditor":"Me","debtor":"Jo","dueDat…#d784d17176
-  /view/inGroup/4/settled = true
-  /view/list/0/settled = true
-  /view/openDebtCount = 6
-  /view/openDebts = [{"amount":42,"creditor":"Sam","debtor":"Me","dueDate"…#c75685966e
-  /view/s/myNet = 93.86
-  /view/s/open = 6
-  /view/s/owed = 93.86
-  headless ok "Settlement updated." #6dbcef6533
+  /view/photoOn = [{"k":1}]
+post_due args={} native=[["haptic",null]]
+  headless ok "Done" #67e19d7b69
+q_add button={} toast=["Enter the bill first."]
+  headless ok "Enter the bill first." #67e19d7b69
+q_less button={}
+  /quick/people = 1
+  headless ok "Done" #b34388bbc1
+q_more button={}
+  /quick/people = 3
+  headless ok "Done" #ce25ae9bdb
+q_share button={} native=[["share","Bill €0.00 + 18% tip = €0.00. 2 people: €0.00 each."]]
+q_tip button={"t":0}
+  /quick/tip = 0
+  headless ok "Done" #3f04ee46be
+record args={} toast=["Recorded:  paid  €NaN."] native=[["haptic",null]]
+  /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#6c7906e523
+  /debts = [{"amount":60,"creditor":"Ana","date":"2026-12-08","de…#397d2b3cae
+  /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#28440522c6
+  /view/payments = [{"amount":-40,"creditor":"Ana","date":"2026-12-12","d…#46d8596258
+  headless ok "Recorded: Sample paid Sample €3.00." #35ee336644
+rows_all button={}
+  headless ok "Done" #67e19d7b69
+rows_none button={}
+  headless ok "Done" #67e19d7b69
+save button={} toast=["Add what it was for."]
+  /ui/err = "Add what it was for."
+  headless ok "Add what it was for." #64081ecc0f
+save_payment button={} toast=["Choose who paid."]
+  /ui/err = "Choose who paid."
+  headless ok "Choose who paid." #ec5dbee19c
 settle_up button={} →settle
-  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"a6ce9fd423fe81…#1955c4e251
-  /ui/cur = 11.33
-  /ui/d/at = "2026-03-14T15:09:26.000Z"
-  /ui/d/id = "308e7a862e40707a"
-  /ui/d/name = "Jo"
-  /ui/d/net = -11.33
-  /ui/pay = 11.33
-  /ui/plan = [{"amount":75.86,"at":"2026-03-14T15:09:26.000Z","from…#0ba801c7cc
-  headless ok "Done" #400fc251e0
-share button={} native=[["share","🍕 Split Bills: settle up\n• Alex pays Me 75.86\n• Alex pays Sam 40.27\n• Jo pays Sam 11.33"]]
-  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"b99f9845d47b23…#0b98fb46a1
-  /ui/cur = 11.33
-  /ui/d/at = "2026-03-14T15:09:26.000Z"
-  /ui/d/id = "edadcb55e8f8d700"
-  /ui/d/name = "Jo"
-  /ui/d/net = -11.33
-  /ui/lines = ["• Alex pays Me 75.86","• Alex pays Sam 40.27","• Jo pays Sam 11.33"]
-  /ui/pay = 11.33
-  /ui/plan = [{"amount":75.86,"at":"2026-03-14T15:09:26.000Z","from…#263b4a6cd7
-toggle_debt button={"id":"d3","settled":false} toast=["Debt updated."]
-  /debts/2/settled = true
-  /view/chart = [{"label":"Me","value":60},{"label":"Alex","value":136…#6625dd2fb9
-  /view/debtList = [{"amount":29.33,"creditor":"Me","debtor":"Alex","dueD…#75657a0585
-  /view/openDebtCount = 6
-  /view/openDebts = [{"amount":42,"creditor":"Sam","debtor":"Me","dueDate"…#c158375b41
-  /view/s/myNet = 46.53
-  /view/s/open = 6
-  /view/s/owed = 46.53
-  headless ok "Debt updated." unchanged
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"c5465ea9c38abd…#cf118659a9
+  /ui/cur2 = 3.86
+  /ui/d = "Cy"
+  /ui/pay = 3.86
+  /ui/plan = [{"amount":100.32,"at":"2026-03-14T15:09:26.000Z","fro…#86a06d2b7e
+  headless ok "Done" #ec9aab76a4
+share_plan button={} native=[["share","💸 Lisbon trip: settle up\nEveryone is square."]]
+toggle_simplify button={}
+  /settings/simplify = false
+  /ui/a = "Cy"
+  /ui/plan = [{"amount":47.5,"at":"2026-03-14T15:09:26.000Z","from"…#3b410ed21f
+  headless ok "Done" #952f71581a
+unphoto args={}
+  headless ok "Done" #67e19d7b69
 
-## expressions ×123
-{"@call":"addDays","args":{"date":{"@call"…#3a5369113c → "2026-03-17"
-{"@call":"and","args":{"values":[{"@call":…#5b17aa1643 → false
-{"@call":"concat","args":{"values":["**",{…#36927654d4 → "**$NaN**"
-{"@call":"concat","args":{"values":["**",{…#8ef830c827 → "** owes **"
-{"@call":"concat","args":{"values":["**",{…#a84dc9ed8e → "** paid **"
-{"@call":"concat","args":{"values":["**",{…#04a376d2cc → "** pays **"
-{"@call":"concat","args":{"values":["**",{…#9ab875f8ab → "****"
-{"@call":"concat","args":{"values":["= ",{…#95dbc20fff → "= $0.00 in USD. Debts are kept in USD."
-{"@call":"concat","args":{"values":["Each …#2d272d31f3 → "Each of 2 pays $0.00. The payer is not charged."
-{"@call":"concat","args":{"values":["Paid …#9c88324ac7 → "Paid by  · "
-{"@call":"concat","args":{"values":["🍕 Spl…#edabb4ec17 → "🍕 Split Bills: settle up\nEveryone is square."
+## expressions ×227
+{"@call":"Who","args":{"name":{"@path":"name"}}} → ! Unknown function Who
+{"@call":"and","args":{"values":[{"@call":…#22c156eae8 → false
+{"@call":"balAmt","args":{"cur":{"@path":"…#57657466f7 → ! Unknown function balAmt
+{"@call":"balText","args":{"cur":{"@path":…#158f4c77a3 → ! Unknown function balText
+{"@call":"balTone","args":{"grp":{"@path":…#fd4fcb6a5a → ! Unknown function balTone
+{"@call":"concat","args":{"values":["# ",{…#cc5a631eb6 → "# €240.00"
+{"@call":"concat","args":{"values":["# ",{…#1339473dad → "# You owe €100.32"
+{"@call":"concat","args":{"values":["## ",…#757ec5d080 → ! Unknown function ico
+{"@call":"concat","args":{"values":["### W…#7b63697b1a → "### Welcome to Lisbon trip"
+{"@call":"concat","args":{"values":["**",{…#19c375f241 → ! Unknown function Who
+{"@call":"concat","args":{"values":["**",{…#3f68200e28 → ! Unknown function Who
+{"@call":"concat","args":{"values":["**",{…#f8b8f78fc6 → "**-€0.00**"
+{"@call":"concat","args":{"values":["**",{…#267d8098ac → "**€NaN**"
+{"@call":"concat","args":{"values":["**",{…#4debc92962 → "**€NaN**"
+{"@call":"concat","args":{"values":["**",{…#cc4444ad2e → "**€NaN**"
+{"@call":"concat","args":{"values":["**",{…#c996fc9984 → "**2 people**"
+{"@call":"concat","args":{"values":["**",{…#491e139143 → "****"
+{"@call":"concat","args":{"values":["**",{…#92cbb45165 → "****"
+{"@call":"concat","args":{"values":["**",{…#b722cd5f38 → "****"
+{"@call":"concat","args":{"values":["Added…#51154c5250 → "Added the repeating expense "
+{"@call":"concat","args":{"values":["Amoun…#b2ae3dc474 → "Amount (EUR)"
+{"@call":"concat","args":{"values":["Amoun…#4a756ed56a → "Amount (USD)"
+{"@call":"concat","args":{"values":["Bill …#76b5130d88 → "Bill €0.00 + 18% tip = €0.00. 2 people: €0.00 each."
+{"@call":"concat","args":{"values":["Group…#f43d012d9b → "Group name:  (a group keeps its name, so ever…#63d0a5e4bb
+{"@call":"concat","args":{"values":["Hi ",…#e92b91789d → "Hi , please pay  €NaN to settle Lisbon trip. …#7bfea59706
+{"@call":"concat","args":{"values":["Hi ",…#ff33a54ba0 → "Hi , the Lisbon trip ledger says you owe €0.0…#a09dca6ee4
+{"@call":"concat","args":{"values":["Rate:…#e85d57456a → "Rate: 1 USD = ? EUR"
+{"@call":"concat","args":{"values":["Recor…#81720d6c70 → "Recorded:  paid  €NaN."
+{"@call":"concat","args":{"values":["split…#0c39dd0f4e → "split-Lisbon trip.csv"
+{"@call":"concat","args":{"values":["• ",{…#d556264ab2 → "•  pays  €NaN"
+{"@call":"concat","args":{"values":["✈️ ",…#fa07d76c74 → "✈️ Lisbon trip · Dec 8 to Dec 12"
+{"@call":"concat","args":{"values":["💸 ",{…#4eb2a3675d → "💸 Lisbon trip: settle up\nEveryone is square."
+{"@call":"concat","args":{"values":["🔁 ",{…#a8ce348292 → "🔁 0 recurring expenses are due"
+{"@call":"concat","args":{"values":[{"@cal…#4f39b1dd5b → ! Unknown function Who
+{"@call":"concat","args":{"values":[{"@cal…#cda5ad541b → ! Unknown function Who
+{"@call":"concat","args":{"values":[{"@cal…#3d27d804e6 → ! Unknown function Who
+{"@call":"concat","args":{"values":[{"@cal…#e9e84e7b3b → ! Unknown function Who
+{"@call":"concat","args":{"values":[{"@cal…#1a87831800 → ! Unknown function Who
+{"@call":"concat","args":{"values":[{"@cal…#ffcef63fd3 → "👥 "
+{"@call":"concat","args":{"values":[{"@cal…#1a183731e2 → "€547.30 spent in total · about €109.46 a day"
 {"@call":"concat","args":{"values":[{"@cal…#d7ed361c19 → ""
-{"@call":"eq","args":{"a":{"@call":"first"…#903791f054 → false
-{"@call":"eq","args":{"a":{"@path":"/$even…#368d117370 → false
-{"@call":"eq","args":{"a":{"@path":"/$even…#a6c597f480 → false
-{"@call":"eq","args":{"a":{"@path":"/$even…#e59c2a306d → false
-{"@call":"filter","args":{"below":{"dueDat…#f0b9cfc03f → []
-{"@call":"filter","args":{"below":{"dueDat…#d9626b5b26 → []
-{"@call":"filter","args":{"list":{"@path":…#d4ad54383c → [{"amount":42,"creditor":"Sam","debtor":"Me","…#a1d783677a
-{"@call":"filter","args":{"list":{"@path":…#de21d3b31a → [{"amount":126,"base":126,"cat":"Food","curren…#07d0a776c3
-{"@call":"find","args":{"id":{"@path":"/$e…#f963e6d7ae → null
+{"@call":"concat","args":{"values":[{"@cal…#3b133a49ae → ! Unknown function who
+{"@call":"concat","args":{"values":[{"@cal…#effb4e1e4d → ! Unknown function payerLine
+{"@call":"concat","args":{"values":[{"@cal…#b93bf682bd → ! Unknown function payerLine
+{"@call":"concat","args":{"values":[{"@pat…#b7c789b984 → ",\"\",,,,,"
+{"@call":"concat","args":{"values":[{"@pat…#5156cddf0a → " doesn't owe the group anything."
+{"@call":"concat","args":{"values":[{"@pat…#d59628ccdf → " is in expenses already, so they stay in the group."
+{"@call":"concat","args":{"values":[{"@pat…#0967a93b7f → "✈️ Lisbon trip · 4 people · EUR"
+{"@call":"concat","args":{"values":[{"@pat…#315883b742 → "Lisbon trip · fewest payments"
+{"@call":"concat","args":{"values":[{"@pat…#86db17d245 → ! Unknown function methodName
+{"@call":"concat","args":{"values":[{"@pat…#4f7c46a173 → " "
+{"@call":"concat","args":{"values":[{"@pat…#0fc19ffc55 → " ·  · 11 people"
+{"@call":"concat","args":{"values":[{"@pat…#9098e24044 → " ( shares)"
+{"@call":"concat","args":{"values":[{"@pat…#8a615ed206 → " · "
+{"@call":"daily","args":{"date":"date","da…#d86b8338c6 → [{"label":"3/8","value":0},{"label":"3/9","val…#8881083a1e
+{"@call":"eq","args":{"a":{"@path":"/$even…#7d69fac91b → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#4877aeb3bc → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#3436bd2b58 → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#200baff890 → false
+{"@call":"eq","args":{"a":{"@path":"/ui/gx…#1d747fe636 → false
+{"@call":"exclude","args":{"list":{"@path"…#00f64b1b63 → [{"archived":false,"budget":1200,"currency":"E…#f0c497c65b
+{"@call":"filter","args":{"above":{"next":…#1c9e07973f → []
+{"@call":"filter","args":{"list":{"@path":…#4e8975b8c4 → [{"exp":"e3","group":"Lisbon trip","id":"c1","…#95459632c6
+{"@call":"filter","args":{"list":{"@path":…#41a0f1795d → [{"amount":60,"creditor":"Ana","date":"2026-12…#0b68b144a7
+{"@call":"filter","args":{"list":{"@path":…#2e8530ebb9 → [{"amount":240,"base":240,"cat":"Stay","curren…#a3211fac36
+{"@call":"filter","args":{"list":{"@path":…#aab4640b07 → []
+{"@call":"filter","args":{"list":{"@path":…#2bcbfd4b8a → [{"group":"Lisbon trip","id":"p1","label":"Me"…#8b1cafd96d
+{"@call":"filter","args":{"list":{"@path":…#25793a9bb8 → [{"group":"Lisbon trip","id":"p1","label":"Me"…#8b1cafd96d
+{"@call":"filter","args":{"list":{"@path":…#e0d1f47012 → [{"group":"Lisbon trip","id":"p1","label":"Me"…#5e2e9b05da
+{"@call":"filter","args":{"list":{"@path":…#8edc4c6564 → [{"exp":"e1","group":"Lisbon trip","id":"s1","…#a824abc552
+{"@call":"filter","args":{"list":{"@path":…#7dc20eb987 → [{"exp":"e1","group":"Lisbon trip","id":"s1","…#a824abc552
+{"@call":"filter","args":{"list":{"@path":…#b8e4e9cd4d → []
+{"@call":"first","args":{"value":{"@call":…#0b0fb0827f → null
+{"@call":"first","args":{"value":{"@call":…#48319cdf8b → {"amount":240,"base":240,"cat":"Stay","currenc…#2762be4f1b
+{"@call":"first","args":{"value":{"@call":…#fc07ad0c08 → {"amount":240,"base":240,"cat":"Stay","currenc…#2762be4f1b
+{"@call":"first","args":{"value":{"@call":…#1abadcd96c → {"amount":240,"base":240,"cat":"Stay","currenc…#2762be4f1b
+{"@call":"first","args":{"value":{"@call":…#6b5f15d802 → {"amount":240,"base":240,"cat":"Stay","currenc…#2762be4f1b
+{"@call":"first","args":{"value":{"@call":…#e7c3f2e840 → null
+{"@call":"first","args":{"value":{"@call":…#f5a569d1b0 → {"archived":false,"budget":1200,"currency":"EU…#51711657c3
+{"@call":"first","args":{"value":{"@call":…#667ce3810d → {"archived":false,"budget":1200,"currency":"EU…#51711657c3
+{"@call":"first","args":{"value":{"@call":…#ba5fed2c5b → 0.92
+{"@call":"first","args":{"value":{"@call":…#ae998fd33b → "Lisbon trip"
+{"@call":"first","args":{"value":{"@call":…#1076b4eeea → "Lisbon trip"
+{"@call":"first","args":{"value":{"@path":"/draft/cat"}}} → "Food"
+{"@call":"first","args":{"value":{"@path":"/draft/method"}}} → "equal"
 {"@call":"first","args":{"value":{"@path":"/draft/payer"}}} → "Me"
-{"@call":"first","args":{"value":{"@path":"/draft/split"}}} → "equal"
-{"@call":"first","args":{"value":{"@path":"/pay/from"}}} → "Me"
-{"@call":"first","args":{"value":{"@path":"/pay/to"}}} → null
-{"@call":"formatCurrency","args":{"currenc…#d072c6fdd4 → "$0.00"
-{"@call":"formatCurrency","args":{"currenc…#f1e3b5b2b9 → "$433.60"
-{"@call":"formatCurrency","args":{"currenc…#4b09a7b25f → "$0.00"
-{"@call":"formatCurrency","args":{"currenc…#8b45a997e5 → "$75.86"
-{"@call":"formatCurrency","args":{"currenc…#e5c261336f → "$NaN"
-{"@call":"formatString","args":{"value":"$…#78de23e585 → "7 of 9 debts still open"
-{"@call":"formatString","args":{"value":"${label}"}} → ""
-{"@call":"formatString","args":{"value":"${name}"}} → ""
-{"@call":"formatString","args":{"value":"**${label}**"}} → "****"
-{"@call":"formatString","args":{"value":"A…#1f6746d0d7 → "Amount (USD)"
-{"@call":"formatString","args":{"value":"E…#336ed636e0 → "Expenses still use ."
-{"@call":"formatString","args":{"value":"F…#0e9f8e7bb5 → "For  · due "
-{"@call":"formatString","args":{"value":"H…#e26bbb68b8 → "Hi , a reminder from Split Bills:  for  to , due ."
-{"@call":"formatString","args":{"value":"R…#bed2c6f1e6 → "Rate: 1 USD in USD"
-{"@call":"formatString","args":{"value":"R…#d38f340dff → "Recorded:  paid  ."
-{"@call":"formatString","args":{"value":"S…#8625cc2b93 → "Shares total 0. Each owes total × share ÷ total shares."
-{"@call":"formatString","args":{"value":"•…#8aa187920c → "•  pays  "
-{"@call":"groupSum","args":{"by":"debtor",…#3c2b585f45 → [{"label":"Me","value":60},{"label":"Alex","va…#d5bcf5aa26
-{"@call":"gt","args":{"a":{"@call":"count"…#28946b2690 → true
-{"@call":"gt","args":{"a":{"@path":"/$even…#0d645e57f0 → false
+{"@call":"first","args":{"value":{"@path":"/draft/repeat"}}} → ""
+{"@call":"first","args":{"value":{"@path":…#92ceca06b7 → "USD"
+{"@call":"first","args":{"value":{"@path":"/gdraft/emoji"}}} → "👥"
+{"@call":"first","args":{"value":{"@path":"/gdraft/kind"}}} → "Friends"
+{"@call":"first","args":{"value":{"@path":"/pay/from"}}} → ""
+{"@call":"first","args":{"value":{"@path":"/pay/to"}}} → ""
+{"@call":"first","args":{"value":{"@path":…#25e8484899 → "USD"
+{"@call":"first","args":{"value":{"@path":"/ui/g"}}} → "Lisbon trip"
+{"@call":"formatDate","args":{"format":"MM…#9a5e1059cc → ""
+{"@call":"gt","args":{"a":{"@call":"if","a…#d8a4252e30 → false
+{"@call":"gt","args":{"a":{"@call":"sum","…#87df68e51d → true
+{"@call":"gt","args":{"a":{"@path":"/quick/people"},"b":1}} → true
+{"@call":"gt","args":{"a":{"@path":"/ui/pa…#457416d27a → false
 {"@call":"gt","args":{"a":{"@path":"/ui/pay"},"b":0.005}} → false
-{"@call":"if","args":{"condition":{"@call"…#e0e15ee9d1 → "**Equally** ✓ who shared it?"
-{"@call":"if","args":{"condition":{"@call"…#e4fa2ce6ad → "By shares: not in use. Pick “By shares or amounts” above."
-{"@call":"if","args":{"condition":{"@call"…#a02b58e19c → ""
-{"@call":"if","args":{"condition":{"@call"…#104babc65b → "Open"
-{"@call":"if","args":{"condition":{"@call"…#0742d7b8a4 → "accent"
-{"@call":"if","args":{"condition":{"@call"…#33d0bba28e → "accent"
-{"@call":"if","args":{"condition":{"@call"…#b626d17f5d → 9
-{"@call":"if","args":{"condition":{"@call"…#749527c2ca → "No urgent debts. Add a new shared cost when it happens."
-{"@call":"if","args":{"condition":{"@call"…#95f0c400d4 → 75.86
-{"@call":"if","args":{"condition":{"@call"…#5378ef6ffc → "Food"
-{"@call":"if","args":{"condition":{"@call"…#c5c46e351e → "USD"
-{"@call":"if","args":{"condition":{"@call"…#ebebebd802 → ""
-{"@call":"if","args":{"condition":{"@call"…#4fabe8bba1 → "Choose who got the money."
-{"@call":"if","args":{"condition":{"@call"…#f848be1ad3 → "Add a short title for the expense."
-{"@call":"if","args":{"condition":{"@call"…#1ed314f3bc → ""
-{"@call":"if","args":{"condition":{"@call"…#f0ca12a014 → ""
-{"@call":"if","args":{"condition":{"@call"…#a583ecea3e → "2026-12-07"
-{"@call":"if","args":{"condition":{"@call"…#e3bbeb7784 → ""
-{"@call":"if","args":{"condition":{"@call"…#bf01bbf5b2 → "## Add expense"
-{"@call":"if","args":{"condition":{"@call"…#2e2c751ff5 → ""
-{"@call":"if","args":{"condition":{"@call"…#8ad246cb01 → "Type a group name first."
-{"@call":"if","args":{"condition":{"@call"…#979754b03c → "Type a name first."
-{"@call":"if","args":{"condition":{"@call"…#3df5805d73 → "Everyone is square. Nothing to pay."
-{"@call":"if","args":{"condition":{"@call"…#a4d3d5e4ea → ∅
-{"@call":"if","args":{"condition":{"@call"…#3a5d561b0f → "USD"
-{"@call":"if","args":{"condition":{"@call"…#7fd6a41032 → 1
-{"@call":"if","args":{"condition":{"@call"…#ea01ea2ed6 → "equal"
-{"@call":"if","args":{"condition":{"@call"…#b3a4ecd9ec → ""
-{"@call":"if","args":{"condition":{"@call"…#d49f26bf74 → ""
-{"@call":"if","args":{"condition":{"@call"…#4987239ab1 → "Other"
-{"@call":"if","args":{"condition":{"@call"…#248800c75b → 0
-{"@call":"if","args":{"condition":{"@path"…#f7dce00fe9 → "Settle all"
-{"@call":"if","args":{"condition":{"@path"…#1cb0478a36 → "Due "
-{"@call":"isEmpty","args":{"value":{"@path…#33ea63b623 → true
+{"@call":"ico","args":{"cat":{"@path":"cat"}}} → ! Unknown function ico
+{"@call":"if","args":{"condition":{"@call"…#d0f5739dc5 → ""
+{"@call":"if","args":{"condition":{"@call"…#494e64f54b → 5
+{"@call":"if","args":{"condition":{"@call"…#5d23e6924b → "Me"
+{"@call":"if","args":{"condition":{"@call"…#ae09c6f990 → []
+{"@call":"if","args":{"condition":{"@call"…#df29a52043 → 0
+{"@call":"if","args":{"condition":{"@call"…#496eedfb73 → 0
+{"@call":"if","args":{"condition":{"@call"…#e44b512346 → 0
+{"@call":"if","args":{"condition":{"@call"…#404cb55da8 → 1
+{"@call":"if","args":{"condition":{"@call"…#e7aa04ef1b → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#b763a6a6a0 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#22a3908e61 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#01d537810d → "primary"
+{"@call":"if","args":{"condition":{"@call"…#239630ad16 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#a1b5c57f8c → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#de3408d66b → null
+{"@call":"if","args":{"condition":{"@call"…#225088b219 → []
+{"@call":"if","args":{"condition":{"@call"…#0c13aba60f → [{"k":1}]
+{"@call":"if","args":{"condition":{"@call"…#cb41101efb → "primary"
+{"@call":"if","args":{"condition":{"@call"…#4abbc4f5e6 → [{"k":1}]
+{"@call":"if","args":{"condition":{"@call"…#437bf8bc16 → 0
+{"@call":"if","args":{"condition":{"@call"…#f1d86a3e6f → ""
+{"@call":"if","args":{"condition":{"@call"…#2cb4eafc10 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#6f2b6d0004 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#1b61fd05ad → " shares"
+{"@call":"if","args":{"condition":{"@call"…#4c5f74513c → "0.00 shares in total"
+{"@call":"if","args":{"condition":{"@call"…#8849228982 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#0d260786b5 → 164
+{"@call":"if","args":{"condition":{"@call"…#de2cdd4546 → 0
+{"@call":"if","args":{"condition":{"@call"…#18ad67285d → "€652.70 left of €1,200.00"
+{"@call":"if","args":{"condition":{"@call"…#0ee28c7424 → "Group spent €547.30 · your share €166.32"
+{"@call":"if","args":{"condition":{"@call"…#b688af5149 → []
+{"@call":"if","args":{"condition":{"@call"…#0cef7cf0ba → 1200
+{"@call":"if","args":{"condition":{"@call"…#fac2a8ae46 → [{"k":1}]
+{"@call":"if","args":{"condition":{"@call"…#c17de75bc8 → "Blank uses your last rate, 0.92. Counted as €0.00."
+{"@call":"if","args":{"condition":{"@call"…#f604f2047a → "You owe €100.32"
+{"@call":"if","args":{"condition":{"@call"…#a948e09aab → " · about €109.46 a day"
+{"@call":"if","args":{"condition":{"@call"…#4aa8bef426 → "USD"
+{"@call":"if","args":{"condition":{"@call"…#7b696216be → ""
+{"@call":"if","args":{"condition":{"@call"…#b9b8444b4d → "Choose who paid."
+{"@call":"if","args":{"condition":{"@call"…#5443ff9ee7 → []
+{"@call":"if","args":{"condition":{"@call"…#6d48e7b569 → "Add what it was for."
+{"@call":"if","args":{"condition":{"@call"…#7e08ae5ca0 → "Give the group a name."
+{"@call":"if","args":{"condition":{"@call"…#a583ecea3e → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#817248619b → "# New expense"
+{"@call":"if","args":{"condition":{"@call"…#b73e4cd925 → []
+{"@call":"if","args":{"condition":{"@call"…#6297e67796 → [null]
+{"@call":"if","args":{"condition":{"@call"…#0bf0cf6c7b → "equal"
+{"@call":"if","args":{"condition":{"@call"…#30b5d759d5 → "# New group"
+{"@call":"if","args":{"condition":{"@call"…#9c33f02188 → [{"k":1}]
+{"@call":"if","args":{"condition":{"@call"…#dbb44009f4 → []
+{"@call":"if","args":{"condition":{"@call"…#0eecfcb3ee → true
+{"@call":"if","args":{"condition":{"@call"…#661b32e3f3 → "✅ Everyone is square. Nothing to pay."
+{"@call":"if","args":{"condition":{"@call"…#a505fe3c56 → ""
+{"@call":"if","args":{"condition":{"@call"…#187878b6af → ""
+{"@call":"if","args":{"condition":{"@call"…#ef5b530493 → "EUR"
+{"@call":"if","args":{"condition":{"@call"…#c287eb324c → ""
+{"@call":"if","args":{"condition":{"@call"…#3f58adcfd4 → ""
+{"@call":"if","args":{"condition":{"@call"…#9315cab77a → ""
+{"@call":"if","args":{"condition":{"@call"…#850099b2b1 → ""
+{"@call":"if","args":{"condition":{"@call"…#988aad8c2f → []
+{"@call":"if","args":{"condition":{"@call"…#2b63d01e38 → ""
+{"@call":"if","args":{"condition":{"@call"…#fbec7e8922 → []
+{"@call":"if","args":{"condition":{"@call"…#1549ecef08 → 0.92
+{"@call":"if","args":{"condition":{"@path"…#ba6a5a73a0 → 0
+{"@call":"if","args":{"condition":{"@path"…#f7c4bce976 → []
+{"@call":"if","args":{"condition":{"@path"…#dfacc02caf → []
+{"@call":"if","args":{"condition":{"@path"…#c2ca3c012b → [{"k":1}]
+{"@call":"isEmpty","args":{"value":{"@call…#0aae0aac89 → true
+{"@call":"isEmpty","args":{"value":{"@call…#db06cd58d2 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/comment"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/cur"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
-{"@call":"isEmpty","args":{"value":{"@path":"/ui/x"}}} → false
-{"@call":"length","args":{"value":{"@path":"/debts"}}} → 9
-{"@call":"length","args":{"value":{"@path"…#5fcd0cb568 → 2
-{"@call":"length","args":{"value":{"@path"…#c28747fabb → 0
-{"@call":"length","args":{"value":{"@path"…#91a0014a73 → 5
-{"@call":"length","args":{"value":{"@path"…#8a26e73e72 → 7
-{"@call":"length","args":{"value":{"@path"…#4547c0267f → 0
-{"@call":"neq","args":{"a":{"@path":"/$eve…#b241034dc4 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/gedit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/member"}}} → true
+{"@call":"join","args":{"list":{"@path":"/…#2e40dca7c7 → ""
+{"@call":"length","args":{"value":{"@call"…#30a615437e → 0
+{"@call":"length","args":{"value":{"@path":"/draft/payer"}}} → 2
+{"@call":"length","args":{"value":{"@path":"/ui/alloc"}}} → 0
+{"@call":"length","args":{"value":{"@path":"/view/due"}}} → 0
+{"@call":"length","args":{"value":{"@path"…#91a0014a73 → 7
+{"@call":"length","args":{"value":{"@path"…#69fa861f47 → 4
+{"@call":"lt","args":{"a":{"@call":"length…#ec103e20ce → false
+{"@call":"mul","args":{"a":{"@call":"round…#8415a5536e → 0
+{"@call":"mul","args":{"a":{"@path":"/$eve…#292e7820bf → 0
+{"@call":"neq","args":{"a":{"@path":"/ui/a…#3fa63bbce5 → true
+{"@call":"neq","args":{"a":{"@path":"/view…#58b77e30cb → true
+{"@call":"net","args":{"grp":{"@path":"/vi…#e95ae524f6 → ! Unknown function net
+{"@call":"net","args":{"grp":{"@path":"/vi…#f05e7e8ab3 → ! Unknown function net
+{"@call":"nextDate","args":{"date":{"@path…#810f52781e → "2026-04-14T15:09:26.000Z"
+{"@call":"not","args":{"value":{"@call":"g…#18ba3772fd → true
+{"@call":"not","args":{"value":{"@call":"g…#1b6ea2620a → true
 {"@call":"not","args":{"value":{"@call":"i…#48480d4fdb → false
-{"@call":"not","args":{"value":{"@path":"/$event/settled"}}} → true
-{"@call":"not","args":{"value":{"@path":"/ui/settleValue"}}} → true
-{"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
-{"@call":"numeric","args":{"max":1000000,"…#3c180a88bc → {"code":"OUT_OF_RANGE","message":"Must be at l…#5a57bc090f
-{"@call":"numeric","args":{"max":1000000,"…#16cbc43469 → {"code":"OUT_OF_RANGE","message":"Must be at l…#5a57bc090f
-{"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"round","args":{"digits":2,"value…#81db354884 → 293.86
-{"@call":"round","args":{"digits":2,"value…#079b3e7f9b → 0
-{"@call":"round","args":{"digits":2,"value…#1d862377a8 → 0
-{"@call":"round","args":{"digits":2,"value…#d3e77038d2 → 0
-{"@call":"round","args":{"digits":2,"value…#9b2be297ea → 0
+{"@call":"pluck","args":{"field":"name","l…#1ecbcc2666 → []
+{"@call":"round","args":{"digits":2,"value…#4650388217 → 0
+{"@call":"round","args":{"digits":2,"value…#6fee5fff6b → 0
+{"@call":"round","args":{"digits":2,"value…#cde7808691 → 0
+{"@call":"round","args":{"digits":2,"value…#686aac4b18 → 0
+{"@call":"round","args":{"digits":2,"value…#1dbc0339e6 → 0
+{"@call":"round","args":{"digits":2,"value…#e6b5c623ea → ! Unknown function net
 {"@call":"round","args":{"digits":2,"value…#a453039412 → 0
-{"@call":"round","args":{"digits":2,"value…#46ebe1398b → 0
-{"@call":"round","args":{"digits":2,"value…#0dec694409 → 75.86
-{"@call":"round","args":{"digits":2,"value…#a03ee4fb2e → 0
-{"@call":"round","args":{"digits":2,"value…#9dbe6cc134 → 0
+{"@call":"round","args":{"digits":2,"value…#35e47dc912 → 0
+{"@call":"round","args":{"digits":2,"value…#47ed3b8a2b → 0
+{"@call":"round","args":{"digits":2,"value…#166ad76551 → 0
 {"@call":"round","args":{"digits":2,"value…#6e8b484a0c → 0
-{"@call":"round","args":{"digits":2,"value…#0de207d6b8 → 433.6
-{"@call":"round","args":{"digits":2,"value…#1226f76ed7 → 0
+{"@call":"round","args":{"digits":2,"value…#964c78975d → 652.7
+{"@call":"round","args":{"digits":2,"value…#0de207d6b8 → 547.3
+{"@call":"round","args":{"digits":2,"value…#74a6a04a0c → 166.32
+{"@call":"round","args":{"digits":2,"value…#e1692c933f → 899.35
+{"@call":"round","args":{"digits":2,"value…#0f2f59cd94 → 66
+{"@call":"round","args":{"digits":2,"value…#307a73dc25 → 0
 {"@call":"round","args":{"digits":2,"value…#4370d61b5f → 0
-{"@call":"round","args":{"digits":2,"value…#0f7ce225a3 → 0
-{"@call":"round","args":{"digits":4,"value…#ba7ec977ed → 1
-{"@call":"sort","args":{"by":"date","desc"…#abdc562618 → [{"amount":36,"base":36,"cat":"Travel","curren…#2b236a2885
-{"@call":"sort","args":{"by":"date","desc"…#db3ab0a4d7 → [{"amount":20,"date":"2026-12-06","from":"Alex…#e46686b833
-{"@call":"sort","args":{"by":"dueDate","de…#de83f9e076 → [{"amount":29.33,"creditor":"Me","debtor":"Jo"…#b4711d71ab
+{"@call":"sort","args":{"by":"date","desc"…#34a26ef994 → [{"amount":-40,"creditor":"Ana","date":"2026-1…#e16f5ffff9
+{"@call":"sort","args":{"by":"date","desc"…#3dd92f8958 → [{"amount":90,"base":90,"cat":"Fun","currency"…#34914f884c
 {"@call":"sort","args":{"by":"net","desc":…#f7a8e88fa0 → []
 {"@call":"sort","args":{"by":"net","list":…#b216e46e28 → []
-{"@call":"sort","args":{"by":"value","desc…#22c27221b3 → [{"label":"Fun","value":183.6},{"label":"Food"…#0b21961685
-{"@call":"sort","args":{"by":"value","desc…#22c5b4a1bf → [{"label":"Me","value":217.6},{"label":"Sam","…#9144d7ceb2
-{"@call":"sum","args":{"field":"amount","l…#6a8f20d045 → 293.85999999999996
+{"@call":"sort","args":{"by":"value","desc…#22c27221b3 → [{"label":"Stay","value":240},{"label":"Fun","…#36d82461ca
+{"@call":"sort","args":{"by":"value","desc…#97f665763b → [{"label":"Me","value":166.32},{"label":"Ben",…#fbbe823251
+{"@call":"sort","args":{"by":"value","desc…#9030d27d9f → [{"label":"Ana","value":258},{"label":"Ben","v…#d3efbb190f
+{"@call":"sum","args":{"field":"amt","list…#31a350197e → 0
 {"@call":"sum","args":{"field":"net","list…#ee826bc9b2 → 0
-{"@call":"sum","args":{"field":"share","li…#bdb8022cd8 → 0
+{"@call":"sum","args":{"field":"wt","list"…#f87829887b → 0
+{"@call":"take","args":{"list":{"@call":"s…#2eac0b99e6 → [{"group":"Lisbon trip","icon":"🧾","id":"a1","…#9cc8a94e77
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"upsert","args":{"by":"value","it…#1b866c3754 → [{"id":"r1","label":"USD","rate":0.92,"value":"USD"}]
+{"@call":"youLine","args":{"id":{"@path":"id"}}} → ! Unknown function youLine
+{"@call":"youTone","args":{"id":{"@path":"id"}}} → ! Unknown function youTone

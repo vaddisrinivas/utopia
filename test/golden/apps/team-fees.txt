@@ -1,7 +1,7 @@
 # team-fees — Team Fees
 
 ## data
-start #cee157ff2c families:[3] draft:object ui:object view:object
+start #be8cdbff32 families:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"due":"2026-11-15","family":"Lee","id":"s1","owed":1…#abb9375698
 computed /view/s/count = 3
 computed /view/s/total = 375
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /families: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -95,7 +95,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪙 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/due = "2026-11-15"
@@ -106,23 +106,23 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Family deleted"]
-  headless ok "Family deleted" unchanged
+  headless ok "Family deleted" #67e19d7b69
 save button={} toast=["Family is required"]
-  headless ok "Family is required" unchanged
+  headless ok "Family is required" #67e19d7b69
 share button={} native=[["share","🪙 Team Fees\n• Lee\n• Moreno\n• Nash"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /families/0/paid = false
   /view/list/0/paid = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/family = "Ada Lovelace"

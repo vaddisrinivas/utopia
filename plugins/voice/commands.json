@@ -379,6 +379,28 @@
   ]
  },
  {
+  "id": "app_option",
+  "title": "Change an app's own option",
+  "about": "Set one of an app's own options (the ones on its settings page): a switch, a choice, a number, a text or a time. Name the app, the option as it is labelled there, and the new value.",
+  "params": [
+   {
+    "name": "app",
+    "type": "string",
+    "about": "the app's id or name"
+   },
+   {
+    "name": "option",
+    "type": "string",
+    "about": "the option's label"
+   },
+   {
+    "name": "value",
+    "type": "string",
+    "about": "the new value: on or off, one of its choices, a number, text or HH:MM"
+   }
+  ]
+ },
+ {
   "id": "action_links",
   "title": "Action links for an app",
   "about": "Let links (Shortcuts, Tasker, NFC tags) run an app's actions, or stop them.",

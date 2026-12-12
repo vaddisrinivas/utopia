@@ -1,14 +1,14 @@
 # water-reminder-slots — Drink Reminder Slots
 
 ## data
-start #08d3b9913d slots:[4] draft:object ui:object view:object
+start #caaad69f7c slots:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"id":"s2","name":"Before coffee","time":…#fa0497635d
 computed /view/s/count = 4
 computed /view/s/done = 2
 computed /view/chart = [{"label":"Wake up","value":1},{"label":"Mid-morning",…#890eae792d
 reload same; reopen same
 without /slots: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,26 +69,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/done = true
   /draft/id = "s2"
   /draft/name = "Before coffee"
   /draft/time = "Mid-morning"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Slot deleted"]
-  headless ok "Slot deleted" unchanged
+  headless ok "Slot deleted" #67e19d7b69
 save button={} toast=["Reminder is required"]
-  headless ok "Reminder is required" unchanged
+  headless ok "Reminder is required" #67e19d7b69
 share button={} native=[["share","⏰ Drink Reminder Slots\n• Before coffee\n• Desk top-up\n• Glass after waking\n• With lunch"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /slots/1/done = false
   /view/list/0/done = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

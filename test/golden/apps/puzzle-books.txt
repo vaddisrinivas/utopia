@@ -1,7 +1,7 @@
 # puzzle-books — Puzzles Done
 
 ## data
-start #7291221425 puzzles:[3] draft:object ui:object view:object
+start #270a77deda puzzles:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","minutes":60,"puzzle":"Cryptic 12","solved…#a6882d7fbc
 computed /view/s/count = 3
 computed /view/s/total = 135
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Crossword","value":45},{"label":"Sudoku","v…#ba49e5231d
 reload same; reopen same
 without /puzzles: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/id = "s3"
@@ -96,16 +96,16 @@ edit button={"id":"s3"} →edit
   /draft/puzzle = "Cryptic 12"
   /draft/type = "Cryptic"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Puzzle deleted"]
-  headless ok "Puzzle deleted" unchanged
+  headless ok "Puzzle deleted" #67e19d7b69
 save button={} toast=["Puzzle is required"]
-  headless ok "Puzzle is required" unchanged
+  headless ok "Puzzle is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🔢 Puzzles Done\n• Cryptic 12\n• Killer sudoku\n• Sunday crossword"]]
@@ -113,7 +113,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /puzzles/2/solved = true
   /view/list/0/solved = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["🔢 Puz…#20d4177387 → "🔢 Puzzles Done\n• Cryptic 12\n• Killer sudoku…#e6c090b399

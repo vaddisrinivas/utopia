@@ -1,7 +1,7 @@
 # field-trips — Field Trips
 
 ## data
-start #b4c63c9181 trips:[3] draft:object ui:object view:object
+start #67ea56bc19 trips:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2027-01-14","id":"s3","place":"Farm visit","…#198b315b1b
 computed /view/s/count = 3
 computed /view/s/total = 27
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 27
 reload same; reopen same
 without /trips: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,21 +72,21 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚌 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2027-01-14"
   /draft/id = "s3"
   /draft/place = "Farm visit"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Trip deleted"]
-  headless ok "Trip deleted" unchanged
+  headless ok "Trip deleted" #67e19d7b69
 save button={} toast=["Destination is required"]
-  headless ok "Destination is required" unchanged
+  headless ok "Destination is required" #67e19d7b69
 share button={} native=[["share","🚌 Field Trips\n• Farm visit\n• City hall\n• Science museum"]]
 
 ## expressions ×18

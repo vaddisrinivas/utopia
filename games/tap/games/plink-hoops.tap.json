@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "plink-hoops",
+  "name": "Plink Hoops",
+  "tagline": "Bounce through every hoop. Hold to dive.",
+  "credit": "Utopia",
+  "mode": "drop",
+  "input": { "kind": "hold" },
+  "lives": 3,
+  "speed": { "start": 1, "max": 1.6, "ramp": 45 },
+  "scoring": { "hit": 1, "perfect": 2, "combo": 3 },
+  "play": { "g": 24, "bounce": 11.6, "rest": 0.9, "dive": 3.2, "speed": 5.2, "spacing": 7.4, "rr": 1.25, "hmin": 1, "hmax": 2.9 },
+  "sound": { "wave": "triangle", "root": 60, "scale": [0, 2, 4, 5, 7, 9, 11, 12] },
+  "theme": {
+    "dark": { "sky": ["#16213e", "#6a3d8f"], "ground": "#1f2b52", "accent": "#ffd369", "danger": "#ff5c7a", "colors": ["#ff8a8a", "#6bf0c0", "#ffd369"] },
+    "light": { "sky": ["#ffe5d0", "#d9ecff"], "ground": "#d9d4f0", "accent": "#e07a00", "danger": "#e0345a", "colors": ["#ff6b6b", "#1fc9a0", "#f2b200"] }
+  },
+  "text": {
+    "how": "Hold to dive, let go to bounce.",
+    "rules": ["The ball bounces by itself while hoops slide in.", "Hold to dive: you fall faster and rebound higher.", "Pass through the middle of a hoop for a perfect.", "Clip the rim or miss the hoop and you lose a life."]
+  }
+}

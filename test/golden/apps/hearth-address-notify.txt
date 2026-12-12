@@ -1,14 +1,14 @@
 # hearth-address-notify — Address Notify
 
 ## data
-start #0eb300f895 contacts:[4] draft:object ui:object view:object
+start #7a3e4b6e0d contacts:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"contact":"Bank","done":true,"id":"s1","kind":"Bank"…#3acd931dba
 computed /view/s/count = 4
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Bank","value":1},{"label":"Work","value":1}…#17e5340fc7
 reload same; reopen same
 without /contacts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = "Bank"
   /draft/done = true
@@ -84,21 +84,21 @@ edit button={"id":"s1"} →edit
   /draft/kind = "Bank"
   /draft/photo = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Contact deleted"]
-  headless ok "Contact deleted" unchanged
+  headless ok "Contact deleted" #67e19d7b69
 save button={} toast=["Contact is required"]
-  headless ok "Contact is required" unchanged
+  headless ok "Contact is required" #67e19d7b69
 share button={} native=[["share","📮 Address Notify\n• Bank\n• Employer\n• Grandma\n• Streaming"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /contacts/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

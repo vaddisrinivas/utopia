@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "id": "beacon-isles",
+  "name": "Beacon Isles",
+  "tagline": "Light the island. Most tiles wins.",
+  "credit": "Utopia",
+  "players": { "min": 2, "max": 4, "names": ["Amber", "Azure", "Orchid", "Jade"], "colors": ["#E69F00", "#56B4E9", "#CC79A7", "#2BC48F"] },
+  "board": { "shape": "hex", "radius": 3 },
+  "piece": { "name": "Beacon", "maxLevel": 3 },
+  "turns": { "each": { "2": 14, "3": 10, "4": 8 } },
+  "moves": [
+    { "on": "empty", "label": "Plant", "level": 1 },
+    { "on": "own", "label": "Raise", "add": 1 }
+  ],
+  "influence": { "directions": "hex6", "reach": "level", "blockedBy": "any" },
+  "scoring": { "by": "control" },
+  "win": { "tiebreak": ["levels"] },
+  "text": {
+    "rules": [
+      "Plant a beacon on an empty tile, or raise one of yours (up to height 3). One move per turn.",
+      "A beacon of height h shines h tiles in each of 6 directions. Any beacon blocks light.",
+      "Each tile belongs to whoever lights it most. Ties belong to nobody.",
+      "Everyone gets the same number of turns. Most tiles wins."
+    ],
+    "coach": [
+      "Tap a tile to plant a beacon there.",
+      "Light travels 1 tile per height, in 6 directions. Confirm, or tap it again.",
+      "Tiles flood with your colour. Most tiles wins.",
+      "Tap your beacon to raise it: it reaches further. Beacons block light."
+    ]
+  },
+  "theme": {
+    "dark": { "sky": ["#141a45", "#5a3f86", "#f4a37e"], "sea": ["#0c3547", "#2b7f8e"], "tiles": ["#6f7b90", "#7a869a", "#66728a"], "rock": "#55506e" },
+    "light": { "sky": ["#6fa8e8", "#b9c9ee", "#ffe3c4"], "sea": ["#2f8fa8", "#7fd0d6"], "tiles": ["#b9c2d0", "#c6cdd9", "#aab4c6"], "rock": "#9a95ad" }
+  }
+}

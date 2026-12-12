@@ -1,10 +1,10 @@
 # showcase — Showcase
 
 ## data
-start #3e742a1e56 launch:string goals:object spend:[5] week:[7] log:[64] picked:string picks:[4] team:[3] notes:string shipped:number
+start #7e366ff776 launch:string goals:object spend:[5] week:[7] log:[64] picked:string picks:[4] team:[3] notes:string shipped:number $me:object
 reload same; reopen same
 without /launch: filled
-migrate 0→1: /$golden = 59; /$version = 1
+migrate 0→1: /$golden = 63; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -62,7 +62,7 @@ newer data kept: 2
 ## actions
 celebrate button={} toast=["Shipped 🎉"] native=[["haptic",null]]
   /shipped = 1
-  headless ok "Shipped 🎉" #b4caeeb2d4
+  headless ok "Shipped 🎉" #cfbf002230
 
 ## expressions ×1
 {"@call":"formatString","args":{"value":"P…#a12a448323 → "Picked: 2026-12-06"

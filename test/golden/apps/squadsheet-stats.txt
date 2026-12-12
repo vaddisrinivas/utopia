@@ -1,14 +1,14 @@
 # squadsheet-stats — Season Stats
 
 ## data
-start #00b10c0688 stat lines:[3] draft:object ui:object view:object
+start #b180a24cae stat lines:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"assists":0,"goals":0,"id":"s3","name":"Dev Rao"},{"…#2336dd7443
 computed /view/s/count = 3
 computed /view/s/total = 10
 computed /view/s/avg = 3.3
 reload same; reopen same
 without /stat lines: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,20 +69,20 @@ bump button={"id":"s3","v":0} native=[["haptic",null]]
   /view/list/0/goals = 1
   /view/s/avg = 3.7
   /view/s/total = 11
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/name = "Dev Rao"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Stat line deleted"]
-  headless ok "Stat line deleted" unchanged
+  headless ok "Stat line deleted" #67e19d7b69
 save button={} toast=["Player is required"]
-  headless ok "Player is required" unchanged
+  headless ok "Player is required" #67e19d7b69
 share button={} native=[["share","📈 Season Stats\n• Dev Rao\n• Jo Park\n• Sam Cole"]]
 
 ## expressions ×13

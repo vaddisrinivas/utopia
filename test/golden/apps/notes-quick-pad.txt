@@ -1,7 +1,7 @@
 # notes-quick-pad — Quick Pad
 
 ## data
-start #76adfb5bd2 notes:[5] checks:[3] draft:object ui:object view:object images:[0] views:[1]
+start #682e89ae13 notes:[5] checks:[3] draft:object ui:object view:object images:[0] views:[1] $me:object
 computed /view/pinned = [{"archived":false,"at":"2026-12-06T08:10:00","body":"…#3629b8e07e
 computed /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#903b66c0a9
 computed /view/note = ∅
@@ -16,7 +16,7 @@ computed /view/folders = [{"label":"All folders","value":""}]
 computed /view/note_folder = ""
 reload same; reopen same
 without /notes: filled
-migrate 0→1: /$golden = 39; /$version = 1
+migrate 0→1: /$golden = 43; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -197,20 +197,20 @@ add_image button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#7754c1f813
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#7754c1f813
 archive button={} toast=["Back from the archive"] native=[["haptic",null]]
-  headless ok "Back from the archive" unchanged
+  headless ok "Back from the archive" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 check_add button={} toast=["Type an item first"]
-  headless ok "Type an item first" unchanged
+  headless ok "Type an item first" #67e19d7b69
 check_del button={"id":"c1"}
   /checks = [{"done":true,"id":"c2","note":"n4","text":"Brushes an…#96c7dd99c1
   /view/checks = [{"done":true,"id":"c2","note":"n4","text":"Brushes an…#96c7dd99c1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 check_toggle button={"done":false,"id":"c1"} native=[["haptic",null]]
   /checks/0/done = true
   /view/checks/0/done = true
   /view/s/ck_done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -218,15 +218,15 @@ duplicate button={} toast=["Made a copy of the note"]
   /notes = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","id…#3dc4584cf0
   /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#42b0e26b2f
   /view/s/count = 6
-  headless ok "Made a copy of the note" #5e65dcbd6f
+  headless ok "Made a copy of the note" #b0cf1fc580
 edit button={} →edit
   /draft = ∅
-  headless ok "Done" #c5da129b34
+  headless ok "Done" #4ef04eaee3
 image_del args={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this note"}]]
 new button={} →edit
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 open button={"body":"Guest network: **Harbor-Guest**\nPassword is on the f…#de941675b7 →note
   /ui/body = "Guest network: **Harbor-Guest**\nPassword is on the fridge."
   /ui/open = "n1"
@@ -244,23 +244,23 @@ pdf button={} native=[["pdf",{}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 pin button={} toast=["Unpinned"] native=[["haptic",null]]
-  headless ok "Unpinned" unchanged
+  headless ok "Unpinned" #67e19d7b69
 quick button={} toast=["Type a note first"]
-  headless ok "Type a note first" unchanged
+  headless ok "Type a note first" #67e19d7b69
 record button={} toast=["Voice note added"] native=[["record",null]]
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#24d05a3d13
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#24d05a3d13
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" unchanged
+  headless ok "Pick a day and time first" #67e19d7b69
 remove button={} toast=["Note deleted"]
-  headless ok "Note deleted" unchanged
+  headless ok "Note deleted" #67e19d7b69
 save button={} toast=["Give the note a title"]
-  headless ok "Give the note a title" unchanged
+  headless ok "Give the note a title" #67e19d7b69
 scan_text button={} toast=["No text found in that photo"] native=[["pickImage",{"camera":true}],["ocr",{"uri":"data:image/jpeg;base64,/9j/AAAA"}]]
 share button={} native=[["share","\n\n"]]
 share_all button={} native=[["share","📝 Quick Pad\n• Gift ideas\n• Book rec\n• Call the dentist"]]
 tick args={} native=[["haptic",null]]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 tidy button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -272,7 +272,7 @@ tpl_call button={} →note
   /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#d2b8e9d494
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #0c1bf3ec1c
+  headless ok "Done" #eabcb38fc0
 tpl_idea button={} →note
   /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n…#a772dc1b74
   /ui/open = "30a1560bafeb8cd3"
@@ -281,7 +281,7 @@ tpl_idea button={} →note
   /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#fed624d6fc
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #201efef2b3
+  headless ok "Done" #132870a838
 tpl_list button={} →note
   /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"Add items to…#5ef5105d60
   /ui/open = "98f6f78cd1018453"
@@ -290,21 +290,21 @@ tpl_list button={} →note
   /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#30d46d82d5
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #24b285a8cb
+  headless ok "Done" #3147d27d9c
 unphoto button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 use_ai button={} toast=["Note updated"]
-  headless ok "Note updated" unchanged
+  headless ok "Note updated" #67e19d7b69
 view_del button={"id":"v1"}
   /views = []
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 view_save button={} toast=["Pick a folder or tag, or search, then save the view"]
-  headless ok "Pick a folder or tag, or search, then save the view" unchanged
+  headless ok "Pick a folder or tag, or search, then save the view" #67e19d7b69
 view_use button={"folder":"","q":"","tag":"Home"}
   /ui/label/0 = "Home"
   /view/pinned = [{"archived":false,"at":"2026-12-06T08:10:00","body":"…#73ede27a29
   /view/rest = []
-  headless ok "Done" #15e9406449
+  headless ok "Done" #6743bd6045
 
 ## expressions ×73
 {"@call":"and","args":{"values":[{"@call":…#5870ac929e → true

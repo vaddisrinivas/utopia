@@ -1,7 +1,7 @@
 # vendor-quotes — Vendor Quotes
 
 ## data
-start #7002da54b8 quotes:[3] draft:object ui:object view:object
+start #89afc8aae6 quotes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"chosen":false,"id":"s3","notes":"Heavy stock, 10 da…#964055a7aa
 computed /view/s/count = 3
 computed /view/s/total = 1360
@@ -9,7 +9,7 @@ computed /view/s/avg = 453.3
 computed /view/s/done = 1
 reload same; reopen same
 without /quotes: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -96,20 +96,20 @@ edit button={"id":"s3"} →edit
   /draft/price = 560
   /draft/vendor = "Premium Press"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Quote deleted"]
-  headless ok "Quote deleted" unchanged
+  headless ok "Quote deleted" #67e19d7b69
 save button={} toast=["Vendor is required"]
-  headless ok "Vendor is required" unchanged
+  headless ok "Vendor is required" #67e19d7b69
 share button={} native=[["share","🔖 Vendor Quotes\n• Premium Press\n• PrintPro\n• QuickPrint"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /quotes/2/chosen = true
   /view/list/0/chosen = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/vendor = "Ada Lovelace"

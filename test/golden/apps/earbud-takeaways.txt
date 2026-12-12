@@ -1,7 +1,7 @@
 # earbud-takeaways — Podcast Notes
 
 ## data
-start #340208df69 notes:[3] draft:object ui:object view:object
+start #1dd1e22b2d notes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"episode":"Lost Tapes","heard":"2026-12-03","id":"s3…#2315b78160
 computed /view/s/count = 3
 computed /view/s/total = 12
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /notes: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📝 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/idea = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -91,14 +91,14 @@ edit button={"id":"s3"} →edit
   /draft/rating = 3
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/heard = "2026-03-14"
-  headless ok "Done" #67c38bccd7
+  headless ok "Done" #a4cf5fb563
 remove button={} toast=["Note deleted"]
-  headless ok "Note deleted" unchanged
+  headless ok "Note deleted" #67e19d7b69
 save button={} toast=["Episode is required"]
-  headless ok "Episode is required" unchanged
+  headless ok "Episode is required" #67e19d7b69
 share button={} native=[["share","📝 Podcast Notes\n• Lost Tapes\n• Market Moves\n• The Deep Sea"]]
 
 ## expressions ×19

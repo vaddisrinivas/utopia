@@ -1,7 +1,7 @@
 # framelist-edits — Edit Queue
 
 ## data
-start #4c9594289f photos:[3] draft:object ui:object view:object
+start #acdc64b696 photos:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"count":300,"due":"2026-12-08","id":"s2","name":"Fam…#a219e9f6b1
 computed /view/s/count = 3
 computed /view/s/total = 1320
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Editing","value":120},{"label":"To cull","value":1200}]
 reload same; reopen same
 without /photos: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🖼️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/count = 300
   /draft/due = "2026-12-08"
@@ -94,16 +94,16 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/status = "To cull"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Photo deleted"]
-  headless ok "Photo deleted" unchanged
+  headless ok "Photo deleted" #67e19d7b69
 save button={} toast=["Set is required"]
-  headless ok "Set is required" unchanged
+  headless ok "Set is required" #67e19d7b69
 share button={} native=[["share","🖼️ Edit Queue\n• Family portrait\n• Harbour walk\n• Wedding"]]
 
 ## expressions ×20

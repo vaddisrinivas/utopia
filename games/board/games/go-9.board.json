@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "id": "go-9",
+  "name": "Go 9x9",
+  "tagline": "Surround more than your opponent.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Ink",
+      "Ivory"
+    ]
+  },
+  "rules": {
+    "module": "go",
+    "options": {
+      "size": 9,
+      "komi": 6.5
+    }
+  },
+  "look": {
+    "squares": [
+      "#d9a95a",
+      "#d9a95a"
+    ],
+    "frame": "#7a5528",
+    "accent": "#e6a23c"
+  },
+  "text": {
+    "rules": [
+      "Take turns placing a stone on a point. Stones never move.",
+      "Surround enemy stones so they have no empty neighbours and they are captured.",
+      "You may not play a move that leaves your own group with no liberties, or repeats the last position.",
+      "Pass when you are done. Two passes end the game: stones plus enclosed points win, with 6.5 extra for Ivory."
+    ]
+  }
+}

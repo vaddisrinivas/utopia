@@ -1,7 +1,7 @@
 # hearth-routine-log — Routine Log
 
 ## data
-start #eb17117938 routines:[3] draft:object ui:object view:object
+start #4513df4b65 routines:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","id":"s1","ok":true,"routine":"G…#97a28c237d
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Voice","value":1},{"label":"Sunset","value"…#8b467a887f
 reload same; reopen same
 without /routines: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -89,7 +89,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏡 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-05"
   /draft/id = "s1"
@@ -99,22 +99,22 @@ edit button={"id":"s1"} →edit
   /draft/routine = "Goodnight"
   /draft/trigger = "Voice"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Routine deleted"]
-  headless ok "Routine deleted" unchanged
+  headless ok "Routine deleted" #67e19d7b69
 save button={} toast=["Routine is required"]
-  headless ok "Routine is required" unchanged
+  headless ok "Routine is required" #67e19d7b69
 share button={} native=[["share","🏡 Routine Log\n• Goodnight\n• Porch light\n• Hallway lamp"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /routines/0/ok = false
   /view/list/0/ok = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

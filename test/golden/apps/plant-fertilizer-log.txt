@@ -1,7 +1,7 @@
 # plant-fertilizer-log — Fertilizer Log
 
 ## data
-start #14ffe50093 feeds:[3] draft:object ui:object view:object
+start #459a3d2a42 feeds:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","dose":50,"id":"s3","kind":"Comp…#a259ff74af
 computed /view/s/count = 3
 computed /view/s/total = 100
@@ -11,7 +11,7 @@ computed /view/s/week = 100
 computed /view/chart = [{"label":"Liquid","value":20},{"label":"Granules","va…#d56a0c8a71
 reload same; reopen same
 without /feeds: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧪 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-05"
   /draft/dose = 50
@@ -96,16 +96,16 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Feed deleted"]
-  headless ok "Feed deleted" unchanged
+  headless ok "Feed deleted" #67e19d7b69
 save button={} toast=["Plant is required"]
-  headless ok "Plant is required" unchanged
+  headless ok "Plant is required" #67e19d7b69
 share button={} native=[["share","🧪 Fertilizer Log\n• Herb pots\n• Rose\n• Tomato"]]
 
 ## expressions ×21

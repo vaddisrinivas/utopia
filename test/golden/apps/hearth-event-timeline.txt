@@ -1,13 +1,13 @@
 # hearth-event-timeline — Event Timeline
 
 ## data
-start #ae8d0bf0d0 slots:[3] draft:object ui:object view:object
+start #13df2e7f9a slots:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s2","owner":"Jo","slot":"Dinner",…#5f6c2547bc
 computed /view/s/count = 3
 computed /view/s/done = 0
 reload same; reopen same
 without /slots: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/owner = "Jo"
@@ -82,21 +82,21 @@ edit button={"id":"s2"} →edit
   /draft/slot = "Dinner"
   /draft/time = "7:00 pm"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Slot deleted"]
-  headless ok "Slot deleted" unchanged
+  headless ok "Slot deleted" #67e19d7b69
 save button={} toast=["Slot is required"]
-  headless ok "Slot is required" unchanged
+  headless ok "Slot is required" #67e19d7b69
 share button={} native=[["share","⏱️ Event Timeline\n• Dinner\n• Doors open\n• Toast"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /slots/1/done = true
   /view/list/0/done = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

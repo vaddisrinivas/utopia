@@ -1,14 +1,14 @@
 # hearth-holiday-traditions — Holiday Rituals
 
 ## data
-start #fbc2178c2b rituals:[3] draft:object ui:object view:object
+start #db4b165660 rituals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-23","host":"Neighbors","id":"s3","no…#d08dee4236
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 3
 reload same; reopen same
 without /rituals: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🕯️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -96,16 +96,16 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/ritual = "Carol walk"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Ritual deleted"]
-  headless ok "Ritual deleted" unchanged
+  headless ok "Ritual deleted" #67e19d7b69
 save button={} toast=["Ritual is required"]
-  headless ok "Ritual is required" unchanged
+  headless ok "Ritual is required" #67e19d7b69
 share button={} native=[["share","🕯️ Holiday Rituals\n• Carol walk\n• Cookie bake\n• Lighting night"]]
 
 ## expressions ×18

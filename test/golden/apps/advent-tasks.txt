@@ -1,7 +1,7 @@
 # advent-tasks — Advent Plan
 
 ## data
-start #07f8b5c3db activities:[3] draft:object ui:object view:object
+start #d7032f7499 activities:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"activity":"Hot chocolate walk","day":"2026-12-03","…#618a0438dd
 computed /view/s/count = 3
 computed /view/s/done = 0
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Craft","value":1},{"label":"Kindness","valu…#5402eb295f
 reload same; reopen same
 without /activities: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🕎 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/activity = "Hot chocolate walk"
   /draft/day = "2026-12-03"
@@ -87,20 +87,20 @@ edit button={"id":"s3"} →edit
   /draft/kind = "Outing"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Activity deleted"]
-  headless ok "Activity deleted" unchanged
+  headless ok "Activity deleted" #67e19d7b69
 save button={} toast=["Activity is required"]
-  headless ok "Activity is required" unchanged
+  headless ok "Activity is required" #67e19d7b69
 share button={} native=[["share","🕎 Advent Plan\n• Hot chocolate walk\n• Donate toys\n• Make paper snowflakes"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /activities/2/done = true
   /view/list/0/done = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false

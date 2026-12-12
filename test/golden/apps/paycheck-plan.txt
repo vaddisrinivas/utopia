@@ -1,7 +1,7 @@
 # paycheck-plan — Paycheck Plan
 
 ## data
-start #f2cbd6f399 lines:[3] draft:object ui:object view:object
+start #0ee3ca3197 lines:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":300,"funded":false,"id":"s3","item":"Holida…#a5f7721504
 computed /view/s/count = 3
 computed /view/s/total = 1860
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"1st","value":1450},{"label":"15th","value":…#ef55436525
 reload same; reopen same
 without /lines: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/amount = 300
   /draft/id = "s3"
   /draft/item = "Holiday gifts"
   /draft/payday = "Bonus"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Line deleted"]
-  headless ok "Line deleted" unchanged
+  headless ok "Line deleted" #67e19d7b69
 save button={} toast=["Spend on is required"]
-  headless ok "Spend on is required" unchanged
+  headless ok "Spend on is required" #67e19d7b69
 share button={} native=[["share","🗓️ Paycheck Plan\n• Holiday gifts\n• Phone and net\n• Rent"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /lines/2/funded = true
   /view/list/0/funded = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🗓️ Pa…#fa751c04d3 → "🗓️ Paycheck Plan\n• Holiday gifts\n• Phone and net\n• Rent"

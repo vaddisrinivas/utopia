@@ -1,14 +1,14 @@
 # doodlespark-palettes — Palette Notes
 
 ## data
-start #08b871a031 mixs:[3] draft:object ui:object view:object
+start #5fd872cc78 mixs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"fav":true,"id":"s1","medium":"Gouache","name":"Dusk…#e011954ef9
 computed /view/s/count = 3
 computed /view/s/done = 2
 computed /view/chart = [{"label":"Gouache","value":1},{"label":"Acrylic","val…#0b96c63aaf
 reload same; reopen same
 without /mixs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/recipe = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -95,23 +95,23 @@ edit button={"id":"s1"} →edit
   /draft/place = ∅
   /draft/recipe = "2 blue, 1 green, dash black"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Mix deleted"]
-  headless ok "Mix deleted" unchanged
+  headless ok "Mix deleted" #67e19d7b69
 save button={} toast=["Mix is required"]
-  headless ok "Mix is required" unchanged
+  headless ok "Mix is required" #67e19d7b69
 share button={} native=[["share","🎨 Palette Notes\n• Dusk teal\n• Sky\n• Warm grey"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /mixs/0/fav = false
   /view/list/0/fav = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

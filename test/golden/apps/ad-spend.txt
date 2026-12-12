@@ -1,7 +1,7 @@
 # ad-spend — Ad Spend
 
 ## data
-start #ec22910db0 campaigns:[3] draft:object ui:object view:object
+start #6005fd0ea5 campaigns:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"channel":"Social","id":"s1","name":"Black Friday pu…#ff1aa579a5
 computed /view/s/count = 3
 computed /view/s/total = 530
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Social","value":350},{"label":"Search","val…#9b17f65b77
 reload same; reopen same
 without /campaigns: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/channel = "Social"
   /draft/id = "s1"
@@ -88,23 +88,23 @@ edit button={"id":"s1"} →edit
   /draft/place = ∅
   /draft/spend = 350
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Campaign deleted"]
-  headless ok "Campaign deleted" unchanged
+  headless ok "Campaign deleted" #67e19d7b69
 save button={} toast=["Campaign is required"]
-  headless ok "Campaign is required" unchanged
+  headless ok "Campaign is required" #67e19d7b69
 share button={} native=[["share","📢 Ad Spend\n• Black Friday push\n• Brand search\n• Flyer drop"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /campaigns/0/running = true
   /view/list/0/running = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"concat","args":{"values":["📢 Ad …#9cfad7d205 → "📢 Ad Spend\n• Black Friday push\n• Brand search\n• Flyer drop"

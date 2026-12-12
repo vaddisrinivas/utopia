@@ -7,11 +7,12 @@ import { initialData, shapeOf, type UtopiaPackage } from "./package";
 import { TYPES, typeOfList } from "./types";
 import { link } from "../brand";
 import MiniSearch from "minisearch";
+import { isGameApp } from "../games/entry";
 
 // The same non-data lists the home screen skips (ui state, drafts), never a shared mount or private key.
-const SKIP = ["view", "ui", "draft", "stats", "$apps", "$model"];
+const SKIP = ["view", "ui", "draft", "stats", "$apps", "$me", "$model"];
 const TEXT = /^(title|name|text|note|body|label|what|content|caption|description|summary)$/i;
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+export const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 /** "dueDate" / "due_date" → "Due date". */
 const prettify = (f: string) => f.replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim().replace(/^./, (c) => c.toUpperCase());
 
@@ -55,7 +56,7 @@ export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = lib
 
 /** The whole index: every list item of every app you allowed, in library order. A locked app is never in it, open or not (nor in the OS's search). */
 export function buildIndex(apps: UtopiaPackage[] = library.all()): IndexItem[] {
-  return apps.filter((a) => library.granted(a.utopia.id) && !isLocked(a.utopia.id)).flatMap((a) => indexApp(a));
+  return apps.filter((a) => library.granted(a.utopia.id) && !isLocked(a.utopia.id) && !isGameApp(a.utopia.id)).flatMap((a) => indexApp(a));
 }
 
 // One MiniSearch per index array (the index is rebuilt per request, so the cache is keyed on the array, not the app list).
@@ -123,11 +124,20 @@ export function rank<T>(all: T[], q: string, text: (t: T) => string, max = 10): 
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, max).map((x) => x.t);
 }
 
+/** The words index of one list of apps, built once per array: the one box asks on every keystroke, and building it over a thousand catalog apps each time cost hundreds of ms a key. */
+const appIndex = new WeakMap<UtopiaPackage[], MiniSearch<{ i: number; name: string; text: string }>>();
+const appsFor = (apps: UtopiaPackage[]) => {
+  let ms = appIndex.get(apps);
+  if (!ms) {
+    ms = new MiniSearch({ fields: ["name", "text"], idField: "i", processTerm: (t) => fold(t), searchOptions: { prefix: true, fuzzy: 0.2, boost: { name: 2 } } });
+    ms.addAll(apps.map((a, i) => ({ i, name: a.name, text: [a.description, a.utopia.about?.purpose, a.utopia.about?.doneWhen, a.utopia.category].filter(Boolean).join(" ") })));
+    appIndex.set(apps, ms);
+  }
+  return ms;
+};
+
 /** Apps found by what they say about themselves: name, description, purpose, "done when", category (so "reimbursements" finds the expense app). Partial words and small typos too; best first. */
 export function searchApps(apps: UtopiaPackage[], q: string, max = 8): UtopiaPackage[] {
   if (!q.trim()) return [];
-  const docs = apps.map((a, i) => ({ i, name: a.name, text: [a.description, a.utopia.about?.purpose, a.utopia.about?.doneWhen, a.utopia.category].filter(Boolean).join(" ") }));
-  const ms = new MiniSearch<(typeof docs)[number]>({ fields: ["name", "text"], idField: "i", processTerm: (t) => fold(t), searchOptions: { prefix: true, fuzzy: 0.2, boost: { name: 2 } } });
-  ms.addAll(docs);
-  return ms.search(q).slice(0, max).map((r) => apps[r.id as number]);
+  return appsFor(apps).search(q).slice(0, max).map((r) => apps[r.id as number]);
 }

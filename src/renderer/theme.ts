@@ -1,6 +1,7 @@
 import { Appearance, Platform } from "react-native";
 import { fromDtcg } from "./dtcg";
 import { settleTrial } from "./trialStore";
+import { isTV } from "../utopia/tv";
 
 /** Design tokens. Branding lives here, not in A2UI messages (v1.0 removed `theme`). The shell uses only these (test/style.test.ts). */
 const dark = {
@@ -247,10 +248,10 @@ if (highContrast) Object.assign(color, boostContrast(color, mode));
 const eink = pickFlag(read(EINK_KEY));
 if (eink) Object.assign(color, einkColors);
 /** The least touch target in points (a Settings choice; e-ink panels lag, so they get the larger one too). */
-const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink ? 48 : 0);
+const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink ? 48 : 0, isTV() ? 56 : 0); // a TV is read from the sofa and aimed with arrows
 
 /** Five text sizes: icon labels, notes, controls and lists, reading and fields, headings. The home clock is the one exception. Each is scaled by the text-scale choice. */
-const px = (n: number) => Math.round(n * scaleFactor(textScale));
+const px = (n: number) => Math.round(n * scaleFactor(textScale) * (isTV() ? 1.3 : 1)); // the 10-foot scale on a TV (docs/decisions/0034-tv.md)
 const size = { xs: px(11), sm: px(13), md: px(14), lg: px(16), xl: px(22) };
 const step = densityStep(density);
 const round = { sm: 8, md: 12, lg: 20, pill: 999, ...pack?.round };
@@ -282,8 +283,12 @@ export const theme = {
   elevation,
   /** Whether Cards tip toward the pointer or the phone's tilt unless one says otherwise: only when the theme pack opts in. */
   depth: pack?.depth === true,
-  font: { body: size.lg, caption: size.sm, h1: px(28), h2: size.xl, h3: px(18) },
+  font: { body: size.lg, caption: size.sm, /** the app's own page title */ title: px(32), /** a big figure */ h1: px(28), /** a section heading, and the title of a chart */ h2: px(20), h3: px(17) },
 } as const;
 
 /** An app's colour as drawn on the current surface (icon tiles, widget bars): 3:1 or better, whichever palette is on. */
 export const appColor = (hex: string) => readable(hex, color.surface);
+
+/** An app's own accent from its `color`, nudged to 4.5:1 on the palette's surfaces with black or white text on it; nothing when the person chose an accent, a theme pack brings one, e-ink is on, or the colour isn't #rrggbb (those keep the palette's own). */
+export const tinted = (hex?: string): { accent: string; accentText: string } | null =>
+  okHex(hex) && accentId === "default" && !pack?.accent && !eink ? accentOf(hex, mode) : null;

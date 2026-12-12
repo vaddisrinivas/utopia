@@ -1,7 +1,7 @@
 # kanban-content-flow — Content Flow
 
 ## data
-start #b2367155b0 posts:[3] draft:object ui:object view:object
+start #3e4235b4fa posts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","publish":"2026-12-30","stage":"Idea","tit…#91078f31ec
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Drafting","value":1},{"label":"Idea","value…#f917426c19
 reload same; reopen same
 without /posts: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✍️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/publish = "2026-12-30"
@@ -82,14 +82,14 @@ edit button={"id":"s2"} →edit
   /draft/stage = "Idea"
   /draft/title = "Year in review"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/publish = "2026-03-14"
-  headless ok "Done" #19576c9ccc
+  headless ok "Done" #94811384e8
 remove button={} toast=["Post deleted"]
-  headless ok "Post deleted" unchanged
+  headless ok "Post deleted" #67e19d7b69
 save button={} toast=["Post is required"]
-  headless ok "Post is required" unchanged
+  headless ok "Post is required" #67e19d7b69
 share button={} native=[["share","✍️ Content Flow\n• Year in review\n• Winter recipes\n• Gift guide"]]
 
 ## expressions ×18

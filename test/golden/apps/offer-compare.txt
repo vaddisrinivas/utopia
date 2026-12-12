@@ -1,7 +1,7 @@
 # offer-compare — Offer Compare
 
 ## data
-start #194f16df03 offers:[3] draft:object ui:object view:object
+start #562d4e0231 offers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"company":"Acme","id":"s1","perks":"Stock options, 2…#935d1b31ac
 computed /view/s/count = 3
 computed /view/s/total = 275000
@@ -9,7 +9,7 @@ computed /view/s/avg = 91666.7
 computed /view/chart = [{"label":"Hybrid","value":92000},{"label":"Remote","v…#9f29f5c1e7
 reload same; reopen same
 without /offers: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/perks = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,13 +83,13 @@ edit button={"id":"s1"} →edit
   /draft/remote = "Hybrid"
   /draft/salary = 92000
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Offer deleted"]
-  headless ok "Offer deleted" unchanged
+  headless ok "Offer deleted" #67e19d7b69
 save button={} toast=["Company is required"]
-  headless ok "Company is required" unchanged
+  headless ok "Company is required" #67e19d7b69
 share button={} native=[["share","⚔️ Offer Compare\n• Acme\n• Finch\n• Orbit"]]
 
 ## expressions ×15

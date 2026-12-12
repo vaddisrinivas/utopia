@@ -1,7 +1,7 @@
 # sewing-patterns — Sewing Patterns
 
 ## data
-start #597bec3fd4 makes:[3] draft:object ui:object view:object
+start #3964b5e00e makes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"fabric":"Natural linen","id":"s1","pattern":"Linen …#89df8226a7
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -9,7 +9,7 @@ computed /view/s/avg = 2
 computed /view/s/done = 1
 reload same; reopen same
 without /makes: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,7 +69,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/fabric = "Natural linen"
   /draft/id = "s1"
@@ -77,19 +77,19 @@ edit button={"id":"s1"} →edit
   /draft/sewn = true
   /draft/yards = 3
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Make deleted"]
-  headless ok "Make deleted" unchanged
+  headless ok "Make deleted" #67e19d7b69
 save button={} toast=["Pattern is required"]
-  headless ok "Pattern is required" unchanged
+  headless ok "Pattern is required" #67e19d7b69
 share button={} native=[["share","🧵 Sewing Patterns\n• Linen shirt\n• Tote bag\n• Wrap skirt"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /makes/0/sewn = false
   /view/list/0/sewn = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🧵 Sew…#b5d69224e6 → "🧵 Sewing Patterns\n• Linen shirt\n• Tote bag\n• Wrap skirt"

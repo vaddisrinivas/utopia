@@ -1,7 +1,7 @@
 # joy-list — Joy List
 
 ## data
-start #0425387de5 joys:[3] draft:object ui:object view:object
+start #82825134fd joys:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":10,"done":false,"id":"s3","name":"Board game …#30e97b5d94
 computed /view/s/count = 3
 computed /view/s/total = 35
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Cozy","value":0},{"label":"Creative","value…#d73da8f3a3
 reload same; reopen same
 without /joys: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cost = 10
   /draft/id = "s3"
   /draft/name = "Board game night"
   /draft/type = "Social"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Joy deleted"]
-  headless ok "Joy deleted" unchanged
+  headless ok "Joy deleted" #67e19d7b69
 save button={} toast=["Joy is required"]
-  headless ok "Joy is required" unchanged
+  headless ok "Joy is required" #67e19d7b69
 share button={} native=[["share","🎈 Joy List\n• Board game night\n• Pottery drop-in\n• Sunrise coffee on balcony"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /joys/2/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🎈 Joy…#c1b2b312cf → "🎈 Joy List\n• Board game night\n• Pottery dro…#36f306bd4e

@@ -1,7 +1,7 @@
 # scalebook-repertoire — Repertoire List
 
 ## data
-start #04a031a859 pieces:[3] draft:object ui:object view:object
+start #0292b5c0ec pieces:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bpm":66,"composer":"Debussy","id":"s1","piece":"Cla…#425086cac2
 computed /view/s/count = 3
 computed /view/s/total = 238
@@ -9,7 +9,7 @@ computed /view/s/avg = 79.3
 computed /view/chart = [{"label":"Polishing","value":66},{"label":"Performanc…#91ab96f351
 reload same; reopen same
 without /pieces: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/bpm = 66
   /draft/code = ∅
@@ -93,16 +93,16 @@ edit button={"id":"s1"} →edit
   /draft/piece = "Clair de Lune"
   /draft/stage = "Polishing"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Piece deleted"]
-  headless ok "Piece deleted" unchanged
+  headless ok "Piece deleted" #67e19d7b69
 save button={} toast=["Piece is required"]
-  headless ok "Piece is required" unchanged
+  headless ok "Piece is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🎼 Repertoire List\n• Clair de Lune\n• Gymnopedie 1\n• Minuet in G"]]

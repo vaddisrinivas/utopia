@@ -1,7 +1,7 @@
 # coffee-brews — Coffee Brews
 
 ## data
-start #6af54e72f3 brews:[3] draft:object ui:object view:object
+start #2a3917ca94 brews:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"beans":"Colombia Huila","id":"s2","method":"Aeropre…#f6c6812531
 computed /view/s/count = 3
 computed /view/s/total = 22
@@ -9,7 +9,7 @@ computed /view/s/avg = 7.3
 computed /view/chart = [{"label":"V60","value":9},{"label":"Aeropress","value…#67d5aa7e99
 reload same; reopen same
 without /brews: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -91,15 +91,15 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /draft/score = 7
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Brew deleted"]
-  headless ok "Brew deleted" unchanged
+  headless ok "Brew deleted" #67e19d7b69
 save button={} toast=["Beans is required"]
-  headless ok "Beans is required" unchanged
+  headless ok "Beans is required" #67e19d7b69
 share button={} native=[["share","☕ Coffee Brews\n• Colombia Huila\n• Ethiopia Guji\n• House blend"]]
 
 ## expressions ×16

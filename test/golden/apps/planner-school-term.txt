@@ -1,14 +1,14 @@
 # planner-school-term — Term Planner
 
 ## data
-start #79d7c71c67 items:[3] draft:object ui:object view:object
+start #7aac94104d items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"course":"Chem","due":"2026-12-08","id":"s2","kind":…#29ef22c0b2
 computed /view/s/count = 3
 computed /view/s/soon = 0
 computed /view/chart = [{"label":"Exam","value":1},{"label":"Lab","value":1},…#ca3c759e45
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎓 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/course = "Chem"
   /draft/due = "2026-12-08"
@@ -91,16 +91,16 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/title = "Lab report"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🎓 Term Planner\n• Lab report\n• Midterm\n• Essay draft"]]
 
 ## expressions ×18

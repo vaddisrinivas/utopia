@@ -1,14 +1,14 @@
 # grammar-notes — Grammar Notes
 
 ## data
-start #5d82e5b3b2 rules:[3] draft:object ui:object view:object
+start #472a2f6cff rules:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"clear":false,"example":"mit dem Auto","id":"s3","la…#e4c1a54442
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Spanish","value":1},{"label":"French","valu…#385d2e60f1
 reload same; reopen same
 without /rules: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/example = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,19 +83,19 @@ edit button={"id":"s3"} →edit
   /draft/lang = "German"
   /draft/rule = "Dative prepositions"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Rule deleted"]
-  headless ok "Rule deleted" unchanged
+  headless ok "Rule deleted" #67e19d7b69
 save button={} toast=["Rule is required"]
-  headless ok "Rule is required" unchanged
+  headless ok "Rule is required" #67e19d7b69
 share button={} native=[["share","🔤 Grammar Notes\n• Dative prepositions\n• Passé composé with être\n• Subjunctive after 'quiero que'"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /rules/2/clear = true
   /view/list/0/clear = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🔤 Gra…#df64cf6aa5 → "🔤 Grammar Notes\n• Dative prepositions\n• Pas…#da3d07b52e

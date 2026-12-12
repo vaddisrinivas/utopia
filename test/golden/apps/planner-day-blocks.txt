@@ -1,7 +1,7 @@
 # planner-day-blocks — Day Blocks
 
 ## data
-start #c6f74e188a blocks:[6] draft:object ui:object view:object
+start #127b5bdf3c blocks:[6] draft:object ui:object view:object $me:object
 computed /view/now = "2026-03-14"
 computed /view/upcoming = [{"day":"2026-12-07","done":true,"id":"s1","kind":"Foc…#35be2dd98f
 computed /view/past = []
@@ -23,7 +23,7 @@ computed /view/week = []
 computed /view/month = []
 reload same; reopen same
 without /blocks: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -181,9 +181,9 @@ newer data kept: 2
 
 ## actions
 all_kinds button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 directions button={} toast=["Add a place first"]
 edit button={} →edit
   /draft/day = ∅
@@ -199,52 +199,53 @@ edit button={} →edit
   /draft/time/0 = ∅
   /draft/title = ∅
   /ui/editing = ∅
-  headless ok "Done" #25ebd79cc5
+  headless ok "Done" #5c82f3f01e
 import button={} toast=["Imported 0 events from your phone calendar"] native=[["events",{"days":30}]]
-  headless ok "Imported 0 events from your phone calendar" unchanged
+  headless ok "Imported 0 events from your phone calendar" #67e19d7b69
 moved args={} toast=["Moved to  "] native=[["haptic",null]]
   /ui/it = ∅
-  headless ok "Moved to  " #15ae3289bf
+  headless ok "Moved to  " #3a300cc877
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 new_at args={} →add
   /draft/day = ∅
   /draft/start = ∅
-  headless ok "Done" #492ef6a37f
+  headless ok "Done" #df2e80a160
 next_day button={}
   /ui/day = "2026-03-15"
   /view/d = "2026-03-15"
-  headless ok "Done" #8fff0614b5
+  headless ok "Done" #97b766cef8
 next_week button={}
   /ui/day = "2026-03-21"
   /view/d = "2026-03-21"
   /view/wk = "2026-03-16"
-  headless ok "Done" #fc85081abd
+  headless ok "Done" #d11f6f8483
 prev_day button={}
   /ui/day = "2026-03-13"
   /view/d = "2026-03-13"
-  headless ok "Done" #f6dae91573
+  /view/ext = [{"allDay":false,"date":"2026-03-13","done":false,"id"…#0c6479e683
+  headless ok "Done" #9edd620bbe
 prev_week button={}
   /ui/day = "2026-03-07"
   /view/d = "2026-03-07"
   /view/wk = "2026-03-02"
-  headless ok "Done" #614186fe9f
+  headless ok "Done" #7166b2112c
 remove button={} toast=["Block deleted"] native=[["notify",{"cancel":"ev-"}]]
-  headless ok "Block deleted" unchanged
+  headless ok "Block deleted" #67e19d7b69
 save button={} toast=["Give it a title"]
-  headless ok "Give it a title" unchanged
+  headless ok "Give it a title" #67e19d7b69
 share button={} native=[["share","🗓️ Day Blocks: \n• "]]
 tick button={"done":true,"id":"s1","task":true} native=[["haptic",null]]
   /blocks/0/done = false
   /view/s/tasks = 4
   /view/tasks = [{"day":"2026-12-07","done":false,"id":"s1","kind":"Fo…#400bdc97f9
   /view/upcoming/0/done = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 to_calendar button={} toast=["Pick a date first"]
 to_today button={}
   /ui/day = "2026-03-14"
-  headless ok "Done" #bf442a8853
+  headless ok "Done" #11a8636b5a
 
 ## expressions ×63
 {"@call":"addDays","args":{"date":{"@call"…#5c4dc7a22a → "2026-03-13"

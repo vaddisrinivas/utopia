@@ -1,7 +1,7 @@
 # transit-pass — Transit Pass
 
 ## data
-start #7ae1afd5b5 passes:[3] draft:object ui:object view:object
+start #2b5757ab6e passes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bal":0,"exp":"2026-12-15","id":"s2","kind":"Monthly…#09d7df0d82
 computed /view/s/count = 3
 computed /view/s/total = 31
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Stored value","value":24},{"label":"Monthly…#1f15ceb70b
 reload same; reopen same
 without /passes: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎫 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/exp = "2026-12-15"
   /draft/id = "s2"
@@ -85,14 +85,14 @@ edit button={"id":"s2"} →edit
   /draft/name = "Bus pass"
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/exp = "2026-03-14"
-  headless ok "Done" #0f47671ef5
+  headless ok "Done" #8f59dbb3f7
 remove button={} toast=["Pass deleted"]
-  headless ok "Pass deleted" unchanged
+  headless ok "Pass deleted" #67e19d7b69
 save button={} toast=["Pass is required"]
-  headless ok "Pass is required" unchanged
+  headless ok "Pass is required" #67e19d7b69
 share button={} native=[["share","🎫 Transit Pass\n• Bus pass\n• Ferry 10-trip\n• City metro"]]
 
 ## expressions ×19

@@ -1,7 +1,7 @@
 # net-worth — Net Worth
 
 ## data
-start #ec9c77c570 accounts:[3] draft:object ui:object view:object
+start #184c92f1eb accounts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"balance":3200,"id":"s1","kind":"Cash","name":"Check…#f34f455ce6
 computed /view/s/count = 3
 computed /view/s/total = 31100
@@ -11,7 +11,7 @@ computed /view/s/week = 31100
 computed /view/chart = [{"label":"Cash","value":3200},{"label":"Invest","valu…#f0620422f5
 reload same; reopen same
 without /accounts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏦 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/balance = 3200
   /draft/id = "s1"
@@ -86,14 +86,14 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/updated = "2026-12-01"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/updated = "2026-03-14"
-  headless ok "Done" #6f88d7ffd1
+  headless ok "Done" #f493e6bf54
 remove button={} toast=["Account deleted"]
-  headless ok "Account deleted" unchanged
+  headless ok "Account deleted" #67e19d7b69
 save button={} toast=["Account is required"]
-  headless ok "Account is required" unchanged
+  headless ok "Account is required" #67e19d7b69
 share button={} native=[["share","🏦 Net Worth\n• Checking\n• Index fund\n• Student loan"]]
 
 ## expressions ×20

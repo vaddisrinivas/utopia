@@ -1,7 +1,7 @@
 # self-care-menu — Self-care Menu
 
 ## data
-start #252937f52d activities:[3] draft:object ui:object view:object
+start #bae8379ce6 activities:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"energy":"Low","fav":true,"id":"s1","min":30,"name":…#796cb1dd36
 computed /view/s/count = 3
 computed /view/s/total = 170
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Low","value":30},{"label":"Medium","value":…#cc8799bc58
 reload same; reopen same
 without /activities: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/energy = "Low"
   /draft/fav = true
@@ -88,21 +88,21 @@ edit button={"id":"s1"} →edit
   /draft/name = "Hot bath"
   /draft/photo = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Activity deleted"]
-  headless ok "Activity deleted" unchanged
+  headless ok "Activity deleted" #67e19d7b69
 save button={} toast=["Activity is required"]
-  headless ok "Activity is required" unchanged
+  headless ok "Activity is required" #67e19d7b69
 share button={} native=[["share","🛁 Self-care Menu\n• Hot bath\n• Long hike\n• Phone a friend"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /activities/0/fav = false
   /view/list/0/fav = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["🛁 Sel…#c326bba4df → "🛁 Self-care Menu\n• Hot bath\n• Long hike\n• Phone a friend"

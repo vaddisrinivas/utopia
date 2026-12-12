@@ -1,7 +1,7 @@
 # return-tracker — Return Tracker
 
 ## data
-start #43639426fd returns:[3] draft:object ui:object view:object
+start #87155ff0ca returns:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"by":"2026-12-07","id":"s2","name":"Blender","sent":…#71a3d5749f
 computed /view/s/count = 3
 computed /view/s/total = 269
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /returns: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"↩️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/by = "2026-12-07"
   /draft/id = "s2"
@@ -87,20 +87,20 @@ edit button={"id":"s2"} →edit
   /draft/sent = true
   /draft/value = 60
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/by = "2026-03-14"
-  headless ok "Done" #eaedb255f1
+  headless ok "Done" #b87d05e01a
 remove button={} toast=["Return deleted"]
-  headless ok "Return deleted" unchanged
+  headless ok "Return deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","↩️ Return Tracker\n• Blender\n• Boots\n• Jacket"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /returns/1/sent = false
   /view/list/0/sent = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#399f742008 → false

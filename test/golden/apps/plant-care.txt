@@ -1,7 +1,7 @@
 # plant-care — Plant Care
 
 ## data
-start #0198c82631 plants:[3] log:[3] draft:object settings:object ui:object view:object
+start #5a5df98f01 plants:[3] log:[3] draft:object settings:object ui:object view:object $me:object
 computed /view/list = [{"every":4,"feedEvery":0,"id":"s3","last":"2026-12-01…#a87de8c76e
 computed /view/overdue = []
 computed /view/today = []
@@ -21,7 +21,7 @@ computed /view/now = "2026-03-14"
 computed /view/day = []
 reload same; reopen same
 without /plants: filled
-migrate 0→1: /$golden = 33; /$version = 1
+migrate 0→1: /$golden = 37; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -31,8 +31,6 @@ newer data kept: 2
       Row#head_btns align="center" justify="end"
         Button#wx_btn variant="borderless" action=weather{} @accessibility={"label":"Today's weather"}
           Icon#wx_btn_i name="cloud"
-        Button#settings variant="borderless" action=go{"to":"settings"} @accessibility={"label":"Season"}
-          Icon#settings_i name="settings"
         Button#share variant="borderless" action=share{} @accessibility={"label":"Share watering list"}
           Icon#share_i name="share"
         Button#add action=new{} variant="primary"
@@ -157,21 +155,11 @@ newer data kept: 2
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
-## screen settings
-  Column#root
-    Text#title text="## Season"
-    Text#tip text="Plants drink less in autumn and winter. Resting stret…#5b4c5bca56 variant="caption"
-    ChoicePicker#season displayStyle="chips" value=["growing"] options=[{"label":"Growing (spring, summer)","value":"growing"…#3579470899
-    Button#done action=done{} variant="primary"
-      Text#done_t text="Done"
-
 ## actions
 all_rooms button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
-done button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/every = 4
   /draft/feedEvery = 0
@@ -184,7 +172,7 @@ edit button={"id":"s3"} →edit
   /draft/watered = false
   /ui/editing = "s3"
   /view/plantLog = []
-  headless ok "Done" #ce48801dee
+  headless ok "Done" #6d8c745ead
 entry_photo button={} native=[["pickImage",{"camera":true}]]
   /ui/entry/photo = "data:image/jpeg;base64,/9j/AAAA"
 feed button={"every":4,"feedEvery":0,"id":"s3","name":"Fern","remind":true,"room":"Bedroom"} toast=["🌱 Fed Fern"] native=[["notify",{"cancel":"feed-s3"}],["haptic",null]]
@@ -194,7 +182,7 @@ feed button={"every":4,"feedEvery":0,"id":"s3","name":"Fern","remind":true,"room
   /view/list/0/lastFed = "2026-03-14"
   /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#3867926d90
   /view/upcoming/0/lastFed = "2026-03-14"
-  headless ok "🌱 Fed Sample" #5006aba314
+  headless ok "🌱 Fed Sample" #36caf79fc3
 import button={} toast=["Plants copied from Plant Watering"]
   /plants = [{"every":7,"feedEvery":30,"id":"s1","last":"2026-12-0…#8bb5ab5abe
   /view/chart/rooms = [{"label":"Living room","value":2},{"label":"Kitchen",…#cb8d4eb054
@@ -202,25 +190,25 @@ import button={} toast=["Plants copied from Plant Watering"]
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","every":7,"feedEvery…#49081af05e
   /view/s/count = 8
   /view/upcoming = [{"at":"2026-03-14T15:09:26.000Z","every":7,"feedEvery…#49081af05e
-  headless ok "Plants copied from Plant Watering" unchanged
+  headless ok "Plants copied from Plant Watering" #67e19d7b69
 log_care button={} toast=["Added to the timeline"] native=[["haptic",null]]
   /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#9436c75aae
   /view/chart/care/29/value = 1
   /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#9436c75aae
   /view/s/week = 2
-  headless ok "Added to the timeline" #9a2ab7109c
+  headless ok "Added to the timeline" #382e5cbd5f
 new button={} →add
   /draft/last = "2026-03-14"
-  headless ok "Done" #c45107c186
+  headless ok "Done" #7c5f6ee694
 photo_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Plant deleted"] native=[["notify",{"cancel":"water-"}],["notify",{"cancel":"feed-"}]]
-  headless ok "Plant deleted" unchanged
+  headless ok "Plant deleted" #67e19d7b69
 save button={} toast=["Name the plant"]
-  headless ok "Name the plant" unchanged
+  headless ok "Name the plant" #67e19d7b69
 share button={} native=[["share","🪴 Plant Care: 3 plants, 0 to water today.\n• "]]
 tips button={} toast=["Name the plant first"]
-  headless ok "Name the plant first" unchanged
+  headless ok "Name the plant first" #67e19d7b69
 water button={"every":4,"feedEvery":0,"id":"s3","name":"Fern","remind":true,"room":"Bedroom"} toast=["💧 Watered Fern"] native=[["notify",{"at":"2026-03-18","body":"Bedroom: due today.","id":"water-s3","title":"💧 Water Fern"}],["haptic",null]]
   /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#c053f7e310
   /plants/2/last = "2026-03-14"
@@ -235,11 +223,11 @@ water button={"every":4,"feedEvery":0,"id":"s3","name":"Fern","remind":true,"roo
   /view/upcoming/0/last = "2026-03-14"
   /view/upcoming/0/next = "2026-03-18"
   /view/upcoming/0/watered = true
-  headless ok "💧 Watered Sample" #29fad60d0f
+  headless ok "💧 Watered Sample" #1fc409ad67
 weather button={} native=[["location",null],["fetch",{"url":"https://api.open-meteo.com/v1/forecast?latitude=47.6062&longitude=-122.3321&daily=precipitation_sum,temper…#6e4af709cf
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
-  headless ok "Done" #1b61d0a0c5
+  headless ok "Done" #2768856841
 
 ## expressions ×62
 {"@call":"addDays","args":{"date":{"@call"…#1f2f68e76c → "2026-03-14"

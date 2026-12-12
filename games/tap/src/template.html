@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Tap: one-touch games that play in 2D, in 3D and in AR. A game is one JSON file.">
+<title>Tap</title>
+<style>/*CSS*/</style>
+</head>
+<body data-screen="hub">
+<div id="stage"><canvas id="c2" aria-label="Game"></canvas><canvas id="c3" aria-label="Game in 3D" hidden></canvas></div>
+<div id="ui">
+  <header id="hud" hidden>
+    <button id="btn-back" class="icon" title="All games" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+    <div id="scorebox"><div id="score" aria-live="polite">0</div><div id="sub"><span id="best"></span><span id="combo"></span></div><div id="lives" aria-label="Lives"></div></div>
+    <div id="tools">
+      <button id="btn-view" class="icon txt" aria-label="Switch view">3D</button>
+      <button id="btn-theme" class="icon" title="Light or dark" aria-label="Light or dark"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0112.4 3.1 9 9 0 0012 3z"/></svg></button>
+      <button id="btn-sound" class="icon" title="Sound (M)" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 3a4 4 0 00-2-3.4v6.800a4 4 0 002-3.400z"/></svg></button>
+      <button id="btn-help" class="icon" title="How to play (H)" aria-label="How to play"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 16h-2v-2h2v2zm1.800-7.200l-.9.9c-.6.6-.9 1-.9 2.300h-2v-.5c0-1 .3-1.800.9-2.400l1.200-1.300a1.600 1.600 0 10-2.800-1.100h-2a3.600 3.600 0 117.500 2.100z"/></svg></button>
+      <button id="btn-pause" class="icon" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button>
+    </div>
+  </header>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="coach" hidden></div>
+  <div id="buttons" hidden>
+    <button id="btn-ar" hidden>Play in AR</button>
+    <button id="btn-vr" hidden>Enter VR</button>
+    <button id="btn-ql" hidden>View in your room</button>
+  </div>
+  <main id="screen" hidden></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<noscript>Tap needs JavaScript.</noscript>
+<script>/*JS*/</script>
+</body>
+</html>

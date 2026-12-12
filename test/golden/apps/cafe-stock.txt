@@ -1,7 +1,7 @@
 # cafe-stock — Cafe Stock
 
 ## data
-start #ee5a27f282 ingredients:[3] draft:object ui:object view:object
+start #a6696a6976 ingredients:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","name":"Croissants","qty":20,"reorder":fal…#9629a37b45
 computed /view/s/count = 3
 computed /view/s/total = 35
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Roaster","value":3},{"label":"Wholesale","v…#b11cc9ad88
 reload same; reopen same
 without /ingredients: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -88,7 +88,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/id = "s3"
@@ -97,18 +97,18 @@ edit button={"id":"s3"} →edit
   /draft/qty = 20
   /draft/supplier = "Bakery"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 look button={"code":""} toast=["Scan a code first"]
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Ingredient deleted"]
-  headless ok "Ingredient deleted" unchanged
+  headless ok "Ingredient deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","☕ Cafe Stock\n• Croissants\n• Espresso beans 1kg\n• Oat milk"]]
@@ -116,7 +116,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /ingredients/2/reorder = true
   /view/list/0/reorder = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"concat","args":{"values":["☕ Caf…#1603ecd861 → "☕ Cafe Stock\n• Croissants\n• Espresso beans 1kg\n• Oat milk"

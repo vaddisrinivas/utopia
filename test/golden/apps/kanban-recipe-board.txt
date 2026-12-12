@@ -1,7 +1,7 @@
 # kanban-recipe-board — Cook Board
 
 ## data
-start #3c6a5e8822 recipes:[3] draft:object ui:object view:object
+start #0306419603 recipes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"col":"Cooking","id":"s3","mins":60,"title":"Banh mi…#4d6b1d1ca8
 computed /view/s/count = 3
 computed /view/s/total = 135
@@ -9,7 +9,7 @@ computed /view/s/avg = 45
 computed /view/chart = [{"label":"To try","value":30},{"label":"Favorite","va…#43e4b33a68
 reload same; reopen same
 without /recipes: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/col = "Cooking"
   /draft/id = "s3"
@@ -81,15 +81,15 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/title = "Banh mi"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Recipe deleted"]
-  headless ok "Recipe deleted" unchanged
+  headless ok "Recipe deleted" #67e19d7b69
 save button={} toast=["Recipe is required"]
-  headless ok "Recipe is required" unchanged
+  headless ok "Recipe is required" #67e19d7b69
 share button={} native=[["share","🍳 Cook Board\n• Banh mi\n• Lentil soup\n• Shakshuka"]]
 
 ## expressions ×15

@@ -1,7 +1,7 @@
 # business-card — Business Card
 
 ## data
-start #f373fc0a3c me:object cards:[4] draft:object ui:object view:object log:[3]
+start #3b6a9f44e2 me:object cards:[4] draft:object ui:object view:object log:[3] $me:object
 computed /view/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analyt…#83722e746a
 computed /view/signature = "Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 …#0a41494913
 computed /view/colors = ["#2563eb40","#7c3aed40"]
@@ -15,7 +15,7 @@ computed /view/s/month = 4
 computed /view/s/due = 0
 reload same; reopen same
 without /me: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -185,7 +185,7 @@ newer data kept: 2
 ## actions
 call button={} native=[["call",null]]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 contact button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
   /draft/email = "ada@example.com"
   /draft/name = "Ada Lovelace"
@@ -197,7 +197,7 @@ copy button={} toast=["Copied as vCard"] native=[["clipboard","BEGIN:VCARD\nVERS
 copy_me button={} toast=["Card copied as vCard"] native=[["clipboard","BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analytical Engines\nTITLE:Founder & CEO\nTEL;TYPE=CELL:+1 555 0100\nEMAIL:ada@ex…#250320c4d0
 copy_sig button={} toast=["Signature copied: paste it into your email settings"] native=[["clipboard","Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 555 0100 · ada@example.com\nhttps://example.com"],["haptic",null]]
 done_me button={} toast=["Your card is updated"] native=[["haptic",null]]
-  headless ok "Your card is updated" unchanged
+  headless ok "Your card is updated" #67e19d7b69
 edit button={} →add
   /draft/company = ∅
   /draft/email = ∅
@@ -212,40 +212,40 @@ edit button={} →add
   /draft/tag = ∅
   /draft/title = ∅
   /draft/website = ∅
-  headless ok "Done" #8d82d74985
+  headless ok "Done" #2bf002d6e8
 edit_me button={} →me
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 email button={} native=[["email",{"subject":"Great to meet you","text":"Hi ,\n\nGreat meeting you! Here's my card:\nAda Lovelace — Founder & CEO, Analytical Engines\…#5b153cf786
 log button={} toast=["Write a line about it first"]
-  headless ok "Write a line about it first" unchanged
+  headless ok "Write a line about it first" #67e19d7b69
 log_del button={"id":"l3"}
   /log = [{"card":"c1","date":"2026-12-03","id":"l1","kind":"Me…#a99d66eb48
   /view/log = [{"card":"c1","date":"2026-12-03","id":"l1","kind":"Me…#a99d66eb48
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 new button={} →add
   /draft/met = "2026-03-14"
-  headless ok "Done" #06402c2d25
+  headless ok "Done" #069d56abb0
 open button={"id":"c1"} →card
   /ui/open = "c1"
   /view/card = {"company":"Navy Labs","email":"grace@example.com","ev…#a12af9a3e5
   /view/card_vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Grace Hopper\nORG:Navy L…#164f45abf2
   /view/log = [{"card":"c1","date":"2026-12-05","id":"l3","kind":"Em…#57d7935acc
-  headless ok "Done" #0d8ed76203
+  headless ok "Done" #e1b63603d8
 photo button={} native=[["pickImage",{"camera":true}]]
   /me/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Card removed"]
   /log = []
   /view/log = []
-  headless ok "Card removed" #d6205715e5
+  headless ok "Card removed" #ff9e797132
 save button={} toast=["Add their name first"]
-  headless ok "Add their name first" unchanged
+  headless ok "Add their name first" #67e19d7b69
 scan button={} →add toast=["Scanned: check the details and save"] native=[["scan",null],["haptic",null]]
   /draft/met = "2026-03-14"
   /draft/raw = "https://utopia.dev"
   /ui/scanned = "https://utopia.dev"
 share button={} native=[["share","Ada Lovelace — Founder & CEO, Analytical Engines\n📞 +1 555 0100\n✉️ ada@example.com\n🌐 https://example.com"]]
 snooze args={} toast=["Follow-up moved a week out"]
-  headless ok "Follow-up moved a week out" unchanged
+  headless ok "Follow-up moved a week out" #67e19d7b69
 
 ## expressions ×52
 {"@call":"add","args":{"a":{"@call":"first…#ddb4333a8c → 0

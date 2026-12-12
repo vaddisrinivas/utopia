@@ -35,7 +35,7 @@ describe("keyboard shortcuts", () => {
     press("k", { ctrlKey: true });
     expect(go.push).not.toHaveBeenCalled();
     press("k", { metaKey: true });
-    expect(go.push).toHaveBeenCalledWith("/discover");
+    expect(go.push).toHaveBeenCalledWith("/find");
     stop(); stop = () => {}; go.push.mockClear(); platform("Win32"); stop = installKeys();
     press("k", { metaKey: true });
     expect(go.push).not.toHaveBeenCalled();

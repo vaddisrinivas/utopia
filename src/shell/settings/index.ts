@@ -6,6 +6,8 @@ import { hidden } from "../../utopia/bundle";
 import { system } from "../sys";
 import { Modes } from "./modes";
 import { QuickActions } from "./quick";
+import { You } from "./you";
+import { AppsList } from "../AppsList";
 
 export { byCategory, search } from "./catalog";
 
@@ -24,12 +26,13 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   language: system("language"),
   ai: system("ai"),
   shortcuts: system("shortcuts"),
-  apps: system("apps"),
+  apps: AppsList,
   features: system("features"),
   lock: system("lock"),
   solo: system("solo"),
   modes: Modes,
   quick: QuickActions,
+  you: You,
   storage: system("storage"),
   devices: system("devices"),
   sync: system("sync"),

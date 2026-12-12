@@ -1,7 +1,7 @@
 # pitch-practice — Pitch Practice
 
 ## data
-start #c84c7c5c72 rehearsals:[3] draft:object ui:object view:object
+start #53536922a0 rehearsals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"feedback":"Crisp. Keep it.","good":true,"id":"s3","…#0fb31fe98a
 computed /view/s/count = 3
 computed /view/s/total = 19
@@ -9,7 +9,7 @@ computed /view/s/avg = 6.3
 computed /view/s/done = 1
 reload same; reopen same
 without /rehearsals: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/feedback = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -84,19 +84,19 @@ edit button={"id":"s3"} →edit
   /draft/minutes = 4
   /draft/version = "Customer pitch"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Rehearsal deleted"]
-  headless ok "Rehearsal deleted" unchanged
+  headless ok "Rehearsal deleted" #67e19d7b69
 save button={} toast=["Version is required"]
-  headless ok "Version is required" unchanged
+  headless ok "Version is required" #67e19d7b69
 share button={} native=[["share","🎬 Pitch Practice\n• Customer pitch\n• Investor v1\n• Investor v2"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /rehearsals/2/good = false
   /view/list/0/good = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🎬 Pit…#56df26d06b → "🎬 Pitch Practice\n• Customer pitch\n• Investo…#13b3879d9f

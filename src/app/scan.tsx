@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { theme } from "../renderer/theme";
 import { Btn, Muted, page, useToast } from "../renderer/ui";
-import { take } from "../shell/incoming";
-import { fromLink, library } from "../utopia/device";
+import { howToFix } from "../shell/failure";
+import { codeKind, openCode } from "../shell/incoming";
 import { qrCollector } from "../utopia/qr";
 
 import { w } from "../shell/strings/localize";
@@ -22,20 +22,14 @@ export default function Scan() {
     if (!r.done) return setNote(w("Got {have} of {of} codes. Keep it in view…", { have: r.have, of: r.of }));
     busy.current = true;
     try {
-      if (r.done.startsWith("utopia-sync:")) {
-        library.setSync(JSON.parse(r.done.slice(12)));
-        void library.sync().catch(() => undefined);
-        return router.replace("/settings/storage" as never);
-      }
-      if (r.done.startsWith("utopia-share:")) {
-        void library.join(r.done).then((c) => router.replace({ pathname: "/app/[id]", params: { id: c.app } })).catch((e: Error) => (say(e.message), (busy.current = false)));
+      if (codeKind(r.done)) {
+        void openCode(r.done, "replace").catch((e: Error) => (say(howToFix(e)), (busy.current = false)));
         return;
       }
-      if (r.done.includes("/open#")) return take(fromLink(r.done), "replace");
       if (/^https?:\/\//.test(r.done)) return void Linking.openURL(r.done).then(() => router.back());
       setNote(r.done.slice(0, 400));
     } catch (e) {
-      say((e as Error).message.split("\n")[0]);
+      say(howToFix(e));
     }
     busy.current = false;
   };

@@ -1,7 +1,7 @@
 # family-table — Family Table
 
 ## data
-start #bc8343e869 members:[4] items:[7] meals:[7] draft:object ui:object view:object
+start #c7251da0a5 members:[4] items:[7] meals:[7] draft:object ui:object view:object $me:object
 computed /view/need = [{"aisle":"Dairy","got":false,"id":"i0","name":"Oat mi…#1f66aecd00
 computed /view/needN = 5
 computed /view/gotN = 2
@@ -11,7 +11,7 @@ computed /view/text = "Oat milk, Tortillas, Limes, Mozzarella, Kidney beans"
 computed /view/cooks = [{"label":"Dad","value":2},{"label":"Mia","value":1},{…#183947b8d0
 reload same; reopen same
 without /members: filled
-migrate 0→1: /$golden = 33; /$version = 1
+migrate 0→1: /$golden = 37; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,11 +81,11 @@ newer data kept: 2
 
 ## actions
 add button={} toast=["What do we need?"]
-  headless ok "What do we need?" unchanged
+  headless ok "What do we need?" #67e19d7b69
 clear button={} toast=["Cleared the basket"]
   /items = [{"aisle":"Dairy","got":false,"id":"i0","name":"Oat mi…#1f66aecd00
   /view/gotN = 0
-  headless ok "Cleared the basket" #08cef352c1
+  headless ok "Cleared the basket" #c39c4130a6
 cook button={"id":"d0"} toast=["Mum is cooking"]
   /meals/0/cook = "Mum"
   /view/cooks/0/label = "Mum"
@@ -93,13 +93,13 @@ cook button={"id":"d0"} toast=["Mum is cooking"]
   /view/cooks/2/label = "Leo"
   /view/cooks/3/label = "Dad"
   /view/cooks/3/value = 1
-  headless ok "Mum is cooking" unchanged
+  headless ok "Mum is cooking" #67e19d7b69
 copy button={} toast=["List copied"] native=[["clipboard","Oat milk, Tortillas, Limes, Mozzarella, Kidney beans"]]
 dictate button={} native=[["dictate",null]]
   /draft/name = "two lattes and a croissant"
 dish button={"id":"d0"} toast=["Menu updated"]
   /meals/0/dish = ""
-  headless ok "Menu updated" unchanged
+  headless ok "Menu updated" #67e19d7b69
 ingredients button={"dish":"Veggie chilli"} toast=["Added ingredients for Veggie chilli"]
   /items = [{"aisle":"Dairy","got":false,"id":"i0","name":"Oat mi…#02dc5f3837
   /ui/ai = ["AI says hi"]
@@ -110,7 +110,7 @@ ingredients button={"dish":"Veggie chilli"} toast=["Added ingredients for Veggie
   headless refused "AI is not connected — add a key in Utopia settings"
 pickWho button={"name":"Mia"} toast=["Adding as Mia"]
   /ui/me = "Mia"
-  headless ok "Adding as Sample" #d728ef9e3f
+  headless ok "Adding as Sample" #7ec9014d1d
 share button={} native=[["share","🛒 Shopping (5): Oat milk, Tortillas, Limes, Mozzarella, Kidney beans"]]
 
 ## expressions ×23

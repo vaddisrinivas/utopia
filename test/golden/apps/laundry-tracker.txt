@@ -1,7 +1,7 @@
 # laundry-tracker — Laundry
 
 ## data
-start #19d12e86f6 loads:[3] draft:object ui:object view:object
+start #465e539edc loads:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s3","load":"Kids' clothes","stage…#17eaa7fd90
 computed /view/s/count = 3
 computed /view/s/total = 130
@@ -10,7 +10,7 @@ computed /view/s/done = 0
 computed /view/chart = [{"label":"Washing","value":60},{"label":"Drying","val…#613ee6345c
 reload same; reopen same
 without /loads: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/load = "Kids' clothes"
   /draft/stage = "Folded"
   /draft/temp = 30
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Load deleted"]
-  headless ok "Load deleted" unchanged
+  headless ok "Load deleted" #67e19d7b69
 save button={} toast=["Load is required"]
-  headless ok "Load is required" unchanged
+  headless ok "Load is required" #67e19d7b69
 share button={} native=[["share","🧺 Laundry\n• Kids' clothes\n• Towels\n• Whites"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /loads/2/done = true
   /view/list/0/done = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🧺 Lau…#db12f709cd → "🧺 Laundry\n• Kids' clothes\n• Towels\n• Whites"

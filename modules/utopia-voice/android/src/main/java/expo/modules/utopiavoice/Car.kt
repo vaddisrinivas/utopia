@@ -1,6 +1,7 @@
 package expo.modules.utopiavoice
 
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.ApplicationInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -16,6 +17,11 @@ import androidx.car.app.Screen
 import androidx.car.app.Session
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
+import androidx.car.app.model.CarLocation
+import androidx.car.app.model.Metadata
+import androidx.car.app.model.Place
+import androidx.car.app.model.PlaceListMapTemplate
+import androidx.car.app.model.PlaceMarker
 import androidx.car.app.model.CarIcon
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
@@ -89,6 +95,7 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
     val g = Glance.read(carContext)
     val items = g.optJSONArray("items")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
     val apps = g.optJSONArray("apps")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+    val places = g.optJSONArray("places")?.length() ?: 0
     val today = ItemList.Builder() // a section can't be empty: no items is a plain row
     if (items.isEmpty()) today.addItem(Row.Builder().setTitle(if (g.has("at")) "Nothing left for today" else "Open Utopia on your phone once").build())
     for (i in items) today.addItem(Row.Builder()
@@ -97,6 +104,7 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
       .setOnClickListener { ask(voice, JSONObject().put("do", "check").put("app", i.optString("app")).put("item", i.optString("key"))) }
       .build())
     val quick = ItemList.Builder()
+    if (places > 0) quick.addItem(Row.Builder().setTitle("Saved places").addText("$places from your apps").setBrowsable(true).setOnClickListener { screenManager.push(Places(carContext)) }.build())
     for (a in apps) {
       val acts = a.optJSONArray("actions") ?: continue
       for (j in 0 until acts.length()) {
@@ -114,7 +122,7 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
     return ListTemplate.Builder()
       .setTitle("Today").setHeaderAction(Action.APP_ICON).setActionStrip(ActionStrip.Builder().addAction(read).addAction(say).build())
       .addSectionedList(SectionedItemList.create(today.build(), "Today"))
-      .apply { if (apps.any { (it.optJSONArray("actions")?.length() ?: 0) > 0 }) addSectionedList(SectionedItemList.create(quick.build(), "Quick actions")) }
+      .apply { if (places > 0 || apps.any { (it.optJSONArray("actions")?.length() ?: 0) > 0 }) addSectionedList(SectionedItemList.create(quick.build(), "Quick actions")) }
       .build()
   }
 }
@@ -137,4 +145,20 @@ class Answer(car: CarContext, private val text: String) : Screen(car) {
     .setTitle("Utopia").setHeaderAction(Action.BACK)
     .addAction(Action.Builder().setTitle("Today").setOnClickListener { screenManager.popToRoot() }.build())
     .build()
+}
+
+/** Saved places from any app's list with a latitude and longitude (the glance's `places`): the point-of-interest template; a tap starts directions in the car's navigation app. */
+class Places(car: CarContext) : Screen(car) {
+  override fun onGetTemplate(): Template {
+    val a = Glance.read(carContext).optJSONArray("places")
+    val list = ItemList.Builder()
+    for (i in 0 until minOf(a?.length() ?: 0, 6)) { // the template's own cap
+      val p = a!!.getJSONObject(i)
+      val spot = CarLocation.create(p.getDouble("lat"), p.getDouble("lon"))
+      list.addItem(Row.Builder().setTitle(p.optString("name")).addText(p.optString("app"))
+        .setMetadata(Metadata.Builder().setPlace(Place.Builder(spot).setMarker(PlaceMarker.Builder().build()).build()).build())
+        .setOnClickListener { carContext.startCarApp(Intent(CarContext.ACTION_NAVIGATE, Uri.parse("geo:${p.getDouble("lat")},${p.getDouble("lon")}"))) }.build())
+    }
+    return PlaceListMapTemplate.Builder().setTitle("Saved places").setHeaderAction(Action.BACK).setItemList(list.build()).build()
+  }
 }

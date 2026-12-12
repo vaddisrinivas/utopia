@@ -15,6 +15,7 @@ import { fits, hereDevices, label as fitLabel, targetsOf, wontWork } from "../..
 import { why } from "../../utopia/why";
 import { byFamily, familyOf } from "../../utopia/families";
 import { take } from "../incoming";
+import { installedGames, paste } from "../../games/store";
 import { seeded, type Sys } from "./kit";
 
 import { w as tw, nm } from "../strings/localize";
@@ -31,8 +32,10 @@ const n = (k: number, one: "app" | "rule") => (one === "app" ? tw(k === 1 ? "1 a
 export type Entry = { p: Listing; cat: string; score: number; updated: number; name: string };
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const byName = new Intl.Collator().compare; // one collator: localeCompare per pair is slow over 1,000 apps
-/** Anything listed by a games index (`…/games/<id>.utopia.json`) is a game, whatever category it names. */
-const isGame = (p: Listing) => /\/games\/[^/]+$/.test(p.url ?? "");
+/** Anything listed by a games index (`…/games/<id>/entry.json`, a web game; or an older `…/games/<id>.utopia.json`) is a game, whatever category it names; so is one a person added. */
+const isGame = (p: Listing) => /\/games\/[^/]+(\/entry\.json)?$/.test(p.url ?? "") || !!(p.utopia as { game?: boolean }).game;
+/** Games added here (not in any index), as listings, so they sit under Games with the catalog's. */
+const added = (): Listing[] => installedGames().map(({ id, entry }) => ({ name: entry.name, description: entry.description, utopia: { v: 1, id, icon: "\u{1F3AE}", category: "Games", game: true }, messages: [] }) as unknown as Listing);
 /** Best first: score, then name. */
 export const rank = (ps: Listing[]): Entry[] => ps.map((p) => {
   const u = p.utopia as { score?: unknown; updated?: unknown };
@@ -148,7 +151,7 @@ const installed = () => new Map(library.all().map((p) => [p.utopia.id, rev(p)]))
 const sig = () => [...installed()].join();
 /** Installed apps changed since Discover last looked (one got from a file or link, one removed): the route opens it afresh. */
 export const stale = () => seen !== "" && seen !== sig();
-const ranked = () => rank([...new Map([...shipped, ...library.repo()].map((p) => [p.utopia.id, p])).values()]);
+const ranked = () => rank([...new Map([...shipped, ...library.repo(), ...added()].map((p) => [p.utopia.id, p])).values()]);
 const find = (id: unknown) => ranked().find((e) => e.p.utopia.id === id)?.p;
 const label = (p: Listing, mine = installed()) => { const have = mine.get(p.utopia.id); return have === undefined ? "Get" : have === rev(p) ? "Open" : "Update"; };
 const say = (at: string) => (fail?.at === at ? [{ msg: fail.msg }] : []);
@@ -201,27 +204,29 @@ const packSheet = (k: Pack) => {
   };
 };
 
-let asked = "";
+let asked = "", askedCat = "";
 /** What the route was opened with (`?q=`): the search starts there. */
-export const opening = (q: string) => void (asked = q);
+export const opening = (q: string, cat = "") => void ((asked = q), (askedCat = cat)); // `?cat=Games` opens on that category
 
 /** Discover: every app you can get, the built-in catalog plus your app sources, best first. A source's newer copy of an installed app is an update. */
 export const discover: Sys = {
-  get app() { return seeded(app, { q: asked, was: asked }); }, // a new search (from empty) goes back to All
+  get app() { return seeded(app, { q: asked, was: asked, ...(askedCat && { cat: askedCat }) }); }, // a new search (from empty) goes back to All
   reset: () => void ((about = null), (pack = null), (fail = null)), // a sheet or a failed get from the last visit stays behind
   warm: () => (loaded ? undefined : Promise.all([builtin().then((s) => void (shipped = s)), packs().then((k) => void (bundles = k)), indexPublisher().then((x) => void (pub = x))]).then(() => void (loaded = true))),
   state: () => {
-    const all = ranked(), mine = installed(), groups = ["All", ...CATEGORIES, ...(all.some((e) => e.cat === "Other") ? ["Other"] : [])];
+    const all = ranked(), mine = installed(), apps = all.filter((e) => !e.p.utopia.id.startsWith("tool-")), groups = ["All", ...[...CATEGORIES, "Other"].filter((c) => all.some((e) => e.cat === c))]; // a category with nothing in it gets no chip
     seen = sig();
     const cats = groups.map((id) => {
-      const es = id === "All" ? all : all.filter((e) => e.cat === id), f = fresh(es);
+      const es = id === "All" ? apps : all.filter((e) => e.cat === id), f = fresh(es);
       return { id, head: id === "All" ? tw("All apps") : tw(id), apps: es.map(row), shelf: f.length ? [{ list: f.map(row) }] : [] };
     });
     return {
       loaded, cats,
+      // the store front: a shelf per category, its top apps, games first (Discover's "All" with no search)
+      rows: cats.filter((k) => k.id !== "All" && k.id !== "Tools" && k.apps.length).sort((a, b) => Number(b.id === "Games") - Number(a.id === "Games")).map((k) => ({ id: k.id, title: k.head, list: k.apps.slice(0, 12) })),
       // the same apps by what they are for (tasks, money, health…): a second row of chips that narrows whatever the category shows
       fits: [{ value: "", label: tw("Any device") }, { value: THERE, label: tw("Works on this device") }],
-      families: [{ value: "", label: tw("All families") }, ...byFamily(all.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
+      families: [{ value: "", label: tw("All families") }, ...byFamily(apps.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
       // a chip's count follows the search: the runtime counts it, as it filters the list
       chips: groups.map((id, i) => ({ value: id, label: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@path": `/$sys/discover/cats/${i}/apps` }, search: { "@path": "/q" } } }] } } })),
       mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
@@ -235,6 +240,7 @@ export const discover: Sys = {
     pick: async (a) => {
       const p = find(a.id);
       if (!p) return "";
+      if (isGame(p)) return void router.push({ pathname: "/game/[id]", params: { id: p.utopia.id, ...(p.url ? { url: p.url } : {}) } }); // a web game: its own permission screen, then the sealed frame (src/games)
       if (label(p) !== "Get") return void (await open(p));
       fail = null;
       about = { p };
@@ -275,9 +281,11 @@ export const discover: Sys = {
     paste: async (a) => { // a share link, the address of an app file, or the app's JSON or YAML
       fail = null;
       try {
-        take(await fromAny(String(a.link ?? "")));
+        const text = String(a.link ?? "");
+        if (/^\s*\{[\s\S]*"commit"/.test(text)) return void router.push({ pathname: "/game/[id]", params: { id: paste(text) } }); // "Add a game": a pasted JSON entry
+        take(await fromAny(text));
       } catch (e) {
-        fail = { at: "link", msg: /^This link|signed|publisher|^That address|^Not JSON/.test((e as Error).message) ? (e as Error).message : tw("That isn't a Utopia app") };
+        fail = { at: "link", msg: /^This link|signed|publisher|^That address|^Not JSON|^That isn't a (usable )?game/.test((e as Error).message) ? (e as Error).message : tw("That isn't a Utopia app") };
       }
     },
     scan: () => router.push("/scan"),

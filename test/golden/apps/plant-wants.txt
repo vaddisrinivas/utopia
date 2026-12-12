@@ -1,7 +1,7 @@
 # plant-wants — Plant Wishlist
 
 ## data
-start #4a8156e696 plants:[3] draft:object ui:object view:object
+start #ccc81ae938 plants:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"difficulty":"Easy","id":"s3","petsafe":true,"plant"…#fcb9ba1720
 computed /view/s/count = 3
 computed /view/s/total = 60
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Medium","value":30},{"label":"Easy","value":30}]
 reload same; reopen same
 without /plants: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/difficulty = "Easy"
   /draft/id = "s3"
@@ -88,21 +88,21 @@ edit button={"id":"s3"} →edit
   /draft/plant = "Hoya"
   /draft/price = 18
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Plant deleted"]
-  headless ok "Plant deleted" unchanged
+  headless ok "Plant deleted" #67e19d7b69
 save button={} toast=["Plant is required"]
-  headless ok "Plant is required" unchanged
+  headless ok "Plant is required" #67e19d7b69
 share button={} native=[["share","🪴 Plant Wishlist\n• Hoya\n• Peperomia\n• Philodendron pink"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /plants/2/petsafe = false
   /view/list/0/petsafe = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["🪴 Pla…#4ba744fb36 → "🪴 Plant Wishlist\n• Hoya\n• Peperomia\n• Philodendron pink"

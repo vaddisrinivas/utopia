@@ -1,7 +1,7 @@
 # hearth-lease-dates — Lease Dates
 
 ## data
-start #bf2f397a2b leases:[3] draft:object ui:object view:object
+start #bed6552f76 leases:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"end":"2026-08-31","id":"s3","rent":1600,"start":"20…#ed38af7fde
 computed /view/s/count = 3
 computed /view/s/total = 4250
@@ -9,7 +9,7 @@ computed /view/s/avg = 1416.7
 computed /view/s/soon = 0
 reload same; reopen same
 without /leases: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/end = "2026-08-31"
   /draft/id = "s3"
@@ -90,16 +90,16 @@ edit button={"id":"s3"} →edit
   /draft/start = "2025-09-01"
   /draft/unit = "Unit 3C"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/start = "2026-03-14"
-  headless ok "Done" #3043d0b237
+  headless ok "Done" #7b6b4720f7
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Lease deleted"]
-  headless ok "Lease deleted" unchanged
+  headless ok "Lease deleted" #67e19d7b69
 save button={} toast=["Unit is required"]
-  headless ok "Unit is required" unchanged
+  headless ok "Unit is required" #67e19d7b69
 share button={} native=[["share","📅 Lease Dates\n• Unit 3C\n• Unit 1A\n• Unit 2B"]]
 
 ## expressions ×18

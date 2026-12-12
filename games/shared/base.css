@@ -1,0 +1,55 @@
+/* Shared look of the engines: calm glass panels, one accent, big touch targets (44 px), readable at 375 and 1440. A game's theme sets --accent and the mode. */
+:root { --bg: #0b1020; --fg: #eef1ff; --muted: #9aa3c7; --panel: rgba(255,255,255,.06); --line: rgba(255,255,255,.1); --accent: #7c9cff; --on-accent: #0b1020; --shadow: 0 10px 40px rgba(0,0,0,.35); color-scheme: dark; }
+:root[data-mode="light"] { --bg: #eaf3ff; --fg: #16213a; --muted: #5b6785; --panel: rgba(255,255,255,.78); --line: rgba(22,33,58,.1); --on-accent: #fff; --shadow: 0 8px 30px rgba(20,40,80,.14); color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.glass { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.btn { min-height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); font-weight: 650; cursor: pointer; }
+.btn:active { transform: translateY(1px); }
+.btn.primary, .btn.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.btn.xr { background: var(--fg); color: var(--bg); border: 0; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.seg button { min-height: 38px; min-width: 52px; padding: 0 12px; border: 0; border-radius: 11px; background: none; font-weight: 650; color: var(--muted); cursor: pointer; }
+.seg button.on { background: var(--accent); color: var(--on-accent); }
+.chip { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+h1, h2, h3, p { margin: 0; }
+.muted { color: var(--muted); }
+canvas { display: block; touch-action: none; }
+/* a full-screen sheet over the game: menu, pause, results */
+.scrim { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; background: rgba(5,8,20,.5); }
+.scrim[hidden] { display: none; }
+.sheet { width: min(560px, 100%); max-height: 100%; overflow: auto; padding: 22px; text-align: center; background: var(--bg); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+.sheet h1 { font-size: 28px; font-weight: 780; letter-spacing: -.01em; }
+.sheet h2 { font-size: 24px; }
+.sheet .sub { margin: 4px 0 16px; color: var(--muted); }
+.sheet .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
+.sheet ul { margin: 12px 0; padding: 0; list-style: none; text-align: left; color: var(--muted); font-size: 14px; }
+.sheet li { padding: 4px 0 4px 18px; position: relative; }
+.sheet li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.sheet textarea { width: 100%; height: 90px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 8px; font: 12px ui-monospace, monospace; user-select: text; }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.pick { text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; display: grid; gap: 4px; min-height: 76px; }
+.pick b { font-size: 15px; } .pick span { color: var(--muted); font-size: 12.5px; line-height: 1.3; }
+.pick.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.stats div { padding: 10px 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; } .stats span { font-size: 12px; color: var(--muted); }
+.toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translate(-50%, -80px); z-index: 40; padding: 10px 16px; border-radius: 14px; background: var(--fg); color: var(--bg); font-weight: 600; transition: transform .25s; max-width: 90vw; text-align: center; pointer-events: none; }
+.toast.on { transform: translate(-50%, 0); }
+/* AR */
+.ar-ui { display: none; position: fixed; inset: 0; z-index: 50; touch-action: none; color: #fff; font-weight: 600; }
+.ar-ui.on { display: block; }
+.ar-hint { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px; right: 16px; padding: 10px 14px; border-radius: 14px; background: rgba(10,16,30,.62); backdrop-filter: blur(8px); }
+.ar-hud { position: absolute; top: calc(max(16px, env(safe-area-inset-top)) + 58px); left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgba(0,0,0,.6); pointer-events: none; }
+.ar-bar { position: absolute; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; border-radius: 18px; background: rgba(10,16,30,.62); backdrop-filter: blur(8px); width: max-content; max-width: calc(100% - 20px); }
+.ar-pose { bottom: max(14px, env(safe-area-inset-bottom)); }
+.ar-act { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 66px); }
+.ar-act:empty { display: none; }
+.ar-bar button { min-width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(255,255,255,.16); color: #fff; font: 700 17px system-ui; padding: 0 10px; }
+.ar-bar button[data-a=tilt], .ar-bar button[data-a=level], .ar-bar button[data-a=move], .ar-bar button[data-a=exit] { font-size: 13px; }
+.ar-bar button[data-a=exit], .ar-bar button.on { background: #2f6bff; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+[hidden] { display: none !important; }

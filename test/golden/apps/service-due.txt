@@ -1,7 +1,7 @@
 # service-due — Service Due
 
 ## data
-start #5fc2db0398 services:[3] draft:object ui:object view:object
+start #1517a1ed19 services:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"due":"2026-12-20","id":"s1","km":45000…#dd01e03dd1
 computed /view/s/count = 3
 computed /view/s/total = 143000
@@ -10,7 +10,7 @@ computed /view/s/done = 0
 computed /view/s/soon = 0
 reload same; reopen same
 without /services: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/due = "2026-12-20"
   /draft/id = "s1"
@@ -86,20 +86,20 @@ edit button={"id":"s1"} →edit
   /draft/name = "Oil change"
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Service deleted"]
-  headless ok "Service deleted" unchanged
+  headless ok "Service deleted" #67e19d7b69
 save button={} toast=["Service is required"]
-  headless ok "Service is required" unchanged
+  headless ok "Service is required" #67e19d7b69
 share button={} native=[["share","📅 Service Due\n• Oil change\n• Air filter\n• Inspection"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /services/0/done = true
   /view/list/0/done = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

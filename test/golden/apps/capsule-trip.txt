@@ -1,7 +1,7 @@
 # capsule-trip — Capsule Wardrobe
 
 ## data
-start #06c4dddce2 outfits:[3] draft:object ui:object view:object
+start #82f3b53098 outfits:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-16","id":"s3","name":"Rain jacket","p…#b4e81e50ca
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Hot","value":1},{"label":"Mild","value":1},…#f0ed57d809
 reload same; reopen same
 without /outfits: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -97,7 +97,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👗 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-16"
   /draft/id = "s3"
@@ -107,26 +107,26 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/weather = "Rain"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Outfit deleted"]
-  headless ok "Outfit deleted" unchanged
+  headless ok "Outfit deleted" #67e19d7b69
 save button={} toast=["Outfit is required"]
-  headless ok "Outfit is required" unchanged
+  headless ok "Outfit is required" #67e19d7b69
 share button={} native=[["share","👗 Capsule Wardrobe\n• Rain jacket\n• Jeans and tee\n• Linen set"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /outfits/2/packed = true
   /view/list/0/packed = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×29
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false

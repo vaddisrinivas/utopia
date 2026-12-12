@@ -11,9 +11,11 @@ import { addSpend, spendOf, spendText } from "../utopia/spend";
 import { cloudAlways, cloudSet, probeDevice } from "../utopia/brain";
 import { meter, meterText, type Meter } from "../utopia/freehand";
 import { SaveTo, createRoute } from "./saveAnswer";
+import { howToFix } from "./failure";
 import { library, native } from "../utopia/device";
 
 import { w } from "./strings/localize";
+export { assistant }; // voice.ts asks through here, so the AI SDK has one lazy home (this screen's chunk) instead of a shared chunk that loads at start-up
 const { color: c, size: t, round: r, space: s } = theme;
 /** A fresh assistant per message, so apps installed mid-chat bring their actions; its words pick its tools and its brain. Each answer carries its meter: tokens, cost, time. */
 let cloudNow = false; // the Cloud switch: this request goes to your cloud key
@@ -108,7 +110,7 @@ export default function Chat() {
         ))}
         {busy ? <Muted>{w("Thinking…")}</Muted> : null}
         {msgs.length && spendOf().requests ? <Muted>{w("This month on your key: {text}", { text: spendText(spendOf()) })}</Muted> : null}
-        {error ? <Banner>{error.message.split("\n")[0]}</Banner> : null}
+        {error ? <Banner>{howToFix(error, true)}</Banner> : null}
       </ScrollView>
       <Sheet open={saving >= 0} onClose={() => setSaving(-1)} panel>
         <SaveTo text={msgs[saving] ? said(msgs[saving]) : ""} onDone={() => setSaving(-1)} />

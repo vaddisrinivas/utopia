@@ -1,12 +1,12 @@
 # tip-and-split — Tip & Split
 
 ## data
-start #c0c211a74e bill:number tip:number people:number total:number each:number
+start #fa2aeb1628 bill:number tip:number people:number $me:object total:number each:number
 computed /total = 99.12
 computed /each = 33.04
 reload same; reopen same
 without /bill: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -35,7 +35,7 @@ preset button={"t":15} native=[["haptic",null]]
   /each = 32.2
   /tip = 15
   /total = 96.6
-  headless ok "Done" #333d930aac
+  headless ok "Done" #13e71dcd97
 share button={} native=[["share","We each owe $33.04 (total $99.12, 18% tip)"]]
 
 ## expressions ×5

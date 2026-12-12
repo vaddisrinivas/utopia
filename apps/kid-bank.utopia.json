@@ -591,7 +591,25 @@
     "text": "note",
     "date": "date"
    }
-  }
+  },
+  "settings": [
+   {
+    "label": "Weekly allowance",
+    "type": "number",
+    "path": "/cfg/allowance",
+    "min": 1,
+    "max": 20,
+    "default": 5
+   },
+   {
+    "label": "Interest per payout (%)",
+    "type": "number",
+    "path": "/cfg/rate",
+    "min": 0,
+    "max": 10,
+    "default": 2
+   }
+  ]
  },
  "messages": [
   {
@@ -1330,7 +1348,7 @@
        "event": {
         "name": "go",
         "context": {
-         "to": "settings"
+         "to": "kids"
         }
        }
       },
@@ -1358,7 +1376,7 @@
   {
    "version": "1.0",
    "createSurface": {
-    "surfaceId": "settings",
+    "surfaceId": "kids",
     "catalogId": "https://utopia.dev/catalog/v1",
     "dataModel": {},
     "components": [
@@ -1367,8 +1385,6 @@
       "component": "Column",
       "children": [
        "t",
-       "al",
-       "rt",
        "f_kid",
        "b_kid",
        "done"
@@ -1377,29 +1393,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## Bank rules"
-     },
-     {
-      "id": "al",
-      "component": "Slider",
-      "label": "Weekly allowance",
-      "min": 1,
-      "max": 20,
-      "steps": 1,
-      "value": {
-       "@path": "/cfg/allowance"
-      }
-     },
-     {
-      "id": "rt",
-      "component": "Slider",
-      "label": "Interest per payout (%)",
-      "min": 0,
-      "max": 10,
-      "steps": 1,
-      "value": {
-       "@path": "/cfg/rate"
-      }
+      "text": "## Kids"
      },
      {
       "id": "f_kid",

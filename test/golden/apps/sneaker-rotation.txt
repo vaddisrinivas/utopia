@@ -1,7 +1,7 @@
 # sneaker-rotation — Sneaker Rotation
 
 ## data
-start #46c2a2fb87 sneakers:[3] draft:object ui:object view:object
+start #991af9dc1b sneakers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"brand":"New Balance","deadstock":false,"id":"s2","s…#b1aca67067
 computed /view/s/count = 3
 computed /view/s/total = 46
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Nike","value":14},{"label":"New Balance","v…#f7b7b660bf
 reload same; reopen same
 without /sneakers: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,9 +86,9 @@ bump button={"id":"s2","v":32} native=[["haptic",null]]
   /view/list/0/wears = 33
   /view/s/avg = 15.7
   /view/s/total = 47
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/brand = "New Balance"
   /draft/id = "s2"
@@ -96,21 +96,21 @@ edit button={"id":"s2"} →edit
   /draft/shoe = "990v5"
   /draft/wears = 32
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Sneaker deleted"]
-  headless ok "Sneaker deleted" unchanged
+  headless ok "Sneaker deleted" #67e19d7b69
 save button={} toast=["Sneaker is required"]
-  headless ok "Sneaker is required" unchanged
+  headless ok "Sneaker is required" #67e19d7b69
 share button={} native=[["share","👟 Sneaker Rotation\n• 990v5\n• Dunk Low Panda\n• Gazelle"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /sneakers/1/deadstock = true
   /view/list/0/deadstock = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1

@@ -1,14 +1,14 @@
 # meeting-action-items — Action Items
 
 ## data
-start #1c3088dd43 actions:[3] draft:object ui:object view:object
+start #65fecfd257 actions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"action":"Send recap","done":false,"due":"2026-12-07…#ff7bbe7b8a
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /actions: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚡ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/action = "Send recap"
   /draft/due = "2026-12-07"
@@ -92,22 +92,22 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Action deleted"]
-  headless ok "Action deleted" unchanged
+  headless ok "Action deleted" #67e19d7b69
 save button={} toast=["Action is required"]
-  headless ok "Action is required" unchanged
+  headless ok "Action is required" #67e19d7b69
 share button={} native=[["share","⚡ Action Items\n• Send recap\n• Book room\n• Share deck"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /actions/0/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

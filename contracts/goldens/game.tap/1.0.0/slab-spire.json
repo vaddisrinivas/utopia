@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "slab-spire",
+  "name": "Slab Spire",
+  "tagline": "Drop each slab square. Build the tallest spire.",
+  "credit": "Utopia",
+  "mode": "stack",
+  "input": { "kind": "tap" },
+  "lives": 1,
+  "speed": { "start": 1, "max": 1.9, "ramp": 45 },
+  "scoring": { "hit": 1, "perfect": 2, "combo": 3 },
+  "play": { "w": 3, "d": 3, "h": 0.5, "speed": 3.4, "range": 3.4, "tol": 0.14, "grow": 0.3, "growAfter": 4, "axis": "alternate" },
+  "sound": { "wave": "triangle", "root": 55, "scale": [0, 2, 4, 7, 9, 12, 14, 16] },
+  "theme": {
+    "dark": { "sky": ["#1b1038", "#5a2d7a"], "ground": "#2a1b4a", "accent": "#ffd166", "colors": ["#ff6b9a", "#ff9f68", "#ffd166", "#7ae7c7", "#6ec6ff", "#a78bfa"] },
+    "light": { "sky": ["#ffe3ee", "#fff5df"], "ground": "#e6d5f4", "accent": "#ff7a3d", "colors": ["#ff4f8a", "#ff8a3d", "#f5b82e", "#2fc9a0", "#3b9be8", "#8b6cf0"] }
+  },
+  "text": {
+    "how": "Tap to drop the sliding slab.",
+    "rules": ["A slab slides over the spire. Tap to drop it.", "Whatever hangs over the edge is cut off and falls.", "Land it nearly dead centre for a perfect: you keep the whole slab, and a run of perfects grows it back.", "Miss the spire completely and it is over."]
+  }
+}

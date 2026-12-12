@@ -1,7 +1,7 @@
 # project-risk-register — Risk Register
 
 ## data
-start #f7f255933a risks:[3] draft:object ui:object view:object
+start #2d0a0e9da2 risks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","impact":"low","mitigation":"Cross train",…#44d14b9657
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"high","value":1},{"label":"medium","value":…#6692f3d0e2
 reload same; reopen same
 without /risks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚠️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/mitigation = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,14 +92,14 @@ edit button={"id":"s3"} →edit
   /draft/review = "2026-12-15"
   /draft/risk = "Key person out"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/review = "2026-03-14"
-  headless ok "Done" #055164243a
+  headless ok "Done" #9f1f751d91
 remove button={} toast=["Risk deleted"]
-  headless ok "Risk deleted" unchanged
+  headless ok "Risk deleted" #67e19d7b69
 save button={} toast=["Risk is required"]
-  headless ok "Risk is required" unchanged
+  headless ok "Risk is required" #67e19d7b69
 share button={} native=[["share","⚠️ Risk Register\n• Key person out\n• Scope creep\n• Vendor delay"]]
 
 ## expressions ×19

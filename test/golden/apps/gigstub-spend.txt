@@ -1,7 +1,7 @@
 # gigstub-spend — Concert Budget
 
 ## data
-start #6e5945634d expenses:[3] draft:object ui:object view:object
+start #f82ca5247e expenses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":22,"day":"2026-11-28","id":"s3","item":"Train…#b1acabcf4b
 computed /view/s/count = 3
 computed /view/s/total = 87
@@ -11,7 +11,7 @@ computed /view/s/week = 87
 computed /view/chart = [{"label":"Ticket","value":35},{"label":"Merch","value…#478b41882b
 reload same; reopen same
 without /expenses: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💸 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cost = 22
   /draft/day = "2026-11-28"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/kind = "Travel"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Expense deleted"]
-  headless ok "Expense deleted" unchanged
+  headless ok "Expense deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","💸 Concert Budget\n• Train to Leeds\n• Tour shirt\n• Night Owls ticket"]]
 
 ## expressions ×20

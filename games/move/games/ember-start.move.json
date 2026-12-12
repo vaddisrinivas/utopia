@@ -1,0 +1,159 @@
+{
+  "v": 1,
+  "id": "ember-start",
+  "name": "Ember Start",
+  "tagline": "Five easy minutes to wake your arms up before a workout.",
+  "credit": "Utopia",
+  "kind": "warmup",
+  "bpm": 96,
+  "lanes": [
+    {
+      "id": "LH",
+      "hand": "left",
+      "x": -0.45,
+      "y": 1.5,
+      "key": "d",
+      "label": "L high"
+    },
+    {
+      "id": "LM",
+      "hand": "left",
+      "x": -0.5,
+      "y": 1.2,
+      "key": "f",
+      "label": "L mid"
+    },
+    {
+      "id": "RH",
+      "hand": "right",
+      "x": 0.45,
+      "y": 1.5,
+      "key": "j",
+      "label": "R high"
+    },
+    {
+      "id": "RM",
+      "hand": "right",
+      "x": 0.5,
+      "y": 1.2,
+      "key": "k",
+      "label": "R mid"
+    }
+  ],
+  "colors": {
+    "left": "#ffb347",
+    "right": "#ff6b5b",
+    "bar": "#fff1a8",
+    "floor": "#2b1410",
+    "fog": "#140a08"
+  },
+  "target": {
+    "shape": "orb",
+    "size": 0.17
+  },
+  "travelBeats": 4,
+  "sections": [
+    {
+      "name": "Shoulders",
+      "beats": 32,
+      "every": 2,
+      "pattern": [
+        "LH",
+        "RH"
+      ],
+      "bars": 0
+    },
+    {
+      "name": "Reach",
+      "beats": 48,
+      "every": 2,
+      "pattern": [
+        "LH",
+        "RM",
+        "RH",
+        "LM"
+      ],
+      "bars": 16
+    },
+    {
+      "name": "Swing",
+      "beats": 48,
+      "every": 1,
+      "pattern": [
+        "LM",
+        "RM",
+        "LH",
+        "RH"
+      ],
+      "bars": 12
+    },
+    {
+      "name": "Settle",
+      "beats": 32,
+      "every": 2,
+      "pattern": [
+        "LM",
+        "RM"
+      ],
+      "bars": 0
+    }
+  ],
+  "scoring": {
+    "perfect": 100,
+    "good": 60,
+    "comboStep": 10,
+    "comboMax": 8,
+    "windowMs": {
+      "perfect": 90,
+      "good": 200
+    }
+  },
+  "levels": {
+    "easy": {
+      "tempo": 0.85,
+      "window": 1.4,
+      "thin": 2,
+      "bars": false
+    },
+    "normal": {},
+    "hard": {
+      "tempo": 1.12,
+      "window": 0.85
+    }
+  },
+  "effort": {
+    "met": 3.5,
+    "note": "Estimate from session length and intensity, not a measurement."
+  },
+  "music": {
+    "kick": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "hat": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "bass": [
+      "D2",
+      "D2",
+      "F2",
+      "C2"
+    ]
+  },
+  "text": {
+    "rules": [
+      "A gentle start: a target every other beat, with plenty of room to be off.",
+      "Hit orange with the left hand and red with the right, on keys D F J K or by tapping.",
+      "A pale bar means a small duck: hold Space or the Duck button.",
+      "Stop any time. Move slowly if anything hurts."
+    ],
+    "coach": [
+      "Tap each target as it reaches its ring."
+    ]
+  }
+}

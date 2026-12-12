@@ -1,7 +1,7 @@
 # hearth-donation-pledges — Pledge Tracker
 
 ## data
-start #cada26a2ba pledges:[3] draft:object ui:object view:object
+start #105a1be307 pledges:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-10","donor":"Ben","id":"s3","paid":0…#9465078268
 computed /view/s/count = 3
 computed /view/s/total = 800
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 800
 reload same; reopen same
 without /pledges: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🤲 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-10"
   /draft/donor = "Ben"
@@ -91,16 +91,16 @@ edit button={"id":"s3"} →edit
   /draft/pledged = 500
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Pledge deleted"]
-  headless ok "Pledge deleted" unchanged
+  headless ok "Pledge deleted" #67e19d7b69
 save button={} toast=["Donor is required"]
-  headless ok "Donor is required" unchanged
+  headless ok "Donor is required" #67e19d7b69
 share button={} native=[["share","🤲 Pledge Tracker\n• Ben\n• Maya\n• Sam"]]
 
 ## expressions ×19

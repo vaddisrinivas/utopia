@@ -54,9 +54,9 @@ describe("Discover", () => {
 
   it("files an unknown or missing category under Other, and shows that chip only when it has apps", async () => {
     const { chips, set, ids, rt } = await open();
-    expect(chips()).toMatchObject({ All: 7, Money: 2, Food: 1, Fitness: 1, Work: 1, Home: 0, Other: 2 });
-    expect(Object.keys(chips()).slice(0, 3)).toEqual(["All", "Home", "Food"]);
-    expect(Object.keys(chips())).toHaveLength(17);
+    expect(chips()).toMatchObject({ All: 7, Money: 2, Food: 1, Fitness: 1, Work: 1, Other: 2 });
+    expect(Object.keys(chips()).slice(0, 3)).toEqual(["All", "Food", "Money"]);
+    expect(Object.keys(chips())).toEqual(["All", "Food", "Money", "Fitness", "Work", "Other"]);
     set("cat", ["Other"]);
     expect(ids()).toEqual(["bare", "odd"]);
     expect(rt.data.heading).toBe("Other · 2");

@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "k": "players",
+  "you": "9f8e7d6c5b4a3921",
+  "list": [
+    {
+      "id": "9f8e7d6c5b4a3921",
+      "name": "Sam",
+      "seat": 0
+    },
+    {
+      "id": "0123456789abcdef",
+      "name": "Ana",
+      "seat": 1
+    }
+  ]
+}

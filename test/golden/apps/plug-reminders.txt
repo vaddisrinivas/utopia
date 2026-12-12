@@ -1,7 +1,7 @@
 # plug-reminders — Plug-In Reminders
 
 ## data
-start #f0829eee95 reminders:[3] draft:object ui:object view:object
+start #37d70fac2f reminders:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"id":"s1","name":"Plug in overnight","sp…#43bfa907e7
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Home","value":1},{"label":"Public","value":…#1c3421d289
 reload same; reopen same
 without /reminders: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔁 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/done = true
   /draft/id = "s1"
@@ -89,20 +89,20 @@ edit button={"id":"s1"} →edit
   /draft/spot = "Home"
   /draft/when = "2026-12-01"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 remove button={} toast=["Reminder deleted"]
-  headless ok "Reminder deleted" unchanged
+  headless ok "Reminder deleted" #67e19d7b69
 save button={} toast=["Reminder is required"]
-  headless ok "Reminder is required" unchanged
+  headless ok "Reminder is required" #67e19d7b69
 share button={} native=[["share","🔁 Plug-In Reminders\n• Plug in overnight\n• Charge before trip\n• Work charger"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /reminders/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false

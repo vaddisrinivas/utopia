@@ -1,7 +1,7 @@
 # daily-takings — Daily Takings
 
 ## data
-start #33e3211f7f days:[3] draft:object ui:object view:object
+start #44c12fc9ae days:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"banked":false,"date":"2026-12-05","id":"s3","label"…#68a58edd23
 computed /view/s/count = 3
 computed /view/s/total = 2490
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /days: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💵 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-05"
   /draft/id = "s3"
@@ -86,20 +86,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/sales = 1130
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Day deleted"]
-  headless ok "Day deleted" unchanged
+  headless ok "Day deleted" #67e19d7b69
 save button={} toast=["Day is required"]
-  headless ok "Day is required" unchanged
+  headless ok "Day is required" #67e19d7b69
 share button={} native=[["share","💵 Daily Takings\n• Saturday\n• Friday\n• Thursday"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /days/2/banked = true
   /view/list/0/banked = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

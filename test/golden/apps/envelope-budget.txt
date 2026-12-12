@@ -1,7 +1,7 @@
 # envelope-budget — Envelopes
 
 ## data
-start #3df9d9365d envelopes:[8] transactions:[15] income:number bills:[5] accounts:[4] draft:object tx:object bdraft:object adraft:object ui:object view:object deposits:[2] transfers:[0] rules:[0] presets:[0] imp:object tdraft:object rdraft:object sdraft:object mdraft:object
+start #9721fa6127 envelopes:[8] transactions:[15] income:number bills:[5] accounts:[4] draft:object tx:object bdraft:object adraft:object ui:object view:object deposits:[2] transfers:[0] rules:[0] presets:[0] imp:object tdraft:object rdraft:object sdraft:object mdraft:object $me:object
 computed /view/month = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#fba37a8b71
 computed /view/list = [{"available":120,"budget":120,"by":"","carry":0,"goal…#256bc6e396
 computed /view/s/count = 8
@@ -51,7 +51,7 @@ computed /view/s/aom = 5
 computed /view/rec/open = 0
 reload same; reopen same
 without /envelopes: filled
-migrate 0→1: /$golden = 140; /$version = 1
+migrate 0→1: /$golden = 144; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -436,34 +436,34 @@ add_money button={"name":"Emergency fund"} toast=["Added 50 to Emergency fund ·
   /view/s/spent = 4082.7
   /view/spent_by/0/value = 1850
   /view/tx = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#b926d5b105
-  headless ok "Added 50 to Sample · 50 saved" #14095aac6a
+  headless ok "Added 50 to Sample · 50 saved" #fe68f9b8bb
 add_rule button={} toast=["Enter payee words and pick a category"]
-  headless ok "Enter payee words and pick a category" unchanged
+  headless ok "Enter payee words and pick a category" #67e19d7b69
 bills button={} →bills
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel_acct button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel_bill button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel_tx button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 del_acct button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 del_bill button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 del_preset args={} toast=["Bank removed"]
-  headless ok "Bank removed" unchanged
+  headless ok "Bank removed" #67e19d7b69
 del_rule args={} toast=["Rule removed"]
-  headless ok "Rule removed" unchanged
+  headless ok "Rule removed" #67e19d7b69
 del_tx button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 done button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s5"} →envelope
   /draft/budget = 120
   /draft/id = "s5"
@@ -471,13 +471,13 @@ edit button={"id":"s5"} →envelope
   /draft/notes = "Two dinners max"
   /draft/type/0 = "Want"
   /ui/editing = "s5"
-  headless ok "That envelope is gone" unchanged
+  headless ok "That envelope is gone" #67e19d7b69
 edit_acct button={"id":"a1"} →account
   /adraft/balance = 1840.25
   /adraft/id = "a1"
   /adraft/name = "Checking"
   /ui/ea = "a1"
-  headless ok "That account is gone" unchanged
+  headless ok "That account is gone" #67e19d7b69
 edit_bill button={"id":"b1"} →bill
   /bdraft/amount = 1200
   /bdraft/envelope = ["Rent"]
@@ -501,7 +501,7 @@ edit_bill button={"id":"b1"} →bill
   /ui/opts/6/id = "a7eb1d87a6e4f5d6"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "98f6f78cd1018453"
-  headless ok "That bill is gone" unchanged
+  headless ok "That bill is gone" #67e19d7b69
 edit_tx button={"id":"t1"} →spend
   /tx/account = [null]
   /tx/amount = 86.4
@@ -529,26 +529,26 @@ edit_tx button={"id":"t1"} →spend
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "2b002c061be0fb0f"
   /ui/was_cat = "Groceries"
-  headless ok "That entry is gone" unchanged
+  headless ok "That entry is gone" #67e19d7b69
 goals button={} →goals
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 imp_go button={} toast=["Pick a file first"]
-  headless ok "Pick a file first" unchanged
+  headless ok "Pick a file first" #67e19d7b69
 imp_pick button={} toast=["That file is empty"] native=[["pickFile",{"text":true}]]
   /imp/file/name = "a.pdf"
   /imp/file/size = 1200
   /imp/file/uri = "file:///docs/a.pdf"
 imp_use args={} toast=["That bank is gone"]
   /ui/row = ∅
-  headless ok "That bank is gone" #8cb23d56f4
+  headless ok "That bank is gone" #4c57de21ff
 import button={} →import
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 move_budget button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" unchanged
+  headless ok "Enter an amount" #67e19d7b69
 new button={} →envelope
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 new_acct button={} →account
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 new_bill button={} →bill
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/0/id = "2c677fbb5e5ccab5"
@@ -566,10 +566,10 @@ new_bill button={} →bill
   /ui/opts/6/id = "9cdb624b17aebbf6"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "514211b8edc8d4f6"
-  headless ok "Done" #d2f9e75ba1
+  headless ok "Done" #3efab877be
 new_goal button={} →envelope
   /draft/type/0 = "Saving"
-  headless ok "Done" #9f8e30ffd2
+  headless ok "Done" #b9d7c1adef
 pay button={"id":"b1"} toast=["Paid Rent from Rent"] native=[["haptic",null]]
   /bills/0/paid = "2026-03"
   /transactions = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#e16d06fc8d
@@ -609,38 +609,38 @@ pay button={"id":"b1"} toast=["Paid Rent from Rent"] native=[["haptic",null]]
   /view/spent_by/1/label = "Emergency fund"
   /view/spent_by/1/value = 1800
   /view/tx = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#748b383b8c
-  headless ok "That bill is gone" #901c340020
+  headless ok "That bill is gone" #e77f92f9e2
 photo button={} native=[["pickImage",{"camera":true}]]
   /tx/photo = "data:image/jpeg;base64,/9j/AAAA"
 post_due button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 reconcile button={"id":"a1"} →reconcile
   /ui/ra/balance = 1840.25
   /ui/ra/id = "a1"
   /ui/ra/kind = "Asset"
   /ui/ra/name = "Checking"
   /ui/rbal = 1840.25
-  headless ok "Done" #e9b48f5849
+  headless ok "Done" #f2ed16794c
 remove button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 report button={} →report
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 rules button={} →rules
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 save button={} toast=["Envelope is required"]
-  headless ok "Envelope is required" unchanged
+  headless ok "Envelope is required" #67e19d7b69
 save_acct button={} toast=["Name the account"]
-  headless ok "Name the account" unchanged
+  headless ok "Name the account" #67e19d7b69
 save_bill button={} toast=["Name the bill"]
-  headless ok "Name the bill" unchanged
+  headless ok "Name the bill" #67e19d7b69
 save_reconcile button={} toast=["Pick an account to reconcile"]
-  headless ok "Pick an account to reconcile" unchanged
+  headless ok "Pick an account to reconcile" #67e19d7b69
 save_split button={} toast=["Split off less than the whole amount"]
-  headless ok "Split off less than the whole amount" unchanged
+  headless ok "Split off less than the whole amount" #67e19d7b69
 save_transfer button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" unchanged
+  headless ok "Enter an amount" #67e19d7b69
 save_tx button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" unchanged
+  headless ok "Enter an amount" #67e19d7b69
 share button={} native=[["share","✉️ Envelopes · spent 4,032.70 of 2,350.00 this month, 250.00 left to assign\n• Eating out\n• Emergency fund\n• Fun money\n• Groceri…#b85977b97e
 spend button={} →spend
   /tx/date = "2026-03-14"
@@ -660,7 +660,7 @@ spend button={} →spend
   /ui/opts/6/id = "dda3b3b04f67a853"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "3d7f99ac6db63dbc"
-  headless ok "Done" #0d959df046
+  headless ok "Done" #89b087c345
 spend_in button={"name":"Eating out"} →spend
   /tx/date = "2026-03-14"
   /tx/envelope = ["Eating out"]
@@ -680,13 +680,13 @@ spend_in button={"name":"Eating out"} →spend
   /ui/opts/6/id = "1855efe395badc03"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "3235697627745e02"
-  headless ok "Done" #9d7d4ce957
+  headless ok "Done" #aa4d6dd5de
 split button={} toast=["Save it first, then split it"]
-  headless ok "Save it first, then split it" unchanged
+  headless ok "Save it first, then split it" #67e19d7b69
 transfer button={} →transfer
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 worth button={} →worth
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×234
 {"@call":"ageOfMoney","args":{"income":{"@…#0e8134f413 → 5

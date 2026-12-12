@@ -1,7 +1,7 @@
 # hidden-gems — Hidden Gems
 
 ## data
-start #df5343bca4 gems:[3] draft:object ui:object view:object
+start #099af1e8f7 gems:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"city":"Porto","found":"2026-12-16","id":"s2","name"…#c61891da85
 computed /view/s/count = 3
 computed /view/s/total = 13
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /gems: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💎 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/city = "Porto"
   /draft/found = "2026-12-16"
@@ -84,14 +84,14 @@ edit button={"id":"s2"} →edit
   /draft/rating = 4
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/found = "2026-03-14"
-  headless ok "Done" #defede922d
+  headless ok "Done" #df23f6b070
 remove button={} toast=["Gem deleted"]
-  headless ok "Gem deleted" unchanged
+  headless ok "Gem deleted" #67e19d7b69
 save button={} toast=["Gem is required"]
-  headless ok "Gem is required" unchanged
+  headless ok "Gem is required" #67e19d7b69
 share button={} native=[["share","💎 Hidden Gems\n• Tiny gallery\n• Rooftop garden\n• Tile alley"]]
 
 ## expressions ×18

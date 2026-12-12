@@ -1,7 +1,7 @@
 # late-payers — Late Payers
 
 ## data
-start #7acce9bfea overdues:[3] draft:object ui:object view:object
+start #a9b6b74721 overdues:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"client":"Harbor Trust","id":"s1","owed":1800,"paid"…#6522fe2f70
 computed /view/s/count = 3
 computed /view/s/total = 3150
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Second","value":1800},{"label":"First","val…#03b5644ea1
 reload same; reopen same
 without /overdues: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/client = "Harbor Trust"
   /draft/id = "s1"
   /draft/owed = 1800
   /draft/reminders = "Second"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Overdue deleted"]
-  headless ok "Overdue deleted" unchanged
+  headless ok "Overdue deleted" #67e19d7b69
 save button={} toast=["Client is required"]
-  headless ok "Client is required" unchanged
+  headless ok "Client is required" #67e19d7b69
 share button={} native=[["share","🐌 Late Payers\n• Harbor Trust\n• Kite Labs\n• Wavelength"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /overdues/0/paid = true
   /view/list/0/paid = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🐌 Lat…#6434a0ad80 → "🐌 Late Payers\n• Harbor Trust\n• Kite Labs\n• Wavelength"

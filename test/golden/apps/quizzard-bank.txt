@@ -1,13 +1,13 @@
 # quizzard-bank — Quizzard
 
 ## data
-start #ada69284c1 questions:[3] draft:object ui:object view:object
+start #7a69d662eb questions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"a":"Canberra","cat":"Geography","diff":"Medium","id…#4b53d92757
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Geography","value":1},{"label":"Science","v…#25733e45c3
 reload same; reopen same
 without /questions: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -65,7 +65,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/a = "Canberra"
   /draft/cat = "Geography"
@@ -73,13 +73,13 @@ edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/q = "Capital of Australia?"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Question deleted"]
-  headless ok "Question deleted" unchanged
+  headless ok "Question deleted" #67e19d7b69
 save button={} toast=["Question is required"]
-  headless ok "Question is required" unchanged
+  headless ok "Question is required" #67e19d7b69
 share button={} native=[["share","🧠 Quizzard\n• Capital of Australia?\n• Chemical symbol for gold?\n• Who directed Jaws?"]]
 
 ## expressions ×13

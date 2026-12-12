@@ -1,7 +1,7 @@
 # language-circle — Language Circle
 
 ## data
-start #5c5e4ec24c topics:[3] draft:object ui:object view:object
+start #2bb56e46f7 topics:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-17","done":false,"id":"s3","lang":"H…#a3304199e8
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Spanish","value":1},{"label":"French","valu…#e7c24d899e
 reload same; reopen same
 without /topics: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗣️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-17"
   /draft/id = "s3"
@@ -87,20 +87,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/topic = "Family words"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Topic deleted"]
-  headless ok "Topic deleted" unchanged
+  headless ok "Topic deleted" #67e19d7b69
 save button={} toast=["Topic is required"]
-  headless ok "Topic is required" unchanged
+  headless ok "Topic is required" #67e19d7b69
 share button={} native=[["share","🗣️ Language Circle\n• Family words\n• Directions\n• Ordering food"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /topics/2/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

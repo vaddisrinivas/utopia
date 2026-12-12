@@ -1,7 +1,7 @@
 # plant-collection — Houseplant Shelf
 
 ## data
-start #81cbc8a601 plants:[3] draft:object ui:object view:object
+start #399e606cdf plants:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"health":3,"id":"s1","light":"Low","plant":"Calathea…#b653fd0156
 computed /view/s/count = 3
 computed /view/s/total = 10
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Low","value":8},{"label":"Bright","value":2}]
 reload same; reopen same
 without /plants: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/code = ∅
   /draft/health = 3
@@ -96,16 +96,16 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/plant = "Calathea"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Plant deleted"]
-  headless ok "Plant deleted" unchanged
+  headless ok "Plant deleted" #67e19d7b69
 save button={} toast=["Plant is required"]
-  headless ok "Plant is required" unchanged
+  headless ok "Plant is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🌿 Houseplant Shelf\n• Calathea\n• Fiddle leaf\n• Snake plant"]]
@@ -113,7 +113,7 @@ toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /plants/0/repot = true
   /view/list/0/repot = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["🌿 Hou…#f16eccc336 → "🌿 Houseplant Shelf\n• Calathea\n• Fiddle leaf\n• Snake plant"

@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "id": "lantern-grid",
+  "name": "Lantern Grid",
+  "tagline": "A small night market. Out-shine your neighbours.",
+  "credit": "Utopia",
+  "players": { "min": 2, "max": 3, "names": ["Amber", "Azure", "Orchid"] },
+  "board": { "shape": "square", "width": 6, "height": 6 },
+  "piece": { "name": "Lantern", "maxLevel": 2 },
+  "setup": [
+    { "at": [0, 0], "owner": 0 },
+    { "at": [5, 5], "owner": 1 },
+    { "at": [5, 0], "owner": 2 }
+  ],
+  "turns": { "each": { "2": 8, "3": 6 } },
+  "moves": [
+    { "on": "empty", "label": "Hang", "level": 1 },
+    { "on": "own", "label": "Brighten", "add": 1 }
+  ],
+  "influence": { "directions": "square8", "reach": "level", "blockedBy": "any" },
+  "scoring": { "by": "control" },
+  "win": { "tiebreak": ["levels", "pieces"] },
+  "text": {
+    "rules": [
+      "Hang a lantern on an empty tile, or brighten one of yours (up to level 2).",
+      "A lantern shines as far as its level, in 8 directions, and any lantern blocks light.",
+      "A tile belongs to whoever lights it most. Ties belong to nobody.",
+      "Most tiles after the last turn wins."
+    ]
+  }
+}

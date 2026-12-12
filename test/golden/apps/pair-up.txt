@@ -1,7 +1,7 @@
 # pair-up — Pair Up
 
 ## data
-start #d94317a692 layouts:[24] board:[16] games:[3] ui:object view:object
+start #6fdfec9f49 layouts:[24] board:[16] games:[3] ui:object view:object $me:object
 computed /view/r0 = [{"done":false,"id":"c0","row":0,"s":"🌵","up":false},{…#218e363ac9
 computed /view/r1 = [{"done":false,"id":"c4","row":1,"s":"🐙","up":false},{…#3f4feea9ee
 computed /view/r2 = [{"done":false,"id":"c8","row":2,"s":"🎈","up":false},{…#ab3ffb6b0d
@@ -11,7 +11,7 @@ computed /view/games = 3
 computed /view/avg = 16.3
 reload same; reopen same
 without /layouts: filled
-migrate 0→1: /$golden = 27; /$version = 1
+migrate 0→1: /$golden = 31; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -59,11 +59,11 @@ flip button={"done":false,"id":"c0","s":"🌵","up":false} native=[["haptic",nul
   /ui/first = "c0"
   /ui/firstS = "🌵"
   /view/r0/0/up = true
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 new button={} toast=["Shuffled — find the pairs"]
   /ui/pick/cards = [{"done":false,"id":"c0","row":0,"s":"🌵","up":false},{…#6f038c90af
   /ui/pick/id = "L0"
-  headless ok "Shuffled — find the pairs" #132d3a6921
+  headless ok "Shuffled — find the pairs" #80ab52e100
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@call":…#8430997cf9 → true

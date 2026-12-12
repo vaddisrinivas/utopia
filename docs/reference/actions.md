@@ -62,29 +62,69 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | App | Action | Arguments |
 | --- | --- | --- |
 | Showcase (`showcase`) | `celebrate` | — |
+| Notes (`notes`) | `go_notes` | — |
+| Notes (`notes`) | `go_books` | — |
+| Notes (`notes`) | `go_trash` | — |
+| Notes (`notes`) | `reset_notes` | — |
+| Notes (`notes`) | `reset_books` | — |
+| Notes (`notes`) | `reset_trash` | — |
 | Notes (`notes`) | `new` | — |
-| Notes (`notes`) | `tpl_todo` | `day` |
-| Notes (`notes`) | `tpl_meeting` | `day` |
-| Notes (`notes`) | `tpl_journal` | `day` |
+| Notes (`notes`) | `tpl` | `icon`, `title`, `stamp`, `day`, `body`, `tags` |
+| Notes (`notes`) | `tpl_save` | — |
+| Notes (`notes`) | `tpl_del` | `id` |
+| Notes (`notes`) | `templates` | — |
+| Notes (`notes`) | `quick` | — |
 | Notes (`notes`) | `save` | — |
 | Notes (`notes`) | `cancel` | — |
+| Notes (`notes`) | `tag_add` | — |
+| Notes (`notes`) | `tag_new` | — |
+| Notes (`notes`) | `tag_del` | `id` |
+| Notes (`notes`) | `tags` | — |
+| Notes (`notes`) | `unphoto` | — |
 | Notes (`notes`) | `edit` | — |
 | Notes (`notes`) | `pin` | — |
+| Notes (`notes`) | `pin_row` | `id`, `pinned` |
 | Notes (`notes`) | `speak` | — |
-| Notes (`notes`) | `remove` | — |
-| Notes (`notes`) | `unphoto` | — |
+| Notes (`notes`) | `trash` | — |
+| Notes (`notes`) | `restore` | `id` |
+| Notes (`notes`) | `purge` | `id` |
+| Notes (`notes`) | `empty_trash` | — |
+| Notes (`notes`) | `archive` | — |
+| Notes (`notes`) | `duplicate` | — |
+| Notes (`notes`) | `tick` | — |
 | Notes (`notes`) | `check_add` | — |
 | Notes (`notes`) | `check_toggle` | `id`, `done` |
 | Notes (`notes`) | `check_del` | `id` |
+| Notes (`notes`) | `check_clear` | — |
 | Notes (`notes`) | `remind` | — |
 | Notes (`notes`) | `summarize` | — |
-| Notes (`notes`) | `tick` | — |
 | Notes (`notes`) | `image_del` | `id` |
-| Notes (`notes`) | `archive` | — |
-| Notes (`notes`) | `duplicate` | — |
 | Notes (`notes`) | `view_save` | — |
 | Notes (`notes`) | `view_use` | `q`, `tag`, `folder` |
 | Notes (`notes`) | `view_del` | `id` |
+| Notes (`notes`) | `import_old` | — |
+| Notes (`notes`) | `import_skip` | — |
+| Notes (`notes`) | `book_new` | — |
+| Notes (`notes`) | `book_open` | `id` |
+| Notes (`notes`) | `book_edit` | — |
+| Notes (`notes`) | `book_save` | — |
+| Notes (`notes`) | `book_cancel` | — |
+| Notes (`notes`) | `book_remove` | — |
+| Notes (`notes`) | `shelf` | `s` |
+| Notes (`notes`) | `rate` | `r` |
+| Notes (`notes`) | `set_page` | — |
+| Notes (`notes`) | `find` | — |
+| Notes (`notes`) | `find_go` | — |
+| Notes (`notes`) | `add_found` | `title`, `author`, `pages`, `cover` |
+| Notes (`notes`) | `recs` | — |
+| Notes (`notes`) | `quote_new` | — |
+| Notes (`notes`) | `quote_for` | — |
+| Notes (`notes`) | `quote_edit` | `id` |
+| Notes (`notes`) | `quote_save` | — |
+| Notes (`notes`) | `quote_cancel` | — |
+| Notes (`notes`) | `quote_del_open` | — |
+| Notes (`notes`) | `quote_fav` | `id`, `fav` |
+| Notes (`notes`) | `quote_shuffle` | — |
 | Money (`money`) | `new` | — |
 | Money (`money`) | `quick` | `cat`, `name` |
 | Money (`money`) | `save` | — |
@@ -94,9 +134,6 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Money (`money`) | `more` | — |
 | Money (`money`) | `budgets` | — |
 | Money (`money`) | `budgets_done` | — |
-| Money (`money`) | `bills` | — |
-| Money (`money`) | `goals` | — |
-| Money (`money`) | `worth` | — |
 | Money (`money`) | `done` | — |
 | Money (`money`) | `new_bill` | — |
 | Money (`money`) | `edit_bill` | `id`, `cat` |
@@ -122,7 +159,6 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Money (`money`) | `rules` | — |
 | Money (`money`) | `add_rule` | — |
 | Money (`money`) | `del_rule` | `id` |
-| Money (`money`) | `report` | — |
 | Money (`money`) | `transfer` | — |
 | Money (`money`) | `save_transfer` | — |
 | Money (`money`) | `post_due` | — |
@@ -131,6 +167,27 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Money (`money`) | `move_budget` | — |
 | Money (`money`) | `reconcile` | `id` |
 | Money (`money`) | `save_reconcile` | — |
+| Money (`money`) | `clear_f` | — |
+| Money (`money`) | `add_cat` | — |
+| Money (`money`) | `del_cat` | `id` |
+| Money (`money`) | `use_template` | `tpl` |
+| Money (`money`) | `recalc` | — |
+| Money (`money`) | `snapshot` | — |
+| Money (`money`) | `add_rate` | — |
+| Money (`money`) | `del_rate` | `id` |
+| Money (`money`) | `add_person` | — |
+| Money (`money`) | `del_person` | `id` |
+| Money (`money`) | `remind_due` | — |
+| Money (`money`) | `fresh_ask` | — |
+| Money (`money`) | `fresh_no` | — |
+| Money (`money`) | `fresh_go` | — |
+| Money (`money`) | `bring_buckets` | — |
+| Money (`money`) | `bring_envelopes` | — |
+| Money (`money`) | `bring_bills` | — |
+| Money (`money`) | `bring_accounts` | — |
+| Money (`money`) | `bring_jars` | — |
+| Money (`money`) | `bring_purchases` | — |
+| Money (`money`) | `brought` | — |
 | Business Card (`business-card`) | `edit_me` | — |
 | Business Card (`business-card`) | `done_me` | — |
 | Business Card (`business-card`) | `new` | — |
@@ -145,39 +202,116 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Habits (`habits`) | `add_habit` | — |
 | Habits (`habits`) | `check` | `do`, `id`, `count`, `done`, `goal`, `streak`, `name`, `note`, `skipped` |
 | Habits (`habits`) | `delete` | `id` |
-| Food (`food`) | `add_item` | — |
-| Food (`food`) | `use_item` | `qty`, `id`, `name` |
-| Food (`food`) | `delete_item` | `id` |
-| Food (`food`) | `add_shop` | — |
-| Food (`food`) | `stock_bought` | — |
-| Food (`food`) | `add_meal` | — |
-| Food (`food`) | `delete_meal` | `id` |
 | Food (`food`) | `open_recipe` | `id` |
-| Food (`food`) | `recipe_to_shop` | — |
-| Food (`food`) | `recipe_to_plan` | — |
-| Food (`food`) | `suggest` | — |
+| Food (`food`) | `open_meal` | `id` |
 | Food (`food`) | `serves_less` | — |
 | Food (`food`) | `serves_more` | — |
-| Food (`food`) | `timer_done` | — |
+| Food (`food`) | `serves_reset` | — |
+| Food (`food`) | `fav` | `id`, `fav` |
+| Food (`food`) | `fav_sel` | — |
+| Food (`food`) | `rate` | `n` |
+| Food (`food`) | `shop_recipe` | `id`, `servings` |
+| Food (`food`) | `recipe_to_shop` | — |
+| Food (`food`) | `recipe_to_plan` | — |
+| Food (`food`) | `recipe_log` | — |
 | Food (`food`) | `new_recipe` | — |
 | Food (`food`) | `edit_recipe` | — |
 | Food (`food`) | `add_ing` | — |
 | Food (`food`) | `drop_ing` | `id` |
+| Food (`food`) | `add_step` | — |
+| Food (`food`) | `drop_step` | `id` |
 | Food (`food`) | `save_recipe` | — |
+| Food (`food`) | `dup_recipe` | — |
 | Food (`food`) | `delete_recipe` | — |
+| Food (`food`) | `undo_delete` | — |
+| Food (`food`) | `cook_meal` | `id`, `servings` |
+| Food (`food`) | `cook_next` | — |
+| Food (`food`) | `cook_prev` | — |
+| Food (`food`) | `timer_start` | `label`, `mins` |
+| Food (`food`) | `timer_stop` | `id` |
+| Food (`food`) | `timer_done` | `label` |
+| Food (`food`) | `wk_prev` | — |
+| Food (`food`) | `wk_next` | — |
+| Food (`food`) | `wk_now` | — |
+| Food (`food`) | `plan_open` | `date` |
+| Food (`food`) | `plan_pick` | `id` |
+| Food (`food`) | `psrv_less` | — |
+| Food (`food`) | `psrv_more` | — |
+| Food (`food`) | `plan_save` | — |
+| Food (`food`) | `del_meal` | `id` |
+| Food (`food`) | `plan_fill` | — |
+| Food (`food`) | `plan_copy` | — |
+| Food (`food`) | `plan_clear_ask` | — |
+| Food (`food`) | `plan_clear_no` | — |
+| Food (`food`) | `plan_clear` | — |
+| Food (`food`) | `plan_to_shop` | — |
+| Food (`food`) | `log_meal` | `slot`, `name`, `kcal`, `protein`, `carbs`, `fat` |
+| Food (`food`) | `add_shop` | — |
+| Food (`food`) | `del_shop` | `id` |
+| Food (`food`) | `clear_bought` | — |
+| Food (`food`) | `stock_bought` | — |
+| Food (`food`) | `add_item` | — |
+| Food (`food`) | `use_item` | `qty`, `id`, `name` |
+| Food (`food`) | `delete_item` | `id` |
+| Food (`food`) | `lo_prev` | — |
+| Food (`food`) | `lo_next` | — |
+| Food (`food`) | `lo_today` | — |
+| Food (`food`) | `log_open` | — |
+| Food (`food`) | `log_save` | — |
+| Food (`food`) | `log_food` | `name`, `kcal`, `protein`, `carbs`, `fat` |
+| Food (`food`) | `del_log` | `id` |
+| Food (`food`) | `del_food` | `id` |
+| Food (`food`) | `food_search` | — |
+| Food (`food`) | `use_found` | `name`, `k`, `p`, `c`, `f` |
+| Food (`food`) | `use_scanned` | — |
+| Food (`food`) | `ai_est` | — |
+| Food (`food`) | `ai_use` | — |
+| Food (`food`) | `open_import` | — |
+| Food (`food`) | `import_ai` | — |
+| Food (`food`) | `import_use` | — |
+| Food (`food`) | `import_notes` | — |
 | Food (`food`) | `find_recipes` | — |
-| Food (`food`) | `keep_found` | `title` |
-| My Day (`my-day`) | `new` | — |
-| My Day (`my-day`) | `save` | — |
+| Food (`food`) | `import_found` | `title` |
+| Food (`food`) | `suggest` | — |
+| Food (`food`) | `dinner_nudge` | — |
+| Food (`food`) | `bring_old` | — |
+| My Day (`my-day`) | `new` | `due` |
+| My Day (`my-day`) | `new_at` | — |
 | My Day (`my-day`) | `edit` | `id` |
-| My Day (`my-day`) | `remove` | — |
+| My Day (`my-day`) | `save` | — |
 | My Day (`my-day`) | `cancel` | — |
-| My Day (`my-day`) | `toggle` | `done`, `repeat`, `due`, `id`, `remind`, `name`, `time` |
+| My Day (`my-day`) | `dup` | — |
+| My Day (`my-day`) | `remove` | — |
+| My Day (`my-day`) | `undo` | — |
+| My Day (`my-day`) | `toggle` | `id` |
+| My Day (`my-day`) | `star` | `id`, `focus` |
+| My Day (`my-day`) | `triage` | `id`, `due`, `someday` |
+| My Day (`my-day`) | `to_today` | — |
+| My Day (`my-day`) | `setdue` | `n` |
 | My Day (`my-day`) | `step_add` | — |
 | My Day (`my-day`) | `step_toggle` | `id`, `done` |
 | My Day (`my-day`) | `step_del` | `id` |
 | My Day (`my-day`) | `move_up` | — |
 | My Day (`my-day`) | `move_down` | — |
-| My Day (`my-day`) | `quick` | — |
 | My Day (`my-day`) | `all_groups` | — |
+| My Day (`my-day`) | `clear_done` | — |
+| My Day (`my-day`) | `qpass` | — |
+| My Day (`my-day`) | `quick` | — |
+| My Day (`my-day`) | `moved` | — |
+| My Day (`my-day`) | `to_now` | — |
+| My Day (`my-day`) | `prev` | — |
+| My Day (`my-day`) | `next` | — |
+| My Day (`my-day`) | `auto` | `id` |
+| My Day (`my-day`) | `proj_new` | — |
+| My Day (`my-day`) | `proj_edit` | `id` |
+| My Day (`my-day`) | `proj_save` | — |
+| My Day (`my-day`) | `proj_del` | — |
+| My Day (`my-day`) | `proj_cancel` | — |
+| My Day (`my-day`) | `pick_list` | `name` |
+| My Day (`my-day`) | `tpl_week` | — |
+| My Day (`my-day`) | `tpl_morning` | — |
+| My Day (`my-day`) | `tpl_plug` | — |
+| My Day (`my-day`) | `tpl_focus` | — |
+| My Day (`my-day`) | `import_old` | — |
 | My Day (`my-day`) | `speak` | — |
+| My Day (`my-day`) | `digest` | — |

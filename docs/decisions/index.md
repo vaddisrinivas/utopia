@@ -28,9 +28,19 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0020](0020-relay-never-trusted.md) | The relay is never trusted | Accepted | 2026-12-12 |
 | [0021](0021-apps-stay-data-only.md) | Apps stay data-only: capabilities through typed, gated interfaces | Accepted | 2026-12-12 |
 | [0022](0022-no-data-loss.md) | No data loss, ever; security is never traded | Accepted | 2026-12-12 |
-| [0023](0023-3d-ar-vr-games.md) | 3D, AR, VR and games as building blocks | Accepted | 2026-12-12 |
+| [0023](0023-3d-ar-vr-games.md) | 3D, AR, VR and games as building blocks (game rules superseded by 0028) | Accepted | 2026-12-12 |
 | [0024](0024-games-on-their-own-branch.md) | Games live on their own branch | Accepted | 2026-12-12 |
 | [0025](0025-capability-manifests.md) | Building blocks are manifests, and apps say where they work | Accepted | 2026-12-12 |
+| [0026](0026-sealed-web-games.md) | Real games run sealed, with a narrow bridge | Accepted | 2026-12-12 |
+| [0027](0027-thirty-apps.md) | Thirty apps, curated | Accepted | 2026-12-12 |
+| [0028](0028-games-as-json-on-engines.md) | Games are JSON, played on a few shared engines | Accepted | 2026-12-12 |
+| [0029](0029-app-settings-in-one-place.md) | Every app's settings in one place | Accepted | 2026-12-12 |
+| [0030](0030-one-file-every-device.md) | One app file, a layout for every device | Accepted | 2026-12-12 |
+| [0031](0031-tap-engine.md) | Tap, the engine for one-touch games | Proposed | 2026-12-12 |
+| [0032](0032-play-together-live.md) | Play together live, device to device | Accepted | 2026-12-12 |
+| [0033](0033-watch-companions.md) | Watch companions are controllers and heart-rate senders, through the phone | Accepted | 2026-12-12 |
+| [0034](0034-tv.md) | TV: a remote drives everything, and the TV is the big screen | Accepted | 2026-12-12 |
+| [0035](0035-car.md) | Utopia in cars: each platform's rules, one glance, one lock | Accepted | 2026-12-12 |
 
 ## Writing a new one
 

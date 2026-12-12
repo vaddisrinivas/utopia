@@ -1,7 +1,7 @@
 # pet-weight — Pet Weight
 
 ## data
-start #88c5450a9d weighins:[3] draft:object ui:object view:object
+start #e2be114c3c weighins:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-01","id":"s3","kg":23,"note":"Treats …#a42bfec003
 computed /view/s/count = 3
 computed /view/s/total = 49
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 49
 reload same; reopen same
 without /weighins: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚖️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-01"
   /draft/id = "s3"
@@ -91,16 +91,16 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Weigh-in deleted"]
-  headless ok "Weigh-in deleted" unchanged
+  headless ok "Weigh-in deleted" #67e19d7b69
 save button={} toast=["Pet is required"]
-  headless ok "Pet is required" unchanged
+  headless ok "Pet is required" #67e19d7b69
 share button={} native=[["share","⚖️ Pet Weight\n• Biscuit\n• Biscuit\n• Mittens"]]
 
 ## expressions ×19

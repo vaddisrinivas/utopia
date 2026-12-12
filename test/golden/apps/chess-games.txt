@@ -1,7 +1,7 @@
 # chess-games — Chess Games
 
 ## data
-start #e7338f1745 games:[3] draft:object ui:object view:object
+start #a1862ddfb5 games:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","lesson":"Castled too late but won","oppon…#240fcc3a18
 computed /view/s/count = 3
 computed /view/s/total = 4310
@@ -9,7 +9,7 @@ computed /view/s/avg = 1436.7
 computed /view/chart = [{"label":"Win","value":1420},{"label":"Loss","value":…#fd89eb38e4
 reload same; reopen same
 without /games: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/lesson = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,13 +83,13 @@ edit button={"id":"s1"} →edit
   /draft/rating = 1420
   /draft/result = "Win"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Game deleted"]
-  headless ok "Game deleted" unchanged
+  headless ok "Game deleted" #67e19d7b69
 save button={} toast=["Opponent is required"]
-  headless ok "Opponent is required" unchanged
+  headless ok "Opponent is required" #67e19d7b69
 share button={} native=[["share","♟ Chess Games\n• Alex\n• Club Sam\n• Online 1500"]]
 
 ## expressions ×15

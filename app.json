@@ -262,7 +262,9 @@
       "./plugins/voice.js",
       "./plugins/modes.js",
       "./plugins/nearby.js",
-      "./plugins/surfaces.js"
+      "./plugins/surfaces.js",
+      "@bacons/apple-targets",
+      "./plugins/car.js"
     ],
     "experiments": {
       "typedRoutes": true

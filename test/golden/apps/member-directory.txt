@@ -1,13 +1,13 @@
 # member-directory — Member Directory
 
 ## data
-start #31690140b6 members:[3] draft:object ui:object view:object
+start #fb473f7077 members:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"email":"ken@example.org","id":"s2","name":"Ken Ito"…#57587285ad
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Officer","value":1},{"label":"Member","valu…#1b46a67f30
 reload same; reopen same
 without /members: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/contact = ∅
   /draft/email = "ken@example.org"
@@ -85,13 +85,13 @@ edit button={"id":"s2"} →edit
   /draft/phone = "555-0102"
   /draft/role = "Member"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Member deleted"]
-  headless ok "Member deleted" unchanged
+  headless ok "Member deleted" #67e19d7b69
 save button={} toast=["Name is required"]
-  headless ok "Name is required" unchanged
+  headless ok "Name is required" #67e19d7b69
 share button={} native=[["share","👥 Member Directory\n• Ken Ito\n• Lia Fox\n• Rosa Diaz"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

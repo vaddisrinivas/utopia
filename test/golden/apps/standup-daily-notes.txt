@@ -1,7 +1,7 @@
 # standup-daily-notes — Standup Notes
 
 ## data
-start #0b45b1f6f5 updates:[3] draft:object ui:object view:object
+start #e2d1294b5c updates:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"blocked":false,"date":"2026-12-07","id":"s1","today…#95879f01cf
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /updates: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧍 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/today = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -93,20 +93,20 @@ edit button={"id":"s1"} →edit
   /draft/today = "Finish login"
   /draft/who = "Ana"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Update deleted"]
-  headless ok "Update deleted" unchanged
+  headless ok "Update deleted" #67e19d7b69
 save button={} toast=["Who is required"]
-  headless ok "Who is required" unchanged
+  headless ok "Who is required" #67e19d7b69
 share button={} native=[["share","🧍 Standup Notes\n• Ana\n• Raj\n• Mei"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /updates/0/blocked = true
   /view/list/0/blocked = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

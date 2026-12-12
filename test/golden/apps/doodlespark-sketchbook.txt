@@ -1,7 +1,7 @@
 # doodlespark-sketchbook — Sketchbook Log
 
 ## data
-start #8f4d488893 sketchs:[3] draft:object ui:object view:object
+start #dcda5bbcca sketchs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-05","id":"s3","medium":"Ink","mins":4…#4fcafd25f6
 computed /view/s/count = 3
 computed /view/s/total = 125
@@ -11,7 +11,7 @@ computed /view/s/week = 125
 computed /view/chart = [{"label":"Pencil","value":20},{"label":"Watercolour",…#4e2cb1823f
 reload same; reopen same
 without /sketchs: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -102,7 +102,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📓 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/day = "2026-12-05"
@@ -114,21 +114,21 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/title = "Portrait study"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 look button={"code":""} toast=["Scan a code first"]
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Sketch deleted"]
-  headless ok "Sketch deleted" unchanged
+  headless ok "Sketch deleted" #67e19d7b69
 save button={} toast=["Sketch is required"]
-  headless ok "Sketch is required" unchanged
+  headless ok "Sketch is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📓 Sketchbook Log\n• Portrait study\n• Harbour\n• Robot"]]

@@ -1,7 +1,7 @@
 # cart-pal — Cart Pal
 
 ## data
-start #4f4531ed18 items:[9] history:[10] staples:[47] meals:[7] draft:object mdraft:object ui:object view:object
+start #40ac6b7fce items:[9] history:[10] staples:[47] meals:[7] draft:object mdraft:object ui:object view:object $me:object
 computed /view/here = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#5cd2709373
 computed /view/guess = ""
 computed /view/sugg_u = []
@@ -23,7 +23,7 @@ computed /view/s/left = 6
 computed /view/s/week = 0
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 48; /$version = 1
+migrate 0→1: /$golden = 52; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -34,12 +34,6 @@ newer data kept: 2
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Item"
-    Row#sharebar align="center"
-      List#sharebar__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar__bt text="👥 Invite"
     Tabs#tabs tabs=["List","Usuals","Meals"]
       tab 0:
         Column#list_tab
@@ -201,11 +195,11 @@ newer data kept: 2
 aisle button={"a":"Produce"}
   /ui/f/0 = "Produce"
   /view/todo = [{"aisle":"Produce","code":"","got":false,"id":"c2","n…#2fb24cd912
-  headless ok "Done" #f79daea82f
+  headless ok "Done" #8e4818eacb
 all_aisles button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 clear button={} toast=["Cleared 3 from the cart"]
   /items = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#b4667e2876
   /view/got = []
@@ -214,7 +208,7 @@ clear button={} toast=["Cleared 3 from the cart"]
   /view/here = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#b4667e2876
   /view/s/count = 6
   /view/s/done = 0
-  headless ok "Cleared 3 from the cart" #0e6cc992ce
+  headless ok "Cleared 3 from the cart" #17e5dcea87
 cook button={"ings":["Mince","Tinned tomatoes","Peppers","Black beans","Ri…#eb5824a122 toast=["Added 4 ingredients for Chili"] native=[["haptic",null]]
   /items = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#d9f3bc2d06
   /ui/meal = "Chili"
@@ -226,9 +220,9 @@ cook button={"ings":["Mince","Tinned tomatoes","Peppers","Black beans","Ri…#eb
   /view/s/count = 13
   /view/s/left = 10
   /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#d0cc14ba5c
-  headless ok "Everything's already on the list" #a8e4781615
+  headless ok "Everything's already on the list" #18d5a42fa7
 cook_week button={} toast=["No meals planned this week"]
-  headless ok "No meals planned this week" unchanged
+  headless ok "No meals planned this week" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/name = "two lattes and a croissant"
   /view/guess = "Other"
@@ -243,14 +237,13 @@ edit button={"aisle":"Dairy","id":"c7","store":"Corner shop"} →add
   /view/guess = "Dairy"
   /view/sugg_s = [{"aisle":"Dairy","id":"k22","name":"Oat milk"}]
   /view/sugg_u = [{"aisle":"Dairy","id":"u6","n":3,"name":"Oat milk","s…#cd5cb89a2c
-  headless ok "Done" #667b83e69e
+  headless ok "Done" #9b3269dee2
 ing_add button={} toast=["Type an ingredient first"]
-  headless ok "Type an ingredient first" unchanged
-invite button={} native=[["invite",null]]
+  headless ok "Type an ingredient first" #67e19d7b69
 meal_cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 meal_del button={} toast=["Nothing to delete yet"]
-  headless ok "Nothing to delete yet" unchanged
+  headless ok "Nothing to delete yet" #67e19d7b69
 meal_edit button={"id":"m0"} →meal
   /mdraft/date = "2026-11-30"
   /mdraft/id = "m0"
@@ -258,22 +251,22 @@ meal_edit button={"id":"m0"} →meal
   /mdraft/name = "Chili"
   /mdraft/opts = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#413c157477
   /ui/medit = "m0"
-  headless ok "Done" #79c3f4dc9d
+  headless ok "Done" #3b1ec15ebd
 meal_new button={} →meal
   /mdraft/date = "2026-03-14"
-  headless ok "Done" #9456846081
+  headless ok "Done" #49aeff2374
 meal_save button={} toast=["Name the meal first"]
-  headless ok "Name the meal first" unchanged
+  headless ok "Name the meal first" #67e19d7b69
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 pick args={} native=[["haptic",null]]
   /draft/aisle = [null]
   /draft/name = ∅
-  headless ok "Done" #23a9f94cd7
+  headless ok "Done" #514e435c09
 remove button={} toast=["Nothing to delete yet"]
-  headless ok "Nothing to delete yet" unchanged
+  headless ok "Nothing to delete yet" #67e19d7b69
 restock button={} toast=["Restocked 3 regulars"] native=[["haptic",null]]
   /items = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#56488194c7
   /ui/n = 3
@@ -285,9 +278,9 @@ restock button={} toast=["Restocked 3 regulars"] native=[["haptic",null]]
   /view/s/count = 12
   /view/s/left = 9
   /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#1fa157f577
-  headless ok "Restocked 3 regulars" #33b2607cb0
+  headless ok "Restocked 3 regulars" #6cbb5e5c58
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 scan button={} toast=["Code saved — no product name found, type it in"] native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🛒 Cart Pal — 6 to get\n• Oat milk\n• Coffee\n• Sourdough\n• Rice\n• Apples\n• Spinach"]]
@@ -301,7 +294,7 @@ toggle button={"id":"c7","v":false} native=[["haptic",null]]
   /view/s/done = 4
   /view/s/left = 5
   /view/todo = [{"aisle":"Pantry","code":"3017620422003","got":false,…#1974fae850
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 usual button={"aisle":"Dairy","name":"Milk","store":"Market"} toast=["Added Milk"] native=[["haptic",null]]
   /history/0/n = 10
   /items = [{"aisle":"Dairy","at":"2026-03-14T15:09:26.000Z","cod…#de7dc1cf78
@@ -321,7 +314,7 @@ usual button={"aisle":"Dairy","name":"Milk","store":"Market"} toast=["Added Milk
   /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#606e8bc72f
   /view/top/0/n = 10
   /view/usuals/0/n = 10
-  headless ok "Added Sample" #a8f71f40b6
+  headless ok "Added Sample" #ed6dfcb51c
 usual_del button={"id":"u1","name":"Milk"} toast=["Milk is no longer a usual"]
   /history = [{"aisle":"Produce","id":"u2","n":7,"name":"Bananas","…#c29515fd8c
   /view/top/0/aisle = "Produce"
@@ -350,7 +343,7 @@ usual_del button={"id":"u1","name":"Milk"} toast=["Milk is no longer a usual"]
   /view/top/5/name = "Spinach"
   /view/top/5/store = "Market"
   /view/usuals = [{"aisle":"Produce","id":"u2","n":7,"name":"Bananas","…#c29515fd8c
-  headless ok "Sample is no longer a usual" unchanged
+  headless ok "Sample is no longer a usual" #67e19d7b69
 
 ## expressions ×110
 {"@call":"add","args":{"a":{"@call":"first…#c6cd9e3b1d → 10

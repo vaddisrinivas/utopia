@@ -28,7 +28,7 @@ describe("web app offline", () => {
     expect(build("<html><head></head>2</html>")).not.toContain(version); // a new release gets a new cache
     expect(readFileSync(join(last, "index.html"), "utf8")).toMatch(/<meta name="utopia-build" content="[0-9a-f]{12}"\/><\/head>/); // and a new sw.js URL
     const csp = readFileSync(join(last, "index.html"), "utf8").match(/<head><meta http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] ?? "";
-    for (const rule of ["script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client;", "object-src 'none';", "base-uri 'self';", "manifest-src 'self' data:"]) expect(csp).toContain(rule); // the policy the page loads under
+    for (const rule of ["script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client;", "object-src 'none';", "base-uri 'self';", "manifest-src 'self' data:", "frame-src 'self' https:"]) expect(csp).toContain(rule); // the policy the page loads under
     expect(csp).not.toMatch(/'unsafe-eval'/); // wasm only, never eval of strings
   });
 

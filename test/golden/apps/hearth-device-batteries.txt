@@ -1,7 +1,7 @@
 # hearth-device-batteries — Device Batteries
 
 ## data
-start #32b1ef3583 devices:[3] draft:object ui:object view:object
+start #854dffddb4 devices:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"changed":"2026-11-20","device":"Remote","id":"s3","…#3f339b7e2e
 computed /view/s/count = 3
 computed /view/s/total = 180
@@ -11,7 +11,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Garage","value":60},{"label":"Bath","value"…#9a85791e99
 reload same; reopen same
 without /devices: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔋 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/changed = "2026-11-20"
   /draft/device = "Remote"
@@ -96,16 +96,16 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/room = "Living"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/changed = "2026-03-14"
-  headless ok "Done" #b2a31c933b
+  headless ok "Done" #0afa2c2fe1
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Device deleted"]
-  headless ok "Device deleted" unchanged
+  headless ok "Device deleted" #67e19d7b69
 save button={} toast=["Device is required"]
-  headless ok "Device is required" unchanged
+  headless ok "Device is required" #67e19d7b69
 share button={} native=[["share","🔋 Device Batteries\n• Remote\n• Door sensor\n• Leak sensor"]]
 
 ## expressions ×21

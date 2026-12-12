@@ -1,14 +1,14 @@
 # quizzard-teams — Quiz Team Roster
 
 ## data
-start #f1b5ba3403 members:[3] draft:object ui:object view:object
+start #619de2e3e4 members:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"here":true,"id":"s1","name":"Anya","team":"Know-It-…#b8992149c3
 computed /view/s/count = 3
 computed /view/s/done = 2
 computed /view/chart = [{"label":"Science","value":1},{"label":"Sport","value…#ae96c33f97
 reload same; reopen same
 without /members: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -90,7 +90,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/here = true
@@ -100,22 +100,22 @@ edit button={"id":"s1"} →edit
   /draft/team = "Know-It-Owls"
   /draft/topic = "Science"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Member deleted"]
-  headless ok "Member deleted" unchanged
+  headless ok "Member deleted" #67e19d7b69
 save button={} toast=["Member is required"]
-  headless ok "Member is required" unchanged
+  headless ok "Member is required" #67e19d7b69
 share button={} native=[["share","👫 Quiz Team Roster\n• Anya\n• Bo\n• Cy"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /members/0/here = false
   /view/list/0/here = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"

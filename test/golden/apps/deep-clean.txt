@@ -1,7 +1,7 @@
 # deep-clean — Deep Clean
 
 ## data
-start #f041ef2dca jobs:[3] draft:object ui:object view:object
+start #2c96d44d9d jobs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"due":"2026-11-22","id":"s1","job":"Cle…#5b3bf960ae
 computed /view/s/count = 3
 computed /view/s/done = 0
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Kitchen","value":1},{"label":"Bathroom","va…#3722e2e79c
 reload same; reopen same
 without /jobs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧼 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/due = "2026-11-22"
   /draft/id = "s1"
@@ -85,20 +85,20 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/room = "Kitchen"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Job deleted"]
-  headless ok "Job deleted" unchanged
+  headless ok "Job deleted" #67e19d7b69
 save button={} toast=["Job is required"]
-  headless ok "Job is required" unchanged
+  headless ok "Job is required" #67e19d7b69
 share button={} native=[["share","🧼 Deep Clean\n• Clean oven\n• Descale shower\n• Wash curtains"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /jobs/0/done = true
   /view/list/0/done = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

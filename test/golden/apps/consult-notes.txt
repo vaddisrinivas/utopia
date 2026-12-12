@@ -1,7 +1,7 @@
 # consult-notes — Consult Notes
 
 ## data
-start #e1a4df4350 sessions:[3] draft:object ui:object view:object
+start #32197dc6dc sessions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"client":"Maya R.","date":"2026-12-05","followup":tr…#fa589f6c06
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🩺 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,20 +92,20 @@ edit button={"id":"s3"} →edit
   /draft/notes = "Scalp sensitivity noted."
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" unchanged
+  headless ok "Session deleted" #67e19d7b69
 save button={} toast=["Client is required"]
-  headless ok "Client is required" unchanged
+  headless ok "Client is required" #67e19d7b69
 share button={} native=[["share","🩺 Consult Notes\n• Maya R.\n• Tom B.\n• Priya S."]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /sessions/2/followup = false
   /view/list/0/followup = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

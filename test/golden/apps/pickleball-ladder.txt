@@ -1,7 +1,7 @@
 # pickleball-ladder — Court Rankings
 
 ## data
-start #96721ea408 players:[3] draft:object ui:object view:object
+start #6a364c52a5 players:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","joined":"2026-10-01","name":"Rae","wins":…#1bdc6b22ca
 computed /view/s/count = 3
 computed /view/s/total = 20
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /players: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,12 +87,12 @@ bump button={"id":"s3","v":4} native=[["haptic",null]]
   /view/list/0/wins = 5
   /view/s/avg = 7
   /view/s/total = 21
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏓 "}]]
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/id = "s3"
@@ -101,14 +101,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/wins = 4
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/joined = "2026-03-14"
-  headless ok "Done" #fb088bd583
+  headless ok "Done" #bd07837b62
 remove button={} toast=["Player deleted"]
-  headless ok "Player deleted" unchanged
+  headless ok "Player deleted" #67e19d7b69
 save button={} toast=["Player is required"]
-  headless ok "Player is required" unchanged
+  headless ok "Player is required" #67e19d7b69
 share button={} native=[["share","🏓 Court Rankings\n• Rae\n• Quin\n• Pete"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

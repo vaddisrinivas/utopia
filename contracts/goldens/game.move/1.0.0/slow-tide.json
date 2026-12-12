@@ -1,0 +1,156 @@
+{
+  "v": 1,
+  "id": "slow-tide",
+  "name": "Slow Tide",
+  "tagline": "A stretch cooldown. Reach up, reach wide, breathe out.",
+  "credit": "Utopia",
+  "kind": "stretch",
+  "bpm": 56,
+  "lanes": [
+    {
+      "id": "LU",
+      "hand": "left",
+      "x": -0.3,
+      "y": 1.95,
+      "key": "d",
+      "label": "Reach up L"
+    },
+    {
+      "id": "RU",
+      "hand": "right",
+      "x": 0.3,
+      "y": 1.95,
+      "key": "j",
+      "label": "Reach up R"
+    },
+    {
+      "id": "LS",
+      "hand": "left",
+      "x": -0.8,
+      "y": 1.35,
+      "key": "f",
+      "label": "Reach out L"
+    },
+    {
+      "id": "RS",
+      "hand": "right",
+      "x": 0.8,
+      "y": 1.35,
+      "key": "k",
+      "label": "Reach out R"
+    }
+  ],
+  "colors": {
+    "left": "#8fe3cf",
+    "right": "#a9c7ff",
+    "bar": "#e6dcff",
+    "floor": "#0f2433",
+    "fog": "#07141f"
+  },
+  "target": {
+    "shape": "ring",
+    "size": 0.2
+  },
+  "travelBeats": 4,
+  "sections": [
+    {
+      "name": "Reach up",
+      "beats": 32,
+      "every": 4,
+      "pattern": [
+        "LU",
+        "RU"
+      ],
+      "bars": 0
+    },
+    {
+      "name": "Open wide",
+      "beats": 32,
+      "every": 4,
+      "pattern": [
+        "LS",
+        "RS"
+      ],
+      "bars": 0
+    },
+    {
+      "name": "Side to side",
+      "beats": 48,
+      "every": 4,
+      "pattern": [
+        "LU",
+        "RS",
+        "RU",
+        "LS"
+      ],
+      "bars": 16
+    },
+    {
+      "name": "Breathe out",
+      "beats": 24,
+      "every": 4,
+      "pattern": [
+        "LS",
+        "RS"
+      ],
+      "bars": 0
+    }
+  ],
+  "scoring": {
+    "perfect": 100,
+    "good": 60,
+    "comboStep": 10,
+    "comboMax": 8,
+    "windowMs": {
+      "perfect": 180,
+      "good": 400
+    }
+  },
+  "levels": {
+    "easy": {
+      "tempo": 0.9,
+      "window": 1.3,
+      "bars": false
+    },
+    "normal": {},
+    "hard": {
+      "tempo": 1.15,
+      "window": 0.8
+    }
+  },
+  "effort": {
+    "met": 2.3,
+    "note": "Estimate from session length and intensity, not a measurement."
+  },
+  "music": {
+    "kick": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "hat": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "bass": [
+      "C2",
+      "G1",
+      "A1",
+      "F1"
+    ]
+  },
+  "text": {
+    "rules": [
+      "Slow and easy. Rings arrive every four beats: reach up, or reach wide, and breathe out.",
+      "Hit each ring with the matching hand, using D F J K or by tapping. The timing is generous.",
+      "A soft bar means lower your head a little: hold Space or the Duck button.",
+      "Stop whenever you like. Stretch only as far as is comfortable."
+    ],
+    "coach": [
+      "Tap each ring as it reaches you."
+    ]
+  }
+}

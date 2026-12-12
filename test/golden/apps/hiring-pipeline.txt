@@ -1,14 +1,14 @@
 # hiring-pipeline — Hiring Pipeline
 
 ## data
-start #fda0f47e54 candidates:[3] draft:object ui:object view:object
+start #379930dbc9 candidates:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","interview":"2026-11-25","name":"Jordan Be…#d94c678032
 computed /view/s/count = 3
 computed /view/s/soon = 0
 computed /view/chart = [{"label":"Onsite","value":1},{"label":"Phone","value"…#5b370bda88
 reload same; reopen same
 without /candidates: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -88,7 +88,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧑�
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -101,14 +101,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/stage = "Passed"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/interview = "2026-03-14"
-  headless ok "Done" #6003aa212a
+  headless ok "Done" #8c20da7dc3
 remove button={} toast=["Candidate deleted"]
-  headless ok "Candidate deleted" unchanged
+  headless ok "Candidate deleted" #67e19d7b69
 save button={} toast=["Candidate is required"]
-  headless ok "Candidate is required" unchanged
+  headless ok "Candidate is required" #67e19d7b69
 share button={} native=[["share","🧑‍💼 Hiring Pipeline\n• Jordan Bell\n• Casey Wu\n• Riley Park"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

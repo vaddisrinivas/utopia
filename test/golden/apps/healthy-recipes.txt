@@ -1,7 +1,7 @@
 # healthy-recipes — Healthy Recipes
 
 ## data
-start #616f8278ca recipes:[5] ingredients:[20] plan:[4] shopping:[3] draft:object ui:object view:object
+start #cdc6b6d506 recipes:[5] ingredients:[20] plan:[4] shopping:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"diet":["Vegan","High protein"],"id":"r2","kcal":410…#c0db9844e7
 computed /view/r = ∅
 computed /view/ings = [{"id":"i1","name":"Oats","qty":50,"recipe":"r1","unit…#3d36a7b516
@@ -9,7 +9,7 @@ computed /view/scale = 0
 computed /view/plan = [{"day":"Mon","id":"m1","kcal":380,"n":1,"recipe":"Ove…#c9dc38fcdd
 computed /view/kcalByDay = [{"label":"Mon","value":790},{"label":"Tue","value":45…#99d2695710
 computed /view/toBuy = [{"done":false,"id":"b1","name":"Lemons"},{"done":fals…#8d114ffde3
-computed /view/pantry = ["Eggs","Spinach","Greek yogurt","Rice","Chickpeas","F…#2c502a2974
+computed /view/pantry = ["Eggs","Baby spinach","Greek yogurt","Basmati rice","…#ebab99ba23
 computed /view/s/count = 5
 computed /view/s/tried = 2
 computed /view/s/avg = 396
@@ -20,7 +20,7 @@ computed /view/grTodo = [{"aisle":"Produce","code":"","got":false,"id":"i1","n�
 computed /view/grNames = ["Bananas","Spinach","Sourdough","Milk","Pasta","Spark…#e71445c7e2
 reload same; reopen same
 without /recipes: filled
-migrate 0→1: /$golden = 47; /$version = 1
+migrate 0→1: /$golden = 51; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -92,7 +92,7 @@ newer data kept: 2
         Card#pantry_card
           Column#pa_col
             Text#pa_h text="### 🥫 In your pantry"
-            Text#pa_text text="Eggs, Spinach, Greek yogurt, Rice, Chickpeas, Frozen peas, Tortillas"
+            Text#pa_text text="Eggs, Baby spinach, Greek yogurt, Basmati rice, Tinne…#fe4110dc0a
         Card#ai_card
           Column#ai_col
             Text#ai_h text="### ✨ Ideas"
@@ -207,36 +207,36 @@ ai_week button={}
   /ui/idea = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #062a121b35
+  headless ok "Done" #6ee0113999
 cook button={} toast=["Cook mode: the screen stays on"] native=[["awake",null]]
   /ui/timer = "2026-03-14T15:09:26.000Z"
 cook_stop button={} native=[["awake",false]]
 edit button={} →edit
   /draft = ∅
-  headless ok "Done" #4ab30bc909
+  headless ok "Done" #fb0dc33f3b
 find_recipes button={} toast=["Type a dish or an ingredient"]
-  headless ok "Type a dish or an ingredient" #062a121b35
+  headless ok "Type a dish or an ingredient" #6ee0113999
 ing_add button={} toast=["Name the ingredient"]
-  headless ok "Name the ingredient" #062a121b35
+  headless ok "Name the ingredient" #6ee0113999
 ing_del button={"id":"i1"}
   /ingredients = [{"id":"i2","name":"Milk","qty":150,"recipe":"r1","uni…#6252da7d61
   /view/ings = [{"id":"i2","name":"Milk","qty":150,"recipe":"r1","uni…#6252da7d61
-  headless ok "Done" #062a121b35
+  headless ok "Done" #6ee0113999
 keep_found args={} toast=["Saved to your recipes"]
   /recipes = [{"at":"2026-03-14T15:09:26.000Z","diet":[],"id":"020f…#6edba262ff
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","diet":[],"id":"020f…#273b521e52
   /view/s/avg = 330
   /view/s/count = 6
-  headless ok "Saved to your recipes" #6c54af13ec
+  headless ok "Saved to your recipes" #af533c3d1a
 new button={} →edit
-  headless ok "Done" #062a121b35
+  headless ok "Done" #6ee0113999
 open button={"id":"r2"} →recipe
   /ui/open = "r2"
   /ui/serves = 4
   /view/ings = [{"id":"i5","name":"Chickpeas","qty":2,"recipe":"r2","…#80a4cfddeb
   /view/r = {"diet":["Vegan","High protein"],"id":"r2","kcal":410,…#77bbed2799
   /view/scale = 1
-  headless ok "Done" #d62544d1a3
+  headless ok "Done" #efacab1010
 open_found event={"title":"Sample"} native=[["openUrl",{"url":"https://en.wikibooks.org/wiki/Sample"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
@@ -244,39 +244,39 @@ plan_add button={} toast=["Planned for Mon"]
   /plan = [{"day":"Mon","id":"m1","kcal":380,"n":1,"recipe":"Ove…#ad4ce4f87e
   /view/plan = [{"day":"Mon","id":"m1","kcal":380,"n":1,"recipe":"Ove…#a9b00fbeed
   /view/s/planned = 5
-  headless ok "Planned for Mon" #7f4db58236
+  headless ok "Planned for Mon" #5d14acdacc
 plan_del button={"id":"m1"}
   /plan = [{"day":"Mon","id":"m2","kcal":410,"n":1,"recipe":"Chi…#9a32d68bb9
   /view/kcalByDay/0/value = 410
   /view/plan = [{"day":"Mon","id":"m2","kcal":410,"n":1,"recipe":"Chi…#9a32d68bb9
   /view/s/planned = 3
   /view/s/weekKcal = 1380
-  headless ok "Done" #062a121b35
+  headless ok "Done" #6ee0113999
 remove button={} toast=["Recipe deleted"]
-  headless ok "Recipe deleted" #062a121b35
+  headless ok "Recipe deleted" #6ee0113999
 save button={} toast=["Name the recipe"]
-  headless ok "Name the recipe" #062a121b35
+  headless ok "Name the recipe" #6ee0113999
 serves_less button={}
-  headless ok "Done" #062a121b35
+  headless ok "Done" #6ee0113999
 serves_more button={}
   /ui/serves = 2
-  headless ok "Done" #017498e04e
+  headless ok "Done" #937e0eae82
 share button={} native=[["share"," ( min,  kcal a serving)\n\nOats, Milk, Chia seeds, Berries, Chickpeas, Spinach, Tomatoes, Onion, Cumin, Soba noodles, Edamame, Cuc…#5cde988a80
 share_list button={} native=[["share","Shopping list: Lemons, Oats"]]
 shop_add button={}
-  headless ok "Done" #062a121b35
+  headless ok "Done" #6ee0113999
 shop_clear button={} toast=["Cleared what you bought"]
   /shopping = [{"done":false,"id":"b1","name":"Lemons"},{"done":fals…#8d114ffde3
-  headless ok "Cleared what you bought" #707c50effd
+  headless ok "Cleared what you bought" #a2e6230763
 timer_done button={} toast=["⏰  should be ready"] native=[["haptic",null]]
-  headless ok "⏰  should be ready" #062a121b35
+  headless ok "⏰  should be ready" #6ee0113999
 to_shop button={} toast=["Ingredients added to your list"]
   /shopping = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"6…#a6d72abecf
   /view/s/toBuy = 29
   /view/toBuy = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"6…#177a86295d
-  headless ok "Ingredients added to your list" #7d9fa07d5d
+  headless ok "Ingredients added to your list" #9deceeb74a
 tried button={} native=[["haptic",null]]
-  headless ok "Done" #062a121b35
+  headless ok "Done" #6ee0113999
 
 ## expressions ×63
 {"@call":"add","args":{"a":{"@call":"lengt…#f623d0fdfb → 9
@@ -307,7 +307,7 @@ tried button={} native=[["haptic",null]]
 {"@call":"formatString","args":{"value":"P…#8dddb79eaf → "Plan a balanced week of dinners (about 500 kc…#6c65e4a03e
 {"@call":"formatString","args":{"value":"P…#960d58597a → "Planned for Mon"
 {"@call":"formatString","args":{"value":"S…#eb7c3b143a → "Shopping list: Lemons, Oats"
-{"@call":"formatString","args":{"value":"S…#c42451d2a3 → "Suggest 3 healthy meals I can make. In my pan…#51709ecf04
+{"@call":"formatString","args":{"value":"S…#c42451d2a3 → "Suggest 3 healthy meals I can make. In my pan…#fae148d1db
 {"@call":"formatString","args":{"value":"h…#129930acbc → "https://en.wikibooks.org/w/api.php?action=que…#3eb4766fab
 {"@call":"formatString","args":{"value":"h…#698aceb300 → "https://en.wikibooks.org/wiki/"
 {"@call":"formatString","args":{"value":"•…#9629daa978 → "• 0  "
@@ -324,7 +324,7 @@ tried button={} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#1cc3eed66e → "Ask for meals from your pantry, or a week of balanced dinners."
 {"@call":"if","args":{"condition":{"@call"…#39755bd2ce → "Timer: not started"
 {"@call":"if","args":{"condition":{"@call"…#af269d2aa6 → ""
-{"@call":"if","args":{"condition":{"@call"…#5668b7703c → "Eggs, Spinach, Greek yogurt, Rice, Chickpeas,…#43b42808e1
+{"@call":"if","args":{"condition":{"@call"…#5668b7703c → "Eggs, Baby spinach, Greek yogurt, Basmati ric…#fe4110dc0a
 {"@call":"if","args":{"condition":{"@call"…#6734749a3f → "_No steps yet: tap Edit to add them._"
 {"@call":"if","args":{"condition":{"@path"…#75ff836102 → "Mark tried"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
@@ -335,7 +335,7 @@ tried button={} native=[["haptic",null]]
 {"@call":"length","args":{"value":{"@path":"/plan"}}} → 4
 {"@call":"length","args":{"value":{"@path":"/recipes"}}} → 5
 {"@call":"not","args":{"value":{"@path":"/view/r/tried"}}} → true
-{"@call":"pluck","args":{"field":"name","l…#23acfc937e → ["Eggs","Spinach","Greek yogurt","Rice","Chick…#2c502a2974
+{"@call":"pluck","args":{"field":"name","l…#23acfc937e → ["Eggs","Baby spinach","Greek yogurt","Basmati…#ebab99ba23
 {"@call":"pluck","args":{"field":"name","l…#9fcefc6301 → ["Bananas","Spinach","Sourdough","Milk","Pasta…#e71445c7e2
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":0,"value…#15724b57ab → 396

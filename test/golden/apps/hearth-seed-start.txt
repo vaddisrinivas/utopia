@@ -1,7 +1,7 @@
 # hearth-seed-start — Seed Starting
 
 ## data
-start #c8623a815c trays:[3] draft:object ui:object view:object
+start #5d85148e92 trays:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"count":8,"crop":"Pepper","id":"s2","sown":"2026-12-…#e15119cc59
 computed /view/s/count = 3
 computed /view/s/total = 40
@@ -11,7 +11,7 @@ computed /view/s/week = 40
 computed /view/chart = [{"label":"Sprouted","value":32},{"label":"Sown","value":8}]
 reload same; reopen same
 without /trays: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌱 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/count = 8
   /draft/crop = "Pepper"
@@ -96,16 +96,16 @@ edit button={"id":"s2"} →edit
   /draft/sown = "2026-12-02"
   /draft/stage = "Sown"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/sown = "2026-03-14"
-  headless ok "Done" #66def08c5b
+  headless ok "Done" #85025a2e9a
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Tray deleted"]
-  headless ok "Tray deleted" unchanged
+  headless ok "Tray deleted" #67e19d7b69
 save button={} toast=["Crop is required"]
-  headless ok "Crop is required" unchanged
+  headless ok "Crop is required" #67e19d7b69
 share button={} native=[["share","🌱 Seed Starting\n• Pepper\n• Tomato\n• Basil"]]
 
 ## expressions ×21

@@ -1,0 +1,494 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "v": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "tagline": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "credit": {
+      "description": "who made the kit",
+      "type": "string",
+      "maxLength": 80
+    },
+    "baseplate": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 40,
+          "description": "studs along each side; the plate is centred, so it runs from -size/2 up to size/2"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "#rrggbb"
+        },
+        "voids": {
+          "description": "[x, z, width, depth] holes in the plate, like a river: nothing rests on them",
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer",
+                "minimum": -40,
+                "maximum": 40
+              },
+              {
+                "type": "integer",
+                "minimum": -40,
+                "maximum": 40
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      },
+      "required": [
+        "size",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "bricks": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "studs across and deep"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9,
+            "description": "in plates: a plate is 1, a standard brick 3"
+          },
+          "studs": {
+            "description": "false for a smooth tile; default true",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "size",
+          "height"
+        ],
+        "additionalProperties": false
+      },
+      "description": "the shapes in the tray, by name"
+    },
+    "palette": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "#rrggbb"
+      },
+      "description": "the colours in the tray, by name"
+    },
+    "materials": {
+      "description": "by palette colour name: glass, shine, glow",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "opacity": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1
+          },
+          "rough": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "glow": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "zones": {
+      "description": "named patches of the plate that checks can refer to",
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "at": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer",
+                "minimum": -40,
+                "maximum": 40
+              },
+              {
+                "type": "integer",
+                "minimum": -40,
+                "maximum": 40
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "size": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              }
+            ],
+            "additionalItems": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "checks": {
+          "maxItems": 6,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "count"
+                  },
+                  "min": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                  },
+                  "brick": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "min"
+                ],
+                "additionalProperties": false,
+                "description": "at least `min` bricks, optionally of one shape or one palette colour"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "height"
+                  },
+                  "min": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 80
+                  }
+                },
+                "required": [
+                  "kind",
+                  "min"
+                ],
+                "additionalProperties": false,
+                "description": "the build reaches `min` plates high"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "link"
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false,
+                "description": "bricks join one zone to another: a connected path of touching bricks"
+              }
+            ]
+          }
+        },
+        "test": {
+          "description": "a load test: a brick may hang at most `reach` studs past its support, one stud less for every two `weights` laid on; every brick must hold",
+          "type": "object",
+          "properties": {
+            "reach": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "weights": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            }
+          },
+          "required": [
+            "reach",
+            "weights"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "title",
+        "goal",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "build": {
+      "description": "the build the kit starts with; (x, z) is the corner with the smallest numbers; level counts plates",
+      "maxItems": 400,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "brick": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+          },
+          "x": {
+            "type": "integer",
+            "minimum": -40,
+            "maximum": 40
+          },
+          "z": {
+            "type": "integer",
+            "minimum": -40,
+            "maximum": 40
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 80
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,23}$"
+          },
+          "rot": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 0
+              },
+              {
+                "type": "number",
+                "const": 90
+              },
+              {
+                "type": "number",
+                "const": 180
+              },
+              {
+                "type": "number",
+                "const": 270
+              }
+            ]
+          }
+        },
+        "required": [
+          "brick",
+          "x",
+          "z",
+          "level",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "dark",
+            "light"
+          ]
+        },
+        "sky": {
+          "type": "array",
+          "items": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "#rrggbb"
+            },
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "#rrggbb"
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "top, bottom"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "#rrggbb"
+        }
+      },
+      "required": [
+        "mode",
+        "sky",
+        "accent"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        "coach": {
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "v",
+    "id",
+    "name",
+    "baseplate",
+    "bricks",
+    "palette",
+    "challenge",
+    "theme",
+    "text"
+  ],
+  "additionalProperties": false,
+  "$id": "https://apps.thetechcruise.com/contracts/game.build/1.0.0.schema.json"
+}

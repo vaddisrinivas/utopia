@@ -1,7 +1,7 @@
 # pre-orders — Pre-Orders
 
 ## data
-start #922b996d1c preorders:[3] draft:object ui:object view:object
+start #1d041d46f6 preorders:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"customer":"Corner Cafe","id":"s2","item":"Mince pie…#df80089dd9
 computed /view/s/count = 3
 computed /view/s/total = 27
@@ -9,7 +9,7 @@ computed /view/s/avg = 9
 computed /view/s/done = 2
 reload same; reopen same
 without /preorders: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,26 +69,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/customer = "Corner Cafe"
   /draft/id = "s2"
   /draft/item = "Mince pies"
   /draft/qty = 24
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Pre-order deleted"]
-  headless ok "Pre-order deleted" unchanged
+  headless ok "Pre-order deleted" #67e19d7b69
 save button={} toast=["Customer is required"]
-  headless ok "Customer is required" unchanged
+  headless ok "Customer is required" #67e19d7b69
 share button={} native=[["share","🎄 Pre-Orders\n• Corner Cafe\n• Hall family\n• Mrs. Ortiz"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /preorders/1/paid = true
   /view/list/0/paid = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🎄 Pre…#001045dcb4 → "🎄 Pre-Orders\n• Corner Cafe\n• Hall family\n• Mrs. Ortiz"

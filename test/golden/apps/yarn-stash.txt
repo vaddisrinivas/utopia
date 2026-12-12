@@ -1,7 +1,7 @@
 # yarn-stash — Yarn Stash
 
 ## data
-start #ea30926051 yarns:[3] draft:object ui:object view:object
+start #1dfd9c2807 yarns:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","skeins":2,"weight":"Worsted","yarn":"Alpa…#4b4346bc74
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -9,7 +9,7 @@ computed /view/s/avg = 3
 computed /view/chart = [{"label":"DK","value":4},{"label":"Worsted","value":2…#eca259cebe
 reload same; reopen same
 without /yarns: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,22 +73,22 @@ bump button={"id":"s2","v":2} native=[["haptic",null]]
   /view/s/avg = 3.3
   /view/s/total = 10
   /yarns/1/skeins = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/skeins = 2
   /draft/weight = "Worsted"
   /draft/yarn = "Alpaca cream"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Yarn deleted"]
-  headless ok "Yarn deleted" unchanged
+  headless ok "Yarn deleted" #67e19d7b69
 save button={} toast=["Yarn is required"]
-  headless ok "Yarn is required" unchanged
+  headless ok "Yarn is required" #67e19d7b69
 share button={} native=[["share","🧵 Yarn Stash\n• Alpaca cream\n• Merino sage\n• Sock blend teal"]]
 
 ## expressions ×15

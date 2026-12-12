@@ -1,7 +1,7 @@
 # metronome-goals — Tempo Targets
 
 ## data
-start #6df759f8d2 passages:[3] draft:object ui:object view:object
+start #9c8503f7ef passages:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"current":120,"deadline":"2026-11-30","hit":true,"id…#68360cfe4b
 computed /view/s/count = 3
 computed /view/s/total = 276
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /passages: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥁 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/current = 120
   /draft/deadline = "2026-11-30"
@@ -85,20 +85,20 @@ edit button={"id":"s2"} →edit
   /draft/passage = "Paradiddles"
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/deadline = "2026-03-14"
-  headless ok "Done" #66370a2fa4
+  headless ok "Done" #49cdc777a9
 remove button={} toast=["Passage deleted"]
-  headless ok "Passage deleted" unchanged
+  headless ok "Passage deleted" #67e19d7b69
 save button={} toast=["Passage is required"]
-  headless ok "Passage is required" unchanged
+  headless ok "Passage is required" #67e19d7b69
 share button={} native=[["share","🥁 Tempo Targets\n• Paradiddles\n• Chopin Etude bars 12-16\n• Cadenza"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /passages/1/hit = false
   /view/list/0/hit = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#99db043dcf → false

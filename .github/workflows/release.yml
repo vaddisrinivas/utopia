@@ -54,6 +54,9 @@ jobs:
   android:
     name: android
     needs: check
+    # Skipped until the owner sets the repository variable ANDROID_RELEASE=on and the four signing secrets (docs/maintainer/release.md).
+    # Then a release without them fails: it is never signed with the debug key.
+    if: vars.ANDROID_RELEASE == 'on'
     runs-on: ubuntu-latest
     permissions: { contents: read } # checkout
     environment: release # holds the four signing secrets; requires approval (docs/maintainer/ci.md, Repository settings)
@@ -142,6 +145,8 @@ jobs:
   publish:
     name: publish
     needs: [check, web, android, mac, sbom]
+    # android may be skipped (no signing yet); every other job must have passed
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.web.result == 'success' && needs.mac.result == 'success' && needs.sbom.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.android.result) }}
     runs-on: ubuntu-latest
     permissions: { contents: write, id-token: write, attestations: write } # the release, keyless signing, build attestations
     steps:
@@ -159,8 +164,7 @@ jobs:
         run: |
           NAME=$(jq -r .name brand.json); V=${TAG#v}; FILE=$(printf '%s' "$NAME" | tr ' ' '-')
           mkdir rel
-          cp out/android/*.apk "rel/$FILE-$V.apk"
-          cp out/android/*.aab "rel/$FILE-$V.aab"
+          if [ -d out/android ]; then cp out/android/*.apk "rel/$FILE-$V.apk"; cp out/android/*.aab "rel/$FILE-$V.aab"; else echo "::notice::No Android build in this release (ANDROID_RELEASE is not on)"; fi
           cp out/mac/*.dmg "rel/$FILE-$V-mac.dmg"
           cp out/sbom/sbom.json rel/sbom.json
           DOMAIN=$(jq -r .domain brand.json); REPO=${GITHUB_REPOSITORY#*/}; OWNER=${GITHUB_REPOSITORY%%/*}
@@ -171,11 +175,12 @@ jobs:
           tar -czf "rel/$FILE-$V-toolpack.tar.gz" -C .tools/dist .
           jq -n --arg app "$V" --arg tp "$T" --arg commit "$TC" --arg index "$(sha256sum .tools/dist/index.json | cut -d' ' -f1)" --arg pub "$(jq -r .publisher .tools/dist/index.json)" \
             '{app: $app, minApp: $app, toolpack: {version: $tp, commit: $commit, indexSha256: $index, publisher: $pub}}' > rel/toolpack-compat.json
-          scripts/scan-release.sh rel/*.apk rel/*.aab "rel/$FILE-$V-toolpack.tar.gz" # no source maps, keys or debuggable build in what ships; a finding stops the release
+          shopt -s nullglob; scripts/scan-release.sh rel/*.apk rel/*.aab "rel/$FILE-$V-toolpack.tar.gz" # no source maps, keys or debuggable build in what ships; a finding stops the release
           (cd rel && sha256sum -- * > SHA256SUMS)
           cosign sign-blob --yes --bundle rel/SHA256SUMS.sigstore.json rel/SHA256SUMS # keyless: this workflow's identity, logged in Sigstore's public log
-          printf '%s\n' "**$NAME $V**" "" \
-            "- **Android:** \`$FILE-$V.apk\` (allow installs from unknown sources). \`$FILE-$V.aab\` is for Google Play." \
+          ANDROID="- **Android:** not in this release yet; use the web app on Android (it installs from Chrome's menu)."
+          [ -f "rel/$FILE-$V.apk" ] && ANDROID="- **Android:** \`$FILE-$V.apk\` (allow installs from unknown sources). \`$FILE-$V.aab\` is for Google Play."
+          printf '%s\n' "**$NAME $V**" "" "$ANDROID" \
             "- **Mac:** \`$FILE-$V-mac.dmg\`: drag it to Applications, then right-click › Open the first time." \
             "- **Web:** $SITE" "" "Checksums are in \`SHA256SUMS\`, signed as \`SHA256SUMS.sigstore.json\`; every file has a build attestation. \`sbom.json\` lists every dependency (CycloneDX). \`$FILE-$V-toolpack.tar.gz\` is the tool pack this version shipped with (\`toolpack-compat.json\`). How to verify: docs/maintainer/release.md." > notes.md
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4

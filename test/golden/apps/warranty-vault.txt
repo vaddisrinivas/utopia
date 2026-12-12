@@ -1,14 +1,14 @@
 # warranty-vault — Warranty Vault
 
 ## data
-start #e2c9859d83 warranties:[3] draft:object ui:object view:object
+start #172b66c824 warranties:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"claimed":true,"expires":"2026-11-30","id":"s3","not…#ea58fd3bd9
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /warranties: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -93,7 +93,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔧 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -107,17 +107,17 @@ edit button={"id":"s3"} →edit
   /draft/product = "Headphones"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/expires = "2026-03-14"
-  headless ok "Done" #8bc829d113
+  headless ok "Done" #14304fa49c
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Warranty deleted"]
-  headless ok "Warranty deleted" unchanged
+  headless ok "Warranty deleted" #67e19d7b69
 save button={} toast=["Product is required"]
-  headless ok "Product is required" unchanged
+  headless ok "Product is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🔧 Warranty Vault\n• Headphones\n• Washing machine\n• Laptop"]]
@@ -125,7 +125,7 @@ toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /view/list/0/claimed = false
   /view/s/done = 0
   /warranties/2/claimed = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#119ce6f416 → false

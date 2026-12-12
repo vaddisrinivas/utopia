@@ -1,14 +1,14 @@
 # todo-shopping-lists — Errand Runner
 
 ## data
-start #30196b8037 errands:[3] draft:object ui:object view:object
+start #4673c5d22f errands:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"id":"s3","place":"Hardware","title":"Sc…#d529a88fc7
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Post office","value":1},{"label":"Pharmacy"…#b9a37f3697
 reload same; reopen same
 without /errands: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,26 +69,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/done = true
   /draft/id = "s3"
   /draft/place = "Hardware"
   /draft/title = "Screws"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Errand deleted"]
-  headless ok "Errand deleted" unchanged
+  headless ok "Errand deleted" #67e19d7b69
 save button={} toast=["Errand is required"]
-  headless ok "Errand is required" unchanged
+  headless ok "Errand is required" #67e19d7b69
 share button={} native=[["share","🛒 Errand Runner\n• Screws\n• Stamps\n• Vitamins"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /errands/2/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

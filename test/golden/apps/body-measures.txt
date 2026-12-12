@@ -1,7 +1,7 @@
 # body-measures — Body Measures
 
 ## data
-start #9d9bc96271 measurements:[3] draft:object ui:object view:object
+start #768d5e1d69 measurements:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cm":82,"date":"2026-11-01","id":"s1","part":"Waist"…#72d269014e
 computed /view/s/count = 3
 computed /view/s/total = 240
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 240
 reload same; reopen same
 without /measurements: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📏 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/cm = 82
   /draft/date = "2026-11-01"
@@ -80,14 +80,14 @@ edit button={"id":"s1"} →edit
   /draft/part = "Waist"
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Measurement deleted"]
-  headless ok "Measurement deleted" unchanged
+  headless ok "Measurement deleted" #67e19d7b69
 save button={} toast=["Body part is required"]
-  headless ok "Body part is required" unchanged
+  headless ok "Body part is required" #67e19d7b69
 share button={} native=[["share","📏 Body Measures\n• Waist\n• Chest\n• Thigh"]]
 
 ## expressions ×18

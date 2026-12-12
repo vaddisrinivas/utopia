@@ -1,7 +1,7 @@
 # fridge-leftovers — Leftovers
 
 ## data
-start #b5bde34899 leftovers:[3] draft:object ui:object view:object
+start #7b05cc92a6 leftovers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"days":3,"dish":"Roast chicken","eaten":false,"id":"…#3676974e84
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /leftovers: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥡 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/days = 3
   /draft/dish = "Roast chicken"
@@ -94,22 +94,22 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/made = "2026-03-14"
-  headless ok "Done" #7c0a8bc02c
+  headless ok "Done" #d9320d9112
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Leftover deleted"]
-  headless ok "Leftover deleted" unchanged
+  headless ok "Leftover deleted" #67e19d7b69
 save button={} toast=["Dish is required"]
-  headless ok "Dish is required" unchanged
+  headless ok "Dish is required" #67e19d7b69
 share button={} native=[["share","🥡 Leftovers\n• Roast chicken\n• Chili\n• Rice"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /leftovers/1/eaten = true
   /view/list/0/eaten = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#6b96931b5b → false

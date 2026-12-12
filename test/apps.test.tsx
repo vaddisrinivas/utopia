@@ -55,5 +55,5 @@ describe.each(files.filter((f) => !only || only.some((o: string) => f.startsWith
     expect(pkg.utopia.category, "every catalog app has a category").toBeDefined();
     for (const w of warnings) (warned[w.includes(": ") ? w.slice(w.indexOf(": ") + 2) : w.replace(/ at \S+$/, "")] ??= []).push(`${file}: ${w}`);
   });
-  it("renders every screen and survives every button", async () => expect(await smoke(parsePackage(pkg))).toBeGreaterThan(0));
+  it("renders every screen and survives every button", async () => expect(await smoke(parsePackage(pkg))).toBeGreaterThan(0), 60_000); // a flagship has a dozen screens: each press re-renders it in jsdom
 });

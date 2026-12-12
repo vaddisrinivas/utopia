@@ -1,7 +1,7 @@
 # snack-schedule — Snack Schedule
 
 ## data
-start #f144ede37f games:[3] draft:object ui:object view:object
+start #b8ffdb4b46 games:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-19","family":"Silvas","id":"s3","ok"…#d954d35c45
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /games: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍊 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-19"
   /draft/family = "Silvas"
@@ -84,20 +84,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/snack = "Juice boxes"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Game deleted"]
-  headless ok "Game deleted" unchanged
+  headless ok "Game deleted" #67e19d7b69
 save button={} toast=["Family is required"]
-  headless ok "Family is required" unchanged
+  headless ok "Family is required" #67e19d7b69
 share button={} native=[["share","🍊 Snack Schedule\n• Silvas\n• Parkers\n• Nguyens"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /games/2/ok = true
   /view/list/0/ok = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

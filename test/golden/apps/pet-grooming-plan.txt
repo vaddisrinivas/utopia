@@ -1,7 +1,7 @@
 # pet-grooming-plan — Pet Grooming Plan
 
 ## data
-start #fb93f309bf tasks:[4] draft:object ui:object view:object
+start #4c4abf9949 tasks:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-02","done":true,"id":"s3","name":"Br…#55e5c487a6
 computed /view/s/count = 4
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Dog","value":3},{"label":"Cat","value":1}]
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛁 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-02"
   /draft/done = true
@@ -97,22 +97,22 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" unchanged
+  headless ok "Task deleted" #67e19d7b69
 save button={} toast=["Task is required"]
-  headless ok "Task is required" unchanged
+  headless ok "Task is required" #67e19d7b69
 share button={} native=[["share","🛁 Pet Grooming Plan\n• Brush coat\n• Bath\n• Nail trim\n• Ear clean"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /tasks/2/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

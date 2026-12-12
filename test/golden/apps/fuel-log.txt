@@ -1,7 +1,7 @@
 # fuel-log — Fuel Log
 
 ## data
-start #c1fb728363 fillups:[5] vehicle:object draft:object ui:object view:object services:[3] sdraft:object vehicles:[2] settings:object
+start #7d3f624f0c fillups:[5] vehicle:object draft:object ui:object view:object services:[3] sdraft:object vehicles:[2] settings:object $me:object
 computed /view/list = [{"cost":19.32,"day":"2026-12-05","economy":7.06,"fuel…#d287de97bd
 computed /view/full_entries = [{"cost":70.78,"day":"2026-10-27","economy":7.28,"fuel…#e30a857008
 computed /view/week_entries = [{"cost":70.78,"day":"2026-10-27","economy":7.28,"fuel…#64a1d7feed
@@ -36,7 +36,7 @@ computed /view/chart/svc = [{"label":"Oil and filter","value":89},{"label":"Tyre
 computed /view/s/svc_count = 3
 reload same; reopen same
 without /fillups: filled
-migrate 0→1: /$golden = 63; /$version = 1
+migrate 0→1: /$golden = 67; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -256,13 +256,13 @@ all_vehicles button={}
   /ui/v = []
   /view/list = [{"cost":19.32,"day":"2026-12-05","economy":7.06,"fuel…#065b2f7779
   /view/services = [{"cost":35,"date":"2026-11-02","id":"sv2","km":64000,…#8e618615e7
-  headless ok "Done" #690b9d5cb2
+  headless ok "Done" #68783cf8e6
 back_home button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 clear_filters button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"f5"} →edit
   /draft/cost = 19.32
   /draft/day = "2026-12-05"
@@ -278,7 +278,7 @@ edit button={"id":"f5"} →edit
   /draft/valid = true
   /draft/vehicle = ["Family car"]
   /ui/editing = "f5"
-  headless ok "Done" #a69bd990b2
+  headless ok "Done" #16bd6e5c2c
 import_services button={} toast=["Services from Car Care: 6"]
   /services = [{"cost":89,"date":"2026-09-14","id":"sv1","km":62100,…#1592ec40fe
   /view/chart/svc = [{"label":"Oil and filter","value":89},{"label":"Tyre …#819ab6f4ee
@@ -287,19 +287,19 @@ import_services button={} toast=["Services from Car Care: 6"]
   /view/s/svc_cost = 508.85
   /view/s/svc_count = 6
   /view/services = [{"at":"2026-03-14T15:09:26.000Z","cost":40,"date":"20…#8fc95f5bb9
-  headless ok "Services from Car Care: 3" unchanged
+  headless ok "Services from Car Care: 3" #67e19d7b69
 new button={} →add
   /draft/day = "2026-03-14"
   /draft/vehicle = ["Family car"]
-  headless ok "Done" #0ed94d466a
+  headless ok "Done" #f5a13fe683
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Fuel entry deleted"]
-  headless ok "Fuel entry deleted" unchanged
+  headless ok "Fuel entry deleted" #67e19d7b69
 save button={} toast=["Add station, date, litres, odometer and distance first"]
-  headless ok "Add station, date, litres, odometer and distance first" unchanged
+  headless ok "Add station, date, litres, odometer and distance first" #67e19d7b69
 scancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 sedit button={"id":"sv2"} →sedit
   /sdraft/cost = 35
   /sdraft/date = "2026-11-02"
@@ -309,24 +309,24 @@ sedit button={"id":"sv2"} →sedit
   /sdraft/nextKm = 65500
   /sdraft/vehicle = ["Family car"]
   /ui/sediting = "sv2"
-  headless ok "Done" #a8b6b2dbe6
+  headless ok "Done" #7168bc425c
 share button={} native=[["share","⛽ Fuel Log: 5 fill-ups, 160.2 L, 255.35 spent; average 7.43 L/100km (38 MPG). Service: 178.85 spent, 1 coming due."]]
 snew button={} →sadd
   /sdraft/date = "2026-03-14"
   /sdraft/km = 65210
   /sdraft/vehicle = ["Family car"]
-  headless ok "Done" #3af3cfb5f0
+  headless ok "Done" #24fdf7bb96
 sphoto_photo button={} native=[["pickImage",{"camera":true}]]
   /sdraft/photo = "data:image/jpeg;base64,/9j/AAAA"
 sremove button={} toast=["Service deleted"] native=[["notify",{"cancel":"svc-"}]]
-  headless ok "Service deleted" unchanged
+  headless ok "Service deleted" #67e19d7b69
 ssave button={} toast=["Name the service"]
-  headless ok "Name the service" unchanged
+  headless ok "Name the service" #67e19d7b69
 vadd button={} toast=["Name the vehicle"]
-  headless ok "Name the vehicle" unchanged
+  headless ok "Name the vehicle" #67e19d7b69
 vdel button={"id":"v1"}
   /vehicles = [{"id":"v2","label":"Van","value":"Van"}]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×82
 {"@call":"add","args":{"a":{"@call":"lengt…#1f3b036f9c → 1

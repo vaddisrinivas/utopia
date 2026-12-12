@@ -1,7 +1,7 @@
 # cold-outreach — Cold Outreach
 
 ## data
-start #8e7414e4a4 days:[5] draft:object ui:object settings:object calc:object view:object
+start #cebd8d73d2 days:[5] draft:object ui:object settings:object calc:object view:object $me:object
 computed /calc/today = "2026-03-14"
 computed /calc/yesterday = "2026-03-13"
 computed /calc/weekStart = "2026-03-07"
@@ -23,7 +23,7 @@ computed /view/catchup = "Yesterday was 20 short. Consider one catch-up block b�
 computed /view/chart = [{"label":"Email","value":20},{"label":"LinkedIn","val…#8a7f8430a5
 reload same; reopen same
 without /days: filled
-migrate 0→1: /$golden = 32; /$version = 1
+migrate 0→1: /$golden = 36; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -110,9 +110,9 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 delete_edit button={} toast=["Log deleted"]
-  headless ok "Log deleted" unchanged
+  headless ok "Log deleted" #67e19d7b69
 delete_log button={"id":"l1"} toast=["Log deleted"]
   /days = [{"channel":"LinkedIn","date":"2026-12-06","id":"l2","…#690654c404
   /view/chart/0/label = "LinkedIn"
@@ -125,17 +125,17 @@ delete_log button={"id":"l1"} toast=["Log deleted"]
   /view/s/logs = 4
   /view/s/week = 28
   /view/weekLogs = [{"channel":"LinkedIn","date":"2026-12-06","id":"l2","…#690654c404
-  headless ok "Log deleted" unchanged
+  headless ok "Log deleted" #67e19d7b69
 edit button={"channel":"Email","date":"2026-12-06","id":"l1","messages":8,…#c6323e829d →edit
   /draft/channel = ["Email"]
   /draft/date = "2026-12-06"
   /draft/messages = 8
   /draft/note = "ICP follow-ups"
   /ui/editing = "l1"
-  headless ok "Done" #050a8faad3
+  headless ok "Done" #a6d01bd2a7
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 quick_add button={"channel":"Email"} toast=["+1 Email logged"] native=[["haptic",null]]
   /days = [{"at":"2026-03-14T15:09:26.000Z","channel":"Email","d…#9da8d11bd3
   /view/chart/0/value = 21
@@ -150,11 +150,11 @@ quick_add button={"channel":"Email"} toast=["+1 Email logged"] native=[["haptic"
   /view/status = "Send 19 more today to hit your 20-message goal."
   /view/todayLogs = [{"at":"2026-03-14T15:09:26.000Z","channel":"Email","d…#2b03c099e3
   /view/weekLogs = [{"at":"2026-03-14T15:09:26.000Z","channel":"Email","d…#9da8d11bd3
-  headless ok "+1 Sample logged" #ad5bade735
+  headless ok "+1 Sample logged" #aeb424c208
 save button={} toast=["Enter messages sent"]
-  headless ok "Enter messages sent" unchanged
+  headless ok "Enter messages sent" #67e19d7b69
 set_goal button={} toast=["Goal updated"]
-  headless ok "Goal updated" unchanged
+  headless ok "Goal updated" #67e19d7b69
 
 ## expressions ×34
 {"@call":"addDays","args":{"date":{"@path"…#d424d33c00 → "2026-03-13"

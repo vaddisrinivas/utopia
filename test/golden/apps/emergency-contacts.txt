@@ -1,13 +1,13 @@
 # emergency-contacts — Emergency Contacts
 
 ## data
-start #9b6e3ec303 contacts:[3] draft:object ui:object view:object
+start #adae0944d4 contacts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","name":"Dr Singh","note":"Surgery 8-6","ph…#6c59336627
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Doctor","value":1},{"label":"Plumber","valu…#3b44a3ff3a
 reload same; reopen same
 without /contacts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/contact = ∅
   /draft/id = "s1"
@@ -85,13 +85,13 @@ edit button={"id":"s1"} →edit
   /draft/phone = "555-0101"
   /draft/role = "Doctor"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Contact deleted"]
-  headless ok "Contact deleted" unchanged
+  headless ok "Contact deleted" #67e19d7b69
 save button={} toast=["Contact is required"]
-  headless ok "Contact is required" unchanged
+  headless ok "Contact is required" #67e19d7b69
 share button={} native=[["share","📞 Emergency Contacts\n• Dr Singh\n• Greenfield Vet\n• Rapid Plumbing"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

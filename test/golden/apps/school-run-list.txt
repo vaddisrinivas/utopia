@@ -1,14 +1,14 @@
 # school-run-list — School Bag Check
 
 ## data
-start #f62f40ec39 things:[3] draft:object ui:object view:object
+start #53314d23eb things:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"Wed","id":"s2","kid":"Ava","name":"Library bo…#ac32b2cd2a
 computed /view/s/count = 3
 computed /view/s/done = 0
 computed /view/chart = [{"label":"Sam","value":2},{"label":"Ava","value":1}]
 reload same; reopen same
 without /things: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/day = "Wed"
   /draft/id = "s2"
@@ -93,25 +93,25 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /draft/place = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Thing deleted"]
-  headless ok "Thing deleted" unchanged
+  headless ok "Thing deleted" #67e19d7b69
 save button={} toast=["Thing is required"]
-  headless ok "Thing is required" unchanged
+  headless ok "Thing is required" #67e19d7b69
 share button={} native=[["share","🎒 School Bag Check\n• Library book\n• PE kit\n• Swim bag"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /things/1/packed = true
   /view/list/0/packed = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"concat","args":{"values":["🎒 Sch…#eac12fdf92 → "🎒 School Bag Check\n• Library book\n• PE kit\n• Swim bag"

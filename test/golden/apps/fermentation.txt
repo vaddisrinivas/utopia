@@ -1,7 +1,7 @@
 # fermentation — Ferments
 
 ## data
-start #5926201ee8 ferments:[3] draft:object ui:object view:object
+start #eece452e73 ferments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"days":0,"ferment":"Hot sauce","id":"s3","ready":tru…#3dbab56e81
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /ferments: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥬 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/ferment = "Hot sauce"
   /draft/id = "s3"
@@ -84,20 +84,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/started = "2026-10-30"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/started = "2026-03-14"
-  headless ok "Done" #896efec3c2
+  headless ok "Done" #dd1e4c41d8
 remove button={} toast=["Ferment deleted"]
-  headless ok "Ferment deleted" unchanged
+  headless ok "Ferment deleted" #67e19d7b69
 save button={} toast=["Ferment is required"]
-  headless ok "Ferment is required" unchanged
+  headless ok "Ferment is required" #67e19d7b69
 share button={} native=[["share","🥬 Ferments\n• Hot sauce\n• Napa kimchi\n• Kombucha batch 4"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /ferments/2/ready = false
   /view/list/0/ready = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#79238bba5f → false

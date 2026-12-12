@@ -1,0 +1,27 @@
+{
+ "people": [
+  "Ana",
+  "Ben",
+  "Chloe"
+ ],
+ "costs": [
+  {
+   "id": "c1",
+   "what": "Apartment",
+   "amount": 420,
+   "who": "Ana"
+  },
+  {
+   "id": "c2",
+   "what": "Dinner at Ramiro",
+   "amount": 96.5,
+   "who": "Ben"
+  },
+  {
+   "id": "c3",
+   "what": "Tram passes",
+   "amount": 36,
+   "who": "Chloe"
+  }
+ ]
+}

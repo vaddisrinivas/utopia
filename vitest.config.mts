@@ -15,16 +15,18 @@ export default defineConfig({
   define: { __DEV__: "true" },
   test: {
     globals: true,
-    include: ["test/**/*.test.{ts,tsx}"],
+    include: ["test/**/*.test.{ts,tsx}", "games/*/test/**/*.test.js"], // games/<id>/ rules engines (pure JS, sealed bundles)
     environment: "node",
-    setupFiles: ["test/setup/quarantine.ts"], // a flaky file listed in test/quarantine.json is retried
+    setupFiles: ["test/setup/quarantine.ts", "test/setup/app.ts"], // a flaky file listed in test/quarantine.json is retried
+    env: { UTOPIA_COVERAGE: process.argv.includes("--coverage") ? "1" : "" }, // timing tests mean little under instrumentation (the shards run them plain)
     testTimeout: 20000, // the tools' JS sandbox (quickjs) starts slower on CI runners than 5 s
     // `npm run test:coverage` (CI runs it): a run fails when an area drops under its floor, set about two points under the number on 2026-12-12
     // (src/utopia 94.1% lines, 83.5% branches, and so on). Raise a floor when coverage rises; never lower one to get a change through.
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}", "packages/{spec,runner,connectors,native,import,drime,profiles,types}/**/*.{ts,tsx}"],
-      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/**/skills.gen.ts"],
+      // Not run under Node or jsdom, so a floor can't count them: Skia and WebGPU drawing, the AR and widget shells, the dev-only screens (e2e/ drives them in a browser or on a device)
+      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/**/skills.gen.ts", "src/renderer/{GameView,SkiaDraw}.tsx", "packages/native/{scene3dEngine.ts,ARPlayer.tsx,widget.ios.tsx,widget.android.tsx,widgetPics.ts}", "src/app/{debug,eval,scan}.tsx", "src/app/game/**"],
       reportOnFailure: true,
       reporter: ["json-summary", "text-summary"],
       reportsDirectory: "review/coverage",

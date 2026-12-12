@@ -1,7 +1,7 @@
 # school-forms — School Forms
 
 ## data
-start #c63cabb351 forms:[3] draft:object ui:object view:object
+start #2ee8221cff forms:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"due":"2026-11-20","id":"s1","kid":"Sam","name":"Mus…#1436381ca6
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Sam","value":2},{"label":"Ava","value":1}]
 reload same; reopen same
 without /forms: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📝 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/due = "2026-11-20"
   /draft/id = "s1"
@@ -86,20 +86,20 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/signed = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Form deleted"]
-  headless ok "Form deleted" unchanged
+  headless ok "Form deleted" #67e19d7b69
 save button={} toast=["Form is required"]
-  headless ok "Form is required" unchanged
+  headless ok "Form is required" #67e19d7b69
 share button={} native=[["share","📝 School Forms\n• Museum trip consent\n• Photo permission\n• Dinner money"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /forms/0/signed = false
   /view/list/0/signed = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

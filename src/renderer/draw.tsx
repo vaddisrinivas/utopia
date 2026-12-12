@@ -9,6 +9,7 @@ import { skiaReady } from "../../packages/native/skiaReady";
 import { bindSvg, cleanSvg, drawBlocked, parseDraw, vegaSpec } from "../utopia/draw";
 import { parseScene, srcBlocked, type Scene, type Tokens } from "../utopia/scene3d";
 import { vegaSvg } from "../utopia/vega";
+import { vegaTheme } from "./chartScale";
 import { Guard } from "./Guard";
 import { DrawScene, Scene3DBar } from "./scene3dBar";
 import { KitHosts, useLoadable } from "./kit";
@@ -33,8 +34,8 @@ const Svg: ComponentRenderer = ({ def, node }) => {
 
 /** A Vega-Lite spec drawn to SVG on the device (vega loads on first use); `data` is the app's rows. */
 const VegaChart: ComponentRenderer = ({ def, node }) => {
-  const hosts = useContext(KitHosts), [w, h] = size(node, def, 320, 220);
-  const key = JSON.stringify([node.resolve(def.spec), node.resolve(def.data), w, h]), v = useMemo(() => { const [spec, data] = JSON.parse(key); return vegaSpec(spec, data, hosts); }, [key, hosts]);
+  const hosts = useContext(KitHosts), [fit, setFit] = useState(0), [w0, h] = size(node, def, 320, 220), w = def.width === undefined && fit ? Math.round(fit) : w0; // no width of its own: fills its box
+  const key = JSON.stringify([node.resolve(def.spec), node.resolve(def.data), w, h]), v = useMemo(() => { const [spec, data] = JSON.parse(key); const r = vegaSpec(spec, data, hosts); return r.spec ? { spec: { ...r.spec, config: { ...vegaTheme(theme.color), ...(r.spec.config as object) } } } : r; }, [key, hosts]);
   const [out, setOut] = useState<{ key: string; xml?: string; problem?: string }>({ key: "" });
   useEffect(() => {
     if (!v.spec) return;
@@ -44,7 +45,7 @@ const VegaChart: ComponentRenderer = ({ def, node }) => {
   }, [key, v, w, h]);
   const problem = v.problem ?? (out.key === key ? out.problem : undefined), xml = out.key === key ? out.xml : undefined;
   return (
-    <View style={[{ alignItems: "center", minHeight: h }, node.style]} {...node.a11y}>
+    <View onLayout={(e) => e.nativeEvent.layout.width > 0 && setFit(e.nativeEvent.layout.width)} style={[{ alignItems: "center", minHeight: h }, node.style]} {...node.a11y}>
       {problem ? <Note>{`Chart: ${problem}`}</Note> : xml ? <Markup xml={cleanSvg(xml, hosts)} w={w} h={h} /> : null}
     </View>
   );
@@ -112,13 +113,14 @@ const taps = (list: unknown, out: Record<string, unknown> = {}) => {
 
 /** A scene on screen: drag to look around, a tap says which node (or, for a plot, which copy) was hit. Plot3D and Scene3D both draw through it; `fallback` shows where 3D can't run, and `onProblem` hears why. */
 export function SceneView({ scene, node, live, tap, fallback, onProblem }: { scene: Scene; node: NodeApi; live: boolean; tap: (id: string) => void; fallback?: ReactNode; onProblem?: (message: string) => void }) {
-  const hosts = useContext(KitHosts), still = useReduceMotion(), [problem, setProblem] = useState(""), engine = useRef<Engine | null>(null), drag = useRef<[number, number] | null>(null), moved = useRef(false);
+  const hosts = useContext(KitHosts), still = useReduceMotion(), [problem, setProblem] = useState(""), engine = useRef<Engine | null>(null), drag = useRef<[number, number] | null>(null), moved = useRef(false), tapRef = useRef(tap); // XR selects reach the node's action through here
+  tapRef.current = tap;
   const move = (e: Point) => {
     const p = at(e), last = drag.current;
     if (p && last && (e.nativeEvent.buttons ?? 1) > 0) { if (p[0] !== last[0] || p[1] !== last[1]) moved.current = true; engine.current?.look(p[0] - last[0], p[1] - last[1]); drag.current = p; }
   };
   const report = (m: string) => { setProblem(m); onProblem?.(m); };
-  const view = <DrawScene scene={scene} still={still} fallback={fallback} onEngine={(e) => { engine.current = e; }} onProblem={report} />;
+  const view = <DrawScene scene={scene} still={still} fallback={fallback} onEngine={(e) => { engine.current = e; if (e) e.onSelect = (id) => tapRef.current(id); }} onProblem={report} />;
   return (
     <View style={[{ width: scene.width }, node.style]} {...node.a11y}>
       {live ? <Pressable focusable accessibilityRole="button" onPointerMove={move as never}

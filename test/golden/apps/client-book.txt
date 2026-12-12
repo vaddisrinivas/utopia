@@ -1,7 +1,7 @@
 # client-book — Client Book
 
 ## data
-start #984881fd1c clients:[3] draft:object ui:object view:object
+start #2129bda45b clients:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","lastContact":"2026-12-02","name":"Northwi…#4cdfe23e83
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Active","value":1},{"label":"Prospect","val…#6b030d711d
 reload same; reopen same
 without /clients: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -97,7 +97,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📒 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -111,16 +111,16 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/status = "Active"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/lastContact = "2026-03-14"
-  headless ok "Done" #774c50592c
+  headless ok "Done" #81daa87591
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Client deleted"]
-  headless ok "Client deleted" unchanged
+  headless ok "Client deleted" #67e19d7b69
 save button={} toast=["Client is required"]
-  headless ok "Client is required" unchanged
+  headless ok "Client is required" #67e19d7b69
 share button={} native=[["share","📒 Client Book\n• Northwind Studio\n• Kite Labs\n• Bloom Florist"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

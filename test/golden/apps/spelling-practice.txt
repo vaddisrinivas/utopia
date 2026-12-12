@@ -1,7 +1,7 @@
 # spelling-practice — Spelling Practice
 
 ## data
-start #16f66e8730 words:[3] draft:object ui:object view:object
+start #05db5ad033 words:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","known":true,"list":"Week 1","tries":6,"wo…#6362df8606
 computed /view/s/count = 3
 computed /view/s/total = 11
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Week 1","value":9},{"label":"Week 2","value":2}]
 reload same; reopen same
 without /words: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/known = true
@@ -80,19 +80,19 @@ edit button={"id":"s2"} →edit
   /draft/tries = 6
   /draft/word = "beautiful"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Word deleted"]
-  headless ok "Word deleted" unchanged
+  headless ok "Word deleted" #67e19d7b69
 save button={} toast=["Word is required"]
-  headless ok "Word is required" unchanged
+  headless ok "Word is required" #67e19d7b69
 share button={} native=[["share","🔤 Spelling Practice\n• beautiful\n• necessary\n• separate"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /view/list/0/known = false
   /view/s/done = 0
   /words/1/known = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🔤 Spe…#684a096e57 → "🔤 Spelling Practice\n• beautiful\n• necessary\n• separate"

@@ -31,15 +31,20 @@ import org.json.JSONObject
  */
 class UtopiaVoiceModule : Module() {
   private var ringed = java.lang.ref.WeakReference<android.app.Activity>(null)
+  private var unwatch: () -> Unit = {}
+  private var restricted = false
   override fun definition() = ModuleDefinition {
     Name("UtopiaVoice")
-    Events("ask")
+    Events("ask", "drive")
     OnStartObserving { VoiceBridge.listen { id, json -> sendEvent("ask", bundleOf("id" to id, "json" to json)) } }
     OnStopObserving { VoiceBridge.listen(null) }
     // On a TV (plugins/surfaces.js; docs/guide/devices.md): app.json locks phones to portrait and a TV is landscape only, so the lock
     // goes; and a remote moves focus, so whatever has it gets a ring (React Native's views draw no focus state of their own).
+    // In a car (ADR 0035): the car's say on whether this screen may be used, sent to JS as it changes (src/shell/car.tsx)
+    OnActivityEntersBackground { unwatch(); unwatch = {} }
     OnActivityEntersForeground {
       val a = appContext.currentActivity ?: return@OnActivityEntersForeground
+      if (CarDrive.isCar(a)) { a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; unwatch(); unwatch = CarDrive.watch(a) { r -> restricted = r; sendEvent("drive", bundleOf("restricted" to r)) } }
       if (a.getSystemService(UiModeManager::class.java)?.currentModeType != Configuration.UI_MODE_TYPE_TELEVISION || a === ringed.get()) return@OnActivityEntersForeground
       ringed = java.lang.ref.WeakReference(a)
       a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -53,6 +58,11 @@ class UtopiaVoiceModule : Module() {
       val ctx = appContext.reactContext ?: return@Function
       VoiceBridge.file(ctx).writeText(json)
       runCatching { shortcuts(ctx, JSONObject(json), scheme) }
+    }
+    // {car, restricted, passenger}: on Android Automotive, and whether the car restricts this screen now or it is a passenger's
+    Function("car") {
+      val a = appContext.currentActivity
+      JSONObject().put("car", a != null && CarDrive.isCar(a)).put("restricted", restricted).put("passenger", a != null && CarDrive.passenger(a)).toString()
     }
     Function("setGlance") { json: String -> appContext.reactContext?.let { Glance.set(it, json) } }
     Function("reply") { id: String, json: String -> VoiceBridge.reply(id, json) }

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android Auto: a templated app (Car.kt) -->
+<!-- Android Auto: templates (Car.kt), media (CarAudio.kt) and messaging notifications (CarMessages.kt) -->
 <automotiveApp>
   <uses name="template" />
+  <uses name="media" />
+  <uses name="notification" />
 </automotiveApp>

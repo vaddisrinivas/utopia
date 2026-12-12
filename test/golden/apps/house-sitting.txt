@@ -1,14 +1,14 @@
 # house-sitting — House Sitting
 
 ## data
-start #c1888461b7 tasks:[3] draft:object ui:object view:object
+start #a9292a3b7c tasks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"freq":"Daily","id":"s2","note":"Pile o…#eafea8d92b
 computed /view/s/count = 3
 computed /view/s/done = 0
 computed /view/chart = [{"label":"Weekly","value":2},{"label":"Daily","value":1}]
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,19 +83,19 @@ edit button={"id":"s2"} →edit
   /draft/note = "Pile on hall table"
   /draft/task = "Collect post"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" unchanged
+  headless ok "Task deleted" #67e19d7b69
 save button={} toast=["Task is required"]
-  headless ok "Task is required" unchanged
+  headless ok "Task is required" #67e19d7b69
 share button={} native=[["share","🏡 House Sitting\n• Collect post\n• Put bins out\n• Water plants"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /tasks/1/done = true
   /view/list/0/done = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🏡 Hou…#7e515f847f → "🏡 House Sitting\n• Collect post\n• Put bins o…#11ec50722a

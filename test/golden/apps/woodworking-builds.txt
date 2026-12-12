@@ -1,7 +1,7 @@
 # woodworking-builds — Woodworking Builds
 
 ## data
-start #8022b9dd3d builds:[3] draft:object ui:object view:object
+start #befa74c107 builds:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"build":"Bookshelf","cost":85,"id":"s1","stage":"Ass…#5ed509ff5b
 computed /view/s/count = 3
 computed /view/s/total = 335
@@ -9,7 +9,7 @@ computed /view/s/avg = 111.7
 computed /view/chart = [{"label":"Assembly","value":85},{"label":"Done","valu…#dfcbf2e065
 reload same; reopen same
 without /builds: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -66,20 +66,20 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/build = "Bookshelf"
   /draft/cost = 85
   /draft/id = "s1"
   /draft/stage = "Assembly"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Build deleted"]
-  headless ok "Build deleted" unchanged
+  headless ok "Build deleted" #67e19d7b69
 save button={} toast=["Build is required"]
-  headless ok "Build is required" unchanged
+  headless ok "Build is required" #67e19d7b69
 share button={} native=[["share","🪵 Woodworking Builds\n• Bookshelf\n• Cutting board\n• Workbench"]]
 
 ## expressions ×14

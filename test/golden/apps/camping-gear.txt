@@ -1,7 +1,7 @@
 # camping-gear — Camping Gear
 
 ## data
-start #df97277d65 items:[4] draft:object ui:object view:object
+start #db58bca3a8 items:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"cat":"Cook","id":"s3","item":"Gas stove","packed":t…#ceedf07cc4
 computed /view/s/count = 4
 computed /view/s/total = 10
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Shelter","value":1},{"label":"Sleep","value…#82e110a4dd
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cat = "Cook"
   /draft/id = "s3"
@@ -96,25 +96,25 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/place = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","⛺ Camping Gear\n• Gas stove\n• Head torches\n• Sleeping bags\n• Tent"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /items/2/packed = false
   /view/list/0/packed = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["⛺ Cam…#504f899f52 → "⛺ Camping Gear\n• Gas stove\n• Head torches\n…#77b7408489

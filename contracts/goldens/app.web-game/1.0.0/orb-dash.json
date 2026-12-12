@@ -1,0 +1,44 @@
+{
+  "name": "Orb Dash",
+  "description": "Steer the glowing orb and collect cubes for ten seconds. A small demo of saves, scores and rooms.",
+  "repo": "https://github.com/example/orb-dash",
+  "commit": "7f625d121bb7acd24c393c6529d42e08344df55c",
+  "licence": "MIT",
+  "credit": "Original demo by the Utopia project; three.js (MIT) by mrdoob and contributors",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "game.js",
+      "sha256": "fb436a59c848d17ae2dc1b8871d9a607040d1d94fe8417080b0569617e424b79",
+      "bytes": 4002
+    },
+    {
+      "path": "index.html",
+      "sha256": "bd5ea2556cb703f72aca3ce03ace49ec64f5d3b7e64d61dd3bdeac56829ca214",
+      "bytes": 1285
+    },
+    {
+      "path": "three.min.js",
+      "sha256": "391619c0c6457755a4eb4762ec033ebb81982cad39f1c90381e9ba8e074ba819",
+      "bytes": 749778
+    },
+    {
+      "path": "thumb.svg",
+      "sha256": "d8bfda15785ed322cf11616d3d56b04ee03e3f70dc43d6401f28e24e232a292e",
+      "bytes": 340
+    },
+    {
+      "path": "utopia-game.js",
+      "sha256": "536db5ee9b8f9497b37e153971f2329168c96becbf36738a0a2e003d0e324323",
+      "bytes": 2308
+    }
+  ],
+  "hosts": [],
+  "inputs": [
+    "touch",
+    "mouse"
+  ],
+  "needs": {},
+  "category": "3D",
+  "thumbnail": "thumb.svg"
+}

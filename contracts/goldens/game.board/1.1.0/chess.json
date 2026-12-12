@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "id": "chess",
+  "name": "Chess",
+  "tagline": "The old game of kings. Checkmate to win.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Ivory",
+      "Ink"
+    ]
+  },
+  "rules": {
+    "module": "chess"
+  },
+  "look": {
+    "squares": [
+      "#8a6a4b",
+      "#e7d3b0"
+    ],
+    "frame": "#4b3626",
+    "accent": "#e6a23c"
+  },
+  "text": {
+    "rules": [
+      "Each side has 16 pieces. Tap a piece, then a square it can go to.",
+      "Capture by moving onto an enemy piece. Castling, en passant and promotion all work.",
+      "Check the enemy king so it cannot escape: checkmate wins.",
+      "Stalemate, repeating a position three times, or too little material is a draw."
+    ],
+    "coach": [
+      "Tap a piece to see where it can go.",
+      "Tap a lit square to move there."
+    ]
+  }
+}

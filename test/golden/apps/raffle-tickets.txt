@@ -1,14 +1,14 @@
 # raffle-tickets — Raffle Tickets
 
 ## data
-start #1648c252e4 sellers:[3] draft:object ui:object view:object
+start #e984bee17e sellers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","seller":"Maya","sold":18,"team":"Scouts"}…#9a02d98bd4
 computed /view/s/count = 3
 computed /view/s/total = 52
 computed /view/s/avg = 17.3
 reload same; reopen same
 without /sellers: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,9 +77,9 @@ bump button={"id":"s1","v":18} native=[["haptic",null]]
   /view/list/0/sold = 19
   /view/s/avg = 17.7
   /view/s/total = 53
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/code = ∅
   /draft/id = "s1"
@@ -87,14 +87,14 @@ edit button={"id":"s1"} →edit
   /draft/sold = 18
   /draft/team = "Scouts"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Seller deleted"]
-  headless ok "Seller deleted" unchanged
+  headless ok "Seller deleted" #67e19d7b69
 save button={} toast=["Seller is required"]
-  headless ok "Seller is required" unchanged
+  headless ok "Seller is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🎟️ Raffle Tickets\n• Maya\n• Noel\n• Pat"]]

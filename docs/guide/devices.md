@@ -111,7 +111,7 @@ See also [Background Runs](background-runs.md) and [Storage](storage.md).
 
 ## Watch, TV and car (Android)
 
-The Android build also runs on a Wear OS watch, an Android TV or Google TV, and in Android Auto. Apple Watch, Apple TV and CarPlay come later.
+The Android build also runs on a Wear OS watch, an Android TV or Google TV, and in Android Auto, and the iPhone build carries an Apple Watch app. Apple TV shows what a phone or Mac sends it, and cars (CarPlay included) are on the [Cars](cars.md) page. How to install each: [Install on a TV, a watch or a car](install-devices.md).
 
 ### Wear OS watch
 
@@ -126,9 +126,40 @@ Today's items are open items dated today or earlier, plus unchecked to-dos, from
 
 The watch app is a separate install with the same app id and signing key as the phone app. A store listing ships both.
 
+### Watch as a game controller
+
+The Wear OS app has a second icon, **Controller**, and the Apple Watch app is one controller screen. Both are for a live game you have joined (ADR 0032 (`docs/decisions/0032-play-together-live.md`)), and both send through the phone. Swipe for the parts the game asks for:
+
+- **Buttons**: A, B, X and Y.
+- **Tap**: a tap anywhere, with where.
+- **Crown or bezel**: turn it for an axis.
+- **Tilt**: your wrist, while the game asks for it.
+- **Heart rate**: measured only while the game's session asks for it, and sent only into that session. It is not saved, not logged and not written to Health.
+
+Outside a live game the watch measures nothing and says "Join a live game on your phone". If the phone is out of reach for 15 seconds, the session ends on the watch. Apple Watch needs watchOS 10 and an iPhone; Wear OS needs Wear OS 3 and Google Play services on the phone. See docs/decisions/0033-watch-companions.md.
+
+### Games on the watch
+
+Three small games run on the watch alone, with no phone and no network. On Wear OS they are the **Games** icon; on Apple Watch, **Games** is the first row of the app. Each has big targets, a buzz on every hit and a miss, and keeps only your best score on the watch.
+
+- **Sweetspot**: tap when the moving bar is in the green zone. Each hit speeds it up and narrows the zone.
+- **Drift**: turn the crown or bezel to steer (or drag, on Wear OS) and dodge falling blocks.
+- **Glow**: tap the tile that lights before it goes out. A wrong tile ends the game.
+
 ### Android TV and Google TV
 
-The same app, in the TV launcher with its own banner. Move with the remote's arrows and press the centre button to tap. The screen uses the wide layout, like a tablet. A TV has no camera, GPS, NFC or touch screen, so the install doesn't require them. Features that need them say so when an app tries.
+The same app, in the TV launcher with its own banner, made for a remote (ADR 0034 (`docs/decisions/0034-tv.md`)).
+
+- **Move** with the remote's arrows, press the centre button to open, **Back** to go back, and hold the centre button for an item's menu. The focused item has a thick blue ring.
+- **Home** is a page of big tiles: **Play** (games), **Live play**, **Watch and listen** (media apps) and all your apps. Search, Inbox and Settings are tiles at the top. Text is larger and nothing sits near the screen's edge.
+- **Live play**: the TV can host a room. It shows a QR code and a short code, phones join with them, and a phone's arrows and buttons then work as the TV's remote. The room itself comes with play together live (`docs/decisions/0032-play-together-live.md`); until it is on your build, the tile says so.
+- A TV has no camera, GPS, NFC or touch screen, so the install doesn't require them. Features that need them say so when an app tries.
+
+On the web, open the app with `?tv=1` after its address (`?tv=0` turns it off) to get the same TV view in any browser, driven by the arrow keys, Enter and Backspace.
+
+### Apple TV
+
+There is no installed Apple TV app yet. Show Utopia on the TV from an iPhone, iPad or Mac with AirPlay, open it with `?tv=1`, and play on the big screen with phones as controllers. A native Apple TV app waits for a tvOS simulator and a build profile that doesn't touch the phone builds (see ADR 0034 (`docs/decisions/0034-tv.md`)).
 
 ### Android Auto
 
@@ -139,14 +170,14 @@ A driver-safe screen made only of the car's own list and message templates:
 - **Say**: type or dictate with the car's keyboard while parked. "Add milk to groceries" adds; anything else asks the assistant and reads the answer out.
 - While driving, use "Hey Google, add milk to Groceries in Utopia" (see [Voice](voice.md)).
 
-No Android Auto category fits notes and lists, so the Play Store won't list Utopia for cars. It shows up when Android Auto's developer mode allows unknown sources.
+Android Auto also shows audio, messages and saved places, and runs games while parked: see [Cars](cars.md).
 
 ### What's checked on emulators
 
 | | Works | Not checked |
 | --- | --- | --- |
 | Wear OS 5 emulator | Tile, complication and list draw the glance; Speak opens the system speech input | Phone and watch talking: the emulators can't be paired without the companion app and a Google account |
-| Android TV 14 emulator | Banner in the launcher, the app opens wide, arrows move focus, centre button taps | A real remote, Google TV's home row |
+| Android TV 14 emulator | Banner in the launcher, the app opens wide, arrows move focus, centre button taps. `scripts/tv-check.mts` walks home, an app, its settings, back, the Games hub, a game and live play by remote keys only | A real remote (a long press on the centre button), Google TV's home row, a phone as the remote on the TV build |
 | Android Automotive 14 emulator | The car screens (the same Car App Library templates Android Auto draws) | Android Auto's head unit: the emulator's Android Auto is a stub until signed in to Google Play; dictation in a real car |
 
 ## Where it works

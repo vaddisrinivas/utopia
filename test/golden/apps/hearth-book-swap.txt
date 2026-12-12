@@ -1,14 +1,14 @@
 # hearth-book-swap — Book Swap Shelf
 
 ## data
-start #b00c8910a6 books:[3] draft:object ui:object view:object
+start #3c8ab1ac0e books:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"book":"Cookbook","borrowed":false,"condition":"New"…#d4a4002b44
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Good","value":1},{"label":"New","value":1},…#464b478ff3
 reload same; reopen same
 without /books: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/book = "Cookbook"
   /draft/code = ∅
@@ -95,16 +95,16 @@ edit button={"id":"s2"} →edit
   /draft/owner = "Ben"
   /draft/photo = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Book deleted"]
-  headless ok "Book deleted" unchanged
+  headless ok "Book deleted" #67e19d7b69
 save button={} toast=["Book is required"]
-  headless ok "Book is required" unchanged
+  headless ok "Book is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📖 Book Swap Shelf\n• Cookbook\n• Dune\n• Mystery"]]
@@ -112,7 +112,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /books/1/borrowed = true
   /view/list/0/borrowed = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"and","args":{"values":[{"@call":…#a72dbb02d8 → false

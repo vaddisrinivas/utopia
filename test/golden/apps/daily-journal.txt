@@ -1,7 +1,7 @@
 # daily-journal — Daily Journal
 
 ## data
-start #01bc9e2f17 entries:[6] prompts:[8] streak:object draft:object ui:object view:object
+start #0214685a4b entries:[6] prompts:[8] streak:object draft:object ui:object view:object $me:object
 computed /view/list = [{"body":"Long walk by the river, **read for an hour**…#ef52694d4e
 computed /view/entry = ∅
 computed /view/day = [{"body":"Long walk by the river, **read for an hour**…#ef52694d4e
@@ -14,7 +14,7 @@ computed /view/s/streak = 4
 computed /view/mj = {"body":"Laughed a lot. Should do this **every month**…#2db938c8c2
 reload same; reopen same
 without /entries: filled
-migrate 0→1: /$golden = 36; /$version = 1
+migrate 0→1: /$golden = 40; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -157,23 +157,23 @@ ai_prompt button={}
   /ui/prompt = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #239689341b
+  headless ok "Done" #a9ab061768
 dictate button={} native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 edit button={} →edit
   /draft = ∅
-  headless ok "Done" #869285c54e
+  headless ok "Done" #55b442edcb
 from_prompt button={} →edit
   /draft/body = "_What made today different from yesterday?_\n\n"
   /draft/date = "2026-03-14"
-  headless ok "Done" #218d84c92d
+  headless ok "Done" #168d31eb8e
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this entry"}]]
 new button={} →edit
   /draft/date = "2026-03-14"
-  headless ok "Done" #f922265682
+  headless ok "Done" #b7e74c2b59
 next_prompt button={}
-  headless ok "Done" #672a29aeec
+  headless ok "Done" #44236a88ed
 open button={"id":"s1","locked":false} →entry
   /ui/open = "s1"
   /view/entry = {"body":"Long walk by the river, **read for an hour**,…#ad22778ad7
@@ -185,19 +185,19 @@ place button={} native=[["location",null],["fetch",{"url":"https://api.open-mete
   /draft/weather = "☀️ 0°C"
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
-  headless ok "Done" #39a07543cc
+  headless ok "Done" #11e3cafcbb
 reflect button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #239689341b
+  headless ok "Pick a day and time first" #a9ab061768
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #239689341b
+  headless ok "Entry deleted" #a9ab061768
 save button={} toast=["Headline is required"]
-  headless ok "Headline is required" #239689341b
+  headless ok "Headline is required" #a9ab061768
 share button={} native=[["share","🖋️  · \n\n"]]
 unphoto button={}
-  headless ok "Done" #239689341b
+  headless ok "Done" #a9ab061768
 week_ai button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"

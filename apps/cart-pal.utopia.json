@@ -3308,11 +3308,6 @@
       }
      ]
     }
-   ],
-   "invite": [
-    {
-     "native": "invite"
-    }
    ]
   },
   "accepts": {
@@ -3320,10 +3315,7 @@
     "text": "name",
     "file": "photo"
    }
-  },
-  "blocks": [
-   "sharing"
-  ]
+  }
  },
  "messages": [
   {
@@ -3866,7 +3858,6 @@
       "component": "Column",
       "children": [
        "head",
-       "sharebar",
        "tabs"
       ]
      },
@@ -5207,10 +5198,6 @@
       "id": "r_edit_i",
       "component": "Icon",
       "name": "edit"
-     },
-     {
-      "id": "sharebar",
-      "component": "ShareBar"
      }
     ]
    }

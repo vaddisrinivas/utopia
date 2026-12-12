@@ -1,7 +1,7 @@
 # homestretch-study — Study Timer Log
 
 ## data
-start #6a87b0c726 sessions:[3] draft:object ui:object view:object
+start #f592105af8 sessions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-05","id":"s3","mins":25,"subject":"Sc…#de06fc3d1b
 computed /view/s/count = 3
 computed /view/s/total = 100
@@ -11,7 +11,7 @@ computed /view/s/week = 100
 computed /view/chart = [{"label":"Maths","value":30},{"label":"English","valu…#d8fc0d7dba
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏰ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-05"
   /draft/id = "s3"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/subject = "Science"
   /draft/topic = "Cells"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" unchanged
+  headless ok "Session deleted" #67e19d7b69
 save button={} toast=["Topic is required"]
-  headless ok "Topic is required" unchanged
+  headless ok "Topic is required" #67e19d7b69
 share button={} native=[["share","⏰ Study Timer Log\n• Cells\n• Essay plan\n• Fractions"]]
 
 ## expressions ×20

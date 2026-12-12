@@ -1,7 +1,7 @@
 # pantry-stock — Pantry Stock
 
 ## data
-start #93131c40bd staples:[4] draft:object ui:object view:object
+start #86f7abeda0 staples:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","low":true,"name":"Chopped tomatoes","qty"…#0cfbc11414
 computed /view/s/count = 4
 computed /view/s/total = 6
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Dry goods","value":3},{"label":"Cans","valu…#745518eea1
 reload same; reopen same
 without /staples: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/id = "s2"
@@ -97,16 +97,16 @@ edit button={"id":"s2"} →edit
   /draft/qty = 1
   /draft/shelf = "Cans"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Staple deleted"]
-  headless ok "Staple deleted" unchanged
+  headless ok "Staple deleted" #67e19d7b69
 save button={} toast=["Staple is required"]
-  headless ok "Staple is required" unchanged
+  headless ok "Staple is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🥫 Pantry Stock\n• Chopped tomatoes\n• Cumin\n• Flour\n• Pasta"]]
@@ -114,7 +114,7 @@ toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /staples/1/low = false
   /view/list/0/low = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false

@@ -1,7 +1,7 @@
 # groove-vinyl — Groove Crate
 
 ## data
-start #4eede5e353 records:[3] draft:object ui:object view:object
+start #f2bdf5928e records:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"artist":"Joni Mitchell","cond":"Mint","id":"s3","pa…#c48b3a0107
 computed /view/s/count = 3
 computed /view/s/total = 69
@@ -9,7 +9,7 @@ computed /view/s/avg = 23
 computed /view/chart = [{"label":"VG+","value":25},{"label":"VG","value":14},…#c0e91f264a
 reload same; reopen same
 without /records: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/artist = "Joni Mitchell"
   /draft/code = ∅
@@ -93,16 +93,16 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/title = "Blue"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Record deleted"]
-  headless ok "Record deleted" unchanged
+  headless ok "Record deleted" #67e19d7b69
 save button={} toast=["Album is required"]
-  headless ok "Album is required" unchanged
+  headless ok "Album is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","💿 Groove Crate\n• Blue\n• Kind of Blue\n• Rumours"]]

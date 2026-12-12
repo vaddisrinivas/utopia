@@ -1,7 +1,7 @@
 # recipe-experiments — Cooking Experiments
 
 ## data
-start #5d0a666bc4 experiments:[3] draft:object ui:object view:object
+start #e1c90265a5 experiments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"change":"Browned butter","date":"2026-11-21","dish"…#07d2d17ea3
 computed /view/s/count = 3
 computed /view/s/total = 24
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 24
 reload same; reopen same
 without /experiments: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧪 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/change = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -98,16 +98,16 @@ edit button={"id":"s3"} →edit
   /draft/rating = 7
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Experiment deleted"]
-  headless ok "Experiment deleted" unchanged
+  headless ok "Experiment deleted" #67e19d7b69
 save button={} toast=["Dish is required"]
-  headless ok "Dish is required" unchanged
+  headless ok "Dish is required" #67e19d7b69
 share button={} native=[["share","🧪 Cooking Experiments\n• Brownies\n• Ramen broth\n• Sourdough"]]
 
 ## expressions ×20

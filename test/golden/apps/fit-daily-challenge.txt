@@ -1,7 +1,7 @@
 # fit-daily-challenge — Daily Challenge
 
 ## data
-start #010b37fc2b challenges:[4] draft:object ui:object view:object
+start #a1f7714d50 challenges:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-04","done":false,"id":"s4","level":"…#9ab6ab101d
 computed /view/s/count = 4
 computed /view/s/done = 2
@@ -10,7 +10,7 @@ computed /view/s/week = 4
 computed /view/chart = [{"label":"Medium","value":2},{"label":"Hard","value":…#357301f4f5
 reload same; reopen same
 without /challenges: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏅 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/date = "2026-12-04"
   /draft/id = "s4"
@@ -90,20 +90,20 @@ edit button={"id":"s4"} →edit
   /draft/name = "Stretch 15 min"
   /draft/remind = ∅
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Challenge deleted"]
-  headless ok "Challenge deleted" unchanged
+  headless ok "Challenge deleted" #67e19d7b69
 save button={} toast=["Challenge is required"]
-  headless ok "Challenge is required" unchanged
+  headless ok "Challenge is required" #67e19d7b69
 share button={} native=[["share","🏅 Daily Challenge\n• Stretch 15 min\n• 10k steps\n• Plank 2 min\n• 50 squats"]]
 toggle button={"id":"s4","v":false} native=[["haptic",null]]
   /challenges/3/done = true
   /view/list/0/done = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

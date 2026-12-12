@@ -53,7 +53,7 @@ describe("Node", () => {
 describe("decision records", () => {
   const ADR = readdirSync("docs/decisions").filter((f) => /^\d{4}-.+\.md$/.test(f)).sort();
   const index = read("docs/decisions/index.md");
-  it("numbers run 0001.. without gaps", () => expect(ADR.map((f) => +f.slice(0, 4))).toEqual(ADR.map((_, i) => i + 1)));
+  it("numbers are unique and rise (lanes reserve their own, so gaps are allowed)", () => { const n = ADR.map((f) => +f.slice(0, 4)); expect(n).toEqual([...new Set(n)].sort((a, b) => a - b)); });
   for (const f of ADR) {
     it(`${f}: a title with its number, a Status and a row in the index`, () => {
       const t = read(`docs/decisions/${f}`);

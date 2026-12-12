@@ -36,7 +36,7 @@ const { native } = await import("../packages/native/device");
 // Two argument shapes per op: none, and a full one (string and object forms both reach the ops).
 const FULL = { text: "hi", uri: "https://example.com/a.png", url: "https://example.com/a.json", to: "a@example.com", phone: "+1 555 0100", title: "T", subject: "S", lat: 1.5, lng: 2.25, level: 50, count: 3, days: 1, back: 0, max: 5, id: "d1", event: "e", data: {}, type: "steps", on: true, write: "x", shake: 0, seconds: 5, keep: false, camera: false, a: 1 };
 const outcome = async (kind: string, args: unknown) => {
-  const hang = new Promise((done) => setTimeout(() => done("still running"), 50)); // ops that wait for a sensor or a tap
+  const hang = new Promise((done) => setTimeout(() => done("still running"), 400)); // ops that wait for a sensor or a tap (long enough for a slow, instrumented run)
   try {
     return { ok: await Promise.race([native(kind, args, "contract"), hang]) ?? null };
   } catch (e) {

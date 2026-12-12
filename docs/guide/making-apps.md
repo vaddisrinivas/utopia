@@ -60,6 +60,10 @@ Phones and the Mac app have no built-in model. Use a key, a server or a chatbot 
 - Web and Mac app: stored encrypted in the browser. Code running in that page could still read it.
 - The key goes only to the server it belongs to. It is never in a backup, sync or exported file.
 
+## An app's own options
+
+Ask for options (a goal, a reminder time, a unit) and the app lists them in `utopia.settings`. They show up on the app's settings page, under its menu → **Settings**, the same way for every app. The app file guide under docs/developer has the fields.
+
 ## Change or improve an app
 
 Open the app, open its menu, tap **Remix with AI**, and say what to change. This needs a key or server; the on-device model cannot change apps. When an app keeps failing, Settings → Apps shows **Repair with AI**.

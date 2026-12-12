@@ -1,0 +1,254 @@
+{
+ "people": [
+  {
+   "id": "p1",
+   "label": "Me",
+   "value": "Me"
+  },
+  {
+   "id": "p2",
+   "label": "Alex",
+   "value": "Alex"
+  },
+  {
+   "id": "p3",
+   "label": "Sam",
+   "value": "Sam"
+  },
+  {
+   "id": "p4",
+   "label": "Jo",
+   "value": "Jo"
+  }
+ ],
+ "groups": [
+  {
+   "id": "g1",
+   "label": "Friday crew",
+   "value": "Friday crew"
+  },
+  {
+   "id": "g2",
+   "label": "Cabin trip",
+   "value": "Cabin trip"
+  }
+ ],
+ "settings": {
+  "currency": [
+   "USD"
+  ]
+ },
+ "expenses": [
+  {
+   "id": "e1",
+   "expKey": "k-dinner",
+   "what": "Friday dinner",
+   "amount": 126,
+   "currency": "USD",
+   "rate": 1,
+   "base": 126,
+   "payer": "Sam",
+   "participants": [
+    "Me",
+    "Alex",
+    "Sam"
+   ],
+   "splitMethod": "equal",
+   "group": "Friday crew",
+   "cat": "Food",
+   "date": "2026-12-04",
+   "dueDate": "2026-12-07",
+   "settled": false,
+   "photo": ""
+  },
+  {
+   "id": "e5",
+   "expKey": "k-skis",
+   "what": "Ski rental",
+   "amount": 120,
+   "currency": "EUR",
+   "rate": 1.08,
+   "base": 129.6,
+   "payer": "Me",
+   "participants": [
+    "Me",
+    "Alex",
+    "Sam"
+   ],
+   "splitMethod": "shares",
+   "group": "Cabin trip",
+   "cat": "Fun",
+   "date": "2026-12-05",
+   "dueDate": "2026-12-12",
+   "settled": false,
+   "photo": ""
+  },
+  {
+   "id": "e2",
+   "expKey": "k-groceries",
+   "what": "Cabin groceries",
+   "amount": 88,
+   "currency": "USD",
+   "rate": 1,
+   "base": 88,
+   "payer": "Me",
+   "participants": [
+    "Me",
+    "Jo",
+    "Alex"
+   ],
+   "splitMethod": "equal",
+   "group": "Cabin trip",
+   "cat": "Groceries",
+   "date": "2026-12-03",
+   "dueDate": "2026-12-05",
+   "settled": false,
+   "photo": ""
+  },
+  {
+   "id": "e3",
+   "expKey": "k-museum",
+   "what": "Museum tickets",
+   "amount": 54,
+   "currency": "USD",
+   "rate": 1,
+   "base": 54,
+   "payer": "Alex",
+   "participants": [
+    "Me",
+    "Alex",
+    "Sam"
+   ],
+   "splitMethod": "equal",
+   "group": "Friday crew",
+   "cat": "Fun",
+   "date": "2026-12-01",
+   "dueDate": "2026-12-04",
+   "settled": true,
+   "photo": ""
+  },
+  {
+   "id": "e4",
+   "expKey": "k-taxi",
+   "what": "Airport taxi",
+   "amount": 36,
+   "currency": "USD",
+   "rate": 1,
+   "base": 36,
+   "payer": "Jo",
+   "participants": [
+    "Me",
+    "Jo"
+   ],
+   "splitMethod": "equal",
+   "group": "Cabin trip",
+   "cat": "Travel",
+   "date": "2026-12-06",
+   "dueDate": "2026-12-08",
+   "settled": false,
+   "photo": ""
+  }
+ ],
+ "debts": [
+  {
+   "id": "d1",
+   "expKey": "k-dinner",
+   "what": "Friday dinner",
+   "debtor": "Me",
+   "creditor": "Sam",
+   "amount": 42,
+   "dueDate": "2026-12-07",
+   "settled": false
+  },
+  {
+   "id": "d2",
+   "expKey": "k-dinner",
+   "what": "Friday dinner",
+   "debtor": "Alex",
+   "creditor": "Sam",
+   "amount": 42,
+   "dueDate": "2026-12-07",
+   "settled": false
+  },
+  {
+   "id": "d3",
+   "expKey": "k-groceries",
+   "what": "Cabin groceries",
+   "debtor": "Jo",
+   "creditor": "Me",
+   "amount": 29.33,
+   "dueDate": "2026-12-05",
+   "settled": false
+  },
+  {
+   "id": "d4",
+   "expKey": "k-groceries",
+   "what": "Cabin groceries",
+   "debtor": "Alex",
+   "creditor": "Me",
+   "amount": 29.33,
+   "dueDate": "2026-12-05",
+   "settled": false
+  },
+  {
+   "id": "d5",
+   "expKey": "k-museum",
+   "what": "Museum tickets",
+   "debtor": "Me",
+   "creditor": "Alex",
+   "amount": 18,
+   "dueDate": "2026-12-04",
+   "settled": true
+  },
+  {
+   "id": "d6",
+   "expKey": "k-museum",
+   "what": "Museum tickets",
+   "debtor": "Sam",
+   "creditor": "Alex",
+   "amount": 18,
+   "dueDate": "2026-12-04",
+   "settled": true
+  },
+  {
+   "id": "d7",
+   "expKey": "k-taxi",
+   "what": "Airport taxi",
+   "debtor": "Me",
+   "creditor": "Jo",
+   "amount": 18,
+   "dueDate": "2026-12-08",
+   "settled": false
+  },
+  {
+   "id": "d8",
+   "expKey": "k-skis",
+   "what": "Ski rental",
+   "debtor": "Alex",
+   "creditor": "Me",
+   "amount": 64.8,
+   "dueDate": "2026-12-12",
+   "settled": false
+  },
+  {
+   "id": "d9",
+   "expKey": "k-skis",
+   "what": "Ski rental",
+   "debtor": "Sam",
+   "creditor": "Me",
+   "amount": 32.4,
+   "dueDate": "2026-12-12",
+   "settled": false
+  }
+ ],
+ "payments": [
+  {
+   "id": "pay1",
+   "from": "Alex",
+   "to": "Me",
+   "amount": 20,
+   "date": "2026-12-06",
+   "note": "Cash at the cabin"
+  }
+ ]
+}

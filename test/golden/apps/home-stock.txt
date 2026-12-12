@@ -1,7 +1,7 @@
 # home-stock — Home Stock
 
 ## data
-start #824aef3400 items:[8] shop:[1] draft:object ui:object view:object
+start #a801fc1e8c items:[8] shop:[1] draft:object ui:object view:object $me:object
 computed /view/list = [{"code":"","expires":"","id":"s4","name":"AA batterie…#ded19f2519
 computed /view/soon = []
 computed /view/expired = 0
@@ -11,7 +11,7 @@ computed /view/units = 30
 computed /view/shopText = "Coffee beans"
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,23 +77,23 @@ newer data kept: 2
 
 ## actions
 badge button={} toast=["0 expired on the app badge"] native=[["badge",{"count":0}]]
-  headless ok "0 expired on the app badge" unchanged
+  headless ok "0 expired on the app badge" #67e19d7b69
 bought button={"id":"b0"}
   /shop = []
   /view/shopText = ""
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 more button={"id":"s4","qty":12}
   /items/4/qty = 13
   /view/byRoom/4/value = 13
   /view/list/0/qty = 13
   /view/units = 31
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 save button={} toast=["Name it or scan it"]
-  headless ok "Name it or scan it" unchanged
+  headless ok "Name it or scan it" #67e19d7b69
 scan button={} toast=["Not in Open Food Facts — type the name"] native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name,ima…#e8e28a02c8
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🛒 Need: Coffee beans"]]
@@ -102,7 +102,7 @@ use button={"id":"s4","name":"AA batteries","qty":12} native=[["haptic",null]]
   /view/byRoom/4/value = 11
   /view/list/0/qty = 11
   /view/units = 29
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×31
 {"@call":"add","args":{"a":{"@path":"/$event/qty"},"b":1}} → 1

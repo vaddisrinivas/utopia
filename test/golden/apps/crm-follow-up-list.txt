@@ -1,7 +1,7 @@
 # crm-follow-up-list — Follow-ups
 
 ## data
-start #251c4c84dc contacts:[3] draft:object ui:object view:object
+start #3f990b302e contacts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"channel":"Text","done":true,"id":"s3","name":"Mei L…#05217d7081
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Email","value":1},{"label":"Call","value":1…#5899684917
 reload same; reopen same
 without /contacts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -93,7 +93,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📞 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/channel = "Text"
   /draft/contact = ∅
@@ -103,21 +103,21 @@ edit button={"id":"s3"} →edit
   /draft/next = "2026-12-07"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/next = "2026-03-14"
-  headless ok "Done" #b752415a51
+  headless ok "Done" #b8a4d90e6b
 remove button={} toast=["Contact deleted"]
-  headless ok "Contact deleted" unchanged
+  headless ok "Contact deleted" #67e19d7b69
 save button={} toast=["Name is required"]
-  headless ok "Name is required" unchanged
+  headless ok "Name is required" #67e19d7b69
 share button={} native=[["share","📞 Follow-ups\n• Mei Lin\n• Ana Ruiz\n• Raj Patel"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /contacts/2/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"

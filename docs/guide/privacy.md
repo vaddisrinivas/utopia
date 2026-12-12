@@ -5,46 +5,46 @@ summary: See what each app read, which outside services it called and who it sha
 
 # Privacy Dashboard
 
-The privacy dashboard shows, for each app, what it did with your device and your accounts. You can turn any of it off from the same screen. Everything shown stays on your device. Nothing here syncs, backs up or is sent anywhere.
+The privacy dashboard shows, for each app, what it did with your device and your accounts, at a glance. Everything shown stays on your device. Nothing here syncs, backs up or is sent anywhere.
 
+Every change is made on the app's own **Permissions** (see below), so there is one place per app. Each row here opens it.
 
 ![Settings → Privacy](img/settings-privacy.png)
 
 ## Open it
 
-**Settings → Privacy** (under *Connections*).
+**Settings → Privacy**. Each installed app is one read-only row: what it may use, whether it is allowed, how much it used this week, who it called and who it shares with. Tap a row to open that app's settings, at **Permissions**. You can also open any app's page from **Settings → Apps**, from the app's menu → **Settings**, or by holding its icon on the home screen and tapping **Settings**.
 
-You'll see each installed app with three kinds of information.
+## Allowed once
 
-### What it can read
+When you first open an app, it lists everything it asks for (its permissions, outside hosts, accounts, other apps' data) and you tap **Allow & open** once. That one approval covers all of it. Your phone or browser still asks for its own permission (camera, location) the first time the app uses it.
 
-Under the app's name is a list of its permissions, such as camera, location, notifications, files or health data. Below it, one switch per permission: **Can use the camera**, **Can use notifications**, and so on. Switch one off and Utopia refuses that app's calls to it.
+If an update asks for something new, you are asked once, for just the new things. What you allowed before stays allowed.
 
-A line like "used the microphone 3 times this week" shows how often the app used each one in the last 7 days. Utopia records only which permission was used and when, never what was read.
+## Permissions
+
+On the app's settings page, **Permissions** shows:
+
+- **Allowed to use everything it asks for**: one switch to take the approval back. The app asks again the next time you open it.
+- One switch per permission the app's device calls need: **<App> can use the camera**, **… notifications**, and so on. Switch one off and Utopia refuses that app's calls to it.
+- One switch for each other app it reads. Under it, the apps that may read this one, each opening its own page.
+- **Workflows can use** and **Links can run** switches (see [Workflows](workflows.md)).
+- A line like "used the microphone 3 times this week". Utopia records only which permission was used and when, never what was read.
 
 ### What it called
 
-If the app used an outside service, such as a connected account or an MCP server (see [Connectors](connectors.md)), it appears here: **Called <service>**, then the last 8 calls. Each shows the account, the operation name, "ok" or "failed", and the time.
+If the app used an outside service, such as a connected account or an MCP server (see [Connectors](connectors.md)), it appears under **Permissions**: one switch per account, then the last 8 calls. Each shows the account, the operation name, "ok" or "failed", and the time.
 
-The log keeps only those four facts, and only the latest 200 calls overall. It never keeps what was sent, what came back or any token.
-
-Calls made by [Workflows](workflows.md) show under the app name "workflows".
-
-To stop an app using an account, tap **Stop <app> using <account>**.
+The log keeps only those four facts, and only the latest 200 calls overall. It never keeps what was sent, what came back or any token. Calls made by [Workflows](workflows.md) show under the app name "workflows".
 
 ### Who it shares with
 
-If you share an app's data live (see [Sharing](sharing.md)), the app shows **Shared with N people**, your role (owner, editor or viewer) and the relay it goes through.
-
-- As the owner, tap **Stop sharing** to close the space.
-- As a member, tap **Leave**.
-
-The data stays on your device either way.
+If you share an app's data live (see [Sharing](sharing.md)), **People** on its settings page shows who is in, your role (owner, editor or viewer) and the relay it goes through. As the owner, tap **Stop sharing** to close the space; as a member, tap **Leave**. The data stays on your device either way.
 
 ## Clear the log
 
-- **Clear this app's call log** removes one app's entries.
-- **Clear all call logs** removes everything.
+- **Clear call log** under an app's **Permissions** removes one app's entries.
+- **Clear all call logs** on **Settings → Privacy** removes everything.
 
 This doesn't change what any app is allowed to do.
 
@@ -55,10 +55,11 @@ Nothing else makes a network request on your behalf. This table is checked again
 | Feature | What leaves | Where to | How to stop it |
 | --- | --- | --- | --- |
 | AI assistant | Your question and the context you sent with it | The AI provider you chose, with your own key | Settings → Assistant: remove the key |
+| Live play | Sealed game moves and controller input while you host or join a live game | The relay the host chose | Leave the game; nothing is sent outside one |
 | Sync | Encrypted changes (the relay never sees plain data) | Your relay | Settings → Sync: turn off |
 | Folder and cloud storage | Encrypted library files and backups | The folder or cloud you picked | Settings → Data: remove the folder |
 | Drive services | Encrypted files | Google Drive, Drime, WebDAV, OneDrive or Dropbox, as you chose | Settings → Data: sign out |
-| Connectors and MCP servers | What an allowed app asks them | The server or account you connected | Privacy dashboard: turn off an app's link |
+| Connectors and MCP servers | What an allowed app asks them | The server or account you connected | The app's settings → Permissions: turn off its account |
 | Tool packs | The request for the pack file (no data of yours) | The tools host | Don't open the tool |
 | Shared spaces | Encrypted shared changes | The relay of the space | Settings → Sharing: leave the space |
 | App sources and installs | The request for a list or app file (no data of yours) | The source or link you added | Settings → Sources: remove it |
@@ -67,7 +68,7 @@ Nothing else makes a network request on your behalf. This table is checked again
 
 ## Other places to look
 
-- **Settings → Data → Your data & workflows** shows which apps share data, which read each other's data and which can run in workflows or action links.
+- **Settings → Data → Your data & workflows** summarises which apps share data, which read each other's data and which can run in workflows or action links; each row opens that app's **Permissions**, where you change it.
 - **Settings → Diagnostics** lists the last 300 things that went wrong, kept on this device. Messages are stripped of any values. **Copy diagnostics** copies only those lines with app ids, versions and the build, never your data or secrets.
 - **Settings → Diagnostics → Crash reports** lists errors Utopia didn't catch (see below).
 - When you first install or open an app, a consent screen says in plain words what each permission lets it do.

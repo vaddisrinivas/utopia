@@ -1,14 +1,14 @@
 # resin-crafts — Craft Projects
 
 ## data
-start #2310703356 projects:[3] draft:object ui:object view:object
+start #df088acdf6 projects:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"by":"2026-12-05","done":true,"id":"s2","project":"P…#43922125fb
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /projects: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✂️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/supplies = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -98,22 +98,22 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/supplies = "Origami paper"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/by = "2026-03-14"
-  headless ok "Done" #eaedb255f1
+  headless ok "Done" #b87d05e01a
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Project deleted"]
-  headless ok "Project deleted" unchanged
+  headless ok "Project deleted" #67e19d7b69
 save button={} toast=["Project is required"]
-  headless ok "Project is required" unchanged
+  headless ok "Project is required" #67e19d7b69
 share button={} native=[["share","✂️ Craft Projects\n• Paper stars\n• Candle set\n• Macrame hanger"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /projects/1/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#399f742008 → false

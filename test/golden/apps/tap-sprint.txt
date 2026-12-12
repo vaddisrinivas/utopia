@@ -1,13 +1,13 @@
 # tap-sprint — Tap Sprint
 
 ## data
-start #34382c6d14 runs:[5] best:object ui:object view:object
+start #715f937182 runs:[5] best:object ui:object view:object $me:object
 computed /view/sprints = [{"date":"2026-12-01","id":"r0","mode":"sprint","score…#881e7388b8
 computed /view/stops = [{"date":"2026-12-01","id":"r1","mode":"stop","score":…#c26cbe46fc
 computed /view/rate = 0
 reload same; reopen same
 without /runs: filled
-migrate 0→1: /$golden = 17; /$version = 1
+migrate 0→1: /$golden = 21; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -51,17 +51,17 @@ share button={} native=[["share","Tap Sprint: 61 taps in 10 s, stopped within 0.
 sprint button={} toast=["GO! Tap the big button until the clock hits zero"] native=[["haptic",null]]
   /ui/end = "2026-03-14T15:09:36.000Z"
   /ui/run = true
-  headless ok "GO! Tap the big button until the clock hits zero" #8ed6c06bac
+  headless ok "GO! Tap the big button until the clock hits zero" #0dce502018
 start2 button={} native=[["haptic",null]]
   /ui/run2 = true
   /ui/s0 = "2026-03-14T15:09:26.000Z"
-  headless ok "Done" #24c20bde59
+  headless ok "Done" #17262caef3
 stop2 button={} toast=["Tap Start the clock first"]
-  headless ok "Tap Start the clock first" unchanged
+  headless ok "Tap Start the clock first" #67e19d7b69
 tap button={} toast=["Tap Start sprint first"]
-  headless ok "Tap Start sprint first" unchanged
+  headless ok "Tap Start sprint first" #67e19d7b69
 timeup button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"addSeconds","args":{"seconds":10}} → "2026-03-14T15:09:36.000Z"

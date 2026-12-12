@@ -9,7 +9,7 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), can
 const said: [string, (() => void) | undefined][] = [];
 vi.doMock("../src/renderer/ui", () => ({ toast: (m: string, u?: () => void) => said.push([m, u]) }));
 vi.doMock("../src/utopia/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" })); // Backup's cloud sign-in
-const { apps } = await import("../src/shell/sys/apps");
+const { router } = await import("expo-router");
 const { privacy } = await import("../src/shell/sys/privacy");
 const { backup } = await import("../src/shell/sys/backup");
 const { common } = await import("../src/shell/sys/kit");
@@ -17,7 +17,7 @@ const { library } = await import("../src/utopia/device");
 const { perms } = await import("../src/utopia/perms");
 const { check, parsePackage } = await import("../src/utopia/package");
 const { AppRuntime } = await import("../src/utopia/runtime");
-type S = typeof apps;
+type S = typeof privacy;
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 /** A headless system app: events run its ops, as SysApp does. */
@@ -31,34 +31,10 @@ const open = (id: string, sys: S) => {
 
 beforeEach(() => (localStorage.clear(), (said.length = 0)));
 
-describe("system apps: apps, privacy, backup", () => {
-  it("are valid packages", () => [apps, privacy, backup].forEach((s) => expect(check(s.app, true)).toEqual([])));
+describe("system apps: privacy, backup", () => {
+  it("are valid packages", () => [privacy, backup].forEach((s) => expect(check(s.app, true)).toEqual([])));
 
-  it("Apps: Clear data asks, then clears with Undo; Remove asks, then removes with Undo", async () => {
-    library.install(load("habits"));
-    library.save("habits", { habits: [{ id: "a", name: "Run" }] });
-    const a = open("apps", apps), row = () => a.sys().apps.list[0];
-    expect(row().clearA11y).toBe("Clear Habits's data");
-    await a.press("ask", { id: "habits", kind: "clear" });
-    expect(row().ask[0]).toMatchObject({ title: "Clear Habits's data?", yes: "Clear data" });
-    await a.press("cancel");
-    expect(row().ask).toEqual([]);
-    await a.press("ask", { id: "habits", kind: "clear" });
-    await a.press("yes");
-    expect(library.data("habits")?.habits).toBeUndefined();
-    expect(said[0][0]).toBe("Cleared Habits's data");
-    said[0][1]!();
-    expect(library.data("habits")).toEqual({ habits: [{ id: "a", name: "Run" }] });
-    await a.press("ask", { id: "habits", kind: "remove" });
-    expect(row().ask[0].title).toBe("Remove Habits?");
-    await a.press("yes");
-    expect(library.get("habits")).toBeFalsy();
-    expect(a.sys().apps.empty).toHaveLength(1);
-    said[1][1]!();
-    expect(library.get("habits")).toBeTruthy();
-  });
-
-  it("Privacy: relock cycles, a permission switch turns off, Revoke takes consent", async () => {
+  it("Privacy: relock cycles; a row summarises an app and opens its Permissions; the switches live on the app's page", async () => {
     const pkg = load("habits");
     library.install({ ...pkg, utopia: { ...pkg.utopia, permissions: ["camera"] } });
     library.grant("habits");
@@ -66,13 +42,12 @@ describe("system apps: apps, privacy, backup", () => {
     expect(a.sys().privacy.relock).toBe("5 min");
     await a.press("relock");
     expect(a.sys().privacy.relock).toBe("15 min");
-    const p = a.sys().privacy.list[0].perms[0];
-    expect(p).toMatchObject({ label: "Habits can use the camera", on: true });
-    await a.press("allow", p);
-    expect(perms.isDenied("habits", "camera")).toBe(true);
-    expect(a.sys().privacy.list[0].revoke).toHaveLength(1);
-    await a.press("revoke", { id: "habits" });
-    expect(library.granted("habits")).toBe(false);
+    expect(a.sys().privacy.list[0]).toMatchObject({ id: "habits", sub: "camera · allowed" });
+    expect(a.sys().privacy.list[0].perms).toBeUndefined(); // read-only: no switch here
+    await a.press("open", { id: "habits" });
+    expect(router.push).toHaveBeenCalledWith("/app/habits/settings?section=permissions");
+    expect(perms.isDenied("habits", "camera")).toBe(false);
+    expect(Object.keys(privacy.ops!).sort()).toEqual(["copyAudit", "copyEgress", "forgetAll", "open", "relock"]);
   });
 
   it("Privacy: no calls yet; Clear all call logs shows only with a log", () => {

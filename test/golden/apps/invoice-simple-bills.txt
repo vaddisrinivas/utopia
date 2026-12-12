@@ -1,7 +1,7 @@
 # invoice-simple-bills — Simple Invoices
 
 ## data
-start #3668391321 invoices:[5] lines:[8] entries:[11] clients:[4] projects:[3] expenses:[2] timer:object settings:object inv:object ed:object cd:object pd:object xd:object ui:object view:object
+start #edc13643c6 invoices:[5] lines:[8] entries:[11] clients:[4] projects:[3] expenses:[2] timer:object settings:object inv:object ed:object cd:object pd:object xd:object ui:object $me:object view:object
 computed /view/s/owed = 1648.6
 computed /view/s/paid = 300
 computed /view/s/billed = 1948.6
@@ -31,7 +31,7 @@ computed /view/r/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{�
 computed /view/r/hbc = [{"label":"Northwind","value":17.25},{"label":"Kite La…#5c18ee3509
 reload same; reopen same
 without /invoices: filled
-migrate 0→1: /$golden = 87; /$version = 1
+migrate 0→1: /$golden = 91; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -346,36 +346,36 @@ newer data kept: 2
 
 ## actions
 addLine button={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 bhAdd button={"hours":1.25,"id":"e11","rate":70,"task":"Logo revisions"} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 billAll button={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 billCost args={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 billEntry args={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 cancel button={}
-  headless ok "Done" #da690bec23
+  headless ok "Done" #0219f853ac
 convert button={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 delClient button={}
-  headless ok "Done" #da690bec23
+  headless ok "Done" #0219f853ac
 delEntry button={}
-  headless ok "Done" #da690bec23
+  headless ok "Done" #0219f853ac
 delExpense button={}
-  headless ok "Done" #da690bec23
+  headless ok "Done" #0219f853ac
 delLine args={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 delProject button={}
-  headless ok "Done" #da690bec23
+  headless ok "Done" #0219f853ac
 editClient button={"id":"c1"} →client
   /cd/currency = "USD"
   /cd/email = "northwind@example.com"
   /cd/id = "c1"
   /cd/name = "Northwind"
   /cd/rate = 95
-  headless ok "Done" #be22ef7f77
+  headless ok "Done" #c18db90841
 editEntry button={"id":"e11"} →entry
   /ed/client = "Bloom Studio"
   /ed/date = "2026-12-07"
@@ -384,14 +384,14 @@ editEntry button={"id":"e11"} →entry
   /ed/project = "Bloom rebrand"
   /ed/rate = 70
   /ed/task = "Logo revisions"
-  headless ok "Done" #5c1388813b
+  headless ok "Done" #3ef706c5ca
 editExpense button={"id":"x1"} →expense
   /xd/amount = 49
   /xd/client = "Northwind"
   /xd/date = "2026-12-02"
   /xd/id = "x1"
   /xd/what = "Stock photos"
-  headless ok "Done" #6a7be14e71
+  headless ok "Done" #e35ee04423
 editProject button={"id":"p1"} →project
   /pd/budget = 40
   /pd/by = "Hours"
@@ -399,21 +399,21 @@ editProject button={"id":"p1"} →project
   /pd/id = "p1"
   /pd/name = "Northwind website"
   /pd/rate = 95
-  headless ok "Done" #6720e99821
+  headless ok "Done" #167b9ece09
 invCancel button={}
-  headless ok "Done" #da690bec23
+  headless ok "Done" #0219f853ac
 invDelete button={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 invSave button={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 newClient button={} →client
-  headless ok "Done" #da690bec23
+  headless ok "Done" #0219f853ac
 newEntry button={} →entry
   /ed/date = "2026-03-14"
-  headless ok "Done" #8f26d95990
+  headless ok "Done" #792229073a
 newExpense button={} →expense
   /xd/date = "2026-03-14"
-  headless ok "Done" #8a0eb3506f
+  headless ok "Done" #09a1463e21
 newInvoice button={"kind":"Invoice"} →invoice
   /inv/amount = 0
   /inv/at = "2026-03-14T15:09:26.000Z"
@@ -427,9 +427,9 @@ newInvoice button={"kind":"Invoice"} →invoice
   /settings/next = 1045
   /view/list = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","client":…#161ef368b3
   /view/r/byClient = [{"label":"Northwind","value":1128.6},{"label":"Junipe…#02173b41f3
-  headless ok "Done" #c1ec45076d
+  headless ok "Done" #3b1bb49244
 newProject button={} →project
-  headless ok "Done" #da690bec23
+  headless ok "Done" #0219f853ac
 openInv button={"id":"i5"} →invoice
   /inv/amount = 3808
   /inv/client = "Kite Labs"
@@ -454,53 +454,53 @@ openInv button={"id":"i5"} →invoice
   /view/inv/time = [{"client":"Kite Labs","date":"2026-12-05","hours":3,"…#59a4e4829c
   /view/inv/tone = "muted"
   /view/inv/total = 3808
-  headless ok "Done" #043d5f628c
+  headless ok "Done" #314e74183c
 pdf button={} toast=["Open an invoice first"]
 photo button={} toast=["Receipt attached"] native=[["pickImage",{"camera":true}]]
   /xd/photo = "data:image/jpeg;base64,/9j/AAAA"
 pickEdClient button={"name":"Northwind","rate":95}
   /ed/client = "Northwind"
   /ed/rate = 95
-  headless ok "Done" #1297e2d129
+  headless ok "Done" #7be978f021
 pickEdProject button={"client":"Northwind","name":"Northwind website","rate":95}
   /ed/client = "Northwind"
   /ed/project = "Northwind website"
   /ed/rate = 95
-  headless ok "Done" #4bf2ae543c
+  headless ok "Done" #68b7b6665c
 pickInvClient button={"currency":"USD","email":"northwind@example.com","name":"Northwind"}
   /inv/client = "Northwind"
   /inv/email = "northwind@example.com"
   /view/inv/costs = [{"amount":49,"billable":true,"client":"Northwind","da…#5692e27af7
   /view/inv/hours = 6.25
   /view/inv/time = [{"client":"Northwind","date":"2026-12-04","hours":0.7…#1c6e31d5d4
-  headless ok "Done" #3b2fb57b69
+  headless ok "Done" #c4d9c8e530
 pickPdClient button={"name":"Northwind","rate":95}
   /pd/client = "Northwind"
   /pd/rate = 95
-  headless ok "Done" #77cd52a01b
+  headless ok "Done" #680c6518b2
 pickTmClient button={"name":"Northwind","rate":95}
   /timer/client = "Northwind"
   /timer/rate = 95
-  headless ok "Done" #63609914df
+  headless ok "Done" #55b5c682df
 pickTmProject button={"client":"Northwind","name":"Northwind website","rate":95}
   /timer/client = "Northwind"
   /timer/project = "Northwind website"
   /timer/rate = 95
-  headless ok "Done" #4a0fca7af9
+  headless ok "Done" #68324e61b8
 pickXdClient button={"name":"Northwind"}
   /xd/client = "Northwind"
-  headless ok "Done" #606ec55d21
+  headless ok "Done" #43f1236418
 remind button={} toast=["Open an invoice first"]
 remindMe button={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 saveClient button={} toast=["Add the client's name"]
-  headless ok "Add the client's name" #da690bec23
+  headless ok "Add the client's name" #0219f853ac
 saveEntry button={} toast=["Add a task"]
-  headless ok "Add a task" #da690bec23
+  headless ok "Add a task" #0219f853ac
 saveExpense button={} toast=["Say what it was for"]
-  headless ok "Say what it was for" #da690bec23
+  headless ok "Say what it was for" #0219f853ac
 saveProject button={} toast=["Name the project"]
-  headless ok "Name the project" #da690bec23
+  headless ok "Name the project" #0219f853ac
 share button={} native=[["share","🧾 Unpaid: $1,648.60 in USD · 0 overdue\n• #1041 Northwind — $1,128.60 due Dec 4\n• #1042 Juniper Cafe — $520.00 due Dec 17\n"]]
   /ui/md = "🧾 Unpaid: $1,648.60 in USD · 0 overdue\n• #1041 North…#59bcf973b6
 shareInv button={} toast=["Open an invoice first"]
@@ -508,9 +508,9 @@ timer button={} toast=["Timer started. It keeps running if you close the app"] n
   /timer/on = true
   /timer/start = "2026-03-14T15:09:26.000Z"
   /view/run = [{"id":"t"}]
-  headless ok "Timer started. It keeps running if you close the app" #e0d432b6f1
+  headless ok "Timer started. It keeps running if you close the app" #bf47e98895
 togglePaid button={} toast=["Open an invoice first"]
-  headless ok "Open an invoice first" #da690bec23
+  headless ok "Open an invoice first" #0219f853ac
 
 ## expressions ×186
 {"@call":"add","args":{"a":{"@call":"mul",…#866a1453f4 → 909

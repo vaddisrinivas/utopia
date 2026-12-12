@@ -1,7 +1,7 @@
 # followup-email-nudges — Email Nudges
 
 ## data
-start #a0f62430be emails:[3] draft:object ui:object view:object
+start #981494813b emails:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","nudge":"2026-12-09","replied":false,"subj…#75702c8786
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /emails: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✉️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/nudge = "2026-12-09"
@@ -86,20 +86,20 @@ edit button={"id":"s2"} →edit
   /draft/subject = "Intro"
   /draft/to = "Raj"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/nudge = "2026-03-14"
-  headless ok "Done" #f3c2efc3f5
+  headless ok "Done" #89e54229d1
 remove button={} toast=["Email deleted"]
-  headless ok "Email deleted" unchanged
+  headless ok "Email deleted" #67e19d7b69
 save button={} toast=["Subject is required"]
-  headless ok "Subject is required" unchanged
+  headless ok "Subject is required" #67e19d7b69
 share button={} native=[["share","✉️ Email Nudges\n• Intro\n• Quote request\n• Thanks"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /emails/1/replied = true
   /view/list/0/replied = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#358d30853b → false

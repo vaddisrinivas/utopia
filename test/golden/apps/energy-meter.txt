@@ -1,7 +1,7 @@
 # energy-meter — Energy Meter
 
 ## data
-start #9dbc58d66d readings:[3] draft:object ui:object view:object
+start #f93e3d6a7f readings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-22","id":"s3","kwh":41790,"label":"M…#9e6f14b81f
 computed /view/s/count = 3
 computed /view/s/total = 124506
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 124506
 reload same; reopen same
 without /readings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚡ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -90,14 +90,14 @@ edit button={"id":"s3"} →edit
   /draft/note = "Heater on"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Reading deleted"]
-  headless ok "Reading deleted" unchanged
+  headless ok "Reading deleted" #67e19d7b69
 save button={} toast=["Meter is required"]
-  headless ok "Meter is required" unchanged
+  headless ok "Meter is required" #67e19d7b69
 share button={} native=[["share","⚡ Energy Meter\n• Main\n• Main\n• Main"]]
 
 ## expressions ×19

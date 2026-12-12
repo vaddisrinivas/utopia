@@ -1,7 +1,7 @@
 # pixelpile-backlog — Pixel Pile
 
 ## data
-start #6281ff8f00 games:[3] draft:object ui:object view:object
+start #5812e35a13 games:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"hours":12,"id":"s1","platform":"PC","status":"Playi…#04a45ce542
 computed /view/s/count = 3
 computed /view/s/total = 30
@@ -9,7 +9,7 @@ computed /view/s/avg = 10
 computed /view/chart = [{"label":"PC","value":12},{"label":"Console","value":…#8c280424f3
 reload same; reopen same
 without /games: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/hours = 12
   /draft/id = "s1"
@@ -76,13 +76,13 @@ edit button={"id":"s1"} →edit
   /draft/status = "Playing"
   /draft/title = "Hollow Depths"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Game deleted"]
-  headless ok "Game deleted" unchanged
+  headless ok "Game deleted" #67e19d7b69
 save button={} toast=["Game is required"]
-  headless ok "Game is required" unchanged
+  headless ok "Game is required" #67e19d7b69
 share button={} native=[["share","🎮 Pixel Pile\n• Hollow Depths\n• Starfield Run\n• Tiny Kingdom"]]
 
 ## expressions ×15

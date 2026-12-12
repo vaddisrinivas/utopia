@@ -1,14 +1,14 @@
 # street-party — Block Party
 
 ## data
-start #0563272e0e tasks:[3] draft:object ui:object view:object
+start #c48d47f6d9 tasks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-01","done":true,"id":"s1","task":"Cl…#adb5f7455a
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎈 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-01"
   /draft/done = true
@@ -91,22 +91,22 @@ edit button={"id":"s1"} →edit
   /draft/task = "Close street permit"
   /draft/who = "Ana"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" unchanged
+  headless ok "Task deleted" #67e19d7b69
 save button={} toast=["Task is required"]
-  headless ok "Task is required" unchanged
+  headless ok "Task is required" #67e19d7b69
 share button={} native=[["share","🎈 Block Party\n• Close street permit\n• Rent tables\n• Music"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /tasks/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

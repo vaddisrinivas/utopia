@@ -1,7 +1,7 @@
 # planner-trip-itinerary — Trip Itinerary
 
 ## data
-start #b06a6ac9f6 trip:object stops:[7] draft:object ui:object view:object
+start #35d9f3c0e5 trip:object stops:[7] draft:object ui:object view:object $me:object
 computed /view/all = [{"address":"","booked":true,"cost":320,"date":"2026-1…#1622d6289a
 computed /view/list = [{"address":"","booked":true,"cost":320,"date":"2026-1…#1622d6289a
 computed /view/next = {"address":"","booked":true,"cost":320,"date":"2026-12…#7aa4dc759c
@@ -19,7 +19,7 @@ computed /view/unpacked = [{"group":"Documents","id":"s2","name":"Boarding pass"
 computed /view/bags = [{"label":"Pocket","value":2},{"label":"Backpack","val…#824062b239
 reload same; reopen same
 without /trip: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -30,12 +30,6 @@ newer data kept: 2
         Glyph#share_i name="mdi:share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Stop"
-    Row#sharebar align="center"
-      List#sharebar__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar__bt text="👥 Invite"
     Card#hero
       Column#hero_col
         Row#hero_top align="center"
@@ -167,18 +161,18 @@ newer data kept: 2
 
 ## actions
 all_days button={}
-  headless ok "Done" #faf1682101
+  headless ok "Done" #3499105914
 book button={"id":"s1","v":true} native=[["haptic",null]]
   /stops/0/booked = false
   /view/all/0/booked = false
   /view/list/0/booked = false
   /view/next/booked = false
   /view/s/booked = 3
-  headless ok "Done" #faf1682101
+  headless ok "Done" #3499105914
 calendar button={} native=[["addEvent",{"at":"","notes":"","place":"","title":"✈️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" #faf1682101
+  headless ok "Done" #3499105914
 edit button={"id":"s1"} →edit
   /draft/booked = true
   /draft/cost = 320
@@ -190,15 +184,14 @@ edit button={"id":"s1"} →edit
   /draft/time = "08:30"
   /draft/title = "Flight to Lisbon"
   /ui/editing = "s1"
-  headless ok "Done" #69bb508484
+  headless ok "Done" #e3065904a1
 here button={} toast=["📍 Place saved"] native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "📍 Place saved" #8ace3a0901
-invite button={} native=[["invite",null]]
+  headless ok "📍 Place saved" #d59d171d1b
 map button={} toast=["Add an address or use your location first"]
 new button={} →add
   /draft/date = "2026-12-20"
-  headless ok "Done" #c26ffa8e53
+  headless ok "Done" #33cea046bb
 pack_ai button={}
   /ui/have = "Flight to Lisbon, Hotel check-in, Dinner in Alfama, T…#ce3a92ffc3
   /ui/tips = "AI says hi"
@@ -214,17 +207,17 @@ plan_ai button={} toast=["✨ Added the AI's ideas: edit or delete any"]
   /view/s/count = 8
   headless refused "AI is not connected — add a key in Utopia settings"
 remove button={} toast=["Stop deleted"]
-  headless ok "Stop deleted" #faf1682101
+  headless ok "Stop deleted" #3499105914
 save button={} toast=["Give the stop a name first"]
-  headless ok "Give the stop a name first" #faf1682101
+  headless ok "Give the stop a name first" #3499105914
 share button={} native=[["share","✈️ Lisbon long weekend · Lisbon\n• Sun Dec 20 08:30 Flight to Lisbon\n• Sun Dec 20 15:00 Hotel check-in\n• Sun Dec 20 20:00 Dinner …#7f802f3e71
   /ui/out = "✈️ Lisbon long weekend · Lisbon\n• Sun Dec 20 08:30 F…#08da03e69d
 trip button={} →trip
-  headless ok "Done" #faf1682101
+  headless ok "Done" #3499105914
 trip_done button={} toast=["Lisbon long weekend · 4 days"]
-  headless ok "Lisbon long weekend · 4 days" #faf1682101
+  headless ok "Lisbon long weekend · 4 days" #3499105914
 weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"https://geocoding-api.open-meteo.com/v1/search?count=1&name=Lisbon"}]]
-  headless ok "Couldn't find that place" #faf1682101
+  headless ok "Couldn't find that place" #3499105914
 
 ## expressions ×57
 {"@call":"add","args":{"a":{"@call":"daysB…#155d4644dc → 4

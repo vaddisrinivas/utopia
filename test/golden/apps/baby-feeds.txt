@@ -1,7 +1,7 @@
 # baby-feeds — Baby Feeds
 
 ## data
-start #77e95aa738 feeds:[3] draft:object ui:object view:object
+start #602f4359fc feeds:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-11-21","feeds":6,"id":"s3","note":"Day l…#5cc4830a8c
 computed /view/s/count = 3
 computed /view/s/total = 15
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /feeds: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,11 +76,11 @@ bump button={"id":"s3","v":6} native=[["haptic",null]]
   /view/list/0/feeds = 7
   /view/s/avg = 5.3
   /view/s/total = 16
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍼 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2026-11-21"
   /draft/feeds = 6
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/note = "Day log"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Feed deleted"]
-  headless ok "Feed deleted" unchanged
+  headless ok "Feed deleted" #67e19d7b69
 save button={} toast=["Feed is required"]
-  headless ok "Feed is required" unchanged
+  headless ok "Feed is required" #67e19d7b69
 share button={} native=[["share","🍼 Baby Feeds\n• Day log\n• Day log\n• Night log"]]
 
 ## expressions ×19

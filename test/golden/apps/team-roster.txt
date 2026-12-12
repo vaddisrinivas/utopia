@@ -1,7 +1,7 @@
 # team-roster — Team Roster
 
 ## data
-start #bef675de88 players:[4] draft:object ui:object view:object
+start #db345b06e3 players:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","name":"Ana Ruiz","num":12,"paid":true,"po…#89d1d7d83b
 computed /view/s/count = 4
 computed /view/s/total = 46
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Guard","value":7},{"label":"Forward","value…#299e98030e
 reload same; reopen same
 without /players: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -91,7 +91,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/id = "s3"
@@ -101,22 +101,22 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/pos = "Center"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Player deleted"]
-  headless ok "Player deleted" unchanged
+  headless ok "Player deleted" #67e19d7b69
 save button={} toast=["Player is required"]
-  headless ok "Player is required" unchanged
+  headless ok "Player is required" #67e19d7b69
 share button={} native=[["share","🏅 Team Roster\n• Ana Ruiz\n• Leo Park\n• Maya Chen\n• Sam Okoye"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /players/2/paid = false
   /view/list/0/paid = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"

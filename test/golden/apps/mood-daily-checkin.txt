@@ -1,7 +1,7 @@
 # mood-daily-checkin — Mood Check-in
 
 ## data
-start #905e2ca9de checkins:[4] draft:object ui:object view:object
+start #ff8d9d4853 checkins:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","id":"s4","mood":"Great","name":…#3773b77c1f
 computed /view/s/count = 4
 computed /view/s/total = 25
@@ -11,7 +11,7 @@ computed /view/s/week = 25
 computed /view/chart = [{"label":"Okay","value":5},{"label":"Good","value":7}…#960202a27c
 reload same; reopen same
 without /checkins: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🙂 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/date = "2026-12-05"
   /draft/id = "s4"
@@ -88,14 +88,14 @@ edit button={"id":"s4"} →edit
   /draft/remind = ∅
   /draft/score = 9
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Checkin deleted"]
-  headless ok "Checkin deleted" unchanged
+  headless ok "Checkin deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","🙂 Mood Check-in\n• Weekend trip\n• Rainy day\n• Good meeting\n• Slow start"]]
 
 ## expressions ×20

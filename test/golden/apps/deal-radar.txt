@@ -1,7 +1,7 @@
 # deal-radar — Deal Radar
 
 ## data
-start #db6d5d7eeb deals:[3] draft:object ui:object view:object
+start #df20f9bfd1 deals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"ends":"2026-12-15","id":"s3","name":"Monitor","now"…#0dc456c78e
 computed /view/s/count = 3
 computed /view/s/total = 438
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /deals: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📡 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/ends = "2026-12-15"
   /draft/id = "s3"
@@ -84,14 +84,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/target = 180
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/ends = "2026-03-14"
-  headless ok "Done" #7e008b7ab9
+  headless ok "Done" #18c961c859
 remove button={} toast=["Deal deleted"]
-  headless ok "Deal deleted" unchanged
+  headless ok "Deal deleted" #67e19d7b69
 save button={} toast=["Product is required"]
-  headless ok "Product is required" unchanged
+  headless ok "Product is required" #67e19d7b69
 share button={} native=[["share","📡 Deal Radar\n• Monitor\n• Headphones\n• Air fryer"]]
 
 ## expressions ×18

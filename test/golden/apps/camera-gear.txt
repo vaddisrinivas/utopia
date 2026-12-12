@@ -1,7 +1,7 @@
 # camera-gear — Camera Gear
 
 ## data
-start #2913e0b348 items:[3] draft:object ui:object view:object
+start #901991f729 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","item":"35mm f/1.4","packed":true,"type":"…#dcb7e13663
 computed /view/s/count = 3
 computed /view/s/total = 1930
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Body","value":1200},{"label":"Lens","value"…#41fa702c21
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/item = "35mm f/1.4"
@@ -88,21 +88,21 @@ edit button={"id":"s2"} →edit
   /draft/type = "Lens"
   /draft/value = 550
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","📸 Camera Gear\n• 35mm f/1.4\n• Carbon tripod\n• Fuji X-T4"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /items/1/packed = false
   /view/list/0/packed = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["📸 Cam…#4ea6442e0e → "📸 Camera Gear\n• 35mm f/1.4\n• Carbon tripod\n• Fuji X-T4"

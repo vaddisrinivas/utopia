@@ -35,12 +35,13 @@ export const SECTION_META: SectionMeta[] = [
 
   { id: "ai", category: "ai", icon: "auto-awesome", title: "AI", summary: "Your key, server or this device's AI", keywords: "assistant model chat intelligence llm openrouter litellm ollama lm studio gemini claude openai key server browser" },
 
-  { id: "apps", category: "apps", icon: "apps", title: "Apps", summary: "What's installed, repair, clear, remove", keywords: "installed manage uninstall catalog remove update clear data repair" },
+  { id: "apps", category: "apps", icon: "apps", title: "Apps", summary: "Every app, how much room it takes; open one for its settings", keywords: "installed manage uninstall catalog remove update clear data repair usage storage size space disk memory" },
   { id: "sources", category: "apps", icon: "storefront", title: "App sources", summary: "Where new apps come from", keywords: "catalog registry install feed repository publisher keys" },
   { id: "home", category: "apps", icon: "grid-view", title: "Home screen", summary: "Layout, grid, background", keywords: "layout grid labels widgets launcher dock wallpaper background start folders covers" },
   { id: "solo", category: "apps", icon: "filter-1", title: "Show as one app", summary: "An app with its own icon", keywords: "solo merge single launcher standalone child apps of their own home screen" },
   { id: "modes", category: "apps", icon: "tune", title: "Modes", summary: "Work, Sleep, Drive: apps, quiet, triggers", keywords: "mode focus do not disturb dnd routine bixby samsung work sleep drive gym driving bedtime wifi bluetooth car headphones nfc quiet" },
   { id: "features", category: "apps", icon: "smartphone", title: "Phone features", summary: "Try camera, NFC, push, widgets", keywords: "camera nfc tag sensors bluetooth hardware push notification place geofence arrive leave widget background test try" },
+  { id: "you", category: "privacy", icon: "person", title: "You", summary: "Your name, once, for every app and share", keywords: "name profile me who identity display share default" },
   { id: "quick", category: "apps", icon: "bolt", title: "Quick actions", summary: "Widget, notification and shortcut buttons", keywords: "widget actions buttons shortcuts routines bixby siri shortcuts launcher notify run" },
   { id: "shortcuts", category: "apps", icon: "keyboard", title: "Keyboard shortcuts", summary: "Keys for a keyboard", keywords: "keys hotkeys accessibility bindings" },
 

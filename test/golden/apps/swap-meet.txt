@@ -1,14 +1,14 @@
 # swap-meet — Swap Table
 
 ## data
-start #0654676a09 items:[3] draft:object ui:object view:object
+start #ec9d77f7d5 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cond":"Good","from":"Sue","id":"s3","item":"Board g…#3f22fa9ec5
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Good","value":2},{"label":"Fair","value":1}]
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cond = "Good"
   /draft/from = "Sue"
@@ -84,21 +84,21 @@ edit button={"id":"s3"} →edit
   /draft/item = "Board games"
   /draft/photo = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🔁 Swap Table\n• Board games\n• Kids bike\n• Winter coat"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /items/2/taken = true
   /view/list/0/taken = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🔁 Swa…#e81b41a8ef → "🔁 Swap Table\n• Board games\n• Kids bike\n• Winter coat"

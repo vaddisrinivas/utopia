@@ -1,14 +1,14 @@
 # tool-library — Tool Library
 
 ## data
-start #ad0b808e1e loans:[3] draft:object ui:object view:object
+start #0a25f83a5f loans:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"back":true,"due":"2026-11-28","id":"s2","tool":"Dri…#7317b512b7
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /loans: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -89,7 +89,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔨 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/back = true
   /draft/code = ∅
@@ -100,17 +100,17 @@ edit button={"id":"s2"} →edit
   /draft/tool = "Drill"
   /draft/who = "Beth A."
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Loan deleted"]
-  headless ok "Loan deleted" unchanged
+  headless ok "Loan deleted" #67e19d7b69
 save button={} toast=["Tool is required"]
-  headless ok "Tool is required" unchanged
+  headless ok "Tool is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🔨 Tool Library\n• Drill\n• Ladder\n• Wheelbarrow"]]
@@ -118,7 +118,7 @@ toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /loans/1/back = false
   /view/list/0/back = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

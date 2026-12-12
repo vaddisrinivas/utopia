@@ -1,7 +1,7 @@
 # winter-prep — Winter Prep
 
 ## data
-start #89f1e59126 jobs:[3] draft:object ui:object view:object
+start #3e9689410e jobs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Heating","done":true,"due":"2026-11-20","id"…#a520bc3e2c
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Heating","value":1},{"label":"Plumbing","va…#c1c5a84a1f
 reload same; reopen same
 without /jobs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"❄️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/area = "Heating"
   /draft/done = true
@@ -86,20 +86,20 @@ edit button={"id":"s1"} →edit
   /draft/job = "Bleed radiators"
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Job deleted"]
-  headless ok "Job deleted" unchanged
+  headless ok "Job deleted" #67e19d7b69
 save button={} toast=["Job is required"]
-  headless ok "Job is required" unchanged
+  headless ok "Job is required" #67e19d7b69
 share button={} native=[["share","❄️ Winter Prep\n• Bleed radiators\n• Lag outside tap\n• Check loft insulation"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /jobs/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

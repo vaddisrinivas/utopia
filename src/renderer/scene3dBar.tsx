@@ -1,11 +1,11 @@
 // The buttons under a Scene3D (ADR 0023): "View in your room" (the system AR viewer), "Enter VR" (WebXR, only where the browser has it) and "Cardboard" (a split screen with phone head look).
 // Nothing here is for apps to write: `viewInRoom: true` and `vr: true` on the scene turn them on.
 import { Linking, Modal, Pressable, Text, useWindowDimensions, View } from "react-native";
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { createElement, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { Engine, Scene3DProps } from "../../packages/native/scene3dEngine";
 import { startHeadLook } from "../../packages/native/headLook";
 import { isWeb, pick } from "../utopia/platform";
-import { NO_VIEWER, openInRoom, roomView, vrNote, type Scene } from "../utopia/scene3d";
+import { NO_VIEWER, openInRoom, roomView, vrButtonFor, vrNote, type Scene } from "../utopia/scene3d";
 import { w } from "../shell/strings/localize";
 import { Guard } from "./Guard";
 import { theme } from "./theme";
@@ -19,23 +19,31 @@ const Btn = ({ label, on, press }: { label: string; on?: boolean; press: () => v
     <Text style={{ color: on ? c.accentText : c.text }}>{label}</Text>
   </Pressable>
 );
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const linkStyle = { padding: `${theme.space(2)}px ${theme.space(3)}px`, borderRadius: theme.radius, backgroundColor: c.raised, border: `1px solid ${c.border}`, color: c.text, textDecoration: "none", display: "inline-flex", alignItems: "center" };
 const Note = ({ children }: { children: string }) => <Text style={{ color: c.muted }}>{children}</Text>;
 
-/** Whether this browser can start a WebXR immersive-vr session (Quest, Vision Pro, others); false everywhere else, so the button stays hidden. */
-function useXrSupport(): boolean {
-  const [ok, setOk] = useState(false);
+type Xr = { isSessionSupported?: (m: string) => Promise<boolean> };
+/** Whether this browser can start a WebXR immersive-vr session (Quest, Vision Pro, others) or immersive-ar one (Android Chrome, Quest); false everywhere else, so the buttons stay hidden. */
+function useXrSupport(): { vr: boolean; ar: boolean } {
+  const [ok, setOk] = useState({ vr: false, ar: false });
   useEffect(() => {
-    const xr = isWeb() ? (globalThis.navigator as unknown as { xr?: { isSessionSupported?: (m: string) => Promise<boolean> } } | undefined)?.xr : undefined;
+    const xr = isWeb() ? (globalThis.navigator as unknown as { xr?: Xr } | undefined)?.xr : undefined;
     let gone = false;
-    xr?.isSessionSupported?.("immersive-vr").then((v) => { if (!gone) setOk(v); }, () => undefined);
+    for (const k of ["vr", "ar"] as const) xr?.isSessionSupported?.(`immersive-${k}`).then((v) => { if (!gone && v) setOk((o) => ({ ...o, [k]: true })); }, () => undefined);
     return () => { gone = true; };
   }, []);
   return ok;
 }
+/** iPhone and iPad Safari have no WebXR; a link with rel="ar" opens the model in AR Quick Look instead (iPadOS says it is a Mac, with a touch screen). */
+const quickLook = () => {
+  const n = globalThis.navigator as Navigator | undefined;
+  return isWeb() && !!n && (/iP(hone|ad|od)/.test(n.userAgent) || (n.platform === "MacIntel" && n.maxTouchPoints > 1));
+};
 
 /** The cardboard screen draws the scene again, full screen, split in two. */
 export function Scene3DBar({ scene, still, hosts, engine, onProblem }: { scene: Scene; still: boolean; hosts: readonly string[]; engine: { current: Engine | null }; onProblem: (message: string) => void }) {
-  const xr = useXrSupport() && scene.vr, [card, setCard] = useState(false), [note, setNote] = useState(""), half = useRef<Engine | null>(null), stop = useRef<() => void>(() => undefined), { width, height } = useWindowDimensions();
+  const sup = useXrSupport(), [arDead, setArDead] = useState(false), xr = sup.vr && scene.vr && vrButtonFor(globalThis.navigator?.userAgent ?? ""), webAr = sup.ar && scene.viewInRoom && !arDead, ql = quickLook() ? roomView(scene.nodes, "ios", hosts) : null, [card, setCard] = useState(false), [note, setNote] = useState(""), half = useRef<Engine | null>(null), stop = useRef<() => void>(() => undefined), { width, height } = useWindowDimensions();
   useEffect(() => () => stop.current(), []);
   const room = async () => {
     const viewer = pick({ ios: "ios" as const, android: "android" as const }, null);
@@ -47,15 +55,18 @@ export function Scene3DBar({ scene, still, hosts, engine, onProblem }: { scene: 
     startHeadLook((a, s) => half.current?.orient(a, s)).then((s) => { stop.current = s; });
   };
   const end = () => { stop.current(); stop.current = () => undefined; half.current?.orient(null); setCard(false); };
-  const noViewer = !pick({ ios: true, android: true }, false);
+  const noViewer = !pick({ ios: true, android: true }, false) && !sup.ar && !ql;
   if (!scene.vr && !scene.viewInRoom) return null;
   return (
     <View style={{ gap: theme.space(2), marginTop: theme.space(2) }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
-        {scene.viewInRoom && !noViewer ? <Btn label={w("View in your room")} press={room} /> : null}
+        {scene.viewInRoom && !noViewer && !sup.ar && !ql ? <Btn label={w("View in your room")} press={room} /> : null}
+        {webAr ? <Btn label={w("View in your room")} press={() => { engine.current?.enterAR().catch((e: Error) => { setNote(e.message); setArDead(true); }); }} /> : null}
+        {ql && "url" in ql ? createElement("a", { rel: "ar", href: ql.url, style: { ...linkStyle } }, createElement("img", { src: PIXEL, alt: "", width: 1, height: 1 }), w("View in your room")) : null}
         {xr ? <Btn label={w("Enter VR")} press={() => { engine.current?.enterXR().catch((e: Error) => setNote(e.message)); }} /> : null}
         {scene.vr ? <Btn label={w("Cardboard")} press={start} /> : null}
       </View>
+      {ql && "note" in ql ? <Note>{ql.note}</Note> : null}
       {scene.viewInRoom && noViewer ? <Note>{w(NO_VIEWER)}</Note> : null}
       {scene.vr ? <Note>{vrNote(still)}</Note> : null}
       {note ? <Note>{note}</Note> : null}

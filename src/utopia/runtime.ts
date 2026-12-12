@@ -1,4 +1,5 @@
 import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "../a2ui";
+import { myName } from "./profile";
 import { limit } from "./build";
 import { blockMap, expandMessages } from "../renderer/blocks";
 import { newId } from "./id";
@@ -119,7 +120,7 @@ export class AppRuntime {
   }
 
   private mounts(): JsonObject {
-    return { ...(this.host.linked ? { $apps: this.host.linked() } : {}), ...(this.host.sys ? { $sys: this.host.sys() } : {}), ...(Object.keys(modelOf(this.pkg.utopia)).length ? { $model: modelOf(this.pkg.utopia) as unknown as JsonObject } : {}), ...(this.pkg.utopia.session ? { $session: this.pkg.utopia.session as unknown as JsonObject } : {}), ...(this.pkg.utopia.strings ? { $t: appStrings(this.pkg.utopia, this.host.lang ?? "en") } : {}) }; // $t: the app's own words, read by t()
+    return { $me: { name: myName() }, ...(this.host.linked ? { $apps: this.host.linked() } : {}), ...(this.host.sys ? { $sys: this.host.sys() } : {}), ...(Object.keys(modelOf(this.pkg.utopia)).length ? { $model: modelOf(this.pkg.utopia) as unknown as JsonObject } : {}), ...(this.pkg.utopia.session ? { $session: this.pkg.utopia.session as unknown as JsonObject } : {}), ...(this.pkg.utopia.strings ? { $t: appStrings(this.pkg.utopia, this.host.lang ?? "en") } : {}) }; // $t: the app's own words, read by t()
   }
 
   get current() {

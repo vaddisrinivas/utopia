@@ -1,7 +1,7 @@
 # pta-fundraiser — Fundraiser Tracker
 
 ## data
-start #0734ee7a4d fundraisers:[3] draft:object ui:object view:object
+start #327dbd3ad8 fundraisers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"end":"2026-12-19","id":"s3","name":"Walk-a-thon","r…#3c3bef3b9b
 computed /view/s/count = 3
 computed /view/s/total = 1770
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 1770
 reload same; reopen same
 without /fundraisers: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 29; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,21 +72,21 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💰 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/end = "2026-12-19"
   /draft/id = "s3"
   /draft/name = "Walk-a-thon"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/end = "2026-03-14"
-  headless ok "Done" #a69d9f2003
+  headless ok "Done" #298be2e03d
 remove button={} toast=["Fundraiser deleted"]
-  headless ok "Fundraiser deleted" unchanged
+  headless ok "Fundraiser deleted" #67e19d7b69
 save button={} toast=["Fundraiser is required"]
-  headless ok "Fundraiser is required" unchanged
+  headless ok "Fundraiser is required" #67e19d7b69
 share button={} native=[["share","💰 Fundraiser Tracker\n• Walk-a-thon\n• Wrapping paper\n• Bake sale"]]
 
 ## expressions ×18

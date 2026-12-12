@@ -1,0 +1,49 @@
+---
+title: Cars
+summary: What Utopia does in Android Auto, Android Automotive and CarPlay, why games wait until the car is parked, and the Back seat home for passengers.
+---
+
+# Cars
+
+Each car platform fixes which kinds of app may run and what a driver may touch. Utopia uses only the kinds they list (ADR 0035 (`docs/decisions/0035-car.md`)). Nothing here lets a driver play a game.
+
+| | Android Auto | Android Automotive OS | CarPlay |
+| --- | --- | --- | --- |
+| What it is | Your phone, shown on the car's screen | The car's own Android, with Google built in | Your iPhone, shown on the car's screen |
+| Audio | Any audio link in any app's lists | The same | The same (audio entitlement) |
+| Notifications read aloud | Yes, with a spoken reply | Not available (Google doesn't allow messaging apps there) | Tap one to hear it (communication entitlement, no spoken reply yet) |
+| Saved places | Yes, any list with a latitude and longitude | Not yet | No (Apple has no place category for this app) |
+| Today's items and quick actions | Yes | Yes (same screens) | No |
+| Games and all your apps | **Parked only**, on Android 15 or newer phones | **Parked only**; a passenger's screen when the car allows | Never |
+
+## Android Auto
+
+Utopia shows as:
+
+- **Media**: every audio link that any app holds in a list (a `.mp3`, `.m4a`, `.aac`, `.wav`, `.ogg`, `.opus` or `.flac` link). Browse and play from the car. Audio is the one thing that may play while driving.
+- **Messages**: new notes in your inbox are read aloud as messaging notifications. Say a reply and it goes to the assistant, as if you had asked Siri or Gemini. The first time Utopia runs, old notes are marked as seen, not read out.
+- **Saved places**: any list whose rows have a name, a `lat` and a `lon` (or `lng`). Tap one for directions in the car's navigation app. Up to six at a time, which is the car's limit.
+- **Today**: today's items and your pinned apps' quick actions, from the car's own list screens ([Devices](devices.md#android-auto)).
+- **Parked**: on Android 15 or newer, the whole app can run on the car's screen while the car is still, and Android Auto closes it when the car moves.
+
+Google lists apps in a car only from Google Play, and reviews them by category. Until it is listed, a phone in Android Auto's developer mode can show Utopia once "unknown sources" is allowed.
+
+## Android Automotive OS
+
+The same app, built for the car's own screen. It opens on **Back seat** ([below](#back-seat)).
+
+- **Parked**: games and all apps work while the car's restrictions are off.
+- **Locked while moving**: when the car says this screen may not be used (`CarUxRestrictions`), Utopia is replaced by a plain message and nothing under it keeps running. The car decides, per screen, never Utopia and never a setting. The car also blocks Utopia on its own, as it does for every app that isn't made for driving.
+- **Passenger screen**: where the car has a second display and leaves it free, Utopia runs there and opens on Back seat.
+
+## CarPlay
+
+CarPlay has no games, and needs an Apple entitlement for the kind of app. Utopia builds as an **audio** app (the audio links above, in CarPlay's own Now Playing screen) or a **communication** app (your notifications, read aloud when tapped), as chosen when it is built. Build with `UTOPIA_CARPLAY=audio` or `UTOPIA_CARPLAY=communication` to add the entitlement. Without it the app still builds and runs, and CarPlay shows nothing of Utopia. The iPhone simulator can show CarPlay with the entitlement and without Apple's approval.
+
+## Back seat
+
+A home for passengers on phones, tablets and a car's screen: games first, **Host with friends** to make a room and share its link, then every app, all as large targets. Open it from the car icon on the home screen. On Android Automotive it is the first screen.
+
+## What's checked
+
+`npx tsx scripts/car-check.mts` boots the Android Automotive emulator with no window, installs the app, simulates park and drive through the car's own vehicle properties, and checks that Utopia is blocked while driving and works again when parked. Screenshots go to `review/car/`.

@@ -50,7 +50,7 @@ From `apps/tip-and-split.utopia.json`, a text field bound to data:
 
 | Component | What it does |
 | --- | --- |
-| `Stat` | A big number tile with label and caption. |
+| `Stat` | A big number tile with label and caption. `currency` (an ISO code such as USD, or auto for the device's own) shows a numeric value as money, symbol included; Text takes it too. |
 | `Chart` | Bar chart of a list. |
 | `Progress` | A progress bar: value of max. |
 | `Board` | Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move. |

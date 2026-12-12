@@ -1,0 +1,85 @@
+{
+  "v": 1,
+  "randomizer": "random",
+  "preview": 2,
+  "hold": false,
+  "ghost": true,
+  "speed": {
+    "startMs": 900,
+    "factor": 0.88,
+    "minMs": 120,
+    "linesPerLevel": 24
+  },
+  "lockDelayMs": 350,
+  "scoring": {
+    "rows": [
+      0,
+      0
+    ],
+    "softDrop": 1,
+    "hardDrop": 1,
+    "levelMultiplier": true,
+    "combo": 0,
+    "gem": 10
+  },
+  "clear": {
+    "kind": "match",
+    "min": 3,
+    "gems": [
+      "#ff5c7a",
+      "#ffb347",
+      "#3ddc97",
+      "#4da3ff",
+      "#c77dff"
+    ]
+  },
+  "id": "prismdrop",
+  "name": "Prismdrop",
+  "tagline": "Line up three gems of one colour and watch them pop.",
+  "credit": "Utopia",
+  "board": {
+    "width": 7,
+    "height": 14
+  },
+  "pieces": [
+    {
+      "id": "column",
+      "color": "#ffffff",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    }
+  ],
+  "theme": {
+    "mode": "dark",
+    "background": [
+      "#2a1054",
+      "#0e0624"
+    ],
+    "grid": "rgba(255,255,255,0.05)",
+    "accent": "#c77dff"
+  },
+  "text": {
+    "rules": [
+      "A column of three gems falls. Turn it to shuffle the colours.",
+      "Three or more of one colour in a line pop: across, down or diagonally.",
+      "The gems above fall and can pop again, and every chain scores more.",
+      "The game ends when the well is full."
+    ],
+    "coach": [
+      "Tap to shuffle the colours in the column.",
+      "Line up three of a colour in any direction."
+    ]
+  }
+}

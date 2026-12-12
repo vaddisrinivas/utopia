@@ -80,7 +80,7 @@ ops:
 components:
   Stat:
     group: utopia
-    doc: A big number tile with label and caption.
+    doc: 'A big number tile with label and caption. `currency` (an ISO code such as USD, or auto for the device''s own) shows a numeric value as money, symbol included; Text takes it too.'
   Chart:
     group: utopia
     doc: Bar chart of a list.

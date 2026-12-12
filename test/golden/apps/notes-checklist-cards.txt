@@ -1,13 +1,13 @@
 # notes-checklist-cards — Card Notes
 
 ## data
-start #e009c6d02f notes:[3] draft:object ui:object view:object
+start #bb9d258320 notes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"body":"Ridge trail","id":"s3","tag":"Fun","title":"…#0ea18d6ac0
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Home","value":1},{"label":"Work","value":1}…#027b78ba47
 reload same; reopen same
 without /notes: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -85,15 +85,15 @@ edit button={"id":"s3"} →edit
   /draft/tag = "Fun"
   /draft/title = "Hike ideas"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Note deleted"]
-  headless ok "Note deleted" unchanged
+  headless ok "Note deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 share button={} native=[["share","🗒️ Card Notes\n• Hike ideas\n• Move-in list\n• Q1 targets"]]
 
 ## expressions ×14

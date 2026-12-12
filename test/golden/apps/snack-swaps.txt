@@ -1,7 +1,7 @@
 # snack-swaps — Snack Swaps
 
 ## data
-start #b8ba5a2cb7 snacks:[3] draft:object ui:object view:object
+start #4af2afbc50 snacks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","kcal":180,"name":"Dates and nuts","stocke…#1d830ecf2d
 computed /view/s/count = 3
 computed /view/s/total = 400
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Chips","value":130},{"label":"Candy","value…#8d14811d5c
 reload same; reopen same
 without /snacks: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/kcal = 180
   /draft/name = "Dates and nuts"
   /draft/swap = "Candy"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Snack deleted"]
-  headless ok "Snack deleted" unchanged
+  headless ok "Snack deleted" #67e19d7b69
 save button={} toast=["Snack is required"]
-  headless ok "Snack is required" unchanged
+  headless ok "Snack is required" #67e19d7b69
 share button={} native=[["share","🥜 Snack Swaps\n• Dates and nuts\n• Frozen banana bites\n• Roasted chickpeas"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /snacks/1/stocked = true
   /view/list/0/stocked = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🥜 Sna…#ed4fa6605a → "🥜 Snack Swaps\n• Dates and nuts\n• Frozen ban…#3127d3881f

@@ -4,12 +4,19 @@
 
 | id | version | surface | owner | minor allows | major needs |
 | --- | --- | --- | --- | --- | --- |
-| [`app.file`](app.file.md) | 1.14.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
+| [`app.file`](app.file.md) | 1.15.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
 | [`app.pack`](app.pack.md) | 1.0.0 | app | `src/utopia/pack.ts` | add optional | migration + no-loss test |
 | [`app.preset`](app.preset.md) | 1.0.0 | app | `src/utopia/presets.ts` | add optional | migration + no-loss test |
 | [`app.session`](app.session.md) | 1.0.0 | app | `src/utopia/session.ts` | add optional | migration + no-loss test |
 | [`app.scene3d`](app.scene3d.md) | 1.1.0 | app | `src/utopia/scene3d.ts` | add optional | migration + no-loss test |
 | [`app.game`](app.game.md) | 1.0.0 | app | `src/utopia/gameDef.ts` | add optional | migration + no-loss test |
+| [`app.web-game`](app.web-game.md) | 1.0.0 | app | `src/games/entry.ts` | add optional | migration + no-loss test |
+| [`game.live`](game.live.md) | 1.0.0 | game | `src/utopia/live.ts` | add optional | migration + no-loss test |
+| [`game.stack`](game.stack.md) | 1.0.0 | game | `games/stack/schema.ts` | add optional | migration + no-loss test |
+| [`game.build`](game.build.md) | 1.0.0 | game | `games/build/schema.ts` | add optional | migration + no-loss test |
+| [`game.move`](game.move.md) | 1.0.0 | game | `games/move/schema.ts` | add optional | migration + no-loss test |
+| [`game.tap`](game.tap.md) | 1.0.0 | game | `games/tap/schema.ts` | add optional | migration + no-loss test |
+| [`game.board`](game.board.md) | 1.1.0 | game | `games/board/schema.ts` | add optional | migration + no-loss test |
 | [`data.sync.snapshot`](data.sync.snapshot.md) | 3.0.0 | data | `src/utopia/crdt.ts` | add optional | migration + no-loss test |
 | [`data.backup`](data.backup.md) | 1.0.0 | data | `src/utopia/backup.ts` | add optional | migration + no-loss test |
 | [`data.backup.sealed`](data.backup.sealed.md) | 1.0.0 | data | `src/utopia/backup.ts` | add optional | migration + no-loss test |

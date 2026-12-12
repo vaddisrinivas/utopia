@@ -1,7 +1,7 @@
 # stamp-album — Stamp Album
 
 ## data
-start #0a7d281827 stamps:[3] draft:object ui:object view:object
+start #70b9198aa7 stamps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"country":"USA","id":"s2","mint":false,"stamp":"Inve…#ffdd757f9e
 computed /view/s/count = 3
 computed /view/s/total = 5780
@@ -9,7 +9,7 @@ computed /view/s/avg = 1926.7
 computed /view/s/done = 1
 reload same; reopen same
 without /stamps: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/country = "USA"
   /draft/id = "s2"
@@ -84,21 +84,21 @@ edit button={"id":"s2"} →edit
   /draft/stamp = "Inverted Jenny"
   /draft/year = 1918
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Stamp deleted"]
-  headless ok "Stamp deleted" unchanged
+  headless ok "Stamp deleted" #67e19d7b69
 save button={} toast=["Stamp is required"]
-  headless ok "Stamp is required" unchanged
+  headless ok "Stamp is required" #67e19d7b69
 share button={} native=[["share","📮 Stamp Album\n• Inverted Jenny\n• Penny Black\n• Tiger 2022"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /stamps/1/mint = true
   /view/list/0/mint = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["📮 Sta…#e243a4aba6 → "📮 Stamp Album\n• Inverted Jenny\n• Penny Black\n• Tiger 2022"

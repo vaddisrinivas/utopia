@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "id": "reversi",
+  "name": "Reversi",
+  "tagline": "Flank to flip. Most discs wins.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Ink",
+      "Ivory"
+    ]
+  },
+  "rules": {
+    "module": "reversi"
+  },
+  "look": {
+    "squares": [
+      "#2f7d5a",
+      "#2f7d5a"
+    ],
+    "frame": "#1f4d38",
+    "accent": "#f2d16b"
+  },
+  "text": {
+    "rules": [
+      "Place a disc so it traps a line of enemy discs between your new disc and another of yours.",
+      "The trapped discs flip to your colour.",
+      "You must flip at least one disc, or pass.",
+      "When no one can move, the most discs wins."
+    ]
+  }
+}

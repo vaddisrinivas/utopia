@@ -1,14 +1,14 @@
 # hearth-herb-pots — Herb Pots
 
 ## data
-start #65049ef641 herbs:[3] draft:object ui:object view:object
+start #b51cb23549 herbs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"herb":"Basil","id":"s1","light":"Sun","watered":tru…#86abcd05ec
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Sun","value":2},{"label":"Bright","value":1}]
 reload same; reopen same
 without /herbs: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/herb = "Basil"
   /draft/id = "s1"
@@ -84,21 +84,21 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/watered = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Herb deleted"]
-  headless ok "Herb deleted" unchanged
+  headless ok "Herb deleted" #67e19d7b69
 save button={} toast=["Herb is required"]
-  headless ok "Herb is required" unchanged
+  headless ok "Herb is required" #67e19d7b69
 share button={} native=[["share","🌿 Herb Pots\n• Basil\n• Chives\n• Mint"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /herbs/0/watered = false
   /view/list/0/watered = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

@@ -1,7 +1,7 @@
 # job-pipeline — Job Pipeline
 
 ## data
-start #437a9bc28d applications:[3] draft:object ui:object view:object
+start #2dee923175 applications:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-02","followup":false,"id":"s2","role…#70e80e94fb
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Interview","value":1},{"label":"Applied","v…#fe32d5c867
 reload same; reopen same
 without /applications: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💼 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/date = "2026-12-02"
   /draft/id = "s2"
@@ -95,22 +95,22 @@ edit button={"id":"s2"} →edit
   /draft/role = "PM @ Orbit"
   /draft/stage = "Applied"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Application deleted"]
-  headless ok "Application deleted" unchanged
+  headless ok "Application deleted" #67e19d7b69
 save button={} toast=["Role @ Company is required"]
-  headless ok "Role @ Company is required" unchanged
+  headless ok "Role @ Company is required" #67e19d7b69
 share button={} native=[["share","💼 Job Pipeline\n• PM @ Orbit\n• Designer @ Acme\n• Analyst @ Finch"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /applications/1/followup = true
   /view/list/0/followup = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

@@ -1,7 +1,7 @@
 # thera-thought-record — Thought Record
 
 ## data
-start #b1260f2fc0 records:[3] draft:object ui:object view:object
+start #51a21d7150 records:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"balanced":"One day is fine","belief":30,"date":"202…#63421cf585
 computed /view/s/count = 3
 computed /view/s/total = 130
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /records: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -96,7 +96,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧠 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/thought = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -111,17 +111,17 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/thought = "I've blown it"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Record deleted"]
-  headless ok "Record deleted" unchanged
+  headless ok "Record deleted" #67e19d7b69
 save button={} toast=["Situation is required"]
-  headless ok "Situation is required" unchanged
+  headless ok "Situation is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🧠 Thought Record\n• Skipped gym\n• Mistake at work\n• Late reply"]]

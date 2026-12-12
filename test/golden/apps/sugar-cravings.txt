@@ -1,7 +1,7 @@
 # sugar-cravings — Sugar Cravings
 
 ## data
-start #1a2d24e374 cravings:[3] draft:object ui:object view:object
+start #683d9d12fa cravings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-07","gave":false,"id":"s3","strength…#c3c97384da
 computed /view/s/count = 3
 computed /view/s/total = 18
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 18
 reload same; reopen same
 without /cravings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍫 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-07"
   /draft/id = "s3"
@@ -86,20 +86,20 @@ edit button={"id":"s3"} →edit
   /draft/strength = 5
   /draft/trigger = "After dinner"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Craving deleted"]
-  headless ok "Craving deleted" unchanged
+  headless ok "Craving deleted" #67e19d7b69
 save button={} toast=["Trigger is required"]
-  headless ok "Trigger is required" unchanged
+  headless ok "Trigger is required" #67e19d7b69
 share button={} native=[["share","🍫 Sugar Cravings\n• After dinner\n• Stress email\n• 3pm slump"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /cravings/2/gave = true
   /view/list/0/gave = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

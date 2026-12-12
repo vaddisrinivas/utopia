@@ -1,7 +1,7 @@
 # photo-shots — Shot List
 
 ## data
-start #b96d62e0d1 shots:[3] draft:object ui:object view:object
+start #a8ccd3b9ed shots:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"captured":true,"genre":"Street","id":"s2","shot":"M…#b7099cbdd4
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Landscape","value":1},{"label":"Street","va…#e43168ccf8
 reload same; reopen same
 without /shots: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📷 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/captured = true
   /draft/genre = "Street"
@@ -94,22 +94,22 @@ edit button={"id":"s2"} →edit
   /draft/shot = "Market vendors"
   /draft/when = "2026-11-09"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Shot deleted"]
-  headless ok "Shot deleted" unchanged
+  headless ok "Shot deleted" #67e19d7b69
 save button={} toast=["Shot is required"]
-  headless ok "Shot is required" unchanged
+  headless ok "Shot is required" #67e19d7b69
 share button={} native=[["share","📷 Shot List\n• Market vendors\n• Sunrise at the pier\n• Frost on leaves"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /shots/1/captured = false
   /view/list/0/captured = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false

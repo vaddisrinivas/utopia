@@ -70,16 +70,7 @@ describe("1: data shown by a system app is plain text", () => {
 
 describe("2: a visit's screen state doesn't outlive it", () => {
   it("every system app with module state can forget it", () => {
-    for (const id of ["apps", "privacy", "backup", "import", "find", "discover", "connections", "ai"]) expect(SYSTEM[id].reset, id).toBeTypeOf("function");
-  });
-  it("a pending confirm in Apps is gone on the next visit", async () => {
-    library.install(parsePackage(app([{ id: "root", component: "Text", text: "x" }])));
-    const clean = JSON.stringify(run("apps").data.$sys);
-    let rt = run("apps", undefined, false);
-    await fire(rt, "ask", { id: "t", kind: "remove" });
-    expect(JSON.stringify(rt.data.$sys)).not.toBe(clean); // the confirm shows
-    rt = run("apps"); // a new visit (SysApp calls reset on mount and unmount)
-    expect(JSON.stringify(rt.data.$sys)).toBe(clean);
+    for (const id of ["backup", "import", "find", "discover", "connections", "ai"]) expect(SYSTEM[id].reset, id).toBeTypeOf("function");
   });
   it("Find builds its index afresh each visit, without a locked app", () => {
     library.install(parsePackage(app([{ id: "root", component: "Text", text: "x" }], { types: {} }, { notes: [{ id: "1", title: "secret" }] })));

@@ -1,7 +1,7 @@
 # studio-os — Studio OS
 
 ## data
-start #543f2e893b settings:object rates:[5] clients:[4] contacts:[4] deals:[6] projects:[3] tasks:[8] entries:[14] docs:[5] lines:[8] payments:[2] columns:[5] nav:[10] timer:object draft:object ui:object doc:object $model:object view:object clientOpts:[4] projectOpts:[3]
+start #ed4f9cdea0 settings:object rates:[5] clients:[4] contacts:[4] deals:[6] projects:[3] tasks:[8] entries:[14] docs:[5] lines:[8] payments:[2] columns:[5] nav:[10] timer:object draft:object ui:object doc:object $me:object $model:object view:object clientOpts:[4] projectOpts:[3]
 computed /view/s/overdue = 0
 computed /view/s/owedUsd = 3507.79
 computed /view/s/owed = 3507.79
@@ -51,7 +51,7 @@ computed /view/team/n = ∅
 computed /view/dc/unbilledN = 10
 reload same; reopen same
 without /settings: filled
-migrate 0→1: /$golden = 146; /$version = 1
+migrate 0→1: /$golden = 150; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -60,15 +60,9 @@ newer data kept: 2
       rows /nav ×10
         Button#button17 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text16 text="Home"
-        … 9 more rows #53e713f11a
+        … 9 more rows #47c46b310f
     Text#text19 text="# Northwind Studio"
     Text#text20 text="Studio OS: clients to cash, in one place." variant="caption"
-    Row#sharebar14 align="center"
-      List#sharebar14__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar14__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar14__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar14__bt text="👥 Invite"
     Text#text1 text="Nothing overdue. Nice." color="good"
     Row#row4 align="center"
       Stat#stat2 label="Owed" value="$3,507.79" weight=1
@@ -90,7 +84,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button16 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text15 text="Home"
-        … 9 more rows #4b70c6f8fd
+        … 9 more rows #8631fb1159
     Text#text18 text="# Clients"
     Text#text19 text="Companies you work for. Contacts, deals and bills hang off each one." variant="caption"
     Button#button21 variant="primary" action=new_client{}
@@ -133,7 +127,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button36 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text35 text="Home"
-        … 9 more rows #82cb01ff96
+        … 9 more rows #908803aed6
     Text#text1 text="# [object Object]"
     Stat#stat2 label="Billed to date (USD)" value=1490.4
     Button#button39 action=edit_client{"id":"c1"}
@@ -209,7 +203,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button4 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text3 text="Home"
-        … 9 more rows #b69fea827e
+        … 9 more rows #a0b42515c8
     Text#text6 text="# Deals"
     Text#text7 text="Drag a card to change its stage." variant="caption"
     Button#button9 variant="primary" action=new_deal{}
@@ -245,7 +239,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button11 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text10 text="Home"
-        … 9 more rows #f6e709c25d
+        … 9 more rows #56e6147148
     Text#text13 text="# Projects"
     Text#text14 text="Tasks, timeline and hours for each job." variant="caption"
     Button#button16 variant="primary" action=new_project{}
@@ -269,7 +263,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button24 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text23 text="Home"
-        … 9 more rows #bb0da529ec
+        … 9 more rows #1f4ea2aa99
     Text#text26 text="# [object Object]"
     Progress#progress1 value=41 max=120 label="41 of 120 budgeted hours"
     Ring#ring2 value=1 max=4 size=84 label="1 of 4 tasks done"
@@ -354,7 +348,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button27 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text26 text="Home"
-        … 9 more rows #4863e360ef
+        … 9 more rows #933456f11a
     Text#text29 text="# Time"
     Text#text30 text="Start a timer or log hours by hand." variant="caption"
     Card#card13
@@ -400,7 +394,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button18 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text17 text="Home"
-        … 9 more rows #fbc6446533
+        … 9 more rows #7991d88aff
     Text#text20 text="# Billing"
     Text#text21 text="Invoices and quotes with tax, in any currency." variant="caption"
     Row#row24 align="center"
@@ -437,7 +431,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button75 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text74 text="Home"
-        … 9 more rows #cc8c73e769
+        … 9 more rows #2d98378b8e
     Text#text5 text="# Invoice INV-1002"
     Text#text6 text="Fernhill Cafe · Sent · subtotal 1380 + tax 110.4 (8%)" variant="caption"
     Text#text1 text="" color="danger"
@@ -523,7 +517,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button3 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text2 text="Home"
-        … 9 more rows #ee7799ac69
+        … 9 more rows #da1c3c501b
     Text#text5 text="# Reports"
     Text#text6 text="Everything from the same data, in USD unless it says otherwise." variant="caption"
     Plot#plot7 variant="bar" title="Billed by month (USD)" data=[{"label":"2026-11","value":6028.370000000001},{"label…#370bd3da5a @accessibility={"label":"Billed by month"}
@@ -540,7 +534,7 @@ newer data kept: 2
       rows /nav ×10
         Button#button2 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text1 text="Home"
-        … 9 more rows #f2fd0132b8
+        … 9 more rows #846e8aff0f
     Text#text4 text="# Data"
     Text#text5 text="CSV in and out. Nothing leaves your devices except what you share." variant="caption"
     Text#text6 text="## Export"
@@ -563,15 +557,9 @@ newer data kept: 2
       rows /nav ×10
         Button#button4 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text3 text="Home"
-        … 9 more rows #b69fea827e
+        … 9 more rows #a0b42515c8
     Text#text6 text="# Team"
     Text#text7 text="Share this studio live. Everyone gets a role, enforce…#16ed5a6915 variant="caption"
-    Row#sharebar8 align="center"
-      List#sharebar8__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar8__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar8__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar8__bt text="👥 Invite"
     Text#text9 text="Only you for now. Invite people to work on the same data."
     List#list2 direction="horizontal"
       rows /$apps/$share/members ×0
@@ -582,17 +570,14 @@ newer data kept: 2
     Text#text14 text="## Reminders"
     Text#text15 text="Overdue invoices raise a notification each morning at…#2fe09aa23a
 
-## screen settings
+## screen rates
   Column#root
     List#list11 direction="horizontal" @accessibility={"label":"Studio sections"}
       rows /nav ×10
         Button#button10 variant="borderless" action=go{"to":"home"} @accessibility={"label":"Open Home"}
           Text#text9 text="Home"
-        … 9 more rows #049b5da88b
-    Text#text12 text="# Settings"
-    TextField#textfield13 label="Business name" variant="shortText" value="Northwind Studio"
-    TextField#textfield14 label="Default tax rate %" variant="number" value=10
-    TextField#textfield15 label="Your name" variant="shortText" value="Sam"
+        … 9 more rows #0970214bc0
+    Text#text12 text="# Exchange rates"
     Text#text16 text="Base currency for totals: **USD**"
     Text#text17 text="## Exchange rates"
     Text#text18 text="Rates are yours to keep current: units of each curren…#d0e03bc8e7 variant="caption"
@@ -613,9 +598,9 @@ newer data kept: 2
 
 ## actions
 add_line button={} toast=["Describe the line first"]
-  headless ok "Describe the line first" #4a753f32d1
+  headless ok "Describe the line first" #81bc50f9af
 add_rate button={} toast=["Add a currency code"]
-  headless ok "Add a currency code" #4a753f32d1
+  headless ok "Add a currency code" #81bc50f9af
 add_time_lines button={} toast=["Unbilled time added"]
   /entries/3/invoiced = true
   /entries/4/invoiced = true
@@ -641,12 +626,12 @@ add_time_lines button={} toast=["Unbilled time added"]
   /view/time/list/8/invoiced = true
   /view/time/list/9/invoiced = true
   /view/time/list/10/invoiced = true
-  headless ok "Unbilled time added" #f68213b287
+  headless ok "Unbilled time added" #87397e18da
 archive_client button={"id":"c1"} toast=["Client archived"]
   /clients/0/status = "Archived"
   /view/clients/0/status = "Archived"
   /view/s/clients = 2
-  headless ok "Client archived" #4a753f32d1
+  headless ok "Client archived" #81bc50f9af
 copy_header button={} toast=["Header copied"] native=[["clipboard","name,email,phone,currency,status,ref,notes"]]
 deal_quote button={"id":""} →doc
   /doc/at = "2026-03-14T15:09:26.000Z"
@@ -674,11 +659,11 @@ deal_quote button={"id":""} →doc
   /view/dc/sub = 0
   /view/dc/tax = 0
   /view/dc/total = 0
-  headless ok "Done" #897adda294
+  headless ok "Done" #d80c2fd4c0
 del_contact button={"id":"p1"}
   /contacts = [{"client":"c2","email":"jonas@orchardpine.example","i…#de17cc7e79
   /view/cl/contacts = []
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 del_entry button={"id":"e14"}
   /entries = [{"billable":true,"date":"2026-11-24","hours":4.5,"id"…#b90d7ed680
   /view/chart/hours/0/value = 39.5
@@ -687,7 +672,7 @@ del_entry button={"id":"e14"}
   /view/s/unbilled = 30.5
   /view/s/week = 44
   /view/time/list = [{"billable":true,"date":"2026-12-11","hours":5,"id":"…#74fbf79e79
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 del_line button={"id":"i2l0"}
   /doc/owedUsd = 518.4
   /doc/subtotal = 480
@@ -719,13 +704,13 @@ del_line button={"id":"i2l0"}
   /view/docs/1/usd = 518.4
   /view/s/owed = 2535.79
   /view/s/owedUsd = 2535.79
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 del_rate button={"id":"r1"}
   /rates = [{"code":"EUR","id":"r2","perUsd":0.92},{"code":"GBP",…#b58a76febd
   /view/s/owed = 0
   /view/s/paid = 0
   /view/s/pipe = 0
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 del_task button={"id":"k1"}
   /tasks = [{"assignee":"Sam","due":"2026-12-23","est":40,"id":"k…#e157662d34
   /view/chart/tasks/0/label = "Doing"
@@ -737,9 +722,9 @@ del_task button={"id":"k1"}
   /view/pj/done = 0
   /view/pj/gantt = [{"assignee":"Sam","due":"2026-12-23","est":40,"id":"k…#3397a983a5
   /view/pj/tasks = [{"assignee":"Sam","due":"2026-12-23","est":40,"id":"k…#3397a983a5
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 discard_timer button={} toast=["Timer discarded"]
-  headless ok "Timer discarded" #4a753f32d1
+  headless ok "Timer discarded" #81bc50f9af
 doc_accept button={} toast=["Quote accepted"]
   /doc/status = "Accepted"
   /docs/1/status = "Accepted"
@@ -747,7 +732,7 @@ doc_accept button={} toast=["Quote accepted"]
   /view/docs/1/status = "Accepted"
   /view/s/owed = 2017.39
   /view/s/owedUsd = 2017.39
-  headless ok "Quote accepted" #c0d4c3cd2b
+  headless ok "Quote accepted" #9e243e8b4d
 doc_decline button={} toast=["Quote declined"]
   /doc/status = "Declined"
   /docs/1/status = "Declined"
@@ -755,11 +740,11 @@ doc_decline button={} toast=["Quote declined"]
   /view/docs/1/status = "Declined"
   /view/s/owed = 2017.39
   /view/s/owedUsd = 2017.39
-  headless ok "Quote declined" #650755693d
+  headless ok "Quote declined" #5093481bf9
 doc_save button={} toast=["Saved"]
-  headless ok "Saved" #4a753f32d1
+  headless ok "Saved" #81bc50f9af
 doc_send button={} toast=["Marked as sent"]
-  headless ok "Marked as sent" #4a753f32d1
+  headless ok "Marked as sent" #81bc50f9af
 doc_void button={} toast=["Voided: it stays in the list"]
   /doc/status = "Void"
   /docs/1/status = "Void"
@@ -767,7 +752,7 @@ doc_void button={} toast=["Voided: it stays in the list"]
   /view/docs/1/status = "Void"
   /view/s/owed = 2017.39
   /view/s/owedUsd = 2017.39
-  headless ok "Voided: it stays in the list" #413c968fb5
+  headless ok "Voided: it stays in the list" #3e326fd274
 edit_client button={"id":"c1"} →client
   /draft/client/currency = "USD"
   /draft/client/email = "hello@fernhill.example"
@@ -778,7 +763,7 @@ edit_client button={"id":"c1"} →client
   /draft/client/ref = "00101"
   /draft/client/status = "Active"
   /ui/editing/client = "c1"
-  headless ok "Done" #8e3b357451
+  headless ok "Done" #685df677f3
 edit_contact button={"id":"p1"} →contact
   /draft/contact/client = "c1"
   /draft/contact/email = "mina@fernhill.example"
@@ -787,7 +772,7 @@ edit_contact button={"id":"p1"} →contact
   /draft/contact/phone = "+1 555 0111"
   /draft/contact/role = "Owner"
   /ui/editing/contact = "p1"
-  headless ok "Done" #fc687ed60d
+  headless ok "Done" #2425babb24
 edit_deal button={"id":"d1"} →deal
   /draft/deal/client = "c1"
   /draft/deal/cname = "Fernhill Cafe"
@@ -800,7 +785,7 @@ edit_deal button={"id":"d1"} →deal
   /draft/deal/usd = 2400
   /draft/deal/value = 2400
   /ui/editing/deal = "d1"
-  headless ok "Done" #59394e3dcb
+  headless ok "Done" #856176522e
 edit_entry button={"id":"e14"} →entry
   /draft/entry/date = "2026-12-12"
   /draft/entry/hours = 1.5
@@ -811,7 +796,7 @@ edit_entry button={"id":"e14"} →entry
   /draft/entry/project = "j1"
   /draft/entry/task = "Design review"
   /ui/editing/entry = "e14"
-  headless ok "Done" #e3e7cb387f
+  headless ok "Done" #fd1ad56857
 edit_project button={"id":"j1"} →project_edit
   /draft/project/budgetHours = 120
   /draft/project/client = "c3"
@@ -823,7 +808,7 @@ edit_project button={"id":"j1"} →project_edit
   /draft/project/start = "2026-11-23"
   /draft/project/status = "Active"
   /ui/editing/project = "j1"
-  headless ok "Done" #0066fc15a1
+  headless ok "Done" #837f20c5e0
 edit_task button={"id":"k1"} →task
   /draft/task/assignee = "Priya"
   /draft/task/due = "2026-12-04"
@@ -835,7 +820,7 @@ edit_task button={"id":"k1"} →task
   /draft/task/status = "Done"
   /draft/task/title = "Sitemap and wireframes"
   /ui/editing/task = "k1"
-  headless ok "Done" #f6f6ba1af6
+  headless ok "Done" #46b641afe9
 email_doc button={} native=[["email",{"subject":"Invoice INV-1002","text":"Hello, Invoice INV-1002 for 1490.4 USD is due 2026-11-28.","to":""}]]
 export_clients button={} native=[["shareFile",{"mime":"text/csv","name":"clients.csv","text":"name,email,phone,currency,status\n\"Fernhill Cafe\",hello@fernhill.example,+1 55…#d7e24eaac5
   /ui/csv = "name,email,phone,currency,status\n\"Fernhill Cafe\",h…#0a84f32fe2
@@ -845,7 +830,7 @@ export_time button={} native=[["shareFile",{"mime":"text/csv","name":"time-entri
   /ui/csv = "date,project,task,hours,billable,invoiced\n2026-11-24…#5528f6a4e8
 invite button={} native=[["invite",null]]
 lose_deal button={"id":""} toast=["Marked lost"]
-  headless ok "Marked lost" #4a753f32d1
+  headless ok "Marked lost" #81bc50f9af
 make_doc args={} →doc
   /doc/at = "2026-03-14T15:09:26.000Z"
   /doc/client = ∅
@@ -874,13 +859,13 @@ make_doc args={} →doc
   /view/docs = [{"client":"c2","cname":"Orchard and Pine","currency":…#5ebc52657b
   headless refused "docs: client: no clients row with id Sample"
 new_client button={} →client
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 new_contact button={} →contact
   /draft/contact/client = "c1"
-  headless ok "Done" #1397c9507a
+  headless ok "Done" #bf344bedad
 new_deal button={} →deal
   /draft/deal/client = "c1"
-  headless ok "Done" #8ec195c61f
+  headless ok "Done" #6b59b294e5
 new_doc button={} →doc
   /doc/at = "2026-03-14T15:09:26.000Z"
   /doc/due = "2026-03-28"
@@ -907,7 +892,7 @@ new_doc button={} →doc
   /view/dc/tax = 0
   /view/dc/total = 0
   /view/docs = [{"client":"c2","cname":"Orchard and Pine","currency":…#2ceb63d12e
-  headless ok "Done" #68b0529d3f
+  headless ok "Done" #c2e5695f6e
 new_doc_for button={"client":"c1","kind":"Invoice"} →doc
   /doc/at = "2026-03-14T15:09:26.000Z"
   /doc/due = "2026-03-28"
@@ -936,15 +921,15 @@ new_doc_for button={"client":"c1","kind":"Invoice"} →doc
   /view/docs = [{"client":"c2","cname":"Orchard and Pine","currency":…#8feecc250b
   headless refused "docs: client: no clients row with id Sample"
 new_entry button={} →entry
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 new_project button={} →project_edit
   /draft/project/client = "c1"
-  headless ok "Done" #14c9069a69
+  headless ok "Done" #462613470f
 new_task button={} →task
   /draft/task/project = "j1"
-  headless ok "Done" #fccefba116
+  headless ok "Done" #8da236cac6
 open_client button={"id":"c1"} →client_view
-  headless ok "Done" #f466c05beb
+  headless ok "Done" #e63cd0083e
 open_doc button={"id":"q2"} →doc
   /doc/due = "2026-12-24"
   /doc/id = "q2"
@@ -964,7 +949,7 @@ open_doc button={"id":"q2"} →doc
   /view/dc/sub = 600
   /view/dc/tax = 48
   /view/dc/total = 648
-  headless ok "Done" #2bf9e9be6b
+  headless ok "Done" #aeca880167
 open_project button={"id":"j2"} →project
   /ui/project = "j2"
   /view/pj/all = 3
@@ -973,25 +958,25 @@ open_project button={"id":"j2"} →project
   /view/pj/hours = 4.5
   /view/pj/name = "Fernhill window decals"
   /view/pj/tasks = [{"assignee":"Priya","due":"2026-11-12","est":2,"id":"…#c9785328e7
-  headless ok "Done" #dfa6f8e6eb
+  headless ok "Done" #4f2847e80d
 pay button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #4a753f32d1
+  headless ok "Enter an amount" #81bc50f9af
 pay_balance button={}
   /draft/pay/amount = 1490.4
-  headless ok "Done" #1d4d226647
+  headless ok "Done" #388853209f
 pdf button={} native=[["pdf",{"text":"# Invoice INV-1002\n**Northwind Studio** for **Fernhill Cafe**\nIssued 2026-11-14, due 2026-11-28\n\n- Menu layout: 1 x 900 =…#1129c71549
   /ui/md = "# Invoice INV-1002\n**Northwind Studio** for **Fernhi…#c3e6e3e92d
 pdf_text args={}
   /ui/md = "# Invoice INV-1002\nFernhill Cafe, total 1490.4 USD\n"
-  headless ok "Done" #d54c54e853
+  headless ok "Done" #5884028c31
 print button={} native=[["print",{"text":"# Invoice INV-1002\nFernhill Cafe, total 1490.4 USD\n","title":"INV-1002"}]]
   /ui/md = "# Invoice INV-1002\nFernhill Cafe, total 1490.4 USD\n"
 recalc args={}
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 remind_due_soon button={}
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 remind_overdue button={}
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 save_client button={} toast=["Fix the marked fields first"]
   /ui/cand/currency = "USD"
   /ui/cand/email = ""
@@ -1000,14 +985,14 @@ save_client button={} toast=["Fix the marked fields first"]
   /ui/cand/phone = ""
   /ui/cand/ref = ""
   /ui/cand/status = "Active"
-  headless ok "Fix the marked fields first" #ac71e6c7a5
+  headless ok "Fix the marked fields first" #20bbf6f148
 save_contact button={} toast=["Fix the marked fields first"]
   /ui/cand/client = ""
   /ui/cand/email = ""
   /ui/cand/name = ""
   /ui/cand/phone = ""
   /ui/cand/role = ""
-  headless ok "Fix the marked fields first" #5f96426d50
+  headless ok "Fix the marked fields first" #67199a8879
 save_deal button={} toast=["Fix the marked fields first"]
   /ui/cand/client = ""
   /ui/cand/cname = "Fernhill Cafe"
@@ -1018,7 +1003,7 @@ save_deal button={} toast=["Fix the marked fields first"]
   /ui/cand/title = ""
   /ui/cand/usd = 0
   /ui/cand/value = 0
-  headless ok "Fix the marked fields first" #f9dd3e7f12
+  headless ok "Fix the marked fields first" #c72e4089dc
 save_entry button={} toast=["Fix the marked fields first"]
   /ui/cand/billable = true
   /ui/cand/date = ""
@@ -1029,7 +1014,7 @@ save_entry button={} toast=["Fix the marked fields first"]
   /ui/cand/pname = "Kestrel website"
   /ui/cand/project = ""
   /ui/cand/task = ""
-  headless ok "Fix the marked fields first" #52179e26ac
+  headless ok "Fix the marked fields first" #da1acef02b
 save_project button={} toast=["Fix the marked fields first"]
   /ui/cand/budgetHours = 0
   /ui/cand/client = ""
@@ -1039,7 +1024,7 @@ save_project button={} toast=["Fix the marked fields first"]
   /ui/cand/rate = 0
   /ui/cand/start = ""
   /ui/cand/status = "Planned"
-  headless ok "Fix the marked fields first" #508df18efc
+  headless ok "Fix the marked fields first" #58a7ba59f7
 save_task button={} toast=["Fix the marked fields first"]
   /ui/cand/assignee = ""
   /ui/cand/due = ""
@@ -1049,12 +1034,12 @@ save_task button={} toast=["Fix the marked fields first"]
   /ui/cand/start = ""
   /ui/cand/status = "Todo"
   /ui/cand/title = ""
-  headless ok "Fix the marked fields first" #4adcfcd3bd
+  headless ok "Fix the marked fields first" #8ba9dc32e2
 set_base button={"code":"USD"}
-  headless ok "Done" #9a55cdea54
+  headless ok "Done" #3108b927d9
 set_dc_project button={"id":""}
   /ui/dcRate = 95
-  headless ok "Done" #aef7643477
+  headless ok "Done" #b2df49c414
 set_task button={"id":"k1","to":"Todo"}
   /tasks/0/status = "Todo"
   /view/chart/tasks/0/label = "Todo"
@@ -1065,14 +1050,14 @@ set_task button={"id":"k1","to":"Todo"}
   /view/pj/gantt/0/status = "Todo"
   /view/pj/tasks/0/status = "Todo"
   /view/s/taskOpen = 7
-  headless ok "Done" #4a753f32d1
+  headless ok "Done" #81bc50f9af
 start_timer button={} toast=["Timer started"]
   /timer/on = true
   /timer/project = "j1"
   /timer/since = "2026-03-14T15:09:26.000Z"
-  headless ok "Timer started" #3c59f22573
+  headless ok "Timer started" #6a7225265f
 stop_timer button={} toast=["No timer is running"]
-  headless ok "No timer is running" #4a753f32d1
+  headless ok "No timer is running" #81bc50f9af
 to_invoice button={} toast=["Invoice made from the quote"]
   /doc/at = "2026-03-14T15:09:26.000Z"
   /doc/due = "2026-03-28"
@@ -1123,9 +1108,9 @@ to_invoice button={} toast=["Invoice made from the quote"]
   /view/dc/tax = 138
   /view/dc/total = 1518
   /view/docs = [{"client":"c2","cname":"Orchard and Pine","currency":…#2d77ebdebb
-  headless ok "Invoice made from the quote" #4025f24597
+  headless ok "Invoice made from the quote" #31f7fc9009
 win_deal button={"id":""} toast=["Marked won"]
-  headless ok "Marked won" #4a753f32d1
+  headless ok "Marked won" #81bc50f9af
 
 ## expressions ×204
 {"@call":"add","args":{"a":{"@call":"add",…#916283ad98 → 3

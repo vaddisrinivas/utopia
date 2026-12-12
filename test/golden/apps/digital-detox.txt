@@ -1,7 +1,7 @@
 # digital-detox — Digital Detox
 
 ## data
-start #f7f789a54b windows:[3] draft:object ui:object view:object
+start #82769746fe windows:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","kept":true,"min":45,"name":"Dinner no scr…#6e46149afb
 computed /view/s/count = 3
 computed /view/s/total = 435
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Morning","value":30},{"label":"Meals","valu…#6ef3d0d3f5
 reload same; reopen same
 without /windows: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/kept = true
@@ -80,19 +80,19 @@ edit button={"id":"s2"} →edit
   /draft/name = "Dinner no screens"
   /draft/when = "Meals"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Window deleted"]
-  headless ok "Window deleted" unchanged
+  headless ok "Window deleted" #67e19d7b69
 save button={} toast=["Window is required"]
-  headless ok "Window is required" unchanged
+  headless ok "Window is required" #67e19d7b69
 share button={} native=[["share","📵 Digital Detox\n• Dinner no screens\n• Phone-free breakfast\n• Sunday offline"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /view/list/0/kept = false
   /view/s/done = 1
   /windows/1/kept = false
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["📵 Dig…#4b6e741a28 → "📵 Digital Detox\n• Dinner no screens\n• Phone…#ddb7d1b196

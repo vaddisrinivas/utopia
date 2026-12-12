@@ -1,7 +1,7 @@
 # milestone-map — Milestone Map
 
 ## data
-start #8bc2e0688c milestones:[3] draft:object ui:object view:object
+start #17c85c808f milestones:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-22","done":false,"id":"s3","name":"B…#3848757a80
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Me","value":1},{"label":"Client","value":1}…#7aee0df4ca
 reload same; reopen same
 without /milestones: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏁 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-22"
   /draft/id = "s3"
@@ -87,20 +87,20 @@ edit button={"id":"s3"} →edit
   /draft/owner = "Dev"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Milestone deleted"]
-  headless ok "Milestone deleted" unchanged
+  headless ok "Milestone deleted" #67e19d7b69
 save button={} toast=["Milestone is required"]
-  headless ok "Milestone is required" unchanged
+  headless ok "Milestone is required" #67e19d7b69
 share button={} native=[["share","🏁 Milestone Map\n• Beta release\n• Design sign-off\n• Kickoff"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /milestones/2/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

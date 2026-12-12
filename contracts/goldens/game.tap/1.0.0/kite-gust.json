@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "kite-gust",
+  "name": "Kite Gust",
+  "tagline": "Catch the wind. Slip through every gap.",
+  "credit": "Utopia",
+  "mode": "flap",
+  "input": { "kind": "tap" },
+  "lives": 1,
+  "speed": { "start": 1, "max": 1.7, "ramp": 40 },
+  "scoring": { "hit": 1, "perfect": 2 },
+  "play": { "gravity": 26, "impulse": 8.4, "speed": 4.6, "gap": 3.4, "spacing": 7.2, "vary": 2.3, "r": 0.45 },
+  "sound": { "wave": "triangle", "root": 64, "scale": [0, 2, 4, 7, 9] },
+  "theme": {
+    "dark": { "sky": ["#0b1740", "#3b6fa8"], "ground": "#1b3a2f", "accent": "#ffe28a", "colors": ["#ff7a6b", "#3fbf8f", "#f7d154"] },
+    "light": { "sky": ["#7cc8ff", "#e4f6ff"], "ground": "#7fcf9c", "accent": "#ff9f1c", "colors": ["#ff5a4d", "#2a9d6e", "#f2b705"] }
+  },
+  "text": {
+    "how": "Tap to flutter up. Gravity does the rest.",
+    "rules": ["Tap to give the kite a lift; gravity pulls it down.", "Fly through the gap between each pair of pillars.", "Flying through the middle of a gap is a perfect.", "Touch a pillar or the ground and it is over."]
+  }
+}

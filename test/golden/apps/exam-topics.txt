@@ -1,7 +1,7 @@
 # exam-topics — Exam Prep
 
 ## data
-start #dcaa4ee142 topics:[3] draft:object ui:object view:object
+start #bc27d57011 topics:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"confidence":2,"exam":"2026-12-15","id":"s1","revise…#3cbe5942d9
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /topics: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📝 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/confidence = 2
   /draft/exam = "2026-12-15"
@@ -86,20 +86,20 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/topic = "Thermodynamics"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/exam = "2026-03-14"
-  headless ok "Done" #36b0cefa72
+  headless ok "Done" #39f6bebe04
 remove button={} toast=["Topic deleted"]
-  headless ok "Topic deleted" unchanged
+  headless ok "Topic deleted" #67e19d7b69
 save button={} toast=["Topic is required"]
-  headless ok "Topic is required" unchanged
+  headless ok "Topic is required" #67e19d7b69
 share button={} native=[["share","📝 Exam Prep\n• Thermodynamics\n• Organic chemistry\n• Optics"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /topics/0/revised = true
   /view/list/0/revised = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#45f930938b → false

@@ -17,7 +17,10 @@ Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: {} }
 Object.defineProperty(globalThis, "crypto", { configurable: true, value: webcrypto });
 
 const launch = async () => (vi.resetModules(), await import("../packages/native/secrets.web"));
-const settle = () => new Promise((r) => setTimeout(r, 10));
+// Waits for the write-behind to finish: every encryption it started, then the tick its IndexedDB write needs (a fixed delay was flaky on a loaded machine).
+const sealing: Promise<unknown>[] = [], encrypt = webcrypto.subtle.encrypt.bind(webcrypto.subtle);
+webcrypto.subtle.encrypt = ((...a: Parameters<typeof encrypt>) => { const p = encrypt(...a); sealing.push(p); return p; }) as typeof encrypt;
+const settle = async () => { do { await Promise.all(sealing.splice(0)); await new Promise((r) => setTimeout(r, 0)); } while (sealing.length); };
 const KEY = "sk-plain-key-123";
 const plainAnywhere = () => [...local.values()].some((v) => v.includes(KEY)) || [...idb.m.values()].some((v) => typeof v === "string" && v.includes(KEY));
 

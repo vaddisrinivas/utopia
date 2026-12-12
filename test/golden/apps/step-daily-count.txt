@@ -1,7 +1,7 @@
 # step-daily-count — Daily Step Count
 
 ## data
-start #11dadbd71f days:[4] draft:object ui:object view:object
+start #813bc60d76 days:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","goal":true,"id":"s4","name":"Hi…#404e9e1ba3
 computed /view/s/count = 4
 computed /view/s/total = 38500
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 38500
 reload same; reopen same
 without /days: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👣 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/date = "2026-12-05"
   /draft/goal = true
@@ -89,20 +89,20 @@ edit button={"id":"s4"} →edit
   /draft/remind = ∅
   /draft/steps = 18400
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Day deleted"]
-  headless ok "Day deleted" unchanged
+  headless ok "Day deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","👣 Daily Step Count\n• Hike\n• Rainy\n• Park walk\n• Office day"]]
 toggle button={"id":"s4","v":true} native=[["haptic",null]]
   /days/3/goal = false
   /view/list/0/goal = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

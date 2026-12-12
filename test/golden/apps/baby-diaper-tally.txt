@@ -1,7 +1,7 @@
 # baby-diaper-tally — Nappy Tally
 
 ## data
-start #1465b324d3 changes:[3] draft:object ui:object view:object
+start #6d0a64a9ff changes:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#dfb72be624
 computed /view/s/count = 3
 computed /view/s/total = 7
@@ -11,7 +11,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Wet","value":5},{"label":"Both","value":2}]
 reload same; reopen same
 without /changes: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,11 +84,11 @@ bump button={"id":"s1","v":3} native=[["haptic",null]]
   /view/list/0/count = 4
   /view/s/avg = 2.7
   /view/s/total = 8
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧷 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/count = 3
   /draft/date = "2026-12-01"
@@ -97,14 +97,14 @@ edit button={"id":"s1"} →edit
   /draft/name = "Morning"
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Change deleted"]
-  headless ok "Change deleted" unchanged
+  headless ok "Change deleted" #67e19d7b69
 save button={} toast=["Type is required"]
-  headless ok "Type is required" unchanged
+  headless ok "Type is required" #67e19d7b69
 share button={} native=[["share","🧷 Nappy Tally\n• Morning\n• Afternoon\n• Night"]]
 
 ## expressions ×21

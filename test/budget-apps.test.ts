@@ -116,8 +116,9 @@ describe.each([
 
   it("reports: by category, by month, income less spending and net worth", async () => {
     const a = open(id, { name: "", text: "" });
-    for (const k of ["bycat", "spent", "income", "net", "worth"]) expect((a.v(`view/rep/${k}`) as Row[]).length, k).toBeGreaterThan(0);
-    expect((a.v("view/rep/worth") as Row[]).at(-1)!.value).toBe(a.v("view/s/worth"));
+    for (const k of id === "money" ? ["bycat", "spent", "income", "net"] : ["bycat", "spent", "income", "net", "worth"]) expect((a.v(`view/rep/${k}`) as Row[]).length, k).toBeGreaterThan(0);
+    if (id === "money") expect((a.v("view/worthplot") as Row[]).at(-1)!.net).toBe(a.v("view/s/worth")); // the net-worth line is the monthly snapshots, ending at today's figure
+    else expect((a.v("view/rep/worth") as Row[]).at(-1)!.value).toBe(a.v("view/s/worth"));
     await a.set("/ui/rng", ["six"]);
     expect(Number(a.v("view/rep/s/out"))).toBeGreaterThanOrEqual(Number((a.v("view/rep/spent") as Row[]).at(-1)!.value));
     expect(a.rt.failures).toEqual([]);

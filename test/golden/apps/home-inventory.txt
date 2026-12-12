@@ -1,7 +1,7 @@
 # home-inventory — Home Inventory
 
 ## data
-start #825ded0083 belongings:[3] draft:object ui:object view:object
+start #62c8fb5805 belongings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","insured":false,"name":"Bike","room":"Gara…#ded830de54
 computed /view/s/count = 3
 computed /view/s/total = 2250
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Living","value":600},{"label":"Garage","val…#fe01e6b303
 reload same; reopen same
 without /belongings: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/id = "s2"
@@ -96,16 +96,16 @@ edit button={"id":"s2"} →edit
   /draft/room = "Garage"
   /draft/value = 450
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Belonging deleted"]
-  headless ok "Belonging deleted" unchanged
+  headless ok "Belonging deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🏠 Home Inventory\n• Bike\n• Laptop\n• TV"]]
@@ -113,7 +113,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /belongings/1/insured = true
   /view/list/0/insured = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["🏠 Hom…#f7840a5f40 → "🏠 Home Inventory\n• Bike\n• Laptop\n• TV"

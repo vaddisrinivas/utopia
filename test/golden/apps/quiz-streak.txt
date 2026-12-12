@@ -1,13 +1,13 @@
 # quiz-streak — Quiz Streak
 
 ## data
-start #acedf70e35 qs:[20] rounds:[3] ui:object view:object
+start #b57b6e6097 qs:[20] rounds:[3] ui:object view:object $me:object
 computed /view/q = {"a":["Mars","Neptune","Saturn","Jupiter"],"ans":"Satu…#c2782b56a4
 computed /view/right = false
 computed /view/avg = 7.3
 reload same; reopen same
 without /qs: filled
-migrate 0→1: /$golden = 17; /$version = 1
+migrate 0→1: /$golden = 21; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -49,12 +49,12 @@ newer data kept: 2
 answer button={"t":"Mars"} native=[["haptic",null]]
   /ui/asked = 1
   /ui/picked = "Mars"
-  headless ok "Done" #981d454d78
+  headless ok "Done" #b4ff703600
 next button={} toast=["Pick an answer first"]
-  headless ok "Pick an answer first" unchanged
+  headless ok "Pick an answer first" #67e19d7b69
 share button={} native=[["share","Quiz Streak: best streak 4 🔥 — beat that!"]]
 shuffle button={} toast=["New round of 10"]
-  headless ok "New round of 10" #ca49f2dea7
+  headless ok "New round of 10" #b3d0d5ea22
 
 ## expressions ×19
 {"@call":"eq","args":{"a":{"@path":"/$even…#21d6009eeb → false

@@ -1,7 +1,7 @@
 # story-mystery — Who Took the Cake
 
 ## data
-start #eb2a90ecdc sessions:[0] moves:[0] scenes:[7] choices:[12] draft:object ui:object view:object $session:object
+start #cdb34f01bc sessions:[0] moves:[0] scenes:[7] choices:[12] draft:object ui:object view:object $me:object $session:object
 computed /view/cur = ∅
 computed /view/live = {"accepted":[],"done":false,"label":"Choose","last":nu…#e5840f94bc
 computed /view/s = {"accepted":[],"done":false,"label":"Choose","last":nu…#e5840f94bc
@@ -15,7 +15,7 @@ computed /view/opts = [{"gives":"","id":"m1-1","label":"Question Dana","need…#
 computed /view/end = false
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 52; /$version = 1
+migrate 0→1: /$golden = 56; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -113,20 +113,20 @@ branch button={} toast=["Branched: the first session is untouched"]
   /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"b11803582","nam…#50106cc416
   /view/live/sid = "b11803582"
   /view/s/sid = "b11803582"
-  headless ok "Branched: the first session is untouched" #38ff32d20d
+  headless ok "Branched: the first session is untouched" #ea5f63746d
 choose button={"gives":"","to":"m2"} native=[["haptic",null]]
   /moves = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"m2",…#63658d6289
   /view/live/rejected = [{"by":"","id":"-1-","why":"not a player"}]
   /view/mine = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"m2",…#63658d6289
   /view/nrej = 1
   /view/s/rejected = [{"by":"","id":"-1-","why":"not a player"}]
-  headless ok "Done" #ff37d4f35c
+  headless ok "Done" #3f02529cd2
 close button={}
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 delChoice button={"id":"m1-1"}
   /choices = [{"gives":"window","id":"m1-2","label":"Check the wind…#1b56f3df56
   /view/opts = [{"gives":"window","id":"m1-2","label":"Check the wind…#e69e7b549c
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 delScene button={"id":"m1"}
   /scenes = [{"alt":"","altIf":"","id":"m2","text":"Dana says she …#b8bafbb7b4
   /view/opts = [{"gives":"window","id":"m2-1","label":"Check the wind…#cdac1c0f6c
@@ -134,27 +134,27 @@ delScene button={"id":"m1"}
   /view/scene/text = "Dana says she was at the sink. There is flour on her …#3d01809f7d
   /view/scene/title = "Dana"
   /view/text = "Dana says she was at the sink. There is flour on her …#3d01809f7d
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 editScene button={"id":"m1"}
   /draft/sc/alt = ""
   /draft/sc/altIf = ""
   /draft/sc/id = "m1"
   /draft/sc/text = "The birthday cake is gone. Three people were in the k…#64c3f9d324
   /draft/sc/title = "The empty plate"
-  headless ok "Done" #fca8d1e966
+  headless ok "Done" #2e936a8b71
 exportAll button={} native=[["shareFile",{"name":"story-mystery-all.jsonl","text":"\n"}]]
 exportOne button={} native=[["shareFile",{"name":"story-mystery-session.jsonl","text":"\n"}]]
 now button={}
-  headless ok "Done" #2a882c84e2
+  headless ok "Done" #e8f80509f6
 open args={} →play
   /ui/sid = ∅
-  headless ok "Done" #ca4bda1afa
+  headless ok "Done" #75c689d23f
 saveChoice button={}
   /choices = [{"gives":"","id":"m1-1","label":"Question Dana","need…#a45c9bc490
-  headless ok "Done" #6334e5b3a9
+  headless ok "Done" #be16559f0f
 saveScene button={}
   /scenes = [{"alt":"","altIf":"","id":"m1","text":"The birthday c…#a11e9485d0
-  headless ok "Done" #575b51e08c
+  headless ok "Done" #4ad1196894
 start button={} →play native=[["haptic",null]]
   /draft/id = "g649201109"
   /draft/seed = "649201109"
@@ -171,10 +171,10 @@ start button={} →play native=[["haptic",null]]
   /view/s/seed = "649201109"
   /view/s/sid = "g649201109"
   /view/s/waiting/0 = "Ann"
-  headless ok "Done" #ee65c1abab
+  headless ok "Done" #761afb4fcf
 view args={}
   /ui/at = ∅
-  headless ok "Done" #37f3dd512f
+  headless ok "Done" #0aefec0c1d
 
 ## expressions ×39
 {"@call":"concat","args":{"values":["",{"@…#b870d5eb4d → "430051134"

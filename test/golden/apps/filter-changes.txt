@@ -1,7 +1,7 @@
 # filter-changes — Filter Changes
 
 ## data
-start #9b143c8889 filters:[3] draft:object ui:object view:object
+start #b48133f9f8 filters:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"due":"2026-11-28","id":"s2","kind":"Fr…#24ad8ccbbe
 computed /view/s/count = 3
 computed /view/s/done = 0
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"HVAC","value":1},{"label":"Fridge","value":…#8bb207c2b5
 reload same; reopen same
 without /filters: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌬️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/due = "2026-11-28"
   /draft/id = "s2"
@@ -85,20 +85,20 @@ edit button={"id":"s2"} →edit
   /draft/name = "Fridge water filter"
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Filter deleted"]
-  headless ok "Filter deleted" unchanged
+  headless ok "Filter deleted" #67e19d7b69
 save button={} toast=["Filter is required"]
-  headless ok "Filter is required" unchanged
+  headless ok "Filter is required" #67e19d7b69
 share button={} native=[["share","🌬️ Filter Changes\n• Fridge water filter\n• Furnace filter\n• Hood grease filter"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /filters/1/done = true
   /view/list/0/done = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

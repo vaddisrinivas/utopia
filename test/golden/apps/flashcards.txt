@@ -1,7 +1,7 @@
 # flashcards — Flashcard Deck
 
 ## data
-start #f787374d16 cards:[8] decks:[4] reviews:[30] draft:object quiz:object ui:object view:object
+start #f83a7a9de9 cards:[8] decks:[4] reviews:[30] draft:object quiz:object ui:object view:object $me:object
 computed /view/gf = ""
 computed /view/list = [{"answer":"Lima","deck":"Geography","due":"2026-12-10…#3767c8e34b
 computed /view/due = []
@@ -16,7 +16,7 @@ computed /view/byGroup = [{"label":"Science","value":3},{"label":"History","val�
 computed /view/byLevel = [{"label":"0","value":2},{"label":"1","value":1},{"lab…#56e813d054
 reload same; reopen same
 without /cards: filled
-migrate 0→1: /$golden = 38; /$version = 1
+migrate 0→1: /$golden = 42; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -160,21 +160,21 @@ newer data kept: 2
 
 ## actions
 add_group button={} toast=["Type a deck name"]
-  headless ok "Type a deck name" unchanged
+  headless ok "Type a deck name" #67e19d7b69
 again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#203066f355
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #596aae9387
+  headless ok "All done for now 🎉" #685ab71ac0
 ahead button={} toast=["Studying ahead: every card counts"]
   /ui/ahead = true
   /view/cur = {"answer":"Augustus","deck":"History","due":"2026-12-0…#1ae0ff9d8f
   /view/due = [{"answer":"Augustus","deck":"History","due":"2026-12-…#6e2c1ebf7d
-  headless ok "Studying ahead: every card counts" #ef0b74b898
+  headless ok "Studying ahead: every card counts" #383b037935
 all_groups button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/answer = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -183,7 +183,7 @@ easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #4aa82a5210
+  headless ok "All done for now 🎉" #5c41003506
 edit button={"id":"s6"} →edit
   /draft/answer = "Lima"
   /draft/deck = "Geography"
@@ -194,15 +194,15 @@ edit button={"id":"s6"} →edit
   /draft/question = "Capital of Peru?"
   /draft/seen = ""
   /ui/editing = "s6"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#cde33228f2
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #dd47023e87
+  headless ok "All done for now 🎉" #45bc723f4d
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 quiz button={} →quiz
@@ -216,7 +216,7 @@ quiz button={} →quiz
   /quiz/q/photo = ""
   /quiz/q/question = "Capital of Peru?"
   /quiz/q/seen = ""
-  headless ok "Done" #1c53559f3c
+  headless ok "Done" #831817f728
 quiz_next button={}
   /quiz/opts = [{"answer":"Mitochondria","deck":"Science","due":"2026…#712993e0d3
   /quiz/q/answer = "About 300,000 km/s"
@@ -228,7 +228,7 @@ quiz_next button={}
   /quiz/q/photo = ""
   /quiz/q/question = "Speed of light?"
   /quiz/q/seen = ""
-  headless ok "Done" #d8964d1b13
+  headless ok "Done" #dbe868c09c
 quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /quiz/picked = ∅
   /quiz/right = 1
@@ -237,20 +237,20 @@ quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "✗ It's “”" #ae7877bfb9
+  headless ok "✗ It's “”" #fd968a5e3f
 remove button={} toast=["Card deleted"]
-  headless ok "Card deleted" unchanged
+  headless ok "Card deleted" #67e19d7b69
 save button={} toast=["Write the question first"]
-  headless ok "Write the question first" unchanged
+  headless ok "Write the question first" #67e19d7b69
 say button={"text":"Capital of Peru?"} native=[["speak","Capital of Peru?"]]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 share button={} native=[["share","🃏 Flashcard Deck\n• Capital of Peru? — Lima\n• Chemical symbol for gold? — Au\n• First emperor of Rome? — Augustus\n• Longest river…#2608b4f21f
   /ui/out = "🃏 Flashcard Deck\n• Capital of Peru? — Lima\n• Chemic…#7ff9b6cdf1
 show button={}
   /ui/shown = true
-  headless ok "Done" #6f094c71f4
+  headless ok "Done" #3d630ad9f6
 study button={} →study
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×57
 {"@call":"addDays","args":{"date":{"@call"…#07280a0286 → "2026-03-14"

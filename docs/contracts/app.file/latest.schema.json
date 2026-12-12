@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://apps.thetechcruise.com/contracts/app.file/1.14.0.schema.json",
+  "$id": "https://apps.thetechcruise.com/contracts/app.file/1.15.0.schema.json",
   "title": "Utopia app file (v1)",
   "description": "One .utopia.json file: an A2UI v1.0 sample-shaped screen file (name, description, messages) plus a utopia block. The schema checks the shape; Utopia's check() (src/utopia/package.ts) also checks what a schema can't: component references, data paths, computed loops, size limits and nesting depth. Keys and enums here are as strict as lint() and the catalog gate; install itself still opens a newer file with keys it doesn't know.",
   "type": "object",
@@ -476,6 +476,82 @@
             }
           },
           "description": "The app's own functions: name → {params, body}; call one like a built-in, the body reads its arguments at /$arg/<param>."
+        },
+        "settings": {
+          "type": "array",
+          "maxItems": 40,
+          "description": "The app's own options, drawn on its settings page in the shell's style. Each writes its value at a data path.",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "type",
+              "path"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "switch",
+                  "choice",
+                  "number",
+                  "text",
+                  "time"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/."
+              },
+              "default": {},
+              "options": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "label",
+                        "value"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "hint": {
+                "type": "string"
+              },
+              "run": {
+                "type": "string"
+              }
+            }
+          }
         },
         "widget": {
           "type": "array",

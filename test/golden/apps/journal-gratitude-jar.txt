@@ -1,14 +1,14 @@
 # journal-gratitude-jar — Gratitude Jar
 
 ## data
-start #18898924e7 entries:[3] draft:object ui:object view:object
+start #625263cfa6 entries:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-03","id":"s3","thing":"Sunny commute…#f4d6f86b48
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/week = 3
 reload same; reopen same
 without /entries: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -70,7 +70,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🫙 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-03"
   /draft/id = "s3"
@@ -78,14 +78,14 @@ edit button={"id":"s3"} →edit
   /draft/thing = "Sunny commute"
   /draft/who = "Self"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" unchanged
+  headless ok "Entry deleted" #67e19d7b69
 save button={} toast=["Grateful for is required"]
-  headless ok "Grateful for is required" unchanged
+  headless ok "Grateful for is required" #67e19d7b69
 share button={} native=[["share","🫙 Gratitude Jar\n• Sunny commute\n• Sister called\n• Warm coffee"]]
 
 ## expressions ×16

@@ -1,7 +1,7 @@
 # seed-stash — Seed Stash
 
 ## data
-start #42ded39e72 packets:[3] draft:object ui:object view:object
+start #2bc48d1f16 packets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"expires":"2027-01-15","id":"s2","kind":"Herb","name…#b48e3722dd
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Veg","value":2},{"label":"Herb","value":1},…#9a5e042ec9
 reload same; reopen same
 without /packets: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌰 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/expires = "2027-01-15"
   /draft/id = "s2"
@@ -84,14 +84,14 @@ edit button={"id":"s2"} →edit
   /draft/packets = 1
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/expires = "2026-03-14"
-  headless ok "Done" #8bc829d113
+  headless ok "Done" #14304fa49c
 remove button={} toast=["Packet deleted"]
-  headless ok "Packet deleted" unchanged
+  headless ok "Packet deleted" #67e19d7b69
 save button={} toast=["Seed is required"]
-  headless ok "Seed is required" unchanged
+  headless ok "Seed is required" #67e19d7b69
 share button={} native=[["share","🌰 Seed Stash\n• Basil\n• Tomato Moneymaker\n• Sweet pea"]]
 
 ## expressions ×19

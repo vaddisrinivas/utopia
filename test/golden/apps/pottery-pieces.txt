@@ -1,14 +1,14 @@
 # pottery-pieces — Pottery Pieces
 
 ## data
-start #0c88b78bbc pieces:[3] draft:object ui:object view:object
+start #e79d26c16d pieces:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"gift":true,"glaze":"Shino","id":"s2","piece":"Mug",…#05e5d7bcaf
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Glazed","value":1},{"label":"Bisque","value…#5caedba402
 reload same; reopen same
 without /pieces: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,7 +69,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/gift = true
   /draft/glaze = "Shino"
@@ -77,19 +77,19 @@ edit button={"id":"s2"} →edit
   /draft/piece = "Mug"
   /draft/stage = "Bisque"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Piece deleted"]
-  headless ok "Piece deleted" unchanged
+  headless ok "Piece deleted" #67e19d7b69
 save button={} toast=["Piece is required"]
-  headless ok "Piece is required" unchanged
+  headless ok "Piece is required" #67e19d7b69
 share button={} native=[["share","🏺 Pottery Pieces\n• Mug\n• Tea bowl\n• Vase"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /pieces/1/gift = false
   /view/list/0/gift = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🏺 Pot…#5ee38f6726 → "🏺 Pottery Pieces\n• Mug\n• Tea bowl\n• Vase"

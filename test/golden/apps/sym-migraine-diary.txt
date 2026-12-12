@@ -1,7 +1,7 @@
 # sym-migraine-diary — Migraine Diary
 
 ## data
-start #92c8d07795 attacks:[3] draft:object ui:object view:object
+start #714ddf103a attacks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-08","hours":10,"id":"s3","level":9,"…#4a453d1aa8
 computed /view/s/count = 3
 computed /view/s/total = 19
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 19
 reload same; reopen same
 without /attacks: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⚡ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-08"
   /draft/hours = 10
@@ -92,20 +92,20 @@ edit button={"id":"s3"} →edit
   /draft/name = "Weather change"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Attack deleted"]
-  headless ok "Attack deleted" unchanged
+  headless ok "Attack deleted" #67e19d7b69
 save button={} toast=["Trigger is required"]
-  headless ok "Trigger is required" unchanged
+  headless ok "Trigger is required" #67e19d7b69
 share button={} native=[["share","⚡ Migraine Diary\n• Weather change\n• Bright light\n• Skipped meal"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /attacks/2/med = false
   /view/list/0/med = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

@@ -1,14 +1,14 @@
 # pin-lists — Pin Lists
 
 ## data
-start #772a164d9b pins:[3] draft:object ui:object view:object
+start #3fa5e8ee1d pins:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"city":"Austin","id":"s2","list":"Brunch","name":"Pa…#c4178c4b5f
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Date night","value":1},{"label":"Brunch","v…#6901c67ff4
 reload same; reopen same
 without /pins: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -71,26 +71,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/city = "Austin"
   /draft/id = "s2"
   /draft/list = "Brunch"
   /draft/name = "Pancake house"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Pin deleted"]
-  headless ok "Pin deleted" unchanged
+  headless ok "Pin deleted" #67e19d7b69
 save button={} toast=["Place is required"]
-  headless ok "Place is required" unchanged
+  headless ok "Place is required" #67e19d7b69
 share button={} native=[["share","📌 Pin Lists\n• Pancake house\n• Skyline deck\n• Wine bar"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /pins/1/visited = true
   /view/list/0/visited = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

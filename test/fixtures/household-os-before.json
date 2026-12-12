@@ -1,0 +1,818 @@
+{
+ "settings": {
+  "family": "The Marlow house",
+  "nextCode": 5,
+  "month": "2026-12"
+ },
+ "members": [
+  {
+   "id": "m1",
+   "name": "Asha",
+   "order": 1,
+   "points": 40,
+   "color": "#0f766e",
+   "kid": false
+  },
+  {
+   "id": "m2",
+   "name": "Dev",
+   "order": 2,
+   "points": 55,
+   "color": "#2563eb",
+   "kid": false
+  },
+  {
+   "id": "m3",
+   "name": "Mira",
+   "order": 3,
+   "points": 70,
+   "color": "#c026d3",
+   "kid": true
+  },
+  {
+   "id": "m4",
+   "name": "Kabir",
+   "order": 4,
+   "points": 25,
+   "color": "#ea580c",
+   "kid": true
+  }
+ ],
+ "accounts": [
+  {
+   "id": "a1",
+   "name": "Joint checking",
+   "kind": "Checking",
+   "balance": 4280.5,
+   "owner": "Shared"
+  },
+  {
+   "id": "a2",
+   "name": "Family savings",
+   "kind": "Savings",
+   "balance": 9150,
+   "owner": "Shared"
+  },
+  {
+   "id": "a3",
+   "name": "Pocket cash",
+   "kind": "Cash",
+   "balance": 120,
+   "owner": "Shared"
+  }
+ ],
+ "txns": [
+  {
+   "id": "t1",
+   "date": "2026-12-01",
+   "what": "Salary",
+   "amount": 3800,
+   "account": "a1",
+   "cat": "Income",
+   "kind": "Income",
+   "who": "Asha",
+   "month": "2026-12"
+  },
+  {
+   "id": "t2",
+   "date": "2026-12-02",
+   "what": "Groceries",
+   "amount": 96.4,
+   "account": "a1",
+   "cat": "Food",
+   "kind": "Expense",
+   "who": "Asha",
+   "month": "2026-12"
+  },
+  {
+   "id": "t3",
+   "date": "2026-12-03",
+   "what": "Bus passes",
+   "amount": 42,
+   "account": "a1",
+   "cat": "Transport",
+   "kind": "Expense",
+   "who": "Dev",
+   "month": "2026-12"
+  },
+  {
+   "id": "t4",
+   "date": "2026-12-05",
+   "what": "School trip",
+   "amount": 35,
+   "account": "a1",
+   "cat": "Kids",
+   "kind": "Expense",
+   "who": "Asha",
+   "month": "2026-12"
+  },
+  {
+   "id": "t5",
+   "date": "2026-12-06",
+   "what": "Groceries",
+   "amount": 74.2,
+   "account": "a1",
+   "cat": "Food",
+   "kind": "Expense",
+   "who": "Dev",
+   "month": "2026-12"
+  },
+  {
+   "id": "t6",
+   "date": "2026-12-07",
+   "what": "Electric bill",
+   "amount": 88.9,
+   "account": "a1",
+   "cat": "Home",
+   "kind": "Expense",
+   "who": "Asha",
+   "month": "2026-12"
+  },
+  {
+   "id": "t7",
+   "date": "2026-12-08",
+   "what": "Cinema night",
+   "amount": 31,
+   "account": "a3",
+   "cat": "Fun",
+   "kind": "Expense",
+   "who": "Dev",
+   "month": "2026-12"
+  },
+  {
+   "id": "t8",
+   "date": "2026-12-10",
+   "what": "Pharmacy",
+   "amount": 18.75,
+   "account": "a1",
+   "cat": "Health",
+   "kind": "Expense",
+   "who": "Asha",
+   "month": "2026-12"
+  },
+  {
+   "id": "t9",
+   "date": "2026-12-11",
+   "what": "Groceries",
+   "amount": 61.3,
+   "account": "a1",
+   "cat": "Food",
+   "kind": "Expense",
+   "who": "Asha",
+   "month": "2026-12"
+  },
+  {
+   "id": "t10",
+   "date": "2026-11-28",
+   "what": "Groceries",
+   "amount": 88.1,
+   "account": "a1",
+   "cat": "Food",
+   "kind": "Expense",
+   "who": "Asha",
+   "month": "2026-11"
+  },
+  {
+   "id": "t11",
+   "date": "2026-11-20",
+   "what": "Internet",
+   "amount": 45,
+   "account": "a1",
+   "cat": "Home",
+   "kind": "Expense",
+   "who": "Asha",
+   "month": "2026-11"
+  }
+ ],
+ "budgets": [
+  {
+   "id": "b1",
+   "cat": "Food",
+   "limit": 520
+  },
+  {
+   "id": "b2",
+   "cat": "Home",
+   "limit": 260
+  },
+  {
+   "id": "b3",
+   "cat": "Transport",
+   "limit": 120
+  },
+  {
+   "id": "b4",
+   "cat": "Kids",
+   "limit": 150
+  },
+  {
+   "id": "b5",
+   "cat": "Fun",
+   "limit": 100
+  },
+  {
+   "id": "b6",
+   "cat": "Health",
+   "limit": 80
+  }
+ ],
+ "bills": [
+  {
+   "id": "bl1",
+   "name": "Rent",
+   "amount": 1650,
+   "next": "2026-12-15",
+   "every": "month",
+   "account": "a1",
+   "cat": "Home"
+  },
+  {
+   "id": "bl2",
+   "name": "Internet",
+   "amount": 45,
+   "next": "2026-12-20",
+   "every": "month",
+   "account": "a1",
+   "cat": "Home"
+  },
+  {
+   "id": "bl3",
+   "name": "Electric",
+   "amount": 88.9,
+   "next": "2027-01-07",
+   "every": "month",
+   "account": "a1",
+   "cat": "Home"
+  },
+  {
+   "id": "bl4",
+   "name": "Swim club",
+   "amount": 60,
+   "next": "2026-12-13",
+   "every": "week",
+   "account": "a1",
+   "cat": "Kids"
+  },
+  {
+   "id": "bl5",
+   "name": "Car insurance",
+   "amount": 540,
+   "next": "2027-03-02",
+   "every": "year",
+   "account": "a2",
+   "cat": "Transport"
+  }
+ ],
+ "chores": [
+  {
+   "id": "ch1",
+   "title": "Take out the bins",
+   "who": "m1",
+   "every": "week",
+   "points": 10,
+   "next": "2026-12-12"
+  },
+  {
+   "id": "ch2",
+   "title": "Wash up after dinner",
+   "who": "m3",
+   "every": "day",
+   "points": 5,
+   "next": "2026-12-12"
+  },
+  {
+   "id": "ch3",
+   "title": "Vacuum the living room",
+   "who": "m2",
+   "every": "week",
+   "points": 15,
+   "next": "2026-12-14"
+  },
+  {
+   "id": "ch4",
+   "title": "Water the plants",
+   "who": "m4",
+   "every": "week",
+   "points": 8,
+   "next": "2026-12-13"
+  },
+  {
+   "id": "ch5",
+   "title": "Clean the bathroom",
+   "who": "m1",
+   "every": "week",
+   "points": 20,
+   "next": "2026-12-16"
+  }
+ ],
+ "chorelog": [
+  {
+   "id": "cl1",
+   "chore": "Take out the bins",
+   "who": "Asha",
+   "date": "2026-12-05",
+   "points": 10
+  },
+  {
+   "id": "cl2",
+   "chore": "Wash up after dinner",
+   "who": "Mira",
+   "date": "2026-12-11",
+   "points": 5
+  },
+  {
+   "id": "cl3",
+   "chore": "Vacuum the living room",
+   "who": "Dev",
+   "date": "2026-12-07",
+   "points": 15
+  },
+  {
+   "id": "cl4",
+   "chore": "Water the plants",
+   "who": "Kabir",
+   "date": "2026-12-06",
+   "points": 8
+  }
+ ],
+ "rewards": [
+  {
+   "id": "rw1",
+   "title": "Pick the movie",
+   "cost": 30
+  },
+  {
+   "id": "rw2",
+   "title": "Extra screen time",
+   "cost": 40
+  },
+  {
+   "id": "rw3",
+   "title": "Choose dinner",
+   "cost": 50
+  }
+ ],
+ "recipes": [
+  {
+   "id": "r1",
+   "title": "Chickpea curry",
+   "serves": 4,
+   "minutes": 35,
+   "tags": "veg",
+   "steps": "1. Soften the onion.\n2. Add spices, tomatoes and chickpeas.\n3. Simmer 20 minutes.\n4. Serve with rice."
+  },
+  {
+   "id": "r2",
+   "title": "Veggie pasta",
+   "serves": 4,
+   "minutes": 25,
+   "tags": "veg",
+   "steps": "1. Boil the pasta.\n2. Fry the vegetables.\n3. Toss together with sauce."
+  },
+  {
+   "id": "r3",
+   "title": "Lentil soup",
+   "serves": 6,
+   "minutes": 40,
+   "tags": "veg, batch",
+   "steps": "1. Sweat onion and carrot.\n2. Add lentils and stock.\n3. Cook 30 minutes and blend half."
+  }
+ ],
+ "ingredients": [
+  {
+   "id": "g1",
+   "recipe": "r1",
+   "name": "Chickpeas",
+   "qty": 2,
+   "unit": "tins"
+  },
+  {
+   "id": "g2",
+   "recipe": "r1",
+   "name": "Onion",
+   "qty": 2,
+   "unit": "pcs"
+  },
+  {
+   "id": "g3",
+   "recipe": "r1",
+   "name": "Rice",
+   "qty": 300,
+   "unit": "g"
+  },
+  {
+   "id": "g4",
+   "recipe": "r1",
+   "name": "Tomatoes",
+   "qty": 4,
+   "unit": "pcs"
+  },
+  {
+   "id": "g5",
+   "recipe": "r2",
+   "name": "Pasta",
+   "qty": 400,
+   "unit": "g"
+  },
+  {
+   "id": "g6",
+   "recipe": "r2",
+   "name": "Tomatoes",
+   "qty": 4,
+   "unit": "pcs"
+  },
+  {
+   "id": "g7",
+   "recipe": "r2",
+   "name": "Courgette",
+   "qty": 2,
+   "unit": "pcs"
+  },
+  {
+   "id": "g8",
+   "recipe": "r3",
+   "name": "Red lentils",
+   "qty": 300,
+   "unit": "g"
+  },
+  {
+   "id": "g9",
+   "recipe": "r3",
+   "name": "Onion",
+   "qty": 1,
+   "unit": "pcs"
+  },
+  {
+   "id": "g10",
+   "recipe": "r3",
+   "name": "Carrots",
+   "qty": 3,
+   "unit": "pcs"
+  }
+ ],
+ "pantry": [
+  {
+   "id": "p1",
+   "name": "Rice",
+   "qty": 1500,
+   "unit": "g",
+   "min": 500,
+   "where": "Cupboard",
+   "low": false
+  },
+  {
+   "id": "p2",
+   "name": "Pasta",
+   "qty": 200,
+   "unit": "g",
+   "min": 400,
+   "where": "Cupboard",
+   "low": true
+  },
+  {
+   "id": "p3",
+   "name": "Onion",
+   "qty": 4,
+   "unit": "pcs",
+   "min": 2,
+   "where": "Basket",
+   "low": false
+  },
+  {
+   "id": "p4",
+   "name": "Chickpeas",
+   "qty": 1,
+   "unit": "tins",
+   "min": 2,
+   "where": "Cupboard",
+   "low": true
+  },
+  {
+   "id": "p5",
+   "name": "Red lentils",
+   "qty": 600,
+   "unit": "g",
+   "min": 300,
+   "where": "Cupboard",
+   "low": false
+  },
+  {
+   "id": "p6",
+   "name": "Milk",
+   "qty": 2,
+   "unit": "l",
+   "min": 2,
+   "where": "Fridge",
+   "low": false
+  }
+ ],
+ "meals": [
+  {
+   "id": "ml1",
+   "date": "2026-12-12",
+   "slot": "Dinner",
+   "recipe": "r2",
+   "title": "Veggie pasta"
+  },
+  {
+   "id": "ml2",
+   "date": "2026-12-13",
+   "slot": "Dinner",
+   "recipe": "r1",
+   "title": "Chickpea curry"
+  },
+  {
+   "id": "ml3",
+   "date": "2026-12-14",
+   "slot": "Dinner",
+   "recipe": "r3",
+   "title": "Lentil soup"
+  },
+  {
+   "id": "ml4",
+   "date": "2026-12-12",
+   "slot": "Lunch",
+   "recipe": "",
+   "title": "Sandwiches"
+  }
+ ],
+ "shopping": [
+  {
+   "id": "s1",
+   "name": "Bread",
+   "qty": 2,
+   "unit": "loaves",
+   "got": false,
+   "src": "manual"
+  },
+  {
+   "id": "s2",
+   "name": "Bananas",
+   "qty": 6,
+   "unit": "pcs",
+   "got": true,
+   "src": "manual"
+  }
+ ],
+ "items": [
+  {
+   "id": "i1",
+   "name": "Washing machine",
+   "room": "Utility",
+   "value": 540,
+   "bought": "2025-03-14",
+   "warranty": "2027-03-14",
+   "code": "HH-0001",
+   "serial": "WM-48121",
+   "photo": ""
+  },
+  {
+   "id": "i2",
+   "name": "Laptop",
+   "room": "Study",
+   "value": 980,
+   "bought": "2025-11-02",
+   "warranty": "2026-12-30",
+   "code": "HH-0002",
+   "serial": "LT-77310",
+   "photo": ""
+  },
+  {
+   "id": "i3",
+   "name": "Bicycle",
+   "room": "Garage",
+   "value": 260,
+   "bought": "2024-06-20",
+   "warranty": "2026-06-20",
+   "code": "HH-0003",
+   "serial": "BK-9904",
+   "photo": ""
+  },
+  {
+   "id": "i4",
+   "name": "Television",
+   "room": "Living room",
+   "value": 620,
+   "bought": "2026-02-10",
+   "warranty": "2028-02-10",
+   "code": "HH-0004",
+   "serial": "TV-30177",
+   "photo": ""
+  }
+ ],
+ "events": [
+  {
+   "id": "ev1",
+   "title": "Parent evening",
+   "date": "2026-12-16",
+   "time": "18:30",
+   "who": "Asha, Dev",
+   "place": "School hall"
+  },
+  {
+   "id": "ev2",
+   "title": "Swim gala",
+   "date": "2026-12-19",
+   "time": "09:00",
+   "who": "Mira",
+   "place": "Leisure centre"
+  },
+  {
+   "id": "ev3",
+   "title": "Grandparents visit",
+   "date": "2026-12-24",
+   "time": "12:00",
+   "who": "Everyone",
+   "place": "Home"
+  },
+  {
+   "id": "ev4",
+   "title": "Dentist",
+   "date": "2026-12-14",
+   "time": "15:00",
+   "who": "Kabir",
+   "place": "High Street"
+  }
+ ],
+ "nav": [
+  {
+   "id": "home",
+   "label": "Home",
+   "to": "home"
+  },
+  {
+   "id": "money",
+   "label": "Money",
+   "to": "money"
+  },
+  {
+   "id": "chores",
+   "label": "Chores",
+   "to": "chores"
+  },
+  {
+   "id": "meals",
+   "label": "Meals",
+   "to": "meals"
+  },
+  {
+   "id": "pantry",
+   "label": "Pantry",
+   "to": "pantry"
+  },
+  {
+   "id": "shopping",
+   "label": "Shopping",
+   "to": "shopping"
+  },
+  {
+   "id": "inventory",
+   "label": "Things",
+   "to": "inventory"
+  },
+  {
+   "id": "calendar",
+   "label": "Calendar",
+   "to": "calendar"
+  },
+  {
+   "id": "family",
+   "label": "Family",
+   "to": "family"
+  }
+ ],
+ "draft": {
+  "txn": {
+   "what": "",
+   "amount": 0,
+   "kind": [
+    "Expense"
+   ],
+   "cat": [
+    "Food"
+   ],
+   "account": "",
+   "date": "",
+   "who": ""
+  },
+  "account": {
+   "name": "",
+   "kind": [
+    "Checking"
+   ],
+   "balance": 0,
+   "owner": ""
+  },
+  "budget": {
+   "cat": [
+    "Food"
+   ],
+   "limit": 0
+  },
+  "bill": {
+   "name": "",
+   "amount": 0,
+   "next": "",
+   "every": [
+    "week"
+   ],
+   "account": "",
+   "cat": [
+    "Food"
+   ]
+  },
+  "member": {
+   "name": "",
+   "order": 0,
+   "kid": false
+  },
+  "chore": {
+   "title": "",
+   "who": "",
+   "every": [
+    "day"
+   ],
+   "points": 0,
+   "next": ""
+  },
+  "recipe": {
+   "title": "",
+   "serves": 0,
+   "minutes": 0,
+   "tags": "",
+   "steps": ""
+  },
+  "meal": {
+   "date": "",
+   "slot": [
+    "Breakfast"
+   ],
+   "recipe": "",
+   "title": ""
+  },
+  "pantry": {
+   "name": "",
+   "qty": 0,
+   "unit": "",
+   "min": 0,
+   "where": [
+    "Fridge"
+   ]
+  },
+  "item": {
+   "name": "",
+   "room": [
+    "Living room"
+   ],
+   "value": 0,
+   "bought": "",
+   "warranty": "",
+   "serial": "",
+   "photo": "",
+   "code": ""
+  },
+  "event": {
+   "title": "",
+   "date": {
+    "@path": "/ui/day"
+   },
+   "time": "",
+   "who": "",
+   "place": ""
+  },
+  "ing": {
+   "name": "",
+   "qty": 1,
+   "unit": "pcs"
+  },
+  "shop": {
+   "name": "",
+   "qty": 1,
+   "unit": ""
+  }
+ },
+ "ui": {
+  "editing": {
+   "txn": "",
+   "account": "",
+   "budget": "",
+   "bill": "",
+   "member": "",
+   "chore": "",
+   "recipe": "",
+   "meal": "",
+   "pantry": "",
+   "item": "",
+   "event": ""
+  },
+  "day": "2026-12-12",
+  "recipe": "r1",
+  "item": "i1",
+  "cand": {},
+  "find": "",
+  "scan": "",
+  "qrf": "",
+  "rid": "",
+  "member": "m1"
+ }
+}

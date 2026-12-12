@@ -24,9 +24,10 @@ const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.ut
 it("the consent screen says which links would read nothing, and why", () => {
   const food = load("food");
   installed.set("food", { ...food, utopia: { ...food.utopia, shares: ["meals", "shopping"] } });
-  expect(linkProblems(load("my-day"))).toEqual({ "habits/habits": "install it to connect", "food/pantry": "Food doesn't share it" });
+  const OLD = Object.fromEntries(["todo-inbox-zero/tasks", "todo-daily-focus/tasks", "todo-someday-maybe/ideas", "todo-weekly-reset/chores", "planner-day-blocks/blocks", "plug-reminders/reminders"].map((k) => [k, "install it to connect"])); // My Day reads the apps it replaced, until they are gone
+  expect(linkProblems(load("my-day"))).toEqual({ "habits/habits": "install it to connect", "food/pantry": "Food doesn't share it", ...OLD });
   installed.set("food", food).set("habits", load("habits"));
-  expect(linkProblems(load("my-day"))).toEqual({});
+  expect(linkProblems(load("my-day"))).toEqual(OLD);
 });
 
 describe("My Day reads Food and Habits", () => {

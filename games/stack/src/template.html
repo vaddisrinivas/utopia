@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Stack: falling-block puzzles in 2D, 3D and AR. A game is one JSON file.">
+<title>Stack</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1 id="title">Stack</h1><span class="muted" id="tag"></span></div>
+    <div class="tools">
+      <div class="seg" id="views" role="tablist" aria-label="View"><button data-v="2d" class="on" role="tab">2D</button><button data-v="3d" role="tab">3D</button></div>
+      <span id="xr"></span>
+      <button class="btn" id="b-sound" aria-label="Sound">♪</button>
+      <button class="btn" id="b-menu" aria-label="Menu">☰</button>
+    </div>
+  </header>
+  <div class="phonebar">
+    <div class="card"><h3>Hold</h3><canvas class="mini" data-mini="hold"></canvas></div>
+    <div class="card"><h3>Score</h3><div class="stat" data-k="score">0</div></div>
+    <div class="card"><h3 data-k="goalname">Level</h3><div class="stat" data-k="goalval">1</div></div>
+    <div class="card"><h3>Next</h3><canvas class="mini" data-mini="n0"></canvas></div>
+  </div>
+  <aside class="side left">
+    <div class="card hold"><h3>Hold</h3><canvas class="mini" data-mini="hold"></canvas></div>
+    <div class="card"><h3>Score</h3><div class="stat" data-k="score">0</div><div class="row">Best <b data-k="best">0</b></div></div>
+    <div class="card"><div class="row">Level <b data-k="level">1</b></div><div class="row"><span data-k="clearname">Rows</span> <b data-k="clears">0</b></div><div class="row">Time <b data-k="time">0:00</b></div></div>
+  </aside>
+  <main class="well" id="well">
+    <canvas id="c2d" aria-label="The well"></canvas>
+    <div id="c3d" hidden></div>
+    <canvas id="opp" hidden aria-label="The other player's well"></canvas>
+    <div id="flash" aria-live="polite"></div>
+  </main>
+  <aside class="side right">
+    <div class="card"><h3>Next</h3><canvas class="mini" data-mini="n0"></canvas><canvas class="mini" data-mini="n1"></canvas><canvas class="mini" data-mini="n2"></canvas></div>
+    <div class="card" id="oppcard" hidden><h3 id="oppname">Opponent</h3><div class="row">Rubble sent <b data-k="oppsent">0</b></div></div>
+    <div class="card keys"><kbd>←</kbd> <kbd>→</kbd> move<br><kbd>↑</kbd> <kbd>X</kbd> turn · <kbd>Z</kbd> back<br><kbd>↓</kbd> soft · <kbd>Space</kbd> drop<br><kbd>C</kbd> hold · <kbd>P</kbd> pause</div>
+  </aside>
+  <div class="pad">
+    <button data-a="holdPiece" aria-label="Hold">⟲</button><button data-a="left" aria-label="Left">◀</button><button data-a="cw" aria-label="Turn">↻</button><button data-a="right" aria-label="Right">▶</button><button data-a="hard" aria-label="Drop">⤓</button>
+  </div>
+</div>
+<noscript>Stack needs JavaScript.</noscript>
+<script>/*SHIM*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

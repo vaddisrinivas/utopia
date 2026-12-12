@@ -1,7 +1,7 @@
 # tabletop-plays — Play Record
 
 ## data
-start #2081198439 plays:[3] draft:object ui:object view:object
+start #56e90ff378 plays:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-05","game":"Azul","id":"s3","players"…#00dd244a59
 computed /view/s/count = 3
 computed /view/s/total = 13
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 13
 reload same; reopen same
 without /plays: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -90,7 +90,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/day = "2026-12-05"
@@ -101,17 +101,17 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/winner = "Ben"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Play deleted"]
-  headless ok "Play deleted" unchanged
+  headless ok "Play deleted" #67e19d7b69
 save button={} toast=["Game is required"]
-  headless ok "Game is required" unchanged
+  headless ok "Game is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","📅 Play Record\n• Azul\n• Codenames\n• Wingspan"]]

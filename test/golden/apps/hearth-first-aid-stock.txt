@@ -1,7 +1,7 @@
 # hearth-first-aid-stock — First Aid Stock
 
 ## data
-start #62b7a78e7d items:[3] draft:object ui:object view:object
+start #8b52d3c615 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"expires":"2026-12-31","id":"s2","item":"Pain relief…#94cf15db55
 computed /view/s/count = 3
 computed /view/s/total = 33
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -93,7 +93,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🩹 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/expires = "2026-12-31"
@@ -104,17 +104,17 @@ edit button={"id":"s2"} →edit
   /draft/qty = 1
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/expires = "2026-03-14"
-  headless ok "Done" #8bc829d113
+  headless ok "Done" #14304fa49c
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🩹 First Aid Stock\n• Pain relief\n• Antiseptic\n• Bandages"]]
@@ -122,7 +122,7 @@ toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /items/1/low = false
   /view/list/0/low = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×28
 {"@call":"and","args":{"values":[{"@path":…#119ce6f416 → false

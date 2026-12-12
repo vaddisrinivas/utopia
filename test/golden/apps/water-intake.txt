@@ -1,7 +1,7 @@
 # water-intake — Water Intake
 
 ## data
-start #626714d4c1 drinks:[3] draft:object ui:object view:object
+start #8585675371 drinks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"glasses":2,"id":"s2","kind":"Tea","name":"Green tea…#96113affb8
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -9,7 +9,7 @@ computed /view/s/avg = 2
 computed /view/chart = [{"label":"Water","value":3},{"label":"Tea","value":2}…#9db7fb47ba
 reload same; reopen same
 without /drinks: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,22 +73,22 @@ bump button={"id":"s2","v":2} native=[["haptic",null]]
   /view/list/0/glasses = 3
   /view/s/avg = 2.3
   /view/s/total = 7
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/glasses = 2
   /draft/id = "s2"
   /draft/kind = "Tea"
   /draft/name = "Green tea"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Drink deleted"]
-  headless ok "Drink deleted" unchanged
+  headless ok "Drink deleted" #67e19d7b69
 save button={} toast=["Drink is required"]
-  headless ok "Drink is required" unchanged
+  headless ok "Drink is required" #67e19d7b69
 share button={} native=[["share","💧 Water Intake\n• Green tea\n• Gym electrolytes\n• Morning water"]]
 
 ## expressions ×15

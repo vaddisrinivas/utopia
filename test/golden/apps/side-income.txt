@@ -1,7 +1,7 @@
 # side-income — Side Income
 
 ## data
-start #9b70f64f11 earnings:[3] draft:object ui:object view:object
+start #f5e27b8947 earnings:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":85,"channel":"Resale","date":"2026-12-05","…#a0cae11e84
 computed /view/s/count = 3
 computed /view/s/total = 193
@@ -11,7 +11,7 @@ computed /view/s/week = 193
 computed /view/chart = [{"label":"Etsy","value":48},{"label":"Tutoring","valu…#07694901c3
 reload same; reopen same
 without /earnings: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧩 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/amount = 85
   /draft/channel = "Resale"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/source = "Vintage jacket"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Earning deleted"]
-  headless ok "Earning deleted" unchanged
+  headless ok "Earning deleted" #67e19d7b69
 save button={} toast=["Source is required"]
-  headless ok "Source is required" unchanged
+  headless ok "Source is required" #67e19d7b69
 share button={} native=[["share","🧩 Side Income\n• Vintage jacket\n• Maths tutoring\n• Print order"]]
 
 ## expressions ×20

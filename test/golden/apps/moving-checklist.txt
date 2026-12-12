@@ -1,7 +1,7 @@
 # moving-checklist — Moving Day
 
 ## data
-start #e2252397b3 tasks:[4] draft:object ui:object view:object
+start #c66ecf27e3 tasks:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"id":"s1","task":"Book movers","when":"2…#ed97bd4eb1
 computed /view/s/count = 4
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Me","value":2},{"label":"Partner","value":1…#f31add333d
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚚 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/done = true
   /draft/id = "s1"
@@ -86,20 +86,20 @@ edit button={"id":"s1"} →edit
   /draft/when = "2026-11-10"
   /draft/who = "Me"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" unchanged
+  headless ok "Task deleted" #67e19d7b69
 save button={} toast=["Task is required"]
-  headless ok "Task is required" unchanged
+  headless ok "Task is required" #67e19d7b69
 share button={} native=[["share","🚚 Moving Day\n• Book movers\n• Forward mail\n• Final meter reading\n• Return old keys"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /tasks/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false

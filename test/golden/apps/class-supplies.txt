@@ -1,7 +1,7 @@
 # class-supplies — Class Supplies
 
 ## data
-start #c62bbe46fa supplies:[3] draft:object ui:object view:object
+start #713bb5243d supplies:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"from":"Parents","have":false,"id":"s1","item":"Glue…#a67a4354dc
 computed /view/s/count = 3
 computed /view/s/total = 52
@@ -9,7 +9,7 @@ computed /view/s/avg = 17.3
 computed /view/s/done = 1
 reload same; reopen same
 without /supplies: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,26 +69,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/from = "Parents"
   /draft/id = "s1"
   /draft/item = "Glue sticks"
   /draft/qty = 30
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Supply deleted"]
-  headless ok "Supply deleted" unchanged
+  headless ok "Supply deleted" #67e19d7b69
 save button={} toast=["Supply is required"]
-  headless ok "Supply is required" unchanged
+  headless ok "Supply is required" #67e19d7b69
 share button={} native=[["share","✂️ Class Supplies\n• Glue sticks\n• Markers\n• Tissues"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /supplies/0/have = true
   /view/list/0/have = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["✂️ Cl…#2d994e09c0 → "✂️ Class Supplies\n• Glue sticks\n• Markers\n• Tissues"

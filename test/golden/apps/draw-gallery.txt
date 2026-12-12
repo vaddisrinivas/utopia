@@ -1,10 +1,10 @@
 # draw-gallery — Draw Gallery
 
 ## data
-start #c4571c4549 n:number tap:object pic:string rows:[5]
+start #162676ae5b n:number tap:object pic:string rows:[5] $me:object
 reload same; reopen same
 without /n: filled
-migrate 0→1: /$golden = 14; /$version = 1
+migrate 0→1: /$golden = 18; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -34,18 +34,18 @@ newer data kept: 2
 ## actions
 add button={}
   /n = 4
-  headless ok "Done" #2dae79269b
+  headless ok "Done" #9ce698e093
 make button={} native=[["picture",{"height":240,"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 80\"><rect width=\"160\" height=\"80\" rx=\"12\" …#b4d7408581
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 reset button={}
   /n = 1
-  headless ok "Done" #ddea07634a
+  headless ok "Done" #1f4ec5f354
 riveDone args={} toast=["Rive says done"]
-  headless ok "Rive says done" unchanged
+  headless ok "Rive says done" #67e19d7b69
 tap args={}
   /tap/x = ∅
   /tap/y = ∅
-  headless ok "Done" #e01049ba45
+  headless ok "Done" #0aec3ab6c3
 
 ## expressions ×3
 {"@call":"formatString","args":{"value":"L…#268d902007 → "Last tap: 150, 100"

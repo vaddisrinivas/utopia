@@ -1,7 +1,7 @@
 # social-connection — Social Connection
 
 ## data
-start #dd4d9605c0 contacts:[3] draft:object ui:object view:object
+start #75420d0c66 contacts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"due":false,"how":"Meet","id":"s3","last":"2026-11-0…#5fcca5d489
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Call","value":1},{"label":"Video","value":1…#568bbc42d8
 reload same; reopen same
 without /contacts: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -91,7 +91,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🤝 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/how = "Meet"
@@ -100,21 +100,21 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/who = "Chen"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/last = "2026-03-14"
-  headless ok "Done" #c45107c186
+  headless ok "Done" #7c5f6ee694
 remove button={} toast=["Contact deleted"]
-  headless ok "Contact deleted" unchanged
+  headless ok "Contact deleted" #67e19d7b69
 save button={} toast=["Person is required"]
-  headless ok "Person is required" unchanged
+  headless ok "Person is required" #67e19d7b69
 share button={} native=[["share","🤝 Social Connection\n• Chen\n• Maya\n• Uncle Raj"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /contacts/2/due = true
   /view/list/0/due = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/who = "Ada Lovelace"

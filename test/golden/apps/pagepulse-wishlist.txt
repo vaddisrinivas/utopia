@@ -1,13 +1,13 @@
 # pagepulse-wishlist — Book Hold Shelf
 
 ## data
-start #986109237a recommendations:[3] draft:object ui:object view:object
+start #743dc5639b recommendations:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"from":"Priya","genre":"Romance","id":"s3","title":"…#29fb52137e
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Sci-Fi","value":1},{"label":"History","valu…#b24f9d63e5
 reload same; reopen same
 without /recommendations: filled
-migrate 0→1: /$golden = 29; /$version = 1
+migrate 0→1: /$golden = 33; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/why = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -97,16 +97,16 @@ edit button={"id":"s3"} →edit
   /draft/title = "Normal People"
   /draft/why = "Quick read"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Recommendation deleted"]
-  headless ok "Recommendation deleted" unchanged
+  headless ok "Recommendation deleted" #67e19d7b69
 save button={} toast=["Book is required"]
-  headless ok "Book is required" unchanged
+  headless ok "Book is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🔖 Book Hold Shelf\n• Normal People\n• Project Hail Mary\n• Wolf Hall"]]

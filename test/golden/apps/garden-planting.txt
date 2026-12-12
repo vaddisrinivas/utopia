@@ -1,7 +1,7 @@
 # garden-planting — Planting Plan
 
 ## data
-start #f547b646b0 crops:[3] draft:object ui:object view:object
+start #3d1cf47bcb crops:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"crop":"Garlic","done":true,"id":"s1","stage":"Sow",…#ba49cc7e0f
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Sow","value":2},{"label":"Transplant","value":1}]
 reload same; reopen same
 without /crops: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌱 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/crop = "Garlic"
   /draft/done = true
@@ -94,22 +94,22 @@ edit button={"id":"s1"} →edit
   /draft/stage = "Sow"
   /draft/when = "2026-11-12"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Crop deleted"]
-  headless ok "Crop deleted" unchanged
+  headless ok "Crop deleted" #67e19d7b69
 save button={} toast=["Crop is required"]
-  headless ok "Crop is required" unchanged
+  headless ok "Crop is required" #67e19d7b69
 share button={} native=[["share","🌱 Planting Plan\n• Garlic\n• Broad beans\n• Rhubarb"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /crops/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false

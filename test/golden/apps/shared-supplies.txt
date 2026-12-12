@@ -1,7 +1,7 @@
 # shared-supplies — House Supplies
 
 ## data
-start #faec0d253b supplies:[3] draft:object ui:object view:object
+start #e79fddf6b0 supplies:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":false,"id":"s2","item":"Bin bags","level":6…#ecd09e3cc4
 computed /view/s/count = 3
 computed /view/s/total = 95
@@ -9,7 +9,7 @@ computed /view/s/avg = 31.7
 computed /view/s/done = 1
 reload same; reopen same
 without /supplies: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,25 +69,25 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/item = "Bin bags"
   /draft/level = 60
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Supply deleted"]
-  headless ok "Supply deleted" unchanged
+  headless ok "Supply deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🧻 House Supplies\n• Bin bags\n• Dish soap\n• Light bulbs"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /supplies/1/bought = true
   /view/list/0/bought = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🧻 Hou…#d708511e49 → "🧻 House Supplies\n• Bin bags\n• Dish soap\n• Light bulbs"

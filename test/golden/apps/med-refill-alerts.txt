@@ -1,7 +1,7 @@
 # med-refill-alerts — Refill Alerts
 
 ## data
-start #cc157b279b prescriptions:[3] draft:object ui:object view:object
+start #ea9489f799 prescriptions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","left":9,"name":"Levothyroxine","pharmacy"…#0384765a6d
 computed /view/s/count = 3
 computed /view/s/total = 63
@@ -9,7 +9,7 @@ computed /view/s/avg = 21
 computed /view/s/soon = 0
 reload same; reopen same
 without /prescriptions: filled
-migrate 0→1: /$golden = 27; /$version = 1
+migrate 0→1: /$golden = 31; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔔 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/left = 9
@@ -82,14 +82,14 @@ edit button={"id":"s3"} →edit
   /draft/refill = "2026-12-10"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/refill = "2026-03-14"
-  headless ok "Done" #3558801319
+  headless ok "Done" #a5491cfc9b
 remove button={} toast=["Prescription deleted"]
-  headless ok "Prescription deleted" unchanged
+  headless ok "Prescription deleted" #67e19d7b69
 save button={} toast=["Medication is required"]
-  headless ok "Medication is required" unchanged
+  headless ok "Medication is required" #67e19d7b69
 share button={} native=[["share","🔔 Refill Alerts\n• Levothyroxine\n• Metformin\n• Inhaler"]]
 
 ## expressions ×17

@@ -1,12 +1,12 @@
 # readlater-highlight-notes — Highlights
 
 ## data
-start #74c40f81cf highlights:[3] draft:object ui:object view:object
+start #33bd6988e0 highlights:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","note":"Use","quote":"Less is more","sourc…#b25c607294
 computed /view/s/count = 3
 reload same; reopen same
 without /highlights: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -63,7 +63,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -73,13 +73,13 @@ edit button={"id":"s2"} →edit
   /draft/quote = "Less is more"
   /draft/source = "Design"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Highlight deleted"]
-  headless ok "Highlight deleted" unchanged
+  headless ok "Highlight deleted" #67e19d7b69
 save button={} toast=["Quote is required"]
-  headless ok "Quote is required" unchanged
+  headless ok "Quote is required" #67e19d7b69
 share button={} native=[["share","🖍️ Highlights\n• Less is more\n• Ship early\n• Start small"]]
 
 ## expressions ×11

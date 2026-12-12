@@ -1,7 +1,7 @@
 # contract-dates — Contract Dates
 
 ## data
-start #d450b3d60a contracts:[3] draft:object ui:object view:object
+start #7ed2e10fb5 contracts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"ends":"2027-06-30","id":"s3","name":"Dairy supply",…#00c5b1fb68
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Lease","value":1},{"label":"Client","value"…#c7124e4c00
 reload same; reopen same
 without /contracts: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✍️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/ends = "2027-06-30"
   /draft/id = "s3"
@@ -88,20 +88,20 @@ edit button={"id":"s3"} →edit
   /draft/renewed = true
   /draft/type = "Supplier"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/ends = "2026-03-14"
-  headless ok "Done" #7e008b7ab9
+  headless ok "Done" #18c961c859
 remove button={} toast=["Contract deleted"]
-  headless ok "Contract deleted" unchanged
+  headless ok "Contract deleted" #67e19d7b69
 save button={} toast=["Contract is required"]
-  headless ok "Contract is required" unchanged
+  headless ok "Contract is required" #67e19d7b69
 share button={} native=[["share","✍️ Contract Dates\n• Dairy supply\n• Shop lease\n• Northwind retainer"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /contracts/2/renewed = false
   /view/list/0/renewed = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#8bf0bc4a31 → false

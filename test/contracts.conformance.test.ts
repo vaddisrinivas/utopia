@@ -32,7 +32,7 @@ const live = (id: string) => CONTRACTS.find((c) => c.id === id)!;
 
 describe("the contract registry", () => {
   it("agrees with the published schemas, goldens, migrations and generated docs (npm run contracts:check)", () => expect(problems()).toEqual([]));
-  it("covers app, data, tool, action and build surfaces", () => expect(new Set(CONTRACTS.map((c) => c.surface))).toEqual(new Set(["app", "data", "tool", "action", "build"])));
+  it("covers app, data, tool, action, build and game surfaces", () => expect(new Set(CONTRACTS.map((c) => c.surface))).toEqual(new Set(["app", "data", "tool", "action", "build", "game"])));
   it("names the owner and the compatibility of every contract", () => {
     const index = read("contracts/index.json").contracts;
     expect(index.map((c: { id: string }) => c.id)).toEqual(CONTRACTS.map((c) => c.id));

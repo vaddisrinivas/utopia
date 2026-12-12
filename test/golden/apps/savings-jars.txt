@@ -1,7 +1,7 @@
 # savings-jars — Savings Jars
 
 ## data
-start #4e986bd247 jars:[3] draft:object ui:object view:object
+start #f53a7ac7e8 jars:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"by":"2027-03-20","goal":1500,"id":"s2","name":"New …#c0c58905b2
 computed /view/s/count = 3
 computed /view/s/total = 8500
@@ -9,7 +9,7 @@ computed /view/s/avg = 2833.3
 computed /view/s/soon = 0
 reload same; reopen same
 without /jars: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏺 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/by = "2027-03-20"
   /draft/goal = 1500
@@ -82,14 +82,14 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/saved = 600
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/by = "2026-03-14"
-  headless ok "Done" #eaedb255f1
+  headless ok "Done" #b87d05e01a
 remove button={} toast=["Jar deleted"]
-  headless ok "Jar deleted" unchanged
+  headless ok "Jar deleted" #67e19d7b69
 save button={} toast=["Jar is required"]
-  headless ok "Jar is required" unchanged
+  headless ok "Jar is required" #67e19d7b69
 share button={} native=[["share","🏺 Savings Jars\n• New laptop\n• Vacation\n• Rainy day"]]
 
 ## expressions ×17

@@ -1,6 +1,6 @@
 // Data migrations: an update that reshapes saved data says so with dataVersion, and its migrations run once per device, in order, all or nothing.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, check, initialData, KEYS, lint, parsePackage, type Op, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, check, initialData, KEYS, lint, ownData, parsePackage, type Op, type UtopiaPackage } from "../src/utopia/package";
 import { AppRuntime } from "../src/utopia/runtime";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
@@ -35,11 +35,11 @@ describe("migrations", () => {
     library.install(app(1, { 1: rename }));
     const rt = open();
     const now = { items: [{ id: "a", name: "Milk" }, { id: "b", name: "Eggs" }], $version: 1 };
-    expect(rt.data).toEqual(now);
+    expect(ownData(rt.data)).toEqual(now);
     expect(library.data("groceries")).toEqual(now);
     expect(whys()).toEqual(["Before a data update", "Before an update"]);
     expect(library.history("groceries")[0].data).toEqual(old);
-    expect(open().data).toEqual(now); // opened again: nothing runs twice
+    expect(ownData(open().data)).toEqual(now); // opened again: nothing runs twice
     expect(whys()).toHaveLength(2);
     expect(failed).toEqual([]);
   });
@@ -64,7 +64,7 @@ describe("migrations", () => {
     expect(toasts).toEqual(["Groceries couldn't update your data for this version, so it opened as it was"]);
     expect(whys()).toEqual(["Before an update"]);
     library.install(app(2, { 1: rename, 2: [{ toast: "hi" }] })); // only data ops run
-    expect(open().data).toEqual(old);
+    expect(ownData(open().data)).toEqual(old);
     expect(failed[1]).toMatch(/a migration can't toast$/);
   });
 
@@ -73,12 +73,12 @@ describe("migrations", () => {
     const pkg = app(2, { 1: [{ set: "/ran", to: true }], 2: [{ inc: "/ran2" }] });
     library.install(pkg);
     const rt = open();
-    expect(rt.data).toEqual({ items: [], $version: 2 });
+    expect(ownData(rt.data)).toEqual({ items: [], $version: 2 });
     expect(library.data("groceries")).toEqual({ items: [], $version: 2 });
     library.remove("groceries");
     library.install(pkg);
     library.save("groceries", { ...initialData(pkg), items: [{ id: "c", name: "Tea" }] });
-    expect(open().data).toEqual({ items: [{ id: "c", name: "Tea" }], $version: 2 });
+    expect(ownData(open().data)).toEqual({ items: [{ id: "c", name: "Tea" }], $version: 2 });
     expect(whys()).toEqual([]);
   });
 
@@ -86,7 +86,7 @@ describe("migrations", () => {
     const next = app(1, { 1: [...rename, { inc: "/runs" }] }), theirs = { items: [{ id: "a", name: "Milk" }], runs: 1, $version: 1 };
     library.apply({ ...library.snapshot(), apps: { groceries: next }, data: { groceries: theirs } });
     expect(library.get("groceries")?.utopia.dataVersion).toBe(1);
-    expect(open().data).toEqual(theirs);
+    expect(ownData(open().data)).toEqual(theirs);
     expect(library.data("groceries")).toEqual(theirs);
     expect(whys()).toEqual(["Before a sync"]);
   });

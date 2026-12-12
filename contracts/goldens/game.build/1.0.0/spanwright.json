@@ -1,0 +1,255 @@
+{
+  "v": 1,
+  "id": "spanwright",
+  "name": "Spanwright",
+  "tagline": "Cross the river, then prove it holds.",
+  "credit": "Utopia",
+  "baseplate": {
+    "size": 24,
+    "color": "#7a8b5a",
+    "voids": [
+      [
+        -12,
+        -2,
+        24,
+        5
+      ]
+    ]
+  },
+  "bricks": {
+    "1x1": {
+      "size": [
+        1,
+        1
+      ],
+      "height": 3
+    },
+    "1x2": {
+      "size": [
+        2,
+        1
+      ],
+      "height": 3
+    },
+    "1x4": {
+      "size": [
+        4,
+        1
+      ],
+      "height": 3
+    },
+    "2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 3
+    },
+    "2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 3
+    },
+    "2x6": {
+      "size": [
+        6,
+        2
+      ],
+      "height": 3
+    },
+    "plate2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1
+    },
+    "plate2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 1
+    },
+    "tile2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1,
+      "studs": false
+    },
+    "2x8": {
+      "size": [
+        8,
+        2
+      ],
+      "height": 3
+    },
+    "plank": {
+      "size": [
+        8,
+        2
+      ],
+      "height": 1
+    }
+  },
+  "palette": {
+    "stone": "#a7a39a",
+    "dark": "#6f6c66",
+    "timber": "#a9713f",
+    "plank": "#c9955a",
+    "rope": "#d9c7a0",
+    "rail": "#c0392b",
+    "moss": "#6f9a5a"
+  },
+  "zones": [
+    {
+      "id": "north",
+      "label": "North bank",
+      "at": [
+        -4,
+        -6
+      ],
+      "size": [
+        8,
+        4
+      ]
+    },
+    {
+      "id": "south",
+      "label": "South bank",
+      "at": [
+        -4,
+        3
+      ],
+      "size": [
+        8,
+        4
+      ]
+    }
+  ],
+  "challenge": {
+    "title": "Span the river",
+    "goal": "Join the north bank to the south bank, then press Test the load.",
+    "checks": [
+      {
+        "kind": "link",
+        "from": "north",
+        "to": "south"
+      }
+    ],
+    "test": {
+      "reach": 4,
+      "weights": 4
+    }
+  },
+  "build": [
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -5,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -5,
+      "level": 3,
+      "color": "dark"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -3,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": -3,
+      "level": 3,
+      "color": "dark"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 3,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 3,
+      "level": 3,
+      "color": "dark"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 5,
+      "level": 0,
+      "color": "stone"
+    },
+    {
+      "brick": "2x4",
+      "x": -2,
+      "z": 5,
+      "level": 3,
+      "color": "dark"
+    },
+    {
+      "brick": "1x1",
+      "x": -8,
+      "z": -6,
+      "level": 0,
+      "color": "moss"
+    },
+    {
+      "brick": "1x1",
+      "x": 7,
+      "z": -6,
+      "level": 0,
+      "color": "moss"
+    },
+    {
+      "brick": "1x1",
+      "x": -8,
+      "z": 6,
+      "level": 0,
+      "color": "moss"
+    },
+    {
+      "brick": "1x1",
+      "x": 7,
+      "z": 6,
+      "level": 0,
+      "color": "moss"
+    }
+  ],
+  "theme": {
+    "mode": "light",
+    "sky": [
+      "#bfe3ff",
+      "#eef6df"
+    ],
+    "accent": "#a9713f"
+  },
+  "text": {
+    "rules": [
+      "The river is five studs wide and nothing can stand in it. Start from the piers on each bank.",
+      "Bricks may be built out over the water, but under load a brick can hang only so far past the brick under it: two studs here.",
+      "Corbel out from both sides, one course further each time, and close the gap with a long plank.",
+      "Join the two banks, then press Test the load. Bricks that give way turn red."
+    ],
+    "coach": [
+      "Build out from a pier, a little further each course.",
+      "A long plank can bridge the last gap."
+    ]
+  }
+}

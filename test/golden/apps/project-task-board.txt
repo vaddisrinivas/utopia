@@ -1,7 +1,7 @@
 # project-task-board — Project Tasks
 
 ## data
-start #cf4d116b6a tasks:[7] checks:[3] cycle:object draft:object ui:object view:object columns:[3] boards:[1]
+start #56faf9f332 tasks:[7] checks:[3] cycle:object draft:object ui:object view:object columns:[3] boards:[1] $me:object
 computed /view/scopeN = 3
 computed /view/scoped = [{"blocked":false,"cycle":3,"done":"2026-12-05","due":…#d12ad417e5
 computed /view/todo = [{"blocked":false,"cycle":3,"done":"","due":"2026-12-1…#42c04e538d
@@ -29,7 +29,7 @@ computed /view/s/checksDone = 1
 computed /view/s/blocked = 1
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 47; /$version = 1
+migrate 0→1: /$golden = 51; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -40,12 +40,6 @@ newer data kept: 2
         Glyph#share_i name="mdi:share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Task"
-    Row#sharebar align="center"
-      List#sharebar__who direction="horizontal"
-        rows /$apps/$share/members ×0
-      Text#sharebar__t variant="caption" weight=1 text="Only you · invite people to share it live"
-      Button#sharebar__b variant="borderless" action=invite{} @accessibility={"label":"Invite people or see who's in"}
-        Text#sharebar__bt text="👥 Invite"
     Card#cyc
       Column#cyc_col
         Row#cyc_top align="center"
@@ -159,28 +153,28 @@ newer data kept: 2
 
 ## actions
 add_board button={} toast=["Name the board first"]
-  headless ok "Name the board first" unchanged
+  headless ok "Name the board first" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📊 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 check_add button={} toast=["Type a step first"]
-  headless ok "Type a step first" unchanged
+  headless ok "Type a step first" #67e19d7b69
 check_del button={"id":"k1"}
   /checks = [{"done":false,"id":"k2","task":"s1","text":"Address f…#4b22473ccf
   /view/checks = [{"done":false,"id":"k2","task":"s1","text":"Address f…#4b22473ccf
   /view/s/checks = 2
   /view/s/checksDone = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 check_toggle button={"id":"k1","v":true} native=[["haptic",null]]
   /checks/0/done = false
   /view/checks/0/done = false
   /view/s/checksDone = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cycle button={} →cycle
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cycle_done button={} toast=["Cycle 3 · ends Dec 18"]
-  headless ok "Cycle 3 · ends Dec 18" unchanged
+  headless ok "Cycle 3 · ends Dec 18" #67e19d7b69
 cycle_next button={} toast=["Cycle 4 started · 4 unfinished carried over"] native=[["haptic",null]]
   /cycle/ends = "2027-01-01"
   /cycle/n = 4
@@ -209,7 +203,7 @@ cycle_next button={} toast=["Cycle 4 started · 4 unfinished carried over"] nati
   /view/scoped = [{"blocked":false,"cycle":4,"done":"","due":"2026-12-0…#58cd319e7c
   /view/todo/0/cycle = 4
   /view/todo/1/cycle = 4
-  headless ok "Cycle 4 started · 4 unfinished carried over" #eb9ae90b7c
+  headless ok "Cycle 4 started · 4 unfinished carried over" #85d118196d
 edit args={} →edit
   /draft/blocked = ∅
   /draft/done = ∅
@@ -223,11 +217,10 @@ edit args={} →edit
   /draft/stage = ∅
   /draft/title = ∅
   /ui/editing = ∅
-  headless ok "Done" #8dad06c9e9
-invite button={} native=[["invite",null]]
+  headless ok "Done" #6c3719a462
 new button={} →add
   /draft/due = "2026-03-21"
-  headless ok "Done" #6bf809dd6c
+  headless ok "Done" #270c8181db
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Task deleted"]
@@ -235,9 +228,9 @@ remove button={} toast=["Task deleted"]
   /view/checks = []
   /view/s/checks = 0
   /view/s/checksDone = 0
-  headless ok "Task deleted" #1a60b7c2c1
+  headless ok "Task deleted" #7423874322
 save button={} toast=["Give the task a title first"]
-  headless ok "Give the task a title first" unchanged
+  headless ok "Give the task a title first" #67e19d7b69
 share button={} native=[["share","📊 Project Tasks · Cycle 3\n• Wireframes for checkout\n• Payment provider sandbox\n• Kickoff meeting\n• User interviews\n• Build ord…#b8448dc785
 
 ## expressions ×69

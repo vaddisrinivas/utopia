@@ -1,7 +1,7 @@
 # quarter-okrs — Quarter OKRs
 
 ## data
-start #50b3a5c5a3 keyresults:[3] draft:object ui:object view:object
+start #fb21d85af4 keyresults:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"People","id":"s3","kr":"Hire 2 engineers","n…#7efa298ea2
 computed /view/s/count = 3
 computed /view/s/total = 147
@@ -9,7 +9,7 @@ computed /view/s/avg = 49
 computed /view/chart = [{"label":"Revenue","value":62},{"label":"Product","va…#1515aa28c7
 reload same; reopen same
 without /keyresults: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -91,15 +91,15 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/progress = 50
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Key result deleted"]
-  headless ok "Key result deleted" unchanged
+  headless ok "Key result deleted" #67e19d7b69
 save button={} toast=["Key result is required"]
-  headless ok "Key result is required" unchanged
+  headless ok "Key result is required" #67e19d7b69
 share button={} native=[["share","🎯 Quarter OKRs\n• Hire 2 engineers\n• Reach 50k MRR\n• Ship mobile app"]]
 
 ## expressions ×16

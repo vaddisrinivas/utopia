@@ -1,6 +1,6 @@
 {
   "name": "@utopia/spec",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "private": true,
   "description": "The Utopia app file: JSON Schema, format constants and types, the utopia-check CLI and the utopia-lsp language server.",
   "type": "module",

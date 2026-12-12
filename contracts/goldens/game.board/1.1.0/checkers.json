@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "id": "checkers",
+  "name": "Checkers",
+  "tagline": "Jump your way across the board.",
+  "credit": "Utopia (public-domain rules)",
+  "players": {
+    "min": 2,
+    "max": 2,
+    "names": [
+      "Ivory",
+      "Ink"
+    ]
+  },
+  "rules": {
+    "module": "draughts",
+    "options": {
+      "size": 8
+    }
+  },
+  "look": {
+    "squares": [
+      "#6d4c41",
+      "#f0dcc0"
+    ],
+    "frame": "#3e2b22",
+    "accent": "#e6a23c"
+  },
+  "text": {
+    "rules": [
+      "Move a piece one square diagonally forward onto an empty dark square.",
+      "Jump an enemy piece to capture it. A jump is compulsory, and chains must be finished.",
+      "Reach the far row to be crowned: a king moves and jumps both ways.",
+      "Capture or block every enemy piece to win."
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 # hearth-smart-wishlist — Smart Gadget Wishlist
 
 ## data
-start #588f90392e gadgets:[3] draft:object ui:object view:object
+start #1e585d0ec7 gadgets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":true,"gadget":"Smart plug","id":"s2","price…#ccf37c8ec2
 computed /view/s/count = 3
 computed /view/s/total = 130
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"High","value":90},{"label":"Med","value":15…#f0d1af4cef
 reload same; reopen same
 without /gadgets: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/bought = true
   /draft/gadget = "Smart plug"
@@ -90,21 +90,21 @@ edit button={"id":"s2"} →edit
   /draft/price = 15
   /draft/priority = "Med"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Gadget deleted"]
-  headless ok "Gadget deleted" unchanged
+  headless ok "Gadget deleted" #67e19d7b69
 save button={} toast=["Gadget is required"]
-  headless ok "Gadget is required" unchanged
+  headless ok "Gadget is required" #67e19d7b69
 share button={} native=[["share","🛒 Smart Gadget Wishlist\n• Smart plug\n• Video doorbell\n• Water sensor"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /gadgets/1/bought = false
   /view/list/0/bought = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

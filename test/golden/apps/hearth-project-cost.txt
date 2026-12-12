@@ -1,7 +1,7 @@
 # hearth-project-cost — Project Costs
 
 ## data
-start #513056d26c expenses:[3] draft:object ui:object view:object
+start #f313424e74 expenses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cost":24,"date":"2026-12-02","id":"s2","item":"Grou…#d55f5b9f47
 computed /view/s/count = 3
 computed /view/s/total = 239
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 239
 reload same; reopen same
 without /expenses: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,7 +82,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧮 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/cost = 24
   /draft/date = "2026-12-02"
@@ -92,16 +92,16 @@ edit button={"id":"s2"} →edit
   /draft/project = "Backsplash"
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Expense deleted"]
-  headless ok "Expense deleted" unchanged
+  headless ok "Expense deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🧮 Project Costs\n• Grout\n• Tile\n• Lumber"]]
 
 ## expressions ×19

@@ -1,14 +1,14 @@
 # freelance-portfolio-todo — Portfolio Work
 
 ## data
-start #ecd88ba3c8 pieces:[3] draft:object ui:object view:object
+start #de66f35c25 pieces:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"due":"2026-12-05","id":"s3","piece":"Po…#85f72d4d17
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /pieces: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🖼️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/done = true
   /draft/due = "2026-12-05"
@@ -82,20 +82,20 @@ edit button={"id":"s3"} →edit
   /draft/piece = "Poster series"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Piece deleted"]
-  headless ok "Piece deleted" unchanged
+  headless ok "Piece deleted" #67e19d7b69
 save button={} toast=["Case study is required"]
-  headless ok "Case study is required" unchanged
+  headless ok "Case study is required" #67e19d7b69
 share button={} native=[["share","🖼️ Portfolio Work\n• Poster series\n• Nova rebrand\n• Acme app"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /pieces/2/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

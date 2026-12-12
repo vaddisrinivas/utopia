@@ -1,7 +1,7 @@
 # stall-sales — Stall Sales
 
 ## data
-start #8c5ecc7c84 sales:[3] draft:object ui:object view:object
+start #e276befc92 sales:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-06","id":"s1","price":"Mid","product"…#7db10a6735
 computed /view/s/count = 3
 computed /view/s/total = 41
@@ -11,7 +11,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Mid","value":14},{"label":"Cheap","value":2…#be6a221003
 reload same; reopen same
 without /sales: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -82,11 +82,11 @@ bump button={"id":"s1","v":14} native=[["haptic",null]]
   /view/list/0/sold = 15
   /view/s/avg = 14
   /view/s/total = 42
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛍️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/day = "2026-12-06"
   /draft/id = "s1"
@@ -95,14 +95,14 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/sold = 14
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Sale deleted"]
-  headless ok "Sale deleted" unchanged
+  headless ok "Sale deleted" #67e19d7b69
 save button={} toast=["Product is required"]
-  headless ok "Product is required" unchanged
+  headless ok "Product is required" #67e19d7b69
 share button={} native=[["share","🛍️ Stall Sales\n• Candles\n• Soap bars\n• Gift sets"]]
 
 ## expressions ×21

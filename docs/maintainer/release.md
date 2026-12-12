@@ -47,7 +47,7 @@ All empty by default. Unset, the iOS and Mac scripts still build (unsigned or ad
 | `scripts/release-ios.sh` | `dist-native/ios/Utopia.xcarchive`, `.ipa` | `APPLE_TEAM_ID`; `IOS_EXPORT` (`app-store-connect`, `release-testing`, `debugging`) |
 | `scripts/mac.sh` | `dist-mac/Utopia.dmg` | `MAC_SIGN_IDENTITY`; with `MAC_NOTARY_PROFILE` also notarised and stapled |
 
-In CI the Android keystore comes from the `ANDROID_KEYSTORE_BASE64` secret and its three companions. Without them the Android job fails with a message naming the four secrets.
+In CI the Android keystore comes from the `ANDROID_KEYSTORE_BASE64` secret and its three companions. The Android job runs only when the repository variable `ANDROID_RELEASE` is `on`; until then a release ships web, Mac and the tool pack without an Android build. With the variable on and a secret missing, the job fails with a message naming the four secrets: a release is never signed with the debug key.
 
 ### Create the upload keystore and set the secrets (owner, once)
 

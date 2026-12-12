@@ -1,7 +1,7 @@
 # mileage-log — Mileage Log
 
 ## data
-start #785a20f1dd trips:[3] draft:object ui:object view:object
+start #1442220583 trips:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"claimed":false,"date":"2026-12-03","id":"s2","km":1…#c1debbec3d
 computed /view/s/count = 3
 computed /view/s/total = 104
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /trips: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚗 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/date = "2026-12-03"
   /draft/id = "s2"
@@ -95,24 +95,24 @@ edit button={"id":"s2"} →edit
   /draft/purpose = "Supplies run"
   /draft/remind = ∅
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Trip deleted"]
-  headless ok "Trip deleted" unchanged
+  headless ok "Trip deleted" #67e19d7b69
 save button={} toast=["Purpose is required"]
-  headless ok "Purpose is required" unchanged
+  headless ok "Purpose is required" #67e19d7b69
 share button={} native=[["share","🚗 Mileage Log\n• Supplies run\n• Client visit - Kite Labs\n• Airport pickup"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /trips/1/claimed = true
   /view/list/0/claimed = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

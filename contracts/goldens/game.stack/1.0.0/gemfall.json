@@ -1,0 +1,216 @@
+{
+  "v": 1,
+  "randomizer": "bag",
+  "preview": 3,
+  "hold": true,
+  "ghost": true,
+  "speed": {
+    "startMs": 800,
+    "factor": 0.82,
+    "minMs": 60,
+    "linesPerLevel": 10
+  },
+  "lockDelayMs": 450,
+  "scoring": {
+    "rows": [
+      0,
+      100,
+      300,
+      500,
+      800
+    ],
+    "softDrop": 1,
+    "hardDrop": 2,
+    "levelMultiplier": true,
+    "combo": 50
+  },
+  "clear": {
+    "kind": "rows"
+  },
+  "id": "gemfall",
+  "name": "Gemfall",
+  "tagline": "Fit falling gems into clean rows.",
+  "credit": "Utopia",
+  "board": {
+    "width": 10,
+    "height": 20
+  },
+  "pieces": [
+    {
+      "id": "bar",
+      "color": "#5ee7ff",
+      "cells": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "block",
+      "color": "#ffd166",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "tee",
+      "color": "#c77dff",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "hook",
+      "color": "#ff9f5a",
+      "cells": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "crook",
+      "color": "#4d8bff",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "step",
+      "color": "#6ee7a8",
+      "cells": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "kink",
+      "color": "#ff6b8b",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    }
+  ],
+  "theme": {
+    "mode": "dark",
+    "background": [
+      "#1a1440",
+      "#0b1020"
+    ],
+    "grid": "rgba(255,255,255,0.05)",
+    "accent": "#7c9cff"
+  },
+  "text": {
+    "rules": [
+      "Gems fall one piece at a time. Move and turn them to fill a whole row.",
+      "A full row clears and you score; clear several at once for more.",
+      "The pieces fall faster every 10 rows. Hold puts a piece aside once per drop.",
+      "The game ends when the pieces reach the top."
+    ],
+    "coach": [
+      "Swipe sideways to move, tap to turn.",
+      "Swipe down to drop a piece fast.",
+      "Press and hold to put a piece aside."
+    ]
+  }
+}

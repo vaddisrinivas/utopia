@@ -1,14 +1,14 @@
 # goal-savings-steps — Goal Steps
 
 ## data
-start #178a215e3b steps:[3] draft:object ui:object view:object
+start #79afc15708 steps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":true,"due":"2026-12-05","id":"s1","step":"Res…#73d1ec5b08
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /steps: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪜 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/done = true
   /draft/due = "2026-12-05"
@@ -82,20 +82,20 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/step = "Research gear"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Step deleted"]
-  headless ok "Step deleted" unchanged
+  headless ok "Step deleted" #67e19d7b69
 save button={} toast=["Step is required"]
-  headless ok "Step is required" unchanged
+  headless ok "Step is required" #67e19d7b69
 share button={} native=[["share","🪜 Goal Steps\n• Research gear\n• Buy shoes\n• First long run"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /steps/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

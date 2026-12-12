@@ -1,0 +1,1 @@
+{ "name": "utopia-watch", "version": "1.0.0", "private": true, "description": "The phone's end of the Apple Watch and Wear OS companions: carries their JSON to JS and back (src/shell/watch.ts; docs/decisions/0033-watch-companions.md)" }

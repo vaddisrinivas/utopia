@@ -1,7 +1,7 @@
 # swim-sets — Swim Sets
 
 ## data
-start #d99706932b sets:[3] draft:object ui:object view:object
+start #e350e77d32 sets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-06","id":"s3","laps":8,"name":"Kick …#e84da12f00
 computed /view/s/count = 3
 computed /view/s/total = 44
@@ -11,7 +11,7 @@ computed /view/s/week = 44
 computed /view/chart = [{"label":"Free","value":36},{"label":"Back","value":8}]
 reload same; reopen same
 without /sets: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏊 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-06"
   /draft/id = "s3"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/stroke = "Back"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Set deleted"]
-  headless ok "Set deleted" unchanged
+  headless ok "Set deleted" #67e19d7b69
 save button={} toast=["Set is required"]
-  headless ok "Set is required" unchanged
+  headless ok "Set is required" #67e19d7b69
 share button={} native=[["share","🏊 Swim Sets\n• Kick drills\n• Warm-up 400\n• Pull buoy set"]]
 
 ## expressions ×20

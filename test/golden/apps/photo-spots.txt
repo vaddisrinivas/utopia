@@ -1,14 +1,14 @@
 # photo-spots — Photo Spots
 
 ## data
-start #c1f58b720c spots:[3] draft:object ui:object view:object
+start #06ce2bc708 spots:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Harbor","id":"s1","name":"Harbor bridge","sh…#7de97a04fe
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Golden hour","value":1},{"label":"Sunrise",…#f17bf02d96
 reload same; reopen same
 without /spots: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/area = "Harbor"
   /draft/id = "s1"
@@ -96,25 +96,25 @@ edit button={"id":"s1"} →edit
   /draft/shot = true
   /draft/time = "Golden hour"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Spot deleted"]
-  headless ok "Spot deleted" unchanged
+  headless ok "Spot deleted" #67e19d7b69
 save button={} toast=["Spot is required"]
-  headless ok "Spot is required" unchanged
+  headless ok "Spot is required" #67e19d7b69
 share button={} native=[["share","📸 Photo Spots\n• Harbor bridge\n• Neon street\n• Old tower"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /spots/0/shot = false
   /view/list/0/shot = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

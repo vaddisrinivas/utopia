@@ -1,7 +1,7 @@
 # school-supplies — School Supplies
 
 ## data
-start #174c833833 supplies:[3] draft:object ui:object view:object
+start #92ba1d2bae supplies:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bought":false,"id":"s2","item":"Geometry set","kid"…#682b793434
 computed /view/s/count = 3
 computed /view/s/total = 8
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Ava","value":3},{"label":"Sam","value":5}]
 reload same; reopen same
 without /supplies: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,25 +72,25 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/item = "Geometry set"
   /draft/kid = "Sam"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Supply deleted"]
-  headless ok "Supply deleted" unchanged
+  headless ok "Supply deleted" #67e19d7b69
 save button={} toast=["Supply is required"]
-  headless ok "Supply is required" unchanged
+  headless ok "Supply is required" #67e19d7b69
 share button={} native=[["share","✏️ School Supplies\n• Geometry set\n• Glue sticks\n• Highlighters"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /supplies/1/bought = true
   /view/list/0/bought = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["✏️ Sc…#bef831fa2f → "✏️ School Supplies\n• Geometry set\n• Glue st…#f0b5c9dee0

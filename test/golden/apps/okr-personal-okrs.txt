@@ -1,7 +1,7 @@
 # okr-personal-okrs — Personal OKRs
 
 ## data
-start #e929f840f7 objectives:[3] draft:object ui:object view:object
+start #781f1441b4 objectives:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Health","id":"s1","objective":"Get fit","pct…#d6c4014cf0
 computed /view/s/count = 3
 computed /view/s/total = 145
@@ -9,7 +9,7 @@ computed /view/s/avg = 48.3
 computed /view/chart = [{"label":"Health","value":50},{"label":"Career","valu…#a93fa0c0f2
 reload same; reopen same
 without /objectives: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/area = "Health"
   /draft/contact = ∅
@@ -90,13 +90,13 @@ edit button={"id":"s1"} →edit
   /draft/pct = 50
   /draft/result = "Run 20 km/wk"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Objective deleted"]
-  headless ok "Objective deleted" unchanged
+  headless ok "Objective deleted" #67e19d7b69
 save button={} toast=["Objective is required"]
-  headless ok "Objective is required" unchanged
+  headless ok "Objective is required" #67e19d7b69
 share button={} native=[["share","🌟 Personal OKRs\n• Get fit\n• Level up\n• Save"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

@@ -1,13 +1,13 @@
 # clubpage-questions — Discussion Deck
 
 ## data
-start #06210168f4 questions:[3] draft:object ui:object view:object
+start #7881c45f59 questions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"ask":false,"book":"Pachinko","by":"Anna","id":"s1",…#8db947e9a9
 computed /view/s/count = 3
 computed /view/s/done = 1
 reload same; reopen same
 without /questions: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -71,7 +71,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/question = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -81,19 +81,19 @@ edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/question = "Was the ending earned?"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Question deleted"]
-  headless ok "Question deleted" unchanged
+  headless ok "Question deleted" #67e19d7b69
 save button={} toast=["Book is required"]
-  headless ok "Book is required" unchanged
+  headless ok "Book is required" #67e19d7b69
 share button={} native=[["share","💬 Discussion Deck\n• Pachinko\n• Rebecca\n• Station Eleven"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /questions/0/ask = true
   /view/list/0/ask = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

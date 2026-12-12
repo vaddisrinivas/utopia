@@ -1,6 +1,6 @@
-import { useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Linking, ScrollView, View, type HostInstance, type ScrollViewProps } from "react-native";
-import { pick } from "../utopia/platform";
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Animated, Linking, ScrollView, View, type HostInstance, type ScrollViewProps } from "react-native";
+import { isWeb, pick } from "../utopia/platform";
 import type { AppRuntime } from "../utopia/runtime";
 import { VirtualPage, type Page } from "./basicCatalog";
 import { A2uiSurface } from "./Surface";
@@ -8,20 +8,36 @@ import { Explainable } from "./ExplainSheet";
 import { KitBridge, KitHosts } from "./kit";
 import { utopiaRendererCatalog } from "./utopiaCatalog";
 import { locale } from "../shell/strings";
+import { nm } from "../shell/strings/localize";
+import { AppLookProvider } from "./look";
+import { useReduceMotion } from "./motion";
+import { theme } from "./theme";
 
 const CATALOGS = [utopiaRendererCatalog];
 const HOST = { openUrl: (url: string) => void Linking.openURL(url) };
 
-/** Renders whichever surface is on top of the app's navigation stack. */
+/** A screen arriving: it fades in and settles up a few points. Nothing moves with reduced motion. */
+function Arrive({ children }: { children: ReactNode }) {
+  const still = useReduceMotion(), [v] = useState(() => new Animated.Value(still ? 1 : 0));
+  useEffect(() => {
+    if (still) return void v.setValue(1);
+    Animated.timing(v, { toValue: 1, duration: theme.motion.base, useNativeDriver: !isWeb() }).start();
+  }, [v, still]);
+  return <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>{children}</Animated.View>;
+}
+
+/** Renders whichever surface is on top of the app's navigation stack, under the app's own accent. */
 export function AppView({ runtime }: { runtime: AppRuntime }) {
   const subscribe = useCallback((l: () => void) => runtime.processor.subscribe(l), [runtime]);
   const current = useSyncExternalStore(subscribe, () => runtime.current, () => runtime.current);
   return (
-    <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
-      <KitBridge.Provider value={runtime}>
-        <Explainable runtime={runtime}><A2uiSurface key={current} processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Explainable>
-      </KitBridge.Provider>
-    </KitHosts.Provider>
+    <AppLookProvider name={nm(runtime.pkg)} color={runtime.pkg.utopia.color}>
+      <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
+        <KitBridge.Provider value={runtime}>
+          <Explainable runtime={runtime}><Arrive key={current}><A2uiSurface processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Arrive></Explainable>
+        </KitBridge.Provider>
+      </KitHosts.Provider>
+    </AppLookProvider>
   );
 }
 

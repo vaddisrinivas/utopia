@@ -1,7 +1,7 @@
 # homestretch-reading — Class Reading Log
 
 ## data
-start #a6be64bf70 entrys:[3] draft:object ui:object view:object
+start #85be9f7675 entrys:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"book":"Wonder","day":"2026-12-05","id":"s3","mins":…#f2bd537575
 computed /view/s/count = 3
 computed /view/s/total = 75
@@ -11,7 +11,7 @@ computed /view/s/week = 75
 computed /view/chart = [{"label":"Yes","value":45},{"label":"No","value":30}]
 reload same; reopen same
 without /entrys: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📖 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/book = "Wonder"
   /draft/day = "2026-12-05"
@@ -88,14 +88,14 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/signed = "No"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" unchanged
+  headless ok "Entry deleted" #67e19d7b69
 save button={} toast=["Book is required"]
-  headless ok "Book is required" unchanged
+  headless ok "Book is required" #67e19d7b69
 share button={} native=[["share","📖 Class Reading Log\n• Wonder\n• Matilda\n• Matilda"]]
 
 ## expressions ×20

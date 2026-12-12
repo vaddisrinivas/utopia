@@ -1,14 +1,14 @@
 # repair-cafe — Repair Cafe
 
 ## data
-start #27633c656c items:[3] draft:object ui:object view:object
+start #be5bb9d4a1 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"fixed":true,"id":"s1","item":"Hair dryer","kind":"E…#e54b1411d6
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Electric","value":1},{"label":"Clothing","v…#a962c47870
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/fixed = true
   /draft/id = "s1"
@@ -94,25 +94,25 @@ edit button={"id":"s1"} →edit
   /draft/photo = ∅
   /draft/place = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🧵 Repair Cafe\n• Hair dryer\n• Torn coat\n• Wobbly chair"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /items/0/fixed = false
   /view/list/0/fixed = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"concat","args":{"values":["🧵 Rep…#ef8409469b → "🧵 Repair Cafe\n• Hair dryer\n• Torn coat\n• Wobbly chair"

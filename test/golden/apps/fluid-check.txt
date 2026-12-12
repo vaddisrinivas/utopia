@@ -1,7 +1,7 @@
 # fluid-check — Fluid Check
 
 ## data
-start #7773ab1812 checks:[3] draft:object ui:object view:object
+start #1945db7385 checks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"added":2,"date":"2026-12-03","fluid":"Washer","id":…#616ad33ac6
 computed /view/s/count = 3
 computed /view/s/total = 3
@@ -11,7 +11,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Oil","value":1},{"label":"Coolant","value":…#b876d7dc0c
 reload same; reopen same
 without /checks: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":["Oil"]} native=[["addEvent",{"at":"","title":"🛢️ [\"Oil\"]"}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/added = 2
   /draft/date = "2026-12-03"
@@ -88,18 +88,18 @@ edit button={"id":"s3"} →edit
   /draft/level = "Low"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Check deleted"]
-  headless ok "Check deleted" unchanged
+  headless ok "Check deleted" #67e19d7b69
 save button={} toast=["Check saved"] native=[["haptic",null]]
   /checks = [{"added":0,"at":"2026-03-14T15:09:26.000Z","date":"",…#7b17de5551
   /view/list = [{"added":2,"date":"2026-12-03","fluid":"Washer","id":…#4335c4d40d
   /view/s/avg = 0.8
   /view/s/count = 4
-  headless ok "Check saved" #5b3f02d9e0
+  headless ok "Check saved" #0c96f3e20f
 share button={} native=[["share","🛢️ Fluid Check\n• Washer\n• Oil\n• Coolant"]]
 
 ## expressions ×21

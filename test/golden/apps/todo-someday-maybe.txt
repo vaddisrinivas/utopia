@@ -1,7 +1,7 @@
 # todo-someday-maybe — Someday Maybe
 
 ## data
-start #862f83b5c4 ideas:[3] draft:object ui:object view:object
+start #e88a0132f4 ideas:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"effort":"Big","id":"s2","review":"2026-12-28","titl…#71d1289c2e
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Medium","value":1},{"label":"Big","value":1…#b77a3f8240
 reload same; reopen same
 without /ideas: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💭 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/why = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,14 +92,14 @@ edit button={"id":"s2"} →edit
   /draft/title = "Write a zine"
   /draft/why = "Share stories"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/review = "2026-03-14"
-  headless ok "Done" #055164243a
+  headless ok "Done" #9f1f751d91
 remove button={} toast=["Idea deleted"]
-  headless ok "Idea deleted" unchanged
+  headless ok "Idea deleted" #67e19d7b69
 save button={} toast=["Idea is required"]
-  headless ok "Idea is required" unchanged
+  headless ok "Idea is required" #67e19d7b69
 share button={} native=[["share","💭 Someday Maybe\n• Write a zine\n• Learn pottery\n• Sort photos"]]
 
 ## expressions ×19

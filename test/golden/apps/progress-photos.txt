@@ -1,7 +1,7 @@
 # progress-photos — Progress Photos
 
 ## data
-start #5d0f75bc2f sessions:[3] draft:object ui:object view:object
+start #53487924f5 sessions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-01","id":"s3","note":"Month 2","take…#ea9366ed84
 computed /view/s/count = 3
 computed /view/s/done = 2
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Front","value":2},{"label":"Side","value":1}]
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📸 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-01"
   /draft/id = "s3"
@@ -95,22 +95,22 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/view = "Front"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" unchanged
+  headless ok "Session deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","📸 Progress Photos\n• Month 2\n• Month 1\n• Month 1"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /sessions/2/taken = true
   /view/list/0/taken = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

@@ -3,6 +3,9 @@
 //   npx tsx scripts/check-strings.mts --strict  missing ones exit 1 too
 // Broken: a {placeholder} or ${path} that differs from English, a plural form with no `other`, a key or word English doesn't have.
 import { audit } from "../src/shell/strings/check";
+import { LANGUAGES, loadWords } from "../src/shell/strings/tables";
+
+await Promise.all(Object.keys(LANGUAGES).map(loadWords));
 
 const strict = process.argv.includes("--strict");
 let bad = false;

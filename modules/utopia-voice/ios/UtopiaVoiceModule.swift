@@ -25,6 +25,8 @@ public class UtopiaVoiceModule: Module {
       try json.write(to: Self.file, atomically: true, encoding: .utf8)
       DispatchQueue.main.async { (NSClassFromString("UtopiaVoiceIndexed") as? NSObject.Type)?.perform(NSSelectorFromString("changed")) }
     }
+    // The glance (src/utopia/glance.ts) for CarPlay's screens (plugins/car/UtopiaCarPlay.swift), beside voice.json
+    Function("setGlance") { (json: String) in try json.write(to: Self.file.deletingLastPathComponent().appendingPathComponent("glance.json"), atomically: true, encoding: .utf8) }
     Function("reply") { (id: String, json: String) in DispatchQueue.main.async { self.waiting.removeValue(forKey: id)?(json) } }
 
     // "available", "downloadable" (Apple Intelligence still fetching its model) or "" (an older OS, a device without it, or turned off)

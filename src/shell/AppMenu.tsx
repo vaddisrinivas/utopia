@@ -36,6 +36,7 @@ export function useAppMenu(): { node: ReactNode; app: (a: UtopiaPackage) => void
   const appItems = (a: UtopiaPackage): MenuItem[] => {
     const id = a.utopia.id;
     return [
+      { label: w("Settings"), icon: "settings", onPress: () => router.push(`/app/${id}/settings` as never) }, // its options, people, permissions, data (ADR 0029)
       { label: t(library.pinned().includes(id) ? "menu.unpin" : "menu.pin"), icon: "push-pin", onPress: () => toast(t(togglePin(id) ? "menu.pinned" : "menu.unpinned", { app: a.name })) },
       { label: t("menu.move"), icon: "drive-file-move", onPress: () => setOn({ app: a, move: true }) }, // pressing a row closes the Menu; this opens it again in the same render
       { label: archived().includes(id) ? w("Unarchive") : w("Archive"), icon: archived().includes(id) ? "unarchive" : "archive", onPress: () => (setArchived(id, !archived().includes(id)), toast(archived().includes(id) ? w("Archived {name}: search still finds it", { name: a.name }) : w("Unarchived {name}", { name: a.name }))) },

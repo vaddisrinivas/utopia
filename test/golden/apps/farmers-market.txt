@@ -1,7 +1,7 @@
 # farmers-market — Market Stall
 
 ## data
-start #19094454d9 products:[3] draft:object ui:object view:object
+start #1e0453d2a2 products:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","item":"Carrots bunch","out":false,"price"…#214f76eb32
 computed /view/s/count = 3
 computed /view/s/total = 18
@@ -9,7 +9,7 @@ computed /view/s/avg = 6
 computed /view/s/done = 1
 reload same; reopen same
 without /products: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -83,7 +83,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/code = ∅
   /draft/id = "s1"
@@ -91,18 +91,18 @@ edit button={"id":"s1"} →edit
   /draft/place = ∅
   /draft/price = 3
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 look button={"code":""} toast=["Scan a code first"]
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Product deleted"]
-  headless ok "Product deleted" unchanged
+  headless ok "Product deleted" #67e19d7b69
 save button={} toast=["Product is required"]
-  headless ok "Product is required" unchanged
+  headless ok "Product is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🥕 Market Stall\n• Carrots bunch\n• Eggs dozen\n• Honey jar"]]
@@ -110,7 +110,7 @@ toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /products/0/out = true
   /view/list/0/out = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"concat","args":{"values":["🥕 Mar…#d81241cba5 → "🥕 Market Stall\n• Carrots bunch\n• Eggs dozen\n• Honey jar"

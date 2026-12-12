@@ -8,10 +8,13 @@
 // Recovery key (offline; its path in env UTOPIA_RECOVERY_KEY, unset by default: everything works without it, there's just no moving keys):
 //   --recovery-init makes it there and notes "it may move my key"; --rotate moves to a new key; --revoke does too and says the old one was stolen.
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { check, type UtopiaPackage } from "../src/utopia/package";
 import { writePacks } from "./packs.mts";
 import { fullFiles, KINDS, presetFiles, type Kind } from "./lib/catalog";
+import { readGames } from "./lib/games";
+import { gameId } from "../src/games/entry";
 import { withPresets } from "../src/utopia/presets";
 const REPO = (JSON.parse(readFileSync("brand.json", "utf8")) as { repo: string }).repo; // who this build is (docs/guide/fork.md)
 import { score } from "./score.mts";
@@ -75,6 +78,17 @@ for (const { pkg, f } of catalogFiles()) {
   writeFileSync(`${dir}/${kind}/${pkg.utopia.id}.utopia.json`, JSON.stringify(signed));
   const { id, icon, color, category, rev, permissions } = pkg.utopia;
   index.push({ name: pkg.name, description: pkg.description, utopia: { v: 1, id, icon, color, category, rev, permissions, ...(pkg.utopia.targets ? { targets: pkg.utopia.targets } : narrow(pkg)), score: score(pkg).score, updated: updated(f) }, url: `${kind}/${id}.utopia.json` });
+}
+// Web games (ADR 0026): games/<id>/entry.json and its mirrored files, hashes verified (readGames throws on a mismatch). The entry is signed with the same key; its files are
+// copied unchanged to games/<id>/files/ beside it, so a game runs offline and cannot change underneath anyone. The listing points at the entry.
+if (kind === "games") {
+  for (const { id: folder, dir: from, entry } of readGames("games")) {
+    const signed = sign(entry, secret, notes), to = `${dir}/games/${folder}`;
+    key = signed.signature.key;
+    for (const f of entry.files) { mkdirSync(dirname(`${to}/files/${f.path}`), { recursive: true }); copyFileSync(`${from}/files/${f.path}`, `${to}/files/${f.path}`); }
+    writeFileSync(`${to}/entry.json`, JSON.stringify(signed));
+    index.push({ name: entry.name, description: entry.description, utopia: { v: 1, id: gameId(entry), icon: typeof (entry as { icon?: unknown }).icon === "string" ? String((entry as { icon?: unknown }).icon) : "\u{1F3AE}", ...(typeof (entry as { color?: unknown }).color === "string" ? { color: String((entry as { color?: unknown }).color) } : {}), category: "Games", rev: entry.commit.slice(0, 12), permissions: [], ...(entry.targets && { targets: entry.targets }), game: { category: entry.category, licence: entry.licence }, score: 50, updated: updated(`${folder}/entry.json`) }, url: `games/${folder}/entry.json` });
+  }
 }
 // maintainer sign-offs (catalog/reviews.json) for the revisions being published go into the signed index; the index's hash joins the append-only transparency log
 const signoffs: Signoffs = existsSync("catalog/reviews.json") ? JSON.parse(readFileSync("catalog/reviews.json", "utf8")) : {};

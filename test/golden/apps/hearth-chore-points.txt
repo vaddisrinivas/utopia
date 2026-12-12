@@ -1,7 +1,7 @@
 # hearth-chore-points — Chore Points
 
 ## data
-start #da392ff247 chores:[4] draft:object ui:object view:object
+start #811f2e2fba chores:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"chore":"Clean room","id":"s4","kid":"Mia","points":…#553d70dd08
 computed /view/s/count = 4
 computed /view/s/total = 11
@@ -9,7 +9,7 @@ computed /view/s/avg = 2.8
 computed /view/chart = [{"label":"Mia","value":7},{"label":"Leo","value":3},{…#32b5a34b0c
 reload same; reopen same
 without /chores: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,9 +81,9 @@ bump button={"id":"s4","v":5} native=[["haptic",null]]
   /view/list/0/points = 6
   /view/s/avg = 3
   /view/s/total = 12
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/chore = "Clean room"
   /draft/id = "s4"
@@ -91,15 +91,15 @@ edit button={"id":"s4"} →edit
   /draft/photo = ∅
   /draft/points = 5
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Chore deleted"]
-  headless ok "Chore deleted" unchanged
+  headless ok "Chore deleted" #67e19d7b69
 save button={} toast=["Chore is required"]
-  headless ok "Chore is required" unchanged
+  headless ok "Chore is required" #67e19d7b69
 share button={} native=[["share","⭐ Chore Points\n• Clean room\n• Feed dog\n• Make bed\n• Set table"]]
 
 ## expressions ×16

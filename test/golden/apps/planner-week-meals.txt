@@ -1,13 +1,13 @@
 # planner-week-meals — Week Planner
 
 ## data
-start #91c059d610 meals:[3] draft:object ui:object view:object
+start #2ca72a6298 meals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"Mon","id":"s1","title":"Oats","type":"Breakfa…#2ed367e86f
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Mon","value":1},{"label":"Tue","value":1},{…#60b080742b
 reload same; reopen same
 without /meals: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -70,7 +70,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/day = "Mon"
   /draft/id = "s1"
@@ -78,15 +78,15 @@ edit button={"id":"s1"} →edit
   /draft/title = "Oats"
   /draft/type = "Breakfast"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Meal deleted"]
-  headless ok "Meal deleted" unchanged
+  headless ok "Meal deleted" #67e19d7b69
 save button={} toast=["Meal is required"]
-  headless ok "Meal is required" unchanged
+  headless ok "Meal is required" #67e19d7b69
 share button={} native=[["share","🍽️ Week Planner\n• Oats\n• Pasta\n• Salad"]]
 
 ## expressions ×14

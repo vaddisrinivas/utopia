@@ -1,7 +1,7 @@
 # anime-list — Anime Queue
 
 ## data
-start #1eb06bdcf1 anime:[3] draft:object ui:object view:object
+start #15c74a1dbd anime:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"episodes":28,"id":"s1","status":"Watching","sub":tr…#128fe26784
 computed /view/s/count = 3
 computed /view/s/total = 139
@@ -10,7 +10,7 @@ computed /view/s/done = 3
 computed /view/chart = [{"label":"Watching","value":28},{"label":"Done","valu…#3515122b24
 reload same; reopen same
 without /anime: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/episodes = 28
   /draft/id = "s1"
@@ -80,19 +80,19 @@ edit button={"id":"s1"} →edit
   /draft/sub = true
   /draft/title = "Frieren"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Anime deleted"]
-  headless ok "Anime deleted" unchanged
+  headless ok "Anime deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 share button={} native=[["share","🍥 Anime Queue\n• Frieren\n• Mob Psycho 100\n• Monster"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /anime/0/sub = false
   /view/list/0/sub = false
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🍥 Ani…#0d81df8fae → "🍥 Anime Queue\n• Frieren\n• Mob Psycho 100\n• Monster"

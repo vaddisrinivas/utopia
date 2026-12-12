@@ -55,13 +55,13 @@ More apps can come from a source: Settings → App sources, then paste a link to
 
 ## Manage and remove apps
 
-Settings → Apps lists every installed app and how much it keeps. For each one you can:
+Settings → Apps shows how much room your apps use in total, then one row per app: its size, who it is shared with and when you last opened it. Search by name, or sort by **Name**, **Size** or **Recently used**. Hidden apps that hold a game's saves are behind **Show system apps**.
 
-- **Clear data**: it starts as new. History keeps a copy.
-- **Remove**: the app and its data leave this device. You get an Undo.
-- **Repair with AI**, shown when an app keeps failing.
+Tap a row to open that app's settings (also its menu → **Settings**). There you find **Clear data** (it starts as new; History keeps a copy), **Remove** (the app and its data leave this device; you get an Undo), **Repair with AI** when an app keeps failing, and everything else about it: its own options, who it is shared with and what it may use.
 
-What an app may use is in Settings → Privacy: a switch per device feature it asked for (camera, location, and so on), and **Revoke** for its consent.
+To remove or clear several at once, tap **Select** (or press and hold a row, or Cmd/Ctrl-click, or Shift-click for a range), tick the apps, then **Remove 3 apps** or **Clear data**. One sheet lists them and their size. **Undo** brings all of them back with their data. Press Escape or tap **Done** to leave.
+
+What an app may use is in its settings under **Permissions**; Settings → Privacy shows all apps at a glance.
 
 ## Inbox
 

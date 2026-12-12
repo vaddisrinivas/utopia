@@ -1,7 +1,7 @@
 # tournament-bracket — Tournament Matches
 
 ## data
-start #6be6f9eacc matches:[3] draft:object ui:object view:object
+start #0f4e2e25c8 matches:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","match":"Reds vs Blues","played":true,"rou…#e2962d6e3d
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Quarter","value":2},{"label":"Semi","value":1}]
 reload same; reopen same
 without /matches: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥇 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/match = "Reds vs Blues"
@@ -89,20 +89,20 @@ edit button={"id":"s1"} →edit
   /draft/when = "2026-11-15"
   /draft/winner = "Reds"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 remove button={} toast=["Match deleted"]
-  headless ok "Match deleted" unchanged
+  headless ok "Match deleted" #67e19d7b69
 save button={} toast=["Match is required"]
-  headless ok "Match is required" unchanged
+  headless ok "Match is required" #67e19d7b69
 share button={} native=[["share","🥇 Tournament Matches\n• Reds vs Blues\n• Greens vs Golds\n• Winner QF1 vs QF2"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /matches/0/played = false
   /view/list/0/played = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false

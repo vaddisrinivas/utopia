@@ -1,7 +1,7 @@
 # hearth-event-budget — Event Budget
 
 ## data
-start #9c7967ca5d expenses:[3] draft:object ui:object view:object
+start #412969703b expenses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"category":"Decor","cost":18,"id":"s3","item":"Banne…#9c31b63c23
 computed /view/s/count = 3
 computed /view/s/total = 178
@@ -9,7 +9,7 @@ computed /view/s/avg = 59.3
 computed /view/chart = [{"label":"Food","value":120},{"label":"Drinks","value…#fc908a1987
 reload same; reopen same
 without /expenses: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/category = "Decor"
   /draft/cost = 18
@@ -82,15 +82,15 @@ edit button={"id":"s3"} →edit
   /draft/item = "Banner"
   /draft/photo = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Expense deleted"]
-  headless ok "Expense deleted" unchanged
+  headless ok "Expense deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🧾 Event Budget\n• Banner\n• Pizza\n• Soda"]]
 
 ## expressions ×15

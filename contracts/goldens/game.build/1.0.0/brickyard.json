@@ -1,0 +1,845 @@
+{
+  "v": 1,
+  "id": "brickyard",
+  "name": "Brickyard",
+  "tagline": "Build together, brick by brick.",
+  "credit": "Utopia",
+  "baseplate": {
+    "size": 24,
+    "color": "#3fa66a"
+  },
+  "bricks": {
+    "1x1": {
+      "size": [
+        1,
+        1
+      ],
+      "height": 3
+    },
+    "1x2": {
+      "size": [
+        2,
+        1
+      ],
+      "height": 3
+    },
+    "1x4": {
+      "size": [
+        4,
+        1
+      ],
+      "height": 3
+    },
+    "2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 3
+    },
+    "2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 3
+    },
+    "2x6": {
+      "size": [
+        6,
+        2
+      ],
+      "height": 3
+    },
+    "plate2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1
+    },
+    "plate2x4": {
+      "size": [
+        4,
+        2
+      ],
+      "height": 1
+    },
+    "tile2x2": {
+      "size": [
+        2,
+        2
+      ],
+      "height": 1,
+      "studs": false
+    }
+  },
+  "palette": {
+    "cream": "#f3ead7",
+    "brick": "#c8553d",
+    "roof": "#3d5a80",
+    "glass": "#9ad1ff",
+    "bark": "#7a4e2d",
+    "leaf": "#5fb55a",
+    "stone": "#b8b8b8",
+    "sun": "#ffc93c",
+    "ink": "#2b2d42",
+    "sky": "#5ec8f2"
+  },
+  "materials": {
+    "glass": {
+      "opacity": 0.55,
+      "rough": 0.05
+    }
+  },
+  "challenge": {
+    "title": "Finish the cottage",
+    "goal": "Add a garden fence and a second tree.",
+    "checks": [
+      {
+        "kind": "count",
+        "color": "bark",
+        "min": 8
+      },
+      {
+        "kind": "count",
+        "color": "leaf",
+        "min": 12
+      }
+    ]
+  },
+  "build": [
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": -4,
+      "level": 0,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": 3,
+      "level": 0,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -1,
+      "z": 3,
+      "level": 0,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": -4,
+      "level": 0,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": 3,
+      "level": 0,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -3,
+      "level": 0,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": -3,
+      "level": 0,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -1,
+      "level": 0,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": -1,
+      "level": 0,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": 1,
+      "level": 0,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": 1,
+      "level": 0,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": -4,
+      "level": 3,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": 3,
+      "level": 3,
+      "color": "brick",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -1,
+      "z": 3,
+      "level": 3,
+      "color": "brick",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": -4,
+      "level": 3,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": 3,
+      "level": 3,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -3,
+      "level": 3,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": -3,
+      "level": 3,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -1,
+      "level": 3,
+      "color": "glass",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": -1,
+      "level": 3,
+      "color": "glass",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": 1,
+      "level": 3,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": 1,
+      "level": 3,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": -4,
+      "level": 6,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": 3,
+      "level": 6,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -1,
+      "z": 3,
+      "level": 6,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": -4,
+      "level": 6,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": 3,
+      "level": 6,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -3,
+      "level": 6,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": -3,
+      "level": 6,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -1,
+      "level": 6,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": -1,
+      "level": 6,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": 1,
+      "level": 6,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": 1,
+      "level": 6,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": -4,
+      "level": 9,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -5,
+      "z": 3,
+      "level": 9,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -1,
+      "z": -4,
+      "level": 9,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x4",
+      "x": -1,
+      "z": 3,
+      "level": 9,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": -4,
+      "level": 9,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": 3,
+      "z": 3,
+      "level": 9,
+      "color": "cream",
+      "rot": 0
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -3,
+      "level": 9,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": -3,
+      "level": 9,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": -1,
+      "level": 9,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": -1,
+      "level": 9,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": -5,
+      "z": 1,
+      "level": 9,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "1x2",
+      "x": 4,
+      "z": 1,
+      "level": 9,
+      "color": "cream",
+      "rot": 90
+    },
+    {
+      "brick": "plate2x2",
+      "x": -5,
+      "z": -4,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -5,
+      "z": 2,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -3,
+      "z": -4,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -3,
+      "z": 2,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": -4,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": 2,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 1,
+      "z": -4,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 1,
+      "z": 2,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 3,
+      "z": -4,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 3,
+      "z": 2,
+      "level": 12,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -5,
+      "z": -3,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -5,
+      "z": 1,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -3,
+      "z": -3,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -3,
+      "z": 1,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": -3,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": 1,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 1,
+      "z": -3,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 1,
+      "z": 1,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 3,
+      "z": -3,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 3,
+      "z": 1,
+      "level": 13,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -5,
+      "z": -2,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -5,
+      "z": 0,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -3,
+      "z": -2,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -3,
+      "z": 0,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": -2,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": 0,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 1,
+      "z": -2,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 1,
+      "z": 0,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 3,
+      "z": -2,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 3,
+      "z": 0,
+      "level": 14,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -5,
+      "z": -1,
+      "level": 15,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -3,
+      "z": -1,
+      "level": 15,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": -1,
+      "level": 15,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 1,
+      "z": -1,
+      "level": 15,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": 3,
+      "z": -1,
+      "level": 15,
+      "color": "roof",
+      "rot": 0
+    },
+    {
+      "brick": "2x2",
+      "x": 2,
+      "z": 0,
+      "level": 16,
+      "color": "brick",
+      "rot": 0
+    },
+    {
+      "brick": "2x2",
+      "x": 2,
+      "z": 0,
+      "level": 19,
+      "color": "brick",
+      "rot": 0
+    },
+    {
+      "brick": "1x1",
+      "x": 8,
+      "z": -2,
+      "level": 0,
+      "color": "bark",
+      "rot": 0
+    },
+    {
+      "brick": "1x1",
+      "x": 8,
+      "z": -2,
+      "level": 3,
+      "color": "bark",
+      "rot": 0
+    },
+    {
+      "brick": "2x2",
+      "x": 7,
+      "z": -3,
+      "level": 6,
+      "color": "leaf",
+      "rot": 0
+    },
+    {
+      "brick": "2x2",
+      "x": 7,
+      "z": -1,
+      "level": 6,
+      "color": "leaf",
+      "rot": 0
+    },
+    {
+      "brick": "2x2",
+      "x": 8,
+      "z": -2,
+      "level": 9,
+      "color": "leaf",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": -8,
+      "level": 0,
+      "color": "stone",
+      "rot": 0
+    },
+    {
+      "brick": "plate2x2",
+      "x": -1,
+      "z": -6,
+      "level": 0,
+      "color": "stone",
+      "rot": 0
+    }
+  ],
+  "theme": {
+    "mode": "light",
+    "sky": [
+      "#cfe9ff",
+      "#eaf3e6"
+    ],
+    "accent": "#3d5a80"
+  },
+  "text": {
+    "rules": [
+      "Tap or click to put a brick down. It lands on whatever is under it.",
+      "Pick a shape and a colour below. Turn rotates it, Remove takes bricks away, Undo steps back.",
+      "Drag to look around, pinch or scroll to zoom. Plan shows the plate from above.",
+      "Finish the challenge, then build whatever you like."
+    ],
+    "coach": [
+      "Tap the plate to add a brick.",
+      "Use Turn to rotate the brick before you place it."
+    ]
+  }
+}

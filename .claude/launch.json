@@ -1,6 +1,45 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "web", "runtimeExecutable": "npx", "runtimeArgs": ["expo", "start", "--web", "--port", "8081", "--clear"], "port": 8081 }
+    {
+      "name": "web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8081",
+        "--clear"
+      ],
+      "port": 8081
+    },
+    {
+      "name": "web-master",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/s/575104972645/scratchpad/gate && npx expo start --web --port 8097 --clear"
+      ],
+      "port": 8097
+    },
+    {
+      "name": "web-dist",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/s/575104972645/scratchpad/gate && npx -y serve@14 -s dist -l 8097"
+      ],
+      "port": 8097
+    },
+    {
+      "name": "demos",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/srinivasvaddi/Projects/utopia-next/review/demos && npx -y serve@14 -l 8123"
+      ],
+      "port": 8123
+    }
   ]
 }

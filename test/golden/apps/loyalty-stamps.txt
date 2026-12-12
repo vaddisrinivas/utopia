@@ -1,7 +1,7 @@
 # loyalty-stamps — Loyalty Stamps
 
 ## data
-start #45b27b3ed5 customers:[3] draft:object ui:object view:object
+start #4c039ceea9 customers:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","name":"Felix","redeemed":false,"stamps":4…#6b83a91d2a
 computed /view/s/count = 3
 computed /view/s/total = 23
@@ -9,7 +9,7 @@ computed /view/s/avg = 7.7
 computed /view/s/done = 1
 reload same; reopen same
 without /customers: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -91,10 +91,10 @@ bump button={"id":"s2","v":4} native=[["haptic",null]]
   /view/list/0/stamps = 5
   /view/s/avg = 8
   /view/s/total = 24
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/contact = ∅
   /draft/id = "s2"
@@ -102,22 +102,22 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /draft/stamps = 4
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Customer deleted"]
-  headless ok "Customer deleted" unchanged
+  headless ok "Customer deleted" #67e19d7b69
 save button={} toast=["Customer is required"]
-  headless ok "Customer is required" unchanged
+  headless ok "Customer is required" #67e19d7b69
 share button={} native=[["share","🎟️ Loyalty Stamps\n• Felix\n• Iris\n• Nora"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /customers/1/redeemed = true
   /view/list/0/redeemed = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"

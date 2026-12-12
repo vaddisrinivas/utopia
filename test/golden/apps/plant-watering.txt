@@ -1,7 +1,7 @@
 # plant-watering — Plant Watering
 
 ## data
-start #0be04f7155 plants:[5] log:[4] draft:object settings:object ui:object view:object
+start #c5d0914c0f plants:[5] log:[4] draft:object settings:object ui:object view:object $me:object
 computed /view/list = [{"feedEvery":30,"id":"p1","intervalDays":7,"lastFed":…#d51cb26852
 computed /view/overdue = []
 computed /view/today = []
@@ -20,7 +20,7 @@ computed /view/wx = "Tap ☁️ for today's rain and heat near you."
 computed /view/now = "2026-03-14"
 reload same; reopen same
 without /plants: filled
-migrate 0→1: /$golden = 33; /$version = 1
+migrate 0→1: /$golden = 37; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -30,8 +30,6 @@ newer data kept: 2
       Row#head_btns align="center" justify="end"
         Button#wx_btn variant="borderless" action=weather{} @accessibility={"label":"Today's weather"}
           Icon#wx_btn_i name="cloud"
-        Button#settings variant="borderless" action=go{"to":"settings"} @accessibility={"label":"Season"}
-          Icon#settings_i name="settings"
         Button#share variant="borderless" action=share{} @accessibility={"label":"Share watering list"}
           Icon#share_i name="share"
         Button#add action=new{} variant="primary"
@@ -170,21 +168,11 @@ newer data kept: 2
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
-## screen settings
-  Column#root
-    Text#title text="## Season"
-    Text#tip text="Plants drink less in autumn and winter. Resting stret…#5b4c5bca56 variant="caption"
-    ChoicePicker#season displayStyle="chips" value=["growing"] options=[{"label":"Growing (spring, summer)","value":"growing"…#3579470899
-    Button#done action=done{} variant="primary"
-      Text#done_t text="Done"
-
 ## actions
 all_rooms button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
-done button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"p1"} →edit
   /draft/id = "p1"
   /draft/lastFed = "2026-11-15"
@@ -195,7 +183,7 @@ edit button={"id":"p1"} →edit
   /draft/notes = "Likes bright indirect light."
   /ui/editing = "p1"
   /view/plantLog = [{"date":"2026-11-27","id":"l4","kind":"Repot","name":…#5d9d3f413d
-  headless ok "Done" #ea04ff96d3
+  headless ok "Done" #b8811bf881
 entry_photo button={} native=[["pickImage",{"camera":true}]]
   /ui/entry/photo = "data:image/jpeg;base64,/9j/AAAA"
 feed button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e56375a2d toast=["🌱 Fed Monstera Deliciosa"] native=[["notify",{"at":"2026-04-13","body":"Time for fertiliser.","id":"feed-p1","title":"🌱 Feed Monstera Deliciosa"}],["haptic",null]]
@@ -208,25 +196,25 @@ feed button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e
   /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#9f3f123f91
   /view/upcoming/0/lastFed = "2026-03-14"
   /view/upcoming/0/nextFed = "2026-04-13"
-  headless ok "🌱 Fed Sample" #927bbd3b54
+  headless ok "🌱 Fed Sample" #0d8a12331d
 log_care button={} toast=["Added to the timeline"] native=[["haptic",null]]
   /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#4b28503a06
   /view/chart/care/29/value = 1
   /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#4b28503a06
   /view/s/week = 4
-  headless ok "Added to the timeline" #c571694b02
+  headless ok "Added to the timeline" #53d5d51bb7
 new button={} →add
   /draft/lastWatered = "2026-03-14"
-  headless ok "Done" #02a27d35ce
+  headless ok "Done" #c2bea58d1e
 photo_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Plant deleted"] native=[["notify",{"cancel":"water-"}],["notify",{"cancel":"feed-"}]]
-  headless ok "Plant deleted" unchanged
+  headless ok "Plant deleted" #67e19d7b69
 save button={} toast=["Name the plant"]
-  headless ok "Name the plant" unchanged
+  headless ok "Name the plant" #67e19d7b69
 share button={} native=[["share","🪴 Plant Watering: 5 plants, 0 to water today.\n• "]]
 tips button={} toast=["Name the plant first"]
-  headless ok "Name the plant first" unchanged
+  headless ok "Name the plant first" #67e19d7b69
 water button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e56375a2d toast=["💧 Watered Monstera Deliciosa"] native=[["notify",{"at":"2026-03-21","body":"Living room: due today.","id":"water-p1","title":"💧 Water Monstera Deliciosa"}],["haptic",null]]
   /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#70010fd892
   /plants/0/lastWatered = "2026-03-14"
@@ -238,11 +226,11 @@ water button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8
   /view/s/week = 4
   /view/upcoming/0/lastWatered = "2026-03-14"
   /view/upcoming/0/nextWatered = "2026-03-21"
-  headless ok "💧 Watered Sample" #156bcdfc5a
+  headless ok "💧 Watered Sample" #17c252b596
 weather button={} native=[["location",null],["fetch",{"url":"https://api.open-meteo.com/v1/forecast?latitude=47.6062&longitude=-122.3321&daily=precipitation_sum,temper…#6e4af709cf
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
-  headless ok "Done" #1b61d0a0c5
+  headless ok "Done" #2768856841
 
 ## expressions ×61
 {"@call":"addDays","args":{"date":{"@call"…#1f2f68e76c → "2026-03-14"

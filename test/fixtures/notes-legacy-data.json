@@ -1,0 +1,143 @@
+{
+ "pages": [
+  {
+   "id": "p1",
+   "icon": "🚀",
+   "title": "Q1 roadmap",
+   "body": "## Goals\n- Ship **encrypted sync**\n- 1,000 apps in the catalog\n- Native widgets\n\n## Risks\n> Scope creep. Say no more often.\n\n## Owners\n| Area | Who |\n|---|---|\n| Sync | Ada |\n| Apps | Grace |",
+   "tags": [
+    "Work"
+   ],
+   "pinned": true,
+   "updated": "2026-12-05T10:00:00",
+   "locked": false,
+   "photo": "",
+   "remind": "",
+   "folder": "Work/Projects",
+   "color": "#3b82f6",
+   "sketch": "",
+   "archived": false
+  },
+  {
+   "id": "p2",
+   "icon": "🛒",
+   "title": "Groceries",
+   "body": "Weekly shop. Tick things off in the checklist below.\n\nSee [[Q1 roadmap]].",
+   "tags": [
+    "Personal",
+    "Todo"
+   ],
+   "pinned": false,
+   "updated": "2026-12-06T08:30:00",
+   "locked": false,
+   "photo": "",
+   "remind": "",
+   "folder": "Personal",
+   "color": "",
+   "sketch": "",
+   "archived": false
+  },
+  {
+   "id": "p3",
+   "icon": "📓",
+   "title": "Journal — Dec 4",
+   "body": "**Mood:** calm\n\n**Grateful for:** the long walk and a quiet evening.\n\n*Tomorrow:* call mom.",
+   "tags": [
+    "Journal"
+   ],
+   "pinned": false,
+   "updated": "2026-12-04T21:00:00",
+   "locked": false,
+   "photo": "",
+   "remind": "",
+   "folder": "",
+   "color": "",
+   "sketch": "",
+   "archived": false
+  },
+  {
+   "id": "p4",
+   "icon": "💡",
+   "title": "App ideas",
+   "body": "1. Business card with a QR\n2. Plant watering schedule\n3. *Gift ledger* for birthdays\n4. Shared trip budget",
+   "tags": [
+    "Ideas"
+   ],
+   "pinned": true,
+   "updated": "2026-12-03T15:00:00",
+   "locked": false,
+   "photo": "",
+   "remind": "",
+   "folder": "",
+   "color": "",
+   "sketch": "",
+   "archived": false
+  },
+  {
+   "id": "p5",
+   "icon": "🗓️",
+   "title": "1:1 with Sam",
+   "body": "## Agenda\n- Wins this week\n- Blockers\n\n## Decisions\n- Move launch to Jan 12\n\n## Action items\n- [ ] Share the draft spec\n- [ ] Book design review",
+   "tags": [
+    "Work"
+   ],
+   "pinned": false,
+   "updated": "2026-12-02T11:00:00",
+   "locked": false,
+   "photo": "",
+   "remind": "",
+   "folder": "",
+   "color": "",
+   "sketch": "",
+   "archived": false
+  }
+ ],
+ "checks": [
+  {
+   "id": "c1",
+   "page": "p2",
+   "text": "Oat milk",
+   "done": false
+  },
+  {
+   "id": "c2",
+   "page": "p2",
+   "text": "Sourdough",
+   "done": true
+  },
+  {
+   "id": "c3",
+   "page": "p2",
+   "text": "Coffee beans",
+   "done": false
+  },
+  {
+   "id": "c4",
+   "page": "p2",
+   "text": "Lemons",
+   "done": false
+  },
+  {
+   "id": "c5",
+   "page": "p5",
+   "text": "Share the draft spec",
+   "done": false
+  },
+  {
+   "id": "c6",
+   "page": "p5",
+   "text": "Book design review",
+   "done": true
+  }
+ ],
+ "images": [],
+ "views": [
+  {
+   "id": "v1",
+   "name": "📌 Work",
+   "q": "",
+   "tag": "Work",
+   "folder": ""
+  }
+ ]
+}

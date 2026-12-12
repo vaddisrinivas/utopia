@@ -1,7 +1,7 @@
 # stay-book — Stay Book
 
 ## data
-start #191aa1f8f2 stays:[3] draft:object ui:object view:object
+start #6c3ca68d68 stays:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"conf":"ML5503","id":"s3","in":"2026-12-30","name":"…#791ed6bd7b
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /stays: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -90,7 +90,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏨 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/conf = "ML5503"
@@ -101,17 +101,17 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/in = "2026-03-14"
-  headless ok "Done" #bad76e08bc
+  headless ok "Done" #1d011e1afd
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Stay deleted"]
-  headless ok "Stay deleted" unchanged
+  headless ok "Stay deleted" #67e19d7b69
 save button={} toast=["Hotel is required"]
-  headless ok "Hotel is required" unchanged
+  headless ok "Hotel is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🏨 Stay Book\n• Mountain Lodge\n• City Loft\n• Harbor Inn"]]

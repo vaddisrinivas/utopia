@@ -1,0 +1,857 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "players": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 4
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 4
+            },
+            "names": {
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              }
+            },
+            "colors": {
+              "description": "one per seat; the default set is colour-blind safe (Okabe-Ito)",
+              "minItems": 2,
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "#rrggbb"
+              }
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "board": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "type": "string",
+                  "const": "hex"
+                },
+                "radius": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                }
+              },
+              "required": [
+                "shape",
+                "radius"
+              ],
+              "additionalProperties": false,
+              "description": "a hexagonal island of 3r(r+1)+1 tiles; coordinates are axial [q, r]"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "type": "string",
+                  "const": "square"
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 12
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 12
+                }
+              },
+              "required": [
+                "shape",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false,
+              "description": "a rectangle; coordinates are [x, y] from the top left"
+            }
+          ]
+        },
+        "piece": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "maxLevel": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "name",
+            "maxLevel"
+          ],
+          "additionalProperties": false,
+          "description": "every piece is the same kind and has a level 1 to maxLevel"
+        },
+        "setup": {
+          "description": "pieces on the board before the first turn",
+          "maxItems": 40,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                ],
+                "additionalItems": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "owner": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              }
+            },
+            "required": [
+              "at",
+              "owner"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "turns": {
+          "type": "object",
+          "properties": {
+            "each": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "enum": [
+                      "2",
+                      "3",
+                      "4"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 40
+                  }
+                }
+              ],
+              "description": "turns every player takes: a number, or one per player count"
+            }
+          },
+          "required": [
+            "each"
+          ],
+          "additionalProperties": false,
+          "description": "seats play in order, seat 0 first; with nothing legal a player passes"
+        },
+        "moves": {
+          "minItems": 1,
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "string",
+                "enum": [
+                  "empty",
+                  "own"
+                ],
+                "description": "empty: plant a new piece on an empty tile. own: raise a piece you already have. At most one move of each kind."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24,
+                "description": "the button and the sound's name, e.g. Plant, Raise"
+              },
+              "level": {
+                "description": "on empty: the level of the new piece (default 1)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "add": {
+                "description": "on own: how many levels it gains (default 1)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              }
+            },
+            "required": [
+              "on",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "influence": {
+          "description": "pieces shine rays along the board's lines; needed for scoring.by control",
+          "type": "object",
+          "properties": {
+            "directions": {
+              "type": "string",
+              "enum": [
+                "hex6",
+                "square4",
+                "square8"
+              ]
+            },
+            "reach": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "level"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                }
+              ],
+              "description": "how many tiles a ray goes: its piece's level, or a fixed number"
+            },
+            "blockedBy": {
+              "type": "string",
+              "enum": [
+                "any",
+                "none"
+              ],
+              "description": "any: a ray stops before the first piece, of anyone"
+            }
+          },
+          "required": [
+            "directions",
+            "reach",
+            "blockedBy"
+          ],
+          "additionalProperties": false
+        },
+        "scoring": {
+          "type": "object",
+          "properties": {
+            "by": {
+              "type": "string",
+              "enum": [
+                "control",
+                "pieces",
+                "levels"
+              ],
+              "description": "control: tiles you control (a piece's own tile is yours; an empty tile goes to whoever's rays reach it most, ties and darkness to nobody). pieces: how many you have. levels: the sum of their levels."
+            }
+          },
+          "required": [
+            "by"
+          ],
+          "additionalProperties": false
+        },
+        "win": {
+          "type": "object",
+          "properties": {
+            "tiebreak": {
+              "maxItems": 2,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "levels",
+                  "pieces"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "description": "the highest score wins; ties go through the tiebreaks in order, then are shared"
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "rules": {
+              "minItems": 1,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "description": "the how-to-play list"
+            },
+            "coach": {
+              "description": "hints shown in the first game: pick a tile, confirm, result, second turn",
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          },
+          "required": [
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "zenith, middle, horizon"
+                },
+                "sea": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "deep, shallow"
+                },
+                "tiles": {
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "empty-tile tones, cycled for variety"
+                },
+                "rock": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "the island's underside"
+                }
+              },
+              "required": [
+                "sky",
+                "sea",
+                "tiles",
+                "rock"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "zenith, middle, horizon"
+                },
+                "sea": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "deep, shallow"
+                },
+                "tiles": {
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "empty-tile tones, cycled for variety"
+                },
+                "rock": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "the island's underside"
+                }
+              },
+              "required": [
+                "sky",
+                "sea",
+                "tiles",
+                "rock"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "players",
+        "board",
+        "piece",
+        "turns",
+        "moves",
+        "scoring",
+        "win",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "credit": {
+          "description": "who made the game",
+          "type": "string",
+          "maxLength": 80
+        },
+        "players": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number",
+              "const": 2
+            },
+            "max": {
+              "type": "number",
+              "const": 2
+            },
+            "names": {
+              "description": "seat 0 moves first",
+              "maxItems": 2,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              }
+            },
+            "colors": {
+              "description": "the two sides' piece colours (default: ivory and ink)",
+              "minItems": 2,
+              "maxItems": 2,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "#rrggbb"
+              }
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "module": {
+              "type": "string",
+              "enum": [
+                "chess",
+                "draughts",
+                "reversi",
+                "mnk",
+                "ultimate",
+                "go",
+                "mancala",
+                "boxes",
+                "morris"
+              ],
+              "description": "the engine's rule module: mnk covers tic-tac-toe and gravity line games with options w, h, k, gravity; go has size and komi; draughts has size, flying, menBackward; mancala has pits, seeds; boxes has w, h"
+            },
+            "options": {
+              "description": "the module's options",
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "maxLength": 16
+              },
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          "required": [
+            "module"
+          ],
+          "additionalProperties": false
+        },
+        "look": {
+          "type": "object",
+          "properties": {
+            "squares": {
+              "description": "dark and light squares or board wood",
+              "type": "array",
+              "items": [
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "#rrggbb"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "#rrggbb"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "frame": {
+              "description": "the board's edge",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent": {
+              "description": "highlights and move hints",
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "rules": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "description": "the how-to-play list"
+            },
+            "coach": {
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          },
+          "required": [
+            "rules"
+          ],
+          "additionalProperties": false
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "dark": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "zenith, middle, horizon"
+                },
+                "sea": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "deep, shallow"
+                },
+                "tiles": {
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "empty-tile tones, cycled for variety"
+                },
+                "rock": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "the island's underside"
+                }
+              },
+              "required": [
+                "sky",
+                "sea",
+                "tiles",
+                "rock"
+              ],
+              "additionalProperties": false
+            },
+            "light": {
+              "type": "object",
+              "properties": {
+                "sky": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "zenith, middle, horizon"
+                },
+                "sea": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "#rrggbb"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "deep, shallow"
+                },
+                "tiles": {
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "#rrggbb"
+                  },
+                  "description": "empty-tile tones, cycled for variety"
+                },
+                "rock": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "the island's underside"
+                }
+              },
+              "required": [
+                "sky",
+                "sea",
+                "tiles",
+                "rock"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "v",
+        "id",
+        "name",
+        "players",
+        "rules",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$id": "https://apps.thetechcruise.com/contracts/game.board/1.1.0.schema.json"
+}

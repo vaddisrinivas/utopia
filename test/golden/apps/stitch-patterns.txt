@@ -1,14 +1,14 @@
 # stitch-patterns — Stitch Library
 
 ## data
-start #09ec4d77b4 stitches:[3] draft:object ui:object view:object
+start #8fe61c252f stitches:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"craft":"Embroidery","id":"s3","notes":"Wrap twice",…#a3a46c89fd
 computed /view/s/count = 3
 computed /view/s/done = 2
 computed /view/chart = [{"label":"Knit","value":1},{"label":"Crochet","value"…#3d6da9ff1f
 reload same; reopen same
 without /stitches: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,14 +92,14 @@ edit button={"id":"s3"} →edit
   /draft/notes = "Wrap twice"
   /draft/stitch = "French knot"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Stitch deleted"]
-  headless ok "Stitch deleted" unchanged
+  headless ok "Stitch deleted" #67e19d7b69
 save button={} toast=["Stitch is required"]
-  headless ok "Stitch is required" unchanged
+  headless ok "Stitch is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🪡 Stitch Library\n• French knot\n• Granny square\n• Seed stitch"]]
@@ -107,7 +107,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /stitches/2/tried = true
   /view/list/0/tried = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"concat","args":{"values":["🪡 Sti…#fa9aaaf6d0 → "🪡 Stitch Library\n• French knot\n• Granny squ…#18933f69bb

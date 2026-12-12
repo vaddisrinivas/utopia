@@ -1,7 +1,7 @@
 # fuel-saver — Fuel Saver Tips
 
 ## data
-start #022cd1089a habits:[3] draft:object ui:object view:object
+start #f56b038056 habits:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","name":"Check tire pressure","saves":3,"tr…#4aa5795037
 computed /view/s/count = 3
 computed /view/s/total = 12
@@ -9,7 +9,7 @@ computed /view/s/avg = 4
 computed /view/s/done = 2
 reload same; reopen same
 without /habits: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,26 +68,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/name = "Check tire pressure"
   /draft/saves = 3
   /draft/tried = true
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Habit deleted"]
-  headless ok "Habit deleted" unchanged
+  headless ok "Habit deleted" #67e19d7b69
 save button={} toast=["Habit is required"]
-  headless ok "Habit is required" unchanged
+  headless ok "Habit is required" #67e19d7b69
 share button={} native=[["share","🌱 Fuel Saver Tips\n• Check tire pressure\n• Cut roof rack\n• Smooth braking"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /habits/1/tried = false
   /view/list/0/tried = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

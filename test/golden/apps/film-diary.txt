@@ -1,7 +1,7 @@
 # film-diary — Film Diary
 
 ## data
-start #7f3668ac77 reviews:[3] draft:object ui:object view:object
+start #f45d1022ab reviews:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-23","film":"Heat","id":"s3","stars":…#6ea936b3cc
 computed /view/s/count = 3
 computed /view/s/total = 14
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 14
 reload same; reopen same
 without /reviews: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎞️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/take = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -99,18 +99,18 @@ edit button={"id":"s3"} →edit
   /draft/stars = 5
   /draft/take = "Rewatch still holds"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Review deleted"]
-  headless ok "Review deleted" unchanged
+  headless ok "Review deleted" #67e19d7b69
 save button={} toast=["Film is required"]
-  headless ok "Film is required" unchanged
+  headless ok "Film is required" #67e19d7b69
 share button={} native=[["share","🎞️ Film Diary\n• Heat\n• Anora\n• Perfect Days"]]
 
 ## expressions ×22

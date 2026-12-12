@@ -1,7 +1,7 @@
 # mindful-eating — Mindful Eating
 
 ## data
-start #2fcc4e618a meals:[3] draft:object ui:object view:object
+start #44b4ed7cdd meals:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-06","hunger":3,"id":"s3","meal":"Lat…#c73526e97e
 computed /view/s/count = 3
 computed /view/s/total = 15
@@ -11,7 +11,7 @@ computed /view/s/week = 15
 computed /view/chart = [{"label":"Rushed","value":7},{"label":"Slow","value":…#ae99878812
 reload same; reopen same
 without /meals: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍎 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-06"
   /draft/hunger = 3
@@ -94,16 +94,16 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Meal deleted"]
-  headless ok "Meal deleted" unchanged
+  headless ok "Meal deleted" #67e19d7b69
 save button={} toast=["Meal is required"]
-  headless ok "Meal is required" unchanged
+  headless ok "Meal is required" #67e19d7b69
 share button={} native=[["share","🍎 Mindful Eating\n• Late snack\n• Family dinner\n• Lunch at desk"]]
 
 ## expressions ×21

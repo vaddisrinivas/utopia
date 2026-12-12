@@ -1,7 +1,7 @@
 # solecase-releases — Release Calendar
 
 ## data
-start #52af571bc5 releases:[3] draft:object ui:object view:object
+start #4b117f944e releases:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2027-01-09","entered":false,"id":"s3","name":…#05f1f7035e
 computed /view/s/count = 3
 computed /view/s/total = 410
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /releases: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -80,7 +80,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗓️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2027-01-09"
   /draft/id = "s3"
@@ -88,20 +88,20 @@ edit button={"id":"s3"} →edit
   /draft/price = 120
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Release deleted"]
-  headless ok "Release deleted" unchanged
+  headless ok "Release deleted" #67e19d7b69
 save button={} toast=["Release is required"]
-  headless ok "Release is required" unchanged
+  headless ok "Release is required" #67e19d7b69
 share button={} native=[["share","🗓️ Release Calendar\n• High Top Mid\n• Trail Pro\n• Court Retro"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /releases/2/entered = true
   /view/list/0/entered = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false

@@ -1,7 +1,7 @@
 # scalebook-streak — Daily Practice Streak
 
 ## data
-start #56d3a7662c practice days:[3] draft:object ui:object view:object
+start #5fb0b0da04 practice days:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-05","done":false,"id":"s3","mins":0},…#5d6dfc8b22
 computed /view/s/count = 3
 computed /view/s/total = 50
@@ -11,7 +11,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /practice days: filled
-migrate 0→1: /$golden = 27; /$version = 1
+migrate 0→1: /$golden = 31; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -97,11 +97,11 @@ bump button={"id":"s3","v":0} native=[["haptic",null]]
   /view/list/0/mins = 1
   /view/s/avg = 17
   /view/s/total = 51
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🔥 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/day = "2026-12-05"
@@ -109,17 +109,17 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Practice day deleted"]
-  headless ok "Practice day deleted" unchanged
+  headless ok "Practice day deleted" #67e19d7b69
 save button={} toast=["Day is required"]
-  headless ok "Day is required" unchanged
+  headless ok "Day is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🔥 Daily Practice Streak\n• 2026-12-05\n• 2026-12-04\n• 2026-12-03"]]
@@ -127,7 +127,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /practice days/2/done = true
   /view/list/0/done = true
   /view/s/done = 3
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×30
 {"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1

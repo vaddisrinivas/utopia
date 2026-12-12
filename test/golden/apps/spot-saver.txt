@@ -1,7 +1,7 @@
 # spot-saver — Spot Saver
 
 ## data
-start #c3b6efadc2 spots:[4] draft:object editing:object goals:object stats:object count:number spots_by_revisit:[4] due_spots:[0] next_due:[0] todo_text:string category_chart:[4] empty_help:[0]
+start #5c90856ca8 spots:[4] draft:object editing:object goals:object stats:object $me:object count:number spots_by_revisit:[4] due_spots:[0] next_due:[0] todo_text:string category_chart:[4] empty_help:[0]
 computed /count = 4
 computed /stats/total = 4
 computed /stats/favorites = 2
@@ -15,7 +15,7 @@ computed /category_chart = [{"label":"Viewpoint","value":1},{"label":"Cafe","val
 computed /empty_help = []
 reload same; reopen same
 without /spots: filled
-migrate 0→1: /$golden = 109; /$version = 1
+migrate 0→1: /$golden = 113; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -155,7 +155,7 @@ newer data kept: 2
 ## actions
 clear_photo button={}
   /draft/photoStatus = "Photo removed. A map preview will be shown instead."
-  headless ok "Done" #ce49bd4f41
+  headless ok "Done" #6764975343
 here button={} toast=["Location added"] native=[["location",null]]
   /draft/address = "AI says hi"
   /draft/locationStatus = "Address added. You can edit it before saving."
@@ -169,9 +169,9 @@ mark_visit button={"id":"s3","visitCount":3} toast=["Visit logged"]
   /spots_by_revisit/0/lastVisited = "2026-03-14"
   /spots_by_revisit/0/updatedAt = "2026-03-14T15:09:26.000Z"
   /spots_by_revisit/0/visitCount = 4
-  headless ok "Visit logged" unchanged
+  headless ok "Visit logged" #67e19d7b69
 new_spot button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 open_map button={"lat":38.7153,"lng":-9.1604} native=[["openUrl","https://www.openstreetmap.org/?mlat=38.7153&mlon=-9.1604&zoom=17"]]
 photo button={} toast=["Photo added"] native=[["pickImage",{"camera":false}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
@@ -184,13 +184,13 @@ remove button={"id":"s3"} toast=["Spot removed"]
   /stats/favorites = 1
   /stats/this_week = 3
   /stats/total = 3
-  headless ok "Spot removed" unchanged
+  headless ok "Spot removed" #67e19d7b69
 remove_edit button={} toast=["Spot removed"]
-  headless ok "Spot removed" unchanged
+  headless ok "Spot removed" #67e19d7b69
 save button={} toast=["Name the spot first"]
-  headless ok "Name the spot first" unchanged
+  headless ok "Name the spot first" #67e19d7b69
 save_edit button={} toast=["Name the spot first"]
-  headless ok "Name the spot first" unchanged
+  headless ok "Name the spot first" #67e19d7b69
 start_edit button={"address":"Jardim da Estrela, Lisbon","category":"Park","favo…#ce1c545f76 →edit
   /draft/address = "Jardim da Estrela, Lisbon"
   /draft/category = "Park"
@@ -202,14 +202,14 @@ start_edit button={"address":"Jardim da Estrela, Lisbon","category":"Park","favo
   /draft/pos/lat = 38.7153
   /draft/pos/lng = -9.1604
   /editing/id = "s3"
-  headless ok "Done" #3384d6c505
+  headless ok "Done" #5f2ae59872
 toggle_favorite button={"favorite":true,"id":"s3"}
   /spots/2/favorite = false
   /spots/2/updatedAt = "2026-03-14T15:09:26.000Z"
   /spots_by_revisit/0/favorite = false
   /spots_by_revisit/0/updatedAt = "2026-03-14T15:09:26.000Z"
   /stats/favorites = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"add","args":{"a":{"@path":"/$eve…#5b6aa3fa06 → 1

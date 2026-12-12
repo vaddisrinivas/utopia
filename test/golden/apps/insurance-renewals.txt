@@ -1,7 +1,7 @@
 # insurance-renewals — Insurance Dates
 
 ## data
-start #b6a792dbc0 policies:[3] draft:object ui:object view:object
+start #fe0ab551ba policies:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"compared":true,"id":"s3","policy":"Travel cover","p…#37514f28fb
 computed /view/s/count = 3
 computed /view/s/total = 1055
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /policies: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -76,7 +76,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛡️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/compared = true
   /draft/id = "s3"
@@ -85,20 +85,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/renewal = "2026-12-15"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/renewal = "2026-03-14"
-  headless ok "Done" #2ecc12546c
+  headless ok "Done" #80b45a972a
 remove button={} toast=["Policy deleted"]
-  headless ok "Policy deleted" unchanged
+  headless ok "Policy deleted" #67e19d7b69
 save button={} toast=["Policy is required"]
-  headless ok "Policy is required" unchanged
+  headless ok "Policy is required" #67e19d7b69
 share button={} native=[["share","🛡️ Insurance Dates\n• Travel cover\n• Car insurance\n• Home contents"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /policies/2/compared = false
   /view/list/0/compared = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#63425a1dc1 → false

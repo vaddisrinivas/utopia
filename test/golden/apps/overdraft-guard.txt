@@ -1,7 +1,7 @@
 # overdraft-guard — Overdraft Guard
 
 ## data
-start #deb2ee4dad alerts:[3] draft:object ui:object view:object
+start #a26c1a6429 alerts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"amount":1200,"id":"s1","name":"Rent","risk":"High",…#51e053204c
 computed /view/s/count = 3
 computed /view/s/total = 1545
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"High","value":1200},{"label":"Low","value":…#d9e0197e22
 reload same; reopen same
 without /alerts: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🛡️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/amount = 1200
   /draft/id = "s1"
@@ -86,14 +86,14 @@ edit button={"id":"s1"} →edit
   /draft/risk = "High"
   /draft/when = "2026-12-01"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 remove button={} toast=["Alert deleted"]
-  headless ok "Alert deleted" unchanged
+  headless ok "Alert deleted" #67e19d7b69
 save button={} toast=["Debit is required"]
-  headless ok "Debit is required" unchanged
+  headless ok "Debit is required" #67e19d7b69
 share button={} native=[["share","🛡️ Overdraft Guard\n• Rent\n• Gym\n• Car payment"]]
 
 ## expressions ×19

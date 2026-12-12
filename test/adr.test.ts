@@ -11,7 +11,8 @@ const STATUSES = ["Proposed", "Accepted", "Deferred", "Superseded", "Rejected"];
 describe("decision records", () => {
   it("every record is in the index once, and every row has its file", () => {
     expect(rows.map((r) => r.file)).toEqual(files);
-    expect(files.map((f) => f.slice(0, 4))).toEqual(files.map((_, i) => String(i + 1).padStart(4, "0"))); // numbered 0001.. without gaps
+    const nums = files.map((f) => Number(f.slice(0, 4)));
+    expect(nums).toEqual([...new Set(nums)].sort((a, b) => a - b)); // numbers are unique and rise; lanes reserve their own, so gaps are allowed
   });
   it.each(files)("%s: index status and date match the record", (f) => {
     const text = read(f), row = rows.find((r) => r.file === f)!;

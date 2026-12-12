@@ -1,14 +1,14 @@
 # checkout-list — Checkout List
 
 ## data
-start #b20e2d527c steps:[3] draft:object ui:object view:object
+start #0008bf725e steps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"area":"Bed","done":false,"id":"s1","name":"Phone ch…#7a35e5dc1f
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Bed","value":1},{"label":"Bathroom","value"…#d7e471dbf6
 reload same; reopen same
 without /steps: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,25 +69,25 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/area = "Bed"
   /draft/id = "s1"
   /draft/name = "Phone charger"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Step deleted"]
-  headless ok "Step deleted" unchanged
+  headless ok "Step deleted" #67e19d7b69
 save button={} toast=["Step is required"]
-  headless ok "Step is required" unchanged
+  headless ok "Step is required" #67e19d7b69
 share button={} native=[["share","🔑 Checkout List\n• Phone charger\n• Safe empty\n• Toiletries"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /steps/0/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

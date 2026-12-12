@@ -3,7 +3,7 @@ import { rev } from "./sign";
 
 // Automated catalog review (H087): what a catalog pull request must pass before a human signs it off. Pure; scripts/review-catalog.mts runs it in CI.
 export type Review = { errors: string[]; warnings: string[] };
-export const MAX_BYTES = 256 * 1024;
+export const MAX_BYTES = 640 * 1024; // a flagship that folds several apps into one (Fitness: strength, HIIT, running, yoga) is ~600 KB on disk
 const ID = /^[a-z0-9][a-z0-9_-]*$/i;
 
 /** Errors block the merge; warnings go to the reviewer. `bytes` is the file's size on disk. */

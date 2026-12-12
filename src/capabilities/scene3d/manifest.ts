@@ -17,7 +17,7 @@ export default defineCapability({
   // its renderer is in src/renderer/draw.tsx with the other drawing blocks, which the catalog already spreads
   skill: "skill.md",
   when: "\\b(3\\s?d|three.?d|solar system|planets?|VR|virtual reality|headset|cardboard|glb|gltf)\\b",
-  fallback: "3D needs WebGL2 or WebGPU; without it the scene shows a one-line note instead. \"View in your room\" needs the iPhone or Android app (the web, Mac and Windows say so); VR needs a headset browser with WebXR, or a phone for the cardboard split screen",
+  fallback: "3D needs WebGL2 or WebGPU; without it the scene shows a one-line note instead. \"View in your room\" needs an iPhone (AR Quick Look), or Android Chrome with Google Play Services for AR (the phone app or the web); Mac and Windows say so; VR needs a headset browser with WebXR, or a phone for the cardboard split screen",
   // a scene that asks for VR works on a headset too (the headset joins the app's devices); everything else is as before
   targets: (def) => ({ input: ["touch"], ...(def.vr === true ? { devices: ["phone", "tablet", "desktop", "web", "headset"] as Device[] } : {}) }),
 });

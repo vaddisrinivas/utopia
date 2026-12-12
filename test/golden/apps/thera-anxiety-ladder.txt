@@ -1,7 +1,7 @@
 # thera-anxiety-ladder — Exposure Ladder
 
 ## data
-start #5f108ff5cc steps:[3] draft:object ui:object view:object
+start #3113fb9e89 steps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-02","done":true,"fear":20,"id":"s1",…#b55370ddb8
 computed /view/s/count = 3
 computed /view/s/total = 145
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /steps: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪜 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-02"
   /draft/done = true
@@ -87,20 +87,20 @@ edit button={"id":"s1"} →edit
   /draft/name = "Look at photo of dogs"
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Step deleted"]
-  headless ok "Step deleted" unchanged
+  headless ok "Step deleted" #67e19d7b69
 save button={} toast=["Step is required"]
-  headless ok "Step is required" unchanged
+  headless ok "Step is required" #67e19d7b69
 share button={} native=[["share","🪜 Exposure Ladder\n• Look at photo of dogs\n• Stand near a dog\n• Pet a calm dog"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /steps/0/done = false
   /view/list/0/done = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

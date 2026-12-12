@@ -3,73 +3,73 @@
 ## components ×52
 ARScene 1
 AudioPlayer 0
-Avatar 499
+Avatar 503
 Badge 339
-Board 3
-Button 1039
-Calendar 92
-Card 1035
+Board 4
+Button 1040
+Calendar 94
+Card 1036
 Carousel 3
-Chart 662
-CheckBox 879
-ChoicePicker 667
-Column 1042
-Confetti 201
-Countdown 23
-DateTimeInput 627
-Divider 5
+Chart 661
+CheckBox 880
+ChoicePicker 669
+Column 1040
+Confetti 204
+Countdown 26
+DateTimeInput 628
+Divider 6
 Embed 2
-Game 3
+Game 0
 Glass 2
-Glyph 14
-Gradient 28
-Heatmap 263
-Icon 988
-Image 377
-List 1036
+Glyph 15
+Gradient 34
+Heatmap 264
+Icon 987
+Image 379
+List 1034
 Lottie 2
-Map 3
+Map 4
 Markdown 22
 Media 12
 Modal 0
-Plot 347
-Plot3D 1
-Progress 328
+Plot 350
+Plot3D 0
+Progress 329
 QR 8
 RichText 3
-Ring 209
+Ring 213
 Rive 1
-Row 1042
-Scene3D 1
+Row 1040
+Scene3D 0
 Sketch 3
 Skia 1
-Slider 329
-Stat 1016
+Slider 328
+Stat 1015
 Svg 1
-Tabs 38
-Text 1042
-TextField 1032
-Thumb3D 1
-TimeGrid 2
-VegaChart 4
+Tabs 39
+Text 1040
+TextField 1034
+Thumb3D 0
+TimeGrid 3
+VegaChart 3
 Video 1
-ShareBar 14 (not in the catalog: a block)
+NavBar 1 (not in the catalog: a block)
 
 ## functions ×133
-add: number 108
-addDays: string 631
+add: number 110
+addDays: string 633
 addLink: string 1
-addSeconds: string 22
+addSeconds: string 23
 ageOfMoney: number 2
-agendaText: string 1
-and: boolean 775
+agendaText: string 2
+and: boolean 777
 answered: number 0
-avg: number 650
+avg: number 652
 bankPresets: any 2
 categorize: any 2
-concat: string 1014
-count: number 689
-daily: any 476
+concat: string 1018
+count: number 692
+daily: any 481
 dateAdd: string 0
 dateAt: string 0
 dateDiff: any 0
@@ -77,47 +77,47 @@ dateIn: string 0
 dateKind: string 0
 dateRangeCheck: validationResult 0
 dateSub: string 0
-daysBetween: number 600
+daysBetween: number 604
 dedupe: any 2
 deleteImpact: any 2
 describeRule: string 1
-div: number 39
+div: number 41
 drafts: any 0
 email: validationResult 5
-eq: boolean 253
-exclude: any 3
-fieldError: validationResult 7
-filter: any 1028
-find: any 1014
-first: any 664
+eq: boolean 256
+exclude: any 6
+fieldError: validationResult 6
+filter: any 1030
+find: any 1015
+first: any 666
 folders: any 2
-formatCurrency: string 8
-formatDate: string 40
-formatNumber: string 7
-formatString: string 1042
-freeSlots: any 1
+formatCurrency: string 11
+formatDate: string 44
+formatNumber: string 8
+formatString: string 1038
+freeSlots: any 2
 fromDevice: any 1
 fromGoogle: any 1
-groupCount: any 278
-groupSum: any 400
-gt: boolean 640
+groupCount: any 277
+groupSum: any 402
+gt: boolean 642
 guestList: any 1
 hereZone: string 1
 idCheck: validationResult 0
-if: any 1034
+if: any 1036
 importIcs: any 1
 inFolder: any 2
-isEmpty: boolean 1035
+isEmpty: boolean 1037
 isSet: boolean 0
 isValid: boolean 7
-join: string 993
-length: number 1017
+join: string 994
+length: number 1021
 linksTo: any 2
-lt: boolean 43
+lt: boolean 45
 makeRule: string 1
-max: number 20
+max: number 22
 mergeSync: any 1
-min: number 7
+min: number 10
 missing: string 0
 moneyAdd: string 0
 moneyCheck: validationResult 0
@@ -128,36 +128,36 @@ moneySub: string 0
 moneySum: string 0
 monthly: any 2
 moveOne: any 2
-mul: number 42
+mul: number 41
 neq: boolean 13
-nextDate: string 1
+nextDate: string 3
 nextStart: string 1
-not: boolean 589
+not: boolean 592
 notifyRepeat: any 1
-now: string 30
+now: string 31
 numeric: validationResult 15
-occurrences: any 2
+occurrences: any 3
 openUrl: void (needs a tap) 0
-options: any 9
-or: boolean 29
+options: any 12
+or: boolean 32
 payee: string 2
-percent: number 5
+percent: number 7
 phoneCheck: validationResult 0
 phoneFormat: string 0
 phoneParse: any 0
 phoneValid: boolean 0
-pick: any 6
+pick: any 8
 pickIn: any 1
-pluck: any 994
+pluck: any 997
 pluralize: string 0
 random: number 9
-range: any 1
+range: any 3
 readIcs: any 1
 recordErrors: any 0
 regex: validationResult 1
 required: validationResult 1003
 rollover: any 2
-round: number 681
+round: number 685
 ruleForm: any 1
 sessionBranch: any 6
 sessionGate: any 5
@@ -165,39 +165,57 @@ sessionMove: any 6
 sessionRoll: number 1
 sessionShuffle: any 1
 sessionState: any 6
-shuffle: any 5
+shuffle: any 6
 skipOne: any 1
-sort: any 1020
-startOf: string 4
+sort: any 1019
+startOf: string 6
 statement: any 2
 statementColumns: any 2
-sub: number 55
-sum: number 678
+sub: number 57
+sum: number 682
 t: string 1
-take: any 32
+take: any 34
 targets: any 2
-textCut: string 0
-textLen: number 0
+textCut: string 2
+textLen: number 1
 textSort: any 0
 toGoogle: any 1
-today: string 643
+today: string 645
 transliterate: string 0
 unitConvert: number 0
 unitFormat: string 0
-upsert: any 2
+upsert: any 4
 urlCheck: validationResult 0
 weekday: string 0
-worthTrend: any 2
-writeIcs: string 1
-abs 1 (unknown)
-clamp 1 (unknown)
-gte 2 (unknown)
-lo 1 (unknown)
-lte 2 (unknown)
-mix 1 (unknown)
-rand 1 (unknown)
-randInt 2 (unknown)
-sin 1 (unknown)
+worthTrend: any 1
+writeIcs: string 2
+Who 1 (unknown)
+amt 1 (unknown)
+balAmt 1 (unknown)
+balText 1 (unknown)
+balTone 1 (unknown)
+dayDate 1 (unknown)
+deg 1 (unknown)
+dot 1 (unknown)
+dueLabel 2 (unknown)
+dueTone 1 (unknown)
+ico 1 (unknown)
+kcol 1 (unknown)
+kicon 1 (unknown)
+mem 1 (unknown)
+methodName 1 (unknown)
+net 1 (unknown)
+nextDue 1 (unknown)
+payerLine 1 (unknown)
+qty 1 (unknown)
 sm_ef 1 (unknown)
 sm_int 1 (unknown)
 sm_reps 1 (unknown)
+sm_txt 1 (unknown)
+tone 1 (unknown)
+wLabel 1 (unknown)
+wTone 1 (unknown)
+when 1 (unknown)
+who 1 (unknown)
+youLine 1 (unknown)
+youTone 1 (unknown)

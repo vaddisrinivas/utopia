@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <!-- app-automotive asks for API 29; it only runs on Android Automotive, which is newer -->
   <uses-sdk tools:overrideLibrary="androidx.car.app.automotive" />
+  <uses-permission android:name="androidx.car.app.MAP_TEMPLATES" />
   <application>
     <!-- The watch app's requests (Glance.kt; plugins/wear) -->
     <service android:name="expo.modules.utopiavoice.WearAsks" android:exported="true">
@@ -9,11 +10,12 @@
         <data android:scheme="wear" android:host="*" android:pathPrefix="/utopia/ask" />
       </intent-filter>
     </service>
-    <!-- Android Auto (Car.kt): templates only. No category fits notes and lists, so the store won't list it; a phone in Android Auto's developer mode shows it -->
+    <!-- Android Auto (Car.kt): templates; IOT fits notes and lists, POI the saved places -->
     <service android:name="expo.modules.utopiavoice.UtopiaCar" android:exported="true">
       <intent-filter>
         <action android:name="androidx.car.app.CarAppService" />
         <category android:name="androidx.car.app.category.IOT" />
+        <category android:name="androidx.car.app.category.POI" />
       </intent-filter>
     </service>
     <!-- The same screens in Android Automotive (a car with Google built-in). No launcher entry yet, so phones show one icon: started by
@@ -22,6 +24,11 @@
       android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
       <meta-data android:name="distractionOptimized" android:value="true" />
     </activity>
+    <!-- Media (CarAudio.kt) and messaging (CarMessages.kt): Android Auto and Automotive's own screens, not templates -->
+    <service android:name="expo.modules.utopiavoice.UtopiaMedia" android:exported="true">
+      <intent-filter><action android:name="android.media.browse.MediaBrowserService" /></intent-filter>
+    </service>
+    <service android:name="expo.modules.utopiavoice.CarReply" android:exported="false" />
     <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
     <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1" />
     <!-- Gemini's tools (UtopiaFunctions.kt); the system binds it on Android 16+, older phones ignore it -->

@@ -1,7 +1,7 @@
 # nap-log — Nap Log
 
 ## data
-start #ef896b7381 naps:[3] draft:object ui:object view:object
+start #0682218440 naps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"after":"Fine","date":"2026-11-10","id":"s3","min":1…#60d4affda4
 computed /view/s/count = 3
 computed /view/s/total = 110
@@ -11,7 +11,7 @@ computed /view/s/week = 110
 computed /view/chart = [{"label":"Refreshed","value":20},{"label":"Groggy","v…#1f0b9c8edf
 reload same; reopen same
 without /naps: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💤 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/after = "Fine"
   /draft/date = "2026-11-10"
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/note = "Power nap"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Nap deleted"]
-  headless ok "Nap deleted" unchanged
+  headless ok "Nap deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","💤 Nap Log\n• Power nap\n• Long Sunday\n• After lunch"]]
 
 ## expressions ×20

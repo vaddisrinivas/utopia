@@ -1,7 +1,7 @@
 # road-trip-stops — Road Trip Stops
 
 ## data
-start #0dfad5c295 stops:[3] draft:object ui:object view:object
+start #139aecb684 stops:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","kind":"Sleep","miles":330,"place":"Hotel …#4e46273b83
 computed /view/s/count = 3
 computed /view/s/total = 690
@@ -10,7 +10,7 @@ computed /view/s/done = 0
 computed /view/chart = [{"label":"Fuel","value":100},{"label":"Food","value":…#c5adcb5944
 reload same; reopen same
 without /stops: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kind = "Sleep"
   /draft/miles = 330
   /draft/place = "Hotel Carlisle"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Stop deleted"]
-  headless ok "Stop deleted" unchanged
+  headless ok "Stop deleted" #67e19d7b69
 save button={} toast=["Stop is required"]
-  headless ok "Stop is required" unchanged
+  headless ok "Stop is required" #67e19d7b69
 share button={} native=[["share","🚗 Road Trip Stops\n• Hotel Carlisle\n• Lake District lunch\n• Services at Leicester"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /stops/2/visited = true
   /view/list/0/visited = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🚗 Roa…#81c242d2c1 → "🚗 Road Trip Stops\n• Hotel Carlisle\n• Lake D…#52deb6b4ea

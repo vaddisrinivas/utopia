@@ -1,7 +1,7 @@
 # alcohol-free-days — Alcohol-free Days
 
 ## data
-start #fdd7efa982 days:[12] draft:object settings:object ref:object ui:object view:object
+start #efa18ced15 days:[12] draft:object settings:object ref:object ui:object view:object $me:object
 computed /view/now = "2026-03-14"
 computed /view/list = [{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#fcad4a0b64
 computed /view/todayEntry = ∅
@@ -23,7 +23,7 @@ computed /view/chart/urge = [{"label":"3/1","value":0},{"label":"3/2","value":0}
 computed /view/chart/why = [{"label":"Celebration","value":1},{"label":"Stress","value":1}]
 reload same; reopen same
 without /days: filled
-migrate 0→1: /$golden = 31; /$version = 1
+migrate 0→1: /$golden = 35; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -32,8 +32,6 @@ newer data kept: 2
       Text#title text="## 🚫 Alcohol-free" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share progress"}
         Icon#share_i name="share"
-      Button#set variant="borderless" action=go{"to":"settings"} @accessibility={"label":"Goals and reminder"}
-        Icon#set_i name="settings"
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Day"
     Card#hero
@@ -135,23 +133,9 @@ newer data kept: 2
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
-## screen settings
-  Column#root
-    Text#title text="## Goals and reminder"
-    Slider#goal label="Alcohol-free days a week (goal)" value=5 min=1 max=7
-    TextField#limit variant="number" label="Weekly drink limit" value=7
-    DateTimeInput#start label="Counting from (when there's no drink logged)" value="2026-11-01" enableDate=true
-    CheckBox#remind label="Daily check-in reminder (untick to pause)" value=true
-    DateTimeInput#time label="Reminder time" value="21:00" enableDate=false enableTime=true
-    Text#note text="A day marked “not tracked” (holiday, sick) neither br…#d5bc8d4a26 variant="caption"
-    Button#save action=settings_save{} variant="primary"
-      Text#save_t text="Save"
-    Button#cancel action=back{} variant="borderless"
-      Text#cancel_t text="Back"
-
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 checkin button={"dry":true} toast=["🚫 Logged a dry day. -263 days and counting."] native=[["haptic",null]]
   /days = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#96fe59a836
   /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#96fe59a836
@@ -162,23 +146,23 @@ checkin button={"dry":true} toast=["🚫 Logged a dry day. -263 days and countin
   /view/s/done = 10
   /view/s/week = 10
   /view/todayEntry = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#163e35c0e0
-  headless ok "🚫 Logged a dry day. -263 days and counting." #535cc10407
+  headless ok "🚫 Logged a dry day. -263 days and counting." #0060b6396f
 edit button={"id":"d-2026-12-07"} →edit
   /draft/date = "2026-12-07"
   /draft/id = "d-2026-12-07"
   /draft/note = "Sparkling water with dinner."
   /draft/urge = 3
   /ui/editing = "d-2026-12-07"
-  headless ok "Done" #712294dae3
+  headless ok "Done" #a1dd66da94
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Day deleted"]
-  headless ok "Day deleted" unchanged
+  headless ok "Day deleted" #67e19d7b69
 save button={} toast=["Pick the day"]
-  headless ok "Pick the day" unchanged
-settings_save button={} toast=["Settings saved"] native=[["notify",{"at":"2026-03-14T21:00","body":"-263 days alcohol-free. How did today go?","id":"checkin","repeat":"day","title":"🚫 Daily check-in"}]]
-  headless ok "Settings saved" unchanged
+  headless ok "Pick the day" #67e19d7b69
+settings_save args={} toast=["Settings saved"] native=[["notify",{"at":"2026-03-14T21:00","body":"-263 days alcohol-free. How did today go?","id":"checkin","repeat":"day","title":"🚫 Daily check-in"}]]
+  headless ok "Settings saved" #67e19d7b69
 share button={} native=[["share","🚫 -263 days alcohol-free. 9 of 5 dry days this week, 5 drinks. Best run: 5 days."]]
 toggle button={"drinks":0,"id":"d-2026-12-07","v":true} native=[["haptic",null]]
   /days/0/dry = false
@@ -191,7 +175,7 @@ toggle button={"drinks":0,"id":"d-2026-12-07","v":true} native=[["haptic",null]]
   /view/s/week = 8
   /view/streak = -268
   /view/toNext = 269
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×50
 {"@call":"and","args":{"values":[{"@call":…#85c4f7f26e → false

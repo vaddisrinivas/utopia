@@ -1,0 +1,475 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "v": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "tagline": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "credit": {
+      "description": "who made the routine",
+      "type": "string",
+      "maxLength": 80
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "cardio",
+        "warmup",
+        "boxing",
+        "dance",
+        "stretch"
+      ],
+      "description": "the family, for lists and the effort estimate's label"
+    },
+    "bpm": {
+      "type": "integer",
+      "minimum": 40,
+      "maximum": 200
+    },
+    "lanes": {
+      "minItems": 2,
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,6}$"
+          },
+          "hand": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": -1.2,
+            "maximum": 1.2,
+            "description": "metres left (-) or right (+) of the middle"
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 2.1,
+            "description": "metres above the floor"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1,
+            "description": "a keyboard key"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "id",
+          "hand",
+          "x",
+          "y",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "description": "where targets arrive: a ring at each, for the left or right hand"
+    },
+    "colors": {
+      "type": "object",
+      "properties": {
+        "left": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "#rrggbb"
+        },
+        "right": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "#rrggbb"
+        },
+        "bar": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "#rrggbb"
+        },
+        "floor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "#rrggbb"
+        },
+        "fog": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "#rrggbb"
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "bar",
+        "floor",
+        "fog"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "enum": [
+            "orb",
+            "glove",
+            "ring",
+            "star"
+          ]
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0.08,
+          "maximum": 0.4
+        }
+      },
+      "required": [
+        "shape",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "travelBeats": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 8,
+      "description": "how many beats a target takes to arrive"
+    },
+    "sections": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "beats": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 400
+          },
+          "every": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "a target every n beats"
+          },
+          "pattern": {
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{1,6}$"
+            },
+            "description": "lane ids in order, repeated"
+          },
+          "bars": {
+            "description": "a duck bar every n beats; 0 or none for no bars",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "doubles": {
+            "description": "every n-th target also has one for the other hand",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 16
+          }
+        },
+        "required": [
+          "name",
+          "beats",
+          "every",
+          "pattern"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "properties": {
+        "perfect": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "good": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "comboStep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "comboMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "windowMs": {
+          "type": "object",
+          "properties": {
+            "perfect": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 300
+            },
+            "good": {
+              "type": "integer",
+              "minimum": 40,
+              "maximum": 600
+            }
+          },
+          "required": [
+            "perfect",
+            "good"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "perfect",
+        "good",
+        "comboStep",
+        "comboMax",
+        "windowMs"
+      ],
+      "additionalProperties": false
+    },
+    "levels": {
+      "type": "object",
+      "properties": {
+        "easy": {
+          "type": "object",
+          "properties": {
+            "tempo": {
+              "description": "times the bpm (default 1)",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1.5
+            },
+            "window": {
+              "description": "times the hit windows: above 1 is more forgiving (default 1)",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2
+            },
+            "thin": {
+              "description": "keep one target in every n (default 1: all of them)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "bars": {
+              "description": "false drops the duck bars",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "normal": {
+          "type": "object",
+          "properties": {
+            "tempo": {
+              "description": "times the bpm (default 1)",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1.5
+            },
+            "window": {
+              "description": "times the hit windows: above 1 is more forgiving (default 1)",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2
+            },
+            "thin": {
+              "description": "keep one target in every n (default 1: all of them)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "bars": {
+              "description": "false drops the duck bars",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "hard": {
+          "type": "object",
+          "properties": {
+            "tempo": {
+              "description": "times the bpm (default 1)",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1.5
+            },
+            "window": {
+              "description": "times the hit windows: above 1 is more forgiving (default 1)",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2
+            },
+            "thin": {
+              "description": "keep one target in every n (default 1: all of them)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "bars": {
+              "description": "false drops the duck bars",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "easy",
+        "normal",
+        "hard"
+      ],
+      "additionalProperties": false,
+      "description": "three difficulties, all required"
+    },
+    "effort": {
+      "type": "object",
+      "properties": {
+        "met": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 15
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "met",
+        "note"
+      ],
+      "additionalProperties": false,
+      "description": "an estimate from the session's length and intensity, never a measurement"
+    },
+    "music": {
+      "type": "object",
+      "properties": {
+        "kick": {
+          "minItems": 4,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "hat": {
+          "minItems": 4,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "bass": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-G]#?[0-9]$"
+          }
+        }
+      },
+      "required": [
+        "kick",
+        "hat",
+        "bass"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        "coach": {
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "v",
+    "id",
+    "name",
+    "kind",
+    "bpm",
+    "lanes",
+    "colors",
+    "target",
+    "travelBeats",
+    "sections",
+    "scoring",
+    "levels",
+    "effort",
+    "music",
+    "text"
+  ],
+  "additionalProperties": false,
+  "$id": "https://apps.thetechcruise.com/contracts/game.move/1.0.0.schema.json"
+}

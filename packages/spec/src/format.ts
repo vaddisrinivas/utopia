@@ -90,9 +90,16 @@ export type UtopiaMeta = {
   session?: SessionDef;
   /** actions that run on their own, without the app's screen (schedule.ts) */
   schedule?: Schedule[];
+  /** the app's own options, drawn on its settings page (`/app/<id>/settings`) in the shell's style: each writes its value at a data path, so it syncs and backs up with the app's data (ADR 0029) */
+  settings?: SettingField[];
   /** the app in the maker's words, kept through every edit and shown on its page (about.ts): why it exists, when it is done, what it must never grow into, what it assumes, why its rules are as they are, and what an update must not touch */
   about?: About;
 };
+/** The kinds of option an app can declare under `utopia.settings`. */
+export const SETTING_TYPES = ["switch", "choice", "number", "text", "time"] as const;
+type SettingType = (typeof SETTING_TYPES)[number];
+/** One option: a `label`, the data `path` it writes ("/cfg/mins"), a `default` (what the app starts with when nothing is saved there), and by type: `options` (choice, plain strings or {label, value}), `min`/`max`/`step`/`unit` (number), `hint` (a line under it), `run` (an action of the app that runs, without its screen, after a value is saved: to set a reminder again, say). */
+export type SettingField = { label: string; type: SettingType; path: string; default?: unknown; options?: (string | { label: string; value: string })[]; min?: number; max?: number; step?: number; unit?: string; hint?: string; run?: string };
 /** `protected` lists what the assistant and updates must leave as it is: "list.field", "action:<name>", "screen:<id>" or "computed:/path". */
 export type About = { purpose?: string; doneWhen?: string; nonGoals?: string[]; assumptions?: string[]; reasons?: Record<string, string>; protected?: string[] };
 export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools"] as const;
@@ -123,7 +130,7 @@ export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web"
 export type Permission = (typeof PERMISSIONS)[number];
 /** Every key the format allows: the `utopia` block's, then each op's own parameters. lint() flags any other (so AI repair fixes typos and the catalog gate refuses them) but install doesn't: an older Utopia must still open a newer app. A new field starts here. */
 export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly string[]> = {
-  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "contributes", "lists", "model", "types", "needs", "wants", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "about", "session", "targets"],
+  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "contributes", "lists", "model", "types", "needs", "wants", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "session", "targets"],
   schedule: ["run", "every", "at", "days"],
   ...OP_KEYS,
 };

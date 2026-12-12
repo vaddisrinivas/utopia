@@ -1,7 +1,7 @@
 # bulk-bins — Bulk Bin Prices
 
 ## data
-start #c985aec711 bins:[3] draft:object ui:object view:object
+start #7807c44a63 bins:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","name":"Lentils","price":4,"seen":"2026-12…#77e0649bad
 computed /view/s/count = 3
 computed /view/s/total = 21
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /bins: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🪙 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/name = "Lentils"
@@ -84,14 +84,14 @@ edit button={"id":"s3"} →edit
   /draft/seen = "2026-12-05"
   /draft/store = "Market"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/seen = "2026-03-14"
-  headless ok "Done" #50f9a87291
+  headless ok "Done" #93b3f847d7
 remove button={} toast=["Bin deleted"]
-  headless ok "Bin deleted" unchanged
+  headless ok "Bin deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","🪙 Bulk Bin Prices\n• Lentils\n• Almonds\n• Oats"]]
 
 ## expressions ×18

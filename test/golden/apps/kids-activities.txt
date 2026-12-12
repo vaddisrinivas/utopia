@@ -1,14 +1,14 @@
 # kids-activities — Kids Activities
 
 ## data
-start #9bc2a2a17c activities:[3] draft:object ui:object view:object
+start #dbf807b4f8 activities:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#1b00c76c24
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Sam","value":1},{"label":"Ava","value":2}]
 reload same; reopen same
 without /activities: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,7 +69,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/day = "Sat"
   /draft/id = "s1"
@@ -77,19 +77,19 @@ edit button={"id":"s1"} →edit
   /draft/name = "Football"
   /draft/paid = true
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Activity deleted"]
-  headless ok "Activity deleted" unchanged
+  headless ok "Activity deleted" #67e19d7b69
 save button={} toast=["Activity is required"]
-  headless ok "Activity is required" unchanged
+  headless ok "Activity is required" #67e19d7b69
 share button={} native=[["share","⚽ Kids Activities\n• Football\n• Piano\n• Swimming"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /activities/0/paid = false
   /view/list/0/paid = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["⚽ Kid…#5da69274a7 → "⚽ Kids Activities\n• Football\n• Piano\n• Swimming"

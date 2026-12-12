@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "lane-lynx",
+  "name": "Lane Lynx",
+  "tagline": "Slip between the blocks. Grab the glints.",
+  "credit": "Utopia",
+  "mode": "lanes",
+  "input": { "kind": "lanes" },
+  "lives": 3,
+  "speed": { "start": 1, "max": 1.8, "ramp": 60 },
+  "scoring": { "hit": 1, "perfect": 2, "combo": 3 },
+  "play": { "lanes": 3, "laneW": 1.9, "speed": 11, "spacing": 9.5, "blocks": 1 },
+  "sound": { "wave": "triangle", "root": 52, "scale": [0, 2, 3, 7, 8, 12] },
+  "theme": {
+    "dark": { "sky": ["#2b1a3d", "#d9604c"], "ground": "#2d2440", "accent": "#ffe27a", "danger": "#ff4d6d", "colors": ["#ffb86b", "#ff7eb6", "#7bdff2", "#c3f584"] },
+    "light": { "sky": ["#ffd9b8", "#fff0d9"], "ground": "#e7d4c2", "accent": "#e8890c", "danger": "#e0245e", "colors": ["#ee8a1c", "#e5589a", "#2fb5d3", "#7bc043"] }
+  },
+  "text": {
+    "how": "Tap a lane to step into it.",
+    "rules": ["The lynx runs by itself. Tap a lane, or a side of the screen, to step there.", "Blocks fill some lanes; one is always open.", "Glints are worth extra. Every row you clear scores.", "Hit a block and you lose a life."]
+  }
+}

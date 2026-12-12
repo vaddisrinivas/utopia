@@ -1,7 +1,7 @@
 # charger-map — Charger Map
 
 ## data
-start #20fed48c33 stations:[3] draft:object ui:object view:object
+start #f98682a4ce stations:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","kw":150,"name":"Highway hub","ok":true,"t…#c028fcce1b
 computed /view/s/count = 3
 computed /view/s/total = 179
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"AC","value":29},{"label":"DC fast","value":150}]
 reload same; reopen same
 without /stations: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/kw = 150
@@ -82,19 +82,19 @@ edit button={"id":"s2"} →edit
   /draft/ok = true
   /draft/type = "DC fast"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Station deleted"]
-  headless ok "Station deleted" unchanged
+  headless ok "Station deleted" #67e19d7b69
 save button={} toast=["Station is required"]
-  headless ok "Station is required" unchanged
+  headless ok "Station is required" #67e19d7b69
 share button={} native=[["share","🔌 Charger Map\n• Highway hub\n• Hotel lot\n• Mall chargers"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /stations/1/ok = false
   /view/list/0/ok = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

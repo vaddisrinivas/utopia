@@ -1,7 +1,7 @@
 # customer-orders — Customer Orders
 
 ## data
-start #840cbb094b orders:[3] draft:object ui:object view:object
+start #0534c13246 orders:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"customer":"R. Patel","date":"2026-12-06","id":"s3",…#7f13ecaad0
 computed /view/s/count = 3
 computed /view/s/total = 214
@@ -11,7 +11,7 @@ computed /view/s/week = 214
 computed /view/chart = [{"label":"Packed","value":64},{"label":"Shipped","val…#35c0e81847
 reload same; reopen same
 without /orders: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -89,7 +89,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📦 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/customer = "R. Patel"
@@ -99,14 +99,14 @@ edit button={"id":"s3"} →edit
   /draft/status = "New"
   /draft/total = 38
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Order deleted"]
-  headless ok "Order deleted" unchanged
+  headless ok "Order deleted" #67e19d7b69
 save button={} toast=["Customer is required"]
-  headless ok "Customer is required" unchanged
+  headless ok "Customer is required" #67e19d7b69
 share button={} native=[["share","📦 Customer Orders\n• R. Patel\n• A. Murphy\n• J. Chen"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

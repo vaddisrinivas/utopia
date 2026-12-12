@@ -1,7 +1,7 @@
 # lucky-climb — Lucky Climb
 
 ## data
-start #fd3b13e12c p:[2] rolls:[12] games:[3] ui:object view:object
+start #84e8bc2b1b p:[2] rolls:[12] games:[3] ui:object view:object $me:object
 computed /view/curName = "Mia"
 computed /view/curScore = 12
 computed /view/dist = [{"label":"1","value":2},{"label":"2","value":2},{"lab…#cd6a4479f5
@@ -9,7 +9,7 @@ computed /view/wins = [{"label":"Mia","value":2},{"label":"Leo","value":1}]
 computed /view/need = 38
 reload same; reopen same
 without /p: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -64,13 +64,13 @@ newer data kept: 2
 
 ## actions
 hold button={} toast=["Roll at least once before banking"]
-  headless ok "Roll at least once before banking" unchanged
+  headless ok "Roll at least once before banking" #67e19d7b69
 new button={} toast=["Fresh climb!"]
   /p/0/score = 0
   /p/1/score = 0
   /view/curScore = 0
   /view/need = 50
-  headless ok "Fresh climb!" #f72d500a26
+  headless ok "Fresh climb!" #d44156b23d
 roll button={} toast=["Rolled a 1 — Mia drops 0 points"] native=[["haptic",null]]
   /rolls = [{"id":"x0","v":3},{"id":"x1","v":5},{"id":"x2","v":1}…#5707388964
   /ui/cur = 1
@@ -79,9 +79,9 @@ roll button={} toast=["Rolled a 1 — Mia drops 0 points"] native=[["haptic",nul
   /view/curScore = 18
   /view/dist/0/value = 3
   /view/need = 32
-  headless ok "Done" #27463acb6f
+  headless ok "Done" #1f2d7e1086
 shake button={} toast=["Shake to roll…","No shake felt — tap Roll"] native=[["motion",{"shake":5}]]
-  headless ok "No shake felt — tap Roll" unchanged
+  headless ok "No shake felt — tap Roll" #67e19d7b69
 
 ## expressions ×27
 {"@call":"and","args":{"values":[{"@call":…#7bc62e9c54 → false

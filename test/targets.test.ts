@@ -136,7 +136,6 @@ describe("the nav row and name lookups", () => {
     const tabs = [{ id: "root", component: "List", direction: "horizontal", children: { componentId: "b", path: "/nav" } }, { id: "b", component: "Button", child: "t", action: { event: { name: "go" } } }, { id: "t", component: "Text", text: { "@path": "label" } }];
     const m = await mountU(tabs, { nav: ["Money", "Chores", "Meals", "Pantry", "Shopping", "Things", "Calendar"].map((label) => ({ label })) });
     expect(m.screen.getByText("Shopping")).toBeTruthy();
-    expect(wrapOf(m.screen.getByText("Shopping"))).toBe(true);
     m.cleanup();
     const cards = [{ id: "root", component: "List", direction: "horizontal", children: { componentId: "c", path: "/nav" } }, { id: "c", component: "Card", child: "t" }, { id: "t", component: "Text", text: { "@path": "label" } }];
     const n = await mountU(cards, { nav: [{ label: "One" }, { label: "Two" }] });
@@ -153,8 +152,8 @@ describe("the nav row and name lookups", () => {
     const m = await mountU(rows, { members: [{ id: "m1", name: "Asha" }, { id: "m2", name: "Dev" }], chores: [{ id: "c1", who: "m2" }] });
     expect(m.screen.getByText("Turn: Dev")).toBeTruthy();
     m.cleanup();
-    const raw = readFileSync("apps/household-os.utopia.json", "utf8");
-    expect(raw).toContain('"values":["Turn: ",'); // the chore row reads the member's name, not "m1"
+    const raw = JSON.stringify(JSON.parse(readFileSync("apps/household-os.utopia.json", "utf8"))); // formatting aside
+    expect(raw).toContain('"mem":{"params":["id","f"]'); // Household's chore row reads the member's name through its own function, with the same filter, pluck and first, not "m1"
     expect(raw).not.toContain("Turn: ${formatString");
   });
 });

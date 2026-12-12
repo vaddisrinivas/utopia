@@ -1,19 +1,11 @@
-import { useState } from "react";
-import { Btn, Menu, type MenuItem } from "../renderer/ui";
-import { command } from "./commands";
-import { lang, langName, languages, t } from "./strings";
+import { router } from "expo-router";
+import { IconBtn } from "../renderer/ui";
+import { LANG_KEY, languages, t } from "./strings";
 
-/** One tap to change the language: the current one on a button, every language and Match device on its menu. The change shows at once (no reload); it is remembered here and syncs to your other devices. */
-export function LangSwitch({ small = true }: { small?: boolean }) {
-  const [open, setOpen] = useState(false), now = lang(), set = (value: string) => void command("set_language", { value });
-  const items: MenuItem[] = [
-    { label: t("language.device"), icon: "smartphone", onPress: () => set("device") },
-    ...languages().map((l) => ({ label: langName(l), icon: l === now ? "check" : "translate", onPress: () => set(l) })),
-  ];
-  return (
-    <>
-      <Btn small={small} kind="ghost" icon="translate" label={langName(now)} a11y={`${t("language.switch")}: ${langName(now)}`} onPress={() => setOpen(true)} />
-      <Menu open={open} onClose={() => setOpen(false)} items={items} title={t("language.switch")} />
-    </>
-  );
-}
+const SEEN = "utopia:langSeen"; // set once Home has been left: the first-run globe has had its turn
+/** The globe is for someone who may want another language: on first run, and after a language has been chosen (to change it back). Otherwise Settings → Language is the place, and the device's language already applies. */
+export const showGlobe = () => languages().length > 1 && (!globalThis.localStorage?.getItem(SEEN) || !!globalThis.localStorage?.getItem(LANG_KEY));
+export const seenGlobe = () => globalThis.localStorage?.setItem(SEEN, "1");
+
+/** A small globe in Home's top bar that opens Settings → Language, where the choice, Match device and language packs are. */
+export const LangGlobe = () => showGlobe() ? <IconBtn icon="translate" label={t("language.switch")} onPress={() => router.push("/settings/language" as never)} /> : null;

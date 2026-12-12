@@ -7,6 +7,7 @@ import type { McpTool } from "../packages/runner/mcp";
 import type { Shown } from "../src/utopia/toolhost";
 import type { RunLink } from "../src/utopia/runlink";
 import type { Conflict } from "../src/utopia/crdt";
+import { gameEntry } from "../src/games/entry";
 import { CAMERA_KINDS, ENVIRONMENTS, LIGHT_KINDS, NODE_KINDS, PRESETS } from "../src/utopia/scene3d";
 
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
@@ -138,3 +139,6 @@ export const scene3d = obj({
   autoRotate: may(z.union([z.boolean(), z.number()])).optional(), vr: may(z.boolean()).optional().describe("offer VR: Enter VR (WebXR, only where the browser has it) and a Cardboard split screen on phones"),
   viewInRoom: may(z.boolean()).optional().describe("offer View in your room: the system AR viewer for the first model (iOS Quick Look needs its usdz, Android Scene Viewer its glb; both https on a declared host)"), nodes: may(z.array(node)).optional(),
 });
+
+/** app.web-game: a sealed web game's entry (src/games/entry.ts, docs/decisions/0026-sealed-web-games.md): source and licence, pinned files with their SHA-256, hosts, needs and targets. */
+export const webGame = gameEntry;

@@ -1,13 +1,13 @@
 # benchwarmer-trades — Trade Ideas
 
 ## data
-start #c0676583a5 trades:[3] draft:object ui:object view:object
+start #bedfe6d12f trades:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"get":"Eli Cross","give":"Dom Hale","id":"s1","partn…#b69c4e0a99
 computed /view/s/count = 3
 computed /view/chart = [{"label":"Offered","value":1},{"label":"Idea","value"…#3345fa0178
 reload same; reopen same
 without /trades: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -65,7 +65,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/get = "Eli Cross"
   /draft/give = "Dom Hale"
@@ -73,13 +73,13 @@ edit button={"id":"s1"} →edit
   /draft/partner = "Ravi"
   /draft/status = "Offered"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Trade deleted"]
-  headless ok "Trade deleted" unchanged
+  headless ok "Trade deleted" #67e19d7b69
 save button={} toast=["I give is required"]
-  headless ok "I give is required" unchanged
+  headless ok "I give is required" #67e19d7b69
 share button={} native=[["share","🔄 Trade Ideas\n• Dom Hale\n• Ray Kim\n• Tim Voss"]]
 
 ## expressions ×12

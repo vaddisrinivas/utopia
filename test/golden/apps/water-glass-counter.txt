@@ -1,7 +1,7 @@
 # water-glass-counter — Glass Counter
 
 ## data
-start #87453e937f glasses:[3] draft:object ui:object view:object
+start #da0068ae9d glasses:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-02","glasses":2,"id":"s3","name":"Af…#9b8732f61f
 computed /view/s/count = 3
 computed /view/s/total = 7
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 3
 reload same; reopen same
 without /glasses: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,11 +77,11 @@ bump button={"id":"s3","v":2} native=[["haptic",null]]
   /view/list/0/glasses = 3
   /view/s/avg = 2.7
   /view/s/total = 8
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🥛 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-02"
   /draft/glasses = 2
@@ -89,14 +89,14 @@ edit button={"id":"s3"} →edit
   /draft/name = "After run"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Glass deleted"]
-  headless ok "Glass deleted" unchanged
+  headless ok "Glass deleted" #67e19d7b69
 save button={} toast=["Drink is required"]
-  headless ok "Drink is required" unchanged
+  headless ok "Drink is required" #67e19d7b69
 share button={} native=[["share","🥛 Glass Counter\n• After run\n• Morning glass\n• Desk bottle"]]
 
 ## expressions ×19

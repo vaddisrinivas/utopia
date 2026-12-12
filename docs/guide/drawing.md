@@ -45,7 +45,7 @@ On the web, Skia's wasm loads from the app's own files the first time an app dra
 
 ## Scene3D
 
-One 3D engine for every device: three.js on WebGPU (Metal on iOS, Vulkan on Android), and WebGL2 on the web where WebGPU is missing. It loads the first time an app shows a scene. Every prop is plain JSON and can be bound to the app's data. The 3D Gallery app (`apps/scene3d-gallery.utopia.json`) shows a chair built from boxes, shapes you tap and 3D text.
+One 3D engine for every device: three.js on WebGPU (Metal on iOS, Vulkan on Android), and WebGL2 on the web where WebGPU is missing. It loads the first time an app shows a scene. Every prop is plain JSON and can be bound to the app's data.
 
 ```json
 {
@@ -116,15 +116,14 @@ A `model` node plays one glTF animation clip: `"animation": "Walk"`.
 
 Two switches on any `Scene3D` add buttons under it; neither needs a permission.
 
-- **`viewInRoom: true`** opens the scene's first `model` in the phone's own AR viewer: AR Quick Look on iPhone, Scene Viewer on Android. Both load the file from the web, so the model's `src` (a glb, for Android) and its `usdz` (a USDZ file for iPhone, which you supply: Utopia never converts a glb) must be `https` addresses on the app's `hosts`, 25 MB at most. The host is checked again each time the button is pressed. A file held inside the app can't be handed to the viewer, and a model with no `usdz` says so on iPhone. The web, Mac and Windows show a note that it needs the phone app.
-- **`vr: true`** adds **Enter VR** where the browser has WebXR (Quest, Vision Pro and others; the button is not shown anywhere else) and **Cardboard**, a full-screen split view for a phone in a headset that follows the phone's motion (drag to look where there is no motion sensor). Auto-rotate is off in VR, a comfort note is shown, and reduced motion pauses animations. WebXR runs the scene on WebGL2. An app that sets `vr: true` lists `headset` among the devices it works on.
+- **`viewInRoom: true`** opens the scene's first `model` in the phone's own AR viewer: AR Quick Look on iPhone, Scene Viewer on Android. Both load the file from the web, so the model's `src` (a glb, for Android) and its `usdz` (a USDZ file for iPhone, which you supply: Utopia never converts a glb) must be `https` addresses on the app's `hosts`, 25 MB at most. The host is checked again each time the button is pressed. A file held inside the app can't be handed to the viewer, and a model with no `usdz` says so on iPhone. On the web, iPhone Safari opens the usdz in AR Quick Look and Android Chrome starts an AR session on the floor or a table (tap to place; pinch to resize, twist to turn, drag to raise, Tilt and Level; if Chrome has no Google Play Services for AR it says to install them). Mac and Windows show a note that it needs a phone.
+- **`vr: true`** adds **Enter VR** where the browser has WebXR and a headset can be used (Quest, Vision Pro, a computer; the button is not shown on ordinary phones and tablets, which have Cardboard instead). The scene stands on a table in front of you, and a controller ray or the gaze dot selects a node and **Cardboard**, a full-screen split view for a phone in a headset that follows the phone's motion (drag to look where there is no motion sensor). Auto-rotate is off in VR, a comfort note is shown, and reduced motion pauses animations. WebXR runs the scene on WebGL2. An app that sets `vr: true` lists `headset` among the devices it works on.
 
 ```json
 {"id": "shoe", "component": "Scene3D", "height": 300, "vr": true, "viewInRoom": true,
  "nodes": [{"id": "s", "kind": "model", "src": "https://models.example.com/shoe.glb", "usdz": "https://models.example.com/shoe.usdz", "size": 1}]}
 ```
 
-The 3D Gallery app has a working example.
 
 ## Plot3D
 

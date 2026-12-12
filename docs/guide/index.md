@@ -15,6 +15,7 @@ Search above, or start here:
 - [Your first app](first-app.md): a hand-written counter, checked, opened and grown.
 - [Make an app](making-apps.md): describe it; use your own AI key, OpenRouter, LiteLLM or the on-device model.
 - [What works where](devices.md): phone features, permissions and diagnostics.
+- [Cars](cars.md): Android Auto, Android Automotive and CarPlay, and the Back seat home for passengers.
 
 ## Your data
 
@@ -59,6 +60,7 @@ Search above, or start here:
 - [Barcodes and QR codes](barcodes.md)
 - [Drawing, charts and animation](drawing.md)
 - [Games](games.md): a whole game as JSON (entities, physics, input, rules, sounds, levels); scores kept as app data.
+- [Web games](web-games.md): real 2D and 3D games run sealed with a small bridge for one save, scores and rooms; add your own from a JSON entry.
 - [Health data](health.md)
 
 ## Publishing

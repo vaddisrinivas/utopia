@@ -1,7 +1,7 @@
 # tech-kit — Tech Kit
 
 ## data
-start #cbe8b82ece gadgets:[3] draft:object ui:object view:object
+start #671f9712a5 gadgets:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","kind":"Audio","name":"Headphones","packed…#82b9c0bbd9
 computed /view/s/count = 3
 computed /view/s/total = 4
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Charger","value":1},{"label":"Adapter","val…#c74ae071f2
 reload same; reopen same
 without /gadgets: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kind = "Audio"
@@ -82,19 +82,19 @@ edit button={"id":"s3"} →edit
   /draft/packed = true
   /draft/qty = 1
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Gadget deleted"]
-  headless ok "Gadget deleted" unchanged
+  headless ok "Gadget deleted" #67e19d7b69
 save button={} toast=["Gadget is required"]
-  headless ok "Gadget is required" unchanged
+  headless ok "Gadget is required" #67e19d7b69
 share button={} native=[["share","🔌 Tech Kit\n• Headphones\n• Phone charger\n• Plug adapter"]]
 toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /gadgets/2/packed = false
   /view/list/0/packed = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

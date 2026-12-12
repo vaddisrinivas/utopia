@@ -1,7 +1,7 @@
 # free-throws — Free Throws
 
 ## data
-start #212bc97c37 sessions:[3] draft:object ui:object view:object
+start #c19113df51 sessions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","made":14,"note":"Pressure set","spot":"Li…#a41c8d4f6e
 computed /view/s/count = 3
 computed /view/s/total = 41
@@ -9,7 +9,7 @@ computed /view/s/avg = 13.7
 computed /view/chart = [{"label":"Line","value":32},{"label":"Three","value":9}]
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,22 +73,22 @@ bump button={"id":"s2","v":14} native=[["haptic",null]]
   /view/list/0/made = 15
   /view/s/avg = 14
   /view/s/total = 42
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/made = 14
   /draft/note = "Pressure set"
   /draft/spot = "Line"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" unchanged
+  headless ok "Session deleted" #67e19d7b69
 save button={} toast=["Session is required"]
-  headless ok "Session is required" unchanged
+  headless ok "Session is required" #67e19d7b69
 share button={} native=[["share","🏀 Free Throws\n• Pressure set\n• Three-point practice\n• Warm-up round"]]
 
 ## expressions ×15

@@ -1,7 +1,7 @@
 # gym-pr-wall — Personal Records Wall
 
 ## data
-start #d42a9bbc74 records:[4] draft:object ui:object view:object
+start #7524ec53cd records:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","id":"s4","kg":65,"name":"Press"…#4aa473fd28
 computed /view/s/count = 4
 computed /view/s/total = 485
@@ -11,7 +11,7 @@ computed /view/s/week = 4
 computed /view/chart = [{"label":"Squat","value":140},{"label":"Bench","value…#28dec09e45
 reload same; reopen same
 without /records: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -98,7 +98,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏆 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s4"} →edit
   /draft/contact = ∅
   /draft/date = "2026-12-05"
@@ -109,16 +109,16 @@ edit button={"id":"s4"} →edit
   /draft/remind = ∅
   /draft/type = "Press"
   /ui/editing = "s4"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Record deleted"]
-  headless ok "Record deleted" unchanged
+  headless ok "Record deleted" #67e19d7b69
 save button={} toast=["Exercise is required"]
-  headless ok "Exercise is required" unchanged
+  headless ok "Exercise is required" #67e19d7b69
 share button={} native=[["share","🏆 Personal Records Wall\n• Press\n• Bench\n• Squat\n• Deadlift"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

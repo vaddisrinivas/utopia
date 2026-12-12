@@ -1,7 +1,7 @@
 # treasurebin-stamps — Stamp Album Index
 
 ## data
-start #5a28118a08 stamps:[3] draft:object ui:object view:object
+start #af3019dda6 stamps:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cond":"Damaged","country":"Mauritius","id":"s3","na…#9e8badeacc
 computed /view/s/count = 3
 computed /view/s/total = 5663
@@ -9,7 +9,7 @@ computed /view/s/avg = 1887.7
 computed /view/chart = [{"label":"Used","value":1841},{"label":"Mint","value"…#d471946ea1
 reload same; reopen same
 without /stamps: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/cond = "Damaged"
   /draft/country = "Mauritius"
@@ -84,15 +84,15 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/year = 1847
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Stamp deleted"]
-  headless ok "Stamp deleted" unchanged
+  headless ok "Stamp deleted" #67e19d7b69
 save button={} toast=["Stamp is required"]
-  headless ok "Stamp is required" unchanged
+  headless ok "Stamp is required" #67e19d7b69
 share button={} native=[["share","📮 Stamp Album Index\n• Blue Mauritius\n• Maple Leaf\n• Penny Red"]]
 
 ## expressions ×15

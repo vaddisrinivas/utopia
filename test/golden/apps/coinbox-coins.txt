@@ -1,7 +1,7 @@
 # coinbox-coins — Coin Box
 
 ## data
-start #64454b6525 coins:[3] draft:object ui:object view:object
+start #832373888f coins:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"grade":"Good","id":"s3","name":"Dime","value":2,"ye…#b1a97bc6e7
 computed /view/s/count = 3
 computed /view/s/total = 5828
@@ -9,7 +9,7 @@ computed /view/s/avg = 1942.7
 computed /view/chart = [{"label":"Fine","value":1943},{"label":"Very fine","v…#ef01e75a0e
 reload same; reopen same
 without /coins: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/grade = "Good"
   /draft/id = "s3"
@@ -84,15 +84,15 @@ edit button={"id":"s3"} →edit
   /draft/value = 2
   /draft/year = 1964
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Coin deleted"]
-  headless ok "Coin deleted" unchanged
+  headless ok "Coin deleted" #67e19d7b69
 save button={} toast=["Coin is required"]
-  headless ok "Coin is required" unchanged
+  headless ok "Coin is required" #67e19d7b69
 share button={} native=[["share","🪙 Coin Box\n• Dime\n• Penny\n• Silver dollar"]]
 
 ## expressions ×15

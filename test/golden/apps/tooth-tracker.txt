@@ -1,7 +1,7 @@
 # tooth-tracker — Tooth Tracker
 
 ## data
-start #d5c8a91db6 teeth:[3] draft:object ui:object view:object
+start #d9146398fc teeth:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"fairy":false,"id":"s3","kid":"Sam","lost":"2026-12-…#c52a90ef79
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Ava","value":1},{"label":"Sam","value":2}]
 reload same; reopen same
 without /teeth: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🦷 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kid = "Sam"
@@ -87,20 +87,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/tooth = "Lower right front"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/lost = "2026-03-14"
-  headless ok "Done" #b17e6f5432
+  headless ok "Done" #6bd90fecd3
 remove button={} toast=["Tooth deleted"]
-  headless ok "Tooth deleted" unchanged
+  headless ok "Tooth deleted" #67e19d7b69
 save button={} toast=["Tooth is required"]
-  headless ok "Tooth is required" unchanged
+  headless ok "Tooth is required" #67e19d7b69
 share button={} native=[["share","🦷 Tooth Tracker\n• Lower right front\n• Upper right front\n• Lower left front"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /teeth/2/fairy = true
   /view/list/0/fairy = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#0b56425ce2 → false

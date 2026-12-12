@@ -1,7 +1,7 @@
 # benchwarmer-draft — Draft Board
 
 ## data
-start #0d2c93601a prospects:[3] draft:object ui:object view:object
+start #a3dc6b1bbe prospects:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","player":"Dom Hale","round":2,"taken":fals…#c5afd915e6
 computed /view/s/count = 3
 computed /view/s/total = 8
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Tier 1","value":3},{"label":"Tier 2","value":5}]
 reload same; reopen same
 without /prospects: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,26 +74,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/player = "Dom Hale"
   /draft/round = 2
   /draft/tier = "Tier 1"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Prospect deleted"]
-  headless ok "Prospect deleted" unchanged
+  headless ok "Prospect deleted" #67e19d7b69
 save button={} toast=["Player is required"]
-  headless ok "Player is required" unchanged
+  headless ok "Player is required" #67e19d7b69
 share button={} native=[["share","🗒️ Draft Board\n• Dom Hale\n• Eli Cross\n• Jake Rivers"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /prospects/1/taken = true
   /view/list/0/taken = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

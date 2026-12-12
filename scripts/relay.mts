@@ -46,7 +46,7 @@ const DELTAS = 200; // most deltas kept before a device must send a snapshot aga
 // Quotas, so a flood of new ids can't fill the disk: RELAY_MAX_SPACES sync spaces and RELAY_MAX_BYTES of stored data in all. Reads and
 // shrinking writes always work; nothing is ever expired or deleted to make room.
 const MAX_SPACES = Number(process.env.RELAY_MAX_SPACES ?? 10_000), MAX_BYTES = Number(process.env.RELAY_MAX_BYTES ?? 2 * 1024 ** 3);
-const sizeOf = (p: string) => { try { return statSync(p).size; } catch { return 0; } };
+const sizeOf = (p: string) => { try { const s = statSync(p); return s.isFile() ? s.size : 0; } catch { return 0; } }; // a directory's own size (4096 on Linux) is not stored data
 const stored = (d: string) => { try { return readdirSync(d).filter((f) => f.endsWith(".json")).map((f) => `${d}/${f}`); } catch { return []; } };
 /** Writes a file atomically (a temp file, then a rename: a crash leaves the old file whole), after the quota check. */
 function put(path: string, data: string, space = false) {
@@ -223,6 +223,56 @@ app.use("*", rateLimiter({
 
 app.get("/health", (c) => c.json({ ok: true }));
 app.get("/metrics", (c) => c.text(`${[...counts].map(([k, v]) => `utopia_relay_${k} ${v}`).join("\n")}\n`, 200, { "content-type": "text/plain; version=0.0.4" })); // Prometheus text: counts and bytes, no space ids
+// --- Live play (docs/decisions/0032-play-together-live.md): a mailbox that only introduces devices ---
+// PUT /signal/<room> makes (or keeps alive) a room; POST /signal/<room>/<box> leaves a sealed letter { from, blob }; GET /signal/<room>/<box>?after=N&wait=ms hands over the letters after N
+// (and forgets the ones up to N), waiting up to `wait` for one. Memory only, never written to disk; a room goes after 15 minutes idle or 2 hours. Everything in a letter is sealed to a key
+// the relay doesn't have (the room id is a hash of the pairing code), so the relay sees only who wrote to whom and when. RELAY_MAX_SIGNAL caps the rooms (default 1000).
+type Letter = { n: number; from: string; blob: string };
+type Box = { n: number; q: Letter[]; wake: Set<() => void> };
+const SIG_ROOMS = Number(process.env.RELAY_MAX_SIGNAL ?? 1000), SIG_IDLE = 15 * 60_000, SIG_LIFE = 2 * 3_600_000, SIG_BOXES = 16, SIG_Q = 64, SIG_BLOB = 16_384, SIG_WAIT = 25_000;
+const signal = new Map<string, { born: number; seen: number; boxes: Map<string, Box> }>();
+const sweep = () => { const now = Date.now(); for (const [id, r] of signal) if (now - r.seen > SIG_IDLE || now - r.born > SIG_LIFE) { r.boxes.forEach((b) => b.wake.forEach((w) => w())); signal.delete(id); } };
+const BOX = /^(h|[0-9a-f]{16})$/;
+const boxOf = (r: { boxes: Map<string, Box> }, id: string) => r.boxes.get(id) ?? (r.boxes.size < SIG_BOXES ? r.boxes.set(id, { n: 0, q: [], wake: new Set() }).get(id)! : null);
+app.put("/signal/:room{[0-9a-f]{32}}", (c) => {
+  sweep();
+  const id = c.req.param("room"), r = signal.get(id);
+  if (r) r.seen = Date.now();
+  else if (signal.size >= SIG_ROOMS) return reply(c, 507, { error: "busy" }, "this relay has too many live games right now");
+  else signal.set(id, { born: Date.now(), seen: Date.now(), boxes: new Map() });
+  return reply(c, 200, { ok: true });
+});
+app.post("/signal/:room{[0-9a-f]{32}}/:box{(h|[0-9a-f]{16})}", async (c) => {
+  sweep();
+  const r = signal.get(c.req.param("room"));
+  if (!r) return reply(c, 404, { error: "no such room" }, "no such room");
+  const body = await bodyOf(c.req.raw, SIG_BLOB + 256);
+  if (body === null) return reply(c, 413, { error: "too big" });
+  let e: { from?: unknown; blob?: unknown };
+  try { e = JSON.parse(body ?? ""); } catch { return reply(c, 400, { error: "not json" }); }
+  if (typeof e.from !== "string" || !BOX.test(e.from) || typeof e.blob !== "string" || !/^[0-9a-f]+$/.test(e.blob)) return reply(c, 400, { error: "letter" });
+  if (e.blob.length > SIG_BLOB) return reply(c, 413, { error: "too big" });
+  const b = boxOf(r, c.req.param("box"));
+  if (!b) return reply(c, 429, { error: "room full" }, "this room has too many mailboxes");
+  if (b.q.length >= SIG_Q) return reply(c, 429, { error: "mailbox full" }, "this mailbox is full");
+  r.seen = Date.now();
+  b.q.push({ n: ++b.n, from: e.from, blob: e.blob });
+  b.wake.forEach((w) => w());
+  return reply(c, 200, { n: b.n });
+});
+app.get("/signal/:room{[0-9a-f]{32}}/:box{(h|[0-9a-f]{16})}", async (c) => {
+  sweep();
+  const r = signal.get(c.req.param("room"));
+  if (!r) return reply(c, 404, { error: "no such room" }, "no such room");
+  const after = Math.max(0, Math.floor(Number(c.req.query("after"))) || 0), wait = Math.min(SIG_WAIT, Math.max(0, Number(c.req.query("wait")) || 0)), b = boxOf(r, c.req.param("box"));
+  if (!b) return reply(c, 429, { error: "room full" }, "this room has too many mailboxes");
+  b.q = b.q.filter((l) => l.n > after);
+  if (!b.q.length && wait) await new Promise<void>((done) => { const w = () => (clearTimeout(t), b.wake.delete(w), done()), t = setTimeout(w, wait); b.wake.add(w); c.req.raw.signal?.addEventListener("abort", w); });
+  r.seen = Date.now();
+  return reply(c, 200, { msgs: b.q.filter((l) => l.n > after) });
+});
+// --- end live play ---
+
 app.all("/fwd", forward);
 app.all("/hook/:id{[0-9a-f]{64}}", (c) => hookRoute(c, c.req.param("id")));
 app.all("/p/:file", (c) => {

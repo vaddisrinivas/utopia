@@ -21,7 +21,7 @@ export type Members = Record<string, { role: Role; key: string; name?: string }>
 /** Devices asking the owner to add them (with the name they go by), or saying (signed) that they left. */
 export type Asks = Record<string, { key: string; leave?: string; name?: string }>;
 type Lib = { order?: string[]; apps?: Record<string, unknown>; data?: Record<string, unknown>; signers?: Record<string, string> };
-export type Slice = Lib & { members?: Members; roster?: string; closed?: true; next?: Record<string, string>; asks?: Asks };
+export type Slice = Lib & { members?: Members; roster?: string; closed?: true; next?: Record<string, string>; asks?: Asks; conflicts?: crdt.Conflict[] }; // `conflicts`: clashes this round found, for the library to keep (ADR 0022)
 type Seen = Parameters<typeof syncCrdt>[3];
 
 /** The one place that says who may do what; the signatures below enforce it. */
@@ -109,7 +109,7 @@ const pull = async (relay: string, s: Space) => {
   return { rev: got.rev, t: got.blob ? open(s.key, got.blob, s.id, got.rev) : undefined };
 };
 /** What a store holds, with the vetted roster: the slice. */
-const slicing = (store: ReturnType<typeof crdt.load>, b?: Slice) => ({ ...(crdt.snapshot(store) as Slice), ...(b?.members && { members: b.members }), ...(b?.roster && { roster: b.roster }) }) as Slice;
+const slicing = (store: ReturnType<typeof crdt.load>, b?: Slice) => ({ ...(crdt.snapshot(store) as Slice), conflicts: crdt.open(store), ...(b?.members && { members: b.members }), ...(b?.roster && { roster: b.roster }) }) as Slice;
 
 /**
  * One round for a shared app: pull, merge with this device's slice, push. Owners and editors push; anyone else only pulls and, until

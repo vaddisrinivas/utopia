@@ -1,7 +1,7 @@
 # outgrown-clothes — Outgrown Clothes
 
 ## data
-start #0a259666af garments:[3] draft:object ui:object view:object
+start #4c1f6a512a garments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"fate":"Keep","id":"s3","item":"School jumper","size…#5dc4cbf0f3
 computed /view/s/count = 3
 computed /view/s/total = 18
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Hand down","value":4},{"label":"Donate","va…#7b5ec21547
 reload same; reopen same
 without /garments: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/fate = "Keep"
   /draft/id = "s3"
@@ -87,21 +87,21 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/size = 7
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Garment deleted"]
-  headless ok "Garment deleted" unchanged
+  headless ok "Garment deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","👕 Outgrown Clothes\n• School jumper\n• Wellies\n• Winter coat"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /garments/2/sorted = true
   /view/list/0/sorted = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"concat","args":{"values":["👕 Out…#7c71c7b9a9 → "👕 Outgrown Clothes\n• School jumper\n• Wellies\n• Winter coat"

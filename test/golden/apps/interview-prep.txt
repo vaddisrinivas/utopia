@@ -1,14 +1,14 @@
 # interview-prep — Interview Prep
 
 ## data
-start #6877e29f4b questions:[3] draft:object ui:object view:object
+start #9e03e8425d questions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"answer":"Missed launch; fixed process.","id":"s2","…#f462cfc48d
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Behavioral","value":2},{"label":"Salary","value":1}]
 reload same; reopen same
 without /questions: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 27; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,7 +81,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/answer = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -92,23 +92,23 @@ edit button={"id":"s2"} →edit
   /draft/question = "A time you failed"
   /draft/type = "Behavioral"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Question deleted"]
-  headless ok "Question deleted" unchanged
+  headless ok "Question deleted" #67e19d7b69
 save button={} toast=["Question is required"]
-  headless ok "Question is required" unchanged
+  headless ok "Question is required" #67e19d7b69
 share button={} native=[["share","🎤 Interview Prep\n• A time you failed\n• Salary expectations\n• Tell me about yourself"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /questions/1/ready = true
   /view/list/0/ready = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×21
 {"@call":"concat","args":{"values":["🎤 Int…#9a70feb1e6 → "🎤 Interview Prep\n• A time you failed\n• Sala…#6974ac2ae8

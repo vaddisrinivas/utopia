@@ -1,7 +1,7 @@
 # salon-book — Salon Book
 
 ## data
-start #7c67c4801b appointments:[3] draft:object ui:object view:object
+start #ce6a56ac9f appointments:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"client":"Maya R.","date":"2026-12-07","done":false,…#6e822d716e
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Colour","value":1},{"label":"Cut","value":1…#cd1212d37c
 reload same; reopen same
 without /appointments: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 30; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -94,7 +94,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💇 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/client = "Maya R."
   /draft/code = ∅
@@ -104,17 +104,17 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/service = "Colour"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Appointment deleted"]
-  headless ok "Appointment deleted" unchanged
+  headless ok "Appointment deleted" #67e19d7b69
 save button={} toast=["Client is required"]
-  headless ok "Client is required" unchanged
+  headless ok "Client is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","💇 Salon Book\n• Maya R.\n• Tom B.\n• Priya S."]]
@@ -122,7 +122,7 @@ toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /appointments/0/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×27
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false

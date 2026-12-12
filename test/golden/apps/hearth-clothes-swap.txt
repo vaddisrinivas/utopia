@@ -1,14 +1,14 @@
 # hearth-clothes-swap — Clothes Swap
 
 ## data
-start #3b2dbabb8f items:[3] draft:object ui:object view:object
+start #0bdd115343 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","item":"Denim jacket","owner":"Ben","size"…#6cc195c866
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"M","value":1},{"label":"L","value":1},{"lab…#8ec6980eee
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/item = "Denim jacket"
@@ -87,21 +87,21 @@ edit button={"id":"s2"} →edit
   /draft/size = "L"
   /draft/taken = true
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 share button={} native=[["share","👗 Clothes Swap\n• Denim jacket\n• Dress\n• Wool coat"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /items/1/taken = false
   /view/list/0/taken = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×20
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false

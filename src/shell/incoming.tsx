@@ -3,13 +3,16 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { theme } from "../renderer/theme";
 import { Banner, Btn, Card, H, Icon, Muted, page } from "../renderer/ui";
-import { counts, incoming, library, receive, type Choice, type Shared } from "../utopia/device";
+import { counts, fromLink, incoming, library, receive, type Choice, type Shared } from "../utopia/device";
 import { askLines } from "../utopia/channel";
 import { newId } from "../utopia/id";
 import { deviceKind } from "../utopia/platform";
 import { hereDevices, wontWork } from "../utopia/targets";
 import { why } from "../utopia/why";
+import { parseLive } from "../utopia/live";
+import { codeOf } from "../utopia/onebox";
 
+import { howToFix } from "./failure";
 import { w as tw } from "./strings/localize";
 const c = theme.color;
 
@@ -26,6 +29,25 @@ export function take(s: Shared, nav: "push" | "replace" = "push", ask = nav) {
   router[ask]({ pathname: "/open", params: { k } });
 }
 
+/** What a pasted or scanned Utopia code is (the one box uses the same rule). */
+export const codeKind = codeOf;
+/** Acts on a Utopia code from the scanner or the one box: joins the share, pairs sync, joins a live game as a controller, or takes in the app. False when it isn't one. */
+export async function openCode(text: string, nav: "push" | "replace" = "push"): Promise<boolean> {
+  const x = text.trim(), kind = codeKind(x);
+  if (kind === "sync") {
+    library.setSync(JSON.parse(x.slice(12)));
+    void library.sync().catch(() => undefined);
+    router[nav]("/settings/storage" as never);
+  } else if (kind === "share") {
+    const c = await library.join(x);
+    router[nav]({ pathname: "/app/[id]", params: { id: c.app } });
+  } else if (kind === "live") {
+    const l = parseLive(x)!;
+    router[nav]({ pathname: "/play/[code]", params: { code: l.code, ...(l.relay ? { relay: l.relay } : {}) } } as never);
+  } else if (kind === "app") take(fromLink(x), nav);
+  return !!kind;
+}
+
 const Bold = ({ children }: { children: ReactNode }) => <Text style={{ color: c.text, fontWeight: "600" }}>{children}</Text>;
 
 /** A shared app before it's taken in: another app on its id asks Replace, Keep both or Cancel; data it carries asks Add, Replace or Ignore. */
@@ -37,7 +59,7 @@ export function Incoming({ shared }: { shared: Shared }) {
   const [error, setError] = useState("");
   const [warned, setWarned] = useState(false);
   const step = what instanceof Error ? "error" : what.kind === "other" && !app ? "app" : what.breaks.length && what.kind !== "other" && !warned ? "breaks" : data ? "data" : "go";
-  const finish = (how: Choice) => { try { setId(receive(shared, how)); } catch (e) { setError((e as Error).message.split("\n")[0]); } };
+  const finish = (how: Choice) => { try { setId(receive(shared, how)); } catch (e) { setError(howToFix(e)); } };
   useEffect(() => void (step === "go" && finish({ app })), [step]); // eslint-disable-line react-hooks/exhaustive-deps
   const cancel = () => (router.canGoBack() ? router.back() : router.replace("/"));
 

@@ -1,7 +1,7 @@
 # tea-shelf — Tea Shelf
 
 ## data
-start #5bfad993dd teas:[3] draft:object ui:object view:object
+start #476f7a2f13 teas:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s3","kind":"Herbal","name":"Chamomile","rating…#e3eb7d2f7f
 computed /view/s/count = 3
 computed /view/s/total = 13
@@ -9,7 +9,7 @@ computed /view/s/avg = 4.3
 computed /view/chart = [{"label":"Black","value":4},{"label":"Green","value":…#441be3e0a4
 reload same; reopen same
 without /teas: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/id = "s3"
   /draft/kind = "Herbal"
@@ -84,15 +84,15 @@ edit button={"id":"s3"} →edit
   /draft/rating = 4
   /draft/steep = 6
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Tea deleted"]
-  headless ok "Tea deleted" unchanged
+  headless ok "Tea deleted" #67e19d7b69
 save button={} toast=["Tea is required"]
-  headless ok "Tea is required" unchanged
+  headless ok "Tea is required" #67e19d7b69
 share button={} native=[["share","🍵 Tea Shelf\n• Chamomile\n• Earl grey\n• Jasmine"]]
 
 ## expressions ×15

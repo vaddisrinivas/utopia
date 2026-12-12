@@ -1,0 +1,332 @@
+{
+ "members": [
+  {
+   "id": "m1",
+   "label": "Me",
+   "value": "Me"
+  },
+  {
+   "id": "m2",
+   "label": "Alex",
+   "value": "Alex"
+  },
+  {
+   "id": "m3",
+   "label": "Bri",
+   "value": "Bri"
+  },
+  {
+   "id": "m4",
+   "label": "Chris",
+   "value": "Chris"
+  }
+ ],
+ "groups": [
+  {
+   "id": "g1",
+   "label": "Cabin trip",
+   "value": "Cabin trip"
+  },
+  {
+   "id": "g2",
+   "label": "Flat",
+   "value": "Flat"
+  }
+ ],
+ "settings": {
+  "currency": [
+   "USD"
+  ]
+ },
+ "expenses": [
+  {
+   "id": "x6",
+   "what": "Pizza night",
+   "payer": "Alex",
+   "amount": 45,
+   "currency": "USD",
+   "rate": 1,
+   "base": 45,
+   "cat": "Food",
+   "date": "2026-12-05",
+   "group": "Flat",
+   "photo": "",
+   "split": "equal",
+   "people": [
+    "Me",
+    "Alex",
+    "Bri"
+   ]
+  },
+  {
+   "id": "x5",
+   "what": "Internet bill",
+   "payer": "Me",
+   "amount": 60,
+   "currency": "USD",
+   "rate": 1,
+   "base": 60,
+   "cat": "Bills",
+   "date": "2026-12-01",
+   "group": "Flat",
+   "photo": "",
+   "split": "equal",
+   "people": [
+    "Me",
+    "Alex"
+   ]
+  },
+  {
+   "id": "x4",
+   "what": "Ski passes",
+   "payer": "Bri",
+   "amount": 150,
+   "currency": "EUR",
+   "rate": 1.08,
+   "base": 162,
+   "cat": "Fun",
+   "date": "2026-11-22",
+   "group": "Cabin trip",
+   "photo": "",
+   "split": "shares",
+   "people": [
+    "Me",
+    "Alex",
+    "Bri"
+   ]
+  },
+  {
+   "id": "x3",
+   "what": "Gas",
+   "payer": "Chris",
+   "amount": 58,
+   "currency": "USD",
+   "rate": 1,
+   "base": 58,
+   "cat": "Travel",
+   "date": "2026-11-21",
+   "group": "Cabin trip",
+   "photo": "",
+   "split": "equal",
+   "people": [
+    "Me",
+    "Alex",
+    "Chris"
+   ]
+  },
+  {
+   "id": "x2",
+   "what": "Groceries",
+   "payer": "Bri",
+   "amount": 96,
+   "currency": "USD",
+   "rate": 1,
+   "base": 96,
+   "cat": "Groceries",
+   "date": "2026-11-21",
+   "group": "Cabin trip",
+   "photo": "",
+   "split": "equal",
+   "people": [
+    "Me",
+    "Alex",
+    "Bri",
+    "Chris"
+   ]
+  },
+  {
+   "id": "x1",
+   "what": "Cabin rental",
+   "payer": "Alex",
+   "amount": 420,
+   "currency": "USD",
+   "rate": 1,
+   "base": 420,
+   "cat": "Stay",
+   "date": "2026-11-20",
+   "group": "Cabin trip",
+   "photo": "",
+   "split": "equal",
+   "people": [
+    "Me",
+    "Alex",
+    "Bri",
+    "Chris"
+   ]
+  }
+ ],
+ "splits": [
+  {
+   "id": "s1",
+   "exp": "x6",
+   "person": "Me",
+   "net": -15
+  },
+  {
+   "id": "s2",
+   "exp": "x6",
+   "person": "Alex",
+   "net": -15
+  },
+  {
+   "id": "s3",
+   "exp": "x6",
+   "person": "Bri",
+   "net": -15
+  },
+  {
+   "id": "s4",
+   "exp": "x6",
+   "person": "Alex",
+   "net": 45
+  },
+  {
+   "id": "s5",
+   "exp": "x5",
+   "person": "Me",
+   "net": -30
+  },
+  {
+   "id": "s6",
+   "exp": "x5",
+   "person": "Alex",
+   "net": -30
+  },
+  {
+   "id": "s7",
+   "exp": "x5",
+   "person": "Me",
+   "net": 60
+  },
+  {
+   "id": "s8",
+   "exp": "x4",
+   "person": "Me",
+   "net": -81
+  },
+  {
+   "id": "s9",
+   "exp": "x4",
+   "person": "Alex",
+   "net": -40.5
+  },
+  {
+   "id": "s10",
+   "exp": "x4",
+   "person": "Bri",
+   "net": -40.5
+  },
+  {
+   "id": "s11",
+   "exp": "x4",
+   "person": "Bri",
+   "net": 162
+  },
+  {
+   "id": "s12",
+   "exp": "x3",
+   "person": "Me",
+   "net": -19.33
+  },
+  {
+   "id": "s13",
+   "exp": "x3",
+   "person": "Alex",
+   "net": -19.33
+  },
+  {
+   "id": "s14",
+   "exp": "x3",
+   "person": "Chris",
+   "net": -19.33
+  },
+  {
+   "id": "s15",
+   "exp": "x3",
+   "person": "Chris",
+   "net": 57.99
+  },
+  {
+   "id": "s16",
+   "exp": "x2",
+   "person": "Me",
+   "net": -24
+  },
+  {
+   "id": "s17",
+   "exp": "x2",
+   "person": "Alex",
+   "net": -24
+  },
+  {
+   "id": "s18",
+   "exp": "x2",
+   "person": "Bri",
+   "net": -24
+  },
+  {
+   "id": "s19",
+   "exp": "x2",
+   "person": "Chris",
+   "net": -24
+  },
+  {
+   "id": "s20",
+   "exp": "x2",
+   "person": "Bri",
+   "net": 96
+  },
+  {
+   "id": "s21",
+   "exp": "x1",
+   "person": "Me",
+   "net": -105
+  },
+  {
+   "id": "s22",
+   "exp": "x1",
+   "person": "Alex",
+   "net": -105
+  },
+  {
+   "id": "s23",
+   "exp": "x1",
+   "person": "Bri",
+   "net": -105
+  },
+  {
+   "id": "s24",
+   "exp": "x1",
+   "person": "Chris",
+   "net": -105
+  },
+  {
+   "id": "s25",
+   "exp": "x1",
+   "person": "Alex",
+   "net": 420
+  },
+  {
+   "id": "s26",
+   "exp": "pay1",
+   "person": "Chris",
+   "net": 50
+  },
+  {
+   "id": "s27",
+   "exp": "pay1",
+   "person": "Alex",
+   "net": -50
+  }
+ ],
+ "payments": [
+  {
+   "id": "pay1",
+   "from": "Chris",
+   "to": "Alex",
+   "amount": 50,
+   "date": "2026-11-28",
+   "note": "Bank transfer"
+  }
+ ]
+}

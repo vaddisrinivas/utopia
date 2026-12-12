@@ -1,7 +1,7 @@
 # grid-duel — Grid Duel
 
 ## data
-start #e759e002ef cells:[9] players:object score:object rounds:[6] ui:object view:object
+start #8cb879d5af cells:[9] players:object score:object rounds:[6] ui:object view:object $me:object
 computed /view/winner = ""
 computed /view/full = false
 computed /view/winnerName = "Ben"
@@ -11,7 +11,7 @@ computed /view/tally = [{"label":"Ana","value":3},{"label":"Ben","value":2},{…
 computed /view/games = 6
 reload same; reopen same
 without /cells: filled
-migrate 0→1: /$golden = 34; /$version = 1
+migrate 0→1: /$golden = 38; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -81,16 +81,16 @@ new button={} toast=["Ben starts"]
   /ui/turn = "O"
   /view/status = "Ben's move · O"
   /view/turnName = "Ben"
-  headless ok "Ben starts" #29163d922e
+  headless ok "Ben starts" #604d5629a3
 play button={"i":0,"v":""} native=[["haptic",null]]
   /cells/0 = "X"
   /ui/turn = "O"
   /view/status = "Ben's move · O"
   /view/turnName = "Ben"
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 share button={} native=[["share","Grid Duel: Ana 3 – 2 Ben (1 draws)"]]
 zero button={} toast=["Scores cleared"]
-  headless ok "Scores cleared" unchanged
+  headless ok "Scores cleared" #67e19d7b69
 
 ## expressions ×32
 {"@call":"and","args":{"values":[{"@call":…#0bd8141a83 → true

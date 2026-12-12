@@ -1,7 +1,7 @@
 # hiit-circuits — HIIT Circuits
 
 ## data
-start #51ded39b29 circuits:[8] moves:[19] lifts:[30] sessions:[8] programs:[3] plan:[17] body:[6] cfg:object ui:object draft:object cdraft:object xdraft:object bdraft:object view:object
+start #cd1e9e7a0c circuits:[8] moves:[19] lifts:[30] sessions:[8] programs:[3] plan:[17] body:[6] cfg:object ui:object draft:object cdraft:object xdraft:object bdraft:object view:object $me:object
 computed /view/list = [{"cool":120,"fav":false,"id":"c3","kind":"Intervals",…#b93c84ce78
 computed /view/n = 1
 computed /view/ci = 0
@@ -65,7 +65,7 @@ computed /view/pl/total = 60
 computed /view/pl/left = "Bar totals 60 kg."
 reload same; reopen same
 without /circuits: filled
-migrate 0→1: /$golden = 87; /$version = 1
+migrate 0→1: /$golden = 91; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -425,7 +425,7 @@ newer data kept: 2
 
 ## actions
 body_cancel button={}
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 body_edit button={"id":"b6"} →body_add
   /bdraft/arm = 34
   /bdraft/chest = 99
@@ -434,20 +434,20 @@ body_edit button={"id":"b6"} →body_add
   /bdraft/waist = 80.8
   /bdraft/weight = 75.3
   /ui/bedit = "b6"
-  headless ok "Done" #4a2eb4ea21
+  headless ok "Done" #abaf0821b8
 body_new button={} →body_add
   /bdraft/date = "2026-03-14"
-  headless ok "Done" #d9a28051a6
+  headless ok "Done" #8fabd04683
 body_remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #2a646a4043
+  headless ok "Entry deleted" #a0cc792d4b
 body_save button={} toast=["Enter your weight"]
-  headless ok "Enter your weight" #2a646a4043
+  headless ok "Enter your weight" #a0cc792d4b
 cancel button={}
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 cancel_lift button={}
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 chart_home button={} →chart
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 coach button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -469,7 +469,7 @@ edit button={"id":"c3","kind":"Intervals","level":"Intermediate"} →add
   /cdraft/warm = 120
   /cdraft/work = 40
   /ui/cedit = "c3"
-  headless ok "Done" #c7b4e1c488
+  headless ok "Done" #9668dd1df6
 edit_lift button={"id":"l7","muscle":"Legs"} →lift
   /draft/date = "2026-12-06"
   /draft/e1rm = 30
@@ -482,7 +482,7 @@ edit_lift button={"id":"l7","muscle":"Legs"} →lift
   /draft/vol = 300
   /ui/editing = "l7"
   /view/sug = [{"custom":false,"e1rm":30,"id":"m1","kg":16,"muscle":…#e654ea5c0e
-  headless ok "Done" #acf8e9853e
+  headless ok "Done" #df47a5697a
 ex_chart button={"name":"Barbell deadlift"} →chart
   /ui/ex/0 = "Barbell deadlift"
   /view/exdata = [{"date":"2026-11-29","e1rm":64.2,"id":"l19","kg":55,"…#e95e6c5425
@@ -495,7 +495,7 @@ ex_chart button={"name":"Barbell deadlift"} →chart
   /view/exi/prdate = "2026-11-29"
   /view/exi/reps = 5
   /view/exn = "Barbell deadlift"
-  headless ok "Done" #64bf894d06
+  headless ok "Done" #5958beaa4e
 finish button={} toast=["Session logged"] native=[["notify",{"cancel":"hiit"}],["awake",false],["haptic",null],["speak","Session logged."]]
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#4d80d5527a
   /ui/party = 1
@@ -523,11 +523,11 @@ log_mv button={"id":"m4"} →lift
   /ui/pm/prdate = "2026-11-29"
   /ui/pm/reps = 5
   /view/sug = [{"custom":false,"e1rm":64.2,"id":"m4","kg":60,"muscle…#60e8f77aee
-  headless ok "Done" #a9985b7143
+  headless ok "Done" #9f8dc7ce28
 log_w button={} toast=["Set a weight above 0 first"]
-  headless ok "Set a weight above 0 first" #2a646a4043
+  headless ok "Set a weight above 0 first" #a0cc792d4b
 mv_cancel button={}
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 mv_edit button={"id":"m4","muscle":"Back"} →move
   /ui/xedit = "m4"
   /xdraft/custom = false
@@ -539,29 +539,29 @@ mv_edit button={"id":"m4","muscle":"Back"} →move
   /xdraft/pr = 55
   /xdraft/prdate = "2026-11-29"
   /xdraft/reps = 5
-  headless ok "Done" #a534ba7c56
+  headless ok "Done" #4caf4045c5
 mv_new button={} →move
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 mv_remove button={} toast=["Move deleted"]
-  headless ok "Move deleted" #2a646a4043
+  headless ok "Move deleted" #a0cc792d4b
 mv_save button={} toast=["Name the move"]
-  headless ok "Name the move" #2a646a4043
+  headless ok "Name the move" #a0cc792d4b
 new button={} →add
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 new_lift button={} →lift
   /draft/date = "2026-03-14"
-  headless ok "Done" #b7b0977f93
+  headless ok "Done" #1cd771f6a4
 pick_mv args={}
   /draft/kg = ∅
   /draft/muscle = [null]
   /draft/name = ∅
   /draft/reps = ∅
   /ui/pm = ∅
-  headless ok "Done" #161daa5b45
+  headless ok "Done" #eb9080fe6f
 plates button={} →plates
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 programs button={} →programs
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 quick button={} →run native=[["notify",{"at":"2026-03-14T15:09:56.000Z","body":15,"id":"hiit","title":"⚡ Work done"}],["speak","Go. Work"],["awake",null],["haptic",null]]
   /ui/cur/cool = 0
   /ui/cur/id = ""
@@ -583,13 +583,13 @@ quick button={} →run native=[["notify",{"at":"2026-03-14T15:09:56.000Z","body"
   /view/phase = "Work"
   /view/planhint = "New: give it a go"
 remove button={} toast=["Circuit deleted"]
-  headless ok "Circuit deleted" #2a646a4043
+  headless ok "Circuit deleted" #a0cc792d4b
 remove_lift button={} toast=["Set deleted"]
-  headless ok "Set deleted" #2a646a4043
+  headless ok "Set deleted" #a0cc792d4b
 save button={} toast=["Name the circuit"]
-  headless ok "Name the circuit" #2a646a4043
+  headless ok "Name the circuit" #a0cc792d4b
 save_lift button={} toast=["Pick or type a move"]
-  headless ok "Pick or type a move" #2a646a4043
+  headless ok "Pick or type a move" #a0cc792d4b
 share button={} native=[["share","⚡ EMOM 10 · Swing and squat · 13 min · 10 rounds · RPE 7\nTrained with HIIT Circuits"]]
 start button={"id":"c1"} →run native=[["notify",{"at":"2026-03-14T15:11:26.000Z","body":"Work starts now","id":"hiit","title":"⚡ Warm-up done"}],["speak","Warm up"],["awake",null],["haptic",null]]
   /ui/cur/cool = 120
@@ -626,14 +626,14 @@ start_program button={"name":"Tabata Month"} toast=["Tabata Month started"] nati
   /view/after = [{"circuit":"Tabata Classic","day":1,"note":"Day 1","p…#f172f69478
   /view/next/day = 1
   /view/next/note = "Day 1"
-  headless ok "Sample started" #6345e89fb3
+  headless ok "Sample started" #ea7f344050
 stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel":"hiit"}],["awake",false]]
 timeup button={}
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 toggle button={"id":"c3","v":false} native=[["haptic",null]]
   /circuits/2/fav = true
   /view/list/0/fav = true
-  headless ok "Done" #2a646a4043
+  headless ok "Done" #a0cc792d4b
 
 ## expressions ×200
 {"@call":"add","args":{"a":{"@call":"add",…#267556f835 → 0

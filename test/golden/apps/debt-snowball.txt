@@ -1,7 +1,7 @@
 # debt-snowball — Debt Snowball
 
 ## data
-start #187e183c7c debts:[3] draft:object ui:object view:object
+start #2da4c047a7 debts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"balance":6400,"cleared":false,"id":"s2","lender":"C…#e3de83980d
 computed /view/s/count = 3
 computed /view/s/total = 6870
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"High","value":320},{"label":"Medium","value…#67f1a20bca
 reload same; reopen same
 without /debts: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/balance = 6400
   /draft/id = "s2"
   /draft/lender = "Car loan"
   /draft/rate = "Medium"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Debt deleted"]
-  headless ok "Debt deleted" unchanged
+  headless ok "Debt deleted" #67e19d7b69
 save button={} toast=["Lender is required"]
-  headless ok "Lender is required" unchanged
+  headless ok "Lender is required" #67e19d7b69
 share button={} native=[["share","⛄ Debt Snowball\n• Car loan\n• Friend loan\n• Store card"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /debts/1/cleared = true
   /view/list/0/cleared = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["⛄ Deb…#162f09ae32 → "⛄ Debt Snowball\n• Car loan\n• Friend loan\n• Store card"

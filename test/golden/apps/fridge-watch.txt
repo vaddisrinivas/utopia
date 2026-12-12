@@ -1,7 +1,7 @@
 # fridge-watch — Fridge Watch
 
 ## data
-start #b2d546ef50 foods:[4] draft:object ui:object view:object
+start #e26c023475 foods:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"exp":"2026-12-07","id":"s3","name":"Chicken","qty":…#644696d9da
 computed /view/s/count = 4
 computed /view/s/total = 16
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Middle","value":12},{"label":"Door","value"…#027e2af7bf
 reload same; reopen same
 without /foods: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧊 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/exp = "2026-12-07"
   /draft/id = "s3"
@@ -94,16 +94,16 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/shelf = "Bottom"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/exp = "2026-03-14"
-  headless ok "Done" #0f47671ef5
+  headless ok "Done" #8f59dbb3f7
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Food deleted"]
-  headless ok "Food deleted" unchanged
+  headless ok "Food deleted" #67e19d7b69
 save button={} toast=["Food is required"]
-  headless ok "Food is required" unchanged
+  headless ok "Food is required" #67e19d7b69
 share button={} native=[["share","🧊 Fridge Watch\n• Chicken\n• Milk\n• Leftover rice\n• Eggs"]]
 
 ## expressions ×20

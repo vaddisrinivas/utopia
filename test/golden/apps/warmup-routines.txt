@@ -1,7 +1,7 @@
 # warmup-routines — Warm-up Routines
 
 ## data
-start #68d4a6b7d1 drills:[3] draft:object ui:object view:object
+start #97fead2f05 drills:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"fav":false,"for":"Swimming","id":"s3","min":2,"name…#8251a26855
 computed /view/s/count = 3
 computed /view/s/total = 7
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Running","value":2},{"label":"Lifting","val…#7730b7985b
 reload same; reopen same
 without /drills: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,26 +72,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/for = "Swimming"
   /draft/id = "s3"
   /draft/min = 2
   /draft/name = "Arm circles"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Drill deleted"]
-  headless ok "Drill deleted" unchanged
+  headless ok "Drill deleted" #67e19d7b69
 save button={} toast=["Drill is required"]
-  headless ok "Drill is required" unchanged
+  headless ok "Drill is required" #67e19d7b69
 share button={} native=[["share","🔥 Warm-up Routines\n• Arm circles\n• Band pull-aparts\n• Leg swings"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /drills/2/fav = true
   /view/list/0/fav = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["🔥 War…#99c41b8ebc → "🔥 Warm-up Routines\n• Arm circles\n• Band pul…#1e685f6d99

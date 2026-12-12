@@ -1,14 +1,14 @@
 # house-meeting — House Meeting
 
 ## data
-start #7baf4af976 topics:[3] draft:object ui:object view:object
+start #da4dc37ab8 topics:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"decision":"Review in January","id":"s3","owner":"Al…#7dd04c8910
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Kim","value":1},{"label":"Jo","value":1},{"…#05c48468c3
 reload same; reopen same
 without /topics: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/decision = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,19 +83,19 @@ edit button={"id":"s3"} →edit
   /draft/owner = "Alex"
   /draft/topic = "Heating budget"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Topic deleted"]
-  headless ok "Topic deleted" unchanged
+  headless ok "Topic deleted" #67e19d7b69
 save button={} toast=["Topic is required"]
-  headless ok "Topic is required" unchanged
+  headless ok "Topic is required" #67e19d7b69
 share button={} native=[["share","🗣️ House Meeting\n• Heating budget\n• New sofa\n• Quiet hours"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /topics/2/resolved = true
   /view/list/0/resolved = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🗣️ Ho…#bbf9db5b92 → "🗣️ House Meeting\n• Heating budget\n• New sofa\n• Quiet hours"

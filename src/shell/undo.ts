@@ -57,3 +57,15 @@ export function resetData(id: string) {
   tell();
   return once(() => void (library.get(id) && data && put(id, library.ids().indexOf(id), data)));
 }
+
+/** Removes several apps at once; one Undo puts them all back, each with its data, in its place (last removed first, so the order comes back). */
+export function removeMany(ids: string[]) {
+  const undos = ids.map(removeApp);
+  return once(() => [...undos].reverse().forEach((u) => u()));
+}
+
+/** Empties several apps' data (each kept in History first); one Undo puts it all back. */
+export function resetMany(ids: string[]) {
+  const undos = ids.map(resetData);
+  return once(() => [...undos].reverse().forEach((u) => u()));
+}

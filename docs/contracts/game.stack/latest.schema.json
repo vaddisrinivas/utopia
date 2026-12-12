@@ -1,0 +1,391 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "v": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "tagline": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "credit": {
+      "description": "who made the game",
+      "type": "string",
+      "maxLength": 80
+    },
+    "board": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 16
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "pieces": {
+      "minItems": 1,
+      "maxItems": 24,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "#rrggbb"
+          },
+          "cells": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "description": "[x, y] squares of the piece in a box up to 6 by 6; it turns around that box's centre"
+          }
+        },
+        "required": [
+          "id",
+          "color",
+          "cells"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "randomizer": {
+      "type": "string",
+      "enum": [
+        "bag",
+        "random"
+      ],
+      "description": "bag: every piece once, shuffled, before any repeats"
+    },
+    "preview": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "description": "how many next pieces show"
+    },
+    "hold": {
+      "type": "boolean",
+      "description": "may a piece be put aside, once per drop"
+    },
+    "ghost": {
+      "type": "boolean",
+      "description": "show where the piece will land"
+    },
+    "speed": {
+      "type": "object",
+      "properties": {
+        "startMs": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 3000
+        },
+        "factor": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1
+        },
+        "minMs": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 1000
+        },
+        "linesPerLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "startMs",
+        "factor",
+        "minMs",
+        "linesPerLevel"
+      ],
+      "additionalProperties": false,
+      "description": "ms per row at level 1; each level multiplies it by factor, never below minMs"
+    },
+    "lockDelayMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "scoring": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "minItems": 2,
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "description": "points for clearing 0, 1, 2... rows at once (rows clearing)"
+        },
+        "softDrop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "hardDrop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "levelMultiplier": {
+          "type": "boolean"
+        },
+        "combo": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "gem": {
+          "description": "match clearing: points per gem, times the chain",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "rows",
+        "softDrop",
+        "hardDrop",
+        "levelMultiplier",
+        "combo"
+      ],
+      "additionalProperties": false
+    },
+    "clear": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rows"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "description": "a full row clears"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "match"
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 5
+            },
+            "gems": {
+              "minItems": 3,
+              "maxItems": 6,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "#rrggbb"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "min",
+            "gems"
+          ],
+          "additionalProperties": false,
+          "description": "gems of one colour in a line of `min` or more clear, then the rest fall (chains score more); every piece cell is a random gem; turning cycles the gems"
+        }
+      ]
+    },
+    "goal": {
+      "description": "the game ends when `clears` rows or gems are cleared (a sprint; faster than parMs earns a bonus) or when `timeMs` runs out",
+      "type": "object",
+      "properties": {
+        "clears": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "timeMs": {
+          "type": "integer",
+          "minimum": 10000,
+          "maximum": 3600000
+        },
+        "parMs": {
+          "type": "integer",
+          "minimum": 10000,
+          "maximum": 3600000
+        }
+      },
+      "additionalProperties": false
+    },
+    "versus": {
+      "description": "two players race in a room: clearing n rows sends garbage[n] rows with one hole to the other player; the first to top out loses",
+      "type": "object",
+      "properties": {
+        "garbage": {
+          "minItems": 2,
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          }
+        }
+      },
+      "required": [
+        "garbage"
+      ],
+      "additionalProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "dark",
+            "light"
+          ]
+        },
+        "background": {
+          "type": "array",
+          "items": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "#rrggbb"
+            },
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "#rrggbb"
+            }
+          ],
+          "additionalItems": false,
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "top, bottom"
+        },
+        "grid": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "a CSS colour for the grid lines"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "#rrggbb"
+        }
+      },
+      "required": [
+        "mode",
+        "background",
+        "grid",
+        "accent"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        "coach": {
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "v",
+    "id",
+    "name",
+    "board",
+    "pieces",
+    "randomizer",
+    "preview",
+    "hold",
+    "ghost",
+    "speed",
+    "lockDelayMs",
+    "scoring",
+    "clear",
+    "theme",
+    "text"
+  ],
+  "additionalProperties": false,
+  "$id": "https://apps.thetechcruise.com/contracts/game.stack/1.0.0.schema.json"
+}

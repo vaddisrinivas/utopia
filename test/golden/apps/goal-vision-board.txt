@@ -1,14 +1,14 @@
 # goal-vision-board — Vision Board
 
 ## data
-start #3304ac9f53 dreams:[3] draft:object ui:object view:object
+start #e06fca00ea dreams:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"dream":"Piano","id":"s3","status":"Doing","when":"2…#cc6d754c7f
 computed /view/s/count = 3
 computed /view/s/soon = 0
 computed /view/chart = [{"label":"Dreaming","value":1},{"label":"Planning","v…#ac8a7456b6
 reload same; reopen same
 without /dreams: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -78,7 +78,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🌠 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/why = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -90,14 +90,14 @@ edit button={"id":"s3"} →edit
   /draft/when = "2026-12-18"
   /draft/why = "Joy"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 remove button={} toast=["Dream deleted"]
-  headless ok "Dream deleted" unchanged
+  headless ok "Dream deleted" #67e19d7b69
 save button={} toast=["Dream is required"]
-  headless ok "Dream is required" unchanged
+  headless ok "Dream is required" #67e19d7b69
 share button={} native=[["share","🌠 Vision Board\n• Piano\n• Marathon\n• Cabin"]]
 
 ## expressions ×18

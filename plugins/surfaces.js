@@ -1,4 +1,4 @@
-// Android TV and Wear OS (docs/guide/devices.md), at prebuild. Android Auto needs nothing here: its service is in modules/utopia-voice.
+// Android TV and Wear OS (docs/guide/devices.md), at prebuild. Cars are plugins/car.js and modules/utopia-voice.
 // TV: the same app in the TV launcher (a banner from the app icon) and on devices with no touch screen, camera, GPS or NFC: features
 // its permissions imply are marked not required, so a TV may install it. Wear: plugins/wear becomes android/wear, a watch app with the
 // phone app's id and signing key, so the two talk over the Wear Data Layer (modules/utopia-voice Glance.kt).

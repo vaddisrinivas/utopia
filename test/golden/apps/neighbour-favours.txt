@@ -1,14 +1,14 @@
 # neighbour-favours — Neighbour Favours
 
 ## data
-start #0565f55974 favours:[3] draft:object ui:object view:object
+start #739cbfbc84 favours:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"dir":"I owe","id":"s1","settled":false,"what":"Borr…#e49e97652d
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"I owe","value":1},{"label":"They owe","value":2}]
 reload same; reopen same
 without /favours: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -69,26 +69,26 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/dir = "I owe"
   /draft/id = "s1"
   /draft/what = "Borrowed ladder"
   /draft/who = "Mr Patel"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Favour deleted"]
-  headless ok "Favour deleted" unchanged
+  headless ok "Favour deleted" #67e19d7b69
 save button={} toast=["Favour is required"]
-  headless ok "Favour is required" unchanged
+  headless ok "Favour is required" #67e19d7b69
 share button={} native=[["share","🤝 Neighbour Favours\n• Borrowed ladder\n• Fed the cat\n• Took in parcel"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /favours/0/settled = true
   /view/list/0/settled = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×17
 {"@call":"concat","args":{"values":["🤝 Nei…#89699061d8 → "🤝 Neighbour Favours\n• Borrowed ladder\n• Fed…#fa3f3a31d9

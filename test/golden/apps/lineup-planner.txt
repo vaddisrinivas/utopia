@@ -1,7 +1,7 @@
 # lineup-planner — Lineup Planner
 
 ## data
-start #2020ac747a slots:[3] draft:object ui:object view:object
+start #3fbce146ca slots:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","game":"vs Hawks","id":"s1","pla…#66b3e05573
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Start","value":2},{"label":"Bench","value":1}]
 reload same; reopen same
 without /slots: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -74,7 +74,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧩 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-05"
   /draft/game = "vs Hawks"
@@ -83,14 +83,14 @@ edit button={"id":"s1"} →edit
   /draft/pos = "Start"
   /draft/remind = ∅
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Slot deleted"]
-  headless ok "Slot deleted" unchanged
+  headless ok "Slot deleted" #67e19d7b69
 save button={} toast=["Player is required"]
-  headless ok "Player is required" unchanged
+  headless ok "Player is required" #67e19d7b69
 share button={} native=[["share","🧩 Lineup Planner\n• Maya\n• Leo\n• Ana"]]
 
 ## expressions ×18

@@ -36,6 +36,8 @@ export type NodeApi = {
   child(id: unknown): ReactNode;
   /** The component type of a component id on this surface (Button, Text…): what a row of them is. */
   kind(id: unknown): string | undefined;
+  /** The component definition of a child id (as written in the app), to lay a screen out by what its parts are. */
+  def(id: unknown): ComponentDef | undefined;
   children(list: unknown): ReactNode[];
   /** A template's rows (`{componentId, path}`), each rendered only when asked: for a virtual list. Null for a list of child ids. */
   rows(list: unknown): { length: number; row(index: number): ReactNode } | null;
@@ -135,6 +137,7 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     bool: (v) => toBoolean(resolve(v)),
     child: (childId) => renderChild(childId),
     kind: (childId) => (typeof childId === "string" ? surface.components[childId]?.component : undefined),
+    def: (childId) => (typeof childId === "string" ? surface.components[childId] : undefined),
     children(list) {
       if (Array.isArray(list)) return list.map((c, i) => renderChild(c, scope, typeof c === "string" ? c : i));
       const t = node.rows(list);

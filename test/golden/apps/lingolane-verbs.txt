@@ -1,7 +1,7 @@
 # lingolane-verbs — Verb Drills
 
 ## data
-start #795c4d122f verbs:[3] draft:object ui:object view:object
+start #407c3285af verbs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s2","lang":"French","level":2,"tense":"Future"…#24019986bd
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -9,7 +9,7 @@ computed /view/s/avg = 3
 computed /view/chart = [{"label":"Spanish","value":4},{"label":"French","valu…#5967bfe985
 reload same; reopen same
 without /verbs: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -68,7 +68,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/lang = "French"
@@ -76,13 +76,13 @@ edit button={"id":"s2"} →edit
   /draft/tense = "Future"
   /draft/verb = "aller"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Verb deleted"]
-  headless ok "Verb deleted" unchanged
+  headless ok "Verb deleted" #67e19d7b69
 save button={} toast=["Verb is required"]
-  headless ok "Verb is required" unchanged
+  headless ok "Verb is required" #67e19d7b69
 share button={} native=[["share","🔤 Verb Drills\n• aller\n• haben\n• hablar"]]
 
 ## expressions ×15

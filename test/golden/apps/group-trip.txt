@@ -1,14 +1,14 @@
 # group-trip — Group Trip Tasks
 
 ## data
-start #e826d43ab9 tasks:[3] draft:object ui:object view:object
+start #2ceec58a91 tasks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"due":"2026-12-05","id":"s1","name":"Bo…#e073784d70
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/s/soon = 0
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👥 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/due = "2026-12-05"
   /draft/id = "s1"
@@ -93,24 +93,24 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/who = "Ana"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #94a1afc511
+  headless ok "Done" #5f9cf24a1f
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Task deleted"]
-  headless ok "Task deleted" unchanged
+  headless ok "Task deleted" #67e19d7b69
 save button={} toast=["Task is required"]
-  headless ok "Task is required" unchanged
+  headless ok "Task is required" #67e19d7b69
 share button={} native=[["share","👥 Group Trip Tasks\n• Book rental\n• Pick restaurant\n• Buy snacks"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /tasks/0/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false

@@ -1,14 +1,14 @@
 # bug-bash — Bug Bash
 
 ## data
-start #99a4bd3695 bugs:[3] draft:object ui:object view:object
+start #701fd0f245 bugs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"bug":"Cart empties on refresh","fixed":false,"id":"…#8899cf6c13
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Major","value":1},{"label":"Minor","value":…#619deaf47c
 reload same; reopen same
 without /bugs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -73,7 +73,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/steps = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -83,19 +83,19 @@ edit button={"id":"s1"} →edit
   /draft/severity = "Major"
   /draft/steps = "Add item, reload page."
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Bug deleted"]
-  headless ok "Bug deleted" unchanged
+  headless ok "Bug deleted" #67e19d7b69
 save button={} toast=["Bug is required"]
-  headless ok "Bug is required" unchanged
+  headless ok "Bug is required" #67e19d7b69
 share button={} native=[["share","🐞 Bug Bash\n• Cart empties on refresh\n• Payment fails on Safari\n• Typo on pricing"]]
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /bugs/0/fixed = true
   /view/list/0/fixed = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["🐞 Bug…#045a2eb1a4 → "🐞 Bug Bash\n• Cart empties on refresh\n• Paym…#21c739949f

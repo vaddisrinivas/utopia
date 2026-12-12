@@ -1,7 +1,7 @@
 # bin-day — Bin Day
 
 ## data
-start #975d4c0c38 pickups:[3] draft:object ui:object view:object
+start #9b0b75b504 pickups:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-03","id":"s3","name":"Brown bin","out…#52e5942276
 computed /view/s/count = 3
 computed /view/s/done = 0
@@ -10,7 +10,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Recycling","value":1},{"label":"General","v…#15e9566074
 reload same; reopen same
 without /pickups: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -79,7 +79,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗑️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-03"
   /draft/id = "s3"
@@ -87,20 +87,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/type = "Garden"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #bcc09ade4c
+  headless ok "Done" #7fddf2b783
 remove button={} toast=["Pickup deleted"]
-  headless ok "Pickup deleted" unchanged
+  headless ok "Pickup deleted" #67e19d7b69
 save button={} toast=["Bin is required"]
-  headless ok "Bin is required" unchanged
+  headless ok "Bin is required" #67e19d7b69
 share button={} native=[["share","🗑️ Bin Day\n• Brown bin\n• Black bin\n• Blue lid bin"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /pickups/2/out = true
   /view/list/0/out = true
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false

@@ -1,14 +1,14 @@
 # family-traditions — Family Traditions
 
 ## data
-start #4c0311d01e traditions:[3] draft:object ui:object view:object
+start #250c50c50b traditions:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"done":false,"id":"s2","name":"Advent calendar","sto…#c6bf7695e1
 computed /view/s/count = 3
 computed /view/s/done = 1
 computed /view/chart = [{"label":"Weekly","value":1},{"label":"Holiday","valu…#e81979537b
 reload same; reopen same
 without /traditions: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/story = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -96,20 +96,20 @@ edit button={"id":"s2"} →edit
   /draft/story = "Handmade by Mum"
   /draft/when = "Holiday"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Tradition deleted"]
-  headless ok "Tradition deleted" unchanged
+  headless ok "Tradition deleted" #67e19d7b69
 save button={} toast=["Tradition is required"]
-  headless ok "Tradition is required" unchanged
+  headless ok "Tradition is required" #67e19d7b69
 share button={} native=[["share","🕯️ Family Traditions\n• Advent calendar\n• Birthday breakfast\n• Pancake Sunday"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /traditions/1/done = true
   /view/list/0/done = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"

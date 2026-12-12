@@ -1,7 +1,7 @@
 # med-daily-doses — Daily Dose Checklist
 
 ## data
-start #083f3e377e doses:[4] log:[5] people:[2] draft:object settings:object ui:object view:object
+start #79ba66a2c9 doses:[4] log:[5] people:[2] draft:object settings:object ui:object view:object $me:object
 computed /view/log = [{"date":"2026-12-07","dose":"s1","id":"s1-2026-12-07"…#980423ee79
 computed /view/s/taken14 = 4
 computed /view/s/missed14 = 1
@@ -18,7 +18,7 @@ computed /view/s/low = 1
 computed /view/now = "2026-03-14"
 reload same; reopen same
 without /doses: filled
-migrate 0→1: /$golden = 39; /$version = 1
+migrate 0→1: /$golden = 43; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -26,7 +26,7 @@ newer data kept: 2
     Column#head
       Text#title text="## 💊 Daily Doses"
       Row#head_btns align="center" justify="end"
-        Button#settings variant="borderless" action=go{"to":"settings"} @accessibility={"label":"People and refills"}
+        Button#settings variant="borderless" action=go{"to":"people"} @accessibility={"label":"People"}
           Icon#settings_i name="settings"
         Button#pdf variant="borderless" action=report{} @accessibility={"label":"PDF report for your doctor"}
           Icon#pdf_i name="description"
@@ -123,10 +123,9 @@ newer data kept: 2
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
-## screen settings
+## screen people
   Column#root
-    Text#title text="## People and refills"
-    TextField#low label="Warn when a medicine is down to (pills)" variant="number" value=7
+    Text#title text="## People"
     Text#pp_t text="### People"
     List#pp_list
       rows /people ×2
@@ -140,16 +139,14 @@ newer data kept: 2
     Button#pp_add action=person_add{}
       Text#pp_add_t text="Add person"
     Text#disclaimer text="Reminders help you remember; they don't check interac…#2b9ae5b849 variant="caption"
-    Button#done action=done{} variant="primary"
+    Button#done action=back{} variant="primary"
       Text#done_t text="Done"
 
 ## actions
 all_times button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 cancel button={}
-  headless ok "Done" unchanged
-done button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/last = "2026-12-07"
@@ -160,20 +157,20 @@ edit button={"id":"s1"} →edit
   /draft/stock = 24
   /draft/taken = true
   /ui/editing = "s1"
-  headless ok "Done" #bc544f7f8f
+  headless ok "Done" #6705d1f07e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 person_add button={} toast=["Type a name"]
-  headless ok "Type a name" unchanged
+  headless ok "Type a name" #67e19d7b69
 person_del button={"id":"u1"}
   /people = [{"id":"u2","label":"Mum","value":"Mum"}]
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Dose deleted"] native=[["notify",{"cancel":"dose-"}],["notify",{"cancel":"refill-"}]]
-  headless ok "Dose deleted" unchanged
+  headless ok "Dose deleted" #67e19d7b69
 report button={} native=[["pdf",{"text":"- **Blood pressure tablet** 5 mg, Morning (08:00) for Me. With breakfast.\n- **Vitamin D** 25 mg, Morning (08:00) for Me. \n-…#37df99b328
   /ui/report = "- **Blood pressure tablet** 5 mg, Morning (08:00) for…#5602ee0529
 save button={} toast=["Medication is required"]
-  headless ok "Medication is required" unchanged
+  headless ok "Medication is required" #67e19d7b69
 share button={} native=[["share","💊 Today: 0 of 4 doses taken. Last 14 days: 80% taken.\nStill to take:\n• "]]
 skip button={"id":"s1","name":"Blood pressure tablet","person":"Me","time":"Morning"} toast=["Marked missed: Blood pressure tablet"]
   /doses/0/taken = false
@@ -186,7 +183,7 @@ skip button={"id":"s1","name":"Blood pressure tablet","person":"Me","time":"Morn
   /view/log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0ad456d750
   /view/s/adherence = 67
   /view/s/missed14 = 2
-  headless ok "Marked missed: Sample" #31355218c5
+  headless ok "Marked missed: Sample" #0a767bf53d
 take button={"id":"s1","last":"2026-12-07","name":"Blood pressure tablet",…#605a2af00d native=[["haptic",null]]
   /doses/0/last = "2026-03-14"
   /doses/0/stock = 23
@@ -200,9 +197,9 @@ take button={"id":"s1","last":"2026-12-07","name":"Blood pressure tablet",…#60
   /view/s/done = 1
   /view/s/taken14 = 5
   /view/taken = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#f3d66bf760
-  headless ok "Undone: Sample" unchanged
+  headless ok "Undone: Sample" #67e19d7b69
 who_all button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×59
 {"@call":"add","args":{"a":{"@path":"/$event/stock"},"b":1}} → 1

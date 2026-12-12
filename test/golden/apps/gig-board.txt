@@ -1,7 +1,7 @@
 # gig-board — Gig Board
 
 ## data
-start #9b71b6d527 gigs:[3] draft:object ui:object view:object
+start #c304108f14 gigs:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"deadline":"2026-11-27","fee":400,"id":"s3","stage":…#340cdfb22b
 computed /view/s/count = 3
 computed /view/s/total = 2800
@@ -10,7 +10,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Working","value":900},{"label":"Pitched","v…#5a2172bc71
 reload same; reopen same
 without /gigs: filled
-migrate 0→1: /$golden = 18; /$version = 1
+migrate 0→1: /$golden = 22; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎯 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/deadline = "2026-11-27"
   /draft/fee = 400
@@ -84,14 +84,14 @@ edit button={"id":"s3"} →edit
   /draft/stage = "Paid"
   /draft/title = "Menu design"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/deadline = "2026-03-14"
-  headless ok "Done" #66370a2fa4
+  headless ok "Done" #49cdc777a9
 remove button={} toast=["Gig deleted"]
-  headless ok "Gig deleted" unchanged
+  headless ok "Gig deleted" #67e19d7b69
 save button={} toast=["Gig is required"]
-  headless ok "Gig is required" unchanged
+  headless ok "Gig is required" #67e19d7b69
 share button={} native=[["share","🎯 Gig Board\n• Menu design\n• Logo refresh\n• Blog series"]]
 
 ## expressions ×19

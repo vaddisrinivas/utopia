@@ -46,7 +46,7 @@ self.addEventListener("fetch", (e) => {
   // (src/utopia/device.ts). Served from there so it survives offline; releases leave this cache alone (it isn't "utopia-…").
   if (/\/app\/[^/]+\/manifest\.webmanifest$/.test(new URL(req.url).pathname))
     return e.respondWith(caches.open("utopia.child").then((c) => c.match(req)).then((hit) => hit ?? fetch(req).catch(() => caches.match(SHELL))));
-  if (req.mode === "navigate") {
+  if (req.mode === "navigate" && !/\/game-frame\.html$/.test(new URL(req.url).pathname)) { // (a sealed game's frame is a file, not a route)
     // every route is the same single page
     e.respondWith(fetch(req).then((res) => (res.ok && keep(SHELL, res), res)).catch(() => caches.match(SHELL)));
     return;

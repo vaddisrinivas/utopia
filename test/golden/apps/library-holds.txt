@@ -1,7 +1,7 @@
 # library-holds — Library Holds
 
 ## data
-start #bc86e20305 holds:[3] draft:object ui:object view:object
+start #538f46e368 holds:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"due":"2026-11-20","id":"s3","renewed":true,"status"…#8295559561
 computed /view/s/count = 3
 computed /view/s/done = 1
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Borrowed","value":1},{"label":"On hold","va…#74eaa082ad
 reload same; reopen same
 without /holds: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -85,7 +85,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏫 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = ∅
   /draft/due = "2026-11-20"
@@ -95,15 +95,15 @@ edit button={"id":"s3"} →edit
   /draft/status = "Returned"
   /draft/title = "Lincoln in the Bardo"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #63f8088025
+  headless ok "Done" #c7b49a0642
 remove button={} toast=["Hold deleted"]
-  headless ok "Hold deleted" unchanged
+  headless ok "Hold deleted" #67e19d7b69
 save button={} toast=["Title is required"]
-  headless ok "Title is required" unchanged
+  headless ok "Title is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🏫 Library Holds\n• Lincoln in the Bardo\n• Braiding Sweetgrass\n• The Overstory"]]
@@ -111,7 +111,7 @@ toggle button={"id":"s3","v":true} native=[["haptic",null]]
   /holds/2/renewed = false
   /view/list/0/renewed = false
   /view/s/done = 0
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×28
 {"@call":"and","args":{"values":[{"@call":…#b53654816a → false

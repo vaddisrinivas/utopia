@@ -1,7 +1,7 @@
 # podcast-shows — Podcast Shows
 
 ## data
-start #4da1dde6fe shows:[3] draft:object ui:object view:object
+start #49ef90e0b5 shows:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"active":true,"id":"s1","rating":5,"show":"Radiolab"…#a88284563c
 computed /view/s/count = 3
 computed /view/s/total = 14
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Science","value":5},{"label":"Tech","value"…#2c28e89d6d
 reload same; reopen same
 without /shows: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/active = true
   /draft/id = "s1"
@@ -80,19 +80,19 @@ edit button={"id":"s1"} →edit
   /draft/show = "Radiolab"
   /draft/topic = "Science"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Show deleted"]
-  headless ok "Show deleted" unchanged
+  headless ok "Show deleted" #67e19d7b69
 save button={} toast=["Show is required"]
-  headless ok "Show is required" unchanged
+  headless ok "Show is required" #67e19d7b69
 share button={} native=[["share","📻 Podcast Shows\n• Radiolab\n• Reply All\n• The Rest Is History"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /shows/0/active = false
   /view/list/0/active = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×19
 {"@call":"concat","args":{"values":["📻 Pod…#89f7a1fd20 → "📻 Podcast Shows\n• Radiolab\n• Reply All\n• T…#867a4337a4

@@ -1,7 +1,7 @@
 # plant-garden-harvest — Garden Harvest Log
 
 ## data
-start #a19531cdce harvests:[3] draft:object ui:object view:object
+start #713bd3a388 harvests:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","id":"s3","kg":0.9,"name":"Beans…#08be93c851
 computed /view/s/count = 3
 computed /view/s/total = 5.1
@@ -11,7 +11,7 @@ computed /view/s/week = 5.1
 computed /view/chart = [{"label":"Great","value":1.8},{"label":"Good","value"…#d8d9bdde46
 reload same; reopen same
 without /harvests: filled
-migrate 0→1: /$golden = 22; /$version = 1
+migrate 0→1: /$golden = 26; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,7 +86,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🍅 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-05"
   /draft/id = "s3"
@@ -96,16 +96,16 @@ edit button={"id":"s3"} →edit
   /draft/quality = "Fair"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Harvest deleted"]
-  headless ok "Harvest deleted" unchanged
+  headless ok "Harvest deleted" #67e19d7b69
 save button={} toast=["Crop is required"]
-  headless ok "Crop is required" unchanged
+  headless ok "Crop is required" #67e19d7b69
 share button={} native=[["share","🍅 Garden Harvest Log\n• Beans\n• Courgettes\n• Tomatoes"]]
 
 ## expressions ×21

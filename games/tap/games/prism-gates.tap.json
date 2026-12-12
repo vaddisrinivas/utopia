@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "prism-gates",
+  "name": "Prism Gates",
+  "tagline": "Change colour. Fly through the matching gate.",
+  "credit": "Utopia",
+  "mode": "gate",
+  "input": { "kind": "tap" },
+  "lives": 3,
+  "speed": { "start": 1, "max": 1.9, "ramp": 50 },
+  "scoring": { "hit": 1, "perfect": 2, "combo": 3 },
+  "play": { "colors": 3, "speed": 13, "gap": 14, "r": 1.6 },
+  "sound": { "wave": "sine", "root": 62, "scale": [0, 4, 7, 11, 12, 16] },
+  "theme": {
+    "dark": { "sky": ["#02030a", "#1a2a66"], "ground": "#0b1026", "accent": "#ffffff", "danger": "#ff3355", "colors": ["#ff4d6d", "#4dffb8", "#4d9dff", "#ffd24d"] },
+    "light": { "sky": ["#eef2ff", "#d6defa"], "ground": "#c4cdea", "accent": "#1c2541", "danger": "#d9042b", "colors": ["#f0285a", "#10b981", "#2f6fe8", "#f0a800"] }
+  },
+  "text": {
+    "how": "Tap to change your colour.",
+    "rules": ["You fly down a tunnel of coloured gates.", "Tap to cycle your colour: you only pass a gate that matches.", "A wrong colour shatters the gate and costs a life.", "The tunnel speeds up as you go."]
+  }
+}

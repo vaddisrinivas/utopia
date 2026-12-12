@@ -1,7 +1,7 @@
 # med-caregiver-doses — Caregiver Dose Sheet
 
 ## data
-start #a54ade8ef3 doses:[4] draft:object ui:object view:object
+start #5186c4fb49 doses:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"given":true,"id":"s1","name":"Blood thinner","patie…#d733790acc
 computed /view/s/count = 4
 computed /view/s/done = 2
@@ -9,7 +9,7 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Dad","value":2},{"label":"Gran","value":1},…#a7f2fae3e0
 reload same; reopen same
 without /doses: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👵 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/given = true
   /draft/id = "s1"
@@ -97,22 +97,22 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /draft/time = "2026-12-01"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/time = "2026-03-14"
-  headless ok "Done" #7e63d9d21b
+  headless ok "Done" #0c1b324697
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Dose deleted"]
-  headless ok "Dose deleted" unchanged
+  headless ok "Dose deleted" #67e19d7b69
 save button={} toast=["Medication is required"]
-  headless ok "Medication is required" unchanged
+  headless ok "Medication is required" #67e19d7b69
 share button={} native=[["share","👵 Caregiver Dose Sheet\n• Blood thinner\n• Pain relief\n• Heart tablet\n• Eye drops"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /doses/0/given = false
   /view/list/0/given = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#c8f895dade → false

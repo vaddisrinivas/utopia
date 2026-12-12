@@ -1,7 +1,7 @@
 # neighborhood-watch — Neighborhood Watch
 
 ## data
-start #6d3ca4febd reports:[3] draft:object ui:object view:object
+start #7d66d8ac85 reports:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-25","detail":"Porch on Elm","id":"s3…#3f74c2115c
 computed /view/s/count = 3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -9,7 +9,7 @@ computed /view/s/week = 3
 computed /view/chart = [{"label":"Hazard","value":1},{"label":"Lost pet","val…#39ddbe2cee
 reload same; reopen same
 without /reports: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -97,7 +97,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🏘�
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/detail = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -111,16 +111,16 @@ edit button={"id":"s3"} →edit
   /draft/type = "Safety"
   /draft/what = "Package theft"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Report deleted"]
-  headless ok "Report deleted" unchanged
+  headless ok "Report deleted" #67e19d7b69
 save button={} toast=["Report is required"]
-  headless ok "Report is required" unchanged
+  headless ok "Report is required" #67e19d7b69
 share button={} native=[["share","🏘️ Neighborhood Watch\n• Package theft\n• Lost cat\n• Broken streetlight"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

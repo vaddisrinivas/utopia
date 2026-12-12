@@ -1,7 +1,7 @@
 # recycling-log — Recycling Log
 
 ## data
-start #aa3c100af3 drops:[5] draft:object ui:object settings:object view:object
+start #296327a5d2 drops:[5] draft:object ui:object settings:object view:object $me:object
 computed /view/filterMaterial = ""
 computed /view/list = [{"date":"2026-12-05","id":"d1","intentionalFuture":fa…#afa4518a4b
 computed /view/weekDrops = [{"date":"2026-12-05","id":"d1","intentionalFuture":fa…#afa4518a4b
@@ -25,7 +25,7 @@ computed /view/selectedAge = 0
 computed /view/advice = "It has been a few days. Log anything waiting by the bins."
 reload same; reopen same
 without /drops: filled
-migrate 0→1: /$golden = 28; /$version = 1
+migrate 0→1: /$golden = 32; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -115,9 +115,9 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 clear_filters button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 detail_edit button={} →edit
   /draft/date = ∅
   /draft/futureOk = ∅
@@ -125,28 +125,28 @@ detail_edit button={} →edit
   /draft/material/0 = ∅
   /draft/note = ∅
   /view/draftMaterial = ""
-  headless ok "Done" #fee81b0f3b
+  headless ok "Done" #44636cc5d9
 edit button={"date":"2026-12-05","id":"d1","intentionalFuture":false,"kg":…#5e0342a395 →edit
   /draft/date = "2026-12-05"
   /draft/kg = 2.4
   /draft/note = "Cardboard shipping boxes"
   /ui/editing = "d1"
   /view/draftBad = false
-  headless ok "Done" #c876d1475d
+  headless ok "Done" #3fba842333
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 open_detail button={"id":"d1"} →detail
   /ui/selected = "d1"
   /view/selected = {"date":"2026-12-05","id":"d1","intentionalFuture":fal…#b581a6cad7
   /view/selectedAge = -266
-  headless ok "Done" #1720f8d42f
+  headless ok "Done" #33e219a9d6
 remove button={} toast=["Drop deleted"]
-  headless ok "Drop deleted" unchanged
+  headless ok "Drop deleted" #67e19d7b69
 remove_selected button={} →home toast=["Drop deleted"]
-  headless ok "Drop deleted" unchanged
+  headless ok "Drop deleted" #67e19d7b69
 save button={} toast=["Complete note, material, weight, and date before saving"]
-  headless ok "Complete note, material, weight, and date before saving" unchanged
+  headless ok "Complete note, material, weight, and date before saving" #67e19d7b69
 
 ## expressions ×39
 {"@call":"and","args":{"values":[{"@call":…#ebbd479861 → false

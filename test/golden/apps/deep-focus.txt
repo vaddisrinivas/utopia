@@ -1,7 +1,7 @@
 # deep-focus — Deep Focus
 
 ## data
-start #1755c2afac sessions:[15] tasks:[4] cfg:object draft:object ui:object view:object
+start #4f25f4a933 sessions:[15] tasks:[4] cfg:object draft:object ui:object view:object $me:object
 computed /view/today = 0
 computed /view/week = 575
 computed /view/otherToday = 0
@@ -27,7 +27,7 @@ computed /view/histMins = 575
 computed /view/histHead = "All sessions · 575 min"
 reload same; reopen same
 without /sessions: filled
-migrate 0→1: /$golden = 32; /$version = 1
+migrate 0→1: /$golden = 36; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -86,8 +86,6 @@ newer data kept: 2
         Text#n_hist_t text="History"
       Button#n_stats action=go{"to":"stats"} variant="borderless"
         Text#n_stats_t text="Stats"
-      Button#n_set action=go{"to":"settings"} variant="borderless"
-        Text#n_set_t text="Settings"
     Text#music_h text="### Ambient sound"
     Media#music url="https://www.youtube.com/watch?v=jfKfPfyJRdk" title="Lo-fi radio for focus"
 
@@ -132,27 +130,11 @@ newer data kept: 2
         … 14 more rows #645d23bc15
     Text#empty text="" variant="caption"
 
-## screen settings
-  Column#root
-    Row#bar align="center"
-      Button#back action=back{} variant="borderless"
-        Text#back_t text="← Back"
-      Text#title text="## Settings" weight=1
-    Card#card
-      Column#card_col
-        Slider#s_m label="Focus minutes" min=5 max=90 steps=17 value=25
-        Slider#s_b label="Break minutes" min=1 max=20 steps=19 value=5
-        Slider#s_l label="Long break minutes" min=10 max=45 steps=7 value=15
-        Slider#s_e label="Long break after this many rounds" min=2 max=6 steps=4 value=4
-        Slider#s_g label="Daily goal (min)" min=30 max=300 steps=18 value=120
-        ChoicePicker#s_tag label="Working on" displayStyle="chips" variant="mutuallyExclusive" value="Writing" options=[{"label":"Writing","value":"Writing"},{"label":"Code"…#dd1d24f707
-    Text#hint text="A timer keeps the end time, so it still rings when th…#921478b5a0 variant="caption"
-
 ## actions
 allDays button={}
-  headless ok "Done" #280a947987
+  headless ok "Done" #41cb238601
 finish button={} toast=["No focus block is running."]
-  headless ok "No focus block is running." #280a947987
+  headless ok "No focus block is running." #41cb238601
 log button={} toast=["Logged by hand"]
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#5171788b1b
   /view/allToday = 25
@@ -180,12 +162,12 @@ log button={} toast=["Logged by hand"]
   /view/today = 25
   /view/total = 10
   /view/week = 600
-  headless ok "Logged by hand" #5e0ea2b14b
+  headless ok "Logged by hand" #a11ba15f5a
 pick button={"id":"t1"}
   /ui/task = "t1"
   /view/curName = "Draft chapter 3"
   /view/on = "On: Draft chapter 3"
-  headless ok "Done" #a1f9564a7d
+  headless ok "Done" #a8796af476
 sessionDel button={"id":"f14"} toast=["Session removed"]
   /sessions = [{"date":"2026-11-24","id":"f0","mins":50,"note":"","t…#d4177af710
   /view/allWeek = 850
@@ -197,7 +179,7 @@ sessionDel button={"id":"f14"} toast=["Session removed"]
   /view/histMins = 525
   /view/total = 8.8
   /view/week = 525
-  headless ok "Session removed" #280a947987
+  headless ok "Session removed" #41cb238601
 share button={} native=[["share","🎯 0 focused minutes today, 9.6 h in 15 sessions."]]
 start button={} toast=["25 minutes. Phone down."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:34:26.000Z","body":"25 min of Writing. Take 5.","id":"block","title":"🎯 Focus block done"}]]
   /ui/end = "2026-03-14T15:34:26.000Z"
@@ -205,12 +187,12 @@ start button={} toast=["25 minutes. Phone down."] native=[["awake",null],["hapti
   /view/label = "Focus · Writing"
 stop button={} toast=["Stopped — not logged"] native=[["notify",{"cancel":"block"}],["notify",{"cancel":"rest"}],["awake",false]]
 taskAdd button={} toast=["Name the task first"]
-  headless ok "Name the task first" #280a947987
+  headless ok "Name the task first" #41cb238601
 taskDel button={"id":"t1"}
   /tasks = [{"done":false,"id":"t2","name":"Refactor timer","roun…#2b1a6e552e
   /view/openCount = 2
   /view/tasks = [{"done":false,"id":"t2","name":"Refactor timer","roun…#2b1a6e552e
-  headless ok "Done" #280a947987
+  headless ok "Done" #41cb238601
 taskDone button={"done":false,"id":"t1"} native=[["haptic",null]]
   /tasks/0/done = true
   /view/openCount = 2
@@ -227,7 +209,7 @@ taskDone button={"done":false,"id":"t1"} native=[["haptic",null]]
   /view/tasks/2/name = "Draft chapter 3"
   /view/tasks/2/rounds = 6
   /view/tasks/2/tag = "Writing"
-  headless ok "Done" #280a947987
+  headless ok "Done" #41cb238601
 timeup button={}
 
 ## expressions ×53

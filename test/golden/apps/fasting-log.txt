@@ -1,7 +1,7 @@
 # fasting-log — Fasting Log
 
 ## data
-start #4d7b0ff4f6 fasts:[3] draft:object ui:object view:object
+start #b16bcc37ca fasts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-11-09","hours":24,"id":"s3","note":"Wee…#c056140026
 computed /view/s/count = 3
 computed /view/s/total = 54
@@ -11,7 +11,7 @@ computed /view/s/week = 54
 computed /view/chart = [{"label":"14:10","value":14},{"label":"16:8","value":…#547824fff8
 reload same; reopen same
 without /fasts: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏳ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/date = "2026-11-09"
   /draft/hours = 24
@@ -86,14 +86,14 @@ edit button={"id":"s3"} →edit
   /draft/plan = "24h"
   /draft/remind = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Fast deleted"]
-  headless ok "Fast deleted" unchanged
+  headless ok "Fast deleted" #67e19d7b69
 save button={} toast=["Note is required"]
-  headless ok "Note is required" unchanged
+  headless ok "Note is required" #67e19d7b69
 share button={} native=[["share","⏳ Fasting Log\n• Weekend reset\n• Busy morning\n• Easy start"]]
 
 ## expressions ×20

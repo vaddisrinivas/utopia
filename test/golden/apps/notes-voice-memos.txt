@@ -1,7 +1,7 @@
 # notes-voice-memos — Voice Notes Log
 
 ## data
-start #243ec29fab memos:[3] draft:object ui:object view:object
+start #1323bfb49a memos:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"id":"s1","secs":40,"text":"Weekly review email","ti…#8695099df1
 computed /view/s/count = 3
 computed /view/s/total = 185
@@ -9,7 +9,7 @@ computed /view/s/avg = 61.7
 computed /view/s/soon = 0
 reload same; reopen same
 without /memos: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -77,7 +77,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🎙️ "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/text = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -89,14 +89,14 @@ edit button={"id":"s1"} →edit
   /draft/title = "Shower thought"
   /draft/when = "2026-12-02"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #432c4b908e
+  headless ok "Done" #65ebe03fe5
 remove button={} toast=["Memo deleted"]
-  headless ok "Memo deleted" unchanged
+  headless ok "Memo deleted" #67e19d7b69
 save button={} toast=["Memo is required"]
-  headless ok "Memo is required" unchanged
+  headless ok "Memo is required" #67e19d7b69
 share button={} native=[["share","🎙️ Voice Notes Log\n• Shower thought\n• Meeting recap\n• Song hook"]]
 
 ## expressions ×18

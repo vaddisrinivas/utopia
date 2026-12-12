@@ -1,7 +1,7 @@
 # hearth-paint-colors — Paint Colors
 
 ## data
-start #5f0211bfe8 colors:[3] draft:object ui:object view:object
+start #3cf70d2a5e colors:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"code":"BM-HC-154","gallons":1,"id":"s3","name":"Nav…#7898340a8f
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -9,7 +9,7 @@ computed /view/s/avg = 2
 computed /view/chart = [{"label":"Bedroom","value":2},{"label":"Living","valu…#3df392293d
 reload same; reopen same
 without /colors: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -75,7 +75,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/code = "BM-HC-154"
   /draft/gallons = 1
@@ -84,15 +84,15 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /draft/room = "Garage"
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Color deleted"]
-  headless ok "Color deleted" unchanged
+  headless ok "Color deleted" #67e19d7b69
 save button={} toast=["Name is required"]
-  headless ok "Name is required" unchanged
+  headless ok "Name is required" #67e19d7b69
 share button={} native=[["share","🎨 Paint Colors\n• Navy Door\n• Soft Sage\n• Warm White"]]
 
 ## expressions ×15

@@ -1,7 +1,7 @@
 # youth-league — Youth Players
 
 ## data
-start #2f7a22e237 players:[4] draft:object ui:object view:object
+start #b59e5e5803 players:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"age":8,"forms":true,"id":"s1","name":"Ollie","team"…#002ffa7f40
 computed /view/s/count = 4
 computed /view/s/total = 34
@@ -10,7 +10,7 @@ computed /view/s/done = 2
 computed /view/chart = [{"label":"Red","value":8},{"label":"Blue","value":9},…#d1ff90a775
 reload same; reopen same
 without /players: filled
-migrate 0→1: /$golden = 21; /$version = 1
+migrate 0→1: /$golden = 25; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -84,7 +84,7 @@ newer data kept: 2
 ## actions
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s1"} →edit
   /draft/age = 8
   /draft/contact = ∅
@@ -93,20 +93,20 @@ edit button={"id":"s1"} →edit
   /draft/name = "Ollie"
   /draft/team = "Red"
   /ui/editing = "s1"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 remove button={} toast=["Player deleted"]
-  headless ok "Player deleted" unchanged
+  headless ok "Player deleted" #67e19d7b69
 save button={} toast=["Player is required"]
-  headless ok "Player is required" unchanged
+  headless ok "Player is required" #67e19d7b69
 share button={} native=[["share","⚽ Youth Players\n• Ollie\n• Pia\n• Rafa\n• Sky"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /players/0/forms = false
   /view/list/0/forms = false
   /view/s/done = 1
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"

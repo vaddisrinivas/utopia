@@ -1,7 +1,7 @@
 # milk-art — Latte Art Practice
 
 ## data
-start #069b3352fe pours:[3] draft:object ui:object view:object
+start #e635c7e73b pours:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"date":"2026-12-05","id":"s3","notes":"Too fast","pa…#d867aa6868
 computed /view/s/count = 3
 computed /view/s/total = 18
@@ -11,7 +11,7 @@ computed /view/s/week = 18
 computed /view/chart = [{"label":"Heart","value":6},{"label":"Tulip","value":…#3399b2d424
 reload same; reopen same
 without /pours: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -90,7 +90,7 @@ newer data kept: 2
 calendar button={"at":"","title":["Heart"]} native=[["addEvent",{"at":"","title":"🎨 [\"Heart\"]"}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -103,20 +103,20 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /draft/score = 5
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Pour deleted"]
-  headless ok "Pour deleted" unchanged
+  headless ok "Pour deleted" #67e19d7b69
 save button={} toast=["Pour saved"] native=[["haptic",null]]
   /pours = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"020f…#e6785565c4
   /view/list = [{"date":"2026-12-05","id":"s3","notes":"Too fast","pa…#571c1ad45c
   /view/s/avg = 4.5
   /view/s/count = 4
-  headless ok "Pour saved" #0d96337271
+  headless ok "Pour saved" #1ee43f63ff
 share button={} native=[["share","🎨 Latte Art Practice\n• Rosetta\n• Tulip\n• Heart"]]
 
 ## expressions ×22

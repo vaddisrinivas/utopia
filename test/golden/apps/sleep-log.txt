@@ -1,7 +1,7 @@
 # sleep-log — Sleep Log
 
 ## data
-start #a0b6c6839c nights:[18] cfg:object draft:object ui:object view:object
+start #46227fc94e nights:[18] cfg:object draft:object ui:object view:object $me:object
 computed /view/main = [{"alcohol":false,"bed":"23:15","bedm":675,"caffeine":…#760d2ed0be
 computed /view/naps = [{"alcohol":false,"bed":"","bedm":0,"caffeine":false,"…#df58af6a01
 computed /view/nap_week = 0.83
@@ -110,7 +110,7 @@ computed /view/br/hold = 7
 computed /view/br/out = 8
 reload same; reopen same
 without /nights: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 28; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -149,8 +149,6 @@ newer data kept: 2
     Row#tools2 justify="spaceBetween"
       Button#t_nap action=go{"to":"naps"} weight=1
         Text#t_nap_t text="💤 Naps"
-      Button#t_set action=go{"to":"settings"} weight=1
-        Text#t_set_t text="⚙️ Goal"
     Card#trend_card
       Plot#trend variant="line" title="Hours slept · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Card#strend_card
@@ -308,21 +306,6 @@ newer data kept: 2
         … 1 more rows #e9b202a12b
     Text#nempty text="" variant="caption"
 
-## screen settings
-  Column#root
-    Row#head align="center"
-      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
-        Text#b_back_t text="‹ Back"
-      Text#title text="# ⚙️ Goal and reminders" weight=1
-    Slider#g_goal label="Sleep goal: 8 h a night" min=5 max=11 steps=24 value=8
-    DateTimeInput#g_bed label="Wind-down reminder time" enableDate=false enableTime=true value="22:45"
-    CheckBox#g_remind label="Remind me every evening" value=true
-    DateTimeInput#g_wake label="Usual wake time" enableDate=false enableTime=true value="06:45"
-    CheckBox#g_nudge label="Nudge me to log when I wake" value=false
-    Text#g_note text="Reminders repeat daily and also land in your Utopia i…#7fe5a1ffc4 variant="caption"
-    Button#g_save action=save_settings{} variant="primary"
-      Text#g_save_t text="Save"
-
 ## actions
 breathe_next button={}
 breathe_start button={} native=[["speak","Breathe in"],["haptic",null],["awake",null]]
@@ -331,7 +314,7 @@ breathe_start button={} native=[["speak","Breathe in"],["haptic",null],["awake",
   /ui/br_phase = "Breathe in"
 breathe_stop button={} native=[["awake",false]]
 cancel button={}
-  headless ok "Done" #173eaf3b20
+  headless ok "Done" #d5c7bb19f8
 coach button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -355,29 +338,29 @@ edit button={"id":"n16","quality":"Good"} →add
   /view/d/tags = "🏃 "
   /view/d/title = "Night of Mon, Dec 7"
   /view/d/wakem = 400
-  headless ok "Done" #61928e1cbc
+  headless ok "Done" #17cbda01bd
 more button={}
   /ui/shown = 16
   /view/recent = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#4127aebb69
-  headless ok "Done" #ae824c143b
+  headless ok "Done" #e773b1c83b
 nap_cancel button={} native=[["notify",{"cancel":"nap"}]]
-  headless ok "Done" #173eaf3b20
+  headless ok "Done" #d5c7bb19f8
 nap_done button={}
-  headless ok "Done" #173eaf3b20
+  headless ok "Done" #d5c7bb19f8
 nap_start button={} toast=["Nap timer started. Sleep well."] native=[["notify",{"at":"2026-03-14T15:29:26.000Z","body":"Your 20 minute nap is up.","id":"nap","title":"⏰ Nap over"}],["haptic",null]]
   /ui/nap_end = "2026-03-14T15:29:26.000Z"
   /ui/nap_mins = "20"
-  headless ok "Nap timer started. Sleep well." #b64973bf1c
+  headless ok "Nap timer started. Sleep well." #81ce24575b
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3eaffd16
+  headless ok "Done" #ca0391c207
 new_nap button={} →add
   /draft/date = "2026-03-14"
   /draft/hours = 0.5
   /draft/nap = true
   /view/d/score = 0
   /view/d/title = "Nap"
-  headless ok "Done" #9bec0e0309
+  headless ok "Done" #a248c91ca6
 pick_sound button={} toast=["Sound ready"] native=[["pickFile",null]]
   /cfg/sound_name = "a.pdf"
   /cfg/sound_uri = "file:///docs/a.pdf"
@@ -390,9 +373,9 @@ quick button={"hours":8,"quality":"Great"} →add
   /draft/quality/0 = "Great"
   /view/d/rating = 4
   /view/d/score = 100
-  headless ok "Done" #25749b8997
+  headless ok "Done" #6ec97605c7
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #173eaf3b20
+  headless ok "Entry deleted" #d5c7bb19f8
 save button={} toast=["Night saved"] native=[["haptic",null]]
   /nights = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#48fcd12bad
   /view/byq/0/label = "Good"
@@ -409,26 +392,26 @@ save button={} toast=["Night saved"] native=[["haptic",null]]
   /view/fx/stress/without = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#f6dcf4ec60
   /view/list = [{"alcohol":false,"bed":"22:55","bedm":655,"caffeine":…#1e7cd8138f
   /view/main = [{"alcohol":false,"at":"2026-03-14T15:09:26.000Z","bed…#9e877e6870
-  headless ok "Night saved" #4070de00c8
-save_settings button={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T22:45","body":"Dim the lights and put the phone away.","id":"bedtime","repeat":"day","title":"😴 Time to wind down…#8a30c774d8
-  headless ok "Reminders saved" #173eaf3b20
+  headless ok "Night saved" #331efa144a
+save_settings args={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T22:45","body":"Dim the lights and put the phone away.","id":"bedtime","repeat":"day","title":"😴 Time to wind down…#8a30c774d8
+  headless ok "Reminders saved" #d5c7bb19f8
 share button={} native=[["share","😴 Sleep Log: avg 7.6 h over the last 7 nights (goal 8 h), score 85. Sleep debt: 6.5 h this week."]]
 sound_play button={} toast=["Pick a sound file first"]
-  headless ok "Pick a sound file first" #173eaf3b20
+  headless ok "Pick a sound file first" #d5c7bb19f8
 sound_stop button={} native=[["loop",{"stop":true}]]
   /ui/sound_msg = "Stopped"
-  headless ok "Done" #5c1493bb7c
+  headless ok "Done" #447d2448aa
 use_clock button={}
   /draft/hours = 8
   /view/d/score = 93
-  headless ok "Done" #92f95f2264
+  headless ok "Done" #619124c093
 yt_play button={}
   /ui/yt_url = "https://www.youtube.com/watch?v=mPZkdNFkNps"
-  headless ok "Done" #fd49a41c26
+  headless ok "Done" #dbcf58eacc
 yt_stop button={}
-  headless ok "Done" #173eaf3b20
+  headless ok "Done" #d5c7bb19f8
 
-## expressions ×160
+## expressions ×159
 {"@call":"add","args":{"a":{"@call":"mul",…#cf59f66ac1 → 420
 {"@call":"addSeconds","args":{"seconds":{"…#a0e54e2312 → "2026-03-14T15:29:26.000Z"
 {"@call":"addSeconds","args":{"seconds":{"…#281d7a0304 → "2026-03-14T15:09:33.000Z"
@@ -486,7 +469,6 @@ yt_stop button={}
 {"@call":"formatString","args":{"value":"H…#323cff3644 → "Hours slept: 7.5"
 {"@call":"formatString","args":{"value":"L…#179f68f6a7 → "Looping **** for 45m"
 {"@call":"formatString","args":{"value":"S…#dc84141cc8 → "Score **85** · goal 8 h · 16 nights logged"
-{"@call":"formatString","args":{"value":"S…#27ba92e922 → "Sleep goal: 8 h a night"
 {"@call":"formatString","args":{"value":"Y…#8fc0b53ccb → "You are a friendly sleep coach. Goal 8 h. Las…#f47b89ffb9
 {"@call":"formatString","args":{"value":"Y…#e8c8c45074 → "Your 0 minute nap is up."
 {"@call":"formatString","args":{"value":"😴…#c35e01497b → "😴 Sleep Log: avg 7.6 h over the last 7 nights…#060d533068

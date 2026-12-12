@@ -1,7 +1,7 @@
 # hearth-volunteer-hours — Volunteer Hours
 
 ## data
-start #7e3fa8ff1e shifts:[3] draft:object ui:object view:object
+start #59bc76cbcc shifts:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cause":"Shelter dinner","date":"2026-12-05","hours"…#8b1d1b3644
 computed /view/s/count = 3
 computed /view/s/total = 9
@@ -11,7 +11,7 @@ computed /view/s/week = 9
 computed /view/chart = [{"label":"Helper","value":3},{"label":"Cook","value":…#b71e28fb66
 reload same; reopen same
 without /shifts: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -98,7 +98,7 @@ calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🙌 
   /ui/added = "added"
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/cause = "Shelter dinner"
   /draft/contact = ∅
@@ -109,16 +109,16 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/role = "Cook"
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Shift deleted"]
-  headless ok "Shift deleted" unchanged
+  headless ok "Shift deleted" #67e19d7b69
 save button={} toast=["Cause is required"]
-  headless ok "Cause is required" unchanged
+  headless ok "Cause is required" #67e19d7b69
 share button={} native=[["share","🙌 Volunteer Hours\n• Shelter dinner\n• Food bank\n• Park cleanup"]]
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]

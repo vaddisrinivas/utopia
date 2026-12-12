@@ -3,7 +3,7 @@ import "expo-sqlite/localStorage/install"; // first: theme.ts reads the saved li
 import { getRandomValues } from "expo-crypto";
 import { router, Stack, usePathname, useRootNavigationState, type ErrorBoundaryProps } from "expo-router";
 import { useEffect, useReducer, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AppState, I18nManager, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { AppState, I18nManager, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { glyph } from "../renderer/kit";
 import { ScanSheet } from "../../packages/native/ScanSheet";
@@ -33,15 +33,19 @@ import { KeepNote } from "../shell/KeepNote";
 import { useAppMenu } from "../shell/AppMenu";
 import { Fold, ranked, shelve } from "../shell/Folders";
 import { Intro } from "../shell/Intro";
-import { installKeys } from "../shell/keys";
+import { installKeys, shortcuts } from "../shell/keys";
+import { installTV } from "../shell/tvKeys";
+import { isTV } from "../utopia/tv";
+import { LangGlobe } from "../shell/LangSwitch";
 import { listen } from "../shell/undo";
 import { startWidget } from "../../packages/native/widget";
 import { startVoice } from "../shell/voice";
+import { startSyncWake } from "../utopia/syncWake";
+import { DrivingLock, useCar } from "../shell/car";
 import { onHome } from "../utopia/home";
 import { startModes } from "../utopia/modes";
 import type { UtopiaPackage } from "../utopia/package";
 import { startNearby, stopNearby } from "../utopia/nearbyHere";
-import { LangSwitch } from "../shell/LangSwitch";
 import { hook } from "../utopia/say";
 import { lang, langVersion, locale, onLang, refreshLang, rtl, t } from "../shell/strings";
 import { guardFetch } from "../utopia/build";
@@ -77,6 +81,7 @@ function start() {
   startModes(); // Modes: the OS triggers for workflows (Wi-Fi, Bluetooth, focus), and an iPhone Focus switching a mode
   startFlows(); // workflows run on every save, across apps you opted in
   startWidget(); // the phone's home-screen widget: pinned apps' numbers
+  startSyncWake(); // take in other devices' changes when the app returns to the front, the network returns, and now and then
   startVoice(); // Siri, Shortcuts, Spotlight, Assistant and Gemini: the apps and actions they offer, and what they ask
   startReminders(library.note, { onSave: library.onSave as never, drop: library.dropNotes }); // what came due while closed goes to the inbox; phones get the next ones handed to the OS
   AppState.addEventListener("change", (st) => st !== "active" && visited()); // "since you were away" counts from the last time you left (resume.ts)
@@ -103,18 +108,21 @@ function Rail({ path }: { path: string }) {
   const row = (href: string, left: ReactNode, label: string, hold?: () => void) => <Row key={href} on={path === href} onPress={() => path !== href && to(href)} onLongPress={hold} accessibilityLabel={label} left={left} title={label} />;
   const app = (a: UtopiaPackage) => row(`/app/${a.utopia.id}`, <AppIcon app={a} size={24} />, a.name, () => menu.app(a));
   return (
-    <View style={{ width: 232, paddingTop: top + s(3), paddingHorizontal: s(2), paddingBottom: s(2), borderRightWidth: 1, borderColor: c.border, backgroundColor: c.bg }}>
+    <View role="navigation" style={{ width: 232, paddingTop: top + s(3), paddingHorizontal: s(2), paddingBottom: s(2), borderRightWidth: 1, borderColor: c.border, backgroundColor: c.bg }}>
+      <Pressable role="button" accessibilityLabel={`${t("launch.search")} ${shortcuts()[0]?.[0] ?? ""}`.trim()} onPress={() => path !== "/find" && to("/find")} style={{ flexDirection: "row", alignItems: "center", gap: s(2), marginBottom: s(2), paddingHorizontal: s(3), paddingVertical: s(2.5), borderRadius: theme.round.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+        {glyph("search", 18, c.muted)}<Text numberOfLines={1} style={{ flex: 1, color: c.muted, fontSize: theme.size.sm }}>{t("launch.search")}</Text><Text style={{ color: c.muted, fontSize: theme.size.xs }}>{shortcuts()[0]?.[0]}</Text>
+      </Pressable>
       {row("/", <View style={{ width: 24, alignItems: "center" }}>{glyph("home", 20, c.text)}</View>, t("nav.home"))}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: s(2) }}>
         {loose.map(app)}
         {shelves.map((f) => <Fold key={f.id} nav f={f} here={path} row={app} onHold={() => menu.folder(f)} />)}
       </ScrollView>
       <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: s(2), borderTopWidth: 1, borderColor: c.border }}>
-        {([["search", t("launch.searchApps"), "/find"], ["notifications-none", t("nav.inbox"), "/inbox"], ["auto-awesome", t("nav.chat"), "/chat"], ["add", t("nav.create"), "/create"], ["apps", t("nav.discover"), "/discover"], ["settings", t("settings.title"), "/settings"]] as const).filter(([, , href]) => !hiddenRoute(href)).map(([icon, label, href]) => (
+        <LangGlobe />
+        {([["notifications-none", t("nav.inbox"), "/inbox"], ["apps", t("nav.discover"), "/discover"], ["settings", t("settings.title"), "/settings"]] as const).filter(([, , href]) => !hiddenRoute(href)).map(([icon, label, href]) => (
           <IconBtn key={href} icon={icon} label={label} size={20} on={path === href} onPress={() => path !== href && to(href)} />
         ))}
       </View>
-      <View style={{ alignItems: "flex-start", paddingTop: s(1) }}><LangSwitch /></View>
       {menu.node}
     </View>
   );
@@ -124,7 +132,8 @@ export default function RootLayout() {
   const [up, setUp] = useState(!boot), v = useSyncExternalStore(onLang, langVersion); // a new language: the screens start over in it, no reload
   useEffect(() => void boot?.then(() => setUp(true)), []);
   useEffect(() => library.onSynced(refreshLang), []); // the language another device chose
-  return <View style={{ flex: 1, backgroundColor: c.bg }}>{up && <Shell key={v} />}<SaveBanner key={`b${v}`} />{up && <KeepNote key={`k${v}`} />}</View>;
+  const { restricted } = useCar(); // in a car that says no to this screen: the lock, and no shell under it (src/shell/car.tsx)
+  return <View style={{ flex: 1, backgroundColor: c.bg }}>{up && (restricted ? <DrivingLock /> : <Shell key={v} />)}<SaveBanner key={`b${v}`} />{up && <KeepNote key={`k${v}`} />}</View>;
 }
 
 function Shell() {
@@ -133,10 +142,12 @@ function Shell() {
   const id = lockedApp(), here = path === `/app/${id}`, ok = !id || here || (settingsOpen() && (OPEN.includes(path) || path.startsWith("/docs/") || path.startsWith("/settings/")));
   // Shown as one app (solo.ts), not a lock: home leads to it unless its menu opened the shell. The lock above comes first.
   const gone = hiddenRoute(path); // a feature this build leaves out (brand.json bundle.hide): home instead
-  const one = id ? null : soloLive(library.get), at = !!one && path === `/app/${one}`, to = soloRoute(path, one), rail = wide && !id && (!one || (shellOpen() && !at));
-  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  const one = id ? null : soloLive(library.get), at = !!one && path === `/app/${one}`, to = soloRoute(path, one), rail = wide && !isTV() && !id && (!one || (shellOpen() && !at));
+  const [, redraw] = useReducer((n: number) => n + 1, 0), inCar = useCar().car;
+  useEffect(() => void (ready && inCar && path === "/" && router.replace("/backseat")), [inCar, ready]); // eslint-disable-line react-hooks/exhaustive-deps -- a car's screen opens on the back seat
   useEffect(repin, []);
   useEffect(installKeys, []);
+  useEffect(installTV, []); // a TV remote: arrows move focus (tvKeys.web.ts)
   useEffect(() => listen(redraw), []); // the sidebar lists apps: a remove or an Undo changes them
   useEffect(() => onHome(redraw), []); // and puts pinned ones first
   useEffect(() => onSolo(redraw), []);
@@ -159,9 +170,9 @@ function Shell() {
   return (
     <ShareRoot>
       <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
-      <SideNav.Provider value={rail}><View style={{ flex: 1, flexDirection: "row", backgroundColor: c.bg }}>
+      <SideNav.Provider value={rail}><View style={[{ flex: 1, flexDirection: "row", backgroundColor: c.bg }, isTV() && { paddingHorizontal: "3%", paddingVertical: "1.5%" }]}>{/* a TV may crop its edges: the safe area */}
         {rail && <Rail path={path} />}
-        <View style={{ flex: 1 }}>
+        <View role="main" style={{ flex: 1 }}>
           <Stack
             screenOptions={({ navigation }) => ({
               headerStyle: { backgroundColor: c.bg },

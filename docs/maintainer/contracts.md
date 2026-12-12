@@ -2,7 +2,7 @@
 
 Back to the [maintainer guide](index.md). The generated list, schemas and per-contract pages are in [docs/contracts](../contracts/index.md); the machine-readable registry is `contracts/index.json`.
 
-A **contract** is any format another program, device or release depends on. There are five surfaces: **app** (the app file, packs), **data** (sync content, backups, conflict records), **tool** (tool pack index, compat file, results, catalog), **action** (run links, MCP tools, workflow rules) and **build** (`brand.json`, `app.json`, release file names). Each is one entry in `contracts/registry.ts`: id, semver version, owner file, schema, compatibility rule, deprecation window, migration path and goldens.
+A **contract** is any format another program, device or release depends on. There are six surfaces: **app** (the app file, packs), **data** (sync content, backups, conflict records), **tool** (tool pack index, compat file, results, catalog), **action** (run links, MCP tools, workflow rules) **build** (`brand.json`, `app.json`, release file names) and **game** (the JSON a game engine reads, ADR 0028). Each is one entry in `contracts/registry.ts`: id, semver version, owner file, schema, compatibility rule, deprecation window, migration path and goldens.
 
 ## Rules
 

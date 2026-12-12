@@ -1,7 +1,7 @@
 # healthy-groceries — Healthy Groceries
 
 ## data
-start #e4348f6ee2 items:[3] draft:object ui:object view:object
+start #7af5cd8d96 items:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"aisle":"Grains","got":false,"id":"s3","name":"Rolle…#5124293d71
 computed /view/s/count = 3
 computed /view/s/total = 6
@@ -10,7 +10,7 @@ computed /view/s/done = 1
 computed /view/chart = [{"label":"Produce","value":2},{"label":"Protein","val…#6b3656976d
 reload same; reopen same
 without /items: filled
-migrate 0→1: /$golden = 19; /$version = 1
+migrate 0→1: /$golden = 23; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -87,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s3"} →edit
   /draft/aisle = "Grains"
   /draft/code = ∅
@@ -95,16 +95,16 @@ edit button={"id":"s3"} →edit
   /draft/name = "Rolled oats"
   /draft/photo = ∅
   /ui/editing = "s3"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 look button={"code":""} toast=["Scan a code first"]
 new button={} →add
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Item deleted"]
-  headless ok "Item deleted" unchanged
+  headless ok "Item deleted" #67e19d7b69
 save button={} toast=["Item is required"]
-  headless ok "Item is required" unchanged
+  headless ok "Item is required" #67e19d7b69
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
   /draft/code = "https://utopia.dev"
 share button={} native=[["share","🛒 Healthy Groceries\n• Rolled oats\n• Salmon fillets\n• Spinach"]]
@@ -112,7 +112,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /items/2/got = true
   /view/list/0/got = true
   /view/s/done = 2
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 
 ## expressions ×26
 {"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false

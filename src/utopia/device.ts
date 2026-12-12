@@ -78,6 +78,8 @@ const saved = new Set<(id: string, before: JsonObject | undefined, after: JsonOb
 /** An inbox note. `src` says where it came from (attention.ts), `key` names what it is about (a reminder: "app/id") so it can be dropped when that is done, `expires` when it stops being news, `info` that it needs nothing from you (listed, never counted in the badge). */
 export type Note = { app: string; title: string; body: string; at: number; src?: Source; key?: string; expires?: number; info?: boolean };
 /** An app removed from this device, kept for 30 days (`library.trash`). */
+/** The parts of an app file that ask the person for something: what an update is compared with. */
+const ASKS = ["permissions", "hosts", "connectors", "uses", "reads", "writes", "subscribes"] as const;
 export type Trashed = { id: string; at: number; pkg: UtopiaPackage; data?: JsonObject; history: Kept[]; granted: boolean };
 /** History keeps the last 5 versions, and besides those the 3 newest taken before an app update or a data migration: later saves never push out the way back from an update. */
 const retain = (all: Kept[]) => {
@@ -162,7 +164,11 @@ export const library = {
     write(`utopia:pkg:${pkg.utopia.id}`, pkg);
     if (JSON.stringify(library.get(pkg.utopia.id)) !== JSON.stringify(pkg)) throw new Error(`${pkg.name} wasn't ${had ? "updated" : "installed"}: this device couldn't save it${had ? ", so the version you have is kept" : ""}`); // atomic: the file is stored whole before anything else changes
     if (signer) ls().setItem(`utopia:signer:${pkg.utopia.id}`, signer);
-    if (had && asksMore(had.utopia, pkg.utopia)) library.revoke(pkg.utopia.id); // asks for more than you allowed: ask again
+    if (had && asksMore(had.utopia, pkg.utopia)) { // asks for more than you allowed: ask again, for just the new things
+      const id = pkg.utopia.id, approved = library.granted(id) ? ASKS.reduce<Record<string, unknown>>((o, k) => (had.utopia[k] === undefined ? o : { ...o, [k]: had.utopia[k] }), {}) : read<unknown>(`utopia:had:${id}`, null); // an update before this one's answer keeps the first approval
+      library.revoke(id);
+      if (approved) write(`utopia:had:${id}`, approved);
+    }
     if (!library.ids().includes(pkg.utopia.id)) write("utopia:apps", [pkg.utopia.id, ...library.ids()]); // an update keeps its place
   },
   signer: (id: string) => ls().getItem(`utopia:signer:${id}`) ?? "",
@@ -193,7 +199,7 @@ export const library = {
     const was = library.get(id), all = read<Trashed[]>("utopia:trash", []), keep = library.trash();
     if (was) write("utopia:trash", [{ id, at: Math.max(Date.now(), (keep[0]?.at ?? 0) + 1), pkg: was, data: raw(id), history: library.history(id), granted: library.granted(id) }, ...keep].slice(0, 5)); // before anything goes
     const left = new Set(library.trash().map((t) => t.at)), media = filesIn(all.filter((t) => !left.has(t.at)).flatMap((t) => [t.data, t.history])); // what fell out of the trash (too old, or the sixth)
-    ["pkg", "data", "grant", "signer", "history", "opens"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
+    ["pkg", "data", "grant", "had", "signer", "history", "opens"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
     forget(id); // its permission switches and use log
     forgetReminders(id);
     forgetLock(id); // its key, and its wrap in the next snapshot
@@ -259,8 +265,14 @@ export const library = {
   flows: (id: string) => read<boolean>(`utopia:flows:${id}`, false),
   setFlows: (id: string, on: boolean) => (on ? write(`utopia:flows:${id}`, true) : ls().removeItem(`utopia:flows:${id}`)),
   granted: (id: string) => read<boolean>(`utopia:grant:${id}`, false),
-  grant: (id: string) => write(`utopia:grant:${id}`, true),
-  revoke: (id: string) => ls().removeItem(`utopia:grant:${id}`),
+  grant: (id: string) => (ls().removeItem(`utopia:had:${id}`), write(`utopia:grant:${id}`, true)),
+  revoke: (id: string) => (ls().removeItem(`utopia:grant:${id}`), ls().removeItem(`utopia:had:${id}`)),
+  /** What an update asks for that you hadn't allowed (permissions, hosts, other apps' data), or null when it asks for everything anew. */
+  addedAsks: (id: string) => {
+    const was = read<Partial<UtopiaMeta> | null>(`utopia:had:${id}`, null), now = library.get(id);
+    const more = was && now ? extraAsks(was, now.utopia) : null;
+    return more && Object.values(more).some((l) => l.length) ? more : null;
+  },
   /**
    * Locks an app's data behind this device's own check (applock.ts): a new key seals its data and History. Off: after the check,
    * both are opened for good and the key goes. Lost keys can't be helped: say so before turning it on.
@@ -594,6 +606,8 @@ export const library = {
       return false;
     }
     const before = JSON.stringify([library.get(id), raw(id)]), now = library.apply(within(library.snapshot(), id, part));
+    const held = new Set(library.conflicts().map((x) => x.id));
+    library.keepBoth((part.conflicts ?? []).filter((x) => !held.has(x.id))); // two people edited one field: the other version is kept, as everywhere else (ADR 0022)
     write(`utopia:shareBase:${id}`, { ...slice(now, id), members: part.members, roster: part.roster });
     if (c.role === "owner") write(`utopia:shareAsks:${id}`, part.asks ?? {});
     const was = JSON.stringify(library.shareOf(id));

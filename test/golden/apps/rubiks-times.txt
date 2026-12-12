@@ -1,7 +1,7 @@
 # rubiks-times — Cube Times
 
 ## data
-start #3936edf700 solves:[3] draft:object ui:object view:object
+start #6761accc84 solves:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"cube":"3x3","date":"2026-11-03","id":"s2","seconds"…#5e7d82cc5c
 computed /view/s/count = 3
 computed /view/s/total = 89
@@ -10,7 +10,7 @@ computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…
 computed /view/s/week = 89
 reload same; reopen same
 without /solves: filled
-migrate 0→1: /$golden = 20; /$version = 1
+migrate 0→1: /$golden = 24; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -72,7 +72,7 @@ newer data kept: 2
 calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧊 "}]]
   /ui/added = "added"
 cancel button={}
-  headless ok "Done" unchanged
+  headless ok "Done" #67e19d7b69
 edit button={"id":"s2"} →edit
   /draft/cube = "3x3"
   /draft/date = "2026-11-03"
@@ -80,14 +80,14 @@ edit button={"id":"s2"} →edit
   /draft/remind = ∅
   /draft/seconds = 38
   /ui/editing = "s2"
-  headless ok "Done" #93a3106355
+  headless ok "Done" #e12a2c567e
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #2b729b8547
+  headless ok "Done" #3c3fdf06c4
 remove button={} toast=["Solve deleted"]
-  headless ok "Solve deleted" unchanged
+  headless ok "Solve deleted" #67e19d7b69
 save button={} toast=["Cube is required"]
-  headless ok "Cube is required" unchanged
+  headless ok "Cube is required" #67e19d7b69
 share button={} native=[["share","🧊 Cube Times\n• 3x3\n• 2x2\n• 3x3"]]
 
 ## expressions ×18

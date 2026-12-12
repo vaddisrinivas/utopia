@@ -18,7 +18,7 @@ export function installKeys() {
     if (e.key === "Escape") return void (!e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('[aria-modal="true"]') && router.canGoBack() && router.back()); // an open sheet or menu takes Escape itself
     if (typing(e.target) || e.altKey || e.shiftKey || (mac() ? !e.metaKey || e.ctrlKey : !e.ctrlKey || e.metaKey)) return;
     const k = e.key.toLowerCase(), id = /^[1-9]$/.test(k) ? railIds()[+k - 1] : undefined;
-    if (k === "k") router.push("/discover");
+    if (k === "k") globalThis.location.pathname !== "/find" && router.push("/find"); // the one box
     else if (k === ",") router.push("/settings");
     else if (id) open(id);
     else return;
