@@ -15,7 +15,8 @@ scan_tree() { # <dir> <label>
   # a JS comment (//# or //@) or a CSS one (/*# */) at the end of the file
   while IFS= read -r f; do tail -c 400 "$f" | grep -Eq '(//|/\*)[#@] ?sourceMappingURL=' && fail "$l: sourceMappingURL at the end of $f"; done < <(find "$d" -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.css' \))
   # a PEM header anywhere in a text file: in a JS bundle it sits inside a string, mid-line, with \n escapes
-  while IFS= read -r f; do fail "$l: a private key in $f"; done < <(grep -rIl -E -e '-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----' "$d")
+  # a key listed in scripts/scan-allow.txt (a tool's published sample input, by the sha256 of its base64) is not a finding; any other is
+  local keys; keys=$(grep -rIl -E -e '-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----' "$d" | tr '\n' '\0' | xargs -0 -r python3 -I "$(dirname "$0")/lib/pem-keys.py" "$(dirname "$0")/scan-allow.txt" 2>&1) || fail "$l: a private key in ${keys:-a file it could not read}"
 }
 aapt2() { local a; a=$(ls "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/nonexistent}}"/build-tools/*/aapt2 2>/dev/null | tail -1); [ -n "$a" ] && echo "$a"; }
 [ "$#" -gt 0 ] || fail "no files given: nothing was scanned"

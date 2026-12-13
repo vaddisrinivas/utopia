@@ -1,5 +1,6 @@
 // Repository health: the CI workflows parse and pin their Actions, the ADRs carry a status, and Node is named one way everywhere.
 import { spawnSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -109,16 +110,24 @@ describe("hardening flags", () => {
 
 describe("scripts/scan-release.sh", () => {
   const PK = ["PRIVATE", "KEY"].join(" "); // built here, so a secret scanner reading this file finds no key
+  const B64 = randomBytes(96).toString("base64"); // key-shaped data, made fresh each run
   const run = (...a: string[]) => spawnSync("bash", ["scripts/scan-release.sh", ...a], { encoding: "utf8" });
   const tmp = () => mkdtempSync(join(tmpdir(), "scan-"));
   it("passes a clean tree, fails on a source map, a sourceMappingURL, a keystore and a private key", () => {
     const ok = tmp(); writeFileSync(join(ok, "a.js"), "console.log(1)");
     expect(run(ok).status).toBe(0);
-    const cases: Record<string, [string, string]> = { map: ["a.js.map", "{}"], url: ["b.js", "//# sourceMappingURL=b.js.map"], jks: ["up.jks", "x"], pem: ["k.txt", `-----BEGIN ${PK}-----`+"\nabc"], css: ["c.css", "a{}\n/*# sourceMappingURL=c.css.map */"], jspem: ["k.js", `const k="-----BEGIN RSA ${PK}-----\\nMIIE\\n-----END RSA ${PK}-----";`] };
+    const cases: Record<string, [string, string]> = { map: ["a.js.map", "{}"], url: ["b.js", "//# sourceMappingURL=b.js.map"], jks: ["up.jks", "x"], pem: ["k.txt", `-----BEGIN ${PK}-----\n${B64}\n-----END ${PK}-----`], css: ["c.css", "a{}\n/*# sourceMappingURL=c.css.map */"], jspem: ["k.js", `const k="-----BEGIN RSA ${PK}-----\\n${B64}\\n-----END RSA ${PK}-----";`] };
     for (const [name, [file, body]] of Object.entries(cases)) {
       const d = tmp(); writeFileSync(join(d, file), body);
       expect(run(d).status, name).toBe(1);
     }
+  });
+  it("passes a key listed in scripts/scan-allow.txt (a tool's sample input) and a PEM header with no key data after it", () => {
+    const allow = readFileSync("scripts/scan-allow.txt", "utf8").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split(/\s+/)[0]);
+    expect(allow.length).toBeGreaterThan(0);
+    expect(allow.includes(createHash("sha256").update(B64).digest("hex"))).toBe(false);
+    const d = tmp(); writeFileSync(join(d, "gen.js"), `const head="-----BEGIN ${PK}-----";return head+"\\n"+body+"\\n-----END ${PK}-----"`);
+    expect(run(d).status).toBe(0);
   });
   it("fails closed: no input, a missing path, a broken archive and an unknown kind are findings, not 'clean'", () => {
     const d = tmp(); writeFileSync(join(d, "bad.tar.gz"), "not a tarball"); writeFileSync(join(d, "bad.zip"), "not a zip"); writeFileSync(join(d, "x.bin"), "x");

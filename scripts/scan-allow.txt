@@ -1,0 +1,13 @@
+# Private keys a release may carry: sample inputs of the tool pack (tools branch, packages/tools), made with OpenSSL/OpenSSH/GnuPG for tests; they protect nothing.
+# One per line: sha256 of the key's base64 (scripts/lib/pem-keys.py prints it), then where it comes from. Anything not listed fails scripts/scan-release.sh.
+04ab0860f6ee1a3c9f2ed9131c316c221fb9b1bc4ed78a82770f3c3700a873e8  devutil-fixtures.ts
+5b02d2aa79093e0439c78d9a0c6c3363f3c469e40a9c33687ef19b28bdf4d393  devutil-fixtures.ts
+876b0b69b83c14aeb67aed8e9f67c529212b5262752f14ae2b3a1d0e714da9a7  devutil-fixtures.ts
+b1224e0272de9cae9d509bd288091dc166d476bfc0172d02fe62440fa97dfa3c  chef-q-z-cipher.ts
+b6460beac59837c9341922a1085319542aebfad136260c956ff94af113dfd747  devutil-fixtures.ts
+bc2a6c609da2a839b4de7490a1fe6a54d89a42612ed3c1067563b60a65610288  devutil-fixtures.ts
+bde1dc7cc52cefae36ce3b085983af0e779343184b67d72bcafab038f987ba98  devutil-fixtures.ts
+c32970b2e53818f44b1ae8a78c5429bd56dd6a3d6204c759b145e6e91d4702eb  devutil-fixtures.ts
+d2997377f58886bc8f58e55feb8d041c365e8fd210d3a0fd6882c3d280cd8a99  devutil-fixtures.ts
+ea07076e69178536a372ecd649fdca91830d84baa2d0f7294f772d6702ac690c  chef-g-p-asn1.ts
+ec2075382b09c8c0c2d997b81855197ffe53d358fc1bd9d89e3079e56d557ca9  chef-g-p-asn1.ts
