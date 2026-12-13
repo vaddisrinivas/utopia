@@ -55,6 +55,7 @@ export function rename(app: unknown, r: Rename): { app: unknown; changes: number
         for (const k of ["child", "trigger", "content"]) if (c[k] === r.from) c[k] = hit(r.to);
         if (Array.isArray(c.children)) c.children = c.children.map((x) => (x === r.from ? hit(r.to) : x));
         if (isObj(c.children) && c.children.componentId === r.from) c.children.componentId = hit(r.to);
+        if (isObj(c.item) && c.item.view === r.from) c.item.view = hit(r.to); // a collection's item view (ADR 0040)
         if (Array.isArray(c.tabs)) c.tabs.forEach((t) => isObj(t) && t.child === r.from && (t.child = hit(r.to)));
       }
     }
@@ -79,6 +80,11 @@ export function rename(app: unknown, r: Rename): { app: unknown; changes: number
     for (const l of comps.filter((c) => c.component === "List" && isObj(c.children) && c.children.path === `/${list}`)) { // the row template reads this list's fields by relative path
       const seen = new Set<unknown>(), sub = (id: unknown) => { const c = comps.find((x) => x.id === id); if (!c || seen.has(id)) return; seen.add(id); walk(c, (o) => { if (typeof o["@path"] === "string" && rel.test(o["@path"] as string)) o["@path"] = hit((o["@path"] as string).replace(rel, r.to)); for (const [k, v] of Object.entries(o)) if (typeof v === "string" && tpl.test(v)) o[k] = hit(v.replace(tpl, `\${${r.to}`)); }); [c.child, ...(Array.isArray(c.children) ? c.children : [])].forEach(sub); };
       sub((l.children as J).componentId);
+      if (isObj(l.item)) { // a collection (ADR 0040): its item view, its field names, and its actions read the item by relative path the same way
+        sub(l.item.view);
+        for (const [k, v] of Object.entries(l.item)) if (k !== "view") l.item[k] = Array.isArray(v) ? v.map((f) => (f === r.from ? hit(r.to) : isObj(f) && f.field === r.from ? { ...f, field: hit(r.to) } : f)) : v === r.from ? hit(r.to) : v;
+        walk([l.primary, l.actions, l.bulk], (o) => { if (typeof o["@path"] === "string" && rel.test(o["@path"] as string)) o["@path"] = hit((o["@path"] as string).replace(rel, r.to)); });
+      }
     }
   }
   return { app: a, changes: n };

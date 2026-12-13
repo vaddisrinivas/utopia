@@ -5,6 +5,7 @@
 import type { SessionDef } from "../../src/utopia/session";
 import { presetOf, type Preset } from "../../src/utopia/presets";
 import { neededPerms, type UtopiaPackage } from "../../src/utopia/package";
+import { collections } from "./collection";
 
 type Scene = { id: string; title: string; text: string; alt?: string; altIf?: string; choices?: { label: string; to: string; gives?: string; needs?: string }[] };
 type Clue = { id: string; title: string; hint: string; code?: string; needs?: string; points?: number };
@@ -225,7 +226,7 @@ export function forgePlay(spec: PlaySpec): UtopiaPackage {
   };
   const need = neededPerms(pkg);
   pkg.utopia.permissions = pkg.utopia.permissions!.filter((x) => need.has(x));
-  return pkg;
+  return collections(pkg); // its lists as collections (ADR 0040), the same transform the catalog went through
 }
 
 /** The presets a play spec's `variants` describe: a variant is never a second copy of the app. */

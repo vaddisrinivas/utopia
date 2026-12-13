@@ -30,9 +30,9 @@ describe("rename (U074)", () => {
     expect(lint(out as never)).toEqual(lint(jobs));
   });
   it("renames a component id wherever it is referenced", () => {
-    const { app: out } = rename(jobs, parseRename("component:c_del=remove_client"));
-    expect(JSON.stringify(out)).not.toContain('"c_del"');
-    expect(JSON.stringify(out)).toContain('"remove_client"');
+    const { app: out } = rename(jobs, parseRename("component:c_body=client_row"));
+    expect(JSON.stringify(out)).not.toContain('"c_body"');
+    expect(JSON.stringify(out)).toContain('"client_row"');
     expect(check(out)).toEqual([]);
   });
   it("renames a field in the shape, model, starting data, ops and row templates", () => {
@@ -40,13 +40,14 @@ describe("rename (U074)", () => {
     expect(changes).toBeGreaterThan(3);
     expect((out as any).utopia.lists.clients.mail).toBe("text");
     expect((out as any).utopia.lists.clients.email).toBeUndefined();
+    expect(JSON.stringify(out)).not.toMatch(/"@path":"email"/); // the collection's item view and actions read the new name too
     expect(JSON.stringify((out as any).utopia.model.clients.unique)).toContain("mail");
     expect(check(out)).toEqual([]);
     expect(lint(out as never).length).toBeLessThanOrEqual(lint(jobs).length);
   });
   it("refuses what isn't there or is taken", () => {
     expect(() => rename(jobs, parseRename("action:nope=x"))).toThrow(/no action/);
-    expect(() => rename(jobs, parseRename("component:c_del=c_job"))).toThrow(/already a component/);
+    expect(() => rename(jobs, parseRename("component:c_body=j_body"))).toThrow(/already a component/);
     expect(() => rename(jobs, parseRename("field:clients.email=name"))).toThrow(/already a field/);
     expect(() => parseRename("oops")).toThrow();
   });

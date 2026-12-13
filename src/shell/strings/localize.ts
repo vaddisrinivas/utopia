@@ -39,8 +39,9 @@ function each(pkg: UtopiaPackage, f: (s: string) => string, sys = false): Utopia
     if (o["@call"] === "if" && a) return { ...o, args: { ...a, ...("then" in a ? { then: text(a.then) } : {}), ...("else" in a ? { else: text(a.else) } : {}) } };
     return walk(v);
   };
+  // dataModel is data; a collection's `item` names fields (title: "name"), not words to translate
   const walk = (v: unknown, k0?: string): unknown =>
-    Array.isArray(v) ? v.map((x) => walk(x, k0)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "dataModel" ? x : SHOWN.has(k) ? text(x) : sys && k === "to" && typeof x === "string" && /…|\s/.test(x) && x.length > 6 ? f(x) : walk(x, k)])) : v;
+    Array.isArray(v) ? v.map((x) => walk(x, k0)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "dataModel" || k === "item" ? x : SHOWN.has(k) ? text(x) : sys && k === "to" && typeof x === "string" && /…|\s/.test(x) && x.length > 6 ? f(x) : walk(x, k)])) : v;
   const data = (v: unknown, k?: string): unknown =>
     Array.isArray(v) ? v.map((x) => data(x, k)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k2, x]) => [k2, data(x, k2)])) : typeof v === "string" && k && SHOWN_DATA.has(k) && v.trim() ? f(v) : v;
   const { actions, blocks, widget, contributes, computed, settings } = pkg.utopia as Record<string, unknown>;

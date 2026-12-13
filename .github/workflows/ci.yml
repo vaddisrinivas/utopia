@@ -43,7 +43,7 @@ jobs:
         run: npm audit --audit-level=high
       # Every installed package's registry signature (and provenance attestation, where it has one) verifies: a tampered tarball fails here.
       - if: ${{ !cancelled() }}
-        run: npm audit signatures
+        run: npx -y npm@11 audit signatures # npm 10 (Node 22) lacks the registry's newer attestation key; npm 11 knows it
       - if: ${{ !cancelled() }}
         run: npm ls --all >/dev/null # no unmet or conflicting peer ranges
 
