@@ -29,6 +29,10 @@ mkdir -p "$OUT"
   ./gradlew --no-daemon ${ANDROID_TASKS:-bundleRelease assembleRelease}) # ANDROID_TASKS=assembleRelease: the APK only (no Play bundle)
 NAME=$(node -p "require('./brand.json').name") # who this build is (brand.json)
 A=android/app/build/outputs/bundle/release/app-release.aab; [ ! -f "$A" ] || cp "$A" "$OUT/$NAME.aab"
-cp android/app/build/outputs/apk/release/app-release.apk "$OUT/$NAME.apk"
+# the signed APK: outputs/apk/release normally; with injected signing Gradle may write it elsewhere under app/build (its listing file says where)
+APK=$(ls android/app/build/outputs/apk/release/*.apk 2>/dev/null | grep -v unsigned | head -1)
+[ -n "$APK" ] || APK=$(find android/app/build android/app/release -name '*.apk' -path '*elease*' ! -name '*unsigned*' 2>/dev/null | head -1)
+[ -n "$APK" ] || { find android/app -name '*.apk' >&2; echo "no signed release APK found" >&2; exit 1; }
+echo "APK: $APK"; cp "$APK" "$OUT/$NAME.apk"
 W=android/wear/build/outputs/apk/release/wear-release.apk; [ -f "$W" ] && cp "$W" "$OUT/$NAME-wear.apk" # the Wear OS app (plugins/wear), same key
 echo "$OUT/$NAME.aab and $NAME.apk, signed with your upload key"

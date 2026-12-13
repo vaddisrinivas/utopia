@@ -70,7 +70,7 @@ jobs:
       - run: npm ci
       # Compiled native code is kept between releases (ccache, which React Native's CMake uses when present, and Gradle's build cache): the second release on builds much faster
       - run: sudo apt-get install -y -qq ccache >/dev/null && echo "CCACHE_DIR=$HOME/.cache/ccache" >> "$GITHUB_ENV" && echo "CCACHE_MAXSIZE=6G" >> "$GITHUB_ENV"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/ccache
@@ -90,13 +90,21 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
           sudo swapoff -a; sudo fallocate -l 16G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile >/dev/null && sudo swapon /mnt/swapfile
           (while sleep 60; do echo "::notice::$(free -m | awk '/Mem/{print "mem used " $3 " of " $2 " MB"} /Swap/{print "swap " $3 " MB"}' | paste -sd' ') · $(df -h / | awk 'NR==2{print "disk free " $4}')"; done) &
-      # Heap comes from plugins/gradle.js; the Kotlin daemon would copy it, so it gets 2 GB. Every Android: 64- and 32-bit ARM phones, tablets, TVs and cars, and x86_64 (emulators, Chromebooks); two workers.
-      - run: npx expo prebuild -p android --no-install && printf '\nreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64\norg.gradle.caching=true\norg.gradle.workers.max=2\nkotlin.daemon.jvmargs=-Xmx2g\n' >> android/gradle.properties && scripts/release-android.sh
+      # Heap comes from plugins/gradle.js; the Kotlin daemon would copy it, so it gets 2 GB. 64-bit ARM only: every Android phone, tablet, TV and car of the last years (32-bit ARM and x86_64 emulators/Chromebooks are not built: a third of the build time); two workers.
+      - run: npx expo prebuild -p android --no-install && printf '\nreactNativeArchitectures=arm64-v8a\norg.gradle.caching=true\norg.gradle.workers.max=2\nkotlin.daemon.jvmargs=-Xmx2g\n' >> android/gradle.properties && scripts/release-android.sh
         env:
           ANDROID_TASKS: assembleRelease # one APK for every device; no Play bundle until there's a Play account
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      # saved even when a later step fails, so a retry reuses the compiled native code
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        with:
+          path: |
+            ~/.cache/ccache
+            ~/.gradle/caches
+          key: android-native-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
       - name: Smoke test the APK (and the Play bundle, when one is built)
         run: |
           N=$(jq -r .name brand.json)
@@ -191,7 +199,7 @@ jobs:
           (cd rel && sha256sum -- * > SHA256SUMS)
           cosign sign-blob --yes --bundle rel/SHA256SUMS.sigstore.json rel/SHA256SUMS # keyless: this workflow's identity, logged in Sigstore's public log
           ANDROID="- **Android:** not in this release yet; use the web app on Android (it installs from Chrome's menu)."
-          [ -f "rel/$FILE-$V.apk" ] && ANDROID="- **Android:** \`$FILE-$V.apk\`, one app for every phone, tablet, TV and car (allow installs from unknown sources)."
+          [ -f "rel/$FILE-$V.apk" ] && ANDROID="- **Android:** \`$FILE-$V.apk\`, one app for every 64-bit Android phone, tablet, TV and car (allow installs from unknown sources)."
           [ -f "rel/$FILE-$V-wear.apk" ] && ANDROID="$ANDROID \`$FILE-$V-wear.apk\` is the Wear OS watch app."
           IOS="- **iPhone and iPad:** \`$FILE-$V-ios-unsigned.ipa\` (built on a Mac with scripts/release-ios.sh and attached after): install it with SideStore or AltStore on the device, or Sideloadly from a computer, signed with your free Apple ID (no developer account; re-sign every 7 days, which SideStore does by itself). Or use the web app (Safari › Share › Add to Home Screen)."
           printf '%s\n' "**$NAME $V**" "" "$ANDROID" "$IOS" \
