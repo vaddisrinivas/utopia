@@ -57,7 +57,7 @@ it("history: shows what was kept and restores the data, then opens a fresh app s
 
 it("data: summarises workflows per app and opens its page; dry-runs a rule, and says nothing has run yet", async () => {
   const s = open("flows"), app = () => (s.state().apps as unknown as { id: string; workflows: string; label: string }[]).find((a) => a.id === "habits")!;
-  expect(app()).toMatchObject({ workflows: "Workflows can't use it", label: `${habits().name} settings` });
+  expect(app()).toMatchObject({ workflows: "Workflows can't use it", name: habits().name }); // the button speaks what it shows
   library.setFlows("habits", true); // switched on the app's page (ADR 0029), seen here
   expect(app().workflows).toBe("Workflows can use it");
   await s.act("open", { id: "habits", section: "permissions" });

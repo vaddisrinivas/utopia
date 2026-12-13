@@ -84,7 +84,7 @@ private fun Hub(a: Activity) {
         Text("${v.first}\nbest ${best(a, id)}", fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
       }
     } else key(run) {
-      val again = { run++ }
+      val again: () -> Unit = { run += 1 }
       when (g) { "sweetspot" -> Sweetspot(a, again); "drift" -> Drift(a, again); else -> Glow(a, again) }
     }
   }

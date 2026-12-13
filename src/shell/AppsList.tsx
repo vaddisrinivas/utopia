@@ -108,7 +108,8 @@ export function AppsList() {
                 key={r.id}
                 role="button"
                 testID={`app-row-${r.id}`}
-                accessibilityLabel={picking ? w("{name}, {state}", { name: r.name, state: on ? w("selected") : w("not selected") }) : w("{name} settings", { name: r.name })}
+                accessibilityLabel={picking ? w("{name}, {state}", { name: r.name, state: on ? w("selected") : w("not selected") }) : undefined} // its visible name and size otherwise, so the spoken name matches what shows
+                accessibilityHint={picking ? undefined : w("Opens its settings")}
                 accessibilityState={picking ? { checked: on, disabled: locked } : undefined}
                 onPress={(e) => {
                   const ev = (e as unknown as { nativeEvent?: { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean } }).nativeEvent ?? {};

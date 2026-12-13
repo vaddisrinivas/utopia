@@ -32,12 +32,12 @@ await shot("1-consent");
 await page.getByRole("button", { name: "Allow & open" }).click();
 await page.getByRole("button", { name: /^\+ / }).click();
 
-const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "📷 Photo" }).click()]);
+const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: /^(📷 )?Photo$/ }).click()]);
 await chooser.setFiles({ name: "bird.png", mimeType: "image/png", buffer: await page.screenshot() });
 await page.waitForTimeout(800);
 expect("photo picked, shrunk to JPEG and shown", await page.locator('img[src^="data:image/jpeg"]').count() > 0);
 
-await page.getByRole("button", { name: "📍 Use my location" }).click();
+await page.getByRole("button", { name: /^(📍 )?Use\ my\ location$/ }).click();
 await page.waitForTimeout(800);
 expect("location filled from GPS", (await page.textContent("body"))!.includes("📍 47.6062, -122.3321"));
 
@@ -54,7 +54,7 @@ expect("saved row shows photo + name", (await page.locator('img[src^="data:image
 await shot("3-list");
 
 await page.getByRole("button", { name: /^Edit / }).first().click();
-await page.getByRole("button", { name: "🗺 Open in maps" }).click();
+await page.getByRole("button", { name: /^(🗺 )?Open\ in\ maps$/ }).click();
 await page.getByRole("button", { name: "Cancel" }).click();
 await page.waitForTimeout(300);
 expect("map pin opens Google Maps at the spot", (await rec()).open.some((u) => String(u).includes("maps.google.com/?q=47.6062,-122.3321")));

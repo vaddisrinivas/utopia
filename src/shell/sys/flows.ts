@@ -25,7 +25,7 @@ export const flows: Sys = {
       apps: library.all().map((a) => { // a summary; each row opens the app's page, where workflows, reads and links are switched (ADR 0029)
         const u = a.utopia, id = u.id, off = (u.uses ?? []).filter((x) => links.isOff(id, x));
         return {
-          id, name: nm(a), ...tile(a), label: w("{name} settings", { name: nm(a) }),
+          id, name: nm(a), ...tile(a),
           workflows: library.flows(id) ? w("Workflows can use it") : w("Workflows can't use it"),
           shares: one(u.shares?.length, { text: w("Shares: {keys}", { keys: u.shares?.join(", ") }) }),
           uses: (u.uses ?? []).map((x) => ({ text: `${w("Reads")} ${x.split("/").map((p, i) => (i ? p : nm(library.get(p), p))).join(" › ")}${off.includes(x) ? ` · ${w("off")}` : ""}` })),

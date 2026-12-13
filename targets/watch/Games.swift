@@ -1,5 +1,25 @@
 import SwiftUI
+#if canImport(WatchKit)
 import WatchKit
+#endif
+
+/// A tap on the wrist where the watch can give one (WatchKit is missing where this file is only type-checked).
+extension View {
+  /// The Digital Crown steers (watchOS only; elsewhere this file is just type-checked).
+  func crown(_ value: Binding<Double>) -> some View {
+    #if os(watchOS)
+    digitalCrownRotation(value, from: 0, through: 1, sensitivity: .high, isContinuous: false, isHapticFeedbackEnabled: true)
+    #else
+    self
+    #endif
+  }
+}
+
+func buzz(_ fail: Bool = false) {
+  #if canImport(WatchKit)
+  WKInterfaceDevice.current().play(fail ? .failure : .click)
+  #endif
+}
 
 /// Three small games that run on the watch alone (docs/guide/devices.md "Games on the watch"): Sweetspot (one-tap timing), Drift (crown
 /// dodge) and Glow (tap the tile that lights). No iPhone, no network; only each game's best score is kept, in UserDefaults.
@@ -35,7 +55,7 @@ struct Replayable<C: View>: View {
 private func finish(_ key: String, _ score: Int) -> Int {
   let d = UserDefaults.standard, before = d.integer(forKey: key)
   if score > before { d.set(score, forKey: key) }
-  WKInterfaceDevice.current().play(.failure)
+  buzz(true)
   return before
 }
 
@@ -97,7 +117,7 @@ struct Sweetspot: View {
     if abs(sweep.cur - zone) <= max(0.04, 0.16 - Double(score) * 0.008) {
       score += 1
       zone = 0.25 + Double.random(in: 0...0.5)
-      WKInterfaceDevice.current().play(.click)
+      buzz()
     } else { prev = finish("sweetspot", score) }
   }
 }
@@ -146,7 +166,7 @@ struct Drift: View {
       if let prev { Over(score: world.score, prev: prev, again: again) }
     }
     .focusable()
-    .digitalCrownRotation($crown, from: 0, through: 1, sensitivity: .high, isContinuous: false, isHapticFeedbackEnabled: true)
+    .crown($crown)
     .ignoresSafeArea(edges: .bottom)
   }
 
@@ -194,7 +214,7 @@ struct Glow: View {
     if i == lit {
       score += 1
       lit = (lit + 1 + Int.random(in: 0..<3)) % 4
-      WKInterfaceDevice.current().play(.click)
+      buzz()
     } else { prev = finish("glow", score) }
   }
 }

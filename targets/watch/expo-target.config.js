@@ -7,6 +7,6 @@ module.exports = {
   displayName: "Utopia",
   bundleIdentifier: ".watchkitapp",
   deploymentTarget: "10.0",
-  frameworks: ["SwiftUI", "WatchConnectivity", "CoreMotion", "HealthKit"],
+  frameworks: ["SwiftUI", "WatchKit", "WatchConnectivity", "CoreMotion", "HealthKit"],
   entitlements: { "com.apple.developer.healthkit": true },
 };

@@ -33,7 +33,7 @@ const sync = async (p: Page) => {
 // 1. Home: what's coming up across apps
 await phone.clock.install({ time: new Date("2026-12-07T09:00:00") }); // the pantry's expiry dates are fixed: look at it the week they are due
 await phone.goto(url, { waitUntil: "networkidle" });
-expect("home shows what's next across apps", /Next[\s\S]*(Spinach[\s\S]*Food|Today · My Day)/.test(await body(phone))); // the soonest dated item of any app: My Day's sample tasks are due today // the springboard home's "Next" tile (the index home says "Coming up")
+expect("home shows what's next across apps", /Next[\s\S]*Today · (Food|My Day)/.test(await body(phone))); // the soonest dated item of any app: My Day's sample tasks are due today // the springboard home's "Next" tile (the index home says "Coming up")
 await phone.screenshot({ path: `${out}/1-home.png` });
 await phone.clock.resume(); // the date stays, but time runs again: waitForFunction and the app's own timers need it
 
@@ -41,7 +41,7 @@ await phone.clock.resume(); // the date stays, but time runs again: waitForFunct
 await phone.goto(`${url}/app/my-day`, { waitUntil: "networkidle" });
 expect("consent names the other apps' data", /Read your Habits › habits[\s\S]*Read your Food › shopping/.test(await body(phone)));
 await phone.getByRole("button", { name: "Allow & open" }).click();
-expect("My Day shows live habits + shopping", /Habits done[\s\S]*\d\/\d[\s\S]*Shopping list[\s\S]*Lemons/.test(await body(phone)));
+expect("My Day shows live habits + shopping", /Habits left[\s\S]*⬜️[\s\S]*To buy[\s\S]*🛒 Lemon/.test(await body(phone)));
 await phone.screenshot({ path: `${out}/2-my-day.png`, fullPage: true });
 
 // 3. Encrypted sync: phone installs an app and checks a habit; the laptop gets both
@@ -60,8 +60,9 @@ await laptop.goto(`${url}/app/my-day`, { waitUntil: "networkidle" });
 const laptopAllow = laptop.getByRole("button", { name: "Allow & open" });
 expect("consent doesn't sync: My Day asks again on the laptop", (await laptopAllow.count()) > 0);
 if (await laptopAllow.count()) await laptopAllow.click();
-const phoneDone = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:data:habits")!).habits.filter((h: { done: boolean }) => h.done).length);
-expect(`laptop's My Day sees the phone's habit check (${phoneDone} done)`, (await body(laptop)).includes(`${phoneDone}/`));
+const phoneLeft = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:data:habits")!).habits.filter((h: { done: boolean }) => !h.done).length);
+const laptopLeft = ((await body(laptop)).match(/Habits left([\s\S]*?)To buy/)?.[1].match(/⬜️/g) ?? []).length; // My Day lists the habits still owed today
+expect(`laptop's My Day sees the phone's habit check (${phoneLeft} left)`, laptopLeft === phoneLeft);
 await laptop.screenshot({ path: `${out}/3-laptop-synced.png` });
 
 // 4. A signed source: an update arrives, downloads in full, and pins the app to its publisher.
