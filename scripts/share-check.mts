@@ -114,7 +114,7 @@ async function suite(browser: Browser, t: T) {
   await po.getByRole("button", { name: "Start sharing" }).click();
   await po.getByRole("button", { name: "Copy link" }).click();
   const link = await po.evaluate(() => (window as unknown as { __clip: string }).__clip);
-  t.check("the owner starts sharing: a utopia-share: link with the relay", link.startsWith("utopia-share:") && link.includes(relay.replace(/\/$/, "")));
+  t.check("the owner starts sharing: a utopia-share: link with the relay", typeof link === "string" && link.startsWith("utopia-share:") && link.includes(relay.replace(/\/$/, "")), JSON.stringify(link)?.slice(0, 200));
   await po.screenshot({ path: `review/share/${t.browser}-1-owner.png` });
   await closeShare(po);
   const code1 = JSON.parse(link.slice(13)).code as string;

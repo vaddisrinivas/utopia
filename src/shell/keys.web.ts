@@ -18,7 +18,7 @@ export function installKeys() {
     if (seen.has(e)) return;
     seen.add(e);
     if (e.defaultPrevented || composing(e) || lockedApp() || soloApp()) return; // an IME owns Escape/Enter while composing
-    if (e.key === "Escape") return void (!e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('[aria-modal="true"]') && router.canGoBack() && router.back()); // an open sheet or menu takes Escape itself
+    if (e.key === "Escape") return void (!e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('[aria-modal="true"]') && router.canGoBack() && ((document.activeElement as HTMLElement | null)?.blur?.(), router.back())); // an open sheet or menu takes Escape itself; the field loses focus first (Firefox keeps it on a removed field, which then swallows keys)
     if ((typing(e.target) && e.key.toLowerCase() !== "k") || e.altKey || e.shiftKey || (mac() ? !e.metaKey || e.ctrlKey : !e.ctrlKey || e.metaKey)) return;
     const k = e.key.toLowerCase(), id = /^[1-9]$/.test(k) ? railIds()[+k - 1] : undefined;
     if (k === "k") globalThis.location.pathname !== "/find" && router.push("/find"); // the one box, from a field too (Firefox keeps focus in a field that just closed)

@@ -78,11 +78,12 @@ export async function person(browser: Browser, t: T, { viewport = { width: 1200,
   await ctx.addInitScript({
     content: `localStorage.setItem("utopia:intro", "1");${keepNote ? "" : `localStorage.setItem("utopia:keepNoteSeen", "1");`}
       Object.defineProperty(navigator, "share", { configurable: true, value: undefined }); // "Share link" copies instead of opening the system sheet
-      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (s) => { window.__clip = String(s); }, readText: async () => window.__clip ?? "" } });`,
+      const clip = { writeText: async (s) => { window.__clip = String(s); }, readText: async () => window.__clip ?? "", write: async () => {}, read: async () => [] };
+      for (const on of [navigator, Navigator.prototype]) try { Object.defineProperty(on, "clipboard", { configurable: true, get: () => clip }); } catch {} // the instance, else its prototype: engines differ in which one takes`,
   });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => t.errors.push(`${label}: ${e.message}`));
-  page.on("console", (m) => m.type() === "error" && t.errors.push(`${label}: console ${m.text().slice(0, 200)}`));
+  page.on("console", (m) => m.type() === "error" && !/ERR_INTERNET_DISCONNECTED|Loading module .* failed/.test(m.text()) && t.errors.push(`${label}: console ${m.text().slice(0, 200)}`)); // while a check takes a device offline, a screen's code not yet loaded can't load (no service worker in checks)
   return { ctx, page };
 }
 

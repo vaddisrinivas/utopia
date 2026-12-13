@@ -11,7 +11,7 @@ const VIEWPORTS = [{ width: 375, height: 812 }, { width: 1440, height: 900 }];
 const ERROR_SCREEN = /Something went wrong|This app couldn't open|App not found|App is damaged|file is missing or damaged|Unmatched Route|This screen doesn't exist/i;
 const RAW_ROUTE = /app\/\[id\]|\[screen\]|\/app\/\[|\(tabs\)|undefined undefined/;
 /** Console errors that are the test's own doing: the network is closed to every host but the local one, and the relay's 409 is the sync's normal retry. */
-const BENIGN = /Failed to load resource|net::ERR_|status of 409|Service Worker registration blocked|expo-notifications|NetworkError|Load failed|fetch|AdwaitaLayoutTraits/i; // AdwaitaLayoutTraits: WebKit on Linux, its own media controls' icons
+const BENIGN = /Failed to load resource|net::ERR_|status of 409|Service Worker registration blocked|expo-notifications|NetworkError|Load failed|fetch|AdwaitaLayoutTraits|blocked a JavaScript eval/i; // AdwaitaLayoutTraits: WebKit on Linux, its own media controls' icons; blocked eval: Firefox logs a library's probe for eval that the CSP refuses (the app runs on without it)
 
 type Job = { id: string; route: string };
 const jobs = (): Job[] => {
