@@ -28,8 +28,8 @@ for (const t of list)
       }),
     );
     it("its app validates and runs", async () => {
-      const app = toolApp(t);
-      expect(check(app)).toEqual([]);
+      const app = toolApp(t); // the runtime's internal spec-1 shape, built in memory: the internal v1 flag below (public parsing refuses spec 1)
+      expect(check(app, false, true)).toEqual([]);
       const input = await t.tests[0][0];
       const form: Record<string, unknown> = {}; // what the form would hold: files are picked (a uri), choices are [choice]
       for (const f of t.in) {
@@ -38,7 +38,7 @@ for (const t of list)
         else if (Array.isArray(v) && v.every(isBytes)) form[f.name] = v.map((b, i) => (mem.set(`mem:in-${f.name}-${i}`, b.data), { uri: `mem:in-${f.name}-${i}`, name: b.name }));
         else if (v !== undefined) form[f.name] = f.kind === "choice" ? [v] : v;
       }
-      const rt = new AppRuntime(parsePackage(app), { in: form } as never, { native: async (k, a) => (k === "tool" ? runTool(t, (a as { input: Record<string, unknown> }).input, io) : undefined) });
+      const rt = new AppRuntime(parsePackage(app, false, true), { in: form } as never, { native: async (k, a) => (k === "tool" ? runTool(t, (a as { input: Record<string, unknown> }).input, io) : undefined) });
       await rt.onAction({ version: "1.0", action: { name: "run", surfaceId: "home", sourceComponentId: "go", timestamp: "", context: {} } } as never);
       expect(rt.failures).toEqual([]);
       const out = rt.data.out as { text: string };
