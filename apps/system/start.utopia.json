@@ -334,8 +334,7 @@
             "component": "Button",
             "child": "widgetStat",
             "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
-            "width": 150,
-            "@accessibility": {"label": {"@call": "formatString", "args": {"value": "${name}: ${value} ${label}"}}}
+            "width": 150
           },
           {"id": "widgetStat", "component": "Stat", "label": {"@path": "name"}, "value": {"@path": "value"}, "caption": {"@path": "label"}},
           {"id": "soonSec", "component": "Section", "title": "Coming up", "children": ["soonList"]},
@@ -491,8 +490,7 @@
             "child": "getCol",
             "action": {"event": {"name": "nav", "context": {"to": "/discover"}}},
             "variant": "borderless",
-            "width": 96,
-            "@accessibility": {"label": "Discover"}
+            "width": 96
           },
           {"id": "getCol", "component": "Column", "align": "center", "children": ["getAv", "getT"]},
           {"id": "getAv", "component": "Avatar", "glyph": "add", "size": {"@path": "/$sys/feed/icon"}, "@accessibility": {"hidden": true}},

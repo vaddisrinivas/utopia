@@ -7,7 +7,7 @@ import { utopiaCatalogSpec, type UtopiaPackage } from "../../src/utopia/package"
 import { AppRuntime } from "../../src/utopia/runtime";
 import { fakeDevice } from "../fakeDevice";
 import file from "./recordings.json";
-import { compile } from "../../scripts/lib/catalog";
+import { v2to1 } from "../../packages/spec/src/v1to2"; // not scripts/lib/catalog: the debug build bundles this file, and that one reads the disk
 import allowanceBank from "../../apps/allowance-bank.utopia.json";
 import bookNotes from "../../apps/book-notes.utopia.json";
 import coldOutreach from "../../apps/cold-outreach.utopia.json";
@@ -32,7 +32,7 @@ import tripSplit from "../../apps/trip-split.utopia.json";
 
 /** Bundled by name: Metro and vitest both need static imports. A recording of an app not listed here fails its test. */
 export const APPS = Object.fromEntries([allowanceBank, bookNotes, coldOutreach, deepFocus, familyBoard, fantasyPicks, fuelLog, gradebook, habits, hourlyRate, kidBank, money, notes, playerStats, pushupCounter, recyclingLog, splitBills, tapSprint, tipAndSplit, tripPot, tripSplit]
-  .map((p) => [p.utopia.id, compile(p)]));
+  .map((p) => [p.utopia.id, v2to1(p as never) as unknown as UtopiaPackage]));
 
 /** An action by name; an action with the event context a button would send (expressions allowed); or fields typed into the current screen ({path: value}). */
 export type Step = string | [string, Record<string, unknown>] | Record<string, unknown>;

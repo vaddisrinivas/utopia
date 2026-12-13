@@ -27,6 +27,10 @@ describe("boundaries", () => {
     expect(crossing(["src/**/*.ts", "src/**/*.tsx"], /^(apps|games|eval|scripts|test)\//).filter((x) => !allowed.test(x))).toEqual([]);
   });
 
+  it("what the debug build bundles (the parity replay) reads no Node-only script", () => {
+    expect(crossing(["test/parity/replay.ts"], /^scripts\//)).toEqual([]); // scripts/ reads the disk: Metro can't bundle node:fs
+  });
+
   it("a route only mounts an app (a bridge says why it is longer)", () => {
     const long: Record<string, number> = { // lines today: lower these as the screens become apps
       "src/app/_layout.tsx": 203, // boot, sidebar, driving lock

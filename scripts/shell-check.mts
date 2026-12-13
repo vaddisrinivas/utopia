@@ -90,6 +90,7 @@ await wide.getByLabel("Exit code").press("Enter");
 await settle(wide);
 expect("exit code: a wrong code does not open Settings", path(wide) === "/app/habits" && /doesn't match/.test(await body(wide)));
 await wide.getByLabel("Exit code").fill("2468");
+await wide.getByRole("button", { name: "Open Settings" }).click(); // the sheet no longer opens by itself on the right code
 await wide.waitForURL(/\/settings/);
 expect("exit code: the right code opens Settings", /One app only/.test(await body(wide)));
 await wide.screenshot({ path: `${out}/3-code.png` });

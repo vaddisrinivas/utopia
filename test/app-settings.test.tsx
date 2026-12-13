@@ -181,7 +181,7 @@ describe("the page", () => {
   it("changes an option, and the app's data holds it", async () => {
     library.install(make({ settings: FIELDS }));
     const p = page("tiny");
-    expect(p.d().textOpts.map((o) => (o as { label: string }).label)).toContain("Focus minutes");
+    expect((p.d().options as { textOpts: unknown[] }[])[0].textOpts.map((o) => (o as { label: string }).label)).toContain("Focus minutes");
     await p.press("option", { path: "/cfg/mins", v: "60" });
     expect(getAt(library.data("tiny"), ["cfg", "mins"])).toBe(60);
     await expect(p.press("option", { path: "/cfg/mins", v: "abc" })).resolves.not.toThrow(); // a value it can't keep is refused with a toast, not a crash

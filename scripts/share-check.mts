@@ -12,19 +12,18 @@ mkdirSync("review/share", { recursive: true });
 const t0 = Date.now();
 
 // --- the one place that knows how to reach the share sheet (it moves when sharing moves into the app's own settings page) ---
+// It goes by the app's menu and the page's back link, not by URL: a reload in the middle of a share would re-read the app from storage.
 const openShare = async (p: Page) => {
-  const invite = p.getByRole("button", { name: "Invite people or see who's in" });
-  if (await invite.count()) await invite.click();
-  else {
+  if (!new URL(p.url()).pathname.startsWith(`/app/${APP}`)) { await p.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await allowIfAsked(p, 1500); }
+  if (!new URL(p.url()).pathname.endsWith("/settings")) {
     await p.getByRole("button", { name: "App menu" }).click();
-    await p.getByText(/^(Share data live|Shared data)$/).click();
+    await p.getByRole("dialog").getByRole("button", { name: "Settings", exact: true }).click();
   }
   await p.getByRole("button", { name: "Sync now" }).or(p.getByRole("button", { name: "Start sharing" })).waitFor();
 };
 const closeShare = async (p: Page) => {
-  await p.keyboard.press("Escape");
-  if (await p.getByRole("button", { name: "Sync now" }).or(p.getByRole("button", { name: "Start sharing" })).isVisible().catch(() => false)) await p.mouse.click(5, 5); // the backdrop
-  await p.getByRole("button", { name: "Sync now" }).or(p.getByRole("button", { name: "Start sharing" })).waitFor({ state: "hidden" });
+  await p.getByRole("link", { name: /, back$/ }).click();
+  await p.getByRole("button", { name: "+ Expense" }).waitFor();
 };
 
 const expenses = (p: Page) => p.evaluate(() => { try { return (JSON.parse(localStorage.getItem("utopia:data:group-expenses") ?? "{}").expenses ?? []).map((e: { what: string }) => e.what) as string[]; } catch { return [] as string[]; } });
@@ -65,13 +64,13 @@ const sheetText = async (p: Page) => { await openShare(p); const x = await body(
 const codeOf = async (p: Page) => (await sheetText(p)).match(/Waiting for the owner to add this device \(([^)]+)\)/)?.[1] ?? "";
 const joinByBox = async (p: Page, link: string) => {
   await p.goto(url, { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: "Search, ask or create…" }).first().click();
-  await p.locator('input[aria-label="Search, ask or create…"]').fill(link);
-  await p.getByText("Join this shared app").waitFor();
+  await p.getByRole("button", { name: "Search your apps, get one, ask Utopia, or make an app" }).first().click();
+  await p.getByLabel("Search your apps", { exact: true }).fill(link);
+  await p.getByRole("button", { name: /^Join this shared app/ }).waitFor();
   await p.keyboard.press("Enter");
   await p.waitForURL(new RegExp(`/app/${APP}`));
   await allowIfAsked(p, 3000);
-  await p.getByRole("button", { name: "Invite people or see who's in" }).waitFor();
+  await p.getByRole("heading", { name: "Group Expenses", level: 1 }).waitFor();
 };
 const joinBySettings = async (p: Page, link: string) => {
   await p.goto(`${url}/settings/storage`, { waitUntil: "networkidle" });
@@ -123,7 +122,7 @@ async function suite(browser: Browser, t: T) {
   // 2. B and C paste the link into the one box; D uses Settings → Storage → All your devices → More
   await t.step("B joins from the one box", () => joinByBox(pb, link));
   await t.step("C joins from the one box", () => joinByBox(pc, link));
-  await t.step("D joins from Settings → Storage → More", async () => { await joinBySettings(pd, link); await pd.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await allowIfAsked(pd); await pd.getByRole("button", { name: "Invite people or see who's in" }).waitFor(); });
+  await t.step("D joins from Settings → Storage → More", async () => { await joinBySettings(pd, link); await pd.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await allowIfAsked(pd); await pd.getByRole("heading", { name: "Group Expenses", level: 1 }).waitFor(); });
   const codes = { B: await codeOf(pb), C: await codeOf(pc), D: await codeOf(pd) };
   t.check("each joined device shows 'waiting for the owner' with a short code", Object.values(codes).every((c) => /^[0-9A-F]{4}·[0-9A-F]{4}$/.test(c)) && new Set(Object.values(codes)).size === 3, JSON.stringify(codes));
   await pb.screenshot({ path: `review/share/${t.browser}-2-b-waiting.png` });

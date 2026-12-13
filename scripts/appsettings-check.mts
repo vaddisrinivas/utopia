@@ -35,7 +35,7 @@ await open(phone, "deep-focus");
 await phone.getByLabel("App menu").click();
 const menu = await body(phone);
 expect("the menu is Share, Park with a note and Settings", /Share link/.test(menu) && /QR code/.test(menu) && /Park with a note/.test(menu) && !/Share data live|Remix with AI|Import CSV|Export a list/.test(menu));
-await phone.getByRole("button", { name: "Settings", exact: true }).last().dispatchEvent("click");
+await phone.getByRole("dialog").getByRole("button", { name: "Settings", exact: true }).click();
 await phone.waitForURL(/\/app\/deep-focus\/settings/);
 const page1 = await body(phone);
 expect("sections in order: options, People, Permissions, Data, About, Remove", [...page1.matchAll(/Options|People|Permissions|Notifications & background|Data|About|Remove/g)].map((m) => m[0]).join().replace(/^Options,/, "").length > 0 && page1.indexOf("People") < page1.indexOf("Permissions") && page1.indexOf("Permissions") < page1.indexOf("About") && page1.indexOf("About") < page1.lastIndexOf("Remove"));
@@ -43,14 +43,11 @@ await phone.screenshot({ path: `${out}/page-375.png`, fullPage: true });
 
 // 2. An option changes and the app sees it
 const before = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:data:deep-focus") ?? "{}"));
-const fields = phone.locator('[data-testid^="opt-"]');
-expect("the app's own options are listed", (await fields.count()) > 0);
-const first = fields.first();
-const tag = await first.evaluate((e) => e.tagName + (e.getAttribute("role") ?? ""));
-if (/INPUT|TEXTAREA/.test(tag)) {
-  await first.fill("40");
-  await first.blur();
-} else await first.click();
+const field = phone.getByRole("button", { name: /^Focus minutes/ }); // a text option: tap it, type, Save
+expect("the app's own options are listed", (await field.count()) > 0);
+await field.click();
+await phone.getByLabel("Focus minutes", { exact: true }).fill("40");
+await phone.getByRole("button", { name: "Save", exact: true }).click();
 await phone.waitForTimeout(400);
 const after = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:data:deep-focus") ?? "{}"));
 expect("changing an option writes the app's data", JSON.stringify(before) !== JSON.stringify(after));
@@ -70,7 +67,10 @@ for (const id of ids.slice(0, 15)) {
 expect(`${Math.min(ids.length, 15)} installed apps' pages open`, !bad.some((b) => b.endsWith("missing sections")));
 // Settings → Apps: compact rows, each opens its own page and no destructive button sits on the list
 await phone.goto(`${url}/settings/apps`, { waitUntil: "networkidle" });
-const listed: string[] = await phone.evaluate(() => [...document.querySelectorAll('[data-testid^="app-row-"]')].map((e) => e.getAttribute("data-testid")!.slice(8)));
+const nameOf = (id: string) => phone.evaluate((i) => JSON.parse(localStorage.getItem(`utopia:pkg:${i}`) ?? "{}").name as string, id);
+const row = async (id: string) => phone.getByRole("button", { name: new RegExp(`^${(await nameOf(id)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} [\\d.]+ (B|KB|MB)`) }).first(); // "Habits 18 KB · Not opened here yet"
+const listed: string[] = [];
+for (const id of ids) if ((await (await row(id)).count()) > 0) listed.push(id);
 expect("Settings → Apps has a row for every installed app", ids.every((id) => listed.includes(id)));
 expect("the list has total storage, no Remove button on it", /Apps use \d+/.test(await body(phone)) && (await phone.getByRole("button", { name: /^Remove$/ }).count()) === 0);
 await phone.screenshot({ path: `${out}/apps-375.png`, fullPage: true });
@@ -78,13 +78,13 @@ await laptop.goto(`${url}/settings/apps`, { waitUntil: "networkidle" });
 await laptop.screenshot({ path: `${out}/apps-1440.png`, fullPage: true });
 for (const id of listed.slice(0, 12)) {
   await phone.goto(`${url}/settings/apps`, { waitUntil: "networkidle" });
-  await phone.getByTestId(`app-row-${id}`).click();
+  await (await row(id)).click();
   await phone.waitForURL(new RegExp(`/app/${id}/settings`), { timeout: 10000 }).catch(() => undefined);
   if (!phone.url().includes(`/app/${id}/settings`)) bad.push(`row ${id} did not open its settings page`);
 }
 expect("every row opens that app's settings page", !bad.some((b) => b.startsWith("row ")));
 await phone.goto(`${url}/settings`, { waitUntil: "networkidle" });
-await phone.getByPlaceholder(/Search/).first().fill("usage");
+await phone.getByLabel(/^Search/).first().fill("usage");
 expect("Settings search finds Apps for “usage”", /Apps/.test(await body(phone)));
 
 // Select 3 → Remove → all gone → Undo → all back with their data
@@ -93,15 +93,15 @@ const three = ["habits", "notes", "my-day"];
 const dataOf = (id: string) => phone.evaluate((i) => localStorage.getItem(`utopia:data:${i}`), id);
 const was = await Promise.all(three.map(dataOf));
 await phone.getByRole("button", { name: "Select", exact: true }).click();
-for (const id of three) await phone.getByTestId(`app-row-${id}`).click();
+for (const id of three) await phone.getByRole("checkbox", { name: new RegExp(`^${await nameOf(id)} ·`) }).click(); // in select mode a row is a checkbox
 expect("the header says 3 selected", (await body(phone)).includes("3 selected"));
 await phone.getByRole("button", { name: "Remove 3 apps" }).first().click();
 expect("one confirmation lists the apps", /Remove 3 apps\?/.test(await body(phone)));
-await phone.getByRole("button", { name: "Remove 3 apps" }).last().click();
+await phone.getByRole("button", { name: "Remove", exact: true }).click();
 await phone.waitForTimeout(400);
 const gone = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:apps") ?? "[]"));
 expect("all three are gone", three.every((id) => !gone.includes(id)));
-await phone.getByText("Undo", { exact: true }).click();
+await phone.getByRole("button", { name: "Undo", exact: true }).click();
 await phone.waitForTimeout(400);
 const back = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:apps") ?? "[]"));
 expect("Undo brings all three back", three.every((id) => back.includes(id)));
@@ -120,7 +120,7 @@ expect("People makes a utopia-share link", link.startsWith("utopia-share:"));
 await laptop.screenshot({ path: `${out}/people-1440.png`, fullPage: true });
 await phone.goto(url, { waitUntil: "networkidle" });
 await phone.goto(`${url}/find`, { waitUntil: "networkidle" });
-await phone.getByPlaceholder(/Search, ask or create/).fill(link);
+await phone.getByLabel("Search your apps", { exact: true }).fill(link);
 await phone.getByText("Join this shared app").first().click();
 await phone.waitForTimeout(1500);
 await phone.goto(`${url}/app/grocery-run`, { waitUntil: "networkidle" });
@@ -132,7 +132,7 @@ expect("the second device is in People, waiting to be added", /Leave|Waiting for
 // 5. Take a permission back and the call is refused
 await open(laptop, "deep-focus");
 await laptop.goto(`${url}/app/deep-focus/settings?section=permissions`, { waitUntil: "networkidle" });
-const approval = laptop.getByTestId("perm-approval");
+const approval = laptop.getByRole("switch", { name: "Allowed to use everything it asks for" });
 expect("Permissions has the one approval", (await approval.count()) > 0);
 await approval.click();
 await laptop.waitForTimeout(300);

@@ -47,7 +47,7 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
     missing: [], locked: [],
     page: [{
       id, name, description: pkg.description ? w(pkg.description) : "", ...tile(pkg),
-      switchOpts: fields.filter((f) => f.type === "switch"), choiceOpts: fields.filter((f) => f.type === "choice"), textOpts: fields.filter((f) => f.type === "text"), options: one(fields.length, {}),
+      options: one(fields.length, { switchOpts: fields.filter((f) => f.type === "switch"), choiceOpts: fields.filter((f) => f.type === "choice"), textOpts: fields.filter((f) => f.type === "text") }), // the lists sit inside the one section's item: its children read them relative to it
       switches: [
         ...one(ask.length, sw("grant", "", granted ? w("Allowed to use everything it asks for") : w("Not allowed yet"), granted, ask.map((l) => `• ${l}`).join("\n") + (granted ? "" : `\n${w("It asks when you open it.")}`))),
         ...switchable(u.permissions ?? []).map((p) => sw("perm", p, w("{name} can use {p2}", { name, p2: nameOf(p) }), !perms.isDenied(id, p), week[p] ? w("Used {n} times this week", { n: week[p] }) : "")),

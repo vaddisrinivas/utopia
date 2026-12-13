@@ -12,7 +12,7 @@ const Explain = createContext<((path: string) => void) | null>(null);
 /** The pointer a Stat's value reads, when it is one of the app's computed values (then a tap can explain it). */
 export function useExplain(value: unknown): (() => void) | undefined {
   const ask = useContext(Explain), path = value && typeof value === "object" ? (value as { "@path"?: unknown })["@path"] : undefined;
-  return ask && typeof path === "string" ? () => ask(path) : undefined;
+  return ask && typeof path === "string" && path.startsWith("/") ? () => ask(path) : undefined;
 }
 /** Wraps an app's screens: a tapped total opens "how this was worked out" — the rows counted, the rows left out, what was missing, and where it comes from. Reads only; saves nothing. */
 export function Explainable({ runtime, children }: { runtime: AppRuntime; children: ReactNode }) {

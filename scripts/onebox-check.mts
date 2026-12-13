@@ -1,16 +1,16 @@
 // The one box in real browsers: tsx scripts/onebox-check.mts [--browser chromium,webkit,firefox] [--url http://localhost:8094] [--relay http://localhost:8787]
 // WebKit is not run on macOS (its Playwright build prompts for a keychain item): it is skipped with that reason printed, and CI runs it on Linux. Chromium and Firefox run locally.
 // At 375 (phone) and 1440 (desktop): typing finds installed apps by name and by purpose and Enter opens the first; an app that isn't installed shows under Get, installs, then opens;
-// text inside apps is found; Ask and Create rows appear; ⌘K / Ctrl+K opens the box; pasting an app link opens it and pasting a sync pairing pairs; Esc clears, then closes.
+// text inside apps is found; Ask and Create rows appear; ⌘K / Ctrl+K opens the box; pasting an app link opens it and pasting a sync pairing pairs; Esc goes back.
 import type { Browser, Page } from "playwright";
 import { allowIfAsked, body, eachBrowser, flags, person, summary, textHas, type T } from "./lib/browsers.mts";
 
 const { url } = flags, t0 = Date.now();
 const VIEWPORTS = [{ name: "phone 375", width: 375, height: 812 }, { name: "desktop 1440", width: 1440, height: 900 }];
 const HEADS = ["Recent", "Apps", "Get", "In your apps", "Suggestions"];
-const BOX = 'input[aria-label="Search, ask or create…"]'; // the newest one: a screen under it can still hold its own
+const BOX = 'input[aria-label="Search your apps"]'; // the newest one: a screen under it can still hold its own
 const box = (p: Page) => p.locator(BOX).last();
-const focused = (p: Page) => p.evaluate(() => document.activeElement?.getAttribute("aria-label") === "Search, ask or create…");
+const focused = (p: Page) => p.evaluate(() => document.activeElement?.getAttribute("aria-label") === "Search your apps");
 
 /** ⌘K on a Mac, Ctrl+K elsewhere: what the browser itself says it is. */
 const chord = (p: Page) => p.evaluate(() => `${/mac|iphone|ipad/i.test((navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform) ? "Meta" : "Control"}+k`);
@@ -20,8 +20,8 @@ const openFresh = async (p: Page) => { await p.goto(`${url}/find`, { waitUntil: 
 const type = async (p: Page, q: string) => box(p).fill(q);
 /** The box's rows by group, read from the page text: { Apps: ["Habits", ...], Get: [...] }; lines under a heading until the next one. */
 const groups = async (p: Page) => {
-  // a heading is bold (700); a row's own "Open" / "Get" is 600, so "Get" the heading and "Get" the button tell apart
-  const lines = await p.evaluate(() => [...document.querySelectorAll("div")].filter((e) => !e.children.length && e.textContent?.trim()).map((e) => [e.textContent!.trim(), +getComputedStyle(e).fontWeight >= 700] as [string, boolean]));
+  // a heading is outside every button; a row (a button) has its own "Open" / "Get", so "Get" the heading and "Get" the button tell apart
+  const lines = await p.evaluate(() => [...document.querySelectorAll("div")].filter((e) => !e.children.length && e.textContent?.trim()).map((e) => [e.textContent!.trim(), !e.closest("[role=button]")] as [string, boolean]));
   const out: Record<string, string[]> = {};
   let at = "";
   for (const [l, bold] of lines) { if (bold && HEADS.includes(l)) { at = l; out[at] = []; } else if (at && !/^[\p{Extended_Pictographic}\uFE0F\u200d]+$/u.test(l)) out[at].push(l); }
@@ -39,16 +39,10 @@ async function suite(browser: Browser, t: T) {
 
     // the home's box: on a phone it is one tap away; both open the same box
     { const { ctx, page: p } = await make("home");
-      const homeBox = p.getByRole("button", { name: "Search, ask or create…" }).last();
-      await t.step(at("tapping the home box opens it"), async () => { await homeBox.click(); await box(p).waitFor(); t.check(at("tapping the home box opens it"), await focused(p)); });
-      if (vp.width < 800) {
-        await t.step(at("phone: Cancel closes the box"), async () => { await p.getByText("Cancel", { exact: true }).click(); await p.locator(BOX).first().waitFor({ state: "hidden" }); t.check(at("phone: Cancel closes the box"), true); });
-        await homeBox.click(); await type(p, "habit");
-        await p.keyboard.press("Escape");
-        t.check(at("Esc clears the text first"), (await box(p).inputValue()) === "");
-        await p.keyboard.press("Escape");
-        await p.locator(BOX).first().waitFor({ state: "hidden" }).then(() => t.check(at("Esc again closes the box"), true), () => t.check(at("Esc again closes the box"), false, "the box is still open"));
-      }
+      const homeBox = p.getByRole("button", { name: "Search your apps, get one, ask Utopia, or make an app" }).last();
+      await t.step(at("tapping the home box opens it"), async () => { await homeBox.click(); await p.waitForURL(/\/find/); await box(p).waitFor(); t.check(at("tapping the home box opens it"), await focused(p)); });
+      await p.keyboard.press("Escape"); // Esc is "go back" everywhere: the box is a screen of its own now, with no Cancel
+      t.check(at("Esc leaves the box"), await p.waitForURL((u) => !/\/find/.test(u.pathname), { timeout: 5000 }).then(() => true, () => false), p.url());
       await ctx.close(); }
 
     // names, purposes, Enter, Get, text inside apps, Ask and Create, ⌘K
@@ -89,13 +83,11 @@ async function suite(browser: Browser, t: T) {
     await p.getByText("Create an app: “plan my week”").click();
     t.check(at("Create hands the text to Create"), await p.waitForURL(/\/create\?.*d=plan/, { timeout: 8000 }).then(() => true, () => false), p.url());
 
-    // Esc on the full-screen box: clears, then leaves
+    // Esc on the box: goes back, as everywhere (it no longer clears the text first)
     await p.goto(url, { waitUntil: "networkidle" });
     await openBox(p); await type(p, "habit");
     await p.keyboard.press("Escape");
-    t.check(at("⌘K box: Esc clears the text"), (await box(p).inputValue()) === "" && /\/find/.test(p.url()));
-    await p.keyboard.press("Escape");
-    t.check(at("⌘K box: Esc again leaves it"), await p.waitForURL((u) => !/\/find/.test(u.pathname), { timeout: 5000 }).then(() => true, () => false), p.url());
+    t.check(at("⌘K box: Esc leaves it"), await p.waitForURL((u) => !/\/find/.test(u.pathname), { timeout: 5000 }).then(() => true, () => false), p.url());
 
     // Get: a catalog app installs, then opens
     await openFresh(p); await type(p, "Reward Chart");
