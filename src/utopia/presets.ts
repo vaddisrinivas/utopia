@@ -20,6 +20,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function diff(a: unknown, b: unknown, at = ""): Op[] {
   if (same(a, b)) return [];
   if (isObj(a) && isObj(b)) {
+    if (Object.keys(a).filter((k) => k in b).join("\0") !== Object.keys(b).filter((k) => k in a).join("\0")) return [{ op: "replace", path: at, value: b }]; // the shared keys changed places: only a whole value keeps their order
     const out: Op[] = [];
     for (const k of Object.keys(a)) if (!(k in b)) out.push({ op: "remove", path: `${at}/${esc(k)}` });
     Object.keys(b).forEach((k, i) => out.push(...(k in a ? diff(a[k], b[k], `${at}/${esc(k)}`) : [{ op: "add" as const, path: `${at}/${esc(k)}`, value: b[k], at: i }])));
@@ -48,17 +49,16 @@ export function diff(a: unknown, b: unknown, at = ""): Op[] {
 
 /** `base` with the ops applied; `base` itself is not changed. */
 export function apply<T>(base: T, ops: Op[]): T {
-  const root = structuredClone(base) as unknown;
+  let root = structuredClone(base) as unknown;
   for (const { op, path, value, at: pos } of ops) {
     const keys = path.split("/").slice(1).map(unesc);
-    const last = keys.pop()!;
-    let at = root as Record<string, unknown> & unknown[];
+    const last = keys.pop()!; let at = root as Record<string, unknown> & unknown[];
     for (const k of keys) at = at[k] as typeof at;
-    if (op === "remove") Array.isArray(at) ? at.splice(Number(last), 1) : delete at[last];
-    else if (Array.isArray(at) && op === "add") at.splice(Number(last), 0, structuredClone(value));
-    else if (op === "add" && pos !== undefined) { // an object key at its place among the others
-      const keys = Object.keys(at).filter((k) => k !== last);
-      keys.splice(pos, 0, last);
+    if (path === "") root = structuredClone(value); // the whole document
+    else if (op === "remove") Array.isArray(at) ? at.splice(Number(last), 1) : delete at[last];
+    else if (Array.isArray(at) && op === "add") at.splice(last === "-" ? at.length : Number(last), 0, structuredClone(value)); // "-" appends (RFC 6902)
+    else if (op === "add" && pos !== undefined && !(last in at)) { // an object key at its place among the others
+      const keys = Object.keys(at).filter((k) => k !== last); keys.splice(pos, 0, last);
       const copy = { ...at, [last]: structuredClone(value) } as Record<string, unknown>;
       for (const k of Object.keys(at)) delete at[k];
       for (const k of keys) (at as Record<string, unknown>)[k] = copy[k];

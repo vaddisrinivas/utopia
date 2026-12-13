@@ -263,7 +263,7 @@ function Picked({ def, node }: { def: Parameters<ComponentRenderer>[0]["def"]; n
     if (Platform.OS !== "web") return;
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement, within = (box.current as unknown as HTMLElement | null)?.contains(t), field = /^(INPUT|TEXTAREA)$/.test(t.tagName), d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-      if (e.key === "Escape" && bound && within && chosen.length) return set([]);
+      if (e.key === "Escape" && bound && within && chosen.length) return (e.preventDefault(), set([])); // consumed: the global Escape (back) sees it was handled
       if (!def.keys || !d || !(within || field)) return;
       const rows = [...(box.current as unknown as HTMLElement).querySelectorAll<HTMLElement>("button,a,[role=button],[tabindex='0']")], at = rows.findIndex((r) => r.contains(t)), to = rows[at + d];
       if (field && d > 0) typing.current = t;

@@ -264,7 +264,7 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
   /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"i4","nam…#f48a560c9c
   headless ok "Done" #67e19d7b69
 
-## expressions ×88
+## expressions ×89
 {"@call":"add","args":{"a":{"@call":"first…#9b25f626ec → 7
 {"@call":"and","args":{"values":[{"@call":…#77a3e1fecc → false
 {"@call":"concat","args":{"values":["Added…#608a99725a → "Added "
@@ -299,6 +299,7 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
 {"@call":"formatString","args":{"value":"$…#b586b4283b → "3 of 10 in the trolley"
 {"@call":"formatString","args":{"value":"${name}"}} → ""
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#d23d8f09e5 → "Add  to the list"
 {"@call":"formatString","args":{"value":"P…#27b574e06a → "Photo of "
 {"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "
 {"@call":"formatString","args":{"value":"Tick off ${name}"}} → "Tick off "

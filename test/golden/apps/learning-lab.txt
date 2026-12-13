@@ -793,7 +793,7 @@ newer data kept: 2
                 Button#b14 action=toggle_goal{"id":"g2"} variant="borderless" @accessibility={"label":"Toggle revised for Spanish unit quiz"}
                   Text#t13 text="Mark revised"
               … 1 more rows #f06f5c2788
-            primary "Remove" action=del_goal{"id":"g2"}
+            action "Remove" action=del_goal{"id":"g2"}
           Column#col9
             TextField#tf4 label="Topic" placeholder="Chemistry mid-term" value=""
             DateTimeInput#dt5 label="Exam date" enableDate=true value=""
@@ -811,7 +811,7 @@ newer data kept: 2
                     Text#t28 text="**Intro to statistics**"
                     Text#t29 text="Open course · finish by 2027-01-21" variant="caption"
                 Slider#sl34 label="45% done" min=0 max=100 steps=20 value=45
-            primary "Remove" action=del_ext{"id":"x1"}
+            action "Remove" action=del_ext{"id":"x1"}
           Column#col27
             TextField#tf22 label="Course" placeholder="Intro to statistics" value=""
             TextField#tf23 label="Where (optional)" value=""
@@ -830,7 +830,7 @@ newer data kept: 2
                   Text#t46 text="2026-12-11" variant="caption"
                 Text#t48 text="15 min"
               … 4 more rows #1928dbcb6f
-            primary "Remove" action=del_session{"id":"s1"}
+            action "Remove" action=del_session{"id":"s1"}
           Column#col44
             TextField#tf40 label="Topic" placeholder="Spanish" value=""
             TextField#tf41 label="Minutes" variant="number" value=0
@@ -1490,7 +1490,7 @@ use_template args={} →deck toast=[" added"]
   /view/decks = [{"about":"Greetings, numbers and the market.","emoji"…#58c7e35cc7
   headless ok " added" #33af933297
 
-## expressions ×389
+## expressions ×402
 {"@call":"add","args":{"a":{"@path":"/ui/c…#b7c400fc80 → 1
 {"@call":"add","args":{"a":{"@path":"/ui/cand/seen"},"b":1}} → 1
 {"@call":"add","args":{"a":{"@path":"/view…#65c396ea51 → 10
@@ -1536,11 +1536,23 @@ use_template args={} →deck toast=[" added"]
 {"@call":"concat","args":{"values":["**Mat…#b49c536bca → "**Match · All decks**"
 {"@call":"concat","args":{"values":["Add "…#dcff36327b → "Add "
 {"@call":"concat","args":{"values":["Corre…#ec66b35e7b → "Correct:  ·  pt"
+{"@call":"concat","args":{"values":["Edit …#148a045837 → "Edit "
+{"@call":"concat","args":{"values":["Edit …#6c62d8090d → "Edit "
+{"@call":"concat","args":{"values":["Edit …#d23e6c2b6b → "Edit card "
+{"@call":"concat","args":{"values":["Edit …#cef61d0b31 → "Edit question "
 {"@call":"concat","args":{"values":["Expla…#b9fe412656 → "Explain this flashcard briefly (three short s…#75d011fae6
 {"@call":"concat","args":{"values":["Hint:…#b1e1d0e9c2 → "Hint: "
 {"@call":"concat","args":{"values":["Make …#5d037e0e59 → "Make 12 flashcards about \"\" for a Beginner …#931d7cdbc6
+{"@call":"concat","args":{"values":["Open …#30405b8d39 → "Open "
+{"@call":"concat","args":{"values":["Open …#67ad629c3c → "Open lesson "
+{"@call":"concat","args":{"values":["Remov…#44cf927450 → "Remove "
+{"@call":"concat","args":{"values":["Remov…#fe4fa6e8fa → "Remove  entry"
+{"@call":"concat","args":{"values":["Remov…#517268d809 → "Remove "
 {"@call":"concat","args":{"values":["Revie…#8d64fa8bed → "Review · 10"
 {"@call":"concat","args":{"values":["Star …#876db64cee → "Star "
+{"@call":"concat","args":{"values":["Start…#072c60f1f0 → "Start "
+{"@call":"concat","args":{"values":["Study…#543b74c04b → "Study "
+{"@call":"concat","args":{"values":["Test …#0d4b5cebce → "Test me on "
 {"@call":"concat","args":{"values":["Toggl…#9934af2c71 → "Toggle revised for "
 {"@call":"concat","args":{"values":["You a…#500e2f3ac3 → "You answered: nothing · Correct: "
 {"@call":"concat","args":{"values":["You w…#03c501e8c6 → "You went through 0 cards and missed 0 on the first try."
@@ -1691,6 +1703,7 @@ use_template args={} →deck toast=[" added"]
 {"@call":"formatDate","args":{"format":"EE…#111c4f9af6 → "Sat"
 {"@call":"formatDate","args":{"format":"lo…#30b9e7bd39 → "Saturday, March 14, 2026"
 {"@call":"groupCount","args":{"field":"stu…#3861630b5a → [{"label":"Learner","value":88},{"label":"Sam …#7a63857322
+{"@call":"gt","args":{"a":{"@call":"add","…#06afcb5dee → true
 {"@call":"gt","args":{"a":{"@call":"count"…#0fec68ee82 → true
 {"@call":"gt","args":{"a":{"@call":"count"…#f8e9d0a70c → true
 {"@call":"gt","args":{"a":{"@call":"length…#c83201f6dc → true

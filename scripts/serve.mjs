@@ -5,7 +5,8 @@ import { extname, join, normalize } from "node:path";
 const [dir = "dist", port = "8094"] = process.argv.slice(2);
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".ico": "image/x-icon", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".webmanifest": "application/manifest+json" };
 createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
+  let path;
+  try { path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, ""); } catch { return res.writeHead(400).end(); } // a malformed URL or %-escape is the client's error, not a crash
   // like GitHub Pages: the file, then <path>.html, then <path>/index.html, else the app shell (404.html is a copy of it)
   for (const f of [join(dir, path), join(dir, `${path}.html`), join(dir, path, "index.html"), join(dir, "index.html")]) {
     try {

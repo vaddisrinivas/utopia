@@ -40,10 +40,10 @@ function read<T>(path: string, what: string, id = ""): T | null {
 type Part = { rev: number; blob: string };
 type Space = { rev: number; blob?: string; snap?: Part; deltas?: Part[] };
 const load = (id: string): Space => read<Space>(file(id), "space", id) ?? { rev: 0 };
-const store = (id: string, v: Space) => put(file(id), JSON.stringify(v), true);
+const store = (id: string, v: Space) => put(file(id), JSON.stringify(v));
 const DELTAS = 200; // most deltas kept before a device must send a snapshot again
 
-// Quotas, so a flood of new ids can't fill the disk: RELAY_MAX_SPACES sync spaces and RELAY_MAX_BYTES of stored data in all. Reads and
+// Quotas, so a flood of new ids can't fill the disk: RELAY_MAX_SPACES stored files (sync spaces, hooks and published pages) and RELAY_MAX_BYTES of stored data in all. Reads and
 // shrinking writes always work; nothing is ever expired or deleted to make room.
 const MAX_SPACES = Number(process.env.RELAY_MAX_SPACES ?? 10_000), MAX_BYTES = Number(process.env.RELAY_MAX_BYTES ?? 2 * 1024 ** 3);
 const sizeOf = (p: string) => { try { const s = statSync(p); return s.isFile() ? s.size : 0; } catch { return 0; } }; // a directory's own size (4096 on Linux) is not stored data
@@ -51,10 +51,10 @@ const stored = (d: string) => { try { return readdirSync(d).filter((f) => f.ends
 /** Writes a file atomically (a temp file, then a rename: a crash leaves the old file whole), after the quota check. */
 // Running totals, counted once from disk on the first write after start and kept by put/drop, so a write never lists the whole store.
 let usage: { bytes: number; spaces: number } | undefined;
-const counted = () => (usage ??= { bytes: [dir, `${dir}/hooks`, `${dir}/pub`].flatMap(stored).reduce((t, f) => t + sizeOf(f), 0), spaces: stored(dir).length });
-function put(path: string, data: string, space = false) {
-  const was = sizeOf(path), n = Buffer.byteLength(data), u = counted(), fresh = space && !existsSync(path);
-  if (fresh && u.spaces >= MAX_SPACES) throw new Refuse("this relay has reached its limit of sync spaces", 507);
+const counted = () => (usage ??= { bytes: [dir, `${dir}/hooks`, `${dir}/pub`].flatMap(stored).reduce((t, f) => t + sizeOf(f), 0), spaces: [dir, `${dir}/hooks`, `${dir}/pub`].flatMap(stored).length });
+function put(path: string, data: string) {
+  const was = sizeOf(path), n = Buffer.byteLength(data), u = counted(), fresh = !existsSync(path);
+  if (fresh && u.spaces >= MAX_SPACES) throw new Refuse("this relay has reached its limit of stored spaces, hooks and pages", 507);
   if (n > was && u.bytes - was + n > MAX_BYTES) throw new Refuse("this relay's storage is full", 507);
   const tmp = `${path}.${process.pid}.tmp`;
   writeFileSync(tmp, data);
@@ -63,7 +63,7 @@ function put(path: string, data: string, space = false) {
   if (fresh) u.spaces++;
 }
 /** Removes a stored file and takes it off the running total. */
-const drop = (path: string) => { if (usage) usage.bytes -= sizeOf(path); rmSync(path, { force: true }); };
+const drop = (path: string) => { if (usage) { usage.bytes -= sizeOf(path); if (existsSync(path)) usage.spaces--; } rmSync(path, { force: true }); };
 const HEX64 = /^[0-9a-f]{64}$/;
 
 // --- Connectors (docs/design/connectors.md), apart from sync ---
@@ -133,24 +133,32 @@ async function forward(c: Context) {
 }
 
 async function hookRoute(c: Context, id: string) {
-  const req = c.req.raw, h = loadHook(id), now = Date.now(), q = (h?.q ?? []).filter((x) => now - x.at < HOOK_TTL);
+  const req = c.req.raw;
+  const now = () => Date.now(), queue = (h?: Hook | null) => (h?.q ?? []).filter((x) => now() - x.at < HOOK_TTL);
   if (req.method === "PUT") {
-    const lock = (JSON.parse((await bodyOf(req, 1024)) ?? "{}") as { lock?: unknown }).lock;
+    let lock: unknown;
+    try { lock = (JSON.parse((await bodyOf(req, 1024)) ?? "{}") as { lock?: unknown }).lock; } catch { return reply(c, 400, { error: "lock" }); }
+    const h = loadHook(id), q = queue(h);
     if (typeof lock !== "string" || !HEX64.test(lock)) return reply(c, 400, { error: "lock" });
     if (h && h.lock !== lock) return reply(c, 409, { error: "taken" });
     mkdirSync(`${dir}/hooks`, { recursive: true });
     put(hookFile(id), JSON.stringify({ lock, q }));
     return reply(c, 200, { ok: true });
   }
-  if (!h) return reply(c, 404, { error: "no such hook" });
+  if (!loadHook(id)) return reply(c, 404, { error: "no such hook" });
   if (req.method === "POST") {
     const body = await bodyOf(req, HOOK_CAP);
     if (body === null) return reply(c, 413, { error: "too big" });
+    // read again after the body arrives: from here to the write nothing awaits, so two posts can't overwrite each other's item
+    const h = loadHook(id);
+    if (!h) return reply(c, 404, { error: "no such hook" });
+    const q = queue(h);
     if (q.length >= HOOK_Q) return reply(c, 429, { error: "queue full" });
-    put(hookFile(id), JSON.stringify({ lock: h.lock, q: [...q, { at: now, box: sealTo(id, body) }] }));
+    put(hookFile(id), JSON.stringify({ lock: h.lock, q: [...q, { at: now(), box: sealTo(id, body) }] }));
     return reply(c, 202, { ok: true });
   }
   if (req.method !== "GET") return reply(c, 405, { error: "method" });
+  const h = loadHook(id)!, q = queue(h);
   if (lockOf(String(req.headers.get("x-hook-key") ?? "")) !== h.lock) return reply(c, 403, { error: "key" });
   put(hookFile(id), JSON.stringify({ lock: h.lock, q: [] }));
   return reply(c, 200, { items: q.map((x) => x.box) });

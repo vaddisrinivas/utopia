@@ -7551,6 +7551,12 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Mark ${title} done"
+        }
        }
       },
       "actions": [
@@ -7565,6 +7571,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
+         }
         }
        },
        {
@@ -7577,6 +7589,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Pass ${title} to the next person"
          }
         }
        }
@@ -7794,6 +7812,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
+         }
         }
        }
       ]
@@ -7999,6 +8023,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
          }
         }
        }
@@ -8471,6 +8501,12 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Mark ${title} done"
+        }
        }
       },
       "actions": [
@@ -8485,6 +8521,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
+         }
         }
        },
        {
@@ -8497,6 +8539,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Pass ${title} to the next person"
          }
         }
        }
@@ -8771,6 +8819,12 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Mark ${title} done"
+        }
        }
       },
       "actions": [
@@ -8785,6 +8839,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
+         }
         }
        },
        {
@@ -8797,6 +8857,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Pass ${title} to the next person"
          }
         }
        }
@@ -9189,6 +9255,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
+         }
         }
        }
       ]
@@ -9334,6 +9406,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
          }
         }
        }
@@ -9548,6 +9626,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
+         }
         }
        }
       ],
@@ -9715,6 +9799,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
          }
         }
        }
@@ -10091,6 +10181,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Remove ${name}"
+         }
         }
        }
       ],
@@ -10164,6 +10260,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Remove ${name}"
+         }
         }
        }
       ],
@@ -10192,15 +10294,17 @@
       "item": {
        "view": "r39"
       },
-      "primary": {
-       "label": "Clear got items",
-       "action": {
-        "event": {
-         "name": "clear_done"
-        }
-       },
-       "danger": true
-      }
+      "actions": [
+       {
+        "label": "Clear got items",
+        "action": {
+         "event": {
+          "name": "clear_done"
+         }
+        },
+        "danger": true
+       }
+      ]
      },
      {
       "id": "t41",
@@ -10295,6 +10399,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Add ${name} to the shopping list"
          }
         }
        }
@@ -10800,6 +10910,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Open ${name}"
+         }
         }
        }
       ]
@@ -11288,6 +11404,12 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Mark ${title} done"
+        }
        }
       },
       "actions": [
@@ -11301,6 +11423,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
          }
         }
        }
@@ -11506,6 +11634,12 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Mark ${title} done"
+        }
        }
       },
       "actions": [
@@ -11519,6 +11653,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${title}"
          }
         }
        }
@@ -11861,6 +12001,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit ${name}"
+         }
         }
        }
       ]
@@ -11972,6 +12118,12 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Claim ${title}"
+        }
        }
       },
       "actions": [
@@ -11985,6 +12137,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Edit reward ${title}"
          }
         }
        }

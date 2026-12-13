@@ -1122,7 +1122,7 @@ triage button={"due":"2026-03-14","id":"t16","someday":false} native=[["haptic",
 undo args={}
   headless ok "Done" #681dcd540c
 
-## expressions ×206
+## expressions ×210
 {"@call":"add","args":{"a":{"@call":"add",…#fcc5a64366 → 22
 {"@call":"add","args":{"a":{"@call":"first…#96709ee230 → 0
 {"@call":"add","args":{"a":{"@path":"/view/span"},"b":0}} → 1
@@ -1221,10 +1221,14 @@ undo args={}
 {"@call":"formatString","args":{"value":"E…#5afd2cb8a6 → "Edit list "
 {"@call":"formatString","args":{"value":"Go to ${label}"}} → "Go to "
 {"@call":"formatString","args":{"value":"M…#d3764ab5eb → "Mark not done: "
+{"@call":"formatString","args":{"value":"M…#ea2a8b1cee → "Move  to someday"
+{"@call":"formatString","args":{"value":"M…#8242b44d0c → "Move  to today"
+{"@call":"formatString","args":{"value":"M…#06a17dee5c → "Move  to tomorrow"
 {"@call":"formatString","args":{"value":"M…#3271f08d3c → "Moved to  "
 {"@call":"formatString","args":{"value":"Open ${title}"}} → "Open "
 {"@call":"formatString","args":{"value":"P…#6e442ab161 → "Photo for "
 {"@call":"formatString","args":{"value":"R…#2531a84a2b → "Remove step "
+{"@call":"formatString","args":{"value":"S…#c4798d8bdc → "Schedule  in the first free slot"
 {"@call":"formatString","args":{"value":"S…#3a19f306bf → "Scheduled for "
 {"@call":"formatString","args":{"value":"S…#fd1e097e08 → "Show tasks in "
 {"@call":"formatString","args":{"value":"Step: ${name}"}} → "Step: "

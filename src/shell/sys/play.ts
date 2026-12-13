@@ -59,7 +59,7 @@ let bad = "";
 provide("game", "A game's permission screen at /game/<id>?url=<entry>: who made it, whether it is reviewed, what it would like to do", (p = {}) => {
   const have = gameOf(p.id), from = held.get(p.id), e = have?.entry ?? (from ? parseEntry(from.entry) : null), reviewed = have ? have.reviewed : !!from?.reviewed;
   return {
-    wait: e ? [] : [{ text: bad || w("Opening…") }], bad: e && bad ? [{ text: bad }] : [],
+    wait: e ? [] : [{ text: bad || (p.url ? w("Opening…") : w("Game not found.")) }], lost: e || (p.url && !bad) ? [] : [{}], bad: e && bad ? [{ text: bad }] : [],
     entry: e ? [{
       name: e.name, description: e.description, by: `${e.category} · ${e.licence} · ${e.credit}`, repo: `${e.repo} at ${e.commit.slice(0, 7)}`,
       reviewed: reviewed ? [{ text: w("Reviewed") }] : [], unreviewed: reviewed ? [] : [{ text: w("Not reviewed") }],

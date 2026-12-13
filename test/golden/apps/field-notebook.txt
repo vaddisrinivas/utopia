@@ -125,8 +125,8 @@ newer data kept: 2
           Text#text1 text="1. Walkways clear of obstructions"
           Text#text2 text="Pass/Fail · required" variant="caption"
         … 7 more rows #da50d2ddef
-      primary "Remove" action=del_question{"id":"q1"}
       action "Edit" action=edit_question{"id":"q1"}
+      action "Remove" action=del_question{"id":"q1"}
     Row#row21 align="center"
       Button#button18 variant="primary" action=new_question{}
         Text#text17 text="Add a question"
@@ -159,7 +159,7 @@ newer data kept: 2
         Column#column12
           Image#image8 url="" description="Blocked aisle 3"
           Text#text9 text="Blocked aisle 3" variant="caption"
-      primary "Remove photo" action=del_photo{"id":"ph1"}
+      action "Remove photo" action=del_photo{"id":"ph1"}
     Text#text31 text="## Location"
     Text#text32 text="Pinned at 51.5079, -0.1275"
     Button#button34 variant="borderless" action=locate{}

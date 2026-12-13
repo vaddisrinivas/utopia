@@ -204,6 +204,14 @@ describe("a downloaded app must match its listing", () => {
     raw(file);
     const got = await library.fetchApp({ ...entry(habits(), listed), by: me.key });
     expect([got.utopia.id, got.utopia.rev]).toEqual(["habits", listed]); // keeps the listed rev, so it isn't "Update" forever
+    expect(() => library.install(got)).not.toThrow(); // the rev it kept is outside the signature, so install still verifies it
+    expect(library.signer("habits")).toBe(me.key);
+    library.remove("habits");
+    library.untrash(library.trash().find((t) => t.id === "habits")!.at); // restoring a copy that carries a rev the publisher never signed
+    expect(library.get("habits")?.utopia.id).toBe("habits");
+    raw(sign(v1, keygen().secret)); // a self-signed spec 1 file, from an index signed by someone else, is refused
+    await expect(library.fetchApp({ ...entry(habits(), revOf(v1)), by: me.key })).rejects.toThrow();
+    raw(file);
     raw(v1);
     await expect(library.fetchApp(entry(habits(), listed))).rejects.toThrow(/old format/);
     raw({ ...file, description: "swapped" });

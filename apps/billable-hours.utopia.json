@@ -7018,7 +7018,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Open invoice"
        }
       ]
      },
@@ -7375,7 +7376,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Edit entry"
        }
       ]
      },
@@ -7514,7 +7516,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Edit expense"
        }
       ]
      },
@@ -7651,7 +7654,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Edit client"
        }
       ]
      },
@@ -7850,7 +7854,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Edit project"
        }
       ]
      },
@@ -8924,7 +8929,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Add this time to the invoice"
        }
       ]
      },
@@ -9013,7 +9019,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Add this expense to the invoice"
        }
       ]
      },

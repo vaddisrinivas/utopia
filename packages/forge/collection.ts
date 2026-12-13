@@ -47,9 +47,11 @@ export function convert(comps: C[], report: string[], name: string): number {
     const fixed = (b: C) => { const t = byId.get(String(b.child)); return t?.component === "Text" && (typeof t.text === "string" || rel(t.text)) ? (t.text as string | { "@path": string }) : undefined; }; // a fixed label, or one read from the item
     const cond = (b: C) => { const p = parent.get(b.id); return !!p && !Array.isArray(p.children) && typeof p.children === "object"; };
     const out = buttons.filter((b) => fixed(b) !== undefined && (b.action as { event?: unknown } | undefined)?.event && !cond(b));
-    const acts = out.map((b) => ({ label: fixed(b)!, action: b.action, danger: b.variant === "danger" || undefined, quiet: b.variant === "borderless" }));
-    const primary = acts.find((a) => !a.quiet), rest = acts.filter((a) => a !== primary);
-    const clean = (a: (typeof acts)[number]) => ({ label: a.label, action: a.action, ...(a.danger && { danger: true }) });
+    // `visible` (who may see the button) and the button's accessibility label travel with it: an action is never shown to someone its button wasn't
+    const shown = (b: C) => { const v: unknown[] = []; for (let c: C | undefined = b; c; c = parent.get(c.id)) if (c.visible !== undefined) v.push(c.visible); return v.length > 1 ? { "@call": "and", args: { values: v } } : v[0]; }; // the button's own condition and every container's above it
+    const acts = out.map((b) => ({ label: fixed(b)!, action: b.action, danger: b.variant === "danger" || undefined, quiet: b.variant === "borderless", visible: shown(b), a11y: (b["@accessibility"] as { label?: unknown } | undefined)?.label }));
+    const primary = acts.find((a) => !a.quiet && !a.danger), rest = acts.filter((a) => a !== primary); // a destructive button is never the row's tap: it waits in the menu, which asks first
+    const clean = (a: (typeof acts)[number]) => ({ label: a.label, action: a.action, ...(a.danger && { danger: true }), ...(a.visible !== undefined && { visible: a.visible }), ...(a.a11y !== undefined && { a11y: a.a11y }) });
     const gone = new Set(out.flatMap((b) => [b.id, String(b.child)]));
     // a conditional lone button running the same event as an action is a duplicate (Continue beside Play): it goes too
     for (const b of buttons) if (cond(b) && acts.some((a) => JSON.stringify((a.action as { event: { name: unknown } }).event.name) === JSON.stringify((b.action as { event?: { name?: unknown } } | undefined)?.event?.name))) { const p = parent.get(b.id)!; gone.add(b.id); gone.add(String(b.child)); gone.add(p.id); }

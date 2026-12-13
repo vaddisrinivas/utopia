@@ -791,7 +791,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Delete chore"
        }
       ],
       "tap": false
@@ -842,7 +843,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Delete chore"
        }
       ],
       "tap": false

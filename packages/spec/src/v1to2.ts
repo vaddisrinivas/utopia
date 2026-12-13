@@ -104,8 +104,8 @@ const exact = (kv: Record<string, string>) => {
     && (h === undefined ? m === undefined : /^\d+$/.test(h) && +h < 24 && (m === undefined || (/^\d+$/.test(m) && +m < 60))) && (md === undefined || (md === "1" && f === "MONTHLY"));
 };
 const scheduleIn = (e: unknown) => unraw(e, (y) => {
-  const { run, rrule } = y as { run: string; rrule: string }, kv = Object.fromEntries(rrule.split(";").map((p) => p.split("=")));
-  if (!exact(kv)) return y; // kept as written: v1 would run it some other way (BYMONTHDAY=15 on the 1st), so it stays a rule v1 refuses (check(): "schedule N")
+  const { run, rrule } = y as { run: string; rrule: string }, parts = rrule.split(";").map((p) => p.split("=")), kv = Object.fromEntries(parts);
+  if (new Set(parts.map(([k]) => k)).size !== parts.length || !exact(kv)) return y; // a part given twice is not read as the last one // kept as written: v1 would run it some other way (BYMONTHDAY=15 on the 1st), so it stays a rule v1 refuses (check(): "schedule N")
   const pad = (n: unknown) => String(n).padStart(2, "0");
   return JSON.parse(JSON.stringify({ run, every: Object.keys(FREQ).find((k) => FREQ[k] === kv.FREQ), at: kv.BYHOUR === undefined ? undefined : `${pad(kv.BYHOUR)}:${pad(kv.BYMINUTE ?? 0)}`, days: kv.BYDAY?.split(",").map((d: string) => DAY3[WEEKDAY.indexOf(d.toLowerCase())]) }));
 });

@@ -154,7 +154,7 @@ export const Section = ({ title, bare, children }: { title?: string; bare?: bool
   );
 
 /** A layer over the dimmed screen; tapping outside or Back closes it. `panel` sets the content on a card. */
-export const Sheet = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => <SheetBody open={open} onClose={onClose} panel={panel}>{children}</SheetBody>;
+export const Sheet = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => open ? <SheetBody open={open} onClose={onClose} panel={panel}>{children}</SheetBody> : null; // unmounted at once: a fading-out Modal keeps its focus trap (and takes focus back) for ~250 ms, eating what's typed next
 const SheetBody = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => (
   <Modal transparent visible={open} animationType={useReduceMotion() ? "none" : "fade"} onRequestClose={onClose}>
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: s(6) }}>
@@ -180,7 +180,7 @@ const Asking = ({ ask, onYes, onNo }: { ask: Ask; onYes: () => void; onNo: () =>
 /** A name to type before the action runs (New folder, Rename): `value` to start from, the button's label, and what gets the name. */
 type Naming = { value?: string; yes: string; onName: (name: string) => void };
 /** One row: a Material `icon` (or `left`, e.g. an app's Icon); `ask` confirms first and `name` asks for a name, both on the same sheet; `onLongPress` for a row that has its own menu; `group` heads a run of rows (a folder's tools by kind). */
-export type MenuItem = { label: string; onPress?: () => void; icon?: string; left?: ReactNode; danger?: boolean; ask?: Ask; name?: Naming; onLongPress?: () => void; group?: string };
+export type MenuItem = { label: string; a11y?: string; onPress?: () => void; icon?: string; left?: ReactNode; danger?: boolean; ask?: Ask; name?: Naming; onLongPress?: () => void; group?: string };
 const Name = ({ label, name, onDone, onNo }: { label: string; name: Naming; onDone: (n: string) => void; onNo: () => void }) => {
   const [v, setV] = useState(name.value ?? ""), ok = !!v.trim();
   return (
@@ -209,7 +209,7 @@ export function Menu({ open, onClose, items, title }: { open: boolean; onClose: 
           <ScrollView style={{ maxHeight: tall }} contentContainerStyle={{ gap: s(1) }}>
             {rows.map((m, i) => [
               m.group && m.group !== rows[i - 1]?.group ? <Text key={`g${i}`} style={{ color: c.muted, fontFamily: f, fontSize: t.sm, marginTop: i ? s(2) : 0 }}>{m.group}</Text> : null,
-              <Pressable key={`${i}${m.label}`} role="button" accessibilityLabel={m.label} onPress={() => (m.ask || m.name ? setStep(m) : (close(), m.onPress?.()))} {...held(m.onLongPress)}
+              <Pressable key={`${i}${m.label}`} role="button" accessibilityLabel={m.a11y ?? m.label} onPress={() => (m.ask || m.name ? setStep(m) : (close(), m.onPress?.()))} {...held(m.onLongPress)}
                 style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(3), minHeight: 44, opacity: pressed ? 0.7 : 1, ...(m.danger && i > 0 && !rows[i - 1].danger && { borderTopWidth: 1, borderTopColor: c.border, marginTop: s(2), paddingTop: s(2) }) })}>
                 {m.left ?? (m.icon ? <View style={{ width: 28, alignItems: "center" }}>{glyph(m.icon, 20, m.danger ? c.danger : c.muted)}</View> : null) /* as wide as an app's icon, so every label lines up */}
                 <Text numberOfLines={1} style={{ flexShrink: 1, color: m.danger ? c.danger : c.text, fontFamily: f, fontSize: t.lg }}>{m.label}</Text>

@@ -339,7 +339,7 @@ usual_del button={"id":"u1","name":"Milk"} toast=["Milk is no longer a usual"]
   /view/usuals = [{"aisle":"Produce","id":"u2","n":7,"name":"Bananas","…#c29515fd8c
   headless ok "Sample is no longer a usual" #67e19d7b69
 
-## expressions ×109
+## expressions ×110
 {"@call":"add","args":{"a":{"@call":"first…#c6cd9e3b1d → 10
 {"@call":"add","args":{"a":{"@call":"first…#4dcfe7f4b9 → 10
 {"@call":"add","args":{"a":{"@call":"first…#557d7b897c → 3
@@ -377,6 +377,7 @@ usual_del button={"id":"u1","name":"Milk"} toast=["Milk is no longer a usual"]
 {"@call":"formatString","args":{"value":"${name}"}} → ""
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"+ ${name}"}} → "+ "
+{"@call":"formatString","args":{"value":"A…#d23d8f09e5 → "Add  to the list"
 {"@call":"formatString","args":{"value":"Add ${name}"}} → "Add "
 {"@call":"formatString","args":{"value":"P…#27b574e06a → "Photo of "
 {"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "

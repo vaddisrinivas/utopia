@@ -2011,7 +2011,8 @@
           }
          }
         }
-       }
+       },
+       "a11y": "Watered today"
       },
       "actions": [
        {
@@ -2040,7 +2041,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Fed today"
        }
       ],
       "tap": false
@@ -2085,7 +2087,8 @@
           }
          }
         }
-       }
+       },
+       "a11y": "Watered today"
       },
       "actions": [
        {
@@ -2114,7 +2117,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Fed today"
        }
       ],
       "tap": false
@@ -2183,7 +2187,8 @@
           }
          }
         }
-       }
+       },
+       "a11y": "Watered today"
       },
       "actions": [
        {
@@ -2212,7 +2217,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Fed today"
        }
       ],
       "tap": false
@@ -2366,7 +2372,8 @@
           }
          }
         }
-       }
+       },
+       "a11y": "Watered today"
       },
       "actions": [
        {
@@ -2395,7 +2402,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Fed today"
        }
       ],
       "tap": false

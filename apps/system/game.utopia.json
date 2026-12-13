@@ -4,9 +4,9 @@
   "description": "A game's permission screen: who made it, whether it is reviewed, and what it would like to do. The game itself runs in a sealed frame.",
   "utopia": {
     "id": "sys-game",
-    "capabilities": ["game", "game.go", "game.remove"],
+    "capabilities": ["game", "game.go", "game.remove", "nav.home"],
     "icon": "🎮",
-    "actions": {"start": [{"op": "native", "name": "sys.game.go"}], "remove": [{"op": "native", "name": "sys.game.remove"}]}
+    "actions": {"start": [{"op": "native", "name": "sys.game.go"}], "remove": [{"op": "native", "name": "sys.game.remove"}], "home": [{"op": "native", "name": "sys.nav.home"}]}
   },
   "messages": [
     {
@@ -16,7 +16,10 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {},
         "components": [
-          {"id": "root", "component": "Page", "children": ["wait", "entry"]},
+          {"id": "root", "component": "Page", "children": ["wait", "lost", "entry"]},
+          {"id": "lost", "component": "Column", "children": {"componentId": "lostBtn", "path": "/$sys/game/lost"}},
+          {"id": "lostBtn", "component": "Button", "child": "lostText", "action": {"event": {"name": "home"}}},
+          {"id": "lostText", "component": "Text", "text": "Go to Home"},
           {"id": "wait", "component": "Column", "children": {"componentId": "waitText", "path": "/$sys/game/wait"}},
           {"id": "waitText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "entry", "component": "Column", "children": {"componentId": "body", "path": "/$sys/game/entry"}},

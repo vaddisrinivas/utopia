@@ -1085,7 +1085,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "+1 towards the goal"
        }
       ],
       "tap": false

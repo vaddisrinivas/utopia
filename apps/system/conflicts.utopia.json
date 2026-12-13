@@ -38,7 +38,7 @@
             "component": "List",
             "children": {"path": "/$sys/conflicts/open"},
             "item": {"title": "title", "sub": "sub"},
-            "primary": {"label": "Compare and choose", "action": {"event": {"name": "review", "context": {"id": {"@path": "id"}}}}}
+            "primary": {"label": "Compare and choose", "action": {"event": {"name": "review", "context": {"id": {"@path": "id"}}}}, "a11y": {"@path": "label"}}
           },
           {"id": "doneHead", "component": "Column", "children": {"componentId": "doneTitle", "path": "/$sys/conflicts/anyDone"}},
           {"id": "doneTitle", "component": "Text", "variant": "caption", "text": "Settled recently"},
@@ -47,7 +47,7 @@
             "component": "List",
             "children": {"path": "/$sys/conflicts/done"},
             "item": {"title": "text"},
-            "actions": [{"label": "Undo", "action": {"event": {"name": "undo", "context": {"id": {"@path": "id"}}}}}]
+            "actions": [{"label": "Undo", "action": {"event": {"name": "undo", "context": {"id": {"@path": "id"}}}}, "a11y": {"@path": "label"}}]
           }
         ]
       }

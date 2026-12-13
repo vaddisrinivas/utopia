@@ -1101,7 +1101,7 @@ wk_prev button={}
   /view/wk0 = "2026-03-02"
   headless ok "Done" #1ff25f1ae8
 
-## expressions ×331
+## expressions ×334
 {"@call":"add","args":{"a":{"@call":"add",…#0909cb455a → 0
 {"@call":"add","args":{"a":{"@call":"lengt…#29550f8ba7 → 1
 {"@call":"add","args":{"a":{"@call":"lengt…#f623d0fdfb → 14
@@ -1234,6 +1234,7 @@ wk_prev button={}
 {"@call":"formatString","args":{"value":"A…#e2584d1f2b → "Average 0 kcal a day"
 {"@call":"formatString","args":{"value":"C…#6f96f8a1ed → "Carbs 0 of 230 g"
 {"@call":"formatString","args":{"value":"C…#68ffb2b5ba → "Carbs 0 of 230 g"
+{"@call":"formatString","args":{"value":"Choose ${name}"}} → "Choose "
 {"@call":"formatString","args":{"value":"C…#d30bb526cf → "Chosen: ****"
 {"@call":"formatString","args":{"value":"E…#e09115da60 → "Estimate the calories and macros of this meal…#ce05375742
 {"@call":"formatString","args":{"value":"F…#78d0fa8784 → "Fat 0 of 65 g"
@@ -1246,6 +1247,7 @@ wk_prev button={}
 {"@call":"formatString","args":{"value":"L…#19e005dcd5 → "Logged "
 {"@call":"formatString","args":{"value":"L…#d21be646fa → "Logged 2 serving(s) of "
 {"@call":"formatString","args":{"value":"M…#c65b8c2ee9 → "My pantry: Eggs, Baby spinach, Greek yogurt, …#1549e6d65e
+{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
 {"@call":"formatString","args":{"value":"O…#7829df27e9 → "Out of : added to shopping"
 {"@call":"formatString","args":{"value":"P…#e4fecff485 → "Photo of "
 {"@call":"formatString","args":{"value":"P…#c2b4b16566 → "Protein 0 of 120 g"
@@ -1367,6 +1369,7 @@ wk_prev button={}
 {"@call":"not","args":{"value":{"@call":"i…#98742f1abe → true
 {"@call":"not","args":{"value":{"@call":"i…#01b7693947 → false
 {"@call":"not","args":{"value":{"@call":"i…#14b56a6e5c → false
+{"@call":"not","args":{"value":{"@call":"i…#39e19eca72 → false
 {"@call":"not","args":{"value":{"@path":"/$event/fav"}}} → true
 {"@call":"not","args":{"value":{"@path":"/sel/fav"}}} → true
 {"@call":"not","args":{"value":{"@path":"/view/thisWeek"}}} → false

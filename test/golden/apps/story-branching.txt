@@ -77,8 +77,8 @@ newer data kept: 2
             Text#sc_n text="**a1** The lantern"
             Text#sc_t text="You find a lantern on the old bridge. It flickers as …#a8aca6e8ab variant="caption"
         … 4 more rows #1f30e6238f
-      primary "Remove" action=delScene{"id":"a1"}
       action "Edit" action=editScene{"id":"a1"}
+      action "Remove" action=delScene{"id":"a1"}
     Text#sc_h text="### Scene"
     TextField#sc_title label="Title" value=∅
     TextField#sc_text label="What happens" value=∅ variant="longText"
@@ -99,7 +99,7 @@ newer data kept: 2
         Row#chr align="center"
           Text#chr_t text="a1 → a2: Take it" variant="caption" weight=1
         … 6 more rows #c967e66e34
-      primary "Remove" action=delChoice{"id":"a1-1"}
+      action "Remove" action=delChoice{"id":"a1-1"}
 
 ## actions
 branch button={} toast=["Branched: the first session is untouched"]

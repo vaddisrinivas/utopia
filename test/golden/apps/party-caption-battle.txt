@@ -81,7 +81,7 @@ newer data kept: 2
       rows /prompts ×8
         item title=["Caption this: a cat in a boardroom, looking at the budget."]
         … 7 more rows #51f0419b68
-      primary "Remove" action=delPrompt{"id":"1"}
+      action "Remove" action=delPrompt{"id":"1"}
     TextField#pr_text label="New prompt" value=""
     Button#pr_save action=savePrompt{} variant="primary"
       Text#pr_save_t text="Add prompt"

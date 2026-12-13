@@ -2,7 +2,7 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import type { UtopiaPackage } from "./package";
-import { majorOf, v1to2 } from "../../packages/spec/src/v1to2";
+import { majorOf, v1to2, v2to1 } from "../../packages/spec/src/v1to2";
 
 /**
  * Publisher signatures. A signed package carries {"signature": {"key", "sig", "keys"?}} over its canonical JSON (signature left out).
@@ -21,8 +21,20 @@ export const fileOf = (compiled: object, file: object) => void files.set(compile
 /** A runtime-shaped (v1) object that was never recorded is taken as the spec 2 file it was published as (v1to2 gives back exactly what v2to1 was given). */
 const asFile = (v: object): object => { const a = v as { utopia?: unknown; messages?: unknown }; return a.utopia && typeof a.utopia === "object" && Array.isArray(a.messages) && majorOf(a) === "1" ? v1to2(a as never) : v; };
 const bare = ({ signature: _, cosigs: __, ...v }: { signature?: unknown; cosigs?: unknown }) => new TextEncoder().encode(canon(v));
-/** The byte forms a signature on `v` may be over, most exact first: the recorded file, or `v` as held; then (a v1 object only) the spec 2 file it converts to. Signing uses the last. */
-const bodies = (v: object) => { const held = files.get(v) ?? v, conv = asFile(held); return held === conv ? [bare(held)] : [bare(held), bare(conv)]; };
+/** `utopia.rev` is derived from the file, never part of what a publisher signs: a copy that carries one (an installed catalog app, a restored one) verifies on the same bytes as the file without it. */
+const noRev = (v: object): object => { const u = (v as { utopia?: unknown }).utopia; if (!u || typeof u !== "object" || !("rev" in u)) return v; const { rev: _, ...rest } = u as { rev?: unknown }; return { ...v, utopia: rest }; };
+const sameJson = (a: unknown, b: unknown) => canon(a) === canon(b);
+/**
+ * The byte forms a signature on `v` may be over, most exact first: the recorded file, or `v` as held (each with and without a rev); then, for a runtime-shaped (v1) object only,
+ * the spec 2 file it converts to, and only when `v` is exactly what compiling that file gives back. A spec 1 file that merely converts to the same spec 2 file (a `path` added to a `set`
+ * op, say) is a different file and does not verify as the signed one. Signing uses the last.
+ */
+const bodies = (v: object) => {
+  const held = files.get(v) ?? v, conv = files.has(v) ? held : asFile(held);
+  const forms = [held, noRev(held)];
+  if (conv !== held && sameJson(v2to1(noRev(conv) as never), noRev(held))) forms.push(conv, noRev(conv));
+  return forms.map(bare);
+};
 const body = (v: object) => bodies(v).at(-1)!;
 /** Content revision: the first 12 hex of sha256 over the app as authored (no rev, no signature). Equal revs = same app. */
 export const revOf = (file: object) => { const { signature: _, cosigs: __, ...pkg } = file as { signature?: unknown; cosigs?: unknown; utopia?: { rev?: unknown } }; const { rev: ___, ...utopia } = pkg.utopia ?? {}; return bytesToHex(sha256(new TextEncoder().encode(canon({ ...pkg, utopia })))).slice(0, 12); };

@@ -98,6 +98,14 @@ describe("keyboard shortcuts", () => {
     expect(go.back).toHaveBeenCalledTimes(1);
   });
 
+  it("an Escape something already handled (a list clearing its selection) doesn't also go back", () => {
+    const e = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    document.addEventListener("keydown", (k) => k.preventDefault(), { once: true });
+    document.body.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(true);
+    expect(go.back).not.toHaveBeenCalled();
+  });
+
   it("Escape leaves an open sheet or menu to close itself", () => {
     const sheet = Object.assign(document.createElement("div"), { role: "dialog" });
     sheet.setAttribute("aria-modal", "true");

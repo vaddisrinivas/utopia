@@ -77,8 +77,8 @@ newer data kept: 2
             Text#sc_n text="**m1** The empty plate"
             Text#sc_t text="The birthday cake is gone. Three people were in the k…#64c3f9d324 variant="caption"
         … 6 more rows #3e5263d897
-      primary "Remove" action=delScene{"id":"m1"}
       action "Edit" action=editScene{"id":"m1"}
+      action "Remove" action=delScene{"id":"m1"}
     Text#sc_h text="### Scene"
     TextField#sc_title label="Title" value=∅
     TextField#sc_text label="What happens" value=∅ variant="longText"
@@ -99,7 +99,7 @@ newer data kept: 2
         Row#chr align="center"
           Text#chr_t text="m1 → m2: Question Dana" variant="caption" weight=1
         … 11 more rows #fe1205b4a1
-      primary "Remove" action=delChoice{"id":"m1-1"}
+      action "Remove" action=delChoice{"id":"m1-1"}
 
 ## actions
 branch button={} toast=["Branched: the first session is untouched"]

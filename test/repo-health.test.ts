@@ -108,15 +108,22 @@ describe("hardening flags", () => {
 });
 
 describe("scripts/scan-release.sh", () => {
+  const PK = ["PRIVATE", "KEY"].join(" "); // built here, so a secret scanner reading this file finds no key
   const run = (...a: string[]) => spawnSync("bash", ["scripts/scan-release.sh", ...a], { encoding: "utf8" });
   const tmp = () => mkdtempSync(join(tmpdir(), "scan-"));
   it("passes a clean tree, fails on a source map, a sourceMappingURL, a keystore and a private key", () => {
     const ok = tmp(); writeFileSync(join(ok, "a.js"), "console.log(1)");
     expect(run(ok).status).toBe(0);
-    const cases: Record<string, [string, string]> = { map: ["a.js.map", "{}"], url: ["b.js", "//# sourceMappingURL=b.js.map"], jks: ["up.jks", "x"], pem: ["k.txt", "-----BEGIN PRIVATE KEY-----\nabc"] };
+    const cases: Record<string, [string, string]> = { map: ["a.js.map", "{}"], url: ["b.js", "//# sourceMappingURL=b.js.map"], jks: ["up.jks", "x"], pem: ["k.txt", `-----BEGIN ${PK}-----`+"\nabc"], css: ["c.css", "a{}\n/*# sourceMappingURL=c.css.map */"], jspem: ["k.js", `const k="-----BEGIN RSA ${PK}-----\\nMIIE\\n-----END RSA ${PK}-----";`] };
     for (const [name, [file, body]] of Object.entries(cases)) {
       const d = tmp(); writeFileSync(join(d, file), body);
       expect(run(d).status, name).toBe(1);
+    }
+  });
+  it("fails closed: no input, a missing path, a broken archive and an unknown kind are findings, not 'clean'", () => {
+    const d = tmp(); writeFileSync(join(d, "bad.tar.gz"), "not a tarball"); writeFileSync(join(d, "bad.zip"), "not a zip"); writeFileSync(join(d, "x.bin"), "x");
+    for (const a of [[], [join(d, "missing")], [join(d, "bad.tar.gz")], [join(d, "bad.zip")], [join(d, "x.bin")]]) {
+      const r = run(...a); expect(r.status, a.join()).toBe(1); expect(r.stdout).not.toContain("clean");
     }
   });
 });
@@ -147,5 +154,26 @@ describe("CI and release split", () => {
   it("the web app is built once per run and shared by artifact", () => {
     expect(ci).toMatch(/name: web\n/);
     expect(read(".github/workflows/devices.yml")).toContain("inputs.web_built");
+  });
+});
+
+describe("release and device workflow mechanics", () => {
+  it("the device steps run every device and fail at the end (`|| x=1`, never `cmd; x=$?` under bash -e)", () => {
+    expect(read(".github/workflows/devices.yml")).not.toMatch(/; [a-z]=\$\?/);
+    expect(read(".github/workflows/devices.yml")).toMatch(/ios\.sh --device "iPad[^\n]*\|\| b=1/);
+  });
+  it("a release builds with the tools commit its tag's CI run pinned, not the tools branch as it is now", () => {
+    const rel = read(".github/workflows/release.yml"), ci = parse(read(".github/workflows/ci.yml")) as { jobs: Record<string, { needs?: unknown }> };
+    expect(rel).toContain("gh run download");
+    expect(rel).toContain("tools-sha");
+    expect(rel).not.toMatch(/fetch[^\n]*origin tools/);
+    expect(read(".github/workflows/ci.yml")).toContain("name: tools-sha");
+    for (const j of ["static", "test", "coverage", "dataloss", "web", "e2e", "apps"]) expect(JSON.stringify(ci.jobs[j].needs), j).toContain("pin");
+  });
+  it("mirror.sh refuses foreign commits on main, reads the latest snapshot and never skips its checks", () => {
+    const m = read("scripts/mirror.sh");
+    expect(m).toContain("MIRROR_ALLOW_FOREIGN");
+    expect(m).toMatch(/--grep='\^Mirror-Of: /);
+    expect(m).not.toMatch(/if \[ "\$\(git rev-parse HEAD\)" = [^\n]*; then\n\s*for c in/);
   });
 });

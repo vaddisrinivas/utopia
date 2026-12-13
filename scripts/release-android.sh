@@ -26,8 +26,9 @@ mkdir -p "$OUT"
   "ORG_GRADLE_PROJECT_android.injected.signing.store.password=$ANDROID_KEYSTORE_PASSWORD" \
   "ORG_GRADLE_PROJECT_android.injected.signing.key.alias=$ANDROID_KEY_ALIAS" \
   "ORG_GRADLE_PROJECT_android.injected.signing.key.password=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" \
-  ./gradlew --no-daemon bundleRelease assembleRelease)
+  ./gradlew --no-daemon ${ANDROID_TASKS:-bundleRelease assembleRelease}) # ANDROID_TASKS=assembleRelease: the APK only (no Play bundle)
 NAME=$(node -p "require('./brand.json').name") # who this build is (brand.json)
-cp android/app/build/outputs/bundle/release/app-release.aab "$OUT/$NAME.aab"
+A=android/app/build/outputs/bundle/release/app-release.aab; [ ! -f "$A" ] || cp "$A" "$OUT/$NAME.aab"
 cp android/app/build/outputs/apk/release/app-release.apk "$OUT/$NAME.apk"
+W=android/wear/build/outputs/apk/release/wear-release.apk; [ -f "$W" ] && cp "$W" "$OUT/$NAME-wear.apk" # the Wear OS app (plugins/wear), same key
 echo "$OUT/$NAME.aab and $NAME.apk, signed with your upload key"

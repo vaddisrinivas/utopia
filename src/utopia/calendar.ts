@@ -69,7 +69,7 @@ const OLD: Record<string, Rule["freq"]> = { day: "DAILY", week: "WEEKLY", month:
 /** An RRULE ("FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10", with or without "RRULE:") as a Rule, or null. UNTIL keeps its date. Parsed by rrule. */
 export function parseRule(text: unknown): Rule | null {
   const s = str(text).trim().replace(/^RRULE:/i, "").toUpperCase();
-  if (!s) return null;
+  if (!s || ((n) => new Set(n).size !== n.length)(s.split(";").map((p) => p.split("=")[0]))) return null; // a part given twice (two FREQ=) is invalid, not "the last one wins"
   let o: Partial<Options>;
   try { o = RRule.parseString(s); } catch { return null; }
   const freq = RRule.FREQUENCIES[o.freq ?? -1] as Rule["freq"] | undefined, many = <T,>(v: T | T[] | null | undefined) => (v == null ? [] : Array.isArray(v) ? v : [v]);

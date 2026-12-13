@@ -29,10 +29,10 @@ const MAX_TEMPLATE_ITEMS = 500;
 export type NodeApi = {
   surfaceId: string;
   componentId: string;
-  resolve(value: unknown): unknown;
-  string(value: unknown): string;
+  resolve(value: unknown, row?: { path: unknown; index: number }): unknown;
+  string(value: unknown, row?: { path: unknown; index: number }): string;
   number(value: unknown): number | undefined;
-  bool(value: unknown): boolean;
+  bool(value: unknown, row?: { path: unknown; index: number }): boolean;
   child(id: unknown): ReactNode;
   /** The component type of a component id on this surface (Button, Text…): what a row of them is. */
   kind(id: unknown): string | undefined;
@@ -119,7 +119,8 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     locale: ctx.locale,
   };
   const chain = [...ancestors, id];
-  const resolve = (v: unknown) => tryEvaluate(v, evalCtx);
+  const inRow = (row?: { path: unknown; index: number }): EvalContext => { const at = typeof (row?.path as { "@path"?: unknown } | undefined)?.["@path"] === "string" ? resolvePath((row!.path as { "@path": string })["@path"], scope.base) : undefined; return at ? { ...evalCtx, scope: { base: [...at, String(row!.index)], index: row!.index, parent: scope } } : evalCtx; };
+  const resolve = (v: unknown, row?: { path: unknown; index: number }) => tryEvaluate(v, inRow(row));
   const renderChild = (childId: unknown, childScope: Scope = scope, key?: string | number) =>
     typeof childId === "string" ? (
       <Node key={key ?? childId} id={childId} scope={childScope} ancestors={chain} parentType={def.component} />
@@ -129,12 +130,12 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     surfaceId: surface.id,
     componentId: id,
     resolve,
-    string: (v) => toDisplayString(resolve(v)),
+    string: (v, row) => toDisplayString(resolve(v, row)),
     number: (v) => {
       const n = Number(resolve(v));
       return v === undefined || Number.isNaN(n) ? undefined : n;
     },
-    bool: (v) => toBoolean(resolve(v)),
+    bool: (v, row) => toBoolean(resolve(v, row)),
     child: (childId) => renderChild(childId),
     kind: (childId) => (typeof childId === "string" ? surface.components[childId]?.component : undefined),
     def: (childId) => (typeof childId === "string" ? surface.components[childId] : undefined),
@@ -159,8 +160,7 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     },
     dispatch(action, row) {
       try {
-        const at = typeof (row?.path as { "@path"?: unknown } | undefined)?.["@path"] === "string" ? resolvePath((row!.path as { "@path": string })["@path"], scope.base) : undefined;
-        const result = resolveAction(action, { surface, componentId: id }, at ? { ...evalCtx, scope: { base: [...at, String(row!.index)], index: row!.index, parent: scope } } : evalCtx);
+        const result = resolveAction(action, { surface, componentId: id }, inRow(row));
         if (result.kind === "event") ctx.onAction?.(result.message, surface);
       } catch (cause) {
         ctx.onError?.({ code: "EXPRESSION_ERROR", message: (cause as Error).message, surfaceId: surface.id, path: `/components/${id}/action` });

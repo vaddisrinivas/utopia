@@ -93,8 +93,10 @@ jobs:
       - run: xcrun simctl list devicetypes | grep -E "iPhone 17 Pro Max|iPad Pro 13" || true
       - name: iPhone and iPad
         run: |
-          scripts/devices/ios.sh --device "iPhone 17 Pro Max"; a=$?
-          scripts/devices/ios.sh --device "iPad Pro 13-inch (M5)"; b=$?
+          # bash -e stops at a failing command: `|| x=1` lets every device run, then the step fails if any did
+          a=0; b=0
+          scripts/devices/ios.sh --device "iPhone 17 Pro Max" || a=1
+          scripts/devices/ios.sh --device "iPad Pro 13-inch (M5)" || b=1
           exit $((a | b))
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
@@ -184,8 +186,9 @@ jobs:
         run: |
           node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 &
           for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && break; sleep 1; done
-          npx tsx scripts/parity-web.mts; a=$?
-          b=0; if [ "$BROWSER" = msedge ]; then npx tsx scripts/screens.mts; b=$?; fi
+          a=0; b=0 # `|| x=1` keeps going past a failure (bash -e would stop at the first and skip the rest)
+          npx tsx scripts/parity-web.mts || a=1
+          if [ "$BROWSER" = msedge ]; then npx tsx scripts/screens.mts || b=1; fi
           exit $((a | b))
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

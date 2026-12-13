@@ -199,6 +199,16 @@ describe("the page", () => {
     await p.press("toggle", { what: "grant", on: false });
     expect(library.granted("tiny")).toBe(false);
   });
+  it("People: the Your name field is its own value (editable), and Start sharing shares under it, not under the app's name", async () => {
+    library.install(make());
+    const share = vi.spyOn(library, "share").mockResolvedValue({} as never), p = page("tiny");
+    p.rt.write("/me", "Ann");
+    p.rt.write("/relay", "http://pi:8787");
+    expect(p.rt.data.me).toBe("Ann");
+    await p.press("start");
+    expect(share).toHaveBeenCalledWith("tiny", "http://pi:8787", "Ann");
+    share.mockRestore();
+  });
   it("asks before it resets or removes", async () => {
     library.install(make());
     library.save("tiny", { notes: [{ id: "a" }] });

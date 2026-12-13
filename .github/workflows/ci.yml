@@ -12,10 +12,28 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }} # a newer push to a PR replaces the run; a run on main is never cancelled, since a release needs it to finish
 env:
-  TOOLS: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev # the tools' source and tests live on the `tools` branch: laid over this checkout
+  # Every job lays over the SAME tools commit: the `pin` job resolves the branch once, the jobs get it as TOOLS_SHA, and the pin is uploaded as the
+  # `tools-sha` artifact, which release.yml reads back for the tag's commit, so a release is built with exactly the tools this CI run tested.
+  TOOLS: git fetch --depth 1 origin "${TOOLS_SHA:-tools}" && TOOLS_REF=FETCH_HEAD npm run tools:dev # the tools' source and tests live on the `tools` branch: laid over this checkout
 jobs:
+  pin:
+    name: pin tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: "${{ steps.p.outputs.sha }}"
+    steps:
+      - id: p
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/tools" --jq .sha) || { echo "::error::no tools branch"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"; echo "$SHA" > tools-sha
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: tools-sha, path: tools-sha }
   static:
     name: static
+    needs: pin
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -50,6 +68,8 @@ jobs:
   # The unit tests, in four shards on Node 22 and on the newest Node (package.json engines: 22 and up)
   test:
     name: test (node ${{ matrix.node }}, shard ${{ matrix.shard }}/4)
+    needs: pin
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -73,6 +93,8 @@ jobs:
   # corpus and perf-budget tests too (the nightly runs the fuzzers longer, the mutation tests and the 2,000-app perf run: nightly-quality.yml).
   coverage:
     name: coverage
+    needs: pin
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -89,6 +111,8 @@ jobs:
   # Nothing a person made may be lost: sync model, crash and fault injection, upgrades, destructive actions, concurrency, locked apps (docs/maintainer/data-loss-tests.md). Blocks the build.
   dataloss:
     name: data loss
+    needs: pin
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -106,6 +130,8 @@ jobs:
   # browser checks of the device matrix as one artifact, so nothing is built twice.
   web:
     name: web
+    needs: pin
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -138,7 +164,8 @@ jobs:
 
   e2e:
     name: e2e
-    needs: web
+    needs: [web, pin]
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -158,15 +185,15 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ steps.pw.outputs.v }}-all
-      - run: npx playwright install --with-deps chromium webkit firefox
+          key: playwright-${{ steps.pw.outputs.v }}-cw
+      - run: npx playwright install --with-deps chromium webkit
       # The browser checks run against the built app (a static server for dist/), the debug build and a sync relay.
       - name: Browser checks
         run: |
           node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 & npx tsx scripts/relay.mts 8787 &
           for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
           # Each suite runs even if one before it failed, so one push shows every failure; the step fails if any did.
-          # Sharing and the one box run in Chromium, WebKit (Safari's engine: not run on macOS, where it prompts for a keychain item) and Firefox.
+          # Sharing and the one box run in Chromium and WebKit (Safari's engine: not run on macOS, where it prompts for a keychain item).
           bad=""; for s in os-check device-check shell-check tabs-check parity-web screens; do npx tsx scripts/$s.mts || bad="$bad $s"; done # npm run e2e, one by one
           for s in e2e:share e2e:onebox; do npm run $s || bad="$bad $s"; done # every bundled app: the apps job, one browser each, in parallel
           [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
@@ -186,15 +213,16 @@ jobs:
           path: review/screens
           if-no-files-found: ignore
 
-  # Every bundled app opened at two sizes (scripts/apps-check.mts), one browser per job in parallel: the three in a row take longer than e2e's limit.
+  # Every bundled app opened at two sizes (scripts/apps-check.mts), one browser per job in parallel.
   apps:
     name: apps (${{ matrix.browser }})
-    needs: web
+    needs: [web, pin]
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
-    timeout-minutes: 60 # Firefox takes ~45 minutes for every app at two sizes
+    timeout-minutes: 45 # WebKit takes ~30 minutes for every app at two sizes
     strategy:
       fail-fast: false
-      matrix: { browser: [chromium, webkit, firefox] }
+      matrix: { browser: [chromium, webkit] } # supported engines; Firefox runs on demand (--browser firefox)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
@@ -223,7 +251,7 @@ jobs:
   # The device matrix on every push to main (not on pull requests): it reuses this run's `web` artifact for the Windows browsers.
   # The device matrix (devices.yml, ~50 min) runs nightly and on demand, not on every push; a release needs a green run of it on the tagged commit (release.yml).
 
-  # Pull requests only: a Conventional Commits title (release-please reads it from the squash commit), and a fix that comes with a test.
+  # Pull requests only: a Conventional Commits title, and a fix that comes with a test.
   pr:
     name: pr
     if: github.event_name == 'pull_request'
@@ -252,7 +280,7 @@ jobs:
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [static, test, coverage, dataloss, web, e2e, apps, pr]
+    needs: [pin, static, test, coverage, dataloss, web, e2e, apps, pr]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

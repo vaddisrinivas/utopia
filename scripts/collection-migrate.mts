@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import { apply, diff, type Preset } from "../src/utopia/presets";
 
 import { arrays, convert, type C } from "../packages/forge/collection";
+const ref = process.env.BASE_REF ?? "HEAD"; // the commit whose presets and bases are the "before" (the pre-migration catalog when re-running)
 const write = process.argv.includes("--write"), files = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const list = files.length ? files : globSync("apps/**/*.utopia.json");
 const report: string[] = [];
@@ -23,12 +24,12 @@ for (const file of list.sort()) {
     writeFileSync(file, (!text.trimEnd().includes("\n") ? JSON.stringify(app) : indent && text.trimEnd() === JSON.stringify(JSON.parse(text), null, indent) ? JSON.stringify(app, null, indent) : compact(app, { maxLength: 160 })) + end); // keeps the file's style: one line, indented, or compact
   }
 }
-// Presets patch their base by position: expand each against its base as it was (HEAD), move its lists the same way, and write the patch against the new base.
+// Presets patch their base by position: expand each against its base as it was (BASE_REF, default HEAD), move its lists the same way, and write the patch against the new base.
 const swapped = <T,>(v: T, swap: [string, string][]): T => swap.length ? (JSON.parse(JSON.stringify(v), (_, x) => (typeof x === "string" ? swap.reduce((t, [a, b]) => t.split(a).join(b), x) : x)) as T) : v;
 let presets = 0;
 for (const file of files.length ? [] : globSync("apps/presets/*.preset.json").sort()) {
   let preset: Preset, was: string; // both as committed: a second run starts from the same place, so it gives the same result
-  try { preset = JSON.parse(execFileSync("git", ["show", `HEAD:${file}`], { encoding: "utf8" })) as Preset; was = execFileSync("git", ["show", `HEAD:apps/${preset.extends}.utopia.json`], { encoding: "utf8" }); } catch { continue; }
+  try { preset = JSON.parse(execFileSync("git", ["show", `${ref}:${file}`], { encoding: "utf8" })) as Preset; was = execFileSync("git", ["show", `${ref}:apps/${preset.extends}.utopia.json`], { encoding: "utf8" }); } catch { continue; }
   const baseFile = `apps/${preset.extends}.utopia.json`;
   const now = readFileSync(baseFile, "utf8");
   if (was === now) continue; // its base didn't change

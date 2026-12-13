@@ -95,7 +95,7 @@ newer data kept: 2
             Text#cr_n text="**c1** The oldest thing (1)"
             Text#cr_h text="Find the oldest object in the first hall." variant="caption"
         … 3 more rows #0ed07a44f3
-      primary "Remove" action=delClue{"id":"c1"}
+      action "Remove" action=delClue{"id":"c1"}
     Text#c_h text="### New clue"
     TextField#c_title label="Title" value=∅
     TextField#c_hint label="Hint to show" value=∅

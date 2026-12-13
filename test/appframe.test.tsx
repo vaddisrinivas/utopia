@@ -124,4 +124,12 @@ describe("the notes and the screens for an app that can't open", () => {
     press("History");
     expect(nav.push).toHaveBeenCalledWith("/history?id=habits");
   });
+
+  it("an id that isn't on this device is a not-found screen with a way home, not a blank page", async () => {
+    render(<SysApp id="appframe" params={{ id: "no-such-app", part: "gate", gate: "missing" }} />);
+    await settle();
+    expect(screen.getByText("App not found.")).toBeTruthy();
+    press("Go to Home");
+    expect(nav.push).toHaveBeenCalledWith("/");
+  });
 });

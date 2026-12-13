@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
 import { catalogFile, parsePackage } from "../src/utopia/package";
-import { v2to1 } from "../packages/spec/src/v1to2";
+import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
 import { admit, canon, follows, keygen, keyOf, learn, moveNote, recoveryNote, rev, revOf, ring, sign, stolen, verify, type Signed } from "../src/utopia/sign";
 
 const app = (): Signed => JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"));
@@ -73,7 +73,7 @@ describe("the published catalog while it is still spec 1", () => {
   const oldSigned = (f: object, secret = me.secret) => ({ ...f, signature: { key: keyOf(secret), sig: bytesToHex(ed25519.sign(new TextEncoder().encode(canon(f)), hexToBytes(secret))) } }) as Signed;
 
   it("installs when the signature holds on the file as published; the installed copy verifies and keeps its rev", () => {
-    const file = oldSigned(v1()), got = catalogFile(file);
+    const file = oldSigned(v1()), got = catalogFile(file, me.key);
     expect(got.signer).toBe(me.key);
     expect(verify(got.app as Signed)).toBe(me.key);
     expect(admit(got.app as Signed, "")).toBe(me.key);
@@ -81,7 +81,7 @@ describe("the published catalog while it is still spec 1", () => {
   });
   it("refuses an unsigned or altered spec 1 file; a pasted one stays refused", () => {
     expect(() => catalogFile(v1())).toThrow(/old format/);
-    expect(() => catalogFile({ ...oldSigned(v1()), name: "evil" })).toThrow(/old format/);
+    expect(() => catalogFile({ ...oldSigned(v1()), name: "evil" }, me.key)).toThrow(/old format/);
     expect(() => parsePackage(oldSigned(v1()))).toThrow(/old format/);
   });
   it("a spec 2 file is verified on its own bytes, even where converting it and back would not give them", () => {
@@ -90,5 +90,35 @@ describe("the published catalog while it is still spec 1", () => {
     expect(got.signer).toBe(me.key);
     expect(verify(got.app as Signed)).toBe(me.key);
     expect(rev(got.app as Signed)).toBe(revOf(file));
+  });
+  it("a self-signed spec 1 file is refused: only the key that signed the catalog's index may publish spec 1", () => {
+    const thief = keygen(), file = oldSigned(v1(), thief.secret);
+    expect(() => catalogFile(file)).toThrow(/old format/);
+    expect(() => catalogFile(file, me.key)).toThrow(/old format/);
+    expect(catalogFile(file, thief.key).signer).toBe(thief.key);
+  });
+  it("a signed spec 2 file can't be swapped for a spec 1 file that converts to the same spec 2 file", () => {
+    const v1 = JSON.parse(JSON.stringify(v2to1(app() as never))) as Signed & { utopia: { actions: Record<string, unknown[]> } };
+    v1.utopia.actions.zz = [{ set: "/a", to: 1 }];
+    const file = sign(v1to2(v1 as never) as never, me.secret) as Signed; // a publisher signs the spec 2 file
+    expect(verify({ ...v1, signature: file.signature } as Signed)).toBe(me.key); // exactly what compiling the signed file gives
+    v1.utopia.actions.zz = [{ set: "/a", to: 1, path: "/a" }]; // converts to the very same spec 2 file
+    expect(canon(v1to2(v1 as never))).toBe(canon(v1to2({ ...v1, utopia: { ...v1.utopia, actions: { ...v1.utopia.actions, zz: [{ set: "/a", to: 1 }] } } } as never)));
+    expect(verify({ ...v1, signature: file.signature } as Signed)).toBe(false);
+  });
+  it("a rev added after signing is not part of the signature (restore, untrash, history, sync)", () => {
+    const signed = sign(app(), me.secret) as Signed, stored = JSON.parse(JSON.stringify({ ...v2to1(signed as never), signature: signed.signature })) as Signed; // as stored: compiled, no file memory
+    stored.utopia.rev = revOf(signed);
+    expect(verify(stored)).toBe(me.key);
+    expect(admit(parsePackage(stored, false, true) as Signed, "")).toBe(me.key);
+    stored.name = "changed";
+    expect(verify(stored)).toBe(false);
+  });
+  it("spec 2 grants use W3C names: \"location\" is refused so the stored copy keeps verifying", () => {
+    const f = JSON.parse(JSON.stringify(app())) as Record<string, any>;
+    f.permissions = { ...f.permissions, grants: ["location"] };
+    expect(() => parsePackage(f)).toThrow(/geolocation/);
+    f.permissions.grants = ["geolocation"];
+    expect(() => parsePackage(f)).not.toThrow();
   });
 });

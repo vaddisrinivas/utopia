@@ -77,7 +77,11 @@ export function rename(app: unknown, r: Rename): { app: unknown; changes: number
     for (const s of surfaces) if (isObj(s.dataModel) && Array.isArray(s.dataModel[list])) s.dataModel[list].forEach((it) => isObj(it) && key(it));
     walk(u.actions, (o) => { for (const [op, extra] of [["add", "item"], ["patch", "with"]] as const) if (o[op] === `/${list}` && isObj(o[extra])) key(o[extra] as J); });
     const rel = new RegExp(`^${r.from}(?=/|$)`), tpl = new RegExp(`\\$\\{${r.from}(?=[/}])`, "g");
-    for (const l of comps.filter((c) => c.component === "List" && isObj(c.children) && c.children.path === `/${list}`)) { // the row template reads this list's fields by relative path
+    // a computed view built from this list alone (a filter, a sort, a slice of it, and views of those) has this list's rows: its lists read the renamed field too
+    const lists = new Set(Object.keys(isObj(u.lists) ? u.lists : {})), from = new Map<string, Set<string>>(), view = Object.entries(isObj(u.computed) ? u.computed : {});
+    for (let grew = true; grew;) { grew = false; for (const [p, e] of view) { const own = new Set<string>(); for (const m of JSON.stringify(e).matchAll(/(?:"@path":"|\$\{)\/([^"}/]+)([^"}]*)/g)) { const t = `/${m[1]}${m[2]}`; if (lists.has(m[1])) own.add(m[1]); for (const [q, l] of from) if (t === q || t.startsWith(`${q}/`)) l.forEach((x) => own.add(x)); } if (own.size !== (from.get(p)?.size ?? 0)) { from.set(p, own); grew = true; } } }
+    const mine = [...from].filter(([, l]) => l.size === 1 && l.has(list)).map(([p]) => p), feeds = (path: unknown) => path === `/${list}` || (typeof path === "string" && mine.some((p) => path === p || path.startsWith(`${p}/`)));
+    for (const l of comps.filter((c) => c.component === "List" && isObj(c.children) && feeds(c.children.path))) { // the row template reads this list's fields by relative path
       const seen = new Set<unknown>(), sub = (id: unknown) => { const c = comps.find((x) => x.id === id); if (!c || seen.has(id)) return; seen.add(id); walk(c, (o) => { if (typeof o["@path"] === "string" && rel.test(o["@path"] as string)) o["@path"] = hit((o["@path"] as string).replace(rel, r.to)); for (const [k, v] of Object.entries(o)) if (typeof v === "string" && tpl.test(v)) o[k] = hit(v.replace(tpl, `\${${r.to}`)); }); [c.child, ...(Array.isArray(c.children) ? c.children : [])].forEach(sub); };
       sub((l.children as J).componentId);
       if (isObj(l.item)) { // a collection (ADR 0040): its item view, its field names, and its actions read the item by relative path the same way

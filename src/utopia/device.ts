@@ -704,7 +704,7 @@ export const library = {
     if (!p.url) return p;
     // the signature and rev are checked on the file exactly as published (spec 1 or 2), then it is compiled; revOf ignores a claimed rev,
     // so a swapped file can't just claim the listed one. The installed copy keeps that rev, so it matches its listing after a reload.
-    const { app: got, signer, rev: hash } = catalogFile(parseText(await (await fetch(p.url)).text())); // JSON or YAML
+    const { app: got, signer, rev: hash } = catalogFile(parseText(await (await fetch(p.url)).text()), p.by); // JSON or YAML
     if (got.utopia.id !== p.utopia.id || (p.utopia.rev && hash !== p.utopia.rev)) throw new Error("This download doesn't match its listing");
     got.utopia.rev = hash;
     if (p.by && !(signer && (follows(p.by, signer) || follows(signer, p.by)))) throw new Error("This download doesn't match its listing"); // a signed index's apps are its signer's

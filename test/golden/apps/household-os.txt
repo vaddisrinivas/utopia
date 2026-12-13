@@ -355,7 +355,7 @@ newer data kept: 2
             rows /view/shopDoneOn ×1
               Row#r39 align="center"
                 Text#t36 text="### Got it" weight=1
-            primary "Clear got items" action=clear_done{}
+            action "Clear got items" action=clear_done{}
           List#l35 item={"view":"r33"} tap=false
             rows /view/shopDone ×1
               Row#r33 align="center"
@@ -1128,7 +1128,7 @@ use_one args={}
   /ui/c = ∅
   headless ok "Done" #a1bafd137f
 
-## expressions ×223
+## expressions ×232
 {"@call":"add","args":{"a":{"@call":"add",…#1b35b44b94 → 0
 {"@call":"add","args":{"a":{"@call":"max",…#8c355158aa → 5
 {"@call":"add","args":{"a":{"@path":"/ui/w…#a3e4ca2942 → 0
@@ -1236,10 +1236,19 @@ use_one args={}
 {"@call":"formatString","args":{"value":"$…#b1a35c4f2b → " left, you like to keep "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#26e56269ef → "Add  to the shopping list"
+{"@call":"formatString","args":{"value":"Claim ${title}"}} → "Claim "
+{"@call":"formatString","args":{"value":"Edit ${name}"}} → "Edit "
+{"@call":"formatString","args":{"value":"Edit ${title}"}} → "Edit "
+{"@call":"formatString","args":{"value":"E…#9c9f553a65 → "Edit reward "
 {"@call":"formatString","args":{"value":"L…#e66f9a8ffa → "Label ****. Print it, stick it on, and Scan finds it again."
+{"@call":"formatString","args":{"value":"M…#ff47a766f3 → "Mark  done"
 {"@call":"formatString","args":{"value":"Open ${label}"}} → "Open "
+{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
+{"@call":"formatString","args":{"value":"P…#124739bede → "Pass  to the next person"
 {"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "
 {"@call":"formatString","args":{"value":"P…#be6cc7d4ac → "Pin or unpin "
+{"@call":"formatString","args":{"value":"Remove ${name}"}} → "Remove "
 {"@call":"formatString","args":{"value":"c…#9a9ec9f3d7 → "chore-"
 {"@call":"formatString","args":{"value":"c…#34595d6033 → "covered until "
 {"@call":"formatString","args":{"value":"u…#6f5c05503e → "upkeep-"

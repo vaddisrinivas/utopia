@@ -77,8 +77,8 @@ newer data kept: 2
             Text#sc_n text="**t1** A customer is upset"
             Text#sc_t text="A customer says their order is two weeks late and rai…#397c9a13a9 variant="caption"
         … 4 more rows #2e55a7df9d
-      primary "Remove" action=delScene{"id":"t1"}
       action "Edit" action=editScene{"id":"t1"}
+      action "Remove" action=delScene{"id":"t1"}
     Text#sc_h text="### Scene"
     TextField#sc_title label="Title" value=∅
     TextField#sc_text label="What happens" value=∅ variant="longText"
@@ -99,7 +99,7 @@ newer data kept: 2
         Row#chr align="center"
           Text#chr_t text="t1 → t2: Apologise and ask for the order number" variant="caption" weight=1
         … 5 more rows #bcc920ed42
-      primary "Remove" action=delChoice{"id":"t1-1"}
+      action "Remove" action=delChoice{"id":"t1-1"}
 
 ## actions
 branch button={} toast=["Branched: the first session is untouched"]

@@ -4700,6 +4700,12 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Add ${name} to the list"
+        }
        }
       },
       "tap": false

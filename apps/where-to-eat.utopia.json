@@ -911,7 +911,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Remove option"
        }
       ],
       "tap": false

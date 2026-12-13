@@ -42,7 +42,7 @@
             "component": "List",
             "children": {"path": "/$sys/removed/items"},
             "item": {"title": "name", "sub": "sub"},
-            "primary": {"label": "Restore", "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}}}}}
+            "primary": {"label": "Restore", "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}}}}, "a11y": {"@path": "label"}}
           },
           {"id": "emptyRow", "component": "Column", "children": {"componentId": "emptyBtn", "path": "/some"}},
           {"id": "emptyBtn", "component": "Button", "variant": "borderless", "child": "emptyBtnText", "action": {"event": {"name": "empty"}}},

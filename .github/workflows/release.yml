@@ -31,6 +31,7 @@ jobs:
         run: |
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha) || { echo "::error::no tag or commit named $TAG"; exit 1; }
           OK=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" --event push --status success --limit 5 --json databaseId --jq length)
+          RUN=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ "$OK" = 0 ]; then
             echo "::error::$TAG is $SHA, and the CI workflow has no successful run for that commit. Push it to main, wait for CI to pass, then tag again, or dispatch this workflow for the tag."
             exit 1
@@ -40,14 +41,21 @@ jobs:
             echo "::error::$TAG is $SHA, and the device matrix has no successful run for that commit. Run it (gh workflow run devices.yml --ref main, with main at $SHA), wait for it to pass, then tag again."
             exit 1
           fi
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"; echo "ci_run=$RUN" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false, ref: "${{ steps.gate.outputs.sha }}" }
       - name: The tag matches app.json's version
         run: test "$TAG" = "v$(jq -r .expo.version app.json)" || { echo "::error::tag $TAG but app.json says v$(jq -r .expo.version app.json)"; exit 1; }
-      - name: Pin the tools branch commit this release ships
+      # The tools commit is the one the tag's CI run tested, never the tools branch as it is now: ci.yml's `pin` job uploads it as the `tools-sha`
+      # artifact of that run, and this step reads it back. No artifact (expired, or a run from before the pin) fails the release: re-run CI on the commit.
+      - name: Pin the tools branch commit the tag's CI run tested
         id: tools
-        run: git fetch --depth 1 origin tools && echo "sha=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+        env: { GH_TOKEN: "${{ github.token }}", CI_RUN: "${{ steps.gate.outputs.ci_run }}" }
+        run: |
+          gh run download "$CI_RUN" -R "$GITHUB_REPOSITORY" -n tools-sha -D "$RUNNER_TEMP/tools-sha" || { echo "::error::CI run $CI_RUN has no tools-sha artifact: re-run CI for this commit"; exit 1; }
+          T=$(tr -d '[:space:]' < "$RUNNER_TEMP/tools-sha/tools-sha")
+          [[ "$T" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::tools-sha is not a commit id: $T"; exit 1; }
+          echo "sha=$T" >> "$GITHUB_OUTPUT"
 
   web:
     name: web
@@ -75,6 +83,15 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
+      # Compiled native code is kept between releases (ccache, which React Native's CMake uses when present, and Gradle's build cache): the second release on builds much faster
+      - run: sudo apt-get install -y -qq ccache >/dev/null && echo "CCACHE_DIR=$HOME/.cache/ccache" >> "$GITHUB_ENV" && echo "CCACHE_MAXSIZE=6G" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ccache
+            ~/.gradle/caches
+          key: android-native-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: android-native-${{ hashFiles('package-lock.json') }}-
       - name: The upload key (required)
         env: { KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}", KP: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}", KA: "${{ secrets.ANDROID_KEY_ALIAS }}" }
         run: |
@@ -88,16 +105,18 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
           sudo swapoff -a; sudo fallocate -l 16G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile >/dev/null && sudo swapon /mnt/swapfile
           (while sleep 60; do echo "::notice::$(free -m | awk '/Mem/{print "mem used " $3 " of " $2 " MB"} /Swap/{print "swap " $3 " MB"}' | paste -sd' ') · $(df -h / | awk 'NR==2{print "disk free " $4}')"; done) &
-      # Heap comes from plugins/gradle.js; the Kotlin daemon would copy it, so it gets 2 GB. Phones are 64-bit ARM: one architecture, two workers.
-      - run: npx expo prebuild -p android --no-install && printf '\nreactNativeArchitectures=arm64-v8a\norg.gradle.workers.max=2\nkotlin.daemon.jvmargs=-Xmx2g\n' >> android/gradle.properties && scripts/release-android.sh
+      # Heap comes from plugins/gradle.js; the Kotlin daemon would copy it, so it gets 2 GB. Every Android: 64- and 32-bit ARM phones, tablets, TVs and cars, and x86_64 (emulators, Chromebooks); two workers.
+      - run: npx expo prebuild -p android --no-install && printf '\nreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64\norg.gradle.caching=true\norg.gradle.workers.max=2\nkotlin.daemon.jvmargs=-Xmx2g\n' >> android/gradle.properties && scripts/release-android.sh
         env:
+          ANDROID_TASKS: assembleRelease # one APK for every device; no Play bundle until there's a Play account
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      - name: Smoke test the APK and the AAB
+      - name: Smoke test the APK (and the Play bundle, when one is built)
         run: |
-          scripts/smoke-release.sh apk dist-native/android/*.apk "${TAG#v}" "$(jq -r .id brand.json)"
-          scripts/smoke-release.sh aab dist-native/android/*.aab
+          N=$(jq -r .name brand.json)
+          scripts/smoke-release.sh apk "dist-native/android/$N.apk" "${TAG#v}" "$(jq -r .id brand.json)"
+          [ ! -f "dist-native/android/$N.aab" ] || scripts/smoke-release.sh aab "dist-native/android/$N.aab"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: android, path: dist-native/android/*, if-no-files-found: error }
 
@@ -115,6 +134,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         continue-on-error: true
         with: { persist-credentials: false, ref: apps, path: public/catalog }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        continue-on-error: true
+        with: { persist-credentials: false, ref: games, path: public/catalog-games } # the signed games (ADR 0024), so they open offline in the Mac app
       # the tools' signed build rides in the Mac app, so its tools work offline from the start
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         continue-on-error: true
@@ -124,7 +146,7 @@ jobs:
       - name: This repo ships its tool pack (a fork without a tools branch may not)
         run: |
           test -f public/toolpack/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack is missing: no tool would load"; exit 1; }
-      - run: rm -rf public/catalog/.git && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
+      - run: rm -rf public/catalog/.git public/catalog-games/.git && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
       - run: scripts/scan-release.sh dist-mac/*.dmg && scripts/smoke-release.sh dmg dist-mac/*.dmg "${TAG#v}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: mac, path: dist-mac/*.dmg, if-no-files-found: error }
@@ -169,7 +191,7 @@ jobs:
         run: |
           NAME=$(jq -r .name brand.json); V=${TAG#v}; FILE=$(printf '%s' "$NAME" | tr ' ' '-')
           mkdir rel
-          if [ -d out/android ]; then cp out/android/*.apk "rel/$FILE-$V.apk"; cp out/android/*.aab "rel/$FILE-$V.aab"; else echo "::notice::No Android build in this release (ANDROID_RELEASE is not on)"; fi
+          if [ -d out/android ]; then cp "out/android/$NAME.apk" "rel/$FILE-$V.apk"; [ ! -f "out/android/$NAME.aab" ] || cp "out/android/$NAME.aab" "rel/$FILE-$V.aab"; [ ! -f "out/android/$NAME-wear.apk" ] || cp "out/android/$NAME-wear.apk" "rel/$FILE-$V-wear.apk"; else echo "::notice::No Android build in this release (ANDROID_RELEASE is not on)"; fi
           cp out/mac/*.dmg "rel/$FILE-$V-mac.dmg"
           cp out/sbom/sbom.json rel/sbom.json
           DOMAIN=$(jq -r .domain brand.json); REPO=${GITHUB_REPOSITORY#*/}; OWNER=${GITHUB_REPOSITORY%%/*}
@@ -184,7 +206,8 @@ jobs:
           (cd rel && sha256sum -- * > SHA256SUMS)
           cosign sign-blob --yes --bundle rel/SHA256SUMS.sigstore.json rel/SHA256SUMS # keyless: this workflow's identity, logged in Sigstore's public log
           ANDROID="- **Android:** not in this release yet; use the web app on Android (it installs from Chrome's menu)."
-          [ -f "rel/$FILE-$V.apk" ] && ANDROID="- **Android:** \`$FILE-$V.apk\` (allow installs from unknown sources). \`$FILE-$V.aab\` is for Google Play."
+          [ -f "rel/$FILE-$V.apk" ] && ANDROID="- **Android:** \`$FILE-$V.apk\`, one app for every phone, tablet, TV and car (allow installs from unknown sources)."
+          [ -f "rel/$FILE-$V-wear.apk" ] && ANDROID="$ANDROID \`$FILE-$V-wear.apk\` is the Wear OS watch app."
           printf '%s\n' "**$NAME $V**" "" "$ANDROID" \
             "- **Mac:** \`$FILE-$V-mac.dmg\`: drag it to Applications, then right-click › Open the first time." \
             "- **Web:** $SITE" "" "Checksums are in \`SHA256SUMS\`, signed as \`SHA256SUMS.sigstore.json\`; every file has a build attestation. \`sbom.json\` lists every dependency (CycloneDX). \`$FILE-$V-toolpack.tar.gz\` is the tool pack this version shipped with (\`toolpack-compat.json\`). How to verify: docs/maintainer/release.md." > notes.md

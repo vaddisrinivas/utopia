@@ -135,8 +135,8 @@ newer data kept: 2
         Column#column9
           Text#text3 text="Mina Alder"
           Text#text4 text="Owner · mina@fernhill.example · +1 555 0111" variant="caption"
-      primary "Remove contact" action=del_contact{"id":"p1"}
       action "Edit contact" action=edit_contact{"id":"p1"}
+      action "Remove contact" action=del_contact{"id":"p1"}
     Button#button42 variant="borderless" action=new_contact{}
       Text#text41 text="Add contact"
     Text#text43 text="## Deals"
@@ -266,11 +266,11 @@ newer data kept: 2
             Badge#badge4 text="Done" tone="good"
           Text#text6 text="Priya · 2026-11-23 to 2026-12-04 · 16 h · High" variant="caption"
         … 3 more rows #1295cadfc4
-      primary "Delete" action=del_task{"id":"k1"}
       action "Todo" action=set_task{"id":"k1","to":"Todo"}
       action "Doing" action=set_task{"id":"k1","to":"Doing"}
       action "Done" action=set_task{"id":"k1","to":"Done"}
       action "Edit" action=edit_task{"id":"k1"}
+      action "Delete" action=del_task{"id":"k1"}
     Button#button33 variant="borderless" action=edit_project{"id":"j1"}
       Text#text32 text="Edit project"
 
@@ -358,8 +358,8 @@ newer data kept: 2
             Badge#badge15 text="Billable" tone="muted"
           Text#text17 text="2026-12-12 · Kestrel website · 1.5 h" variant="caption"
         … 13 more rows #429cc04b0f
-      primary "Delete" action=del_entry{"id":"e14"}
       action "Edit" action=edit_entry{"id":"e14"}
+      action "Delete" action=del_entry{"id":"e14"}
 
 ## screen billing
   Column#root
@@ -435,7 +435,7 @@ newer data kept: 2
           Text#text7 text="Menu layout"
           Text#text8 text="1 x 900 = 900" variant="caption"
         … 1 more rows #527fb0d97c
-      primary "Remove line" action=del_line{"id":"i2l0"}
+      action "Remove line" action=del_line{"id":"i2l0"}
     Card#card22
       Column#column21
         Text#text14 text="## Add a line"
@@ -555,8 +555,8 @@ newer data kept: 2
         Row#row6 align="center"
           Text#text1 text="USD: 1 per 1 USD" weight=1
         … 4 more rows #e1de2581a6
-      primary "Remove" action=del_rate{"id":"r1"}
       action "Use as base" action=set_base{"code":"USD"}
+      action "Remove" action=del_rate{"id":"r1"}
     TextField#textfield19 label="Code (e.g. AUD)" variant="shortText" value=""
     TextField#textfield20 label="Per 1 USD" variant="number" value=1
     Button#button22 variant="primary" action=add_rate{}

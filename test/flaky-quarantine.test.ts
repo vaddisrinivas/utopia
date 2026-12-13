@@ -23,7 +23,9 @@ describe("quarantine", () => {
       writeFileSync(file, JSON.stringify({ files: list }));
       return spawnSync("npx", ["vitest", "run", "test/quarantine-probe.test.ts"], { env: { ...process.env, PROBE: "1", UTOPIA_QUARANTINE: file }, encoding: "utf8" }).status;
     };
-    expect(run([{ file: "test/quarantine-probe.test.ts", retry: 1 }])).toBe(0);
+    const soon = new Date(Date.now() + 864e5).toISOString().slice(0, 10), past = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    expect(run([{ file: "test/quarantine-probe.test.ts", retry: 1, until: soon }])).toBe(0);
     expect(run([])).not.toBe(0);
+    expect(run([{ file: "test/quarantine-probe.test.ts", retry: 1, until: past }]), "an expired entry is not retried, and fails loudly").not.toBe(0);
   }, 180_000);
 });

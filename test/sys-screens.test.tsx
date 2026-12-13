@@ -116,3 +116,8 @@ it("ai: the One tool switch flips the assistant's mode and opens under More", as
   await s.act("lean");
   expect(library.lean()).toBe(false);
 });
+
+it("game: an unknown id with no entry link says not found with a way home, not Opening… forever", () => {
+  expect(open("game", { id: "no-such-game" }).state()).toMatchObject({ wait: [{ text: "Game not found." }], lost: [{}], entry: [] });
+  expect(open("game", { id: "no-such-game", url: "https://x.test/g.json" }).state()).toMatchObject({ wait: [{ text: "Opening…" }], lost: [] });
+});

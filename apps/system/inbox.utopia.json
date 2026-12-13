@@ -26,7 +26,7 @@
             "component": "List",
             "children": {"path": "/$sys/inbox/conflicts"},
             "item": {"title": "text"},
-            "primary": {"label": "Review", "action": {"event": {"name": "conflicts"}}}
+            "primary": {"label": "Review", "action": {"event": {"name": "conflicts"}}, "a11y": {"@path": "label"}}
           },
           {"id": "clear", "component": "Row", "justify": "end", "children": {"componentId": "clearBtn", "path": "/$sys/inbox/any"}},
           {"id": "clearBtn", "component": "Button", "variant": "borderless", "child": "clearText", "action": {"event": {"name": "clear"}}},

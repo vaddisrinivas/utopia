@@ -259,7 +259,7 @@ who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
   /draft/name = "Ada Lovelace"
   /draft/phone = "+15550100"
 
-## expressions ×53
+## expressions ×55
 {"@call":"add","args":{"a":{"@call":"first…#ddb4333a8c → 0
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"and","args":{"values":[{"@path":…#ca1b582dfe → false
@@ -281,9 +281,11 @@ who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
 {"@call":"formatString","args":{"value":"$…#1847268a71 → " · met "
 {"@call":"formatString","args":{"value":"$…#65bc796cb9 → " · "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"A…#c22306ce67 → "Add  to contacts"
 {"@call":"formatString","args":{"value":"A…#fbaee81fdf → "Added "
 {"@call":"formatString","args":{"value":"B…#a64488eac0 → "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nOR…#83722e746a
 {"@call":"formatString","args":{"value":"H…#573b40e18d → "Hi ,\n\n"
+{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
 {"@call":"formatString","args":{"value":"📇…#94e0621dd2 → "📇 "
 {"@call":"formatString","args":{"value":"📇…#63194ea83e → "📇 Reach out to "
 {"@call":"formatString","args":{"value":"📇…#9d9ffdd688 → "📇 Reach out to "

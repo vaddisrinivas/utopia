@@ -28,7 +28,7 @@ const lost = () => w("Then only this device's own check opens it: Face ID, Touch
 
 provide("appframe", "The frame of an app: its name, how its top bar looks, the ⋯ menu's rows and what each asks first, the notes under the bar (what won't work here, a conflict, who it is shared with, where it was picked up) and the screens for one that can't open; ?id= and part", (p) => {
   const a = library.get(p?.id ?? "");
-  if (!a) return {};
+  if (!a) return p?.part === "gate" ? { gate: [{ loading: one(p.gate === "loading"), missing: one(p.gate === "missing"), gone: [], failed: [] }] } : {}; // an id that isn't on this device still gets its gate screen
   const pkg = localize(a), id = pkg.utopia.id, name = nm(pkg), part = p?.part ?? "head", locked = !!p?.locked, solo = !!p?.one && !locked, pins = library.pinned().includes(id), put = archived().includes(id), now = library.dataState(id), crowd = people(library.sharedBase(id), library.shareOf(id));
   const gate = (k: string) => one(p?.gate === k);
   return {

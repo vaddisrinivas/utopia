@@ -16,7 +16,7 @@ A release does not test: it ships a commit that CI already proved. `release.yml`
 1. Raise `version` in `package.json` and `app.json`, plus `ios.buildNumber` and `android.versionCode`; let CI pass on that commit.
 2. Merge to the code branch (`master` locally, `main` publicly: see the mirror below).
 3. Push a tag `vX.Y.Z` matching `app.json`'s version on that commit. `release.yml` then:
-   - **gate:** fails at once, with the reason, if the commit has no successful CI run or the tag differs from `app.json`'s version; pins the tools branch commit it ships;
+   - **gate:** fails at once, with the reason, if the commit has no successful CI run or the tag differs from `app.json`'s version; uses the tools commit that tag's CI run tested (the `tools-sha` artifact CI's `pin` job uploads), not the `tools` branch as it is now, and fails if that artifact is missing (re-run CI on the commit);
    - builds, in parallel: the web app (deployed to GitHub Pages with the signed catalog from the `apps` branch), the Android APK and AAB (signed with the upload key; the Android job fails if its secrets are missing), the Mac DMG (ad-hoc signed unless a Developer ID is set) and the CycloneDX SBOM;
    - **smoke-tests each artifact** (`scripts/smoke-release.sh`): the APK parses as the right app and version and verifies under signature scheme v2/v3, the AAB is intact, the DMG mounts with the right version and a valid signature, the live site answers with its service worker and tool pack index. Installing and launching on devices was the device matrix's job on CI, for this same commit;
    - scans the files (`scripts/scan-release.sh`), writes `SHA256SUMS` (signed keyless with cosign), attests every file (SLSA), adds the tool pack this version shipped with (`*-toolpack.tar.gz`, `toolpack-compat.json`), and publishes the GitHub release.
@@ -76,7 +76,8 @@ Day-to-day work happens on a local branch with full history. The public reposito
 1. Make a commit whose tree is the code branch's tree and whose parent is the public `main`: `git commit-tree <branch>^{tree} -p origin/main -F message.txt`.
 2. Push that commit to `main` only after the history scan above. Quote the refspec in zsh.
 `scripts/mirror.sh` does steps 1 and 2: it scans the tree (gitleaks, email addresses, brand), lists the local commits since the last snapshot (its `Mirror-Of:` trailer) and, with `--push`, pushes. CI, CodeQL and the security scan run on every snapshot.
-3. A snapshot push does not release anything. The web app and the artifacts update only through a `vX.Y.Z` tag and `release.yml`.
+   The script finds the latest snapshot on `main` (any commit with a `Mirror-Of:` trailer, not just the tip), always runs the static checks (so the branch must be the checked-out one) and refuses when `main` holds commits that are not snapshots, since the next snapshot would erase them: bring such a commit into the branch first (or `MIRROR_ALLOW_FOREIGN=1` to overwrite it on purpose).
+3. A snapshot push does not release anything. The web app and the artifacts update only through a `vX.Y.Z` tag and `release.yml`. Releases are cut by tag only: there is no release-please, because snapshot subjects (`Snapshot abc1234: 3 changes`) are not Conventional Commits, so it never found anything to release; the version is raised by hand (Steps, 1).
 
 The apps catalog is published separately by `scripts/publish.mts` from a machine holding the signing key: [ADR 0016](../decisions/0016-apps-on-their-own-branch.md). Never make a private apps repository public without a deliberate decision.
 

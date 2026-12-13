@@ -245,7 +245,7 @@ share button={} native=[["share","Ada Lovelace — Founder & CEO, Analytical Eng
 snooze args={} toast=["Follow-up moved a week out"]
   headless ok "Follow-up moved a week out" #67e19d7b69
 
-## expressions ×51
+## expressions ×52
 {"@call":"add","args":{"a":{"@call":"first…#ddb4333a8c → 0
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"and","args":{"values":[{"@path":…#9296c5f732 → false
@@ -271,6 +271,7 @@ snooze args={} toast=["Follow-up moved a week out"]
 {"@call":"formatString","args":{"value":"D…#9eefce896e → "Due  · last talked "
 {"@call":"formatString","args":{"value":"H…#66f86873e0 → "Hi ,\n\nGreat meeting you! Here's my card:\nA…#6efdf7921f
 {"@call":"formatString","args":{"value":"M…#dd128874e1 → "Met  · "
+{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
 {"@call":"formatString","args":{"value":"🪪…#2a3860595a → "🪪 Follow up with "
 {"@call":"if","args":{"condition":{"@call"…#cf963deee5 → ["#2563eb40","#7c3aed40"]
 {"@call":"if","args":{"condition":{"@call"…#4633ff5c10 → "Logged"

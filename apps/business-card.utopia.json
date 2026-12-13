@@ -1594,7 +1594,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Open card"
        }
       ]
      },
@@ -1793,7 +1794,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Snooze a week"
        },
        {
         "label": "Open",
@@ -1805,6 +1807,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Open ${name}"
          }
         }
        }

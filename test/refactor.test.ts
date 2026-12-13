@@ -45,6 +45,20 @@ describe("rename (U074)", () => {
     expect(check(out)).toEqual([]);
     expect(lint(out as never).length).toBeLessThanOrEqual(lint(jobs).length);
   });
+  it("follows a collection over a computed view of the list (a filter and sort of it), not one built from other lists", () => {
+    const base = app("ad-spend"), field = Object.keys(base.utopia.lists.campaigns).find((k) => k !== "id" && JSON.stringify(base).includes(`"@path":"${k}"`))!;
+    expect(base.messages[0].createSurface.components.find((c: any) => c.id === "list").children.path).toBe("/view/list"); // reads /campaigns through computed /view/list
+    const reads = (a: unknown) => (JSON.stringify(a).match(new RegExp(`"@path":"${field}"`, "g")) ?? []).length;
+    expect(reads(base)).toBeGreaterThan(0);
+    const { app: out } = rename(base, parseRename(`field:campaigns.${field}=renamedField`));
+    expect(reads(out)).toBe(0); // the item view's reads follow the rename
+    expect(JSON.stringify(out)).toContain('"@path":"renamedField"');
+    // a view that joins two lists has rows of neither: left alone
+    const joined = JSON.parse(JSON.stringify(base)) as any;
+    joined.utopia.lists.other = { id: "text", [field]: "text" };
+    joined.utopia.computed["/view/list"] = { "@call": "concat", args: { a: { "@path": "/campaigns" }, b: { "@path": "/other" } } };
+    expect(reads(rename(joined, parseRename(`field:campaigns.${field}=renamedField`)).app)).toBe(reads(joined));
+  });
   it("refuses what isn't there or is taken", () => {
     expect(() => rename(jobs, parseRename("action:nope=x"))).toThrow(/no action/);
     expect(() => rename(jobs, parseRename("component:c_body=j_body"))).toThrow(/already a component/);

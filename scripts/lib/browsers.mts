@@ -16,7 +16,7 @@ export const flag = (name: string): string | undefined => {
 export const flags = {
   url: flag("url") ?? "http://localhost:8094",
   relay: flag("relay") ?? "http://localhost:8787",
-  browsers: (flag("browser") ?? "chromium,webkit,firefox").split(",").map((s) => s.trim()).filter(Boolean) as Engine[],
+  browsers: (flag("browser") ?? "chromium,webkit") // supported: Chromium (Chrome, Edge, Android) and WebKit (Safari, every iPhone/iPad browser); Firefox on demand with --browser firefox.split(",").map((s) => s.trim()).filter(Boolean) as Engine[],
   only: (flag("only") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   shard: (flag("shard") ?? "1/1").split("/").map(Number) as [number, number],
   workers: Number(flag("workers") ?? 4),

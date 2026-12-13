@@ -228,3 +228,11 @@ describe("calendar chips and the printed agenda", () => {
     expect(t).toMatch(/Monday.*\n\n- 09:00–09:30 Standup\n- All day Holiday · Home\n\n\*\*.*Tuesday.*\n\n- 13:00–14:00 Lunch$/s);
   });
 });
+
+describe("a repeated RRULE part", () => {
+  it("is invalid, not read as the last one", () => {
+    expect(parseRule("FREQ=DAILY;FREQ=WEEKLY")).toBeNull();
+    expect(parseRule("FREQ=WEEKLY;BYDAY=MO;BYDAY=TU")).toBeNull();
+    expect(parseRule("RRULE:FREQ=WEEKLY;BYDAY=MO,TU")).toMatchObject({ freq: "WEEKLY" });
+  });
+});

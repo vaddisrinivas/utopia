@@ -7458,7 +7458,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Pay this bill"
        }
       ],
       "tap": false
@@ -8013,7 +8014,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Add money to this goal"
        }
       ],
       "tap": false
@@ -8383,7 +8385,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Reconcile this account"
        }
       ],
       "tap": false

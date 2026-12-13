@@ -22,7 +22,7 @@ export default function SettingsSection() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [toast, say] = useToast(), [, changed] = useReducer((n: number) => n + 1, 0);
   const e = SECTIONS.find((s) => s.id === id && !hidden(`settings/${s.id}`));
-  if (!e) return <Empty icon="search-off" title={t("settings.none", { q: String(id) })} />;
+  if (!e) return <><Stack.Screen options={{ title: w("Settings") }} /><Empty icon="search-off" title={t("settings.none", { q: String(id) })} /></>; // not the route's own name, settings/[id]
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: title(e.id, e.title) }} />

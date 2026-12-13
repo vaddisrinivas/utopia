@@ -9593,6 +9593,12 @@
            "someday": false
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Move ${title} to today"
+         }
         }
        },
        {
@@ -9617,6 +9623,12 @@
            "someday": false
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Move ${title} to tomorrow"
+         }
         }
        },
        {
@@ -9631,6 +9643,12 @@
            "due": "",
            "someday": true
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Move ${title} to someday"
          }
         }
        }
@@ -11004,6 +11022,12 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Schedule ${title} in the first free slot"
          }
         }
        }

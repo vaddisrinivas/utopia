@@ -10036,6 +10036,106 @@
           }
          }
         }
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "add",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@call": "exclude",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/cards"
+                 },
+                 "where": {
+                  "course": {
+                   "@path": "id"
+                  }
+                 }
+                }
+               },
+               "where": {
+                "sus": true
+               }
+              }
+             },
+             "below": {
+              "due": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "days": 1
+               }
+              },
+              "ord": "z"
+             }
+            }
+           },
+           "b": {
+            "@call": "min",
+            "args": {
+             "list": [
+              {
+               "@call": "count",
+               "args": {
+                "list": {
+                 "@call": "exclude",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/cards"
+                    },
+                    "where": {
+                     "course": {
+                      "@path": "id"
+                     }
+                    }
+                   }
+                  },
+                  "where": {
+                   "sus": true
+                  }
+                 }
+                },
+                "where": {
+                 "ord": "z"
+                }
+               }
+              },
+              {
+               "@path": "/view/newAllowed"
+              }
+             ]
+            }
+           }
+          }
+         },
+         "b": 0
+        }
+       },
+       "a11y": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Study ",
+          {
+           "@path": "title"
+          }
+         ]
+        }
        }
       },
       "actions": [
@@ -10049,6 +10149,17 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Open ",
+           {
+            "@path": "title"
+           }
+          ]
          }
         }
        }
@@ -10180,6 +10291,17 @@
            "@path": "id"
           }
          }
+        }
+       },
+       "a11y": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Start ",
+          {
+           "@path": "title"
+          }
+         ]
         }
        }
       }
@@ -13049,6 +13171,106 @@
           }
          }
         }
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "add",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@call": "exclude",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/cards"
+                 },
+                 "where": {
+                  "course": {
+                   "@path": "id"
+                  }
+                 }
+                }
+               },
+               "where": {
+                "sus": true
+               }
+              }
+             },
+             "below": {
+              "due": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "days": 1
+               }
+              },
+              "ord": "z"
+             }
+            }
+           },
+           "b": {
+            "@call": "min",
+            "args": {
+             "list": [
+              {
+               "@call": "count",
+               "args": {
+                "list": {
+                 "@call": "exclude",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/cards"
+                    },
+                    "where": {
+                     "course": {
+                      "@path": "id"
+                     }
+                    }
+                   }
+                  },
+                  "where": {
+                   "sus": true
+                  }
+                 }
+                },
+                "where": {
+                 "ord": "z"
+                }
+               }
+              },
+              {
+               "@path": "/view/newAllowed"
+              }
+             ]
+            }
+           }
+          }
+         },
+         "b": 0
+        }
+       },
+       "a11y": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Study ",
+          {
+           "@path": "title"
+          }
+         ]
+        }
        }
       },
       "actions": [
@@ -13062,6 +13284,17 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Open ",
+           {
+            "@path": "title"
+           }
+          ]
          }
         }
        }
@@ -13902,6 +14135,17 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Edit card ",
+           {
+            "@path": "front"
+           }
+          ]
+         }
         }
        }
       ],
@@ -14140,6 +14384,17 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Open lesson ",
+           {
+            "@path": "title"
+           }
+          ]
+         }
         }
        }
       ]
@@ -14340,6 +14595,17 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Start ",
+          {
+           "@path": "title"
+          }
+         ]
+        }
        }
       },
       "actions": [
@@ -14353,6 +14619,17 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Edit ",
+           {
+            "@path": "title"
+           }
+          ]
          }
         }
        }
@@ -17382,6 +17659,17 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Start ",
+          {
+           "@path": "title"
+          }
+         ]
+        }
        }
       },
       "actions": [
@@ -17395,6 +17683,17 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Edit ",
+           {
+            "@path": "title"
+           }
+          ]
          }
         }
        }
@@ -17541,6 +17840,17 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Test me on ",
+           {
+            "@path": "title"
+           }
+          ]
          }
         }
        }
@@ -18382,6 +18692,17 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Edit question ",
+           {
+            "@path": "prompt"
+           }
+          ]
          }
         }
        }
@@ -20444,20 +20765,33 @@
       "item": {
        "view": "row17"
       },
-      "primary": {
-       "label": "Remove",
-       "action": {
-        "event": {
-         "name": "del_goal",
-         "context": {
-          "id": {
-           "@path": "id"
+      "actions": [
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "del_goal",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
           }
          }
+        },
+        "danger": true,
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Remove ",
+           {
+            "@path": "topic"
+           }
+          ]
+         }
         }
-       },
-       "danger": true
-      },
+       }
+      ],
       "tap": false
      },
      {
@@ -20652,20 +20986,33 @@
       "item": {
        "view": "col35"
       },
-      "primary": {
-       "label": "Remove",
-       "action": {
-        "event": {
-         "name": "del_ext",
-         "context": {
-          "id": {
-           "@path": "id"
+      "actions": [
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "del_ext",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
           }
          }
+        },
+        "danger": true,
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Remove ",
+           {
+            "@path": "course"
+           }
+          ]
+         }
         }
-       },
-       "danger": true
-      },
+       }
+      ],
       "tap": false
      },
      {
@@ -20838,20 +21185,34 @@
       "item": {
        "view": "row51"
       },
-      "primary": {
-       "label": "Remove",
-       "action": {
-        "event": {
-         "name": "del_session",
-         "context": {
-          "id": {
-           "@path": "id"
+      "actions": [
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "del_session",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
           }
          }
+        },
+        "danger": true,
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Remove ",
+           {
+            "@path": "topic"
+           },
+           " entry"
+          ]
+         }
         }
-       },
-       "danger": true
-      }
+       }
+      ]
      },
      {
       "id": "st54",
@@ -21356,6 +21717,17 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Start ",
+          {
+           "@path": "title"
+          }
+         ]
+        }
        }
       },
       "actions": [
@@ -21369,6 +21741,20 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "visible": {
+         "@path": "/view/teacher"
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Edit ",
+           {
+            "@path": "title"
+           }
+          ]
          }
         }
        }
@@ -21592,6 +21978,17 @@
             "@path": "id"
            }
           }
+         }
+        },
+        "a11y": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Edit ",
+           {
+            "@path": "name"
+           }
+          ]
          }
         }
        }

@@ -11,8 +11,8 @@ import { missing, modelOf, modelProblems, problems, flat } from "./model";
 import { knownType, TYPE_IDS, typeAccepts, typeShape } from "./types";
 import { contributesProblems, pointersOf } from "./contributes";
 import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM, SETTING_TYPES, type SettingField } from "../../packages/spec/src/format";
-import { majorOf, v2to1 } from "../../packages/spec/src/v1to2";
-import { fileOf, revOf, verify, type Signed } from "./sign";
+import { majorOf, PERMISSION_V2, v2to1 } from "../../packages/spec/src/v1to2";
+import { fileOf, follows, revOf, verify, type Signed } from "./sign";
 import "../../packages/native/catalog";
 import { NATIVE as NATIVES } from "../../packages/native/registry";
 export { type Op, type UtopiaMeta, CATEGORIES, type Category, categoryOf, EXTRA_CATEGORIES, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY,  CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, type Repeat, repeatOf, SCREEN, needsScreen, scheduleOf, schedules, connectorAsks, type SettingField } from "../../packages/spec/src/format";
@@ -144,11 +144,12 @@ export function parsePackage(input: unknown, system = false, v1 = false): Utopia
 }
 /**
  * A file downloaded from a catalog: its signature and rev are taken on the file exactly as published (spec 1 or 2), before anything converts it.
- * The published catalog may still be spec 1: that is compiled only when its signature holds; a spec 1 file from anywhere else is refused as ever.
+ * The published catalog may still be spec 1: that is compiled only when its signature holds and is the key that signed the index it was listed in (`by`, or a key it moved to/from);
+ * any other signature, a throwaway key included, and a spec 1 file from anywhere else, are refused as ever.
  */
-export function catalogFile(file: unknown): { app: UtopiaPackage; signer: string | null | false; rev: string } {
+export function catalogFile(file: unknown, by?: string): { app: UtopiaPackage; signer: string | null | false; rev: string } {
   const signer = isObj(file) ? verify(file as Signed) : null;
-  return { app: parsePackage(file, false, majorOf(file) === "1" && typeof signer === "string"), signer, rev: revOf(file as object) };
+  return { app: parsePackage(file, false, majorOf(file) === "1" && typeof signer === "string" && !!by && (follows(by, signer) || follows(signer, by))), signer, rev: revOf(file as object) };
 }
 /** Spec 2 is the only source format (ADR 0037). The runtime compiles it to its internal v1 shape; a v2 file is converted when loaded (packages/spec/src/v1to2.ts). */
 export const upgrade = (input: unknown): unknown => { if (!isObj(input) || majorOf(input) !== "2") return input; const app = v2to1(input); fileOf(app, input); return app; }; // the compiled app remembers its file: signatures and revs are over that, exactly
@@ -175,6 +176,8 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   if (!isObj(file)) return ["package must be a JSON object"];
   if (majorOf(file) === "1" && !v1) return ["This app is an old format (spec 1): get it again from Discover"];
   if (!["1", "2"].includes(majorOf(file))) return [`This app is spec ${JSON.stringify(file.spec)}: update Utopia to open it (this one reads spec 2)`];
+  const grants = isObj(file.permissions) ? file.permissions.grants : undefined;
+  if (majorOf(file) === "2" && Array.isArray(grants)) for (const g of grants) if (typeof g === "string" && Object.hasOwn(PERMISSION_V2, g)) out.push(`permissions.grants: "${g}" is "${PERMISSION_V2[g]}" in spec 2`); // spec 2 names are W3C's; a v1 name here would not survive a round trip, so its signature would stop holding
   const p = upgrade(file) as UtopiaPackage;
   if (typeof p.name !== "string" || !p.name) out.push("name is required");
   if (typeof p.description !== "string") out.push("description is required");

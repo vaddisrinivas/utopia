@@ -1170,7 +1170,7 @@ weather button={} toast=["Weather saved for your packing list"] native=[["fetch"
   /view/wxText = "0°C to 0°C · 0 mm of rain · typical for these dates"
   headless ok "Weather saved for your packing list" #b6d19c0253
 
-## expressions ×243
+## expressions ×255
 {"@call":"add","args":{"a":{"@call":"count…#ff142d0cb4 → 0
 {"@call":"add","args":{"a":{"@path":"/$event/qty"},"b":1}} → 1
 {"@call":"add","args":{"a":{"@path":"/ui/geo/0/lat"},"b":0}} → 0
@@ -1206,9 +1206,20 @@ weather button={} toast=["Weather saved for your packing list"] native=[["fetch"
 {"@call":"concat","args":{"values":["**",{…#fc80ecdea1 → "**5 of 15 packed**"
 {"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
 {"@call":"concat","args":{"values":["**",{…#b97aa7247b → "****"
+{"@call":"concat","args":{"values":["Add "…#127d65cf2c → "Add  to the plan"
+{"@call":"concat","args":{"values":["Copy …#031d9e0774 → "Copy confirmation number for "
 {"@call":"concat","args":{"values":["Day "…#7c7a9c26e7 → "Day 1 · Thu, Jan 14"
+{"@call":"concat","args":{"values":["Direc…#18059e4644 → "Directions to "
+{"@call":"concat","args":{"values":["Edit …#148a045837 → "Edit "
+{"@call":"concat","args":{"values":["Edit …#6c62d8090d → "Edit "
+{"@call":"concat","args":{"values":["Edit …#dd5f304ed6 → "Edit note "
+{"@call":"concat","args":{"values":["One f…#a9002abf11 → "One fewer "
+{"@call":"concat","args":{"values":["One m…#46b58bfdef → "One more "
+{"@call":"concat","args":{"values":["Open …#225e245213 → "Open "
 {"@call":"concat","args":{"values":["Photo…#0bd282d65e → "Photo of "
 {"@call":"concat","args":{"values":["Ref "…#7885e4e54e → "Ref "
+{"@call":"concat","args":{"values":["Remov…#3bd0b9129d → "Remove "
+{"@call":"concat","args":{"values":["Save …#2c68d3b686 → "Save "
 {"@call":"concat","args":{"values":["Share…#89859bc0d3 → "Shared expenses split 3 ways: €14.47 each."
 {"@call":"concat","args":{"values":["Sugge…#ab9a661399 → "Suggest 6 well-known things to see or eat in …#86708d9641
 {"@call":"concat","args":{"values":["Who o…#3ee221e5d2 → "Who owes whom for Lisbon long weekend: each s…#85b0666eb6
@@ -1384,6 +1395,7 @@ weather button={} toast=["Weather saved for your packing list"] native=[["fetch"
 {"@call":"or","args":{"values":[{"@call":"…#1f0685e453 → true
 {"@call":"or","args":{"values":[{"@call":"…#e3fd570d7e → true
 {"@call":"or","args":{"values":[{"@call":"…#abf18e04dc → false
+{"@call":"or","args":{"values":[{"@call":"…#9e8f32734c → false
 {"@call":"or","args":{"values":[{"@call":"…#787168d705 → false
 {"@call":"percent","args":{"total":{"@call…#890ed9ccd0 → 83
 {"@call":"percent","args":{"total":{"@path…#70ede2eb1f → 33

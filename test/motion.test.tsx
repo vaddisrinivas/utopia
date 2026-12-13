@@ -63,3 +63,13 @@ describe("reduced motion in the kit", () => {
     expect(container.querySelector("[style*='fixed']")).toBeNull();
   });
 });
+
+describe("visible", () => {
+  it("hides any component when false, moving or not (a teacher-only part stays hidden from everyone else)", async () => {
+    system(false);
+    const v = show([{ id: "a", component: "Text", text: "secret", visible: false }, { id: "b", component: "Text", text: "shown", visible: true }, { id: "c", component: "Text", text: "plain" }] as never);
+    await waitFor(() => expect(v.container.textContent).toContain("plain"));
+    expect(v.container.textContent).toContain("shown");
+    expect(v.container.textContent).not.toContain("secret");
+  });
+});

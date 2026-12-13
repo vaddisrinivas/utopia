@@ -38,6 +38,20 @@ describe("diff and apply", () => {
   });
 });
 
+describe("RFC 6902 details", () => {
+  it("add with '-' appends at the end of an array", () => {
+    expect(apply({ l: [1, 2] }, [{ op: "add", path: "/l/-", value: 3 }])).toEqual({ l: [1, 2, 3] });
+    expect(apply({ l: [] as number[] }, [{ op: "add", path: "/l/-", value: 1 }, { op: "add", path: "/l/-", value: 2 }])).toEqual({ l: [1, 2] });
+  });
+  it("keeps key order exactly: an add over an existing key stays in place, and a changed order of shared keys survives a diff", () => {
+    expect(JSON.stringify(apply({ a: 1, b: 2, c: 3 }, [{ op: "add", path: "/b", value: 9, at: 2 }]))).toBe('{"a":1,"b":9,"c":3}');
+    const a = { x: 1, y: { p: 1, q: 2 }, z: 3 }, b = { x: 1, y: { q: 2, p: 1 }, z: 3 };
+    expect(JSON.stringify(apply(a, diff(a, b)))).toBe(JSON.stringify(b));
+    const c = { z: 3, x: 1, n: 0 };
+    expect(JSON.stringify(apply(a, diff(a, c)))).toBe(JSON.stringify(c));
+  });
+});
+
 describe("the catalog's presets", () => {
   it("has some, each extending a full app, none extending another preset", () => {
     expect(presets.length).toBeGreaterThanOrEqual(10);

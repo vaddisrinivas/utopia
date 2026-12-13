@@ -11,7 +11,7 @@ vi.mock("node:fs", async (orig) => {
 });
 const dir = mkdtempSync(join(tmpdir(), "relay-store-"));
 process.env.RELAY_DIR = dir;
-process.env.RELAY_MAX_SPACES = "3";
+process.env.RELAY_MAX_SPACES = "5";
 process.env.RELAY_MAX_BYTES = "600";
 // @ts-expect-error tsx-only script path
 const { relay } = await import("../scripts/relay.mts");
@@ -66,11 +66,15 @@ describe("atomic writes", () => {
 
 describe("quotas", () => {
   it("a space past RELAY_MAX_SPACES is 507; existing spaces still read and write", async () => {
-    // id(1) and id(2) are in the dir (corrupt / directory) and id(4) is real: that is already three .json entries
+    // id(1), id(2) (corrupt / directory), id(4), the hook and the page: five stored files, hooks and pages count too
     const r = await put(`/s/${id(5)}`, { rev: 0, blob: "ab" });
-    expect([r.status, r.headers.get("x-relay-error")]).toEqual([507, "this relay has reached its limit of sync spaces"]);
+    expect([r.status, r.headers.get("x-relay-error")]).toEqual([507, "this relay has reached its limit of stored spaces, hooks and pages"]);
     expect((await fetch(`${base}/s/${id(4)}`)).status).toBe(200);
     expect((await put(`/s/${id(4)}`, { rev: 1, blob: "abcd" })).status).toBe(200);
+  });
+  it("a new hook or page past the limit is 507 too", async () => {
+    expect((await fetch(`${base}/hook/${"c".repeat(64)}`, { method: "PUT", body: JSON.stringify({ lock: sha("k") }) })).status).toBe(507);
+    expect((await put(`/p/${"f".repeat(32)}`, { lock: sha("k"), pub: { title: "t", items: [], formats: {}, updated: 1 } })).status).toBe(507);
   });
   it("growing past RELAY_MAX_BYTES is 507, and a smaller write is still accepted", async () => {
     const big = "ab".repeat(400);

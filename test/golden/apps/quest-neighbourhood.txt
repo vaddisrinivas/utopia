@@ -95,7 +95,7 @@ newer data kept: 2
             Text#cr_n text="**n1** The start (1)"
             Text#cr_h text="The corner where the walk begins." variant="caption"
         … 3 more rows #a05041394c
-      primary "Remove" action=delClue{"id":"n1"}
+      action "Remove" action=delClue{"id":"n1"}
     Text#c_h text="### New clue"
     TextField#c_title label="Title" value=∅
     TextField#c_hint label="Hint to show" value=∅

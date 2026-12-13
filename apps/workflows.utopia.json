@@ -1600,7 +1600,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Delete workflow"
        }
       ],
       "tap": false

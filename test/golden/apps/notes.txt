@@ -796,7 +796,7 @@ view_use button={"folder":"","q":"","tag":"Work"}
   /view/tagq = "\"Work\""
   headless ok "Done" #75a4a335ac
 
-## expressions ×203
+## expressions ×207
 {"@call":"add","args":{"a":{"@call":"add",…#973ad13750 → 16
 {"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"
 {"@call":"and","args":{"values":[{"@call":…#039c11746b → false
@@ -864,6 +864,7 @@ view_use button={"folder":"","q":"","tag":"Work"}
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
 {"@call":"formatString","args":{"value":"*…#8db428b071 → "**Found  older notes**\nQuick Pad and Book No…#b4414df58f
+{"@call":"formatString","args":{"value":"A…#2e9e42aa1d → "Add  to Want to read"
 {"@call":"formatString","args":{"value":"C…#8ab75fcc5c → "Cover of "
 {"@call":"formatString","args":{"value":"C…#f3a398ecee → "Cover of "
 {"@call":"formatString","args":{"value":"D…#1a976fa888 → "Delete  for good"
@@ -880,9 +881,12 @@ view_use button={"folder":"","q":"","tag":"Work"}
 {"@call":"formatString","args":{"value":"P…#d097f690f0 → "Photo on "
 {"@call":"formatString","args":{"value":"P…#be6cc7d4ac → "Pin or unpin "
 {"@call":"formatString","args":{"value":"Remove ${text}"}} → "Remove "
+{"@call":"formatString","args":{"value":"R…#5da89c3e23 → "Remove the attachment "
 {"@call":"formatString","args":{"value":"R…#e1d0de59cc → "Remove the saved view "
 {"@call":"formatString","args":{"value":"R…#2285493cc2 → "Remove the tag "
+{"@call":"formatString","args":{"value":"Restore ${title}"}} → "Restore "
 {"@call":"formatString","args":{"value":"S…#4bf4954490 → "Share the highlight from "
+{"@call":"formatString","args":{"value":"S…#60b66ab28c → "Start a note from the  template"
 {"@call":"formatString","args":{"value":"S…#78d49dd49a → "Summarize this note in three short bullet poi…#ab008a5e95
 {"@call":"formatString","args":{"value":"T…#e739f2fdd8 → "Tick or untick "
 {"@call":"formatString","args":{"value":"h…#40b2678001 → "https://covers.openlibrary.org/b/id/-M.jpg"

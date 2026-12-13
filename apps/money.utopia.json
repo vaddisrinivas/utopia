@@ -552,7 +552,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Mark this bill paid and log it"
        }
       ]
      },
@@ -4267,7 +4268,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Pay this bill"
        }
       ],
       "tap": false
@@ -4897,7 +4899,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Add money to this goal"
        }
       ],
       "tap": false
@@ -5389,7 +5392,8 @@
            }
           }
          }
-        }
+        },
+        "a11y": "Reconcile this account"
        }
       ],
       "tap": false
@@ -6889,16 +6893,16 @@
       "item": {
        "view": "fresh_ask"
       },
-      "primary": {
-       "label": "Yes, clear it",
-       "action": {
-        "event": {
-         "name": "fresh_go"
-        }
-       },
-       "danger": true
-      },
       "actions": [
+       {
+        "label": "Yes, clear it",
+        "action": {
+         "event": {
+          "name": "fresh_go"
+         }
+        },
+        "danger": true
+       },
        {
         "label": "Keep it",
         "action": {

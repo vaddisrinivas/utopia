@@ -1937,6 +1937,12 @@
            }
           }
          }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Remove the attachment ${text}"
+         }
         }
        }
       ]
@@ -2863,6 +2869,12 @@
           }
          }
         }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Start a note from the ${name} template"
+        }
        }
       },
       "tap": false
@@ -3291,6 +3303,12 @@
            "@path": "id"
           }
          }
+        }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Restore ${title}"
         }
        }
       },
@@ -5518,6 +5536,12 @@
            }
           }
          }
+        }
+       },
+       "a11y": {
+        "@call": "formatString",
+        "args": {
+         "value": "Add ${title} to Want to read"
         }
        }
       }

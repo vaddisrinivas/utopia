@@ -20,7 +20,7 @@ The spec gets **one** way to show a set of items: a `List` whose rows are items 
   "select": {"@path": "/picked"}, "bulk": [ { "label": "Remove", "danger": true, "action": {"event": {"name": "removeMany"}} } ] }
 ```
 
-`item` names fields of each item (`title`, `sub`, `icon`, `color`, `meta`), or `item.view` names a component shown as the item when its text is formatted or it holds its own controls (then `tap: false`: the row is not itself a button). Actions run in the item's scope, so `@path` in their context reads that item. A list with one action and no `primary` uses that action as its primary. Every row with more actions shows "⋯" (named "More for <item>") on every device, so they are reachable without a long press or swipe.
+`item` names fields of each item (`title`, `sub`, `icon`, `color`, `meta`), or `item.view` names a component shown as the item when its text is formatted or it holds its own controls (then `tap: false`: the row is not itself a button). Actions run in the item's scope, so `@path` in their context reads that item. A list with one action and no `primary` uses that action as its primary. Every row with more actions shows "⋯" (named "More for <item>") on every device, so they are reachable without a long press or swipe. An action may carry `visible` (read in the item's scope; false hides it for that row) and `a11y` (the name a screen reader gets, e.g. "Edit campaign"; the label when absent). A `danger` action is never the primary (a row tap would run it unasked): it goes to the menu, which asks first. Sorting a column compares whole numbers as numbers.
 
 Each device has its own ways, from one declaration (`useMode()` in src/renderer/Collection.tsx):
 

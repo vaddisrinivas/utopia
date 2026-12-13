@@ -13,7 +13,7 @@ import { useWindowClass } from "./layout";
 import { w } from "../shell/strings/localize";
 
 const { color: c, size: t, space: s, fontFamily: f, round: r } = theme;
-type Act = { label?: unknown; icon?: string; danger?: boolean; action?: unknown };
+type Act = { label?: unknown; icon?: string; danger?: boolean; action?: unknown; visible?: unknown; a11y?: unknown }; // `visible`: who sees it, read in the item's scope; `a11y`: the button's screen reader name, when the label alone isn't enough ("Edit campaign")
 type Meta = string | { field: string; label?: unknown };
 type Item = { title?: string; sub?: string; icon?: string; color?: string; meta?: Meta[]; view?: string }; // `view`: a component shown as the item (its own texts and controls), instead of fields
 export type CollectionDef = { children?: unknown; item: Item; primary?: Act; actions?: Act[]; select?: unknown; bulk?: Act[]; sort?: string[]; tap?: boolean }; // tap: false when the item holds its own controls
@@ -28,23 +28,21 @@ const field = (m: Meta) => (typeof m === "string" ? m : m.field);
 const text = (v: unknown) => (v === undefined || v === null ? "" : Array.isArray(v) ? v.join(", ") : String(v)), named = (row: Record<string, unknown>, k?: string) => text(row[k ?? "name"]) || text(Object.entries(row).find(([f, v]) => f !== "id" && typeof v === "string" && v.trim())?.[1]); // what a screen reader calls the item: its title, else its first text
 
 export function Collection({ def: given, node }: { def: CollectionDef; node: NodeApi }) {
-  const def = given.primary || given.actions?.length !== 1 ? given : { ...given, primary: given.actions[0], actions: [] }; // a lone action is the main one: tap on a phone, the button on a desktop
+  const main = given.primary ?? (given.actions?.length === 1 ? given.actions[0] : undefined), others = (given.actions ?? []).filter((a) => a !== main); // a lone action is the main one: tap on a phone, the button on a desktop
+  const def = { ...given, primary: main?.danger ? undefined : main, actions: main?.danger ? [main, ...others] : others }; // a destructive one is never the row's tap: it waits in the menu, which asks first
   const mode = useMode(), wide = mode === "desktop", path = (def.children as { path?: string } | undefined)?.path ?? "";
-  const raw = node.resolve({ "@path": path }), rows = (Array.isArray(raw) ? raw : []) as Record<string, unknown>[];
-  const picked = (() => { const v = node.resolve(def.select); return Array.isArray(v) ? v.map(String) : []; })(), canPick = def.select !== undefined;
+  const raw = node.resolve({ "@path": path }), rows = (Array.isArray(raw) ? raw : []) as Record<string, unknown>[], picked = (() => { const v = node.resolve(def.select); return Array.isArray(v) ? v.map(String) : []; })(), canPick = def.select !== undefined;
   const [picking, setPicking] = useState(false), [menu, setMenu] = useState<number | null>(null), [by, setBy] = useState<{ k: string; up: boolean } | null>(null);
-  const it = def.item, label = (a?: Act, row?: Record<string, unknown>) => { const p = (a?.label as { "@path"?: unknown } | undefined)?.["@path"]; return row && typeof p === "string" && !p.startsWith("/") ? text(row[p]) : node.string(a?.label); }; // a label read from the item (Pin / Unpin)
+  const it = def.item, ref = (i?: number) => (i === undefined ? undefined : { path: { "@path": path }, index: i }), label = (a?: Act, i?: number) => node.string(a?.label, ref(i)); // labels and conditions are read in the item's scope (Pin / Unpin)
+  const shown = (a?: Act, i?: number): a is Act => !!a && (a.visible === undefined || node.bool(a.visible, ref(i))), prim = (i: number) => (shown(def.primary, i) ? def.primary : undefined), acts = (i: number) => (def.actions ?? []).filter((a) => shown(a, i)), nm = (a: Act, i: number, dflt: string) => (a.a11y === undefined ? dflt : node.string(a.a11y, ref(i)) || dflt); // the name a screen reader gets
   // phone and tablet swipe; a watch's swipe is "back" and a TV has none. Tablet and TV show the primary action and "⋯" as buttons (pointer, focus); phone and watch use the row
-  const swipes = mode === "phone" || mode === "tablet", buttons = mode === "tablet" || mode === "tv";
-  const meta = it.view ? [] : (it.meta ?? []).filter((m) => rows.some((row) => text(row[field(m)]))); // a column nobody fills isn't shown
-  const views = it.view ? node.children({ componentId: it.view, path }) : [], tap = def.tap !== false;
-  const id = (row: Record<string, unknown>, i: number) => String(row.id ?? i);
-  const run = (a: Act | undefined, i?: number) => a?.action && node.dispatch(a.action, i === undefined ? undefined : { path: { "@path": path }, index: i });
-  const pick = (k: string) => node.write(def.select, picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k]);
-  const order = rows.map((row, i) => ({ row, i }));
-  if (by) order.sort((a, b) => text(a.row[by.k]).localeCompare(text(b.row[by.k]), undefined, { numeric: true }) * (by.up ? 1 : -1));
+  const swipes = mode === "phone" || mode === "tablet", buttons = mode === "tablet" || mode === "tv", meta = it.view ? [] : (it.meta ?? []).filter((m) => rows.some((row) => text(row[field(m)]))); // a column nobody fills isn't shown
+  const views = it.view ? node.children({ componentId: it.view, path }) : [], tap = def.tap !== false, id = (row: Record<string, unknown>, i: number) => String(row.id ?? i), order = rows.map((row, i) => ({ row, i }));
+  const run = (a: Act | undefined, i?: number) => a?.action && node.dispatch(a.action, ref(i)), pick = (k: string) => node.write(def.select, picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k]);
+  const num = (v: string) => (/^\s*-?(\d+\.?\d*|\.\d+)\s*$/.test(v) ? +v : NaN); // 10.25 before 10.5: values that are whole numbers compare as numbers
+  if (by) order.sort((a, b) => { const x = text(a.row[by.k]), y = text(b.row[by.k]); return (num(x) - num(y) || x.localeCompare(y, undefined, { numeric: true })) * (by.up ? 1 : -1); });
   const items = (i: number): MenuItem[] => [
-    ...(def.actions ?? []).map((a) => ({ label: label(a, rows[i]), icon: a.icon, danger: a.danger, onPress: () => run(a, i), ask: a.danger ? { title: w("{action}?", { action: label(a, rows[i]) }), yes: label(a, rows[i]) } : undefined }) as MenuItem),
+    ...acts(i).map((a) => ({ label: label(a, i), a11y: nm(a, i, label(a, i)), icon: a.icon, danger: a.danger, onPress: () => run(a, i), ask: a.danger ? { title: w("{action}?", { action: label(a, i) }), yes: label(a, i) } : undefined }) as MenuItem),
     ...(canPick ? [{ label: w("Select"), icon: "check-box", onPress: () => (setPicking(true), pick(id(rows[i], i))) }] : []),
   ];
   const showPick = canPick && (wide || picking || picked.length > 0);
@@ -64,12 +62,13 @@ export function Collection({ def: given, node }: { def: CollectionDef; node: Nod
     </>
   );
   const line = (k: string) => ({ flexDirection: "row" as const, alignItems: "center" as const, gap: s(3), paddingVertical: s(2), borderBottomWidth: 1, borderBottomColor: c.border, backgroundColor: picked.includes(k) ? c.raised : c.bg });
+  const menus = rows.some((_, i) => items(i).length > 0), MORE = 22 + s(1) * 2; // the ⋯ column is as wide in every row (and under a spacer in the header), so the headings line up
   const more = (i: number, name: string) => (items(i).length ? <Pressable role="button" accessibilityLabel={w("More for {name}", { name })} onPress={() => setMenu(i)} hitSlop={8} style={{ padding: s(1) }}>{glyph("more-horiz", 22, c.muted)}</Pressable> : null);
 
   const bar = picked.length > 0 && (def.bulk?.length ?? 0) > 0 && (
     <View role="toolbar" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: s(2), padding: s(2), borderRadius: r.md, backgroundColor: c.raised }}>
       <Text style={{ color: c.text, fontFamily: f, fontSize: t.sm, flex: 1 }}>{w("{n} picked", { n: picked.length })}</Text>
-      {def.bulk!.map((a, k) => <Btn key={k} small label={label(a)} kind={a.danger ? "danger" : "default"} onPress={() => run(a)} />)}
+      {def.bulk!.filter((a) => shown(a)).map((a, k) => <Btn key={k} small label={label(a)} kind={a.danger ? "danger" : "default"} onPress={() => run(a)} />)}
       <Btn small kind="ghost" label={w("Cancel")} onPress={() => (node.write(def.select, []), setPicking(false))} />
     </View>
   );
@@ -87,7 +86,8 @@ export function Collection({ def: given, node }: { def: CollectionDef; node: Nod
             </Pressable>
           );
         })}
-        <View aria-hidden style={{ width: def.primary ? 120 : 0 }} />
+        {def.primary ? <View aria-hidden style={{ width: 120 }} /> : null}
+        {menus ? <View aria-hidden style={{ width: MORE }} /> : null}
       </View>
       {order.map(({ row, i }) => {
         const k = id(row, i), name = named(row, it.title);
@@ -96,32 +96,32 @@ export function Collection({ def: given, node }: { def: CollectionDef; node: Nod
             {showPick ? <View role="cell">{box(k, name)}</View> : null}
             <View role="cell" style={{ flex: 2, flexDirection: "row", alignItems: "center", gap: s(3), minWidth: 0 }}>{head(row, i)}</View>
             {meta.map((m) => <Text key={field(m)} role="cell" numberOfLines={2} style={{ flex: 1, minWidth: 80, color: c.muted, fontFamily: f, fontSize: t.sm }}>{text(row[field(m)])}</Text>)}
-            {def.primary ? <View role="cell" style={{ width: 120, alignItems: "flex-end" }}><Btn small kind="primary" label={label(def.primary)} a11y={`${label(def.primary)} ${name}`} onPress={() => run(def.primary, i)} /></View> : null}
-            <View role="cell">{more(i, name)}</View>
+            {def.primary ? <View role="cell" style={{ width: 120, alignItems: "flex-end" }}>{prim(i) ? <Btn small kind="primary" label={label(def.primary, i)} a11y={nm(def.primary, i, `${label(def.primary, i)} ${name}`)} onPress={() => run(def.primary, i)} /> : null}</View> : null}
+            {menus ? <View role="cell" style={{ width: MORE, alignItems: "center" }}>{more(i, name)}</View> : null}
           </View>
         );
       })}
     </View>
   ) : (
     <View style={{ gap: 0 }}>
-      {order.map(({ row, i }) => <Swipe key={id(row, i)} left={swipes ? def.actions?.[0] : undefined} right={swipes ? def.actions?.[1] : undefined} label={label} onSwipe={(a) => (a.danger ? setMenu(i) : run(a, i))}>
+      {order.map(({ row, i }) => <Swipe key={id(row, i)} left={swipes ? acts(i)[0] : undefined} right={swipes ? acts(i)[1] : undefined} label={(a) => label(a, i)} onSwipe={(a) => (a.danger ? setMenu(i) : run(a, i))}>
         {tap && !buttons ? ( // the row is the main action; ⋯ beside it keeps the others in reach without a long press (screen readers, keyboards)
           <View style={[line(id(row, i)), { paddingVertical: 0 }]}><Pressable
             role="button"
             accessibilityLabel={it.view ? undefined : text(row[it.title ?? "name"])}
-            onPress={() => (showPick ? pick(id(row, i)) : def.primary ? run(def.primary, i) : items(i).length ? setMenu(i) : undefined)}
+            onPress={() => (showPick ? pick(id(row, i)) : prim(i) ? run(def.primary, i) : items(i).length ? setMenu(i) : undefined)}
             {...held(items(i).length ? () => setMenu(i) : undefined)}
             style={({ pressed }: { pressed: boolean }) => [line(id(row, i)), { flex: 1, borderBottomWidth: 0, backgroundColor: "transparent", opacity: pressed ? 0.7 : 1 }]}
           >
             {showPick ? glyph(picked.includes(id(row, i)) ? "check-box" : "check-box-outline-blank", 22, picked.includes(id(row, i)) ? c.accent : c.muted) : null}
             {head(row, i)}
-            {!showPick && def.primary ? <Text style={{ color: c.accent, fontFamily: f, fontSize: t.sm, fontWeight: "600" }}>{label(def.primary)}</Text> : null}
+            {!showPick && prim(i) ? <Text style={{ color: c.accent, fontFamily: f, fontSize: t.sm, fontWeight: "600" }}>{label(def.primary, i)}</Text> : null}
           </Pressable>{showPick ? null : more(i, named(row, it.title))}</View>
         ) : ( // the item holds its own controls: a button can't sit in a button, so the row isn't one; the primary action and the menu sit at its end
           <View {...held(items(i).length ? () => setMenu(i) : undefined)} style={line(id(row, i))}>
             {showPick ? box(id(row, i), named(row, it.title)) : null}
             {head(row, i)}
-            {def.primary ? <Btn small kind="primary" label={label(def.primary)} onPress={() => run(def.primary, i)} /> : null}
+            {prim(i) ? <Btn small kind="primary" label={label(def.primary, i)} a11y={nm(def.primary!, i, label(def.primary, i))} onPress={() => run(def.primary, i)} /> : null}
             {more(i, named(row, it.title))}
           </View>
         )}
