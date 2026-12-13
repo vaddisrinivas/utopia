@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { disk, fresh, restart, torn } from "./env";
 import * as crdt from "../../src/utopia/crdt";
 import { open, openFor, seal, space, space2 } from "../../src/utopia/sync";
-import { CATALOG_ID, parsePackage, type Op } from "../../src/utopia/package";
+import { CATALOG_ID, type Op } from "../../src/utopia/package";
+import { parseV1 as parsePackage } from "../support/v1";
 
 const { library } = await import("../../src/utopia/device");
 const SNAP = { order: ["n"], apps: { n: { name: "Notes" } }, data: { n: { title: "T", items: [{ id: 1, t: "a" }] } } };

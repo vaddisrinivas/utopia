@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { check, lint, parsePackage, surfaces, type UtopiaPackage } from "../src/utopia/package";
+import { lint, surfaces, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 import { fakeDevice } from "./fakeDevice";
 

@@ -39,11 +39,15 @@ export function removeApp(id: string) {
   tell();
   return once(() => {
     if (library.get(id)) return; // got again meanwhile: keep that one
-    library.install(pkg, ""); // pins the publisher again from its signature
-    put(id, at, data);
-    if (granted) library.grant(id);
+    const kept = library.trash().find((t) => t.id === id);
+    if (kept) { library.untrash(kept.at); put(id, at, undefined); } // the recoverable copy, key and all (a locked app unlocks again), then its place
+    else {
+      library.install(pkg, ""); // pins the publisher again from its signature
+      put(id, at, data);
+      if (granted) library.grant(id);
+      if (history) ls().setItem(`utopia:history:${id}`, history);
+    }
     denied.forEach((p) => perms.allow(id, p, false));
-    if (history) ls().setItem(`utopia:history:${id}`, history);
     if (uses.length) ls().setItem("utopia:uselog", JSON.stringify([...perms.uses(), ...uses].sort((a, b) => b.at - a.at)));
   });
 }

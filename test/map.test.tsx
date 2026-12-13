@@ -4,7 +4,8 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
 import { fitView, mapPins } from "../src/renderer/kit";
-import { CATALOG_ID, check, parsePackage } from "../src/utopia/package";
+import { CATALOG_ID } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 
 vi.mock("expo-image", async (orig) => ({ ...(await orig<object>()), Image: (p: { source: { uri: string } }) => createElement("img", { src: p.source.uri }) }));

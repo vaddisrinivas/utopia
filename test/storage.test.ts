@@ -97,6 +97,22 @@ describe("the mirror", () => {
     expect([...Array(again.length)].map((_, i) => again.key(i)).sort()).toEqual(["utopia:home", "utopia:lock"]);
   });
 
+  it("after a failed save, a delete doesn't reach IndexedDB: a recovery copy that didn't land can't be followed by the delete it guarded", async () => {
+    const real = local({}), seen: unknown[] = [], off = onSaveFailed((e) => seen.push(e)); // the banner hears it (and the next test doesn't)
+    const s = await mirror(real);
+    s.setItem("utopia:data:notes", '{"pages":[1]}');
+    await tick();
+    idb.full = true;
+    s.setItem("utopia:history:notes", '[{"why":"Before Reset"}]'); // the recovery copy (History, in IndexedDB): refused by a full quota
+    s.removeItem("utopia:data:notes"); // the delete it was guarding
+    await tick();
+    idb.full = false;
+    expect(s.getItem("utopia:data:notes")).toBeNull(); // this visit: gone, as asked
+    expect((await mirror(real)).getItem("utopia:data:notes")).toBe('{"pages":[1]}'); // a reload: still there, nothing lost
+    expect(seen).toHaveLength(1);
+    off();
+  });
+
   it("moves an older version's localStorage data across once, then deletes it there", async () => {
     const real = local({ "utopia:apps": '["notes"]', "utopia:pkg:notes": '{"name":"Notes"}', "utopia:data:notes": '{"pages":[]}', "utopia:inbox": "[]", "utopia:inboxSeen": "5", "utopia:lock": "null" });
     const s = await mirror(real);

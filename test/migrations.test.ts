@@ -1,6 +1,7 @@
 // Data migrations: an update that reshapes saved data says so with dataVersion, and its migrations run once per device, in order, all or nothing.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, check, initialData, KEYS, lint, ownData, parsePackage, type Op, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, initialData, KEYS, lint, ownData, type Op, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));

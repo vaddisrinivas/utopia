@@ -3,7 +3,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID, KIT_COMPONENTS, parsePackage } from "../src/utopia/package";
+import { CATALOG_ID, KIT_COMPONENTS } from "../src/utopia/package";
+import { parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 
 const xmls = () => screen.queryAllByTestId("svg").map((e) => e.textContent ?? "");

@@ -213,7 +213,7 @@ app.use("*", async (c, next) => {
 });
 // RELAY_ORIGINS="https://a.example,https://b.example" limits browsers to those pages (default: any, which is what the hosted web app needs).
 const origins = (process.env.RELAY_ORIGINS ?? "").split(",").map((o: string) => o.trim()).filter(Boolean);
-app.use("*", cors({ origin: origins.length ? (o: string) => (origins.includes(o) ? o : "") : "*", allowMethods: ["GET", "PUT", "POST", "OPTIONS"], allowHeaders: ["content-type", "x-hook-key"], exposeHeaders: ["x-relay-error", "mcp-session-id", "www-authenticate"] }));
+app.use("*", cors({ origin: origins.length ? (o: string) => (origins.includes(o) ? o : "") : "*", allowMethods: ["GET", "PUT", "POST", "DELETE", "OPTIONS"], allowHeaders: ["content-type", "x-hook-key", "x-pub-key"], exposeHeaders: ["x-relay-error", "mcp-session-id", "www-authenticate"] }));
 // RELAY_TRUST_PROXY=<n> (default 0: off) behind n proxies you run: the client is the nth address from the right of X-Forwarded-For
 // (what your outermost proxy saw; anything further left is the caller's to forge). Off, or too short or not an address: the socket's own.
 const HOPS = Math.max(0, Math.floor(Number(process.env.RELAY_TRUST_PROXY ?? 0)) || 0);

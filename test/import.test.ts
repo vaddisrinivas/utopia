@@ -1,7 +1,7 @@
 // Importers (N3): each parser turns a synthetic export into normalised rows; toImport maps those rows onto a real app's list by field name.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { check, parsePackage } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { forge } from "../packages/forge/forge";
 import { proposeApp } from "../packages/import/propose";
 import { toImport, SOURCES } from "../packages/import";

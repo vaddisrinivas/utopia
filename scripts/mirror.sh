@@ -18,6 +18,10 @@ gitleaks dir "$T" --no-banner --redact -c .gitleaks.toml >/dev/null 2>&1 || die 
 EMAILS=$(grep -rIEoh --exclude-dir=node_modules '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$T" | grep -viE '@(example\.(com|org|net)|anthropic\.com|users\.noreply\.github\.com|[a-z0-9.-]*\.(test|invalid|local|example|ics))$' | grep -vE '^(noreply|no-reply|git|security)@' | grep -vixF -f <(grep -v '^#' .mirror-allow) | sort -u || true)
 [ -z "$EMAILS" ] || { echo "$EMAILS" >&2; die "email addresses above would be published: remove them or add a fake domain"; }
 npx -s tsx scripts/brand-check.mts >/dev/null || die "brand check failed (npm run brand:check)"
+# CI's static job, before the push rather than ~10 minutes after it (run on the working tree: snapshot the branch you have checked out)
+if [ "$(git rev-parse HEAD)" = "$(git rev-parse "$BR")" ]; then
+  for c in typecheck size:code contracts:check lint knip; do npm run -s $c >"$T.$c.log" 2>&1 || { tail -5 "$T.$c.log" >&2; die "npm run $c failed: CI's static job would fail too"; }; done
+fi
 
 # the message: every local commit since the one the last snapshot was made from (its Mirror-Of trailer)
 LAST=$(git log -1 --format=%B origin/main | sed -n 's/^Mirror-Of: //p')

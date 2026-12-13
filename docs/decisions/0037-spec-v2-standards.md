@@ -45,3 +45,13 @@ Versions: a shell reads the majors it was built for. v1 files keep working: a pu
 - One migration over 1,027 files, done by the converter; the golden and parity tests must stay identical.
 - `utopia-check`, the docs reference and the LSP read the v2 parts; `language.yaml` becomes the source of the `actions` part.
 - New fields need a part and a standard mapping before they are added (ADR 0036's boundary lint covers the shell side).
+
+## Fidelity rules (2026-12-13, after an outside audit)
+
+A conversion never changes what an app means; what a standard cannot say is kept or refused, never bent.
+
+- **Signatures and revs are over the exact file.** A signature holds on the file as published (spec 1 or 2), checked before anything converts it; the compiled app remembers its file (`fileOf`) so an installed copy verifies on the same bytes. The published catalog may stay spec 1 while it is signed: a spec 1 file compiles only when its signature holds (`catalogFile`); pasted or imported spec 1 stays refused. A rev is `revOf(file)`, never a conversion's.
+- **`set` is RFC 6902 `add` only where `add` sets.** `add` on an array index inserts; v1 `set` replaces. A path whose last part is a number, `-` or a `${...}` part is the named step `set`. An `add` at such a path (a standard consumer's insert) has no v1 meaning and is refused.
+- **RRULE:** only FREQ, BYDAY (daily, weekly), BYHOUR with BYMINUTE and `BYMONTHDAY=1` (monthly runs on the 1st) compile. Any other part (BYMONTHDAY=15, INTERVAL, COUNT...) leaves the entry as written and `check()` refuses the app.
+- **JSON Schema:** a v1 field type holds a name only, so a constraint on a list field or setting that v1 has no field for (minimum on a list field, pattern, enum, maxLength, required...) is refused by `check()`, not dropped. Settings keep `minimum`, `maximum`, `multipleOf`, `enum`/`oneOf` and the time pattern.
+- **Theme tokens** use DTCG 2025.10 value shapes: a color is `{colorSpace, components, alpha?, hex?}`, a dimension is `{value, unit}`; `theme.schema.json` checks them and the reader still takes the older string form.

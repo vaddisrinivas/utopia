@@ -2,7 +2,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID, check, KIT_COMPONENTS, parsePackage } from "../src/utopia/package";
+import { CATALOG_ID, KIT_COMPONENTS } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 import { MAX_TILT, deviceTilt, pointerTilt } from "../src/utopia/depth";
 import { MAX_POINTS, plot3dProblems, plotScene, type PlotColors, type PlotOptions } from "../src/utopia/plot3d";

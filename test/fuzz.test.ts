@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import fc from "fast-check";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { evaluate, formatString, ROOT_SCOPE, type EvalContext } from "../src/a2ui/expressions";
-import { check, parsePackage } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { utopiaFunctions } from "../src/utopia/functions";
 import { canon, keygen, sign, verify } from "../src/utopia/sign";
 import { open, seal, space2 } from "../src/utopia/sync";

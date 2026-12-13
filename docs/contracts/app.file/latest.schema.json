@@ -3829,7 +3829,7 @@
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "$id": "https://utopia.dev/spec/v2/actions.schema.json",
       "title": "Utopia actions (v2)",
-      "description": "What a button does: action name -> steps. A data change is a JSON Patch (RFC 6902) operation on a JSON Pointer path (`add`); the others are named ops: data changes JSON Patch cannot say (append with an id, remove by id, merge into an item, toggle, increment, reorder, reset), flow (go, back, if, each, call) and side effects (toast, ask, native, script). `native` names a device or service op (notify, share, open, fetch, ...). A path may hold ${...} parts filled in when the step runs.",
+      "description": "What a button does: action name -> steps. A data change is a JSON Patch (RFC 6902) operation on a JSON Pointer path (`add`, an object member) or the named `set` (an array item, which `add` would insert); the others are named ops: data changes JSON Patch cannot say (append with an id, remove by id, merge into an item, toggle, increment, reorder, reset), flow (go, back, if, each, call) and side effects (toast, ask, native, script). `native` names a device or service op (notify, share, open, fetch, ...). A path may hold ${...} parts filled in when the step runs.",
       "type": "object",
       "propertyNames": {
         "not": {
@@ -3906,6 +3906,9 @@
             },
             {
               "$ref": "#/$defs/step/$defs/script"
+            },
+            {
+              "$ref": "#/$defs/step/$defs/set"
             }
           ],
           "$defs": {
@@ -4298,6 +4301,24 @@
                   "$ref": "#/$defs/path"
                 }
               }
+            },
+            "set": {
+              "type": "object",
+              "required": [
+                "op",
+                "path"
+              ],
+              "additionalProperties": false,
+              "description": "Set a value at a path that may end in an array index, replacing what is there: unlike RFC 6902 add, it never inserts.",
+              "properties": {
+                "op": {
+                  "const": "set"
+                },
+                "path": {
+                  "$ref": "#/$defs/path"
+                },
+                "value": {}
+              }
             }
           }
         }
@@ -4549,7 +4570,152 @@
     "https://utopia.dev/spec/v2/theme.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "$id": "https://utopia.dev/spec/v2/theme.schema.json",
-      "$comment": "TODO(theme lane, ADR 0037): W3C Design Tokens (DTCG) format for colours, sizes, spacing, radii. Stub: accepts anything."
+      "title": "Utopia theme tokens (v2)",
+      "description": "W3C Design Tokens (DTCG 2025.10) for colours, sizes, spacing and radii: a group holds groups and tokens; a token is {$type, $value}. A color value is {colorSpace, components, alpha?, hex?} (srgb components 0 to 1, hex the #rrggbb fallback); a dimension value is {value, unit}.",
+      "type": "object",
+      "properties": {
+        "$description": {
+          "type": "string"
+        },
+        "$type": {
+          "type": "string"
+        },
+        "$extensions": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/token"
+          },
+          {
+            "$ref": "#"
+          }
+        ]
+      },
+      "$defs": {
+        "token": {
+          "type": "object",
+          "required": [
+            "$value"
+          ],
+          "properties": {
+            "$description": {
+              "type": "string"
+            },
+            "$extensions": {
+              "type": "object"
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "$type": {
+                  "const": "color"
+                },
+                "$value": {
+                  "$ref": "#/$defs/color"
+                }
+              },
+              "required": [
+                "$type"
+              ]
+            },
+            {
+              "properties": {
+                "$type": {
+                  "const": "dimension"
+                },
+                "$value": {
+                  "$ref": "#/$defs/dimension"
+                }
+              },
+              "required": [
+                "$type"
+              ]
+            },
+            {
+              "properties": {
+                "$type": {
+                  "const": "number"
+                },
+                "$value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "$type"
+              ]
+            },
+            {
+              "properties": {
+                "$type": {
+                  "enum": [
+                    "fontFamily",
+                    "string"
+                  ]
+                },
+                "$value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "$type"
+              ]
+            }
+          ]
+        },
+        "color": {
+          "type": "object",
+          "required": [
+            "colorSpace",
+            "components"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "colorSpace": {
+              "type": "string"
+            },
+            "components": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            },
+            "alpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        },
+        "dimension": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "enum": [
+                "px",
+                "rem"
+              ]
+            }
+          }
+        }
+      }
     },
     "https://utopia.dev/spec/v2/tools.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",

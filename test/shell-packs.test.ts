@@ -2,7 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluate, ROOT_SCOPE } from "../src/a2ui";
 import { AppRuntime } from "../src/utopia/runtime";
-import { appStrings, CAPABILITIES, check, lacking, lint, utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
+import { appStrings, CAPABILITIES, lacking, lint, utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 let device: { languageCode: string | null }[] = [];
 vi.doMock("expo-localization", () => ({ getLocales: () => device }));

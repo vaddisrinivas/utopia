@@ -45,9 +45,13 @@ export async function v2Files(root: string, language: { ops: Record<string, Op>;
     return [op, schema] as const;
   };
   const steps = Object.entries(language.ops).map(([k, o]) => step(k, o));
+  { // a path that may end in an array index is `set`, not RFC 6902 `add` (which inserts there): v1to2.ts
+    const [, add] = steps.find(([n]) => n === "add")!;
+    steps.push(["set", { ...add, description: "Set a value at a path that may end in an array index, replacing what is there: unlike RFC 6902 add, it never inserts.", properties: { ...add.properties, op: { const: "set" } } }]);
+  }
   const actions = {
     $schema: META, $id: `${ID}/actions.schema.json`, title: "Utopia actions (v2)",
-    description: "What a button does: action name -> steps. A data change is a JSON Patch (RFC 6902) operation on a JSON Pointer path (`add`); the others are named ops: data changes JSON Patch cannot say (append with an id, remove by id, merge into an item, toggle, increment, reorder, reset), flow (go, back, if, each, call) and side effects (toast, ask, native, script). `native` names a device or service op (notify, share, open, fetch, ...). A path may hold ${...} parts filled in when the step runs.",
+    description: "What a button does: action name -> steps. A data change is a JSON Patch (RFC 6902) operation on a JSON Pointer path (`add`, an object member) or the named `set` (an array item, which `add` would insert); the others are named ops: data changes JSON Patch cannot say (append with an id, remove by id, merge into an item, toggle, increment, reorder, reset), flow (go, back, if, each, call) and side effects (toast, ask, native, script). `native` names a device or service op (notify, share, open, fetch, ...). A path may hold ${...} parts filled in when the step runs.",
     type: "object", propertyNames: { not: { enum: ["go", "back"] } }, additionalProperties: { $ref: "#/$defs/steps" },
     $defs: { path: { type: "string", pattern: "^/|\\$\\{", description: "A JSON Pointer (RFC 6901) such as /items, with ${...} parts filled in when it runs." }, steps: { type: "array", items: { $ref: "#/$defs/step" } }, step: { anyOf: steps.map(([n]) => ({ $ref: `#/$defs/step/$defs/${n}` })), $defs: Object.fromEntries(steps) } },
   };

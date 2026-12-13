@@ -1,5 +1,150 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://utopia.dev/spec/v2/theme.schema.json",
-  "$comment": "TODO(theme lane, ADR 0037): W3C Design Tokens (DTCG) format for colours, sizes, spacing, radii. Stub: accepts anything."
+  "title": "Utopia theme tokens (v2)",
+  "description": "W3C Design Tokens (DTCG 2025.10) for colours, sizes, spacing and radii: a group holds groups and tokens; a token is {$type, $value}. A color value is {colorSpace, components, alpha?, hex?} (srgb components 0 to 1, hex the #rrggbb fallback); a dimension value is {value, unit}.",
+  "type": "object",
+  "properties": {
+    "$description": {
+      "type": "string"
+    },
+    "$type": {
+      "type": "string"
+    },
+    "$extensions": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": {
+    "oneOf": [
+      {
+        "$ref": "#/$defs/token"
+      },
+      {
+        "$ref": "#"
+      }
+    ]
+  },
+  "$defs": {
+    "token": {
+      "type": "object",
+      "required": [
+        "$value"
+      ],
+      "properties": {
+        "$description": {
+          "type": "string"
+        },
+        "$extensions": {
+          "type": "object"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "$type": {
+              "const": "color"
+            },
+            "$value": {
+              "$ref": "#/$defs/color"
+            }
+          },
+          "required": [
+            "$type"
+          ]
+        },
+        {
+          "properties": {
+            "$type": {
+              "const": "dimension"
+            },
+            "$value": {
+              "$ref": "#/$defs/dimension"
+            }
+          },
+          "required": [
+            "$type"
+          ]
+        },
+        {
+          "properties": {
+            "$type": {
+              "const": "number"
+            },
+            "$value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "$type"
+          ]
+        },
+        {
+          "properties": {
+            "$type": {
+              "enum": [
+                "fontFamily",
+                "string"
+              ]
+            },
+            "$value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "$type"
+          ]
+        }
+      ]
+    },
+    "color": {
+      "type": "object",
+      "required": [
+        "colorSpace",
+        "components"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "colorSpace": {
+          "type": "string"
+        },
+        "components": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "dimension": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "px",
+            "rem"
+          ]
+        }
+      }
+    }
+  }
 }

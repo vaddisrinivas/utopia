@@ -161,7 +161,7 @@ export const needsScreen = (ops: unknown): string | undefined => {
 export const HHMM = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 /** A schedule entry as this Utopia runs it (weekdays as numbers, 0 = Sunday), or undefined when it can't read one (lint says why), so that one never runs. */
 export function scheduleOf(s: unknown): { run: string; every: Every; h: number; m: number; days?: number[] } | undefined {
-  if (!isObj(s) || typeof s.run !== "string") return undefined;
+  if (!isObj(s) || typeof s.run !== "string" || Object.hasOwn(s, "rrule")) return undefined; // an rrule v1 cannot say never runs, rather than runs daily
   const every = s.every ?? "day", t = HHMM.exec(String(s.at ?? "00:00")), days = Array.isArray(s.days) ? repeatOf(s.days) : undefined;
   if (!(EVERY as readonly unknown[]).includes(every) || !t) return undefined;
   if (every === "month") return { run: s.run, every, h: +t[1], m: +t[2] }; // on the 1st: days don't apply

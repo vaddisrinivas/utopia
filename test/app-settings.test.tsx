@@ -6,7 +6,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { check, lint, parsePackage, optionsOf, initialData, type UtopiaPackage } from "../src/utopia/package";
+import { lint, optionsOf, initialData, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { getAt, parsePointer, setAt } from "../src/a2ui";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));

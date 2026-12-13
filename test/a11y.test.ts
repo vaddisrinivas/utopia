@@ -1,6 +1,7 @@
 import { catalogApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { check, KEYS, LEVEL, lint, type UtopiaPackage } from "../src/utopia/package";
+import { KEYS, LEVEL, lint, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 const app = (components: unknown[], utopia: Record<string, unknown> = {}) =>
   ({ name: "A", description: "", utopia: { v: 1, id: "a", actions: { tap: [] }, ...utopia }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: {}, components } }] }) as unknown as UtopiaPackage;

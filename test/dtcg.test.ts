@@ -1,4 +1,6 @@
 // W3C design tokens (DTCG) in and out of a theme pack (H069).
+import { readFileSync } from "node:fs";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fromDtcg, toDtcg } from "../src/renderer/dtcg";
 import { installThemePack, themePackProblems, themePacks, type ThemePack } from "../src/renderer/theme";
@@ -17,9 +19,20 @@ beforeEach(() => {
 describe("design tokens", () => {
   it("a pack round-trips through DTCG", () => {
     const tokens = toDtcg(pack);
-    expect(tokens).toMatchObject({ color: { dark: { bg: { $type: "color", $value: "#001018" }, series: { 0: { $value: "#111111" } } }, accent: { $value: "#0ea5a0" } }, radius: { md: { $type: "dimension", $value: "8px" } }, font: { family: { $type: "fontFamily", $value: "Georgia" } } });
+    // DTCG 2025.10 value shapes: a colour is an object (colorSpace, components 0..1, hex), a dimension is {value, unit}
+    expect(tokens).toMatchObject({ color: { dark: { bg: { $type: "color", $value: { colorSpace: "srgb", components: [0, 0.0627, 0.0941], hex: "#001018" } }, series: { 0: { $value: { hex: "#111111" } } } }, accent: { $value: { hex: "#0ea5a0" } } }, radius: { md: { $type: "dimension", $value: { value: 8, unit: "px" } } }, font: { family: { $type: "fontFamily", $value: "Georgia" } } });
     expect(fromDtcg(JSON.parse(JSON.stringify(tokens)))).toEqual(pack);
     expect(themePackProblems(fromDtcg(tokens))).toEqual([]);
+  });
+  it("alpha survives, and a token file in the older string form still reads", () => {
+    const t = toDtcg({ name: "A", dark: { scrim: "rgba(0,0,0,0.8)" } } as ThemePack) as { color: { dark: { scrim: { $value: unknown } } } };
+    expect(t.color.dark.scrim.$value).toEqual({ colorSpace: "srgb", components: [0, 0, 0], alpha: 0.8, hex: "#000000" });
+    expect(fromDtcg(t)?.dark).toEqual({ scrim: "rgba(0,0,0,0.8)" });
+    expect(fromDtcg({ color: { dark: { bg: { $type: "color", $value: "#001018" } } }, radius: { md: { $type: "dimension", $value: "8px" } } })).toMatchObject({ dark: { bg: "#001018" }, round: { md: 8 } });
+  });
+  it("the shipped token file conforms to the theme schema and gives the same palettes", () => {
+    const ajv = new Ajv2020({ strict: false });
+    expect(ajv.validate(JSON.parse(readFileSync("packages/spec/v2/theme.schema.json", "utf8")), JSON.parse(readFileSync("packages/spec/v2/theme.tokens.json", "utf8"))), JSON.stringify(ajv.errors?.slice(0, 2))).toBe(true);
   });
   it("a token file with no pack id installs under its name; other JSON is not tokens", () => {
     const { $extensions: _, ...bare } = toDtcg(pack) as Record<string, unknown>;

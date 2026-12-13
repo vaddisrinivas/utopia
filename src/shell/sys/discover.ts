@@ -217,7 +217,7 @@ provide("discover", "Every app you can get, the built-in catalog plus your app s
   const all = ranked(), mine = installed(), apps = all.filter((e) => !e.p.utopia.id.startsWith("tool-")), groups = ["All", ...[...CATEGORIES, "Other"].filter((c) => all.some((e) => e.cat === c))]; // a category with nothing in it gets no chip
   seen = sig();
   const cats = groups.map((id) => {
-    const every = id === "All" ? apps : all.filter((e) => e.cat === id), es = every.filter(browsed), f = fresh(es);
+    const every = id === "All" ? apps : all.filter((e) => e.cat === id), es = id === "Games" ? every : every.filter(browsed), f = fresh(es); // Games lists every game it has (none are curated), so its chip counts what it shows
     return { id, head: id === "All" ? tw("All apps") : tw(id), apps: es.map(row), all: every.map(row), shelf: f.length ? [{ list: f.map(row) }] : [] };
   });
   return {

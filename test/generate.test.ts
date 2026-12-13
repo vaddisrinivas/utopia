@@ -1,7 +1,8 @@
 // The describe → app loop, offline: a scripted model replies, the loop validates and asks for fixes.
 import { expect, it } from "vitest";
 import { generate, type AI } from "../src/utopia/ai";
-import { check, lint } from "../src/utopia/package";
+import { lint } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 import { toolApps } from "../packages/tools/app";
 
 /** A fake model: answers with the given replies in order and records what it was sent. */

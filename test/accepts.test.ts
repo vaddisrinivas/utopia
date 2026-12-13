@@ -5,7 +5,8 @@ import mappings from "./fixtures/accepts.json";
 import { forge } from "../packages/forge/forge";
 import { drop, dropTargets } from "../src/utopia/home";
 import { runFlows, testFlow } from "../packages/runner/flows";
-import { acceptsOf, check, initialData, lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
+import { acceptsOf, initialData, lint, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>() }));
 vi.mock("../src/utopia/device", () => ({

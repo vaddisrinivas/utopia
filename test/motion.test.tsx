@@ -4,7 +4,8 @@ import { AccessibilityInfo } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
 import { useReduceMotion } from "../src/renderer/motion";
-import { CATALOG_ID, parsePackage } from "../src/utopia/package";
+import { CATALOG_ID } from "../src/utopia/package";
+import { parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 
 const { loadAnimation } = vi.hoisted(() => { const destroy = vi.fn(); return { destroy, loadAnimation: vi.fn(() => ({ destroy })) }; });

@@ -8,7 +8,7 @@ vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false } }));
 const { SYSTEM } = await import("../src/shell/sys");
 const { describe: describeAll, ops, provide, registered, scope, system } = await import("../src/shell/capabilities");
-const { check } = await import("../src/utopia/package");
+const { checkV1: check } = await import("./support/v1");
 
 ops("test", { echo: ["Echo", "x:string", (a) => a.x], open: ["Open to anyone", "", () => "ok"] }, { privileged: false });
 ops("test", { secret: ["Privileged", "", () => "s"] });

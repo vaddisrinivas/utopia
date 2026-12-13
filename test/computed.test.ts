@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { check, computedOrder, type UtopiaPackage } from "../src/utopia/package";
+import { computedOrder, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 
 const ev = { action: { name: "act", surfaceId: "home", sourceComponentId: "x", timestamp: "", context: {} } } as never;

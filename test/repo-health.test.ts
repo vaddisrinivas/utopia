@@ -90,7 +90,7 @@ describe("hardening flags", () => {
   });
   it("security scans block: none of the security workflows may continue on error", () => {
     for (const f of ["codeql.yml", "security.yml", "scorecard.yml", "workflow-lint.yml"]) expect(read(`.github/workflows/${f}`), f).not.toMatch(/continue-on-error:\s*true/);
-    expect(read(".github/workflows/ci.yml")).toMatch(/- run: npm audit --audit-level=high\n/);
+    expect(read(".github/workflows/ci.yml")).toMatch(/\s+run: npm audit --audit-level=high\n/);
   });
   it("release jobs run on hardened runners, hold the signing secrets in the `release` environment, and cache nothing", () => {
     const rel = read(".github/workflows/release.yml");

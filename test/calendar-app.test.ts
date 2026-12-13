@@ -5,7 +5,8 @@ import { compile } from "../scripts/lib/catalog";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "fs";
 import { runJs } from "../packages/tools/chef-g-p-jsrun";
-import { lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
+import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { parseV1 as parsePackage } from "./support/v1";
 import { registerTools } from "../src/utopia/toolhost";
 import { AppRuntime } from "../src/utopia/runtime";
 

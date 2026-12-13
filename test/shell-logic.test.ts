@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AppRuntime } from "../src/utopia/runtime";
-import { check, lint, type UtopiaPackage } from "../src/utopia/package";
+import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 import { registerTools } from "../src/utopia/toolhost";
 import { answer, bridgedPage } from "../src/utopia/bridge";
 import { runJs } from "../packages/tools/chef-g-p-jsrun";

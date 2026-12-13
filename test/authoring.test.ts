@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG_ID, check, lint, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, lint, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 const app = (over: { utopia?: object; components?: object[]; surface?: string } = {}): UtopiaPackage => ({
   name: "T", description: "t", messages: [{ version: "1.0", createSurface: { surfaceId: over.surface ?? "home", catalogId: CATALOG_ID, dataModel: { x: 0, v0: 0, items: [{ id: "a", title: "A" }] }, components: [{ id: "root", component: "Column", children: ["list"] }, { id: "list", component: "List", children: { componentId: "row", path: "/items" } }, { id: "row", component: "Row", children: ["t", "b"] }, { id: "t", component: "Text", text: { "@path": "title" } }, { id: "b", component: "Button", child: "bt", action: { event: { name: "edit" } } }, { id: "bt", component: "Text", text: "Edit" }, ...(over.components ?? [])] } }] as never,

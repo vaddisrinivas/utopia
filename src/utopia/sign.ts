@@ -15,14 +15,20 @@ export const canon = (v: unknown): string =>
   Array.isArray(v) ? `[${v.map(canon).join(",")}]`
   : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(",")}}`
   : JSON.stringify(v);
-/** An app is signed (and its rev hashed) as the spec 2 file it was published as, in whichever form it is held: v1to2 gives back exactly what the runtime's compile (v2to1) was given. */
+/** The file an app was compiled from (package.ts `upgrade` records it): a signature and a rev are over that exact file, never a converted copy of it. */
+const files = new WeakMap<object, object>();
+export const fileOf = (compiled: object, file: object) => void files.set(compiled, file);
+/** A runtime-shaped (v1) object that was never recorded is taken as the spec 2 file it was published as (v1to2 gives back exactly what v2to1 was given). */
 const asFile = (v: object): object => { const a = v as { utopia?: unknown; messages?: unknown }; return a.utopia && typeof a.utopia === "object" && Array.isArray(a.messages) && majorOf(a) === "1" ? v1to2(a as never) : v; };
-const body = ({ signature: _, cosigs: __, ...v }: { signature?: unknown; cosigs?: unknown }) => new TextEncoder().encode(canon(asFile(v)));
+const bare = ({ signature: _, cosigs: __, ...v }: { signature?: unknown; cosigs?: unknown }) => new TextEncoder().encode(canon(v));
+/** The byte forms a signature on `v` may be over, most exact first: the recorded file, or `v` as held; then (a v1 object only) the spec 2 file it converts to. Signing uses the last. */
+const bodies = (v: object) => { const held = files.get(v) ?? v, conv = asFile(held); return held === conv ? [bare(held)] : [bare(held), bare(conv)]; };
+const body = (v: object) => bodies(v).at(-1)!;
 /** Content revision: the first 12 hex of sha256 over the app as authored (no rev, no signature). Equal revs = same app. */
+export const revOf = (file: object) => { const { signature: _, cosigs: __, ...pkg } = file as { signature?: unknown; cosigs?: unknown; utopia?: { rev?: unknown } }; const { rev: ___, ...utopia } = pkg.utopia ?? {}; return bytesToHex(sha256(new TextEncoder().encode(canon({ ...pkg, utopia })))).slice(0, 12); };
 const revs = new WeakMap<object, string>();
 export const rev = (p: Signed) => {
-  const { signature: _, ...pkg } = p;
-  if (!revs.has(p)) revs.set(p, pkg.utopia.rev ?? bytesToHex(sha256(new TextEncoder().encode(canon(asFile(pkg))))).slice(0, 12));
+  if (!revs.has(p)) revs.set(p, p.utopia.rev ?? bytesToHex(sha256(bare(files.get(p) ?? asFile(p)))).slice(0, 12));
   return revs.get(p)!;
 };
 
@@ -32,7 +38,7 @@ export const keygen = () => {
 };
 export const keyOf = (secret: string) => bytesToHex(ed25519.getPublicKey(hexToBytes(secret)));
 const sigOver = (v: object, secret: string) => bytesToHex(ed25519.sign(body(v), hexToBytes(secret)));
-const holds = (sig: string, v: object, key: string) => { try { return ed25519.verify(hexToBytes(sig), body(v), hexToBytes(key)); } catch { return false; } };
+const holds = (sig: string, v: object, key: string) => { try { return bodies(v).some((b) => ed25519.verify(hexToBytes(sig), b, hexToBytes(key))); } catch { return false; } };
 /** Signs an app (or an index: any object). `keys` rides along outside the signed body; each note is signed on its own. */
 export const sign = <T extends object>(v: T & { signature?: Signature }, secret: string, keys?: KeyNote[]): T & { signature: Signature } =>
   ({ ...v, signature: { key: keyOf(secret), sig: sigOver(v, secret), ...(keys?.length && { keys }) } });

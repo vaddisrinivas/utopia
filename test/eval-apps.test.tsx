@@ -8,7 +8,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
 import { client, deviceAI, type AI } from "../src/utopia/ai";
 import { JUDGE_SCHEMA, PROMPTS, TIERS, leaderboard, markdown, mock, runOne, structural, type Meter, type Mode, type Run, type Scorecard } from "../src/utopia/appEval";
-import { parsePackage, surfaces, type UtopiaPackage } from "../src/utopia/package";
+import { surfaces, type UtopiaPackage } from "../src/utopia/package";
+import { parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 import { fakeDevice } from "./fakeDevice";
 

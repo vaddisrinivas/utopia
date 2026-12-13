@@ -34,7 +34,7 @@ export const togglePin = (k: string) => write(PINS, isPinned(k) ? pins().filter(
 export const pinnedGames = (list: Listed[] = listed()) => pins().flatMap((k) => list.find((g) => g.key === k) ?? []);
 
 /** Where the catalog's mirror of an engine is: its signed entry and files (`npx tsx scripts/publish.mts --kind games`). */
-export const entryUrl = (e: Engine, base = process.env.EXPO_BASE_URL ?? "") => `${base}/catalog/games/${e.id}/entry.json`;
+export const entryUrl = (e: Engine, base = process.env.EXPO_BASE_URL ?? "") => `${base}/catalog-games/games/${e.id}/entry.json`;
 /** The route that opens a game: its engine's permission screen or the game itself, told which game to start with. */
 export const openParams = (g: Listed) => ({ id: gameId(g.engine.entry as Parameters<typeof gameId>[0]), url: entryUrl(g.engine), pick: g.id });
 /** Leaves a note in the engine's save slot for the engine to read when it starts: which game to open (the sealed frame has no address to carry it). */

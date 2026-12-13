@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import { appFiles } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { parsePackage } from "../src/utopia/package";
+import { parseV1 as parsePackage } from "./support/v1";
+import { v1to2 } from "../packages/spec/src/v1to2";
 import { MAX_BYTES, reviewApp, signedOff } from "../src/utopia/review";
 import { append, brokenAt, inLog } from "../src/utopia/transparency";
 
@@ -11,15 +12,15 @@ const app = (over: object = {}) => parsePackage({ name: "T", description: "d", u
 describe("catalog review", () => {
   it("every app in apps/ passes with no errors", () => {
     for (const f of appFiles()) {
-      const r = reviewApp(parsePackage(JSON.parse(readFileSync(f, "utf8"))), readFileSync(f).length);
+      const r = reviewApp(JSON.parse(readFileSync(f, "utf8")), readFileSync(f).length);
       expect(r.errors, f).toEqual([]);
     }
   });
   it("blocks an oversize file, a bad id; warns on; warns on an unused permission", () => {
-    expect(reviewApp(app(), 100)).toEqual({ errors: [], warnings: [] });
-    expect(reviewApp(app(), MAX_BYTES + 1).errors[0]).toMatch(/limit/);
+    expect(reviewApp(v1to2(app()), 100)).toEqual({ errors: [], warnings: [] });
+    expect(reviewApp(v1to2(app()), MAX_BYTES + 1).errors[0]).toMatch(/limit/);
     expect(() => app({ permissions: ["web"], hosts: ["localhost"] })).toThrow(/hostname/); // a local host never gets that far: check() refuses it
-    expect(reviewApp(app({ permissions: ["camera"] }), 1).warnings.join()).toMatch(/camera/);
+    expect(reviewApp(v1to2(app({ permissions: ["camera"] })), 1).warnings.join()).toMatch(/camera/);
   });
   it("a sign-off holds only for the revision reviewed", () => {
     const p = app({ rev: "aaa" });

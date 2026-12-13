@@ -8,7 +8,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
 import { noteLink } from "../src/renderer/richtext";
 import { utopiaFunctions } from "../src/utopia/functions";
-import { CATALOG_ID, check, parsePackage } from "../src/utopia/package";
+import { CATALOG_ID } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { format, linksTo, onNewline, parseSketch, segments, sketchText, toggleTask, wikiLinks, withLinks } from "../src/utopia/richtext";
 import { AppRuntime } from "../src/utopia/runtime";
 

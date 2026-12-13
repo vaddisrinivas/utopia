@@ -1,8 +1,8 @@
 import { Platform } from "react-native";
 import { isWeb } from "./platform";
-import { forgetLock, isLocked, isSealed, newLock, sealWith, snapLocks, takeLocks, toStore, unlock, unseal, view } from "./applock";
+import { type Lock, dropParked, forgetLock, isLocked, isSealed, newLock, parkLock, sealWith, snapLocks, takeLocks, toStore, unlock, unparkLock, unseal, view } from "./applock";
 import type { JsonObject } from "../a2ui";
-import { asksAny, asksMore, breaksFor, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "./package";
+import { asksAny, asksMore, breaksFor, catalogFile, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "./package";
 import { v1to2 } from "../../packages/spec/src/v1to2";
 import { forget } from "./perms";
 import { admit, follows, learn, rev, ring, stolen, verify, type Ring, type Signed, type Signature } from "./sign";
@@ -63,6 +63,12 @@ export const write = (k: string, v: unknown) => {
   }
 };
 
+/** A write that must last: stored, read back and compared, else it throws. For recovery copies and the steps before something is destroyed (`write` only tells the banner). */
+const commit = (k: string, v: unknown) => {
+  const text = JSON.stringify(v);
+  try { ls().setItem(k, text); if (ls().getItem(k) === text) return; } catch { /* said below */ }
+  throw new Error("This device couldn't save a copy to keep, so nothing was changed");
+};
 /** An app's data as stored: a locked app's sealed (applock.ts). */
 export const raw = (id: string) => read<JsonObject | undefined>(`utopia:data:${id}`, undefined);
 // what this device learned about publisher keys (moves, stolen keys) lives with the library
@@ -81,7 +87,7 @@ export type Note = { app: string; title: string; body: string; at: number; src?:
 /** An app removed from this device, kept for 30 days (`library.trash`). */
 /** The parts of an app file that ask the person for something: what an update is compared with. */
 const ASKS = ["permissions", "hosts", "connectors", "uses", "reads", "writes", "subscribes"] as const;
-export type Trashed = { id: string; at: number; pkg: UtopiaPackage; data?: JsonObject; history: Kept[]; granted: boolean };
+export type Trashed = { id: string; at: number; pkg: UtopiaPackage; data?: JsonObject; history: Kept[]; granted: boolean; lock?: Lock };
 /** History keeps the last 5 versions, and besides those the 3 newest taken before an app update or a data migration: later saves never push out the way back from an update. */
 const retain = (all: Kept[]) => {
   let safe = 0, plain = 0;
@@ -183,6 +189,7 @@ export const library = {
     if (!t) throw new Error(w("That app isn't kept any more"));
     if (library.get(t.id)) throw new Error(w("An app with that id is installed already"));
     library.install(t.pkg, "");
+    if (t.lock) unparkLock(t.id, `trash.${t.at}`, t.lock); // its key comes back with it: unlocking works again
     if (t.data !== undefined) write(`utopia:data:${t.id}`, t.data);
     if (t.history.length) write(`utopia:history:${t.id}`, t.history);
     if (t.granted) library.grant(t.id);
@@ -192,19 +199,24 @@ export const library = {
   },
   /** Deletes what was kept (the person chose to): it is gone for good. */
   emptyTrash() {
-    const media = filesIn(library.trash().flatMap((t) => [t.data, t.history]));
+    const gone = library.trash(), media = filesIn(gone.flatMap((t) => [t.data, t.history]));
     ls().removeItem("utopia:trash");
+    gone.forEach((t) => dropParked(`trash.${t.at}`));
     if (media.size) void sweep(media).catch(() => undefined);
   },
   remove(id: string) {
     const was = library.get(id), all = read<Trashed[]>("utopia:trash", []), keep = library.trash();
-    if (was) write("utopia:trash", [{ id, at: Math.max(Date.now(), (keep[0]?.at ?? 0) + 1), pkg: was, data: raw(id), history: library.history(id), granted: library.granted(id) }, ...keep].slice(0, 5)); // before anything goes
+    if (was) { // the recovery copy first, with its key, stored and read back: if that fails nothing is removed
+      const at = Math.max(Date.now(), (keep[0]?.at ?? 0) + 1), lock = parkLock(id, `trash.${at}`);
+      try { commit("utopia:trash", [{ id, at, pkg: was, data: raw(id), history: library.history(id), granted: library.granted(id), ...(lock && { lock }) }, ...keep].slice(0, 5)); } catch (e) { dropParked(`trash.${at}`); throw e; }
+    }
     const left = new Set(library.trash().map((t) => t.at)), media = filesIn(all.filter((t) => !left.has(t.at)).flatMap((t) => [t.data, t.history])); // what fell out of the trash (too old, or the sixth)
     ["pkg", "data", "grant", "had", "signer", "history", "opens"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
     forget(id); // its permission switches and use log
     forgetReminders(id);
     forgetLock(id); // its key, and its wrap in the next snapshot
     write("utopia:apps", library.ids().filter((i) => i !== id));
+    all.filter((t) => !left.has(t.at)).forEach((t) => dropParked(`trash.${t.at}`));
     if (media.size) void sweep(media).catch(() => undefined); // its media files on this device, unless another app names them
   },
   /** A locked app's data while it's open; while it's shut, `{$locked: true}` (applock.ts), never its data. */
@@ -225,7 +237,7 @@ export const library = {
   keep(id: string, why: string) {
     const pkg = library.get(id), data = raw(id), list = library.history(id); // a locked app's data stays sealed here too
     if (!pkg || (list[0] && JSON.stringify([list[0].pkg, list[0].data]) === JSON.stringify([pkg, data]))) return; // nothing to keep, or kept just now
-    write(`utopia:history:${id}`, retain([{ at: Math.max(Date.now(), (list[0]?.at ?? 0) + 1), why, pkg, data }, ...list])); // `at` names an entry, so never twice
+    commit(`utopia:history:${id}`, retain([{ at: Math.max(Date.now(), (list[0]?.at ?? 0) + 1), why, pkg, data }, ...list])); // stored and read back, else the change that follows doesn't happen. `at` names an entry, so never twice
   },
   /** Puts a kept version back: its data, or with `app` its file too (through install, so the publisher pin still applies). What it replaces is kept first, so a restore can be undone. */
   restore(id: string, at: number, app = false) {
@@ -283,15 +295,26 @@ export const library = {
     if (on) {
       if (isLocked(id)) return true;
       const k = await newLock(id, name);
-      if (d) write(`utopia:data:${id}`, sealWith(id, k, d));
-      if (hist.length) write(`utopia:history:${id}`, hist.map((h) => (h.data ? { ...h, data: sealWith(id, k, h.data) } : h)));
+      try {
+        if (d) commit(`utopia:data:${id}`, sealWith(id, k, d));
+        if (hist.length) commit(`utopia:history:${id}`, hist.map((h) => (h.data ? { ...h, data: sealWith(id, k, h.data) } : h)));
+      } catch (e) { // not sealed whole: put the plain copies back and drop the key; if even that fails, the key stays so what is sealed still opens
+        try { if (d) commit(`utopia:data:${id}`, d); if (hist.length) commit(`utopia:history:${id}`, hist); forgetLock(id); } catch { /* keep the key */ }
+        throw e;
+      }
     } else {
       if (!isLocked(id)) return true;
       if (!(await unlock(id, name))) return false;
       const data = unseal(id, d, name), kept = hist.map((h) => ({ ...h, data: unseal(id, h.data, name) as JsonObject | undefined }));
+      try { // plain data written and read back first: only then does the key go
+        if (data) commit(`utopia:data:${id}`, data);
+        if (hist.length) commit(`utopia:history:${id}`, kept);
+      } catch {
+        if (d) try { commit(`utopia:data:${id}`, d); } catch { /* still plain: nothing lost, the lock stays on */ }
+        try { commit(`utopia:history:${id}`, hist); } catch { /* same */ }
+        throw new Error(w("{name} wasn't unlocked: this device couldn't save its data, so the lock stays on", { name }));
+      }
       forgetLock(id);
-      if (data) write(`utopia:data:${id}`, data);
-      if (hist.length) write(`utopia:history:${id}`, kept);
     }
     library.syncSoon();
     return true;
@@ -679,10 +702,11 @@ export const library = {
   /** The full package behind a listing: index entries are downloaded on demand. */
   fetchApp: async (p: Listing): Promise<UtopiaPackage> => {
     if (!p.url) return p;
-    const got = parsePackage(parseText(await (await fetch(p.url)).text())); // JSON or YAML
-    // rev() trusts a stored rev, so hash the file without it: a swapped file can't just claim the listed rev
-    const { rev: _, ...meta } = got.utopia, signer = verify(got as Signed);
-    if (got.utopia.id !== p.utopia.id || (p.utopia.rev && rev({ ...got, utopia: meta as UtopiaMeta }) !== p.utopia.rev)) throw new Error("This download doesn't match its listing");
+    // the signature and rev are checked on the file exactly as published (spec 1 or 2), then it is compiled; revOf ignores a claimed rev,
+    // so a swapped file can't just claim the listed one. The installed copy keeps that rev, so it matches its listing after a reload.
+    const { app: got, signer, rev: hash } = catalogFile(parseText(await (await fetch(p.url)).text())); // JSON or YAML
+    if (got.utopia.id !== p.utopia.id || (p.utopia.rev && hash !== p.utopia.rev)) throw new Error("This download doesn't match its listing");
+    got.utopia.rev = hash;
     if (p.by && !(signer && (follows(p.by, signer) || follows(signer, p.by)))) throw new Error("This download doesn't match its listing"); // a signed index's apps are its signer's
     return got;
   },

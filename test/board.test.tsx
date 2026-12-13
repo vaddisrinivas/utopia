@@ -6,7 +6,8 @@ import { MessageProcessor } from "../src/a2ui";
 import { A2uiSurface } from "../src/renderer/Surface";
 import { utopiaRendererCatalog } from "../src/renderer/utopiaCatalog";
 import { addColumn, applyRules, columnsFor, columnsOf, lay, moveCard, nudge, over, removeColumn, renameColumn, setWip, shiftColumn, type Card } from "../src/utopia/board";
-import { check, utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
+import { utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 afterEach(cleanup);
 const s = { field: "stage" };

@@ -155,6 +155,23 @@ export function takeLocks(got: Record<string, unknown> | undefined, data: (id: s
   put(next);
   tell();
 }
+/** Keeps a locked app's key with its recoverable copy (trash): the record re-wrapped by the sync key, and on phones the Keychain key copied under `tag`. Never in the clear. Undefined when it isn't locked. */
+export function parkLock(id: string, tag: string): Lock | undefined {
+  const l = locks()[id];
+  if (!l) return undefined;
+  const k = open.get(id) ?? held(id);
+  if (k && !web()) setSecret(`lock.${tag}`, bytesToHex(k));
+  return k && syncKey() ? wrap(id, k) : l;
+}
+/** Puts a parked lock back for the app: its record, and the Keychain key. */
+export function unparkLock(id: string, tag: string, l: Lock) {
+  put({ ...locks(), [id]: l });
+  if (!web()) { const h = secret(`lock.${tag}`); if (/^[0-9a-f]{64}$/.test(h)) setSecret(`lock.${id}`, h); }
+  dropParked(tag);
+  tell();
+}
+/** Its recoverable copy is gone for good: so is the parked key. */
+export const dropParked = (tag: string) => void (!web() && setSecret(`lock.${tag}`, ""));
 /** The app was removed, or its lock turned off: its record and key go. */
 export function forgetLock(id: string) {
   const key = !!held(id);

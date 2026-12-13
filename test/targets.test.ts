@@ -40,7 +40,7 @@ describe("capability manifests and the generator", () => {
   });
 
   it("checks a block's own component and the permission it needs, from its manifest", async () => {
-    const { check } = await import("../src/utopia/package");
+    const { checkV1: check } = await import("./support/v1");
     const bad = pkg("g", [{ component: "Game", game: { rules: 5 } }]);
     expect(check(bad).some((m) => /surface home component c0: game /.test(m))).toBe(true);
     const noPerm = check(pkg("a", [ar], { permissions: [] }));
@@ -105,7 +105,7 @@ describe("Discover shows where an app works", () => {
   it("badges each row, and the filter keeps what works on this device (the web here)", async () => {
     const { discover } = await import("../src/shell/sys/discover");
     const { common } = await import("../src/shell/sys/kit");
-    const { parsePackage } = await import("../src/utopia/package");
+    const { parseV1: parsePackage } = await import("./support/v1");
     const { AppRuntime } = await import("../src/utopia/runtime");
     await discover.warm?.();
     const rt = new AppRuntime(parsePackage(discover.app, true), undefined, { sys: () => ({ ...common(), discover: discover.state?.() as never }), native: async () => null });

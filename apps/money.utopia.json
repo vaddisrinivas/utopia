@@ -10361,7 +10361,7 @@
      "value": null
     },
     {
-     "op": "add",
+     "op": "set",
      "path": "/draft/cat/0",
      "value": {
       "@path": "/$event/cat"

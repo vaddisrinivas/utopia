@@ -9,7 +9,7 @@ vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false } }));
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
-const { check, parsePackage } = await import("../src/utopia/package");
+const { checkV1: check, parseV1: parsePackage } = await import("./support/v1");
 const { AppRuntime } = await import("../src/utopia/runtime");
 const { AppView } = await import("../src/renderer/AppView");
 const { PlainText } = await import("../src/renderer/basicCatalog");

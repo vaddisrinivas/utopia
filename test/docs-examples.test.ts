@@ -2,7 +2,7 @@
 // checked the way Utopia checks the real thing, so a doc that shows a format the code no longer accepts fails CI.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { check } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 import { connectorProblems } from "../src/utopia/connector";
 import { themePackProblems } from "../src/renderer/theme";
 

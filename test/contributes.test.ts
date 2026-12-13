@@ -3,7 +3,8 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandErrors } from "../src/brandErrors";
-import { categoryOf, check, lint, shapeOf, type UtopiaPackage } from "../src/utopia/package";
+import { categoryOf, lint, shapeOf, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 import { TYPE_IDS, typeShape } from "../src/utopia/types";
 import { contributesProblems } from "../src/utopia/contributes";
 

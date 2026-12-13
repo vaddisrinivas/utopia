@@ -12,6 +12,7 @@ import { knownType, TYPE_IDS, typeAccepts, typeShape } from "./types";
 import { contributesProblems, pointersOf } from "./contributes";
 import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM, SETTING_TYPES, type SettingField } from "../../packages/spec/src/format";
 import { majorOf, v2to1 } from "../../packages/spec/src/v1to2";
+import { fileOf, revOf, verify, type Signed } from "./sign";
 import "../../packages/native/catalog";
 import { NATIVE as NATIVES } from "../../packages/native/registry";
 export { type Op, type UtopiaMeta, CATEGORIES, type Category, categoryOf, EXTRA_CATEGORIES, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY,  CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, type Repeat, repeatOf, SCREEN, needsScreen, scheduleOf, schedules, connectorAsks, type SettingField } from "../../packages/spec/src/format";
@@ -141,8 +142,16 @@ export function parsePackage(input: unknown, system = false, v1 = false): Utopia
   if (problems.length) throw new Error(problems.slice(0, 20).join("\n"));
   return upgrade(input) as UtopiaPackage;
 }
+/**
+ * A file downloaded from a catalog: its signature and rev are taken on the file exactly as published (spec 1 or 2), before anything converts it.
+ * The published catalog may still be spec 1: that is compiled only when its signature holds; a spec 1 file from anywhere else is refused as ever.
+ */
+export function catalogFile(file: unknown): { app: UtopiaPackage; signer: string | null | false; rev: string } {
+  const signer = isObj(file) ? verify(file as Signed) : null;
+  return { app: parsePackage(file, false, majorOf(file) === "1" && typeof signer === "string"), signer, rev: revOf(file as object) };
+}
 /** Spec 2 is the only source format (ADR 0037). The runtime compiles it to its internal v1 shape; a v2 file is converted when loaded (packages/spec/src/v1to2.ts). */
-export const upgrade = (input: unknown): unknown => (isObj(input) && majorOf(input) === "2" ? v2to1(input) : input);
+export const upgrade = (input: unknown): unknown => { if (!isObj(input) || majorOf(input) !== "2") return input; const app = v2to1(input); fileOf(app, input); return app; }; // the compiled app remembers its file: signatures and revs are over that, exactly
 
 const DEPTH = 64;
 const deeper = (v: unknown, n = 0): boolean => n > DEPTH || (!!v && typeof v === "object" && Object.values(v).some((x) => deeper(x, n + 1)));
@@ -177,6 +186,8 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   else if (p.utopia.id === "utopia") out.push('id "utopia" is Utopia\'s own (its system apps run as it); pick another'); // reserved: never installed, imported, synced or restored
   if (isObj(p.utopia) && p.utopia.about !== undefined) out.push(...aboutProblems(p.utopia.about));
   if (isObj(p.utopia) && p.utopia.capabilities !== undefined) out.push(...capabilityProblems(p.utopia.capabilities, p, system));
+  if (isObj(p.utopia)) for (const m of JSON.stringify([p.utopia.lists, p.utopia.settings]).matchAll(/\((?:list: unsupported |unsupported: )([^)]*)\)/g)) out.push(`data: the JSON Schema keyword ${m[1]} can't be applied by this Utopia, so the app is refused rather than run without it`); // v2to1 marks what a v1 field cannot hold (packages/spec/src/v1to2.ts)
+  (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).forEach((s: unknown, i) => isObj(s) && typeof s.rrule === "string" && out.push(`schedule ${i}: the repeat "${s.rrule.slice(0, 60)}" is more than this Utopia can run (hourly, daily or weekly on set days, monthly on the 1st, at a time), so the app is refused rather than run differently`)); // v2to1 keeps an RRULE it cannot say exactly
   if (!Array.isArray(p.messages) || !p.messages.length) return [...out, "messages must be a non-empty A2UI message list"];
   if (out.length) return out;
   if (deeper(p)) return [`the file is nested more than ${DEPTH} levels deep`]; // fuzzed: 5,000 levels passed check() and then overflowed the stack in rev() and signing

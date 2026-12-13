@@ -131,13 +131,13 @@ const step = (name: string, run: (c: Ctx) => Promise<void>, needs?: "webgl") => 
 step("catalog: Discover lists Orb Dash and Board under Games", async ({ browser, name }) => {
   const u = await person(browser, "catalog");
   await u.page.goto(`${url}/discover`, { waitUntil: "networkidle" });
-  await u.page.getByText(/^Games · 2$/).first().click();
+  await u.page.getByText(/^Games · \d+$/).first().click();
   for (const g of ["Orb Dash", "Board"]) await u.page.getByText(g, { exact: true }).first().waitFor();
   await shot(u.page, name, "discover-games");
   await u.ctx.close();
   const m = await person(browser, "catalog-375", { width: 375, height: 812 });
   await m.page.goto(`${url}/discover`, { waitUntil: "networkidle" });
-  await m.page.getByText(/^Games · 2$/).first().click();
+  await m.page.getByText(/^Games · \d+$/).first().click();
   await m.page.getByText("Board", { exact: true }).first().waitFor();
   await shot(m.page, name, "discover-games");
   await m.ctx.close();

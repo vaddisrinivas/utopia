@@ -5,7 +5,8 @@ import { compile } from "../scripts/lib/catalog";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "../src/utopia/runtime";
-import { check, lint, type UtopiaPackage } from "../src/utopia/package";
+import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 type Row = Record<string, unknown>;
 const pkg = compile(JSON.parse(readFileSync("apps/split-bills.utopia.json", "utf8")));

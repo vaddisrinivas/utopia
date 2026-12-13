@@ -291,11 +291,10 @@ const Cell = createContext(false);
  */
 function Cards({ kids, card, rows, shelf, style, a11y }: { kids: ReactNode[]; card: number; rows?: number; shelf: boolean; style: StyleProp<ViewStyle>; a11y: Record<string, unknown> }) {
   const [w, setW] = useState(0), gap = theme.space(3), cols = cardColumns(w, card, gap);
-  if (shelf && rows) return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[style, { flexGrow: 0 }]} contentContainerStyle={[s.row, { alignItems: "stretch" }]} {...a11y}>{kids}</ScrollView>;
   return (
     <Cell.Provider value>
       <View onLayout={(e) => setW(Math.floor(e.nativeEvent.layout.width))} style={[style, s.row, s.wrap, { gap, alignItems: "stretch" }]} {...a11y}>
-        {(rows && !shelf ? kids.slice(0, rows * cols) : kids).map((k, i) => <View key={i} style={{ width: w ? Math.floor((w - (cols - 1) * gap) / cols) : card }}>{k}</View>)}
+        {(rows ? kids.slice(0, rows * cols) : kids).map((k, i) => <View key={i} style={{ width: w ? Math.floor((w - (cols - 1) * gap) / cols) : card }}>{k}</View>)}
       </View>
     </Cell.Provider>
   );
@@ -530,7 +529,7 @@ const CheckBox: ComponentRenderer = ({ def, node }) => {
 };
 
 const ChoicePicker: ComponentRenderer = ({ def, node }) => {
-  const [filter, setFilter] = useState(""), { accent, accentText } = useAccent(), cls = useWindowClass();
+  const [filter, setFilter] = useState(""), { accent, accentText } = useAccent();
   const multiple = def.variant === "multipleSelection";
   const raw = node.resolve(def.value);
   const selected = Array.isArray(raw) ? raw.map(String) : typeof raw === "string" ? [raw] : [];
@@ -539,8 +538,6 @@ const ChoicePicker: ComponentRenderer = ({ def, node }) => {
   const visible = options.filter((o) => !filter || node.string(o.label).toLowerCase().includes(filter.toLowerCase()));
   const toggle = (v: string) =>
     node.write(def.value, multiple ? (selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]) : [v]);
-  const strip = useRef<{ scrollTo: (o: { x: number; animated: boolean }) => void }>(null), atFirst = selected[0] === String(options[0]?.value ?? "");
-  useEffect(() => void (atFirst && strip.current?.scrollTo({ x: 0, animated: false })), [atFirst]); // back to the first: in view again
   const chips = visible.map((o) => {
     const v = String(o.value);
     const on = selected.includes(v);
@@ -556,11 +553,7 @@ const ChoicePicker: ComponentRenderer = ({ def, node }) => {
       {def.filterable === true ? (
         <TextInput value={filter} onChangeText={setFilter} placeholder={tw("Filter…")} placeholderTextColor={c.muted} style={s.input} />
       ) : null}
-      {cls === "compact" && (def.direction === "horizontal" || !def.label) ? ( // on a phone a filter strip is one row you swipe, not three that wrap; with room, or labelled, every choice shows
-        <ScrollView ref={strip as never} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.row, { paddingRight: theme.space(4) }]}>{chips}</ScrollView>
-      ) : (
-        <View style={[s.row, s.wrap]}>{chips}</View>
-      )}
+      <View style={[s.row, s.wrap]}>{chips}</View>{/* every choice shows, wrapping: nothing scrolls sideways (owner's rule) */}
       <Errors node={node} />
     </View>
   );

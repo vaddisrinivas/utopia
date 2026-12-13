@@ -9,7 +9,7 @@ export type Palette = { bg: string; surface: string; raised: string; border: str
 const tokens = fromDtcg(tokenFile)!; // colours light and dark, radii; sizes and spacing are read below
 // dark: marks on a coloured fill (white), behind video (black), the scrim behind a sheet, six-digit hex series for charts and avatars. light: text and accents at 4.5:1 or more on bg, surface and raised (scripts/contrast.mts checks app icons; owner item O4).
 const dark = tokens.dark as Palette, light = tokens.light as Palette;
-const dim = (group: "size" | "space" | "radius", key: string) => parseFloat((tokenFile as unknown as Record<string, Record<string, { $value: string }>>)[group][key].$value);
+const dim = (group: "size" | "space" | "radius", key: string) => (tokenFile as unknown as Record<string, Record<string, { $value: { value: number } }>>)[group][key].$value.value;
 export const palettes = { dark, light };
 export type Mode = keyof typeof palettes;
 

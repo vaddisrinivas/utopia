@@ -77,7 +77,7 @@ ops:
     target: {type: string, minLength: 1, description: 'JavaScript, a function body that returns a JSON value; it sees only `args`.'}
     required: [into]
     props: {args: {}, into: {$ref: '#/$defs/path'}}
-# Spec v2 (ADR 0037): each op as an `actions` step `{"op": <name>, <target field>: target, ...props}`. `set` is RFC 6902 `add` (an object member is set or created); the rest are named ops.
+# Spec v2 (ADR 0037): each op as an `actions` step `{"op": <name>, <target field>: target, ...props}`. `set` is RFC 6902 `add` (an object member is set or created) unless its path may end in an array index, where `add` would insert: that is the named step `set` (v1to2.ts); the rest are named ops.
 # `rename` maps a prop to the step's own name for it. v1to2.ts converts both ways from this table; scripts/language.mts writes packages/spec/v2/actions.schema.json from it.
 v2:
   set: {op: add, target: path, rename: {to: value}}

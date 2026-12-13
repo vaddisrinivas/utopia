@@ -2,7 +2,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import habits from "../apps/habits.utopia.json";
 import { forge } from "../packages/forge/forge";
-import { check, lint, shapeOf, typeOf, type UtopiaPackage } from "../src/utopia/package";
+import { lint, shapeOf, typeOf, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 const make = (dataModel: Record<string, unknown>, lists?: unknown) =>
   ({

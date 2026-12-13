@@ -21,19 +21,21 @@ const unraw = (y: unknown, from: (y: unknown) => unknown) => (isObj(y) && has(y,
 // ---------------------------------------------------------------------------------------------------------------------------------
 // actions: v1 ops <-> v2 steps `{"op": name, <target field>: target, ...props}`
 
-const OP_OF_V2 = Object.fromEntries(OPS.map((k) => [OP_V2[k].op, k]));
+const OP_OF_V2: Record<string, (typeof OPS)[number]> = { ...Object.fromEntries(OPS.map((k) => [OP_V2[k].op, k])), set: "set" };
+/** v1 `set` replaces whatever is at the path, an array item included. RFC 6902 `add` does that for an object member but INSERTS into an array, so a path that may end in an index (a number, `-`, or a ${...} part) is the named step `set` instead. */
+const mayIndex = (path: unknown) => typeof path === "string" && /^(\d+|-)$|\$\{/.test(path.split("/").pop() ?? "");
 const NESTED: Record<string, string[]> = { if: ["then", "else"], each: ["do"] }; // the only places ops hold ops; everything else in an op is data and is never walked
 const step = (o: unknown): unknown => {
   const hit = isObj(o) ? OPS.filter((k) => has(o, k)) : [];
   if (!isObj(o) || hit.length !== 1) return o;
-  const k = hit[0], { op, target, rename = {} } = OP_V2[k] as { op: string; target: string; rename?: Record<string, string> };
+  const k = hit[0], { op: std, target, rename = {} } = OP_V2[k] as { op: string; target: string; rename?: Record<string, string> }, op = k === "set" && mayIndex(o.set) ? "set" : std;
   return { op, [target]: o[k], ...Object.fromEntries(Object.entries(o).filter(([p]) => p !== k).map(([p, v]) => [rename[p] ?? p, NESTED[k]?.includes(p) ? steps(v) : v])) };
 };
 const steps = mapArr(step);
 const unstep = (o: unknown): unknown => {
   if (!isObj(o) || typeof o.op !== "string" || !has(OP_OF_V2, o.op)) return o;
   const k = OP_OF_V2[o.op], { target, rename = {} } = OP_V2[k] as { target: string; rename?: Record<string, string> }, back = flip(rename);
-  if (!has(o, target)) return o;
+  if (!has(o, target) || (o.op === "add" && mayIndex(o[target]))) return o; // an `add` at an index inserts: v1 has no such op, so it is left as written and check() refuses it
   return { [k]: o[target], ...Object.fromEntries(Object.entries(o).filter(([p]) => p !== "op" && p !== target).map(([p, v]) => [back[p] ?? p, NESTED[k]?.includes(p) ? unsteps(v) : v])) };
 };
 const unsteps = mapArr(unstep);
@@ -51,12 +53,19 @@ const typeOfField = (s: unknown): unknown => {
   return has(s, "x-utopia-type") ? s["x-utopia-type"] : s["x-utopia-choice"] ? "choice" : s["x-utopia-multiline"] ? "longtext" : s["x-utopia-id"] ? "id" : s.contentMediaType ? "image" : s.format === "date" ? "date" : s.format === "uri" ? "url" : s.type === "boolean" ? "bool" : s.type === "number" ? "number" : "text";
 };
 const listsOut = (l: unknown) => safe(l, (x) => ({ type: "object", properties: mapVals((shape) => ({ type: "array", items: { type: "object", properties: mapVals(field)(shape) } }))(x) }), listsIn);
-const listsIn = (s: unknown) => unraw(s, (y) => mapVals((p) => mapVals(typeOfField)(((p as J).items as J).properties))((y as J).properties));
+/** The keys of `want` that `got` does not say the same: what a conversion would drop. */
+const lost = (got: unknown, want: unknown): string[] => (isObj(want) ? Object.keys(want).filter((k) => !same(isObj(got) ? got[k] : undefined, want[k])) : []);
+/** A v1 field type is a name only, so a constraint on the field (minimum, pattern, enum, required...) has nowhere to go: the type then says so ("number (unsupported: minimum)"), which check() refuses as unknown, instead of the constraint silently not applying. */
+const typeIn = (sch: unknown) => { const t = typeOfField(sch), bad = lost(field(t), sch); return bad.length ? `${String(t)} (unsupported: ${bad.join(", ")})` : t; };
+const listsIn = (s: unknown) => unraw(s, (y) => mapVals((p) => {
+  const { items, ...list } = p as J, { properties, ...item } = (items ?? {}) as J, shape = mapVals(typeIn)(properties) as J, bad = [...lost({ type: "array" }, list), ...lost({ type: "object" }, item)];
+  return bad.length ? { ...shape, [`(list: unsupported ${bad.join(", ")})`]: "unsupported" } : shape;
+})((y as J).properties));
 
 const HHMM = "^([01]?\\d|2[0-3]):[0-5]\\d$"; // settings of type time: "HH:MM"
 const optionOut = (o: unknown) => (typeof o === "string" ? { const: o } : { const: (o as J).value, title: (o as J).label });
 const optionIn = (o: unknown) => (isObj(o) && has(o, "title") ? { label: o.title, value: o.const } : (o as J).const);
-const settingOut = (f: unknown) => safe(f, (x) => {
+const settingTo = (x: unknown): unknown => {
   const { label, type, path, default: d, options, min, max, step, unit, hint, run } = x as J;
   const s: J = { title: label, description: hint, default: d, "x-utopia-unit": unit };
   if (type === "switch") s.type = "boolean";
@@ -66,12 +75,15 @@ const settingOut = (f: unknown) => safe(f, (x) => {
   else if (type === "text") s.type = "string";
   else throw new Error("unknown setting type");
   return JSON.parse(JSON.stringify({ path, schema: s, run })); // drops what is unset
-}, settingIn);
+};
+const settingOut = (f: unknown) => safe(f, settingTo, settingIn);
 const settingIn = (e: unknown) => unraw(e, (y) => {
   const { path, schema: s, run } = y as { path: string; schema: J; run?: string };
   const type = s.enum || s.oneOf ? "choice" : s.pattern === HHMM ? "time" : s.type === "boolean" ? "switch" : s.type === "number" ? "number" : "text";
   const options = s.enum ?? (Array.isArray(s.oneOf) ? s.oneOf.map(optionIn) : undefined);
-  return JSON.parse(JSON.stringify({ label: s.title, type, path, default: s.default, options, min: s.minimum, max: s.maximum, step: s.multipleOf, unit: s["x-utopia-unit"], hint: s.description, run }));
+  const v1 = JSON.parse(JSON.stringify({ label: s.title, type, path, default: s.default, options, min: s.minimum, max: s.maximum, step: s.multipleOf, unit: s["x-utopia-unit"], hint: s.description, run }));
+  const bad = lost((settingTo(v1) as J).schema, s); // a keyword v1 has no field for (maxLength, exclusiveMinimum, another pattern...): refused as an unknown type, never dropped
+  return bad.length ? { ...v1, type: `${type} (unsupported: ${bad.join(", ")})` } : v1;
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -85,8 +97,15 @@ const scheduleOut = (s: unknown) => safe(s, (x) => {
   const parts = [`FREQ=${FREQ[every]}`, ...(days ? [`BYDAY=${days.map((d) => WEEKDAY[DAY3.indexOf(d)].toUpperCase()).join(",")}`] : []), ...(t.length ? [`BYHOUR=${t[0]}`, `BYMINUTE=${t[1]}`] : [])];
   return { run, rrule: parts.join(";") };
 }, scheduleIn);
+/** The RRULE parts a v1 schedule says exactly: FREQ, BYDAY (weekly and daily), BYHOUR with BYMINUTE, and BYMONTHDAY=1 (a month runs on the 1st). Anything else is not something v1 can run. */
+const exact = (kv: Record<string, string>) => {
+  const { FREQ: f, BYDAY: d, BYHOUR: h, BYMINUTE: m, BYMONTHDAY: md, ...rest } = kv;
+  return !Object.keys(rest).length && Object.values(FREQ).includes(f) && (d === undefined || (f !== "MONTHLY" && d.split(",").every((x) => WEEKDAY.includes(x.toLowerCase()))))
+    && (h === undefined ? m === undefined : /^\d+$/.test(h) && +h < 24 && (m === undefined || (/^\d+$/.test(m) && +m < 60))) && (md === undefined || (md === "1" && f === "MONTHLY"));
+};
 const scheduleIn = (e: unknown) => unraw(e, (y) => {
   const { run, rrule } = y as { run: string; rrule: string }, kv = Object.fromEntries(rrule.split(";").map((p) => p.split("=")));
+  if (!exact(kv)) return y; // kept as written: v1 would run it some other way (BYMONTHDAY=15 on the 1st), so it stays a rule v1 refuses (check(): "schedule N")
   const pad = (n: unknown) => String(n).padStart(2, "0");
   return JSON.parse(JSON.stringify({ run, every: Object.keys(FREQ).find((k) => FREQ[k] === kv.FREQ), at: kv.BYHOUR === undefined ? undefined : `${pad(kv.BYHOUR)}:${pad(kv.BYMINUTE ?? 0)}`, days: kv.BYDAY?.split(",").map((d: string) => DAY3[WEEKDAY.indexOf(d.toLowerCase())]) }));
 });

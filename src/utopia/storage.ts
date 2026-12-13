@@ -50,11 +50,14 @@ export async function mirror(real: Storage, db: UseStore = createStore("utopia",
   const locks = globalThis.navigator?.locks, tabs = mem && globalThis.BroadcastChannel ? new BroadcastChannel("utopia:storage") : null;
   const mine = new Map<string | null, number>(); // writes of ours on their way to IndexedDB, per key (null: a clear)
   const busy = (k: string) => !!(mine.get(k) || mine.get(null));
-  const later = (k: string | null, op: () => Promise<unknown>) => {
+  // Once a save has failed, deletes stop reaching IndexedDB until the next start: a recovery copy (trash, History) that didn't land
+  // must not be followed by the delete it was guarding, or a reload loses both. Memory still drops it, so this visit looks right.
+  let failedOnce = false, queue: Promise<unknown> = Promise.resolve();
+  const later = (k: string | null, op: () => Promise<unknown>, drops = false) => {
     const n = (d: number) => mine.set(k, (mine.get(k) ?? 0) + d);
-    const run = () => op().then(() => tabs?.postMessage(k)).finally(() => n(-1)); // inside the lock: no one writes between
+    const run = () => (drops && failedOnce ? Promise.resolve() : op().then(() => tabs?.postMessage(k), (e) => { failedOnce = true; throw e; })).finally(() => n(-1)); // inside the lock: no one writes between
     n(1);
-    void (locks ? locks.request("utopia:storage", run) : run()).catch(saveFailed); // memory is current; a failed write shows the banner
+    queue = queue.then(() => (locks ? locks.request("utopia:storage", run) : run()).catch(saveFailed)); // in order, so a delete knows whether the save before it landed; a failed write shows the banner
   };
   // Read what IndexedDB holds now rather than trust a sent value: a message can arrive after a later write of ours.
   const heard = async (k: string | null) => {
@@ -82,8 +85,8 @@ export async function mirror(real: Storage, db: UseStore = createStore("utopia",
         saveFailed(e);
       }
     },
-    removeItem: (k) => (idb(k) ? (mem!.delete(k), later(k, () => del(k, db))) : real.removeItem(k)),
-    clear: () => (real.clear(), mem && (mem.clear(), later(null, () => clear(db)))),
+    removeItem: (k) => (idb(k) ? (mem!.delete(k), later(k, () => del(k, db), true)) : real.removeItem(k)),
+    clear: () => (real.clear(), mem && (mem.clear(), later(null, () => clear(db), true))),
     key: (i) => all()[i] ?? null,
     get length() {
       return all().length;

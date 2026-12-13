@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { appFiles } from "../scripts/lib/catalog";
 import { majorOf, PERMISSION_V2, v1to2, v2to1 } from "../packages/spec/src/v1to2";
 import { validatorV2 } from "../packages/spec/src/validate";
-import { check, FIELD_TYPES, OPS, parsePackage, PERMISSIONS, utopiaCatalogSpec } from "../src/utopia/package";
+import { check, FIELD_TYPES, OPS, parsePackage, PERMISSIONS, scheduleOf, utopiaCatalogSpec } from "../src/utopia/package";
 
 type J = Record<string, any>;
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as J)[k])])) : v);
@@ -132,14 +132,51 @@ describe("the parts", () => {
     expect(valid(v1to2(app({ permissions: ["location"] }))).length).toBe(0);
     expect(valid({ ...v1to2(app({})), utopia: { id: "t", permissions: { grants: ["location"] } } }).length).toBeGreaterThan(0); // v1's name is not the W3C one
   });
-  it("theme and capabilities are stubs that accept anything until their lanes fill them", () => {
-    const base = v1to2(app({})) as J;
-    expect(valid({ ...base, utopia: { ...base.utopia, theme: { anything: 1 }, capabilities: ["x"] } })).toEqual([]);
+  it("theme is DTCG 2025.10 (a color is {colorSpace, components, hex}, a dimension {value, unit}); capabilities stay a stub", () => {
+    const base = v1to2(app({})) as J, theme = (c: unknown, d: unknown) => ({ ...base, utopia: { ...base.utopia, theme: { bg: { $type: "color", $value: c }, gap: { $type: "dimension", $value: d } }, capabilities: ["x"] } });
+    expect(valid(theme({ colorSpace: "srgb", components: [0, 0.5, 1], hex: "#0080ff" }, { value: 8, unit: "px" }))).toEqual([]);
+    expect(valid(theme("#0080ff", { value: 8, unit: "px" })).join()).toContain("/utopia/theme");
+    expect(valid(theme({ colorSpace: "srgb", components: [0, 0.5, 1] }, "8px")).join()).toContain("/utopia/theme");
   });
   it("what a v1 file keeps outside the parts stays where it was, extension keys too", () => {
     const u = { icon: "x", color: "#fff", category: "Tools", needs: ["component:Stat"], strings: { en: { a: "b" } }, "x-me-note": 1, widget: [{ label: "L", value: "/n" }] };
     expect(two(u)).toMatchObject({ id: "t", ...u });
     expect(round(u)).toMatchObject(u);
+  });
+});
+
+describe("a conversion never changes what an app means", () => {
+  const compiled = (u: J) => v2to1(json(v1to2(app(u)))), problems = (u: J) => check(v1to2(app(u)));
+  it("RRULE: only what a v1 schedule says exactly is compiled; any other repeat is refused, never run another way", () => {
+    const v2 = (rrule: string) => ({ ...v1to2(app({})), utopia: { ...two({ actions: { a: [{ toast: "x" }] } }), triggers: { schedule: [{ run: "a", rrule }] } } });
+    expect(check(v2("FREQ=MONTHLY;BYMONTHDAY=15;BYHOUR=9;BYMINUTE=0")).join()).toMatch(/schedule 0: the repeat .*BYMONTHDAY=15/);
+    expect(check(v2("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO")).join()).toMatch(/schedule 0: the repeat/);
+    expect(check(v2("FREQ=MONTHLY;BYDAY=MO")).join()).toMatch(/schedule 0: the repeat/);
+    expect(check(v2("FREQ=MONTHLY;BYMONTHDAY=1;BYHOUR=9;BYMINUTE=0"))).toEqual([]);
+    expect(parsePackage(v2("FREQ=MONTHLY;BYMONTHDAY=1;BYHOUR=9;BYMINUTE=0")).utopia.schedule).toEqual([{ run: "a", every: "month", at: "09:00" }]);
+    expect(scheduleOf({ run: "a", rrule: "FREQ=MONTHLY;BYMONTHDAY=15" })).toBeUndefined(); // an entry that slipped through never runs (not daily)
+  });
+  it("JSON Patch: v1 set replaces; it is RFC 6902 add only where that sets (an object member), the named step set where add would insert", () => {
+    const steps = (p: string) => two({ actions: { a: [{ set: p, to: 1 }] } }).actions.a[0];
+    expect(steps("/list/name")).toEqual({ op: "add", path: "/list/name", value: 1 });
+    for (const p of ["/list/0", "/list/-", "/list/${i}"]) expect(steps(p)).toEqual({ op: "set", path: p, value: 1 });
+    expect(round({ actions: { a: [{ set: "/list/0", to: 1 }, { set: "/x", to: 2 }] } }).actions.a).toEqual([{ set: "/list/0", to: 1 }, { set: "/x", to: 2 }]);
+    expect(valid(v1to2(app({ actions: { a: [{ set: "/list/0", to: 1 }] } })))).toEqual([]);
+    // a standard consumer's `add` at an index inserts: v1 cannot say that, so it is refused, not read as a replace
+    const add = { ...v1to2(app({ actions: { a: [{ set: "/x", to: 1 }] } })) } as J;
+    add.utopia = { ...add.utopia, actions: { a: [{ op: "add", path: "/list/0", value: 1 }] } };
+    expect(check(add).join()).toMatch(/unknown op/);
+  });
+  it("JSON Schema: a constraint a v1 field type cannot hold is refused, not dropped", () => {
+    const list = (field: J) => ({ ...v1to2(app({})), utopia: { ...two({}), data: { schema: { type: "object", properties: { l: { type: "array", items: { type: "object", properties: { n: field } } } } } } } });
+    expect(check(list({ type: "number" }))).toEqual([]);
+    for (const k of [{ type: "number", minimum: 0 }, { type: "string", pattern: "^a" }, { type: "string", enum: ["a"] }, { type: "string", maxLength: 3 }]) expect(check(list(k)).join(), JSON.stringify(k)).toMatch(/JSON Schema keyword (minimum|pattern|enum|maxLength)/);
+    const settings = (schema: J) => ({ ...v1to2(app({})), utopia: { ...two({}), data: { settings: [{ path: "/s", schema: { title: "S", ...schema } }] } } });
+    expect(check(settings({ type: "number", minimum: 0, maximum: 5 }))).toEqual([]); // v1 settings carry min and max
+    expect(check(settings({ type: "string", maxLength: 4 })).join()).toMatch(/JSON Schema keyword maxLength/);
+    expect(check(settings({ type: "number", exclusiveMinimum: 0 })).join()).toMatch(/keyword exclusiveMinimum/);
+    expect(problems({ lists: { l: { n: "number" } } })).toEqual([]);
+    expect((compiled({ lists: { l: { n: "number" } } }) as J).utopia.lists).toEqual({ l: { n: "number" } });
   });
 });
 

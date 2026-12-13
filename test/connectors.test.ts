@@ -7,7 +7,8 @@ import { fromOpenApi } from "../scripts/connector.mts";
 import { accountOf, accounts, allowApp, myServers, setBuiltIns, serverId, setServer, usesOf, appsFor, builtIn, callConnector, connCalls, connectorProblems, cred, forgetCalls, parseTarget, runAs, runConnector, setCred, workflowTargets, type Connector } from "../src/utopia/connectors";
 import { runFlows, targets, testFlow } from "../packages/runner/flows";
 import { parsePack, ruleApps } from "../src/utopia/pack";
-import { asksMore, check, connectorAsks, extraAsks, gate, lint, neededPerms, type UtopiaPackage } from "../src/utopia/package";
+import { asksMore, connectorAsks, extraAsks, gate, lint, neededPerms, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 const secrets = vi.hoisted(() => new Map<string, string>());
 vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));

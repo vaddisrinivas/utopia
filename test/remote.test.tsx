@@ -4,7 +4,8 @@ import { createElement } from "react";
 import { Linking } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID, check, parsePackage } from "../src/utopia/package";
+import { CATALOG_ID } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 
 // Every UI library aliases to test/stubs/ui.tsx, so one mock covers them: images become <img src>, video/WebView tagged

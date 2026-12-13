@@ -23,6 +23,20 @@
       "until": "2027-02-12",
       "retry": 2,
       "timeout": 60000
+    },
+    {
+      "file": "test/perf-budget.test.ts",
+      "reason": "Wall-clock budgets: one Node leg goes over while the other passes the same commit (1d952c8, 2ff2d8f, 8111dec, 8360461). The nightly runs it alone.",
+      "since": "2026-12-13",
+      "until": "2027-01-13",
+      "retry": 2
+    },
+    {
+      "file": "test/fuzz.test.ts",
+      "reason": "Per-case CPU cap trips on a loaded runner (1714 ms, 1509 ms); a real hang still fails every retry.",
+      "since": "2026-12-13",
+      "until": "2027-01-13",
+      "retry": 2
     }
   ]
 }

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { canonical, graph, parseRename, rename, whereFrom } from "../packages/spec/src/refactor";
-import { check, lint } from "../src/utopia/package";
+import { lint } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 const app = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const jobs = app("client-jobs");

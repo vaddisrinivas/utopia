@@ -4,7 +4,9 @@ import { deflateRawSync } from "node:zlib";
 import { stringify } from "yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sum, type Store } from "../src/utopia/folder";
-import { check, gate, lint, parsePackage } from "../src/utopia/package";
+import { gate, lint } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
+import { v1to2 } from "../packages/spec/src/v1to2";
 import { AppRuntime } from "../src/utopia/runtime";
 import { fakeDevice } from "./fakeDevice";
 
@@ -211,9 +213,9 @@ describe("native bridge", () => {
     expect(linkFor(pkg).length).toBeLessThan(JSON.stringify(pkg).length / 2);
     expect(fromLink(linkFor(pkg)).pkg.utopia.id).toBe("habits");
     expect(fromLink(linkFor(pkg, data)).data).toEqual(data);
-    const old = `x/open#${Buffer.from(JSON.stringify(pkg)).toString("base64url")}`;
+    const old = `x/open#${Buffer.from(JSON.stringify(v1to2(pkg as never))).toString("base64url")}`;
     expect(fromLink(old).pkg.name).toBe(pkg.name);
-    const yaml = `x/open#z${Buffer.from(deflateRawSync(Buffer.from(stringify(pkg)))).toString("base64url")}`; // a double-clicked .utopia.yaml (Mac)
+    const yaml = `x/open#z${Buffer.from(deflateRawSync(Buffer.from(stringify(v1to2(pkg as never))))).toString("base64url")}`; // a double-clicked .utopia.yaml (Mac)
     expect(fromLink(yaml).pkg.name).toBe(pkg.name);
   });
 

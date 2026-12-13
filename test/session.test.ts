@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { check, type UtopiaPackage } from "../src/utopia/package";
+import { type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 import { utopiaFunctions } from "../src/utopia/functions";
 import { fold, ordered, roll, sessionProblems, shuffle, type Move, type SessionDef } from "../src/utopia/session";
 

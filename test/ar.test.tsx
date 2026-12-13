@@ -4,7 +4,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { natives } from "../packages/native/registry";
 import { AppView } from "../src/renderer/AppView";
-import { check, CATALOG_ID, gate, KIT_COMPONENTS, parsePackage, PERMISSIONS } from "../src/utopia/package";
+import { CATALOG_ID, gate, KIT_COMPONENTS, PERMISSIONS } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { NODE_KINDS, parseImages, parseNodes, srcBlocked } from "../src/utopia/scene3d";
 import { AppRuntime } from "../src/utopia/runtime";
 

@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { linkProblems, linked } from "../src/utopia/home";
 import { forget, links } from "../src/utopia/perms";
-import { check, initialData, parsePackage } from "../src/utopia/package";
+import { initialData } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 
 const installed = vi.hoisted(() => new Map<string, unknown>());

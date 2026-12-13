@@ -28,16 +28,24 @@ jobs:
       - run: npm ci
       - run: eval "$TOOLS"
       - run: npm run typecheck
-      - run: npm run brand:check
+      - if: ${{ !cancelled() }}
+        run: npm run brand:check
       # Every contract (docs/contracts, contracts/index.json): versions, published schemas, goldens and migrations agree; a breaking change without a major version and a no-loss migration fails here.
-      - run: npm run contracts:check
-      - run: npm run lint
-      - run: npm run knip
-      - run: npm run size:code # the maintained-code metric (R6): hand-written lines per area, failing on a jump over the budget in scripts/size-budget.json
-      - run: npm audit --audit-level=high
+      - if: ${{ !cancelled() }}
+        run: npm run contracts:check
+      - if: ${{ !cancelled() }}
+        run: npm run lint
+      - if: ${{ !cancelled() }}
+        run: npm run knip
+      - if: ${{ !cancelled() }}
+        run: npm run size:code # the maintained-code metric (R6): hand-written lines per area, failing on a jump over the budget in scripts/size-budget.json
+      - if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high
       # Every installed package's registry signature (and provenance attestation, where it has one) verifies: a tampered tarball fails here.
-      - run: npm audit signatures
-      - run: npm ls --all >/dev/null # no unmet or conflicting peer ranges
+      - if: ${{ !cancelled() }}
+        run: npm audit signatures
+      - if: ${{ !cancelled() }}
+        run: npm ls --all >/dev/null # no unmet or conflicting peer ranges
 
   # The unit tests, in four shards on Node 22 and on the newest Node (package.json engines: 22 and up)
   test:
@@ -157,9 +165,11 @@ jobs:
         run: |
           node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 & npx tsx scripts/relay.mts 8787 &
           for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
-          npm run e2e
-          # Sharing, the one box and every bundled app, in Chromium, WebKit (Safari's engine: not run on macOS, where it prompts for a keychain item) and Firefox.
-          npm run e2e:share && npm run e2e:onebox && npm run e2e:apps
+          # Each suite runs even if one before it failed, so one push shows every failure; the step fails if any did.
+          # Sharing, the one box and every bundled app run in Chromium, WebKit (Safari's engine: not run on macOS, where it prompts for a keychain item) and Firefox.
+          bad=""; for s in os-check device-check shell-check tabs-check parity-web screens; do npx tsx scripts/$s.mts || bad="$bad $s"; done # npm run e2e, one by one
+          for s in e2e:share e2e:onebox e2e:apps; do npm run $s || bad="$bad $s"; done
+          [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:

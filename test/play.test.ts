@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AppRuntime } from "../src/utopia/runtime";
-import { check, lint, type UtopiaPackage } from "../src/utopia/package";
+import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 import { forgePlay, type PlaySpec } from "../packages/forge/play";
 import { withPresets } from "../src/utopia/presets";
 import { compile, fullFiles, presetFiles } from "../scripts/lib/catalog";

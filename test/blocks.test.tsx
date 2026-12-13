@@ -7,7 +7,8 @@ import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile }
 import { basicRendererCatalog } from "../src/renderer/basicCatalog";
 import { A2uiSurface } from "../src/renderer/Surface";
 import { BUILTIN_PACKS, blockMap, blockProblems, blocksProblems, expandComponents, expandMessages } from "../src/renderer/blocks";
-import { check, utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
+import { utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 afterEach(cleanup);
 const known = utopiaCatalogSpec.components;

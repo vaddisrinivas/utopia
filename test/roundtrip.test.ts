@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { canonical, rename } from "../packages/spec/src/refactor";
-import { check, parsePackage } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { parsePack } from "../src/utopia/pack";
 import { isExtensionKey } from "../src/utopia/authoring";
 

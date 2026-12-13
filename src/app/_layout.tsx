@@ -109,8 +109,8 @@ function Rail({ path }: { path: string }) {
   const app = (a: UtopiaPackage) => row(`/app/${a.utopia.id}`, <AppIcon app={a} size={24} />, a.name, () => hold((h) => ({ id: a.utopia.id, n: h.n + 1 })));
   return (
     <View role="navigation" style={{ width: 232, paddingTop: top + s(3), paddingHorizontal: s(2), paddingBottom: s(2), borderRightWidth: 1, borderColor: c.border, backgroundColor: c.bg }}>
-      <Pressable role="button" accessibilityLabel={`${t("launch.search")} ${shortcuts()[0]?.[0] ?? ""}`.trim()} onPress={() => path !== "/find" && to("/find")} style={{ flexDirection: "row", alignItems: "center", gap: s(2), marginBottom: s(2), paddingHorizontal: s(3), paddingVertical: s(2.5), borderRadius: theme.round.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
-        {glyph("search", 18, c.muted)}<Text numberOfLines={1} style={{ flex: 1, color: c.muted, fontSize: theme.size.sm }}>{t("launch.search")}</Text><Text style={{ color: c.muted, fontSize: theme.size.xs }}>{shortcuts()[0]?.[0]}</Text>
+      <Pressable role="button" accessibilityLabel={t("launch.search")} aria-keyshortcuts={shortcuts().length ? (/⌘/.test(shortcuts()[0][0]) ? "Meta+K" : "Control+K") : undefined} onPress={() => path !== "/find" && to("/find")} style={{ flexDirection: "row", alignItems: "center", gap: s(2), marginBottom: s(2), paddingHorizontal: s(3), paddingVertical: s(2.5), borderRadius: theme.round.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+        {glyph("search", 18, c.muted)}<Text numberOfLines={1} style={{ flex: 1, color: c.muted, fontSize: theme.size.sm }}>{t("launch.search")}</Text><Text aria-hidden style={{ color: c.muted, fontSize: theme.size.xs }}>{shortcuts()[0]?.[0]}</Text>
       </Pressable>
       {row("/", <View style={{ width: 24, alignItems: "center" }}>{glyph("home", 20, c.text)}</View>, t("nav.home"))}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: s(2) }}>

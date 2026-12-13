@@ -56,9 +56,12 @@ export async function setFormat(app: string, key: string, fmt: Format, on: boole
   await push(app, key, f);
 }
 
-/** Take the link down: the relay stops serving it and this device forgets its id and key. */
+/** Take the link down: the relay stops serving it, then this device forgets its id and key. Only a 200 or 404 confirms that; on a network failure or any other answer (a 403 too) the key and the published state stay, it is still public, and this throws so the person can try again. */
 export async function revoke(app: string, key: string, f: typeof fetch = (...a) => fetch(...a)): Promise<void> {
   const s = stateOf(app, key), relay = myRelay();
-  if (s && relay) await f(`${relay}/p/${s.id}`, { method: "DELETE", headers: { "x-pub-key": s.key } }).catch(() => undefined); // best effort; we forget it regardless
+  if (s && relay) {
+    const r = await f(`${relay}/p/${s.id}`, { method: "DELETE", headers: { "x-pub-key": s.key } }).catch(() => null);
+    if (!r || (!r.ok && r.status !== 404)) throw new Error(`Still public: your relay ${r ? `said ${r.status}` : "couldn't be reached"}, so the link wasn't taken down. Try again`);
+  }
   setState(app, key, null);
 }

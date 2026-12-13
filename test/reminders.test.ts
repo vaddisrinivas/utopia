@@ -1,6 +1,7 @@
 // Reminders: replace by id, every repeat kind, cancel, the 64 the OS holds, Android's exact-alarm notice, and the web's catch-up after the tab was closed.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { check, lint, type UtopiaPackage } from "../src/utopia/package";
+import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 
 type Req = { identifier: string; content: { title: string; body: string }; trigger: Record<string, unknown> };
 const os = vi.hoisted(() => ({ OS: "ios" }));

@@ -3,8 +3,10 @@ import { append as tAppend } from "../src/utopia/transparency";
 import { readFileSync } from "node:fs";
 import { deflateSync, strToU8 } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
-import { keygen, moveNote, recoveryNote, rev, sign, type KeyNote } from "../src/utopia/sign";
+import { type UtopiaPackage } from "../src/utopia/package";
+import { parseV1 as parsePackage } from "./support/v1";
+import { v1to2 } from "../packages/spec/src/v1to2";
+import { keygen, moveNote, recoveryNote, rev, revOf, sign, type KeyNote } from "../src/utopia/sign";
 import type { Snapshot } from "../src/utopia/folder";
 import { mergeSnapshots } from "./folderRound";
 // @ts-expect-error tsx-only script path
@@ -146,8 +148,8 @@ describe("links have limits", () => {
 
   it("refuses over 1 MB of data", () => {
     const big = { habits: Array.from({ length: 20_000 }, (_, i) => ({ id: `h${i}`, name: "x".repeat(60) })) };
-    expect(() => fromLink(z({ pkg: habits(), data: big }))).toThrow(/over 1 MB of data/);
-    expect(fromLink(z({ pkg: habits(), data: mine })).data).toEqual(mine);
+    expect(() => fromLink(z({ pkg: v1to2(habits()), data: big }))).toThrow(/over 1 MB of data/);
+    expect(fromLink(z({ pkg: v1to2(habits()), data: mine })).data).toEqual(mine);
   });
 
   it("refuses a link over 2 MB, or one that inflates past 4 MB, before reading it", () => {
@@ -155,12 +157,12 @@ describe("links have limits", () => {
     const bomb = `x/open#z${Buffer.from(deflateSync(new Uint8Array(50_000_000), { level: 9 })).toString("base64url")}`;
     expect(bomb.length).toBeLessThan(100_000);
     expect(() => fromLink(bomb)).toThrow("This link is too big to open");
-    expect(() => fromLink(z({ pkg: habits(), pad: "y".repeat(4_100_000) }))).toThrow("This link is too big to open");
+    expect(() => fromLink(z({ pkg: v1to2(habits()), pad: "y".repeat(4_100_000) }))).toThrow("This link is too big to open");
   });
 });
 
 describe("a downloaded app must match its listing", () => {
-  const served = (pkg: object) => vi.stubGlobal("fetch", async () => ({ text: async () => JSON.stringify(pkg) }));
+  const served = (pkg: object) => vi.stubGlobal("fetch", async () => ({ text: async () => JSON.stringify(v1to2(pkg as never)) }));
   const published = (): UtopiaPackage => { const p = habits(); return { ...p, utopia: { ...p.utopia, rev: rev(p) } }; }; // as publish.mts writes it
   const entry = (p: UtopiaPackage, rev?: string) => ({ ...p, utopia: { ...p.utopia, rev }, url: "https://x.test/a.json" });
   const nope = "This download doesn't match its listing";
@@ -194,6 +196,18 @@ describe("a downloaded app must match its listing", () => {
     await expect(library.fetchApp({ ...entry(pkg, pkg.utopia.rev), by: me.key })).rejects.toThrow(nope);
     served(pkg);
     await expect(library.fetchApp({ ...entry(pkg, pkg.utopia.rev), by: me.key })).rejects.toThrow(nope);
+  });
+  it("the published catalog is still spec 1: a signed spec 1 file installs (checked on its own bytes), an unsigned or tampered one doesn't", async () => {
+    const v1 = JSON.parse(JSON.stringify(habits())) as UtopiaPackage; // a plain spec 1 file, as the catalog holds it (not tied to the spec 2 file habits() came from)
+    const me = keygen(), file = sign(v1, me.secret), listed = revOf(file);
+    const raw = (j: object) => vi.stubGlobal("fetch", async () => ({ text: async () => JSON.stringify(j) })); // served as published, not converted
+    raw(file);
+    const got = await library.fetchApp({ ...entry(habits(), listed), by: me.key });
+    expect([got.utopia.id, got.utopia.rev]).toEqual(["habits", listed]); // keeps the listed rev, so it isn't "Update" forever
+    raw(v1);
+    await expect(library.fetchApp(entry(habits(), listed))).rejects.toThrow(/old format/);
+    raw({ ...file, description: "swapped" });
+    await expect(library.fetchApp({ ...entry(habits(), listed), by: me.key })).rejects.toThrow();
   });
 });
 
@@ -352,9 +366,9 @@ describe("YAML is read wherever JSON is", () => {
     const { toYaml } = await import("../src/utopia/yaml");
     const { fromAny } = await import("../src/utopia/device");
     const { isAppFile } = await import("../src/utopia/home");
-    const yaml = toYaml(habits());
+    const yaml = toYaml(v1to2(habits()) as never);
     expect((await fromAny(yaml)).pkg.utopia.id).toBe("habits");
-    expect((await fromAny(JSON.stringify(habits()))).pkg.utopia.id).toBe("habits");
+    expect((await fromAny(JSON.stringify(v1to2(habits())))).pkg.utopia.id).toBe("habits");
     const real = globalThis.fetch;
     globalThis.fetch = (async (u: string) => ({ ok: !u.includes("gone"), status: 404, text: async () => yaml })) as never;
     try {
@@ -373,7 +387,7 @@ describe("YAML is read wherever JSON is", () => {
     const { tmpdir } = await import("node:os");
     const { toYaml } = await import("../src/utopia/yaml");
     const f = `${mkdtempSync(`${tmpdir()}/utopia-yaml-`)}/habits.utopia.yaml`;
-    writeFileSync(f, toYaml(habits()));
-    expect(loadApp(f)).toEqual(habits());
+    writeFileSync(f, toYaml(v1to2(habits()) as never));
+    expect(loadApp(f)).toEqual(v1to2(habits()));
   });
 });

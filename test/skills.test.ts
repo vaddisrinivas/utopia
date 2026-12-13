@@ -2,7 +2,8 @@
 // loaded on need by read_skill; and the developer skill's examples and the user skill's commands are real.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, check, lint, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, lint, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 // @ts-expect-error tsx-only script path
 import { LAYERS as GEN_LAYERS, stale, want } from "../scripts/skills.mts";
 

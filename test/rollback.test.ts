@@ -1,7 +1,8 @@
 // L3: updates are atomic and reversible. The app file is stored whole or not at all; an update and a data migration each leave a snapshot that
 // later saves cannot push out; rolling back puts the app and its data back together; data a newer version wrote is never dropped.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, parsePackage, type Op, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, type Op, type UtopiaPackage } from "../src/utopia/package";
+import { parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "../src/utopia/runtime";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));

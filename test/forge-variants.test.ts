@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { forge, variantsOf, type Spec } from "../packages/forge/forge";
-import { check, type UtopiaPackage } from "../src/utopia/package";
+import { type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check } from "./support/v1";
 import { expand, type Preset } from "../src/utopia/presets";
 
 // A spec's `variants` compile to the one preset format (the patch files in apps/presets), never to a second copy of the app.

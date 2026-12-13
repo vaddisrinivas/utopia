@@ -72,6 +72,13 @@ describe("Discover", () => {
     expect(rank([{ ...app("dice", "Dice", { category: "Games" }), url: "https://x.example/apps/dice.utopia.json" } as Listing])[0].cat).toBe("Games"); // or names Games itself
   });
 
+  it("the Games chip counts the games it lists (none are curated), and is not there with no games", async () => {
+    const { chips } = await open();
+    expect(chips()).not.toHaveProperty("Games");
+    INDEX.push({ ...app("orbit", "Orbit", { category: "Fun" }), url: "https://games.example/games/orbit/entry.json" } as Listing);
+    try { expect((await open()).chips()).toMatchObject({ Games: 1, All: 7 }); } finally { INDEX.pop(); }
+  });
+
   it("groups by family: a second row of chips narrows the category's list, and the two combine", async () => {
     const { set, ids, rt } = await open();
     const fams = () => (rt.data.$sys as { discover: { families: { value: string; label: string }[] } }).discover.families;

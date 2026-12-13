@@ -1,6 +1,7 @@
 // App schedules: actions that run on their own while Utopia is open, once per due time (never a backlog), through the headless runner.
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, check, KEYS, lint, parsePackage, scheduleOf, schedules, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, KEYS, lint, scheduleOf, schedules, type UtopiaPackage } from "../src/utopia/package";
+import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const fg = vi.hoisted(() => ({ on: (_: string) => undefined as unknown }));
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: (_: string, f: (s: string) => unknown) => ((fg.on = f), { remove() {} }) } }));
