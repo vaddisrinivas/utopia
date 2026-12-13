@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import { catalogApps } from "../scripts/lib/catalog";
+import { catalogApps, compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { lint, type UtopiaPackage } from "../src/utopia/package";
 
 // An app's look is the platform theme plus an optional accent (a lint warning: the renderer ignores these keys, so an older app that has them still opens): components carry no type, spacing, corner or fill of their own.
 const app = (extra: object) => (() => {
-  const p = JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"));
+  const p = compile(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
   const root = p.messages[0].createSurface.components.find((c: { id: string }) => c.id === "root");
   p.messages[0].createSurface.components.push({ id: "zz", component: "Text", text: "hi", ...extra });
   root.children.push("zz");

@@ -1,1406 +1,1698 @@
 {
+ "spec": "2",
  "name": "My Day",
  "description": "Tasks, reminders and your day plan in one place: quick add in plain words, Today, Inbox and Upcoming, repeats, lists, priorities, subtasks, a time-blocking day planner, stats, and sharing with assigned tasks.",
  "utopia": {
-  "v": 1,
   "id": "my-day",
   "icon": "🌅",
   "color": "#d9480f",
   "category": "Tools",
-  "permissions": [
-   "calendar",
-   "camera",
-   "notify",
-   "share"
-  ],
-  "shares": [
-   "tasks"
-  ],
-  "types": {
-   "tasks": "task"
+  "permissions": {
+   "grants": [
+    "calendar",
+    "camera",
+    "notifications",
+    "share"
+   ]
   },
-  "accepts": {
-   "tasks": {
-    "text": "title",
-    "date": "due"
-   }
-  },
-  "uses": [
-   "habits/habits",
-   "food/meals",
-   "food/pantry",
-   "food/shopping",
-   "todo-inbox-zero/tasks",
-   "todo-daily-focus/tasks",
-   "todo-someday-maybe/ideas",
-   "todo-weekly-reset/chores",
-   "planner-day-blocks/blocks",
-   "plug-reminders/reminders"
-  ],
-  "lists": {
-   "tasks": {
-    "title": "text",
-    "list": "choice",
-    "due": "date",
-    "time": "text",
-    "mins": "number",
-    "priority": "choice",
-    "labels": "text",
-    "repeat": "choice",
-    "remind": "bool",
-    "notes": "longtext",
-    "who": "text",
-    "focus": "bool",
-    "someday": "bool",
-    "kind": "choice",
-    "photo": "image",
-    "done": "bool",
-    "doneOn": "date",
-    "src": "text"
-   },
-   "steps": {
-    "parent": "text",
-    "name": "text",
-    "done": "bool"
-   },
-   "projects": {
-    "name": "text",
-    "icon": "text"
-   }
-  },
-  "computed": {
-   "/view/now": {
-    "@call": "today",
-    "args": {}
-   },
-   "/view/yest": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": -1
-    }
-   },
-   "/view/d1": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": 1
-    }
-   },
-   "/view/d2": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": 2
-    }
-   },
-   "/view/d3": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": 3
-    }
-   },
-   "/view/d4": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": 4
-    }
-   },
-   "/view/d5": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": 5
-    }
-   },
-   "/view/d6": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": 6
-    }
-   },
-   "/view/d7": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": 7
-    }
-   },
-   "/view/g": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/g"
-       }
-      }
-     },
-     "then": "",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/ui/g"
-       }
-      }
-     }
-    }
-   },
-   "/view/p": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/p"
-       }
-      }
-     },
-     "then": "",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/ui/p"
-       }
-      }
-     }
-    }
-   },
-   "/view/sortBy": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/sort"
-       }
-      }
-     },
-     "then": "due",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/ui/sort"
-       }
-      }
-     }
-    }
-   },
-   "/view/span": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/span"
-       }
-      }
-     },
-     "then": "1",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/ui/span"
-       }
-      }
-     }
-    }
-   },
-   "/view/mine": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/mine"
-       }
-      }
-     },
-     "then": "",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/ui/mine"
-       }
-      }
-     }
-    }
-   },
-   "/view/open": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/tasks"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/overdue": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "below": {
-        "due": {
-         "@path": "/view/now"
-        }
-       },
-       "above": {
-        "due": ""
-       }
-      }
-     },
-     "by": "due"
-    }
-   },
-   "/view/today": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/now"
-        }
-       }
-      }
-     },
-     "by": "time"
-    }
-   },
-   "/view/focus": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/view/open"
-     },
-     "where": {
-      "focus": true
-     }
-    }
-   },
-   "/view/doneToday": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/tasks"
-     },
-     "where": {
-      "done": true,
-      "doneOn": {
-       "@path": "/view/now"
-      }
-     }
-    }
-   },
-   "/view/inbox": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/view/open"
-     },
-     "where": {
-      "someday": false
-     },
-     "below": {
-      "due": "0"
-     }
-    }
-   },
-   "/view/someday": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/view/open"
-     },
-     "where": {
-      "someday": true
-     }
-    }
-   },
-   "/view/upcoming": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "above": {
-        "due": {
-         "@path": "/view/now"
-        }
-       }
-      }
-     },
-     "by": "due"
-    }
-   },
-   "/view/later": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "above": {
-        "due": {
-         "@path": "/view/d7"
-        }
-       }
-      }
-     },
-     "by": "due"
-    }
-   },
-   "/view/day": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/tasks"
-       },
-       "where": {
-        "due": {
-         "@path": "/ui/day"
-        }
-       }
-      }
-     },
-     "by": "time"
-    }
-   },
-   "/view/week": [
-    {
-     "date": {
-      "@path": "/view/d1"
-     },
-     "n": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/d1"
-        }
-       }
-      }
-     },
-     "tasks": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/view/open"
-         },
-         "where": {
-          "due": {
-           "@path": "/view/d1"
-          }
-         }
-        }
-       },
-       "by": "time"
-      }
-     }
-    },
-    {
-     "date": {
-      "@path": "/view/d2"
-     },
-     "n": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/d2"
-        }
-       }
-      }
-     },
-     "tasks": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/view/open"
-         },
-         "where": {
-          "due": {
-           "@path": "/view/d2"
-          }
-         }
-        }
-       },
-       "by": "time"
-      }
-     }
-    },
-    {
-     "date": {
-      "@path": "/view/d3"
-     },
-     "n": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/d3"
-        }
-       }
-      }
-     },
-     "tasks": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/view/open"
-         },
-         "where": {
-          "due": {
-           "@path": "/view/d3"
-          }
-         }
-        }
-       },
-       "by": "time"
-      }
-     }
-    },
-    {
-     "date": {
-      "@path": "/view/d4"
-     },
-     "n": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/d4"
-        }
-       }
-      }
-     },
-     "tasks": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/view/open"
-         },
-         "where": {
-          "due": {
-           "@path": "/view/d4"
-          }
-         }
-        }
-       },
-       "by": "time"
-      }
-     }
-    },
-    {
-     "date": {
-      "@path": "/view/d5"
-     },
-     "n": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/d5"
-        }
-       }
-      }
-     },
-     "tasks": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/view/open"
-         },
-         "where": {
-          "due": {
-           "@path": "/view/d5"
-          }
-         }
-        }
-       },
-       "by": "time"
-      }
-     }
-    },
-    {
-     "date": {
-      "@path": "/view/d6"
-     },
-     "n": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/d6"
-        }
-       }
-      }
-     },
-     "tasks": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/view/open"
-         },
-         "where": {
-          "due": {
-           "@path": "/view/d6"
-          }
-         }
-        }
-       },
-       "by": "time"
-      }
-     }
-    },
-    {
-     "date": {
-      "@path": "/view/d7"
-     },
-     "n": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/d7"
-        }
-       }
-      }
-     },
-     "tasks": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/view/open"
-         },
-         "where": {
-          "due": {
-           "@path": "/view/d7"
-          }
-         }
-        }
-       },
-       "by": "time"
-      }
-     }
-    }
+  "data": {
+   "shares": [
+    "tasks"
    ],
-   "/view/weekShown": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/view/week"
-     },
-     "above": {
-      "n": 0
-     }
-    }
+   "types": {
+    "tasks": "task"
    },
-   "/view/steps": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/steps"
+   "uses": [
+    "habits/habits",
+    "food/meals",
+    "food/pantry",
+    "food/shopping",
+    "todo-inbox-zero/tasks",
+    "todo-daily-focus/tasks",
+    "todo-someday-maybe/ideas",
+    "todo-weekly-reset/chores",
+    "planner-day-blocks/blocks",
+    "plug-reminders/reminders"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "tasks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "list": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "due": {
+         "type": "string",
+         "format": "date"
+        },
+        "time": {
+         "type": "string"
+        },
+        "mins": {
+         "type": "number"
+        },
+        "priority": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "labels": {
+         "type": "string"
+        },
+        "repeat": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "remind": {
+         "type": "boolean"
+        },
+        "notes": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "who": {
+         "type": "string"
+        },
+        "focus": {
+         "type": "boolean"
+        },
+        "someday": {
+         "type": "boolean"
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "done": {
+         "type": "boolean"
+        },
+        "doneOn": {
+         "type": "string",
+         "format": "date"
+        },
+        "src": {
+         "type": "string"
+        }
+       }
+      }
      },
-     "where": {
-      "parent": {
-       "@path": "/ui/editing"
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "parent": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "projects": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "icon": {
+         "type": "string"
+        }
+       }
       }
      }
     }
    },
-   "/view/ifEditing": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
+   "computed": {
+    "/view/now": {
+     "@call": "today",
+     "args": {}
+    },
+    "/view/yest": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": -1
+     }
+    },
+    "/view/d1": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 1
+     }
+    },
+    "/view/d2": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 2
+     }
+    },
+    "/view/d3": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 3
+     }
+    },
+    "/view/d4": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 4
+     }
+    },
+    "/view/d5": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 5
+     }
+    },
+    "/view/d6": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 6
+     }
+    },
+    "/view/d7": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 7
+     }
+    },
+    "/view/g": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/g"
+        }
+       }
+      },
+      "then": "",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/g"
+        }
+       }
+      }
+     }
+    },
+    "/view/p": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/p"
+        }
+       }
+      },
+      "then": "",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/p"
+        }
+       }
+      }
+     }
+    },
+    "/view/sortBy": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/sort"
+        }
+       }
+      },
+      "then": "due",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/sort"
+        }
+       }
+      }
+     }
+    },
+    "/view/span": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/span"
+        }
+       }
+      },
+      "then": "1",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/span"
+        }
+       }
+      }
+     }
+    },
+    "/view/mine": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/mine"
+        }
+       }
+      },
+      "then": "",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/mine"
+        }
+       }
+      }
+     }
+    },
+    "/view/open": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/tasks"
+      },
+      "where": {
+       "done": false
+      }
+     }
+    },
+    "/view/overdue": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "below": {
+         "due": {
+          "@path": "/view/now"
+         }
+        },
+        "above": {
+         "due": ""
+        }
+       }
+      },
+      "by": "due"
+     }
+    },
+    "/view/today": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/now"
+         }
+        }
+       }
+      },
+      "by": "time"
+     }
+    },
+    "/view/focus": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/open"
+      },
+      "where": {
+       "focus": true
+      }
+     }
+    },
+    "/view/doneToday": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/tasks"
+      },
+      "where": {
+       "done": true,
+       "doneOn": {
+        "@path": "/view/now"
+       }
+      }
+     }
+    },
+    "/view/inbox": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/open"
+      },
+      "where": {
+       "someday": false
+      },
+      "below": {
+       "due": "0"
+      }
+     }
+    },
+    "/view/someday": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/open"
+      },
+      "where": {
+       "someday": true
+      }
+     }
+    },
+    "/view/upcoming": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "above": {
+         "due": {
+          "@path": "/view/now"
+         }
+        }
+       }
+      },
+      "by": "due"
+     }
+    },
+    "/view/later": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "above": {
+         "due": {
+          "@path": "/view/d7"
+         }
+        }
+       }
+      },
+      "by": "due"
+     }
+    },
+    "/view/day": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/tasks"
+        },
+        "where": {
+         "due": {
+          "@path": "/ui/day"
+         }
+        }
+       }
+      },
+      "by": "time"
+     }
+    },
+    "/view/week": [
+     {
+      "date": {
+       "@path": "/view/d1"
+      },
+      "n": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/d1"
+         }
+        }
+       }
+      },
+      "tasks": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/open"
+          },
+          "where": {
+           "due": {
+            "@path": "/view/d1"
+           }
+          }
+         }
+        },
+        "by": "time"
+       }
+      }
+     },
+     {
+      "date": {
+       "@path": "/view/d2"
+      },
+      "n": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/d2"
+         }
+        }
+       }
+      },
+      "tasks": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/open"
+          },
+          "where": {
+           "due": {
+            "@path": "/view/d2"
+           }
+          }
+         }
+        },
+        "by": "time"
+       }
+      }
+     },
+     {
+      "date": {
+       "@path": "/view/d3"
+      },
+      "n": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/d3"
+         }
+        }
+       }
+      },
+      "tasks": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/open"
+          },
+          "where": {
+           "due": {
+            "@path": "/view/d3"
+           }
+          }
+         }
+        },
+        "by": "time"
+       }
+      }
+     },
+     {
+      "date": {
+       "@path": "/view/d4"
+      },
+      "n": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/d4"
+         }
+        }
+       }
+      },
+      "tasks": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/open"
+          },
+          "where": {
+           "due": {
+            "@path": "/view/d4"
+           }
+          }
+         }
+        },
+        "by": "time"
+       }
+      }
+     },
+     {
+      "date": {
+       "@path": "/view/d5"
+      },
+      "n": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/d5"
+         }
+        }
+       }
+      },
+      "tasks": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/open"
+          },
+          "where": {
+           "due": {
+            "@path": "/view/d5"
+           }
+          }
+         }
+        },
+        "by": "time"
+       }
+      }
+     },
+     {
+      "date": {
+       "@path": "/view/d6"
+      },
+      "n": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/d6"
+         }
+        }
+       }
+      },
+      "tasks": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/open"
+          },
+          "where": {
+           "due": {
+            "@path": "/view/d6"
+           }
+          }
+         }
+        },
+        "by": "time"
+       }
+      }
+     },
+     {
+      "date": {
+       "@path": "/view/d7"
+      },
+      "n": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/d7"
+         }
+        }
+       }
+      },
+      "tasks": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/open"
+          },
+          "where": {
+           "due": {
+            "@path": "/view/d7"
+           }
+          }
+         }
+        },
+        "by": "time"
+       }
+      }
+     }
+    ],
+    "/view/weekShown": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/week"
+      },
+      "above": {
+       "n": 0
+      }
+     }
+    },
+    "/view/steps": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/steps"
+      },
+      "where": {
+       "parent": {
         "@path": "/ui/editing"
        }
       }
-     },
-     "then": [],
-     "else": [
-      {
-       "n": 1
+     }
+    },
+    "/view/ifEditing": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "n": 1
+       }
+      ]
+     }
+    },
+    "/view/ifShared": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "/$apps/$share/on"
+      },
+      "then": [
+       {
+        "n": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/ifLast": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/last"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "n": 1
+       }
+      ]
+     }
+    },
+    "/view/ifOld": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/old/n"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "n": {
+         "@path": "/view/old/n"
+        }
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/ifHab": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/total"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "n": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/s/steps": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/steps"
       }
-     ]
-    }
-   },
-   "/view/ifShared": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@path": "/$apps/$share/on"
-     },
-     "then": [
-      {
-       "n": 1
+     }
+    },
+    "/view/s/stepsDone": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/steps"
+      },
+      "where": {
+       "done": true
       }
-     ],
-     "else": []
-    }
-   },
-   "/view/ifLast": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/last"
+     }
+    },
+    "/view/s/open": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/open"
+      }
+     }
+    },
+    "/view/s/today": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/today"
+      }
+     }
+    },
+    "/view/s/overdue": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/overdue"
+      }
+     }
+    },
+    "/view/s/inbox": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/inbox"
+      }
+     }
+    },
+    "/view/s/doneToday": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/doneToday"
+      }
+     }
+    },
+    "/view/s/ring": {
+     "@call": "max",
+     "args": {
+      "list": [
+       1,
+       {
+        "@call": "add",
+        "args": {
+         "a": {
+          "@path": "/view/s/doneToday"
+         },
+         "b": {
+          "@call": "add",
+          "args": {
+           "a": {
+            "@path": "/view/s/today"
+           },
+           "b": {
+            "@path": "/view/s/overdue"
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "/view/all": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/tasks"
+        },
+        "where": {
+         "list": {
+          "@path": "/view/g"
+         },
+         "priority": {
+          "@path": "/view/p"
+         },
+         "who": {
+          "@path": "/view/mine"
+         },
+         "done": false
+        },
+        "search": {
+         "@path": "/ui/q"
+        }
+       }
+      },
+      "by": "due"
+     }
+    },
+    "/view/allMine": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/tasks"
+      },
+      "where": {
+       "list": {
+        "@path": "/view/g"
+       },
+       "priority": {
+        "@path": "/view/p"
+       },
+       "who": {
+        "@path": "/view/mine"
+       },
+       "done": false
+      },
+      "search": {
+       "@path": "/ui/q"
+      }
+     }
+    },
+    "/view/list": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/sortBy"
+        },
+        "b": "mine"
+       }
+      },
+      "then": {
+       "@path": "/view/allMine"
+      },
+      "else": {
+       "@path": "/view/all"
+      }
+     }
+    },
+    "/view/doneAll": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/tasks"
+      },
+      "where": {
+       "done": true
+      }
+     }
+    },
+    "/view/doneList": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/view/doneAll"
+        },
+        "by": "doneOn",
+        "desc": true
+       }
+      },
+      "n": 30
+     }
+    },
+    "/view/chart/open": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/view/open"
+      },
+      "field": "list"
+     }
+    },
+    "/view/chart/done": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/view/doneAll"
+      },
+      "field": "list"
+     }
+    },
+    "/view/chart/week": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/view/doneAll"
+      },
+      "date": "doneOn",
+      "days": 14
+     }
+    },
+    "/view/s/done": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/doneAll"
+      }
+     }
+    },
+    "/view/s/doneWeek": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/doneAll"
+      },
+      "above": {
+       "doneOn": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "startOf",
+          "args": {
+           "date": {
+            "@path": "/view/now"
+           },
+           "unit": "week"
+          }
+         },
+         "days": -1
+        }
        }
       }
-     },
-     "then": [],
-     "else": [
-      {
-       "n": 1
+     }
+    },
+    "/view/s/active": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/chart/week"
+      },
+      "above": {
+       "value": 0
       }
-     ]
-    }
-   },
-   "/view/ifOld": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/view/old/n"
-       },
-       "b": 0
+     }
+    },
+    "/view/projOpts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/projects"
+      },
+      "label": "name",
+      "value": "name"
+     }
+    },
+    "/view/d": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/day"
+        }
+       }
+      },
+      "then": {
+       "@path": "/view/now"
+      },
+      "else": {
+       "@path": "/ui/day"
       }
-     },
-     "then": [
-      {
-       "n": {
-        "@path": "/view/old/n"
+     }
+    },
+    "/view/wk": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/span"
+        },
+        "b": "7"
+       }
+      },
+      "then": {
+       "@call": "startOf",
+       "args": {
+        "date": {
+         "@path": "/view/d"
+        },
+        "unit": "week"
+       }
+      },
+      "else": {
+       "@path": "/view/d"
+      }
+     }
+    },
+    "/view/spanN": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/view/span"
+      },
+      "b": 0
+     }
+    },
+    "/view/plan": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/tasks"
+      },
+      "below": {
+       "due": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@path": "/view/wk"
+         },
+         "days": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/view/span"
+             },
+             "b": "7"
+            }
+           },
+           "then": 7,
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/view/span"
+               },
+               "b": "3"
+              }
+             },
+             "then": 3,
+             "else": 1
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "above": {
+       "due": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@path": "/view/wk"
+         },
+         "days": -1
+        }
        }
       }
-     ],
-     "else": []
-    }
-   },
-   "/view/ifHab": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/view/total"
-       },
-       "b": 0
+     }
+    },
+    "/view/backlog": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "time": "",
+         "someday": false
+        },
+        "below": {
+         "due": {
+          "@path": "/view/d1"
+         }
+        },
+        "above": {
+         "due": ""
+        }
+       }
+      },
+      "by": "due"
+     }
+    },
+    "/view/planned": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/open"
+        },
+        "where": {
+         "due": {
+          "@path": "/view/d"
+         }
+        }
+       }
+      },
+      "field": "mins"
+     }
+    },
+    "/view/plannedH": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "div",
+       "args": {
+        "a": {
+         "@path": "/view/planned"
+        },
+        "b": 60
+       }
+      },
+      "digits": 1
+     }
+    },
+    "/view/left": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/$apps/habits/habits"
+      },
+      "where": {
+       "done": false
       }
-     },
-     "then": [
-      {
-       "n": 1
+     }
+    },
+    "/view/total": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/$apps/habits/habits"
       }
-     ],
-     "else": []
-    }
-   },
-   "/view/s/steps": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/steps"
      }
-    }
-   },
-   "/view/s/stepsDone": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/steps"
-     },
-     "where": {
-      "done": true
+    },
+    "/view/done": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/$apps/habits/habits"
+      },
+      "where": {
+       "done": true
+      }
      }
-    }
-   },
-   "/view/s/open": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/open"
+    },
+    "/view/buy": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/$apps/food/shopping"
+      },
+      "where": {
+       "done": false
+      }
      }
-    }
-   },
-   "/view/s/today": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/today"
+    },
+    "/view/pantry": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/$apps/food/pantry"
+      }
      }
-    }
-   },
-   "/view/s/overdue": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/overdue"
+    },
+    "/view/toBuy": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/$apps/food/shopping"
+      },
+      "where": {
+       "done": false
+      }
      }
-    }
-   },
-   "/view/s/inbox": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/inbox"
-     }
-    }
-   },
-   "/view/s/doneToday": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/doneToday"
-     }
-    }
-   },
-   "/view/s/ring": {
-    "@call": "max",
-    "args": {
-     "list": [
-      1,
-      {
+    },
+    "/view/old/n": {
+     "@call": "add",
+     "args": {
+      "a": {
        "@call": "add",
        "args": {
         "a": {
-         "@path": "/view/s/doneToday"
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/$apps/todo-inbox-zero/tasks"
+            }
+           }
+          },
+          "b": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/$apps/todo-daily-focus/tasks"
+            }
+           }
+          }
+         }
         },
         "b": {
          "@call": "add",
          "args": {
           "a": {
-           "@path": "/view/s/today"
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/$apps/todo-someday-maybe/ideas"
+            }
+           }
           },
           "b": {
-           "@path": "/view/s/overdue"
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/$apps/todo-weekly-reset/chores"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "b": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/$apps/planner-day-blocks/blocks"
+          }
+         }
+        },
+        "b": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/$apps/plug-reminders/reminders"
           }
          }
         }
        }
       }
-     ]
-    }
-   },
-   "/view/all": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/tasks"
-       },
-       "where": {
-        "list": {
-         "@path": "/view/g"
-        },
-        "priority": {
-         "@path": "/view/p"
-        },
-        "who": {
-         "@path": "/view/mine"
-        },
-        "done": false
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     },
-     "by": "due"
-    }
-   },
-   "/view/allMine": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/tasks"
-     },
-     "where": {
-      "list": {
-       "@path": "/view/g"
-      },
-      "priority": {
-       "@path": "/view/p"
-      },
-      "who": {
-       "@path": "/view/mine"
-      },
-      "done": false
-     },
-     "search": {
-      "@path": "/ui/q"
      }
-    }
-   },
-   "/view/list": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/view/sortBy"
-       },
-       "b": "mine"
-      }
-     },
-     "then": {
-      "@path": "/view/allMine"
-     },
-     "else": {
-      "@path": "/view/all"
-     }
-    }
-   },
-   "/view/doneAll": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/tasks"
-     },
-     "where": {
-      "done": true
-     }
-    }
-   },
-   "/view/doneList": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@path": "/view/doneAll"
-       },
-       "by": "doneOn",
-       "desc": true
-      }
-     },
-     "n": 30
-    }
-   },
-   "/view/chart/open": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/view/open"
-     },
-     "field": "list"
-    }
-   },
-   "/view/chart/done": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/view/doneAll"
-     },
-     "field": "list"
-    }
-   },
-   "/view/chart/week": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/view/doneAll"
-     },
-     "date": "doneOn",
-     "days": 14
-    }
-   },
-   "/view/s/done": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/doneAll"
-     }
-    }
-   },
-   "/view/s/doneWeek": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/doneAll"
-     },
-     "above": {
-      "doneOn": {
-       "@call": "addDays",
+    },
+    "/view/ifPedit": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
        "args": {
-        "date": {
-         "@call": "startOf",
-         "args": {
-          "date": {
-           "@path": "/view/now"
-          },
-          "unit": "week"
-         }
-        },
-        "days": -1
+        "value": {
+         "@path": "/ui/pedit"
+        }
        }
-      }
-     }
-    }
-   },
-   "/view/s/active": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/chart/week"
-     },
-     "above": {
-      "value": 0
-     }
-    }
-   },
-   "/view/projOpts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/projects"
-     },
-     "label": "name",
-     "value": "name"
-    }
-   },
-   "/view/d": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/day"
+      },
+      "then": [],
+      "else": [
+       {
+        "n": 1
        }
-      }
-     },
-     "then": {
-      "@path": "/view/now"
-     },
-     "else": {
-      "@path": "/ui/day"
+      ]
      }
     }
    },
-   "/view/wk": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/view/span"
-       },
-       "b": "7"
-      }
-     },
-     "then": {
-      "@call": "startOf",
-      "args": {
-       "date": {
-        "@path": "/view/d"
-       },
-       "unit": "week"
-      }
-     },
-     "else": {
-      "@path": "/view/d"
-     }
-    }
-   },
-   "/view/spanN": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@path": "/view/span"
-     },
-     "b": 0
-    }
-   },
-   "/view/plan": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/tasks"
-     },
-     "below": {
-      "due": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@path": "/view/wk"
+   "version": 2,
+   "migrations": {
+    "2": [
+     {
+      "op": "each",
+      "in": {
+       "@path": "/tasks"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/tasks",
+        "id": {
+         "@path": "/$event/item/id"
         },
-        "days": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "eq",
-           "args": {
-            "a": {
-             "@path": "/view/span"
-            },
-            "b": "7"
-           }
-          },
-          "then": 7,
-          "else": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "eq",
-             "args": {
-              "a": {
-               "@path": "/view/span"
-              },
-              "b": "3"
+        "with": {
+         "labels": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/labels"
              }
-            },
-            "then": 3,
-            "else": 1
-           }
-          }
-         }
-        }
-       }
-      }
-     },
-     "above": {
-      "due": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@path": "/view/wk"
-        },
-        "days": -1
-       }
-      }
-     }
-    }
-   },
-   "/view/backlog": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "time": "",
-        "someday": false
-       },
-       "below": {
-        "due": {
-         "@path": "/view/d1"
-        }
-       },
-       "above": {
-        "due": ""
-       }
-      }
-     },
-     "by": "due"
-    }
-   },
-   "/view/planned": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "due": {
-         "@path": "/view/d"
-        }
-       }
-      }
-     },
-     "field": "mins"
-    }
-   },
-   "/view/plannedH": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "div",
-      "args": {
-       "a": {
-        "@path": "/view/planned"
-       },
-       "b": 60
-      }
-     },
-     "digits": 1
-    }
-   },
-   "/view/left": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/$apps/habits/habits"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/total": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/$apps/habits/habits"
-     }
-    }
-   },
-   "/view/done": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/$apps/habits/habits"
-     },
-     "where": {
-      "done": true
-     }
-    }
-   },
-   "/view/buy": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/$apps/food/shopping"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/pantry": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/$apps/food/pantry"
-     }
-    }
-   },
-   "/view/toBuy": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/$apps/food/shopping"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/old/n": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "add",
-      "args": {
-       "a": {
-        "@call": "add",
-        "args": {
-         "a": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/$apps/todo-inbox-zero/tasks"
+            }
+           },
+           "then": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/$event/item/tags"
+               }
+              }
+             },
+             "then": "",
+             "else": {
+              "@path": "/$event/item/tags"
+             }
+            }
+           },
+           "else": {
+            "@path": "/$event/item/labels"
            }
           }
          },
-         "b": {
-          "@call": "length",
+         "mins": {
+          "@call": "if",
           "args": {
-           "value": {
-            "@path": "/$apps/todo-daily-focus/tasks"
-           }
-          }
-         }
-        }
-       },
-       "b": {
-        "@call": "add",
-        "args": {
-         "a": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/$apps/todo-someday-maybe/ideas"
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/mins"
+             }
+            }
+           },
+           "then": 0,
+           "else": {
+            "@path": "/$event/item/mins"
            }
           }
          },
-         "b": {
-          "@call": "length",
+         "focus": {
+          "@call": "if",
           "args": {
-           "value": {
-            "@path": "/$apps/todo-weekly-reset/chores"
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/focus"
+             }
+            }
+           },
+           "then": false,
+           "else": {
+            "@path": "/$event/item/focus"
+           }
+          }
+         },
+         "someday": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/someday"
+             }
+            }
+           },
+           "then": false,
+           "else": {
+            "@path": "/$event/item/someday"
+           }
+          }
+         },
+         "kind": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/kind"
+             }
+            }
+           },
+           "then": "Task",
+           "else": {
+            "@path": "/$event/item/kind"
+           }
+          }
+         },
+         "who": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/who"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@path": "/$event/item/who"
+           }
+          }
+         },
+         "doneOn": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/doneOn"
+             }
+            }
+           },
+           "then": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@path": "/$event/item/done"
+             },
+             "then": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/$event/item/due"
+                 }
+                }
+               },
+               "then": {
+                "@call": "today",
+                "args": {}
+               },
+               "else": {
+                "@path": "/$event/item/due"
+               }
+              }
+             },
+             "else": ""
+            }
+           },
+           "else": {
+            "@path": "/$event/item/doneOn"
+           }
+          }
+         },
+         "priority": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/priority"
+             }
+            }
+           },
+           "then": "None",
+           "else": {
+            "@path": "/$event/item/priority"
            }
           }
          }
         }
        }
-      }
-     },
-     "b": {
-      "@call": "add",
-      "args": {
-       "a": {
-        "@call": "length",
-        "args": {
-         "value": {
-          "@path": "/$apps/planner-day-blocks/blocks"
-         }
-        }
-       },
-       "b": {
-        "@call": "length",
-        "args": {
-         "value": {
-          "@path": "/$apps/plug-reminders/reminders"
-         }
-        }
-       }
-      }
+      ]
      }
-    }
-   },
-   "/view/ifPedit": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/pedit"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "n": 1
-      }
-     ]
-    }
+    ]
    }
+  },
+  "triggers": {
+   "accepts": {
+    "tasks": {
+     "text": "title",
+     "date": "due"
+    }
+   },
+   "schedule": [
+    {
+     "run": "digest",
+     "rrule": "FREQ=DAILY;BYHOUR=8;BYMINUTE=0"
+    }
+   ]
   },
   "functions": {
    "dueLabel": {
-    "params": [
-     "due",
-     "time"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "due": {},
+      "time": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -1563,10 +1855,13 @@
     }
    },
    "nextDue": {
-    "params": [
-     "due",
-     "repeat"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "due": {},
+      "repeat": {}
+     }
+    },
     "body": {
      "@call": "nextDate",
      "args": {
@@ -1631,9 +1926,12 @@
     }
    },
    "tone": {
-    "params": [
-     "priority"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "priority": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -1685,15 +1983,18 @@
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/list",
-     "to": [
+     "op": "add",
+     "path": "/draft/list",
+     "value": [
       {
        "@call": "if",
        "args": {
@@ -1754,8 +2055,9 @@
      ]
     },
     {
-     "set": "/draft/due",
-     "to": {
+     "op": "add",
+     "path": "/draft/due",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -1780,8 +2082,9 @@
      }
     },
     {
-     "set": "/draft/mins",
-     "to": [
+     "op": "add",
+     "path": "/draft/mins",
+     "value": [
       {
        "@call": "formatString",
        "args": {
@@ -1791,46 +2094,54 @@
      ]
     },
     {
-     "set": "/draft/remind",
-     "to": {
+     "op": "add",
+     "path": "/draft/remind",
+     "value": {
       "@path": "/settings/remind"
      }
     },
     {
-     "go": "task"
+     "op": "go",
+     "screen": "task"
     }
    ],
    "new_at": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/list",
-     "to": [
+     "op": "add",
+     "path": "/draft/list",
+     "value": [
       {
        "@path": "/settings/defaultList"
       }
      ]
     },
     {
-     "set": "/draft/due",
-     "to": {
+     "op": "add",
+     "path": "/draft/due",
+     "value": {
       "@path": "/ui/slot/date"
      }
     },
     {
-     "set": "/draft/time",
-     "to": {
+     "op": "add",
+     "path": "/draft/time",
+     "value": {
       "@path": "/ui/slot/time"
      }
     },
     {
-     "set": "/draft/mins",
-     "to": [
+     "op": "add",
+     "path": "/draft/mins",
+     "value": [
       {
        "@call": "formatString",
        "args": {
@@ -1840,25 +2151,29 @@
      ]
     },
     {
-     "set": "/draft/remind",
-     "to": {
+     "op": "add",
+     "path": "/draft/remind",
+     "value": {
       "@path": "/settings/remind"
      }
     },
     {
-     "go": "task"
+     "op": "go",
+     "screen": "task"
     }
    ],
    "edit": [
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -1871,48 +2186,54 @@
      }
     },
     {
-     "set": "/draft/list",
-     "to": [
+     "op": "add",
+     "path": "/draft/list",
+     "value": [
       {
        "@path": "/draft/list"
       }
      ]
     },
     {
-     "set": "/draft/priority",
-     "to": [
+     "op": "add",
+     "path": "/draft/priority",
+     "value": [
       {
        "@path": "/draft/priority"
       }
      ]
     },
     {
-     "set": "/draft/repeat",
-     "to": [
+     "op": "add",
+     "path": "/draft/repeat",
+     "value": [
       {
        "@path": "/draft/repeat"
       }
      ]
     },
     {
-     "set": "/draft/who",
-     "to": [
+     "op": "add",
+     "path": "/draft/who",
+     "value": [
       {
        "@path": "/draft/who"
       }
      ]
     },
     {
-     "set": "/draft/kind",
-     "to": [
+     "op": "add",
+     "path": "/draft/kind",
+     "value": [
       {
        "@path": "/draft/kind"
       }
      ]
     },
     {
-     "set": "/draft/mins",
-     "to": [
+     "op": "add",
+     "path": "/draft/mins",
+     "value": [
       {
        "@call": "formatString",
        "args": {
@@ -1922,12 +2243,14 @@
      ]
     },
     {
-     "go": "task"
+     "op": "go",
+     "screen": "task"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1937,12 +2260,14 @@
      },
      "then": [
       {
-       "toast": "Give it a name"
+       "op": "toast",
+       "message": "Give it a name"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1952,8 +2277,9 @@
        },
        "then": [
         {
-         "set": "/ui/editing",
-         "to": {
+         "op": "add",
+         "path": "/ui/editing",
+         "value": {
           "@call": "concat",
           "args": {
            "values": [
@@ -1967,7 +2293,8 @@
          }
         },
         {
-         "add": "/tasks",
+         "op": "append",
+         "path": "/tasks",
          "item": {
           "id": {
            "@path": "/ui/editing"
@@ -2060,7 +2387,8 @@
        ],
        "else": [
         {
-         "patch": "/tasks",
+         "op": "merge",
+         "path": "/tasks",
          "id": {
           "@path": "/ui/editing"
          },
@@ -2151,7 +2479,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -2176,7 +2505,8 @@
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "id": {
            "@call": "concat",
@@ -2236,7 +2566,8 @@
        ],
        "else": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "cancel": {
            "@call": "concat",
@@ -2254,36 +2585,44 @@
        ]
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "dup": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -2298,7 +2637,8 @@
      },
      "then": [
       {
-       "add": "/tasks",
+       "op": "append",
+       "path": "/tasks",
        "item": {
         "title": {
          "@call": "concat",
@@ -2394,25 +2734,30 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "toast": "Copied"
+       "op": "toast",
+       "message": "Copied"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "remove": [
     {
-     "set": "/ui/last",
-     "to": {
+     "op": "add",
+     "path": "/ui/last",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -2425,8 +2770,9 @@
      }
     },
     {
-     "set": "/ui/lastSteps",
-     "to": {
+     "op": "add",
+     "path": "/ui/lastSteps",
+     "value": {
       "@call": "filter",
       "args": {
        "list": {
@@ -2441,7 +2787,8 @@
      }
     },
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "cancel": {
        "@call": "concat",
@@ -2457,7 +2804,8 @@
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@call": "filter",
       "args": {
        "list": {
@@ -2472,7 +2820,8 @@
      },
      "do": [
       {
-       "remove": "/steps",
+       "op": "remove-item",
+       "path": "/steps",
        "id": {
         "@path": "/$event/item/id"
        }
@@ -2480,28 +2829,34 @@
      ]
     },
     {
-     "remove": "/tasks",
+     "op": "remove-item",
+     "path": "/tasks",
      "id": {
       "@path": "/ui/editing"
      }
     },
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "toast": "Deleted. Tap Undo on Today to bring it back."
+     "op": "toast",
+     "message": "Deleted. Tap Undo on Today to bring it back."
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "undo": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -2516,18 +2871,21 @@
      },
      "then": [
       {
-       "add": "/tasks",
+       "op": "append",
+       "path": "/tasks",
        "item": {
         "@path": "/ui/last"
        }
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/ui/lastSteps"
        },
        "do": [
         {
-         "add": "/steps",
+         "op": "append",
+         "path": "/steps",
          "item": {
           "@path": "/$event/item"
          }
@@ -2535,23 +2893,27 @@
        ]
       },
       {
-       "set": "/ui/last",
-       "to": ""
+       "op": "add",
+       "path": "/ui/last",
+       "value": ""
       },
       {
-       "set": "/ui/lastSteps",
-       "to": []
+       "op": "add",
+       "path": "/ui/lastSteps",
+       "value": []
       },
       {
-       "toast": "Brought back"
+       "op": "toast",
+       "message": "Brought back"
       }
      ]
     }
    ],
    "toggle": [
     {
-     "set": "/ui/it",
-     "to": {
+     "op": "add",
+     "path": "/ui/it",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -2564,12 +2926,14 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/ui/it/done"
      },
      "then": [
       {
-       "patch": "/tasks",
+       "op": "merge",
+       "path": "/tasks",
        "id": {
         "@path": "/$event/id"
        },
@@ -2581,7 +2945,8 @@
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -2616,7 +2981,8 @@
        },
        "then": [
         {
-         "add": "/tasks",
+         "op": "append",
+         "path": "/tasks",
          "item": {
           "title": {
            "@path": "/ui/it/title"
@@ -2661,8 +3027,9 @@
          }
         },
         {
-         "set": "/ui/next",
-         "to": {
+         "op": "add",
+         "path": "/ui/next",
+         "value": {
           "@call": "nextDue",
           "args": {
            "due": {
@@ -2675,7 +3042,8 @@
          }
         },
         {
-         "patch": "/tasks",
+         "op": "merge",
+         "path": "/tasks",
          "id": {
           "@path": "/$event/id"
          },
@@ -2686,12 +3054,14 @@
          }
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@path": "/ui/it/remind"
          },
          "then": [
           {
-           "native": "notify",
+           "op": "native",
+           "name": "notify",
            "args": {
             "id": {
              "@call": "concat",
@@ -2751,7 +3121,8 @@
          ]
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Done. Next one: ${formatDate(value: ${/ui/next}, format: 'short')}"
@@ -2761,7 +3132,8 @@
        ],
        "else": [
         {
-         "patch": "/tasks",
+         "op": "merge",
+         "path": "/tasks",
          "id": {
           "@path": "/$event/id"
          },
@@ -2774,7 +3146,8 @@
          }
         },
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "cancel": {
            "@call": "concat",
@@ -2794,12 +3167,14 @@
      ]
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "star": [
     {
-     "patch": "/tasks",
+     "op": "merge",
+     "path": "/tasks",
      "id": {
       "@path": "/$event/id"
      },
@@ -2817,7 +3192,8 @@
    ],
    "triage": [
     {
-     "patch": "/tasks",
+     "op": "merge",
+     "path": "/tasks",
      "id": {
       "@path": "/$event/id"
      },
@@ -2831,17 +3207,20 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "to_today": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/overdue"
      },
      "do": [
       {
-       "patch": "/tasks",
+       "op": "merge",
+       "path": "/tasks",
        "id": {
         "@path": "/$event/item/id"
        },
@@ -2855,13 +3234,15 @@
      ]
     },
     {
-     "toast": "Moved to today"
+     "op": "toast",
+     "message": "Moved to today"
     }
    ],
    "setdue": [
     {
-     "set": "/draft/due",
-     "to": {
+     "op": "add",
+     "path": "/draft/due",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -2892,7 +3273,8 @@
    ],
    "step_add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2902,12 +3284,14 @@
      },
      "then": [
       {
-       "toast": "Type a step"
+       "op": "toast",
+       "message": "Type a step"
       }
      ],
      "else": [
       {
-       "add": "/steps",
+       "op": "append",
+       "path": "/steps",
        "item": {
         "parent": {
          "@path": "/ui/editing"
@@ -2919,15 +3303,17 @@
        }
       },
       {
-       "set": "/ui/step",
-       "to": ""
+       "op": "add",
+       "path": "/ui/step",
+       "value": ""
       }
      ]
     }
    ],
    "step_toggle": [
     {
-     "patch": "/steps",
+     "op": "merge",
+     "path": "/steps",
      "id": {
       "@path": "/$event/id"
      },
@@ -2945,7 +3331,8 @@
    ],
    "step_del": [
     {
-     "remove": "/steps",
+     "op": "remove-item",
+     "path": "/steps",
      "id": {
       "@path": "/$event/id"
      }
@@ -2953,43 +3340,50 @@
    ],
    "move_up": [
     {
-     "move": "/tasks",
+     "op": "reorder",
+     "path": "/tasks",
      "id": {
       "@path": "/ui/editing"
      },
      "by": -1
     },
     {
-     "set": "/ui/sort",
-     "to": [
+     "op": "add",
+     "path": "/ui/sort",
+     "value": [
       "mine"
      ]
     },
     {
-     "toast": "Moved up (My order)"
+     "op": "toast",
+     "message": "Moved up (My order)"
     }
    ],
    "move_down": [
     {
-     "move": "/tasks",
+     "op": "reorder",
+     "path": "/tasks",
      "id": {
       "@path": "/ui/editing"
      },
      "by": 1
     },
     {
-     "set": "/ui/sort",
-     "to": [
+     "op": "add",
+     "path": "/ui/sort",
+     "value": [
       "mine"
      ]
     },
     {
-     "toast": "Moved down (My order)"
+     "op": "toast",
+     "message": "Moved down (My order)"
     }
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -2998,30 +3392,36 @@
    ],
    "all_groups": [
     {
-     "set": "/ui/g",
-     "to": []
+     "op": "add",
+     "path": "/ui/g",
+     "value": []
     },
     {
-     "set": "/ui/p",
-     "to": []
+     "op": "add",
+     "path": "/ui/p",
+     "value": []
     },
     {
-     "set": "/ui/mine",
-     "to": []
+     "op": "add",
+     "path": "/ui/mine",
+     "value": []
     },
     {
-     "set": "/ui/q",
-     "to": ""
+     "op": "add",
+     "path": "/ui/q",
+     "value": ""
     }
    ],
    "clear_done": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/doneAll"
      },
      "do": [
       {
-       "remove": "/tasks",
+       "op": "remove-item",
+       "path": "/tasks",
        "id": {
         "@path": "/$event/item/id"
        }
@@ -3029,17 +3429,20 @@
      ]
     },
     {
-     "toast": "Cleared completed tasks"
+     "op": "toast",
+     "message": "Cleared completed tasks"
     }
    ],
    "qpass": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/nl/p"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3084,8 +3487,9 @@
        },
        "then": [
         {
-         "set": "/ui/qt",
-         "to": {
+         "op": "add",
+         "path": "/ui/qt",
+         "value": {
           "@call": "textCut",
           "args": {
            "value": {
@@ -3112,8 +3516,9 @@
          }
         },
         {
-         "set": "/ui/qp/p",
-         "to": {
+         "op": "add",
+         "path": "/ui/qp/p",
+         "value": {
           "@path": "/$event/item/v"
          }
         }
@@ -3122,12 +3527,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/nl/r"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3172,8 +3579,9 @@
        },
        "then": [
         {
-         "set": "/ui/qt",
-         "to": {
+         "op": "add",
+         "path": "/ui/qt",
+         "value": {
           "@call": "textCut",
           "args": {
            "value": {
@@ -3200,8 +3608,9 @@
          }
         },
         {
-         "set": "/ui/qp/r",
-         "to": {
+         "op": "add",
+         "path": "/ui/qp/r",
+         "value": {
           "@path": "/$event/item/v"
          }
         }
@@ -3210,25 +3619,30 @@
      ]
     },
     {
-     "set": "/ui/qt0",
-     "to": {
+     "op": "add",
+     "path": "/ui/qt0",
+     "value": {
       "@path": "/ui/qt"
      }
     },
     {
-     "set": "/ui/qap",
-     "to": ""
+     "op": "add",
+     "path": "/ui/qap",
+     "value": ""
     },
     {
-     "set": "/ui/qmin",
-     "to": "00"
+     "op": "add",
+     "path": "/ui/qmin",
+     "value": "00"
     },
     {
-     "set": "/ui/qtt",
-     "to": ""
+     "op": "add",
+     "path": "/ui/qtt",
+     "value": ""
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -3269,8 +3683,9 @@
      },
      "then": [
       {
-       "set": "/ui/qt",
-       "to": {
+       "op": "add",
+       "path": "/ui/qt",
+       "value": {
         "@call": "textCut",
         "args": {
          "value": {
@@ -3295,18 +3710,21 @@
        }
       },
       {
-       "set": "/ui/qtt",
-       "to": "12:00"
+       "op": "add",
+       "path": "/ui/qtt",
+       "value": "12:00"
       }
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/nl/ap"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3351,8 +3769,9 @@
        },
        "then": [
         {
-         "set": "/ui/qt",
-         "to": {
+         "op": "add",
+         "path": "/ui/qt",
+         "value": {
           "@call": "textCut",
           "args": {
            "value": {
@@ -3379,8 +3798,9 @@
          }
         },
         {
-         "set": "/ui/qap",
-         "to": {
+         "op": "add",
+         "path": "/ui/qap",
+         "value": {
           "@path": "/$event/item/v"
          }
         }
@@ -3389,7 +3809,8 @@
      ]
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -3404,7 +3825,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3445,8 +3867,9 @@
        },
        "then": [
         {
-         "set": "/ui/qt",
-         "to": {
+         "op": "add",
+         "path": "/ui/qt",
+         "value": {
           "@call": "textCut",
           "args": {
            "value": {
@@ -3471,18 +3894,21 @@
          }
         },
         {
-         "set": "/ui/qmin",
-         "to": "30"
+         "op": "add",
+         "path": "/ui/qmin",
+         "value": "30"
         }
        ]
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/nl/h"
        },
        "do": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -3527,8 +3953,9 @@
          },
          "then": [
           {
-           "set": "/ui/qt",
-           "to": {
+           "op": "add",
+           "path": "/ui/qt",
+           "value": {
             "@call": "textCut",
             "args": {
              "value": {
@@ -3555,8 +3982,9 @@
            }
           },
           {
-           "set": "/ui/qtt",
-           "to": {
+           "op": "add",
+           "path": "/ui/qtt",
+           "value": {
             "@call": "concat",
             "args": {
              "values": [
@@ -3595,7 +4023,8 @@
      ]
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3605,28 +4034,32 @@
      },
      "then": [
       {
-       "set": "/ui/qt",
-       "to": {
+       "op": "add",
+       "path": "/ui/qt",
+       "value": {
         "@path": "/ui/qt0"
        }
       }
      ],
      "else": [
       {
-       "set": "/ui/qp/t",
-       "to": {
+       "op": "add",
+       "path": "/ui/qp/t",
+       "value": {
         "@path": "/ui/qtt"
        }
       }
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/nl/x"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3671,8 +4104,9 @@
        },
        "then": [
         {
-         "set": "/ui/qt",
-         "to": {
+         "op": "add",
+         "path": "/ui/qt",
+         "value": {
           "@call": "textCut",
           "args": {
            "value": {
@@ -3703,12 +4137,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/nl/d"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3753,8 +4189,9 @@
        },
        "then": [
         {
-         "set": "/ui/qt",
-         "to": {
+         "op": "add",
+         "path": "/ui/qt",
+         "value": {
           "@call": "textCut",
           "args": {
            "value": {
@@ -3781,8 +4218,9 @@
          }
         },
         {
-         "set": "/ui/qp/d",
-         "to": {
+         "op": "add",
+         "path": "/ui/qp/d",
+         "value": {
           "@call": "if",
           "args": {
            "condition": {
@@ -3817,12 +4255,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/nl/x"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3867,8 +4307,9 @@
        },
        "then": [
         {
-         "set": "/ui/qt",
-         "to": {
+         "op": "add",
+         "path": "/ui/qt",
+         "value": {
           "@call": "textCut",
           "args": {
            "value": {
@@ -3901,7 +4342,8 @@
    ],
    "quick": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3911,19 +4353,22 @@
      },
      "then": [
       {
-       "toast": "Type a task, like: call the plumber tomorrow 9am p1"
+       "op": "toast",
+       "message": "Type a task, like: call the plumber tomorrow 9am p1"
       }
      ],
      "else": [
       {
-       "set": "/ui/qt",
-       "to": {
+       "op": "add",
+       "path": "/ui/qt",
+       "value": {
         "@path": "/ui/quick"
        }
       },
       {
-       "set": "/ui/qp",
-       "to": {
+       "op": "add",
+       "path": "/ui/qp",
+       "value": {
         "d": "",
         "t": "",
         "r": "",
@@ -3931,10 +4376,12 @@
        }
       },
       {
-       "call": "qpass"
+       "op": "call",
+       "action": "qpass"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -3952,12 +4399,14 @@
        },
        "then": [
         {
-         "call": "qpass"
+         "op": "call",
+         "action": "qpass"
         }
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3967,16 +4416,18 @@
        },
        "then": [
         {
-         "set": "/ui/qt",
-         "to": {
+         "op": "add",
+         "path": "/ui/qt",
+         "value": {
           "@path": "/ui/quick"
          }
         }
        ]
       },
       {
-       "set": "/ui/qid",
-       "to": {
+       "op": "add",
+       "path": "/ui/qid",
+       "value": {
         "@call": "concat",
         "args": {
          "values": [
@@ -3990,8 +4441,9 @@
        }
       },
       {
-       "set": "/ui/qd",
-       "to": {
+       "op": "add",
+       "path": "/ui/qd",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -4053,7 +4505,8 @@
        }
       },
       {
-       "add": "/tasks",
+       "op": "append",
+       "path": "/tasks",
        "item": {
         "id": {
          "@path": "/ui/qid"
@@ -4142,7 +4595,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -4167,7 +4621,8 @@
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "id": {
            "@call": "concat",
@@ -4227,14 +4682,17 @@
        ]
       },
       {
-       "set": "/ui/quick",
-       "to": ""
+       "op": "add",
+       "path": "/ui/quick",
+       "value": ""
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -4287,7 +4745,8 @@
    ],
    "moved": [
     {
-     "patch": "/tasks",
+     "op": "merge",
+     "path": "/tasks",
      "id": {
       "@path": "/ui/drop/id"
      },
@@ -4304,10 +4763,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Moved to ${/ui/drop/date} ${/ui/drop/time}"
@@ -4317,8 +4778,9 @@
    ],
    "to_now": [
     {
-     "set": "/ui/day",
-     "to": {
+     "op": "add",
+     "path": "/ui/day",
+     "value": {
       "@call": "today",
       "args": {}
      }
@@ -4326,8 +4788,9 @@
    ],
    "prev": [
     {
-     "set": "/ui/day",
-     "to": {
+     "op": "add",
+     "path": "/ui/day",
+     "value": {
       "@call": "addDays",
       "args": {
        "date": {
@@ -4374,8 +4837,9 @@
    ],
    "next": [
     {
-     "set": "/ui/day",
-     "to": {
+     "op": "add",
+     "path": "/ui/day",
+     "value": {
       "@call": "addDays",
       "args": {
        "date": {
@@ -4422,8 +4886,9 @@
    ],
    "auto": [
     {
-     "set": "/ui/it",
-     "to": {
+     "op": "add",
+     "path": "/ui/it",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4436,8 +4901,9 @@
      }
     },
     {
-     "set": "/ui/slots",
-     "to": {
+     "op": "add",
+     "path": "/ui/slots",
+     "value": {
       "@call": "freeSlots",
       "args": {
        "list": {
@@ -4489,7 +4955,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -4499,12 +4966,14 @@
      },
      "then": [
       {
-       "toast": "No free slot that long in your work hours"
+       "op": "toast",
+       "message": "No free slot that long in your work hours"
       }
      ],
      "else": [
       {
-       "patch": "/tasks",
+       "op": "merge",
+       "path": "/tasks",
        "id": {
         "@path": "/$event/id"
        },
@@ -4538,10 +5007,12 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Scheduled for ${/ui/slots/0/time}"
@@ -4553,26 +5024,31 @@
    ],
    "proj_new": [
     {
-     "reset": "/pdraft"
+     "op": "reset",
+     "path": "/pdraft"
     },
     {
-     "set": "/ui/pedit",
-     "to": ""
+     "op": "add",
+     "path": "/ui/pedit",
+     "value": ""
     },
     {
-     "go": "project"
+     "op": "go",
+     "screen": "project"
     }
    ],
    "proj_edit": [
     {
-     "set": "/ui/pedit",
-     "to": {
+     "op": "add",
+     "path": "/ui/pedit",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/pdraft",
-     "to": {
+     "op": "add",
+     "path": "/pdraft",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4585,12 +5061,14 @@
      }
     },
     {
-     "go": "project"
+     "op": "go",
+     "screen": "project"
     }
    ],
    "proj_save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -4600,12 +5078,14 @@
      },
      "then": [
       {
-       "toast": "Give it a name"
+       "op": "toast",
+       "message": "Give it a name"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -4615,7 +5095,8 @@
        },
        "then": [
         {
-         "add": "/projects",
+         "op": "append",
+         "path": "/projects",
          "item": {
           "name": {
            "@path": "/pdraft/name"
@@ -4642,8 +5123,9 @@
        ],
        "else": [
         {
-         "set": "/ui/pold",
-         "to": {
+         "op": "add",
+         "path": "/ui/pold",
+         "value": {
           "@call": "find",
           "args": {
            "list": {
@@ -4656,7 +5138,8 @@
          }
         },
         {
-         "each": {
+         "op": "each",
+         "in": {
           "@call": "filter",
           "args": {
            "list": {
@@ -4671,7 +5154,8 @@
          },
          "do": [
           {
-           "patch": "/tasks",
+           "op": "merge",
+           "path": "/tasks",
            "id": {
             "@path": "/$event/item/id"
            },
@@ -4684,7 +5168,8 @@
          ]
         },
         {
-         "patch": "/projects",
+         "op": "merge",
+         "path": "/projects",
          "id": {
           "@path": "/ui/pedit"
          },
@@ -4700,21 +5185,25 @@
        ]
       },
       {
-       "reset": "/pdraft"
+       "op": "reset",
+       "path": "/pdraft"
       },
       {
-       "set": "/ui/pedit",
-       "to": ""
+       "op": "add",
+       "path": "/ui/pedit",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "proj_del": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -4729,43 +5218,52 @@
      },
      "then": [
       {
-       "remove": "/projects",
+       "op": "remove-item",
+       "path": "/projects",
        "id": {
         "@path": "/ui/pedit"
        }
       },
       {
-       "reset": "/pdraft"
+       "op": "reset",
+       "path": "/pdraft"
       },
       {
-       "set": "/ui/pedit",
-       "to": ""
+       "op": "add",
+       "path": "/ui/pedit",
+       "value": ""
       },
       {
-       "toast": "List removed; its tasks are kept"
+       "op": "toast",
+       "message": "List removed; its tasks are kept"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "proj_cancel": [
     {
-     "reset": "/pdraft"
+     "op": "reset",
+     "path": "/pdraft"
     },
     {
-     "set": "/ui/pedit",
-     "to": ""
+     "op": "add",
+     "path": "/ui/pedit",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "pick_list": [
     {
-     "set": "/ui/g",
-     "to": [
+     "op": "add",
+     "path": "/ui/g",
+     "value": [
       {
        "@path": "/$event/name"
       }
@@ -4774,7 +5272,8 @@
    ],
    "tpl_week": [
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Laundry",
       "list": "Home",
@@ -4807,7 +5306,8 @@
      }
     },
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Plan meals",
       "list": "Home",
@@ -4840,7 +5340,8 @@
      }
     },
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Inbox sweep",
       "list": "Work",
@@ -4873,7 +5374,8 @@
      }
     },
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Water the plants",
       "list": "Home",
@@ -4906,12 +5408,14 @@
      }
     },
     {
-     "toast": "Added your weekly reset"
+     "op": "toast",
+     "message": "Added your weekly reset"
     }
    ],
    "tpl_morning": [
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Stretch for 10 minutes",
       "list": "Personal",
@@ -4936,7 +5440,8 @@
      }
     },
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Plan the day",
       "list": "Personal",
@@ -4961,7 +5466,8 @@
      }
     },
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Take vitamins",
       "list": "Personal",
@@ -4986,12 +5492,14 @@
      }
     },
     {
-     "toast": "Added a morning routine"
+     "op": "toast",
+     "message": "Added a morning routine"
     }
    ],
    "tpl_plug": [
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Plug in the phone overnight",
       "list": "Home",
@@ -5016,7 +5524,8 @@
      }
     },
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Charge the laptop before the trip",
       "list": "Work",
@@ -5047,12 +5556,14 @@
      }
     },
     {
-     "toast": "Added plug-in reminders"
+     "op": "toast",
+     "message": "Added plug-in reminders"
     }
    ],
    "tpl_focus": [
     {
-     "add": "/tasks",
+     "op": "append",
+     "path": "/tasks",
      "item": {
       "title": "Pick your top 3 for today",
       "list": "Personal",
@@ -5077,18 +5588,21 @@
      }
     },
     {
-     "toast": "Added a daily top-3 planning block"
+     "op": "toast",
+     "message": "Added a daily top-3 planning block"
     }
    ],
    "import_old": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/todo-inbox-zero/tasks"
      },
      "do": [
       {
-       "set": "/tasks",
-       "to": {
+       "op": "add",
+       "path": "/tasks",
+       "value": {
         "@call": "upsert",
         "args": {
          "list": {
@@ -5165,13 +5679,15 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/todo-daily-focus/tasks"
      },
      "do": [
       {
-       "set": "/tasks",
-       "to": {
+       "op": "add",
+       "path": "/tasks",
+       "value": {
         "@call": "upsert",
         "args": {
          "list": {
@@ -5277,13 +5793,15 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/todo-someday-maybe/ideas"
      },
      "do": [
       {
-       "set": "/tasks",
-       "to": {
+       "op": "add",
+       "path": "/tasks",
+       "value": {
         "@call": "upsert",
         "args": {
          "list": {
@@ -5331,13 +5849,15 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/todo-weekly-reset/chores"
      },
      "do": [
       {
-       "set": "/tasks",
-       "to": {
+       "op": "add",
+       "path": "/tasks",
+       "value": {
         "@call": "upsert",
         "args": {
          "list": {
@@ -5410,13 +5930,15 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/planner-day-blocks/blocks"
      },
      "do": [
       {
-       "set": "/tasks",
-       "to": {
+       "op": "add",
+       "path": "/tasks",
+       "value": {
         "@call": "upsert",
         "args": {
          "list": {
@@ -5501,13 +6023,15 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/plug-reminders/reminders"
      },
      "do": [
       {
-       "set": "/tasks",
-       "to": {
+       "op": "add",
+       "path": "/tasks",
+       "value": {
         "@call": "upsert",
         "args": {
          "list": {
@@ -5584,12 +6108,14 @@
      ]
     },
     {
-     "toast": "Brought your old tasks, reminders and day blocks into My Day"
+     "op": "toast",
+     "message": "Brought your old tasks, reminders and day blocks into My Day"
     }
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "concat",
       "args": {
@@ -5636,7 +6162,8 @@
    ],
    "speak": [
     {
-     "native": "speak",
+     "op": "native",
+     "name": "speak",
      "args": {
       "@call": "concat",
       "args": {
@@ -5683,7 +6210,8 @@
    ],
    "digest": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -5712,7 +6240,8 @@
      },
      "then": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "id": "my-day-digest",
         "title": "☀️ Your day",
@@ -5765,7 +6294,8 @@
    ],
    "cal": [
     {
-     "native": "addEvent",
+     "op": "native",
+     "name": "addEvent",
      "args": {
       "title": {
        "@path": "/draft/title"
@@ -5841,213 +6371,6 @@
     }
    ]
   },
-  "dataVersion": 2,
-  "migrations": {
-   "2": [
-    {
-     "each": {
-      "@path": "/tasks"
-     },
-     "do": [
-      {
-       "patch": "/tasks",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "labels": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/labels"
-            }
-           }
-          },
-          "then": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/$event/item/tags"
-              }
-             }
-            },
-            "then": "",
-            "else": {
-             "@path": "/$event/item/tags"
-            }
-           }
-          },
-          "else": {
-           "@path": "/$event/item/labels"
-          }
-         }
-        },
-        "mins": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/mins"
-            }
-           }
-          },
-          "then": 0,
-          "else": {
-           "@path": "/$event/item/mins"
-          }
-         }
-        },
-        "focus": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/focus"
-            }
-           }
-          },
-          "then": false,
-          "else": {
-           "@path": "/$event/item/focus"
-          }
-         }
-        },
-        "someday": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/someday"
-            }
-           }
-          },
-          "then": false,
-          "else": {
-           "@path": "/$event/item/someday"
-          }
-         }
-        },
-        "kind": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/kind"
-            }
-           }
-          },
-          "then": "Task",
-          "else": {
-           "@path": "/$event/item/kind"
-          }
-         }
-        },
-        "who": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/who"
-            }
-           }
-          },
-          "then": "",
-          "else": {
-           "@path": "/$event/item/who"
-          }
-         }
-        },
-        "doneOn": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/doneOn"
-            }
-           }
-          },
-          "then": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@path": "/$event/item/done"
-            },
-            "then": {
-             "@call": "if",
-             "args": {
-              "condition": {
-               "@call": "isEmpty",
-               "args": {
-                "value": {
-                 "@path": "/$event/item/due"
-                }
-               }
-              },
-              "then": {
-               "@call": "today",
-               "args": {}
-              },
-              "else": {
-               "@path": "/$event/item/due"
-              }
-             }
-            },
-            "else": ""
-           }
-          },
-          "else": {
-           "@path": "/$event/item/doneOn"
-          }
-         }
-        },
-        "priority": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/priority"
-            }
-           }
-          },
-          "then": "None",
-          "else": {
-           "@path": "/$event/item/priority"
-          }
-         }
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  "schedule": [
-   {
-    "run": "digest",
-    "every": "day",
-    "at": "08:00"
-   }
-  ],
   "widget": [
    {
     "label": "Due today",

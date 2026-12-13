@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // An app's settings page (ADR 0029): the sections in order, the app's own options (`utopia.settings`) with data that was there before still reading,
 // the one approval and the switches that take something back, an update that asks for more, and the apps that moved their settings screen here.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
 import { useEffect } from "react";
 import { View } from "react-native";
@@ -20,7 +20,8 @@ const { library } = await import("../src/utopia/device");
 const { optionValue, setOption, clean } = await import("../src/utopia/appsettings");
 const { perms } = await import("../src/utopia/perms");
 const { asked } = await import("../src/shell/Consent");
-const { AppSettings } = await import("../src/shell/AppSettings");
+const { SYSTEM } = await import("../src/shell/sys");
+const { AppRuntime } = await import("../src/utopia/runtime");
 const { runHeadless } = await import("../packages/runner/headless");
 
 const file = (id: string) => `apps/${id}.utopia.json`;
@@ -160,46 +161,53 @@ describe("Permissions: one approval, one switch each, an update asks for just wh
   });
 });
 
+/** The system app `appsettings` for one app, headless: events run its ops through the registry, as SysApp does. */
+const page = (id: string) => {
+  const sys = SYSTEM.appsettings, params = { id };
+  const rt = new AppRuntime(parsePackage(sys.app, true), undefined, { sys: () => sys.mount!(params), native: async (kind, args) => { try { return await sys.run!(kind.slice(4), (args ?? {}) as never, params); } finally { rt.relink(); } } });
+  const d = () => (rt.data as unknown as { $sys: { appsettings: { page: Record<string, unknown[]>[] } } }).$sys.appsettings.page[0];
+  return { rt, d, press: (name: string, context: Record<string, unknown> = {}) => rt.onAction({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context } } as never) };
+};
+const shown = (d: Record<string, unknown[]>) => Object.entries(d).filter(([, v]) => Array.isArray(v) && v.length).map(([k]) => k);
+
 describe("the page", () => {
-  const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
-  it("lists the sections in order and leaves out an empty one", () => {
+  it("leaves out a section that has nothing in it", () => {
     library.install(make({ settings: FIELDS, permissions: ["camera"], schedule: [{ run: "ring", every: "day", at: "07:00" }], actions: { ring: [{ set: "/cfg/x", to: 1 }] } }));
-    render(<AppSettings id="tiny" />);
-    expect(headings()).toEqual(["Options", "People", "Permissions", "Notifications & background", "Data", "About", "Remove"]);
-    cleanup();
+    expect(shown(page("tiny").d())).toEqual(expect.arrayContaining(["options", "switches", "bg"]));
     library.install(make());
-    render(<AppSettings id="tiny" />);
-    expect(headings()).toEqual(["People", "Permissions", "Data", "About", "Remove"]); // no options, no schedule, no reminders
+    expect(shown(page("tiny").d())).not.toContain("options"); // no options, no schedule, no reminders
+    expect(shown(page("tiny").d())).not.toContain("bg");
   });
   it("changes an option, and the app's data holds it", async () => {
     library.install(make({ settings: FIELDS }));
-    render(<AppSettings id="tiny" />);
-    const box = screen.getByLabelText("Focus minutes");
-    fireEvent.change(box, { target: { value: "60" } });
-    await act(async () => void fireEvent.blur(box));
+    const p = page("tiny");
+    expect(p.d().textOpts.map((o) => (o as { label: string }).label)).toContain("Focus minutes");
+    await p.press("option", { path: "/cfg/mins", v: "60" });
+    expect(getAt(library.data("tiny"), ["cfg", "mins"])).toBe(60);
+    await expect(p.press("option", { path: "/cfg/mins", v: "abc" })).resolves.not.toThrow(); // a value it can't keep is refused with a toast, not a crash
     expect(getAt(library.data("tiny"), ["cfg", "mins"])).toBe(60);
   });
   it("switches a permission off and the call is refused; the approval switch takes consent back", async () => {
     library.install(make({ permissions: ["camera"], actions: { shoot: [{ native: "scan", args: {} }] } }));
     library.grant("tiny");
-    render(<AppSettings id="tiny" />);
-    await act(async () => void fireEvent.click(screen.getByLabelText("Tiny can use the camera")));
+    const p = page("tiny");
+    await p.press("toggle", { what: "perm", key: "camera", on: false });
     expect(perms.isDenied("tiny", "camera")).toBe(true);
     const { checkNative } = await import("../src/utopia/perms");
     expect(checkNative("tiny", "scan")).toMatch(/may not use camera/);
-    await act(async () => void fireEvent.click(screen.getByLabelText("Allowed to use everything it asks for")));
+    await p.press("toggle", { what: "grant", on: false });
     expect(library.granted("tiny")).toBe(false);
   });
   it("asks before it resets or removes", async () => {
     library.install(make());
     library.save("tiny", { notes: [{ id: "a" }] });
-    render(<AppSettings id="tiny" />);
-    await act(async () => void fireEvent.click(screen.getByText("Reset data")));
-    expect(screen.getByText("Reset Tiny?")).toBeTruthy();
+    const p = page("tiny");
+    await p.press("ask", { what: "reset" });
     expect(library.data("tiny")).toEqual({ notes: [{ id: "a" }] });
-    await act(async () => void fireEvent.click(screen.getByText("Cancel")));
-    await act(async () => void fireEvent.click(screen.getByText("Remove Tiny")));
-    expect(screen.getByText("Remove Tiny?")).toBeTruthy();
+    await p.press("cancel");
+    await p.press("ask", { what: "remove" });
     expect(library.get("tiny")).toBeTruthy();
+    await p.press("confirm");
+    expect(library.get("tiny")).toBeFalsy();
   });
 });

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Discover, the system app (apps/system/discover.utopia.json, src/shell/sys/discover.ts): its order, chips, search and "New and updated" row
 // over a fixture index like the published one, with entries from other sources that lack a category, a score or a date; and the app sheet's links.
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { Listing } from "../src/utopia/device";
 import type { UtopiaPackage } from "../src/utopia/package";
@@ -20,6 +21,8 @@ const INDEX = [
   app("bare", "Bare", {}), // another source: no category, score or date
   app("odd", "Oddity", { category: "Gardening", score: "high", updated: "yesterday" }), // a newer Utopia's category, junk values
 ];
+// the fixture apps are the curated ones here; the real list is checked below
+vi.doMock("../src/utopia/curated.json", () => ({ default: { ids: ["tea", "budget", "bills", "runs", "old", "bare", "odd"] } }));
 vi.doMock("../src/utopia/bundled", () => ({ catalog: async () => INDEX }));
 const { discover, fresh, links, rank } = await import("../src/shell/sys/discover");
 const { common } = await import("../src/shell/sys/kit");
@@ -119,6 +122,25 @@ describe("Discover", () => {
     expect(fresh([])).toEqual([]);
   });
 
+  it("All is the store front (packs, new, a section per category); a category or a search is a results grid you can sort", async () => {
+    const { rt, set } = await open(), results = () => (rt.data.resultRows as unknown[]).length, sorted = () => (rt.data.sorted as { id: string }[]).map((r) => r.id);
+    expect(results()).toBe(0); // All with no search: the sections show
+    expect((rt.data.rows as { id: string }[]).map((r) => r.id)).toEqual(["Food", "Money", "Fitness", "Work", "Other"]);
+    set("cat", ["Money"]);
+    expect([results(), (rt.data.rows as unknown[]).length, (rt.data.shelf as unknown[]).length, (rt.data.packRows as unknown[]).length]).toEqual([1, 0, 0, 0]); // See all: only the results
+    expect(sorted()).toEqual(["bills", "budget"]); // Popular is the default: score, then name
+    set("cat", ["All"]);
+    set("q", "a"); // a search is a results view too
+    expect(results()).toBe(1);
+    set("q", "");
+    set("sort", ["name"]);
+    expect(sorted()).toEqual(["bare", "bills", "budget", "odd", "old", "runs", "tea"]); // A–Z
+    set("sort", ["updated"]);
+    expect(sorted().slice(0, 5)).toEqual(["tea", "runs", "bills", "budget", "old"]); // New: newest first, ties keep Popular order
+    set("sort", ["score"]);
+    expect(sorted()).toEqual(["bills", "budget", "tea", "runs", "old", "bare", "odd"]);
+  });
+
   it("never crashes on a listing without a name or description", () => {
     const odd = { utopia: { v: 1, id: "nameless" }, url: "x" } as unknown as Listing;
     expect(rank([odd, ...INDEX]).slice(-3).map((e) => e.name)).toEqual(["Bare", "nameless", "Oddity"]); // named by its id
@@ -134,6 +156,27 @@ describe("Discover", () => {
     expect(about.publisher).toBe("Publisher not shown");
     await rt.onAction({ version: "1.0", action: { name: "close", surfaceId: "app", sourceComponentId: "x", timestamp: "", context: {} } } as never);
     expect(rt.current).toBe("home");
+  });
+});
+
+describe("Thirty apps (ADR 0027)", () => {
+  it("the real list is thirty distinct apps that all ship, and browse over the whole catalog shows 30", () => {
+    const ids: string[] = JSON.parse(readFileSync("src/utopia/curated.json", "utf8")).ids, list = new Set(ids);
+    expect(list.size).toBe(30);
+    const all = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => JSON.parse(readFileSync(`apps/${f}`, "utf8")) as Listing);
+    expect(all.filter((p) => list.has(p.utopia.id))).toHaveLength(30);
+    expect(rank(all).filter((e) => list.has(e.p.utopia.id) && !e.p.utopia.id.startsWith("tool-"))).toHaveLength(30);
+  });
+  it("another app is not browsed but a search still finds it; tools stay listed", async () => {
+    INDEX.push(app("extra", "Zebra Counter", { category: "Money", score: 99 }), app("tool-hash", "Hash", { category: "Tools" }));
+    try {
+      const { ids, set, chips } = await open();
+      expect(ids()).not.toContain("extra");
+      expect(chips().All).toBe(7);
+      set("q", "zebra");
+      expect(ids()).toEqual(["extra"]);
+      expect(chips().All).toBe(1);
+    } finally { INDEX.length -= 2; }
   });
 });
 

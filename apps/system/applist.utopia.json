@@ -1,0 +1,254 @@
+{
+  "spec": "2",
+  "name": "Apps",
+  "description": "Every app, how much room it takes; open one for its settings, or select several to remove or clear.",
+  "utopia": {
+    "id": "sys-applist",
+    "capabilities": ["library", "t", "library.removeMany", "library.clear", "nav.go"],
+    "icon": "📦",
+    "data": {
+      "computed": {
+        "/shown": {
+          "@call": "if",
+          "args": {
+            "condition": {"@path": "/withSystem"},
+            "then": {"@path": "/$sys/library/rows"},
+            "else": {"@call": "filter", "args": {"list": {"@path": "/$sys/library/rows"}, "where": {"system": false}}}
+          }
+        },
+        "/found": {"@call": "filter", "args": {"list": {"@path": "/shown"}, "search": {"@path": "/q"}}},
+        "/sorted": {
+          "@call": "sort",
+          "args": {
+            "list": {"@path": "/found"},
+            "by": {"@call": "first", "args": {"value": {"@path": "/sort"}}},
+            "desc": {"@call": "neq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/sort"}}}, "b": "name"}},
+            "locale": "auto"
+          }
+        },
+        "/chosenCount": {"@call": "count", "args": {"list": {"@path": "/chosen"}}},
+        "/selecting": {"@call": "or", "args": {"values": [{"@path": "/picking"}, {"@call": "gt", "args": {"a": {"@path": "/chosenCount"}, "b": 0}}]}},
+        "/browseRows": {"@call": "if", "args": {"condition": {"@path": "/selecting"}, "then": [], "else": [{}]}},
+        "/pickRows": {"@call": "if", "args": {"condition": {"@path": "/selecting"}, "then": [{}], "else": []}},
+        "/chosenRows": {
+          "@call": "if",
+          "args": {"condition": {"@call": "gt", "args": {"a": {"@call": "count", "args": {"list": {"@path": "/chosen"}}}, "b": 0}}, "then": [{}], "else": []}
+        },
+        "/askRows": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@call": "and",
+              "args": {"values": [{"@path": "/selecting"}, {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/ask"}}}}}]}
+            },
+            "then": [{}],
+            "else": []
+          }
+        },
+        "/noneRows": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {"@call": "isEmpty", "args": {"value": {"@path": "/sorted"}}},
+                  {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}}}
+                ]
+              }
+            },
+            "then": [{}],
+            "else": []
+          }
+        }
+      }
+    },
+    "actions": {
+      "toggle": [
+        {
+          "op": "add",
+          "path": "/picking",
+          "value": {"@call": "and", "args": {"values": [{"@call": "not", "args": {"value": {"@path": "/picking"}}}, {"@call": "eq", "args": {"a": {"@path": "/chosenCount"}, "b": 0}}]}}
+        },
+        {"op": "add", "path": "/chosen", "value": []},
+        {"op": "add", "path": "/ask", "value": ""}
+      ],
+      "open": [{"op": "native", "name": "sys.nav.go", "args": {"to": {"@call": "formatString", "args": {"value": "/app/${/$event/id}/settings"}}}}],
+      "all": [
+        {
+          "op": "if",
+          "when": {"@call": "eq", "args": {"a": {"@path": "/chosenCount"}, "b": {"@call": "count", "args": {"list": {"@path": "/sorted"}}}}},
+          "then": [{"op": "add", "path": "/chosen", "value": []}],
+          "else": [{"op": "add", "path": "/chosen", "value": {"@call": "pluck", "args": {"list": {"@path": "/sorted"}, "field": "id"}}}]
+        }
+      ],
+      "ask": [{"op": "add", "path": "/ask", "value": {"@path": "/$event/what"}}],
+      "cancel": [{"op": "add", "path": "/ask", "value": ""}],
+      "confirm": [
+        {
+          "op": "if",
+          "when": {"@call": "eq", "args": {"a": {"@path": "/ask"}, "b": "remove"}},
+          "then": [{"op": "native", "name": "sys.library.removeMany", "args": {"ids": {"@path": "/chosen"}}}],
+          "else": [{"op": "native", "name": "sys.library.clear", "args": {"ids": {"@path": "/chosen"}}}]
+        },
+        {"op": "add", "path": "/ask", "value": ""},
+        {"op": "add", "path": "/chosen", "value": []},
+        {"op": "add", "path": "/picking", "value": false}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"q": "", "sort": ["name"], "withSystem": false, "picking": false, "chosen": [], "ask": ""},
+        "components": [
+          {"id": "root", "component": "Page", "children": ["head", "about", "search", "sorts", "system", "browse", "pick", "ask", "none"]},
+          {"id": "head", "component": "Row", "align": "center", "children": ["headText", "select"]},
+          {
+            "id": "headText",
+            "component": "Text",
+            "text": {
+              "@call": "if",
+              "args": {
+                "condition": {"@path": "/selecting"},
+                "then": {"@call": "formatString", "args": {"value": "${/chosenCount} selected"}},
+                "else": {"@path": "/$sys/library/head"}
+              }
+            },
+            "weight": 1
+          },
+          {"id": "select", "component": "Button", "child": "selectText", "action": {"event": {"name": "toggle"}}},
+          {"id": "selectText", "component": "Text", "text": {"@call": "if", "args": {"condition": {"@path": "/selecting"}, "then": "Done", "else": "Select"}}},
+          {"id": "about", "component": "Text", "text": {"@path": "/$sys/library/about"}, "variant": "caption"},
+          {
+            "id": "search",
+            "component": "TextField",
+            "placeholder": "Search your apps",
+            "value": {"@path": "/q"},
+            "@accessibility": {"label": "Search your apps"}
+          },
+          {
+            "id": "sorts",
+            "component": "ChoicePicker",
+            "direction": "horizontal",
+            "options": [{"label": "Name", "value": "name"}, {"label": "Size", "value": "size"}, {"label": "Recently used", "value": "at"}],
+            "value": {"@path": "/sort"},
+            "@accessibility": {"label": "Sort by"}
+          },
+          {
+            "id": "system",
+            "component": "CheckBox",
+            "variant": "switch",
+            "label": "Show system apps (hidden apps that hold a game's saves)",
+            "value": {"@path": "/withSystem"}
+          },
+          {"id": "browse", "component": "Column", "children": {"componentId": "browseCard", "path": "/browseRows"}},
+          {"id": "browseCard", "component": "Card", "child": "browseList"},
+          {"id": "browseList", "component": "List", "children": {"componentId": "row", "path": "/sorted"}, "select": {"@path": "/chosen"}},
+          {
+            "id": "row",
+            "component": "Button",
+            "child": "rowBody",
+            "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "rowBody", "component": "Row", "align": "center", "children": ["rowIcon", "rowText", "rowChev"]},
+          {
+            "id": "rowIcon",
+            "component": "Avatar",
+            "icon": {"@path": "icon"},
+            "glyph": {"@path": "glyph"},
+            "color": {"@path": "color"},
+            "url": {"@path": "url"},
+            "size": 32,
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "rowText", "component": "Column", "weight": 1, "align": "start", "children": ["rowName", "rowSub"]},
+          {"id": "rowName", "component": "Text", "text": {"@path": "name"}},
+          {"id": "rowSub", "component": "Text", "text": {"@path": "sub"}, "variant": "caption"},
+          {"id": "rowChev", "component": "Glyph", "name": "chevron-right", "size": 20, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "pick", "component": "Column", "children": {"componentId": "pickBox", "path": "/pickRows"}},
+          {"id": "pickBox", "component": "Column", "children": ["all", "picker", "doBar"]},
+          {"id": "all", "component": "Button", "child": "allText", "action": {"event": {"name": "all"}}, "variant": "borderless"},
+          {
+            "id": "allText",
+            "component": "Text",
+            "text": {
+              "@call": "if",
+              "args": {
+                "condition": {"@call": "eq", "args": {"a": {"@path": "/chosenCount"}, "b": {"@call": "count", "args": {"list": {"@path": "/sorted"}}}}},
+                "then": "Select none",
+                "else": "Select all"
+              }
+            }
+          },
+          {
+            "id": "picker",
+            "component": "ChoicePicker",
+            "variant": "multipleSelection",
+            "options": {"@path": "/sorted"},
+            "value": {"@path": "/chosen"},
+            "@accessibility": {"label": "Apps to change"}
+          },
+          {"id": "doBar", "component": "Column", "children": {"componentId": "doRow", "path": "/chosenRows"}},
+          {"id": "doRow", "component": "Row", "children": ["removeBtn", "clearBtn"]},
+          {
+            "id": "removeBtn",
+            "component": "Button",
+            "child": "removeText",
+            "action": {"event": {"name": "ask", "context": {"what": "remove"}}},
+            "variant": "danger"
+          },
+          {"id": "removeText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Remove ${/chosenCount} apps"}}},
+          {"id": "clearBtn", "component": "Button", "child": "clearText", "action": {"event": {"name": "ask", "context": {"what": "clear"}}}},
+          {"id": "clearText", "component": "Text", "text": "Clear data"},
+          {"id": "ask", "component": "Column", "children": {"componentId": "askCard", "path": "/askRows"}},
+          {"id": "askCard", "component": "Card", "child": "askBody"},
+          {"id": "askBody", "component": "Column", "children": ["askTitle", "askNote", "askRow"]},
+          {
+            "id": "askTitle",
+            "component": "Text",
+            "text": {
+              "@call": "if",
+              "args": {
+                "condition": {"@call": "eq", "args": {"a": {"@path": "/ask"}, "b": "remove"}},
+                "then": {"@call": "formatString", "args": {"value": "Remove ${/chosenCount} apps?"}},
+                "else": {"@call": "formatString", "args": {"value": "Clear data of ${/chosenCount} apps?"}}
+              }
+            }
+          },
+          {
+            "id": "askNote",
+            "component": "Text",
+            "text": {
+              "@call": "if",
+              "args": {
+                "condition": {"@call": "eq", "args": {"a": {"@path": "/ask"}, "b": "remove"}},
+                "then": "They leave this device. Undo brings them back with their data.",
+                "else": "Each app starts as new. History keeps a copy; Undo puts it back."
+              }
+            },
+            "variant": "caption"
+          },
+          {"id": "askRow", "component": "Row", "children": ["askYes", "askNo"]},
+          {"id": "askYes", "component": "Button", "child": "askYesText", "action": {"event": {"name": "confirm"}}, "variant": "danger"},
+          {
+            "id": "askYesText",
+            "component": "Text",
+            "text": {
+              "@call": "if",
+              "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/ask"}, "b": "remove"}}, "then": "Remove", "else": "Clear data"}
+            }
+          },
+          {"id": "askNo", "component": "Button", "child": "askNoText", "action": {"event": {"name": "cancel"}}},
+          {"id": "askNoText", "component": "Text", "text": "Cancel"},
+          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "/noneRows"}},
+          {"id": "noneText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "No app matches “${/q}”."}}, "variant": "caption"}
+        ]
+      }
+    }
+  ]
+}

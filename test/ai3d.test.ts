@@ -1,6 +1,7 @@
 // AI authoring for 3D, AR, games and 3D charts (ADR 0023, 0025): about a dozen prompts, each with its expected app (eval/3d, the same prompts as the eval's tier 6),
 // checked by check(), lint, utopia-check and the game's own ticks; the create flow that hands the model the blocks' exact contracts; the fix-it loop that
 // returns check()'s messages; targets filled in only where they differ; and text-to-3D end to end over a mocked HTTP layer. No network, no keys.
+import { compile } from "../scripts/lib/catalog";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -17,7 +18,7 @@ import { derive, trimTargets } from "../src/utopia/targets";
 import { fileHostOk, modelExt, textTo3D, TEXT_TO_3D, withConnector, withModel } from "../src/utopia/text3d";
 
 type Obj = Record<string, any>;
-const load = (id: string) => JSON.parse(readFileSync(`eval/3d/${id}.utopia.json`, "utf8")) as UtopiaPackage;
+const load = (id: string) => compile(JSON.parse(readFileSync(`eval/3d/${id}.utopia.json`, "utf8")));
 const CASES = PROMPTS.filter((p) => p.tier === 6).map((p) => ({ ...p, expect: (p as unknown as { expect: string }).expect }));
 const components = (p: UtopiaPackage | Obj): Obj[] => (p.messages as Obj[]).flatMap((m) => ("createSurface" in m ? (m.createSurface.components as Obj[]) : []));
 const used = (p: UtopiaPackage) => new Set(components(p).map((c) => String(c.component)));

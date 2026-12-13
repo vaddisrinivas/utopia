@@ -1,191 +1,241 @@
 {
+ "spec": "2",
  "name": "Field Service",
  "description": "Jobs for a small repair or install crew: customers, visits by technician and slot, a job that moves new → scheduled → on site → done → invoiced.",
  "utopia": {
-  "v": 1,
   "id": "field-service",
   "icon": "🛠️",
   "color": "#e8590c",
   "category": "Work",
-  "lists": {
-   "customers": {
-    "name": "text",
-    "phone": "text",
-    "address": "text",
-    "ref": "id"
-   },
-   "jobs": {
-    "title": "text",
-    "customer": "id",
-    "tech": "text",
-    "date": "date",
-    "slot": "text",
-    "minutes": "number",
-    "parts": "text",
-    "notes": "longtext",
-    "status": "text"
-   }
-  },
-  "model": {
-   "customers": {
-    "unique": [
-     {
-      "fields": [
-       "ref"
-      ]
-     }
-    ],
-    "required": [
-     "name",
-     "address"
-    ]
-   },
-   "jobs": {
-    "relations": {
-     "customer": {
-      "to": "customers",
-      "kind": "one-to-many",
-      "onDelete": "block"
-     }
-    },
-    "required": [
-     "title",
-     "customer"
-    ],
-    "states": {
-     "field": "status",
-     "start": "new",
-     "moves": {
-      "new": {
-       "scheduled": [
-        "date",
-        "tech"
-       ]
-      },
-      "scheduled": {
-       "onsite": [],
-       "new": []
-      },
-      "onsite": {
-       "done": [
-        "minutes"
-       ],
-       "scheduled": []
-      },
-      "done": {
-       "invoiced": [
-        "minutes"
-       ]
-      },
-      "invoiced": {}
-     }
-    }
-   }
-  },
-  "computed": {
-   "/view/impact": {
-    "@call": "deleteImpact",
-    "args": {
-     "of": "customers",
-     "id": {
-      "@path": "/ui/del"
-     }
-    }
-   },
-   "/view/blocked": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/impact/blocked"
-     },
-     "field": "count"
-    }
-   },
-   "/view/who": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/customers"
-       },
-       "where": {
-        "id": {
-         "@path": "/draft/j/customer"
+  "data": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "customers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "phone": {
+         "type": "string"
+        },
+        "address": {
+         "type": "string"
+        },
+        "ref": {
+         "type": "string",
+         "x-utopia-id": true
         }
        }
       }
      },
-     "field": "name"
-    }
-   },
-   "/view/open": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/jobs"
-     },
-     "where": {
-      "status": "new"
-     }
-    }
-   },
-   "/view/sched": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/jobs"
-     },
-     "where": {
-      "status": "scheduled"
-     }
-    }
-   },
-   "/view/onsite": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/jobs"
-     },
-     "where": {
-      "status": "onsite"
-     }
-    }
-   },
-   "/view/todayjobs": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/jobs"
-     },
-     "where": {
-      "date": {
-       "@call": "today",
-       "args": {}
+     "jobs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "customer": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "tech": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "slot": {
+         "type": "string"
+        },
+        "minutes": {
+         "type": "number"
+        },
+        "parts": {
+         "type": "string"
+        },
+        "notes": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "status": {
+         "type": "string"
+        }
+       }
       }
      }
     }
    },
-   "/view/summary": {
-    "@call": "formatString",
-    "args": {
-     "value": "${/view/open} new · ${/view/sched} scheduled · ${/view/onsite} on site"
+   "model": {
+    "customers": {
+     "unique": [
+      {
+       "fields": [
+        "ref"
+       ]
+      }
+     ],
+     "required": [
+      "name",
+      "address"
+     ]
+    },
+    "jobs": {
+     "relations": {
+      "customer": {
+       "to": "customers",
+       "kind": "one-to-many",
+       "onDelete": "block"
+      }
+     },
+     "required": [
+      "title",
+      "customer"
+     ],
+     "states": {
+      "field": "status",
+      "start": "new",
+      "moves": {
+       "new": {
+        "scheduled": [
+         "date",
+         "tech"
+        ]
+       },
+       "scheduled": {
+        "onsite": [],
+        "new": []
+       },
+       "onsite": {
+        "done": [
+         "minutes"
+        ],
+        "scheduled": []
+       },
+       "done": {
+        "invoiced": [
+         "minutes"
+        ]
+       },
+       "invoiced": {}
+      }
+     }
+    }
+   },
+   "computed": {
+    "/view/impact": {
+     "@call": "deleteImpact",
+     "args": {
+      "of": "customers",
+      "id": {
+       "@path": "/ui/del"
+      }
+     }
+    },
+    "/view/blocked": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/impact/blocked"
+      },
+      "field": "count"
+     }
+    },
+    "/view/who": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/customers"
+        },
+        "where": {
+         "id": {
+          "@path": "/draft/j/customer"
+         }
+        }
+       }
+      },
+      "field": "name"
+     }
+    },
+    "/view/open": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/jobs"
+      },
+      "where": {
+       "status": "new"
+      }
+     }
+    },
+    "/view/sched": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/jobs"
+      },
+      "where": {
+       "status": "scheduled"
+      }
+     }
+    },
+    "/view/onsite": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/jobs"
+      },
+      "where": {
+       "status": "onsite"
+      }
+     }
+    },
+    "/view/todayjobs": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/jobs"
+      },
+      "where": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     }
+    },
+    "/view/summary": {
+     "@call": "formatString",
+     "args": {
+      "value": "${/view/open} new · ${/view/sched} scheduled · ${/view/onsite} on site"
+     }
     }
    }
   },
   "actions": {
    "newCustomer": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "go": "customer"
+     "op": "go",
+     "screen": "customer"
     }
    ],
    "saveCustomer": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "customers",
@@ -196,57 +246,68 @@
      },
      "then": [
       {
-       "add": "/customers",
+       "op": "append",
+       "path": "/customers",
        "item": {
         "@path": "/draft/c"
        },
        "submit": true
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Customer saved"
+       "op": "toast",
+       "message": "Customer saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "newJob": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/j/customer",
-     "to": {
+     "op": "add",
+     "path": "/draft/j/customer",
+     "value": {
       "@path": "/$event/customer"
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "job"
+     "op": "go",
+     "screen": "job"
     }
    ],
    "editJob": [
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/j",
-     "to": {
+     "op": "add",
+     "path": "/draft/j",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -259,12 +320,14 @@
      }
     },
     {
-     "go": "job"
+     "op": "go",
+     "screen": "job"
     }
    ],
    "saveJob": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -372,7 +435,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -382,7 +446,8 @@
        },
        "then": [
         {
-         "add": "/jobs",
+         "op": "append",
+         "path": "/jobs",
          "item": {
           "@path": "/draft/j"
          },
@@ -391,7 +456,8 @@
        ],
        "else": [
         {
-         "patch": "/jobs",
+         "op": "merge",
+         "path": "/jobs",
          "id": {
           "@path": "/ui/editing"
          },
@@ -403,18 +469,22 @@
        ]
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Job saved"
+       "op": "toast",
+       "message": "Job saved"
       }
      ],
      "else": [
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -517,7 +587,8 @@
    ],
    "removeJob": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -528,7 +599,8 @@
      "then": [],
      "else": [
       {
-       "remove": "/jobs",
+       "op": "remove-item",
+       "path": "/jobs",
        "id": {
         "@path": "/ui/editing"
        }
@@ -536,15 +608,18 @@
      ]
     },
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "advance": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -555,7 +630,8 @@
      },
      "then": [
       {
-       "patch": "/jobs",
+       "op": "merge",
+       "path": "/jobs",
        "id": {
         "@path": "/$event/id"
        },
@@ -567,7 +643,8 @@
      "else": []
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -578,7 +655,8 @@
      },
      "then": [
       {
-       "patch": "/jobs",
+       "op": "merge",
+       "path": "/jobs",
        "id": {
         "@path": "/$event/id"
        },
@@ -590,7 +668,8 @@
      "else": []
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -601,7 +680,8 @@
      },
      "then": [
       {
-       "patch": "/jobs",
+       "op": "merge",
+       "path": "/jobs",
        "id": {
         "@path": "/$event/id"
        },
@@ -613,7 +693,8 @@
      "else": []
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -624,7 +705,8 @@
      },
      "then": [
       {
-       "patch": "/jobs",
+       "op": "merge",
+       "path": "/jobs",
        "id": {
         "@path": "/$event/id"
        },
@@ -638,47 +720,56 @@
    ],
    "askDelete": [
     {
-     "set": "/ui/del",
-     "to": {
+     "op": "add",
+     "path": "/ui/del",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "go": "confirm"
+     "op": "go",
+     "screen": "confirm"
     }
    ],
    "doDelete": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/view/impact/canDelete"
      },
      "then": [
       {
-       "remove": "/customers",
+       "op": "remove-item",
+       "path": "/customers",
        "id": {
         "@path": "/ui/del"
        }
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Customer deleted"
+       "op": "toast",
+       "message": "Customer deleted"
       }
      ],
      "else": [
       {
-       "toast": "Delete this customer's jobs first"
+       "op": "toast",
+       "message": "Delete this customer's jobs first"
       }
      ]
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ]
   }

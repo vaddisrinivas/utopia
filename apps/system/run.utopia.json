@@ -1,0 +1,39 @@
+{
+  "spec": "2",
+  "name": "Run from a link",
+  "description": "A link asked Utopia to run an app's action: say yes once and links run it from then on.",
+  "utopia": {
+    "id": "sys-run",
+    "capabilities": ["run", "run.go", "nav.home"],
+    "icon": "⚡",
+    "actions": {"yes": [{"op": "native", "name": "sys.run.go"}], "no": [{"op": "native", "name": "sys.nav.home"}]}
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["wait", "ask"]},
+          {"id": "wait", "component": "Column", "children": {"componentId": "waitText", "path": "/$sys/run/wait"}},
+          {"id": "waitText", "component": "Text", "variant": "caption", "text": "Running…"},
+          {"id": "ask", "component": "Column", "children": {"componentId": "askCol", "path": "/$sys/run/ask"}},
+          {"id": "askCol", "component": "Column", "children": ["card", "buttons"]},
+          {"id": "card", "component": "Card", "child": "cardCol"},
+          {"id": "cardCol", "component": "Column", "children": ["title", "note", "args"]},
+          {"id": "title", "component": "Text", "variant": "h2", "text": {"@path": "title"}},
+          {"id": "note", "component": "Text", "variant": "caption", "text": {"@path": "note"}},
+          {"id": "args", "component": "Column", "children": {"componentId": "arg", "path": "args"}},
+          {"id": "arg", "component": "Text", "text": {"@call": "formatString", "args": {"value": "${k}: ${v}"}}},
+          {"id": "buttons", "component": "Row", "children": ["yes", "no"]},
+          {"id": "yes", "component": "Button", "variant": "primary", "child": "yesText", "action": {"event": {"name": "yes"}}},
+          {"id": "yesText", "component": "Text", "text": "Run it"},
+          {"id": "no", "component": "Button", "variant": "borderless", "child": "noText", "action": {"event": {"name": "no"}}},
+          {"id": "noText", "component": "Text", "text": "Not now"}
+        ]
+      }
+    }
+  ]
+}

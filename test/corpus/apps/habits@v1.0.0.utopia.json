@@ -1,34 +1,38 @@
 {
+ "spec": "2",
  "name": "Habits",
  "description": "Track daily habits and streaks.",
  "utopia": {
-  "v": 1,
   "id": "habits",
   "icon": "🔥",
   "color": "#ff8a5b",
-  "permissions": [
-   "share"
-  ],
-  "shares": [
-   "habits"
-  ],
-  "computed": {
-   "/stats/done": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/habits"
-     },
-     "where": {
-      "done": true
+  "permissions": {
+   "grants": [
+    "share"
+   ]
+  },
+  "data": {
+   "shares": [
+    "habits"
+   ],
+   "computed": {
+    "/stats/done": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/habits"
+      },
+      "where": {
+       "done": true
+      }
      }
-    }
-   },
-   "/stats/total": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/habits"
+    },
+    "/stats/total": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/habits"
+      }
      }
     }
    }
@@ -36,7 +40,8 @@
   "actions": {
    "add_habit": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -46,12 +51,14 @@
      },
      "then": [
       {
-       "toast": "Name your habit first"
+       "op": "toast",
+       "message": "Name your habit first"
       }
      ],
      "else": [
       {
-       "add": "/habits",
+       "op": "append",
+       "path": "/habits",
        "item": {
         "name": {
          "@path": "/draft/name"
@@ -61,17 +68,20 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "check": [
     {
-     "patch": "/habits",
+     "op": "merge",
+     "path": "/habits",
      "id": {
       "@path": "/$event/id"
      },
@@ -113,12 +123,14 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "delete": [
     {
-     "remove": "/habits",
+     "op": "remove-item",
+     "path": "/habits",
      "id": {
       "@path": "/$event/id"
      }
@@ -126,7 +138,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {

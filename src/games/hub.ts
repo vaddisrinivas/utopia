@@ -1,6 +1,6 @@
-// The Games hub's logic (src/app/games.tsx): every game of every engine in games/catalog.ts, search and filters, each game's best score and unfinished game
+// The Games hub's logic (src/app/games.tsx): every game of every engine in games/catalog.ts, each game's best score and unfinished game
 // (read from its engine's save slot), the pins on the home screen, and opening a game in its engine.
-import { ENGINES, type CatalogGame, type Engine, type Kind } from "../../games/catalog";
+import { ENGINES, type CatalogGame, type Engine } from "../../games/catalog";
 import { read, write } from "../utopia/device";
 import { gameId } from "./entry";
 import { backendFor } from "./store";
@@ -10,18 +10,6 @@ export const key = (engine: string, id: string) => `${engine}/${id}`;
 /** Every game of every engine, by name. */
 export const listed = (engines: Engine[] = ENGINES): Listed[] =>
   engines.flatMap((e) => e.games.map((g) => ({ ...g, engine: e, key: key(e.id, g.id) }))).sort((a, b) => a.name.localeCompare(b.name));
-
-export type Filter = { q: string; kinds: Kind[]; players: "" | "1" | "2" | "3+"; online: boolean };
-export const NO_FILTER: Filter = { q: "", kinds: [], players: "", online: false };
-/** The games that match: the search in the name, tagline or engine, every chosen kind, the player count, online. */
-export function filter(list: Listed[], f: Filter): Listed[] {
-  const q = f.q.trim().toLowerCase();
-  return list.filter((g) =>
-    (!q || `${g.name} ${g.tagline} ${g.engine.name}`.toLowerCase().includes(q)) &&
-    f.kinds.every((k) => g.kinds.includes(k)) &&
-    (!f.players || (f.players === "1" ? g.players.min <= 1 : f.players === "2" ? g.players.min <= 2 && g.players.max >= 2 : g.players.max >= 3)) &&
-    (!f.online || g.online));
-}
 
 /** What an engine's save slot says about one game. The Board engine keeps `profile.per[game]` and one unfinished solo game (`solo.game.id`). */
 export type Progress = { best?: number; wins: number; games: number; unfinished: boolean };

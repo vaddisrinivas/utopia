@@ -1,8 +1,8 @@
 {
+ "spec": "2",
  "name": "Corner Bakery",
  "description": "A small shop page with a turning 3D loaf at the top, the menu and a way to order.",
  "utopia": {
-  "v": 1,
   "id": "corner-bakery",
   "icon": "🥖",
   "color": "#b45309",
@@ -10,7 +10,8 @@
   "actions": {
    "order": [
     {
-     "toast": "Order started: we will text you when it is ready."
+     "op": "toast",
+     "message": "Order started: we will text you when it is ready."
     }
    ]
   }

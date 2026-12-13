@@ -1,22 +1,324 @@
 {
+ "spec": "2",
  "name": "Business Card",
  "description": "Your card as a QR anyone can scan, in your style, plus every card you collect: tags, follow-ups and what you talked about.",
  "utopia": {
-  "v": 1,
   "id": "business-card",
   "icon": "🪪",
   "color": "#2563eb",
   "category": "Work",
-  "permissions": [
-   "share",
-   "camera",
-   "contacts",
-   "notify"
-  ],
-  "shares": [
-   "cards",
-   "me"
-  ],
+  "permissions": {
+   "grants": [
+    "share",
+    "camera",
+    "contacts",
+    "notifications"
+   ]
+  },
+  "data": {
+   "shares": [
+    "cards",
+    "me"
+   ],
+   "computed": {
+    "/view/vcard": {
+     "@call": "formatString",
+     "args": {
+      "value": "BEGIN:VCARD\nVERSION:3.0\nFN:${/me/name}\nORG:${/me/company}\nTITLE:${/me/title}\nTEL;TYPE=CELL:${/me/phone}\nEMAIL:${/me/email}\nURL:${/me/website}\nEND:VCARD"
+     }
+    },
+    "/view/signature": {
+     "@call": "formatString",
+     "args": {
+      "value": "${/me/name}\n${/me/title} · ${/me/company}\n${/me/phone} · ${/me/email}\n${/me/website}"
+     }
+    },
+    "/view/colors": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/me/style"
+          }
+         }
+        },
+        "b": "Sunset"
+       }
+      },
+      "then": [
+       "#f9731640",
+       "#db277740"
+      ],
+      "else": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/me/style"
+            }
+           }
+          },
+          "b": "Forest"
+         }
+        },
+        "then": [
+         "#16a34a40",
+         "#0d948840"
+        ],
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/me/style"
+              }
+             }
+            },
+            "b": "Slate"
+           }
+          },
+          "then": [
+           "#64748b33",
+           "#94a3b833"
+          ],
+          "else": [
+           "#2563eb40",
+           "#7c3aed40"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/cards"
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "tag": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/tag"
+           }
+          }
+         }
+        }
+       }
+      },
+      "by": "met",
+      "desc": true
+     }
+    },
+    "/view/due": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/cards"
+        },
+        "above": {
+         "follow": "2000-01-01"
+        },
+        "below": {
+         "follow": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         }
+        }
+       }
+      },
+      "by": "follow",
+      "desc": false
+     }
+    },
+    "/view/card": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/cards"
+      },
+      "id": {
+       "@path": "/ui/open"
+      }
+     }
+    },
+    "/view/card_vcard": {
+     "@call": "formatString",
+     "args": {
+      "value": "BEGIN:VCARD\nVERSION:3.0\nFN:${/view/card/name}\nORG:${/view/card/company}\nTITLE:${/view/card/title}\nTEL;TYPE=CELL:${/view/card/phone}\nEMAIL:${/view/card/email}\nURL:${/view/card/website}\nEND:VCARD"
+     }
+    },
+    "/view/log": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "where": {
+         "card": {
+          "@path": "/ui/open"
+         }
+        }
+       }
+      },
+      "by": "date",
+      "desc": true
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/cards"
+      }
+     }
+    },
+    "/view/s/month": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/cards"
+      },
+      "above": {
+       "met": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -30
+        }
+       }
+      }
+     }
+    },
+    "/view/s/due": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/due"
+      }
+     }
+    }
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "cards": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "company": {
+         "type": "string"
+        },
+        "phone": {
+         "type": "string"
+        },
+        "email": {
+         "type": "string"
+        },
+        "website": {
+         "type": "string",
+         "format": "uri"
+        },
+        "met": {
+         "type": "string",
+         "format": "date"
+        },
+        "note": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "raw": {
+         "type": "string"
+        },
+        "tag": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "follow": {
+         "type": "string",
+         "format": "date"
+        },
+        "every": {
+         "type": "number"
+        },
+        "last": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     },
+     "log": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "card": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "text": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "widget": [
    {
     "label": "Cards",
@@ -31,228 +333,11 @@
     "value": "/view/s/month"
    }
   ],
-  "computed": {
-   "/view/vcard": {
-    "@call": "formatString",
-    "args": {
-     "value": "BEGIN:VCARD\nVERSION:3.0\nFN:${/me/name}\nORG:${/me/company}\nTITLE:${/me/title}\nTEL;TYPE=CELL:${/me/phone}\nEMAIL:${/me/email}\nURL:${/me/website}\nEND:VCARD"
-    }
-   },
-   "/view/signature": {
-    "@call": "formatString",
-    "args": {
-     "value": "${/me/name}\n${/me/title} · ${/me/company}\n${/me/phone} · ${/me/email}\n${/me/website}"
-    }
-   },
-   "/view/colors": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/me/style"
-         }
-        }
-       },
-       "b": "Sunset"
-      }
-     },
-     "then": [
-      "#f9731640",
-      "#db277740"
-     ],
-     "else": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@path": "/me/style"
-           }
-          }
-         },
-         "b": "Forest"
-        }
-       },
-       "then": [
-        "#16a34a40",
-        "#0d948840"
-       ],
-       "else": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@call": "eq",
-          "args": {
-           "a": {
-            "@call": "first",
-            "args": {
-             "value": {
-              "@path": "/me/style"
-             }
-            }
-           },
-           "b": "Slate"
-          }
-         },
-         "then": [
-          "#64748b33",
-          "#94a3b833"
-         ],
-         "else": [
-          "#2563eb40",
-          "#7c3aed40"
-         ]
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/cards"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "tag": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/tag"
-          }
-         }
-        }
-       }
-      }
-     },
-     "by": "met",
-     "desc": true
-    }
-   },
-   "/view/due": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/cards"
-       },
-       "above": {
-        "follow": "2000-01-01"
-       },
-       "below": {
-        "follow": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 1
-         }
-        }
-       }
-      }
-     },
-     "by": "follow",
-     "desc": false
-    }
-   },
-   "/view/card": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/cards"
-     },
-     "id": {
-      "@path": "/ui/open"
-     }
-    }
-   },
-   "/view/card_vcard": {
-    "@call": "formatString",
-    "args": {
-     "value": "BEGIN:VCARD\nVERSION:3.0\nFN:${/view/card/name}\nORG:${/view/card/company}\nTITLE:${/view/card/title}\nTEL;TYPE=CELL:${/view/card/phone}\nEMAIL:${/view/card/email}\nURL:${/view/card/website}\nEND:VCARD"
-    }
-   },
-   "/view/log": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "where": {
-        "card": {
-         "@path": "/ui/open"
-        }
-       }
-      }
-     },
-     "by": "date",
-     "desc": true
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/cards"
-     }
-    }
-   },
-   "/view/s/month": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/cards"
-     },
-     "above": {
-      "met": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -30
-       }
-      }
-     }
-    }
-   },
-   "/view/s/due": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/due"
-     }
-    }
-   }
-  },
   "actions": {
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -263,37 +348,45 @@
    ],
    "copy_me": [
     {
-     "native": "clipboard",
+     "op": "native",
+     "name": "clipboard",
      "args": {
       "@path": "/view/vcard"
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": "Card copied as vCard"
+     "op": "toast",
+     "message": "Card copied as vCard"
     }
    ],
    "edit_me": [
     {
-     "go": "me"
+     "op": "go",
+     "screen": "me"
     }
    ],
    "done_me": [
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": "Your card is updated"
+     "op": "toast",
+     "message": "Your card is updated"
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -302,34 +395,41 @@
    ],
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/met",
-     "to": {
+     "op": "add",
+     "path": "/draft/met",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "scan": [
     {
-     "set": "/ui/scanned",
-     "to": ""
+     "op": "add",
+     "path": "/ui/scanned",
+     "value": ""
     },
     {
-     "native": "scan",
+     "op": "native",
+     "name": "scan",
      "into": "/ui/scanned"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -344,44 +444,53 @@
      },
      "then": [
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "set": "/draft/raw",
-       "to": {
+       "op": "add",
+       "path": "/draft/raw",
+       "value": {
         "@path": "/ui/scanned"
        }
       },
       {
-       "set": "/draft/met",
-       "to": {
+       "op": "add",
+       "path": "/draft/met",
+       "value": {
         "@call": "today",
         "args": {}
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "go": "add"
+       "op": "go",
+       "screen": "add"
       },
       {
-       "toast": "Scanned: check the details and save"
+       "op": "toast",
+       "message": "Scanned: check the details and save"
       }
      ]
     }
    ],
    "contact": [
     {
-     "native": "pickContact",
+     "op": "native",
+     "name": "pickContact",
      "into": "/ui/picked"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -396,32 +505,37 @@
      },
      "then": [
       {
-       "set": "/draft/name",
-       "to": {
+       "op": "add",
+       "path": "/draft/name",
+       "value": {
         "@path": "/ui/picked/name"
        }
       },
       {
-       "set": "/draft/phone",
-       "to": {
+       "op": "add",
+       "path": "/draft/phone",
+       "value": {
         "@path": "/ui/picked/phone"
        }
       },
       {
-       "set": "/draft/email",
-       "to": {
+       "op": "add",
+       "path": "/draft/email",
+       "value": {
         "@path": "/ui/picked/email"
        }
       },
       {
-       "toast": "Filled from your contacts"
+       "op": "toast",
+       "message": "Filled from your contacts"
       }
      ]
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -431,12 +545,14 @@
      },
      "then": [
       {
-       "toast": "Add their name first"
+       "op": "toast",
+       "message": "Add their name first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -446,7 +562,8 @@
        },
        "then": [
         {
-         "add": "/cards",
+         "op": "append",
+         "path": "/cards",
          "top": true,
          "item": {
           "name": {
@@ -509,7 +626,8 @@
        ],
        "else": [
         {
-         "patch": "/cards",
+         "op": "merge",
+         "path": "/cards",
          "id": {
           "@path": "/ui/editing"
          },
@@ -574,7 +692,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -604,7 +723,8 @@
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "title": {
            "@call": "formatString",
@@ -621,21 +741,26 @@
          }
         },
         {
-         "toast": "🔔 Reminder set"
+         "op": "toast",
+         "message": "🔔 Reminder set"
         }
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -652,38 +777,45 @@
        }
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       }
      ]
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "open": [
     {
-     "set": "/ui/open",
-     "to": {
+     "op": "add",
+     "path": "/ui/open",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "go": "card"
+     "op": "go",
+     "screen": "card"
     }
    ],
    "call": [
     {
-     "native": "call",
+     "op": "native",
+     "name": "call",
      "args": {
       "@path": "/view/card/phone"
      }
@@ -691,7 +823,8 @@
    ],
    "email": [
     {
-     "native": "email",
+     "op": "native",
+     "name": "email",
      "args": {
       "to": {
        "@path": "/view/card/email"
@@ -708,23 +841,27 @@
    ],
    "copy": [
     {
-     "native": "clipboard",
+     "op": "native",
+     "name": "clipboard",
      "args": {
       "@path": "/view/card_vcard"
      }
     },
     {
-     "toast": "Copied as vCard"
+     "op": "toast",
+     "message": "Copied as vCard"
     }
    ],
    "remove": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/log"
      },
      "do": [
       {
-       "remove": "/log",
+       "op": "remove-item",
+       "path": "/log",
        "id": {
         "@path": "/$event/item/id"
        }
@@ -732,52 +869,62 @@
      ]
     },
     {
-     "remove": "/cards",
+     "op": "remove-item",
+     "path": "/cards",
      "id": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/ui/open",
-     "to": ""
+     "op": "add",
+     "path": "/ui/open",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Card removed"
+     "op": "toast",
+     "message": "Card removed"
     }
    ],
    "copy_sig": [
     {
-     "native": "clipboard",
+     "op": "native",
+     "name": "clipboard",
      "args": {
       "@path": "/view/signature"
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": "Signature copied: paste it into your email settings"
+     "op": "toast",
+     "message": "Signature copied: paste it into your email settings"
     }
    ],
    "edit": [
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@path": "/view/card"
      }
     },
     {
-     "set": "/draft/every",
-     "to": [
+     "op": "add",
+     "path": "/draft/every",
+     "value": [
       {
        "@call": "concat",
        "args": {
@@ -791,16 +938,19 @@
      ]
     },
     {
-     "set": "/draft/remind",
-     "to": false
+     "op": "add",
+     "path": "/draft/remind",
+     "value": false
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "log": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -810,12 +960,14 @@
      },
      "then": [
       {
-       "toast": "Write a line about it first"
+       "op": "toast",
+       "message": "Write a line about it first"
       }
      ],
      "else": [
       {
-       "add": "/log",
+       "op": "append",
+       "path": "/log",
        "top": true,
        "item": {
         "card": {
@@ -839,7 +991,8 @@
        }
       },
       {
-       "patch": "/cards",
+       "op": "merge",
+       "path": "/cards",
        "id": {
         "@path": "/ui/open"
        },
@@ -880,14 +1033,17 @@
        }
       },
       {
-       "set": "/ui/note",
-       "to": ""
+       "op": "add",
+       "path": "/ui/note",
+       "value": ""
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -914,7 +1070,8 @@
    ],
    "log_del": [
     {
-     "remove": "/log",
+     "op": "remove-item",
+     "path": "/log",
      "id": {
       "@path": "/$event/id"
      }
@@ -922,7 +1079,8 @@
    ],
    "snooze": [
     {
-     "patch": "/cards",
+     "op": "merge",
+     "path": "/cards",
      "id": {
       "@path": "/$event/id"
      },
@@ -940,32 +1098,10 @@
      }
     },
     {
-     "toast": "Follow-up moved a week out"
+     "op": "toast",
+     "message": "Follow-up moved a week out"
     }
    ]
-  },
-  "lists": {
-   "cards": {
-    "name": "text",
-    "title": "text",
-    "company": "text",
-    "phone": "text",
-    "email": "text",
-    "website": "url",
-    "met": "date",
-    "note": "longtext",
-    "raw": "text",
-    "tag": "choice",
-    "follow": "date",
-    "every": "number",
-    "last": "date"
-   },
-   "log": {
-    "card": "text",
-    "date": "date",
-    "kind": "choice",
-    "text": "text"
-   }
   }
  },
  "messages": [

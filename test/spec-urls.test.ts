@@ -1,9 +1,10 @@
-// H061: the app-file schema is published at stable versioned URLs, each copy naming itself.
+// H061: the app-file schema (spec 2, bundled) is published at stable versioned URLs, each copy naming itself.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { specFiles } from "../scripts/spec-urls.mjs";
+import { bundleV2 } from "../packages/spec/src/validate";
 
-const schema = readFileSync("packages/spec/utopia-v1.schema.json", "utf8"), version = JSON.parse(readFileSync("packages/spec/package.json", "utf8")).version as string;
+const schema = JSON.stringify(bundleV2()), version = JSON.parse(readFileSync("packages/spec/package.json", "utf8")).version as string;
 type F = { path: string; text: string };
 
 describe("schema URLs", () => {

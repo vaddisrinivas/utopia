@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.dev/spec/v2/app.schema.json",
+  "title": "Utopia app file (v2)",
+  "description": "One .utopia.json file, spec 2 (ADR 0037): the screens (`messages`, ui) and a `utopia` block split into parts: data, actions, functions, tools, triggers, permissions, theme, capabilities. The keys that did not change from v1 (id, icon, color, category, rev, needs, wants, strings, targets, about, widget, contributes, blocks, session) are defined in utopia-v1.schema.json, which this file references; a v1 file is converted to this shape by packages/spec/src/v1to2.ts.",
+  "type": "object",
+  "required": ["spec", "name", "description", "messages", "utopia"],
+  "properties": {
+    "spec": { "const": "2" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "messages": { "$ref": "https://utopia.dev/spec/v2/ui.schema.json" },
+    "utopia": { "$ref": "#/$defs/utopia" }
+  },
+  "$defs": {
+    "utopia": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9]+-\\S+$|^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9-]*)+$": { "description": "Your own key: x-<vendor>-name or a reverse-DNS name. Utopia keeps it and never uses these." }
+      },
+      "properties": {
+        "id": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/id" },
+        "icon": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/icon" },
+        "color": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/color" },
+        "category": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/category" },
+        "rev": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/rev" },
+        "needs": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/needs" },
+        "wants": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/wants" },
+        "strings": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/strings" },
+        "targets": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/targets" },
+        "about": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/about" },
+        "widget": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/widget" },
+        "contributes": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/contributes" },
+        "blocks": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/blocks" },
+        "session": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/session" },
+        "data": { "$ref": "https://utopia.dev/spec/v2/data.schema.json" },
+        "actions": { "$ref": "https://utopia.dev/spec/v2/actions.schema.json" },
+        "functions": { "$ref": "https://utopia.dev/spec/v2/functions.schema.json" },
+        "tools": { "$ref": "https://utopia.dev/spec/v2/tools.schema.json" },
+        "triggers": { "$ref": "https://utopia.dev/spec/v2/triggers.schema.json" },
+        "permissions": { "$ref": "https://utopia.dev/spec/v2/permissions.schema.json" },
+        "theme": { "$ref": "https://utopia.dev/spec/v2/theme.schema.json" },
+        "capabilities": { "$ref": "https://utopia.dev/spec/v2/capabilities.schema.json" }
+      }
+    }
+  }
+}

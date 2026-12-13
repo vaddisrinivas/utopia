@@ -4,7 +4,7 @@ import { guideFor } from "./guide";
 import { trimTargets } from "./targets";
 import { labelChanges, protectedChanges } from "./about";
 import { aiAllowed } from "./policy";
-import { check, lint, type UtopiaPackage } from "./package";
+import { check, lint, upgrade, type UtopiaPackage } from "./package";
 import { SYSTEM, extractJson, repairPrompt, userPrompt } from "./prompt";
 
 export const MODEL = "claude-opus-5-5";
@@ -143,7 +143,8 @@ export async function generate(ai: AI, description: string, base?: UtopiaPackage
       pkg = extractJson(text);
       const talk = talkOf(pkg);
       if (talk) throw talk;
-      problems = check(pkg);
+      problems = check(pkg, false, true); // the model writes the runtime's own shape (the prompt teaches it); spec 2 is read too
+      if (!problems.length) pkg = upgrade(pkg); // a spec 2 reply is compiled to the runtime shape before it is linted, protected-checked and kept
       if (!problems.length && base) problems = protectedChanges(base, pkg as UtopiaPackage).map((n) => `${n} is protected (utopia.about.protected): leave it exactly as it was`);
     } catch (e) {
       if (e instanceof Talk) throw e;
@@ -178,7 +179,7 @@ export async function guided(ai: AI, description: string, onStatus?: (s: string)
       // the second try drops the schema: some servers (older Ollama, some providers) refuse one
       const text = await ai.reply([{ role: "user", content: `App idea: ${description}\nToday is ${new Date().toISOString().slice(0, 10)}.` }], "low", SPEC_PROMPT, attempt ? undefined : SPEC_SCHEMA);
       const pkg = forge(fromFilled(extractJson(text) as Parameters<typeof fromFilled>[0])) as unknown as UtopiaPackage;
-      const problems = check(pkg);
+      const problems = check(pkg, false, true);
       if (!problems.length) return pkg;
       last = problems[0];
     } catch (e) {

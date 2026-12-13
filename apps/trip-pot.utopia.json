@@ -1,114 +1,175 @@
 {
+ "spec": "2",
  "name": "Trip Pot",
  "description": "A group trip in one place: countdown to take-off, shared costs with who-owes-who, packing per person, the map and a guide.",
  "utopia": {
-  "v": 1,
   "id": "trip-pot",
   "icon": "✈️",
   "color": "#14b8a6",
   "category": "Travel",
-  "permissions": [
-   "share",
-   "camera",
-   "web"
-  ],
-  "hosts": [
-   "tile.openstreetmap.org"
-  ],
-  "computed": {
-   "/view/total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/costs"
-       },
-       "field": "amount"
+  "permissions": {
+   "grants": [
+    "share",
+    "camera",
+    "web"
+   ],
+   "hosts": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/total": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/costs"
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/n": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/people"
       }
-     },
-     "digits": 2
-    }
-   },
-   "/view/n": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/people"
+     }
+    },
+    "/view/share": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "div",
+       "args": {
+        "a": {
+         "@path": "/view/total"
+        },
+        "b": {
+         "@path": "/view/n"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/byCat": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/costs"
+      },
+      "by": "cat",
+      "field": "amount"
+     }
+    },
+    "/view/byWho": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/costs"
+      },
+      "by": "paid",
+      "field": "amount"
+     }
+    },
+    "/view/packed": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/packing"
+      },
+      "where": {
+       "packed": true
+      }
+     }
+    },
+    "/view/myPack": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/packing"
+      },
+      "where": {
+       "who": {
+        "@path": "/ui/who"
+       }
+      }
+     }
+    },
+    "/view/days": {
+     "@call": "daysBetween",
+     "args": {
+      "from": {
+       "@call": "today",
+       "args": {}
+      },
+      "to": {
+       "@path": "/trip/start"
+      }
      }
     }
    },
-   "/view/share": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "div",
-      "args": {
-       "a": {
-        "@path": "/view/total"
-       },
-       "b": {
-        "@path": "/view/n"
+   "schema": {
+    "type": "object",
+    "properties": {
+     "people": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
        }
       }
      },
-     "digits": 2
-    }
-   },
-   "/view/byCat": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/costs"
-     },
-     "by": "cat",
-     "field": "amount"
-    }
-   },
-   "/view/byWho": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/costs"
-     },
-     "by": "paid",
-     "field": "amount"
-    }
-   },
-   "/view/packed": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/packing"
-     },
-     "where": {
-      "packed": true
-     }
-    }
-   },
-   "/view/myPack": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/packing"
-     },
-     "where": {
-      "who": {
-       "@path": "/ui/who"
+     "packing": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "item": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        },
+        "packed": {
+         "type": "boolean"
+        }
+       }
       }
-     }
-    }
-   },
-   "/view/days": {
-    "@call": "daysBetween",
-    "args": {
-     "from": {
-      "@call": "today",
-      "args": {}
      },
-     "to": {
-      "@path": "/trip/start"
+     "costs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "what": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "paid": {
+         "type": "string"
+        },
+        "cat": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
      }
     }
    }
@@ -116,8 +177,9 @@
   "actions": {
    "pickWho": [
     {
-     "set": "/ui/who",
-     "to": {
+     "op": "add",
+     "path": "/ui/who",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -141,15 +203,17 @@
    ],
    "pickPayer": [
     {
-     "set": "/draft/paid",
-     "to": {
+     "op": "add",
+     "path": "/draft/paid",
+     "value": {
       "@path": "/$event/name"
      }
     }
    ],
    "addCost": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -165,12 +229,14 @@
      },
      "then": [
       {
-       "toast": "How much was it?"
+       "op": "toast",
+       "message": "How much was it?"
       }
      ],
      "else": [
       {
-       "add": "/costs",
+       "op": "append",
+       "path": "/costs",
        "item": {
         "what": {
          "@call": "if",
@@ -211,16 +277,20 @@
        "top": true
       },
       {
-       "reset": "/draft/what"
+       "op": "reset",
+       "path": "/draft/what"
       },
       {
-       "reset": "/draft/amount"
+       "op": "reset",
+       "path": "/draft/amount"
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Each share is now ${/view/share}"
@@ -232,19 +302,22 @@
    ],
    "receipt": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
      "into": "/draft/photo"
     },
     {
-     "toast": "Receipt attached to the next cost"
+     "op": "toast",
+     "message": "Receipt attached to the next cost"
     }
    ],
    "removeCost": [
     {
-     "remove": "/costs",
+     "op": "remove-item",
+     "path": "/costs",
      "id": {
       "@path": "/$event/id"
      }
@@ -252,7 +325,8 @@
    ],
    "addItem": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -262,12 +336,14 @@
      },
      "then": [
       {
-       "toast": "What to pack?"
+       "op": "toast",
+       "message": "What to pack?"
       }
      ],
      "else": [
       {
-       "add": "/packing",
+       "op": "append",
+       "path": "/packing",
        "item": {
         "item": {
          "@path": "/draft/item"
@@ -295,14 +371,16 @@
        }
       },
       {
-       "reset": "/draft/item"
+       "op": "reset",
+       "path": "/draft/item"
       }
      ]
     }
    ],
    "addPerson": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -312,12 +390,14 @@
      },
      "then": [
       {
-       "toast": "Type a name"
+       "op": "toast",
+       "message": "Type a name"
       }
      ],
      "else": [
       {
-       "add": "/people",
+       "op": "append",
+       "path": "/people",
        "item": {
         "name": {
          "@path": "/draft/person"
@@ -325,10 +405,12 @@
        }
       },
       {
-       "reset": "/draft/person"
+       "op": "reset",
+       "path": "/draft/person"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Split ${/view/n} ways now"
@@ -340,7 +422,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -351,7 +434,8 @@
    ],
    "pdf": [
     {
-     "native": "pdf",
+     "op": "native",
+     "name": "pdf",
      "args": {
       "title": {
        "@path": "/trip/name"
@@ -365,23 +449,6 @@
      }
     }
    ]
-  },
-  "lists": {
-   "people": {
-    "name": "text"
-   },
-   "packing": {
-    "item": "text",
-    "who": "text",
-    "packed": "bool"
-   },
-   "costs": {
-    "what": "text",
-    "amount": "number",
-    "paid": "text",
-    "cat": "text",
-    "date": "date"
-   }
   }
  },
  "messages": [

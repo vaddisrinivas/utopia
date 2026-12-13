@@ -1,8 +1,8 @@
 {
+ "spec": "2",
  "name": "Desk Lamp",
  "description": "A desk lamp made of simple shapes; drag to look around, tap the shade or a swatch to recolour it.",
  "utopia": {
-  "v": 1,
   "id": "desk-lamp",
   "icon": "💡",
   "color": "#f59e0b",
@@ -10,8 +10,9 @@
   "actions": {
    "shade": [
     {
-     "set": "/shade",
-     "to": {
+     "op": "add",
+     "path": "/shade",
+     "value": {
       "@path": "/$event/color"
      }
     }

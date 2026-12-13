@@ -1,4 +1,5 @@
 {
+ "spec": "2",
  "name": "Money",
  "description": "Budgets and envelopes, bills with reminders, goals, net worth over time and a shared household, in any currency. By hand or from a bank file, never linked to a bank.",
  "messages": [
@@ -9594,88 +9595,102 @@
   }
  ],
  "utopia": {
-  "v": 1,
   "id": "money",
   "icon": "💸",
   "color": "#059669",
   "category": "Money",
-  "permissions": [
-   "camera",
-   "files",
-   "notify"
-  ],
+  "permissions": {
+   "grants": [
+    "camera",
+    "files",
+    "notifications"
+   ]
+  },
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/draft/who",
-     "to": [
+     "op": "add",
+     "path": "/draft/who",
+     "value": [
       {
        "@path": "/settings/me"
       }
      ]
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "quick": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/draft/who",
-     "to": [
+     "op": "add",
+     "path": "/draft/who",
+     "value": [
       {
        "@path": "/settings/me"
       }
      ]
     },
     {
-     "set": "/draft/cat",
-     "to": [
+     "op": "add",
+     "path": "/draft/cat",
+     "value": [
       {
        "@path": "/$event/cat"
       }
      ]
     },
     {
-     "set": "/draft/name",
-     "to": {
+     "op": "add",
+     "path": "/draft/name",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -9691,13 +9706,15 @@
      },
      "then": [
       {
-       "toast": "Enter an amount"
+       "op": "toast",
+       "message": "Enter an amount"
       }
      ],
      "else": [
       {
-       "set": "/ui/rate",
-       "to": {
+       "op": "add",
+       "path": "/ui/rate",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -9805,8 +9822,9 @@
        }
       },
       {
-       "set": "/ui/amt",
-       "to": {
+       "op": "add",
+       "path": "/ui/amt",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -9825,7 +9843,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -9860,8 +9879,9 @@
        },
        "then": [
         {
-         "set": "/ui/guess",
-         "to": {
+         "op": "add",
+         "path": "/ui/guess",
+         "value": {
           "@call": "first",
           "args": {
            "value": {
@@ -9887,7 +9907,8 @@
          }
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "not",
           "args": {
            "value": {
@@ -9902,8 +9923,9 @@
          },
          "then": [
           {
-           "set": "/draft/cat",
-           "to": [
+           "op": "add",
+           "path": "/draft/cat",
+           "value": [
             {
              "@path": "/ui/guess"
             }
@@ -9914,7 +9936,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -9929,12 +9952,14 @@
        },
        "then": [
         {
-         "toast": "Pick a category"
+         "op": "toast",
+         "message": "Pick a category"
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "isEmpty",
           "args": {
            "value": {
@@ -9944,8 +9969,9 @@
          },
          "then": [
           {
-           "set": "/draft/name",
-           "to": {
+           "op": "add",
+           "path": "/draft/name",
+           "value": {
             "@call": "first",
             "args": {
              "value": {
@@ -9957,7 +9983,8 @@
          ]
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "isEmpty",
           "args": {
            "value": {
@@ -9967,7 +9994,8 @@
          },
          "then": [
           {
-           "add": "/expenses",
+           "op": "append",
+           "path": "/expenses",
            "top": true,
            "item": {
             "name": {
@@ -10066,7 +10094,8 @@
          ],
          "else": [
           {
-           "patch": "/expenses",
+           "op": "merge",
+           "path": "/expenses",
            "id": {
             "@path": "/ui/editing"
            },
@@ -10165,7 +10194,8 @@
            }
           },
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "and",
             "args": {
              "values": [
@@ -10221,8 +10251,9 @@
            },
            "then": [
             {
-             "set": "/rules",
-             "to": {
+             "op": "add",
+             "path": "/rules",
+             "value": {
               "@call": "upsert",
               "args": {
                "list": {
@@ -10255,20 +10286,25 @@
          ]
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "reset": "/draft"
+         "op": "reset",
+         "path": "/draft"
         },
         {
-         "set": "/ui/editing",
-         "to": ""
+         "op": "add",
+         "path": "/ui/editing",
+         "value": ""
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "if",
           "args": {
            "condition": {
@@ -10291,20 +10327,23 @@
    ],
    "edit": [
     {
-     "set": "/ui/was_cat",
-     "to": {
+     "op": "add",
+     "path": "/ui/was_cat",
+     "value": {
       "@path": "/$event/cat"
      }
     },
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -10317,49 +10356,56 @@
      }
     },
     {
-     "set": "/draft/cat",
-     "to": null
+     "op": "add",
+     "path": "/draft/cat",
+     "value": null
     },
     {
-     "set": "/draft/cat/0",
-     "to": {
+     "op": "add",
+     "path": "/draft/cat/0",
+     "value": {
       "@path": "/$event/cat"
      }
     },
     {
-     "set": "/draft/account",
-     "to": [
+     "op": "add",
+     "path": "/draft/account",
+     "value": [
       {
        "@path": "/draft/account"
       }
      ]
     },
     {
-     "set": "/draft/flag",
-     "to": [
+     "op": "add",
+     "path": "/draft/flag",
+     "value": [
       {
        "@path": "/draft/flag"
       }
      ]
     },
     {
-     "set": "/draft/who",
-     "to": [
+     "op": "add",
+     "path": "/draft/who",
+     "value": [
       {
        "@path": "/draft/who"
       }
      ]
     },
     {
-     "set": "/draft/cur",
-     "to": [
+     "op": "add",
+     "path": "/draft/cur",
+     "value": [
       {
        "@path": "/draft/cur"
       }
      ]
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -10374,53 +10420,64 @@
      },
      "then": [
       {
-       "set": "/draft/amount",
-       "to": {
+       "op": "add",
+       "path": "/draft/amount",
+       "value": {
         "@path": "/draft/orig"
        }
       }
      ]
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "remove": [
     {
-     "remove": "/expenses",
+     "op": "remove-item",
+     "path": "/expenses",
      "id": {
       "@path": "/ui/editing"
      }
     },
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Expense deleted"
+     "op": "toast",
+     "message": "Expense deleted"
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -10429,21 +10486,25 @@
    ],
    "more": [
     {
-     "inc": "/ui/shown",
+     "op": "increment",
+     "path": "/ui/shown",
      "by": 10
     }
    ],
    "budgets": [
     {
-     "go": "budgets"
+     "op": "go",
+     "screen": "budgets"
     }
    ],
    "budgets_done": [
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Monthly budget: ${formatNumber(value: ${/view/s/budget}, decimals: 2)}"
@@ -10451,29 +10512,35 @@
      }
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "done": [
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "new_bill": [
     {
-     "reset": "/bdraft"
+     "op": "reset",
+     "path": "/bdraft"
     },
     {
-     "set": "/ui/eb",
-     "to": ""
+     "op": "add",
+     "path": "/ui/eb",
+     "value": ""
     },
     {
-     "go": "bill"
+     "op": "go",
+     "screen": "bill"
     }
    ],
    "edit_bill": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -10491,19 +10558,22 @@
      },
      "then": [
       {
-       "toast": "That bill is gone"
+       "op": "toast",
+       "message": "That bill is gone"
       }
      ],
      "else": [
       {
-       "set": "/ui/eb",
-       "to": {
+       "op": "add",
+       "path": "/ui/eb",
+       "value": {
         "@path": "/$event/id"
        }
       },
       {
-       "set": "/bdraft",
-       "to": {
+       "op": "add",
+       "path": "/bdraft",
+       "value": {
         "@call": "find",
         "args": {
          "list": {
@@ -10516,22 +10586,25 @@
        }
       },
       {
-       "set": "/bdraft/cat",
-       "to": [
+       "op": "add",
+       "path": "/bdraft/cat",
+       "value": [
         {
          "@path": "/$event/cat"
         }
        ]
       },
       {
-       "go": "bill"
+       "op": "go",
+       "screen": "bill"
       }
      ]
     }
    ],
    "save_bill": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -10541,12 +10614,14 @@
      },
      "then": [
       {
-       "toast": "Name the bill"
+       "op": "toast",
+       "message": "Name the bill"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -10562,12 +10637,14 @@
        },
        "then": [
         {
-         "toast": "Enter an amount"
+         "op": "toast",
+         "message": "Enter an amount"
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "not",
           "args": {
            "value": {
@@ -10599,12 +10676,14 @@
          },
          "then": [
           {
-           "toast": "Pick a day from 1 to 31"
+           "op": "toast",
+           "message": "Pick a day from 1 to 31"
           }
          ],
          "else": [
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "isEmpty",
             "args": {
              "value": {
@@ -10614,7 +10693,8 @@
            },
            "then": [
             {
-             "add": "/bills",
+             "op": "append",
+             "path": "/bills",
              "item": {
               "name": {
                "@path": "/bdraft/name"
@@ -10670,7 +10750,8 @@
            ],
            "else": [
             {
-             "patch": "/bills",
+             "op": "merge",
+             "path": "/bills",
              "id": {
               "@path": "/ui/eb"
              },
@@ -10728,17 +10809,21 @@
            ]
           },
           {
-           "reset": "/bdraft"
+           "op": "reset",
+           "path": "/bdraft"
           },
           {
-           "set": "/ui/eb",
-           "to": ""
+           "op": "add",
+           "path": "/ui/eb",
+           "value": ""
           },
           {
-           "back": true
+           "op": "back",
+           "value": true
           },
           {
-           "toast": "Bill saved"
+           "op": "toast",
+           "message": "Bill saved"
           }
          ]
         }
@@ -10749,7 +10834,8 @@
    ],
    "del_bill": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -10759,51 +10845,62 @@
      },
      "then": [
       {
-       "reset": "/bdraft"
+       "op": "reset",
+       "path": "/bdraft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "remove": "/bills",
+       "op": "remove-item",
+       "path": "/bills",
        "id": {
         "@path": "/ui/eb"
        }
       },
       {
-       "reset": "/bdraft"
+       "op": "reset",
+       "path": "/bdraft"
       },
       {
-       "set": "/ui/eb",
-       "to": ""
+       "op": "add",
+       "path": "/ui/eb",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Bill deleted"
+       "op": "toast",
+       "message": "Bill deleted"
       }
      ]
     }
    ],
    "cancel_bill": [
     {
-     "reset": "/bdraft"
+     "op": "reset",
+     "path": "/bdraft"
     },
     {
-     "set": "/ui/eb",
-     "to": ""
+     "op": "add",
+     "path": "/ui/eb",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "pay": [
     {
-     "set": "/ui/bill",
-     "to": {
+     "op": "add",
+     "path": "/ui/bill",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -10816,7 +10913,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -10826,12 +10924,14 @@
      },
      "then": [
       {
-       "toast": "That bill is gone"
+       "op": "toast",
+       "message": "That bill is gone"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -10851,7 +10951,8 @@
        },
        "then": [
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "${/ui/bill/name} is already paid this month"
@@ -10861,7 +10962,8 @@
        ],
        "else": [
         {
-         "patch": "/bills",
+         "op": "merge",
+         "path": "/bills",
          "id": {
           "@path": "/$event/id"
          },
@@ -10879,7 +10981,8 @@
          }
         },
         {
-         "add": "/expenses",
+         "op": "append",
+         "path": "/expenses",
          "top": true,
          "item": {
           "name": {
@@ -10900,10 +11003,12 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Paid ${/ui/bill/name} · logged ${formatNumber(value: ${/ui/bill/amount}, decimals: 2)} today"
@@ -10917,19 +11022,23 @@
    ],
    "new_goal": [
     {
-     "reset": "/gdraft"
+     "op": "reset",
+     "path": "/gdraft"
     },
     {
-     "set": "/ui/eg",
-     "to": ""
+     "op": "add",
+     "path": "/ui/eg",
+     "value": ""
     },
     {
-     "go": "goal"
+     "op": "go",
+     "screen": "goal"
     }
    ],
    "edit_goal": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -10947,19 +11056,22 @@
      },
      "then": [
       {
-       "toast": "That goal is gone"
+       "op": "toast",
+       "message": "That goal is gone"
       }
      ],
      "else": [
       {
-       "set": "/ui/eg",
-       "to": {
+       "op": "add",
+       "path": "/ui/eg",
+       "value": {
         "@path": "/$event/id"
        }
       },
       {
-       "set": "/gdraft",
-       "to": {
+       "op": "add",
+       "path": "/gdraft",
+       "value": {
         "@call": "find",
         "args": {
          "list": {
@@ -10972,14 +11084,16 @@
        }
       },
       {
-       "go": "goal"
+       "op": "go",
+       "screen": "goal"
       }
      ]
     }
    ],
    "save_goal": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -10989,12 +11103,14 @@
      },
      "then": [
       {
-       "toast": "Name the goal"
+       "op": "toast",
+       "message": "Name the goal"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -11010,12 +11126,14 @@
        },
        "then": [
         {
-         "toast": "Enter a target"
+         "op": "toast",
+         "message": "Enter a target"
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "isEmpty",
           "args": {
            "value": {
@@ -11025,7 +11143,8 @@
          },
          "then": [
           {
-           "add": "/goals",
+           "op": "append",
+           "path": "/goals",
            "item": {
             "name": {
              "@path": "/gdraft/name"
@@ -11044,7 +11163,8 @@
          ],
          "else": [
           {
-           "patch": "/goals",
+           "op": "merge",
+           "path": "/goals",
            "id": {
             "@path": "/ui/eg"
            },
@@ -11066,17 +11186,21 @@
          ]
         },
         {
-         "reset": "/gdraft"
+         "op": "reset",
+         "path": "/gdraft"
         },
         {
-         "set": "/ui/eg",
-         "to": ""
+         "op": "add",
+         "path": "/ui/eg",
+         "value": ""
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "toast": "Goal saved"
+         "op": "toast",
+         "message": "Goal saved"
         }
        ]
       }
@@ -11085,7 +11209,8 @@
    ],
    "del_goal": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11095,51 +11220,62 @@
      },
      "then": [
       {
-       "reset": "/gdraft"
+       "op": "reset",
+       "path": "/gdraft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "remove": "/goals",
+       "op": "remove-item",
+       "path": "/goals",
        "id": {
         "@path": "/ui/eg"
        }
       },
       {
-       "reset": "/gdraft"
+       "op": "reset",
+       "path": "/gdraft"
       },
       {
-       "set": "/ui/eg",
-       "to": ""
+       "op": "add",
+       "path": "/ui/eg",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Goal deleted"
+       "op": "toast",
+       "message": "Goal deleted"
       }
      ]
     }
    ],
    "cancel_goal": [
     {
-     "reset": "/gdraft"
+     "op": "reset",
+     "path": "/gdraft"
     },
     {
-     "set": "/ui/eg",
-     "to": ""
+     "op": "add",
+     "path": "/ui/eg",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "add_money": [
     {
-     "set": "/ui/goal",
-     "to": {
+     "op": "add",
+     "path": "/ui/goal",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -11152,7 +11288,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11162,12 +11299,14 @@
      },
      "then": [
       {
-       "toast": "That goal is gone"
+       "op": "toast",
+       "message": "That goal is gone"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -11183,12 +11322,14 @@
        },
        "then": [
         {
-         "toast": "Enter an amount to add"
+         "op": "toast",
+         "message": "Enter an amount to add"
         }
        ],
        "else": [
         {
-         "patch": "/goals",
+         "op": "merge",
+         "path": "/goals",
          "id": {
           "@path": "/$event/id"
          },
@@ -11213,8 +11354,9 @@
          }
         },
         {
-         "set": "/ui/goal",
-         "to": {
+         "op": "add",
+         "path": "/ui/goal",
+         "value": {
           "@call": "find",
           "args": {
            "list": {
@@ -11227,10 +11369,12 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "if",
           "args": {
            "condition": {
@@ -11266,19 +11410,23 @@
    ],
    "new_acct": [
     {
-     "reset": "/adraft"
+     "op": "reset",
+     "path": "/adraft"
     },
     {
-     "set": "/ui/ea",
-     "to": ""
+     "op": "add",
+     "path": "/ui/ea",
+     "value": ""
     },
     {
-     "go": "account"
+     "op": "go",
+     "screen": "account"
     }
    ],
    "edit_acct": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11296,19 +11444,22 @@
      },
      "then": [
       {
-       "toast": "That account is gone"
+       "op": "toast",
+       "message": "That account is gone"
       }
      ],
      "else": [
       {
-       "set": "/ui/ea",
-       "to": {
+       "op": "add",
+       "path": "/ui/ea",
+       "value": {
         "@path": "/$event/id"
        }
       },
       {
-       "set": "/adraft",
-       "to": {
+       "op": "add",
+       "path": "/adraft",
+       "value": {
         "@call": "find",
         "args": {
          "list": {
@@ -11321,22 +11472,25 @@
        }
       },
       {
-       "set": "/adraft/kind",
-       "to": [
+       "op": "add",
+       "path": "/adraft/kind",
+       "value": [
         {
          "@path": "/$event/kind"
         }
        ]
       },
       {
-       "go": "account"
+       "op": "go",
+       "screen": "account"
       }
      ]
     }
    ],
    "save_acct": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11346,12 +11500,14 @@
      },
      "then": [
       {
-       "toast": "Name the account"
+       "op": "toast",
+       "message": "Name the account"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -11361,7 +11517,8 @@
        },
        "then": [
         {
-         "add": "/accounts",
+         "op": "append",
+         "path": "/accounts",
          "item": {
           "name": {
            "@path": "/adraft/name"
@@ -11430,7 +11587,8 @@
        ],
        "else": [
         {
-         "patch": "/accounts",
+         "op": "merge",
+         "path": "/accounts",
          "id": {
           "@path": "/ui/ea"
          },
@@ -11502,27 +11660,33 @@
        ]
       },
       {
-       "reset": "/adraft"
+       "op": "reset",
+       "path": "/adraft"
       },
       {
-       "set": "/ui/ea",
-       "to": ""
+       "op": "add",
+       "path": "/ui/ea",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Account saved"
+       "op": "toast",
+       "message": "Account saved"
       }
      ]
     },
     {
-     "call": "recalc"
+     "op": "call",
+     "action": "recalc"
     }
    ],
    "del_acct": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11532,65 +11696,79 @@
      },
      "then": [
       {
-       "reset": "/adraft"
+       "op": "reset",
+       "path": "/adraft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "remove": "/accounts",
+       "op": "remove-item",
+       "path": "/accounts",
        "id": {
         "@path": "/ui/ea"
        }
       },
       {
-       "reset": "/adraft"
+       "op": "reset",
+       "path": "/adraft"
       },
       {
-       "set": "/ui/ea",
-       "to": ""
+       "op": "add",
+       "path": "/ui/ea",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Account deleted"
+       "op": "toast",
+       "message": "Account deleted"
       }
      ]
     }
    ],
    "cancel_acct": [
     {
-     "reset": "/adraft"
+     "op": "reset",
+     "path": "/adraft"
     },
     {
-     "set": "/ui/ea",
-     "to": ""
+     "op": "add",
+     "path": "/ui/ea",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "import": [
     {
-     "reset": "/imp"
+     "op": "reset",
+     "path": "/imp"
     },
     {
-     "go": "import"
+     "op": "go",
+     "screen": "import"
     }
    ],
    "imp_pick": [
     {
-     "native": "pickFile",
+     "op": "native",
+     "name": "pickFile",
      "args": {
       "text": true
      },
      "into": "/imp/file"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11600,12 +11778,14 @@
      },
      "then": [
       {
-       "toast": "That file is empty"
+       "op": "toast",
+       "message": "That file is empty"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "lt",
         "args": {
          "a": {
@@ -11616,7 +11796,8 @@
        },
        "then": [
         {
-         "toast": "No lines found: pick the date and amount columns"
+         "op": "toast",
+         "message": "No lines found: pick the date and amount columns"
         }
        ]
       }
@@ -11625,8 +11806,9 @@
    ],
    "imp_use": [
     {
-     "set": "/ui/row",
-     "to": {
+     "op": "add",
+     "path": "/ui/row",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -11639,7 +11821,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11649,21 +11832,24 @@
      },
      "then": [
       {
-       "toast": "That bank is gone"
+       "op": "toast",
+       "message": "That bank is gone"
       }
      ],
      "else": [
       {
-       "set": "/imp/preset",
-       "to": [
+       "op": "add",
+       "path": "/imp/preset",
+       "value": [
         {
          "@path": "/ui/row/preset"
         }
        ]
       },
       {
-       "set": "/imp/map/date",
-       "to": {
+       "op": "add",
+       "path": "/imp/map/date",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -11684,8 +11870,9 @@
        }
       },
       {
-       "set": "/imp/map/payee",
-       "to": {
+       "op": "add",
+       "path": "/imp/map/payee",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -11706,8 +11893,9 @@
        }
       },
       {
-       "set": "/imp/map/amount",
-       "to": {
+       "op": "add",
+       "path": "/imp/map/amount",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -11728,8 +11916,9 @@
        }
       },
       {
-       "set": "/imp/map/debit",
-       "to": {
+       "op": "add",
+       "path": "/imp/map/debit",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -11750,8 +11939,9 @@
        }
       },
       {
-       "set": "/imp/map/credit",
-       "to": {
+       "op": "add",
+       "path": "/imp/map/credit",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -11772,8 +11962,9 @@
        }
       },
       {
-       "set": "/imp/map/memo",
-       "to": {
+       "op": "add",
+       "path": "/imp/map/memo",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -11794,8 +11985,9 @@
        }
       },
       {
-       "set": "/imp/map/dates",
-       "to": {
+       "op": "add",
+       "path": "/imp/map/dates",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -11816,19 +12008,22 @@
        }
       },
       {
-       "set": "/imp/map/flip",
-       "to": {
+       "op": "add",
+       "path": "/imp/map/flip",
+       "value": {
         "@path": "/ui/row/flip"
        }
       },
       {
-       "set": "/imp/save_as",
-       "to": {
+       "op": "add",
+       "path": "/imp/save_as",
+       "value": {
         "@path": "/ui/row/name"
        }
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Using ${/ui/row/name}"
@@ -11840,18 +12035,21 @@
    ],
    "del_preset": [
     {
-     "remove": "/presets",
+     "op": "remove-item",
+     "path": "/presets",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "toast": "Bank removed"
+     "op": "toast",
+     "message": "Bank removed"
     }
    ],
    "imp_go": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "lt",
       "args": {
        "a": {
@@ -11862,7 +12060,8 @@
      },
      "then": [
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -11881,30 +12080,35 @@
      ],
      "else": [
       {
-       "set": "/ui/rows",
-       "to": {
+       "op": "add",
+       "path": "/ui/rows",
+       "value": {
         "@path": "/view/imp/new"
        }
       },
       {
-       "set": "/ui/n",
-       "to": {
+       "op": "add",
+       "path": "/ui/n",
+       "value": {
         "@path": "/view/imp/s/new"
        }
       },
       {
-       "set": "/ui/dups",
-       "to": {
+       "op": "add",
+       "path": "/ui/dups",
+       "value": {
         "@path": "/view/imp/s/dup"
        }
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/ui/rows"
        },
        "do": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -11915,7 +12119,8 @@
          },
          "then": [
           {
-           "add": "/transfers",
+           "op": "append",
+           "path": "/transfers",
            "item": {
             "name": {
              "@path": "/$event/item/name"
@@ -11942,7 +12147,8 @@
          ],
          "else": [
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "gt",
             "args": {
              "a": {
@@ -11953,7 +12159,8 @@
            },
            "then": [
             {
-             "add": "/deposits",
+             "op": "append",
+             "path": "/deposits",
              "item": {
               "name": {
                "@path": "/$event/item/name"
@@ -11980,7 +12187,8 @@
            ],
            "else": [
             {
-             "if": {
+             "op": "if",
+             "when": {
               "@call": "isEmpty",
               "args": {
                "value": {
@@ -11990,7 +12198,8 @@
              },
              "then": [
               {
-               "add": "/expenses",
+               "op": "append",
+               "path": "/expenses",
                "item": {
                 "name": {
                  "@path": "/$event/item/name"
@@ -12039,18 +12248,21 @@
              ],
              "else": [
               {
-               "set": "/ui/row",
-               "to": {
+               "op": "add",
+               "path": "/ui/row",
+               "value": {
                 "@path": "/$event/item"
                }
               },
               {
-               "each": {
+               "op": "each",
+               "in": {
                 "@path": "/ui/row/splits"
                },
                "do": [
                 {
-                 "add": "/expenses",
+                 "op": "append",
+                 "path": "/expenses",
                  "item": {
                   "name": {
                    "@path": "/ui/row/name"
@@ -12120,7 +12332,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -12135,8 +12348,9 @@
        },
        "then": [
         {
-         "set": "/presets",
-         "to": {
+         "op": "add",
+         "path": "/presets",
+         "value": {
           "@call": "upsert",
           "args": {
            "list": {
@@ -12221,16 +12435,20 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "reset": "/imp"
+       "op": "reset",
+       "path": "/imp"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Imported ${/ui/n} · skipped ${/ui/dups} already here"
@@ -12242,15 +12460,18 @@
    ],
    "rules": [
     {
-     "reset": "/rdraft"
+     "op": "reset",
+     "path": "/rdraft"
     },
     {
-     "go": "rules"
+     "op": "go",
+     "screen": "rules"
     }
    ],
    "add_rule": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "or",
       "args": {
        "values": [
@@ -12285,13 +12506,15 @@
      },
      "then": [
       {
-       "toast": "Enter payee words and pick a category"
+       "op": "toast",
+       "message": "Enter payee words and pick a category"
       }
      ],
      "else": [
       {
-       "set": "/rules",
-       "to": {
+       "op": "add",
+       "path": "/rules",
+       "value": {
         "@call": "upsert",
         "args": {
          "list": {
@@ -12318,39 +12541,47 @@
        }
       },
       {
-       "reset": "/rdraft"
+       "op": "reset",
+       "path": "/rdraft"
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": "Rule saved"
+       "op": "toast",
+       "message": "Rule saved"
       }
      ]
     }
    ],
    "del_rule": [
     {
-     "remove": "/rules",
+     "op": "remove-item",
+     "path": "/rules",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "toast": "Rule removed"
+     "op": "toast",
+     "message": "Rule removed"
     }
    ],
    "transfer": [
     {
-     "reset": "/tdraft"
+     "op": "reset",
+     "path": "/tdraft"
     },
     {
-     "go": "transfer"
+     "op": "go",
+     "screen": "transfer"
     }
    ],
    "save_transfer": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -12366,12 +12597,14 @@
      },
      "then": [
       {
-       "toast": "Enter an amount"
+       "op": "toast",
+       "message": "Enter an amount"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "or",
         "args": {
          "values": [
@@ -12427,13 +12660,15 @@
        },
        "then": [
         {
-         "toast": "Pick two different accounts"
+         "op": "toast",
+         "message": "Pick two different accounts"
         }
        ],
        "else": [
         {
-         "set": "/ui/fa",
-         "to": {
+         "op": "add",
+         "path": "/ui/fa",
+         "value": {
           "@call": "first",
           "args": {
            "value": {
@@ -12458,8 +12693,9 @@
          }
         },
         {
-         "set": "/ui/ta",
-         "to": {
+         "op": "add",
+         "path": "/ui/ta",
+         "value": {
           "@call": "first",
           "args": {
            "value": {
@@ -12484,7 +12720,8 @@
          }
         },
         {
-         "patch": "/accounts",
+         "op": "merge",
+         "path": "/accounts",
          "id": {
           "@path": "/ui/fa/id"
          },
@@ -12534,7 +12771,8 @@
          }
         },
         {
-         "patch": "/accounts",
+         "op": "merge",
+         "path": "/accounts",
          "id": {
           "@path": "/ui/ta/id"
          },
@@ -12584,7 +12822,8 @@
          }
         },
         {
-         "add": "/transfers",
+         "op": "append",
+         "path": "/transfers",
          "top": true,
          "item": {
           "name": {
@@ -12629,26 +12868,31 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "reset": "/tdraft"
+         "op": "reset",
+         "path": "/tdraft"
         },
         {
-         "toast": "Moved between accounts"
+         "op": "toast",
+         "message": "Moved between accounts"
         }
        ]
       }
      ]
     },
     {
-     "call": "recalc"
+     "op": "call",
+     "action": "recalc"
     }
    ],
    "post_due": [
     {
-     "set": "/ui/due",
-     "to": {
+     "op": "add",
+     "path": "/ui/due",
+     "value": {
       "@call": "filter",
       "args": {
        "list": {
@@ -12679,16 +12923,19 @@
      }
     },
     {
-     "set": "/ui/n",
-     "to": 0
+     "op": "add",
+     "path": "/ui/n",
+     "value": 0
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/ui/due"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "neq",
         "args": {
          "a": {
@@ -12708,7 +12955,8 @@
        },
        "then": [
         {
-         "patch": "/bills",
+         "op": "merge",
+         "path": "/bills",
          "id": {
           "@path": "/$event/item/id"
          },
@@ -12726,7 +12974,8 @@
          }
         },
         {
-         "add": "/expenses",
+         "op": "append",
+         "path": "/expenses",
          "top": true,
          "item": {
           "name": {
@@ -12750,14 +12999,16 @@
          }
         },
         {
-         "inc": "/ui/n"
+         "op": "increment",
+         "path": "/ui/n"
         }
        ]
       }
      ]
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -12768,7 +13019,8 @@
      },
      "then": [
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Logged ${/ui/n} due bills"
@@ -12778,22 +13030,26 @@
      ]
     },
     {
-     "call": "remind_due"
+     "op": "call",
+     "action": "remind_due"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/settings/auto_snapshot"
      },
      "then": [
       {
-       "call": "snapshot"
+       "op": "call",
+       "action": "snapshot"
       }
      ]
     }
    ],
    "split": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -12803,22 +13059,26 @@
      },
      "then": [
       {
-       "toast": "Save it first, then split it"
+       "op": "toast",
+       "message": "Save it first, then split it"
       }
      ],
      "else": [
       {
-       "reset": "/sdraft"
+       "op": "reset",
+       "path": "/sdraft"
       },
       {
-       "go": "split"
+       "op": "go",
+       "screen": "split"
       }
      ]
     }
    ],
    "save_split": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "or",
       "args": {
        "values": [
@@ -12857,12 +13117,14 @@
      },
      "then": [
       {
-       "toast": "Split off less than the whole amount"
+       "op": "toast",
+       "message": "Split off less than the whole amount"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -12877,13 +13139,15 @@
        },
        "then": [
         {
-         "toast": "Pick a category"
+         "op": "toast",
+         "message": "Pick a category"
         }
        ],
        "else": [
         {
-         "set": "/draft/amount",
-         "to": {
+         "op": "add",
+         "path": "/draft/amount",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -12902,7 +13166,8 @@
          }
         },
         {
-         "patch": "/expenses",
+         "op": "merge",
+         "path": "/expenses",
          "id": {
           "@path": "/ui/editing"
          },
@@ -12913,7 +13178,8 @@
          }
         },
         {
-         "add": "/expenses",
+         "op": "append",
+         "path": "/expenses",
          "item": {
           "name": {
            "@path": "/draft/name"
@@ -12942,13 +13208,16 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Split off ${formatNumber(value: ${/sdraft/amount}, decimals: 2)} · ${formatNumber(value: ${/draft/amount}, decimals: 2)} stays"
@@ -12962,7 +13231,8 @@
    ],
    "move_budget": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -12978,12 +13248,14 @@
      },
      "then": [
       {
-       "toast": "Enter an amount"
+       "op": "toast",
+       "message": "Enter an amount"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "or",
         "args": {
          "values": [
@@ -13039,13 +13311,15 @@
        },
        "then": [
         {
-         "toast": "Pick two different categories"
+         "op": "toast",
+         "message": "Pick two different categories"
         }
        ],
        "else": [
         {
-         "set": "/ui/fa",
-         "to": {
+         "op": "add",
+         "path": "/ui/fa",
+         "value": {
           "@call": "first",
           "args": {
            "value": {
@@ -13070,8 +13344,9 @@
          }
         },
         {
-         "set": "/ui/ta",
-         "to": {
+         "op": "add",
+         "path": "/ui/ta",
+         "value": {
           "@call": "first",
           "args": {
            "value": {
@@ -13096,7 +13371,8 @@
          }
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "gt",
           "args": {
            "a": {
@@ -13109,7 +13385,8 @@
          },
          "then": [
           {
-           "toast": {
+           "op": "toast",
+           "message": {
             "@call": "formatString",
             "args": {
              "value": "${/ui/fa/cat} only has ${formatNumber(value: ${/ui/fa/limit}, decimals: 2)} a month"
@@ -13119,7 +13396,8 @@
          ],
          "else": [
           {
-           "patch": "/budgets",
+           "op": "merge",
+           "path": "/budgets",
            "id": {
             "@path": "/ui/fa/id"
            },
@@ -13144,7 +13422,8 @@
            }
           },
           {
-           "patch": "/budgets",
+           "op": "merge",
+           "path": "/budgets",
            "id": {
             "@path": "/ui/ta/id"
            },
@@ -13169,13 +13448,16 @@
            }
           },
           {
-           "native": "haptic"
+           "op": "native",
+           "name": "haptic"
           },
           {
-           "reset": "/mdraft"
+           "op": "reset",
+           "path": "/mdraft"
           },
           {
-           "toast": "Moved budget between categories"
+           "op": "toast",
+           "message": "Moved budget between categories"
           }
          ]
         }
@@ -13186,8 +13468,9 @@
    ],
    "reconcile": [
     {
-     "set": "/ui/ra",
-     "to": {
+     "op": "add",
+     "path": "/ui/ra",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -13200,18 +13483,21 @@
      }
     },
     {
-     "set": "/ui/rbal",
-     "to": {
+     "op": "add",
+     "path": "/ui/rbal",
+     "value": {
       "@path": "/ui/ra/balance"
      }
     },
     {
-     "go": "reconcile"
+     "op": "go",
+     "screen": "reconcile"
     }
    ],
    "save_reconcile": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13221,13 +13507,15 @@
      },
      "then": [
       {
-       "toast": "Pick an account to reconcile"
+       "op": "toast",
+       "message": "Pick an account to reconcile"
       }
      ],
      "else": [
       {
-       "set": "/ui/diff",
-       "to": {
+       "op": "add",
+       "path": "/ui/diff",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -13246,7 +13534,8 @@
        }
       },
       {
-       "patch": "/accounts",
+       "op": "merge",
+       "path": "/accounts",
        "id": {
         "@path": "/ui/ra/id"
        },
@@ -13263,7 +13552,8 @@
        }
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@call": "filter",
         "args": {
          "list": {
@@ -13278,7 +13568,8 @@
        },
        "do": [
         {
-         "patch": "/expenses",
+         "op": "merge",
+         "path": "/expenses",
          "id": {
           "@path": "/$event/item/id"
          },
@@ -13289,7 +13580,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "neq",
         "args": {
          "a": {
@@ -13300,7 +13592,8 @@
        },
        "then": [
         {
-         "add": "/transfers",
+         "op": "append",
+         "path": "/transfers",
          "top": true,
          "item": {
           "name": "Reconciliation adjustment",
@@ -13320,13 +13613,16 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -13351,30 +13647,35 @@
      ]
     },
     {
-     "call": "recalc"
+     "op": "call",
+     "action": "recalc"
     }
    ],
    "clear_f": [
     {
-     "set": "/ui/f",
-     "to": [
+     "op": "add",
+     "path": "/ui/f",
+     "value": [
       ""
      ]
     },
     {
-     "set": "/ui/w",
-     "to": [
+     "op": "add",
+     "path": "/ui/w",
+     "value": [
       ""
      ]
     },
     {
-     "set": "/ui/q",
-     "to": ""
+     "op": "add",
+     "path": "/ui/q",
+     "value": ""
     }
    ],
    "add_cat": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13384,12 +13685,14 @@
      },
      "then": [
       {
-       "toast": "Name the category"
+       "op": "toast",
+       "message": "Name the category"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -13414,12 +13717,14 @@
        },
        "then": [
         {
-         "toast": "That category already exists"
+         "op": "toast",
+         "message": "That category already exists"
         }
        ],
        "else": [
         {
-         "add": "/budgets",
+         "op": "append",
+         "path": "/budgets",
          "item": {
           "cat": {
            "@path": "/cdraft/name"
@@ -13502,13 +13807,16 @@
          }
         },
         {
-         "reset": "/cdraft"
+         "op": "reset",
+         "path": "/cdraft"
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "toast": "Category added"
+         "op": "toast",
+         "message": "Category added"
         }
        ]
       }
@@ -13517,28 +13825,33 @@
    ],
    "del_cat": [
     {
-     "remove": "/budgets",
+     "op": "remove-item",
+     "path": "/budgets",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "toast": "Category removed: its past spending stays"
+     "op": "toast",
+     "message": "Category removed: its past spending stays"
     }
    ],
    "use_template": [
     {
-     "set": "/ui/n",
-     "to": 0
+     "op": "add",
+     "path": "/ui/n",
+     "value": 0
     },
     {
-     "set": "/ui/tpl",
-     "to": {
+     "op": "add",
+     "path": "/ui/tpl",
+     "value": {
       "@path": "/$event/tpl"
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@call": "filter",
       "args": {
        "list": {
@@ -13553,7 +13866,8 @@
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -13573,7 +13887,8 @@
        },
        "then": [
         {
-         "add": "/budgets",
+         "op": "append",
+         "path": "/budgets",
          "item": {
           "cat": {
            "@path": "/$event/item/cat"
@@ -13613,14 +13928,16 @@
          }
         },
         {
-         "inc": "/ui/n"
+         "op": "increment",
+         "path": "/ui/n"
         }
        ]
       }
      ]
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -13631,22 +13948,26 @@
      },
      "then": [
       {
-       "set": "/settings/method",
-       "to": "envelopes"
+       "op": "add",
+       "path": "/settings/method",
+       "value": "envelopes"
       }
      ],
      "else": [
       {
-       "set": "/settings/method",
-       "to": "categories"
+       "op": "add",
+       "path": "/settings/method",
+       "value": "categories"
       }
      ]
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Added ${/ui/n} categories from your income of ${formatNumber(value: ${/income}, decimals: 0)}. Yours are untouched."
@@ -13656,12 +13977,14 @@
    ],
    "recalc": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/accounts"
      },
      "do": [
       {
-       "patch": "/accounts",
+       "op": "merge",
+       "path": "/accounts",
        "id": {
         "@path": "/$event/item/id"
        },
@@ -13773,8 +14096,9 @@
    ],
    "snapshot": [
     {
-     "set": "/worthlog",
-     "to": {
+     "op": "add",
+     "path": "/worthlog",
+     "value": {
       "@call": "upsert",
       "args": {
        "list": {
@@ -13816,15 +14140,18 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": "Saved this month's net worth"
+     "op": "toast",
+     "message": "Saved this month's net worth"
     }
    ],
    "add_rate": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "or",
       "args": {
        "values": [
@@ -13860,13 +14187,15 @@
      },
      "then": [
       {
-       "toast": "Pick a currency and enter what 1 of it is worth"
+       "op": "toast",
+       "message": "Pick a currency and enter what 1 of it is worth"
       }
      ],
      "else": [
       {
-       "set": "/rates",
-       "to": {
+       "op": "add",
+       "path": "/rates",
+       "value": {
         "@call": "upsert",
         "args": {
          "list": {
@@ -13890,38 +14219,45 @@
        }
       },
       {
-       "set": "/ui/rc",
-       "to": [
+       "op": "add",
+       "path": "/ui/rc",
+       "value": [
         ""
        ]
       },
       {
-       "set": "/ui/rv",
-       "to": 0
+       "op": "add",
+       "path": "/ui/rv",
+       "value": 0
       },
       {
-       "call": "recalc"
+       "op": "call",
+       "action": "recalc"
       },
       {
-       "toast": "Rate saved"
+       "op": "toast",
+       "message": "Rate saved"
       }
      ]
     }
    ],
    "del_rate": [
     {
-     "remove": "/rates",
+     "op": "remove-item",
+     "path": "/rates",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "call": "recalc"
+     "op": "call",
+     "action": "recalc"
     }
    ],
    "add_person": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13931,12 +14267,14 @@
      },
      "then": [
       {
-       "toast": "Type a name"
+       "op": "toast",
+       "message": "Type a name"
       }
      ],
      "else": [
       {
-       "add": "/people",
+       "op": "append",
+       "path": "/people",
        "item": {
         "name": {
          "@path": "/ui/pname"
@@ -13944,34 +14282,40 @@
        }
       },
       {
-       "set": "/ui/pname",
-       "to": ""
+       "op": "add",
+       "path": "/ui/pname",
+       "value": ""
       },
       {
-       "toast": "Added"
+       "op": "toast",
+       "message": "Added"
       }
      ]
     }
    ],
    "del_person": [
     {
-     "remove": "/people",
+     "op": "remove-item",
+     "path": "/people",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "toast": "Removed: what they paid stays in the list"
+     "op": "toast",
+     "message": "Removed: what they paid stays in the list"
     }
    ],
    "remind_due": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/settings/remind"
      },
      "then": [
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@call": "filter",
         "args": {
          "list": {
@@ -14028,7 +14372,8 @@
        },
        "do": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "title": {
            "@call": "formatString",
@@ -14074,73 +14419,89 @@
    ],
    "fresh_ask": [
     {
-     "set": "/ui/sure",
-     "to": true
+     "op": "add",
+     "path": "/ui/sure",
+     "value": true
     }
    ],
    "fresh_no": [
     {
-     "set": "/ui/sure",
-     "to": false
+     "op": "add",
+     "path": "/ui/sure",
+     "value": false
     }
    ],
    "fresh_go": [
     {
-     "set": "/expenses",
-     "to": []
+     "op": "add",
+     "path": "/expenses",
+     "value": []
     },
     {
-     "set": "/budgets",
-     "to": []
+     "op": "add",
+     "path": "/budgets",
+     "value": []
     },
     {
-     "set": "/bills",
-     "to": []
+     "op": "add",
+     "path": "/bills",
+     "value": []
     },
     {
-     "set": "/goals",
-     "to": []
+     "op": "add",
+     "path": "/goals",
+     "value": []
     },
     {
-     "set": "/accounts",
-     "to": []
+     "op": "add",
+     "path": "/accounts",
+     "value": []
     },
     {
-     "set": "/deposits",
-     "to": []
+     "op": "add",
+     "path": "/deposits",
+     "value": []
     },
     {
-     "set": "/transfers",
-     "to": []
+     "op": "add",
+     "path": "/transfers",
+     "value": []
     },
     {
-     "set": "/worthlog",
-     "to": []
+     "op": "add",
+     "path": "/worthlog",
+     "value": []
     },
     {
-     "set": "/income",
-     "to": 0
+     "op": "add",
+     "path": "/income",
+     "value": 0
     },
     {
-     "set": "/ui/sure",
-     "to": false
+     "op": "add",
+     "path": "/ui/sure",
+     "value": false
     },
     {
-     "toast": "Cleared. Add your own, or bring in from your other apps."
+     "op": "toast",
+     "message": "Cleared. Add your own, or bring in from your other apps."
     }
    ],
    "bring_buckets": [
     {
-     "set": "/ui/n",
-     "to": 0
+     "op": "add",
+     "path": "/ui/n",
+     "value": 0
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/budget-buckets/buckets"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -14160,7 +14521,8 @@
        },
        "then": [
         {
-         "add": "/budgets",
+         "op": "append",
+         "path": "/budgets",
          "item": {
           "cat": {
            "@path": "/$event/item/name"
@@ -14214,28 +14576,33 @@
          }
         },
         {
-         "inc": "/ui/n"
+         "op": "increment",
+         "path": "/ui/n"
         }
        ]
       }
      ]
     },
     {
-     "call": "brought"
+     "op": "call",
+     "action": "brought"
     }
    ],
    "bring_envelopes": [
     {
-     "set": "/ui/n",
-     "to": 0
+     "op": "add",
+     "path": "/ui/n",
+     "value": 0
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/envelope-budget/envelopes"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -14255,7 +14622,8 @@
        },
        "then": [
         {
-         "add": "/budgets",
+         "op": "append",
+         "path": "/budgets",
          "item": {
           "cat": {
            "@path": "/$event/item/name"
@@ -14309,28 +14677,33 @@
          }
         },
         {
-         "inc": "/ui/n"
+         "op": "increment",
+         "path": "/ui/n"
         }
        ]
       }
      ]
     },
     {
-     "call": "brought"
+     "op": "call",
+     "action": "brought"
     }
    ],
    "bring_bills": [
     {
-     "set": "/ui/n",
-     "to": 0
+     "op": "add",
+     "path": "/ui/n",
+     "value": 0
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/bill-calendar/bills"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -14350,7 +14723,8 @@
        },
        "then": [
         {
-         "add": "/bills",
+         "op": "append",
+         "path": "/bills",
          "item": {
           "name": {
            "@path": "/$event/item/name"
@@ -14398,28 +14772,33 @@
          }
         },
         {
-         "inc": "/ui/n"
+         "op": "increment",
+         "path": "/ui/n"
         }
        ]
       }
      ]
     },
     {
-     "call": "brought"
+     "op": "call",
+     "action": "brought"
     }
    ],
    "bring_accounts": [
     {
-     "set": "/ui/n",
-     "to": 0
+     "op": "add",
+     "path": "/ui/n",
+     "value": 0
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/net-worth/accounts"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -14439,7 +14818,8 @@
        },
        "then": [
         {
-         "add": "/accounts",
+         "op": "append",
+         "path": "/accounts",
          "item": {
           "name": {
            "@path": "/$event/item/name"
@@ -14472,28 +14852,33 @@
          }
         },
         {
-         "inc": "/ui/n"
+         "op": "increment",
+         "path": "/ui/n"
         }
        ]
       }
      ]
     },
     {
-     "call": "brought"
+     "op": "call",
+     "action": "brought"
     }
    ],
    "bring_jars": [
     {
-     "set": "/ui/n",
-     "to": 0
+     "op": "add",
+     "path": "/ui/n",
+     "value": 0
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/savings-jars/jars"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -14513,7 +14898,8 @@
        },
        "then": [
         {
-         "add": "/goals",
+         "op": "append",
+         "path": "/goals",
          "item": {
           "name": {
            "@path": "/$event/item/name"
@@ -14530,28 +14916,33 @@
          }
         },
         {
-         "inc": "/ui/n"
+         "op": "increment",
+         "path": "/ui/n"
         }
        ]
       }
      ]
     },
     {
-     "call": "brought"
+     "op": "call",
+     "action": "brought"
     }
    ],
    "bring_purchases": [
     {
-     "set": "/ui/n",
-     "to": 0
+     "op": "add",
+     "path": "/ui/n",
+     "value": 0
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/spend-log/purchases"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -14577,7 +14968,8 @@
        },
        "then": [
         {
-         "add": "/expenses",
+         "op": "append",
+         "path": "/expenses",
          "item": {
           "name": {
            "@path": "/$event/item/what"
@@ -14623,22 +15015,26 @@
          }
         },
         {
-         "inc": "/ui/n"
+         "op": "increment",
+         "path": "/ui/n"
         }
        ]
       }
      ]
     },
     {
-     "call": "brought"
+     "op": "call",
+     "action": "brought"
     }
    ],
    "brought": [
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "if",
       "args": {
        "condition": {
@@ -14662,144 +15058,37 @@
     }
    ]
   },
-  "shares": [
-   "expenses"
-  ],
-  "uses": [
-   "split-bills/debts",
-   "group-expenses/splits",
-   "budget-buckets/buckets",
-   "envelope-budget/envelopes",
-   "bill-calendar/bills",
-   "net-worth/accounts",
-   "savings-jars/jars",
-   "spend-log/purchases"
-  ],
-  "computed": {
-   "/view/month": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/expenses"
-     },
-     "above": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "formatDate",
-         "args": {
-          "value": {
-           "@call": "today",
-           "args": {}
-          },
-          "format": "yyyy-MM-01"
-         }
-        },
-        "days": -1
-       }
-      }
-     }
-    }
-   },
-   "/view/s/month": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/view/month"
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/today": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/expenses"
-         },
-         "where": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          }
-         }
-        }
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/budget": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/budgets"
-     },
-     "field": "limit"
-    }
-   },
-   "/view/s/left": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@path": "/view/s/budget"
-       },
-       "b": {
-        "@path": "/view/s/month"
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/days_left": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "daysBetween",
-      "args": {
-       "from": {
-        "@call": "today",
-        "args": {}
-       },
-       "to": {
+  "data": {
+   "shares": [
+    "expenses"
+   ],
+   "uses": [
+    "split-bills/debts",
+    "group-expenses/splits",
+    "budget-buckets/buckets",
+    "envelope-budget/envelopes",
+    "bill-calendar/bills",
+    "net-worth/accounts",
+    "savings-jars/jars",
+    "spend-log/purchases"
+   ],
+   "computed": {
+    "/view/month": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/expenses"
+      },
+      "above": {
+       "date": {
         "@call": "addDays",
         "args": {
          "date": {
           "@call": "formatDate",
           "args": {
            "value": {
-            "@call": "addDays",
-            "args": {
-             "date": {
-              "@call": "formatDate",
-              "args": {
-               "value": {
-                "@call": "today",
-                "args": {}
-               },
-               "format": "yyyy-MM-28"
-              }
-             },
-             "days": 4
-            }
+            "@call": "today",
+            "args": {}
            },
            "format": "yyyy-MM-01"
           }
@@ -14808,1457 +15097,2002 @@
         }
        }
       }
-     },
-     "b": 1
-    }
-   },
-   "/view/s/per_day": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "div",
-      "args": {
-       "a": {
-        "@path": "/view/s/left"
-       },
-       "b": {
-        "@path": "/view/s/days_left"
-       }
-      }
-     },
-     "digits": 0
-    }
-   },
-   "/view/on_track": {
-    "@call": "gt",
-    "args": {
-     "a": {
-      "@path": "/view/s/left"
-     },
-     "b": 0
-    }
-   },
-   "/view/bycat": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupSum",
-      "args": {
-       "list": {
-        "@path": "/view/month"
-       },
-       "by": "cat",
-       "field": "amount"
-      }
-     },
-     "by": "value",
-     "desc": true
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/expenses"
-     },
-     "date": "date",
-     "field": "amount",
-     "days": 14
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/expenses"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "cat": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/f"
-          }
-         }
-        },
-        "who": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/w"
-          }
-         }
-        }
-       }
-      }
-     },
-     "by": "date",
-     "desc": true
-    }
-   },
-   "/view/recent": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@path": "/view/list"
-     },
-     "n": {
-      "@path": "/ui/shown"
      }
-    }
-   },
-   "/view/bills": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/bills"
-     },
-     "by": "day"
-    }
-   },
-   "/view/s/bills_total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/bills"
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/bills_paid": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/bills"
-         },
-         "where": {
-          "paid": {
-           "@call": "formatDate",
-           "args": {
-            "value": {
-             "@call": "today",
-             "args": {}
-            },
-            "format": "yyyy-MM"
-           }
-          }
-         }
-        }
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/bills_due": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@path": "/view/s/bills_total"
-       },
-       "b": {
-        "@path": "/view/s/bills_paid"
+    },
+    "/view/s/month": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/view/month"
+        },
+        "field": "amount"
        }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/bills_open": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/bills"
-       }
-      }
-     },
-     "b": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/bills"
-       },
-       "where": {
-        "paid": {
-         "@call": "formatDate",
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/today": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
          "args": {
-          "value": {
-           "@call": "today",
-           "args": {}
+          "list": {
+           "@path": "/expenses"
           },
-          "format": "yyyy-MM"
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/s/to_assign": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@path": "/income"
-       },
-       "b": {
-        "@path": "/view/s/budget"
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/saved": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/goals"
-       },
-       "field": "saved"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/target": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/goals"
-       },
-       "field": "target"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/assets": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/accounts"
-         },
-         "where": {
-          "kind": "Asset"
-         }
-        }
-       },
-       "field": "base"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/debts": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/accounts"
-         },
-         "where": {
-          "kind": "Debt"
-         }
-        }
-       },
-       "field": "base"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/worth": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@path": "/view/s/assets"
-       },
-       "b": {
-        "@path": "/view/s/debts"
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/worth_chart": [
-    {
-     "label": "Assets",
-     "value": {
-      "@path": "/view/s/assets"
-     }
-    },
-    {
-     "label": "Debts",
-     "value": {
-      "@path": "/view/s/debts"
-     }
-    }
-   ],
-   "/view/accounts": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/accounts"
-     },
-     "by": "kind"
-    }
-   },
-   "/view/s/owe": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/$apps/split-bills/debts"
-         },
-         "where": {
-          "debtor": "Me",
-          "settled": false
-         }
-        }
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/owed": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/$apps/split-bills/debts"
-         },
-         "where": {
-          "creditor": "Me",
-          "settled": false
-         }
-        }
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/group": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/$apps/group-expenses/splits"
-         },
-         "where": {
-          "person": "Me"
-         }
-        }
-       },
-       "field": "net"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/shared_on": {
-    "@call": "or",
-    "args": {
-     "values": [
-      {
-       "@call": "not",
-       "args": {
-        "value": {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/$apps/split-bills/debts"
-          }
-         }
-        }
-       }
-      },
-      {
-       "@call": "not",
-       "args": {
-        "value": {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/$apps/group-expenses/splits"
-          }
-         }
-        }
-       }
-      }
-     ]
-    }
-   },
-   "/view/imp/cols": {
-    "@call": "statementColumns",
-    "args": {
-     "text": {
-      "@path": "/imp/file/text"
-     }
-    }
-   },
-   "/view/imp/map": {
-    "date": {
-     "@call": "first",
-     "args": {
-      "value": {
-       "@path": "/imp/map/date"
-      }
-     }
-    },
-    "amount": {
-     "@call": "first",
-     "args": {
-      "value": {
-       "@path": "/imp/map/amount"
-      }
-     }
-    },
-    "debit": {
-     "@call": "first",
-     "args": {
-      "value": {
-       "@path": "/imp/map/debit"
-      }
-     }
-    },
-    "credit": {
-     "@call": "first",
-     "args": {
-      "value": {
-       "@path": "/imp/map/credit"
-      }
-     }
-    },
-    "memo": {
-     "@call": "first",
-     "args": {
-      "value": {
-       "@path": "/imp/map/memo"
-      }
-     }
-    },
-    "dates": {
-     "@call": "first",
-     "args": {
-      "value": {
-       "@path": "/imp/map/dates"
-      }
-     }
-    },
-    "name": {
-     "@call": "first",
-     "args": {
-      "value": {
-       "@path": "/imp/map/payee"
-      }
-     }
-    },
-    "flip": {
-     "@call": "if",
-     "args": {
-      "condition": {
-       "@path": "/imp/map/flip"
-      },
-      "then": true,
-      "else": null
-     }
-    }
-   },
-   "/view/imp/rows": {
-    "@call": "categorize",
-    "args": {
-     "list": {
-      "@call": "dedupe",
-      "args": {
-       "list": {
-        "@call": "statement",
-        "args": {
-         "text": {
-          "@path": "/imp/file/text"
-         },
-         "map": {
-          "@path": "/view/imp/map"
-         },
-         "preset": {
-          "@path": "/imp/preset"
-         }
-        }
-       },
-       "against": [
-        {
-         "@path": "/expenses"
-        },
-        {
-         "@path": "/deposits"
-        },
-        {
-         "@path": "/transfers"
-        }
-       ]
-      }
-     },
-     "history": {
-      "@path": "/expenses"
-     },
-     "rules": {
-      "@path": "/rules"
-     },
-     "name": "name",
-     "cat": "cat",
-     "cats": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@path": "/budgets"
-       },
-       "field": "cat"
-      }
-     }
-    }
-   },
-   "/view/imp/new": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/view/imp/rows"
-     },
-     "where": {
-      "dup": false
-     }
-    }
-   },
-   "/view/imp/show": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@path": "/view/imp/rows"
-     },
-     "n": 40
-    }
-   },
-   "/view/imp/s/new": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/imp/new"
-     }
-    }
-   },
-   "/view/imp/s/dup": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/imp/rows"
-     },
-     "where": {
-      "dup": true
-     }
-    }
-   },
-   "/view/imp/s/all": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/imp/rows"
-     }
-    }
-   },
-   "/view/acct_opts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/accounts"
-     }
-    }
-   },
-   "/view/rep/after": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/rng"
-         }
-        }
-       },
-       "b": "last"
-      }
-     },
-     "then": {
-      "@call": "addDays",
-      "args": {
-       "date": {
-        "@call": "startOf",
-        "args": {
-         "date": {
-          "@call": "addDays",
-          "args": {
-           "date": {
-            "@call": "startOf",
-            "args": {
-             "date": {
-              "@call": "today",
-              "args": {}
-             },
-             "unit": "month"
-            }
-           },
-           "days": -1
-          }
-         },
-         "unit": "month"
-        }
-       },
-       "days": -1
-      }
-     },
-     "else": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@path": "/ui/rng"
-           }
-          }
-         },
-         "b": "six"
-        }
-       },
-       "then": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "startOf",
-          "args": {
-           "date": {
-            "@call": "addDays",
-            "args": {
-             "date": {
-              "@call": "startOf",
-              "args": {
-               "date": {
-                "@call": "today",
-                "args": {}
-               },
-               "unit": "month"
-              }
-             },
-             "days": -150
-            }
-           },
-           "unit": "month"
-          }
-         },
-         "days": -1
-        }
-       },
-       "else": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "startOf",
-          "args": {
+          "where": {
            "date": {
             "@call": "today",
             "args": {}
-           },
-           "unit": "month"
+           }
           }
-         },
-         "days": -1
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/rep/before": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/rng"
          }
-        }
-       },
-       "b": "last"
-      }
-     },
-     "then": {
-      "@call": "startOf",
-      "args": {
-       "date": {
-        "@call": "today",
-        "args": {}
-       },
-       "unit": "month"
-      }
-     },
-     "else": "9999"
-    }
-   },
-   "/view/rep/out": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/expenses"
-     },
-     "above": {
-      "date": {
-       "@path": "/view/rep/after"
-      }
-     },
-     "below": {
-      "date": {
-       "@path": "/view/rep/before"
-      }
-     }
-    }
-   },
-   "/view/rep/in": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/deposits"
-     },
-     "above": {
-      "date": {
-       "@path": "/view/rep/after"
-      }
-     },
-     "below": {
-      "date": {
-       "@path": "/view/rep/before"
-      }
-     }
-    }
-   },
-   "/view/rep/bycat": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupSum",
-      "args": {
-       "list": {
-        "@path": "/view/rep/out"
-       },
-       "by": "cat",
-       "field": "amount"
-      }
-     },
-     "by": "value",
-     "desc": true
-    }
-   },
-   "/view/rep/s/out": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/view/rep/out"
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/rep/s/in": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/view/rep/in"
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/rep/s/net": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@path": "/view/rep/s/in"
-       },
-       "b": {
-        "@path": "/view/rep/s/out"
+        },
+        "field": "amount"
        }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/rep/spent": {
-    "@call": "monthly",
-    "args": {
-     "list": {
-      "@path": "/expenses"
-     },
-     "months": 6
-    }
-   },
-   "/view/rep/income": {
-    "@call": "monthly",
-    "args": {
-     "list": {
-      "@path": "/deposits"
-     },
-     "months": 6
-    }
-   },
-   "/view/rep/net": {
-    "@call": "monthly",
-    "args": {
-     "series": {
-      "in": {
-       "@path": "/deposits"
       },
-      "out": {
-       "@path": "/expenses"
-      }
-     },
-     "months": 6,
-     "net": true
-    }
-   },
-   "/view/transfers": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@path": "/transfers"
-     },
-     "n": 10
-    }
-   },
-   "/view/goals_plan": {
-    "@call": "targets",
-    "args": {
-     "list": {
-      "@path": "/goals"
-     },
-     "goal": "target",
-     "saved": "saved"
-    }
-   },
-   "/view/budgets_roll": {
-    "@call": "rollover",
-    "args": {
-     "list": {
-      "@path": "/budgets"
-     },
-     "spent": {
-      "@path": "/expenses"
-     },
-     "key": "cat",
-     "match": "cat",
-     "limit": "limit"
-    }
-   },
-   "/view/s/aom": {
-    "@call": "ageOfMoney",
-    "args": {
-     "income": {
-      "@path": "/deposits"
-     },
-     "spent": {
-      "@path": "/expenses"
+      "digits": 2
      }
-    }
-   },
-   "/view/rec/open": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/expenses"
-     },
-     "where": {
-      "account": {
-       "@path": "/ui/ra/name"
+    },
+    "/view/s/budget": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/budgets"
       },
-      "cleared": false
+      "field": "limit"
      }
-    }
-   },
-   "/view/worthlog": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@path": "/worthlog"
-       },
-       "by": "month",
-       "desc": true
-      }
-     },
-     "n": 12
-    }
-   },
-   "/view/worthplot": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "take",
-      "args": {
-       "list": {
-        "@call": "sort",
-        "args": {
-         "list": {
-          "@path": "/worthlog"
-         },
-         "by": "month",
-         "desc": true
-        }
-       },
-       "n": 12
-      }
-     },
-     "by": "month"
-    }
-   },
-   "/view/cat_opts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/budgets"
-     },
-     "label": "tag",
-     "value": "cat"
-    }
-   },
-   "/view/who_opts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/people"
-     },
-     "label": "name",
-     "value": "name"
-    }
-   },
-   "/view/cur_opts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/rates"
-     },
-     "label": "cur",
-     "value": "cur"
-    }
-   },
-   "/view/kind_opts": [
-    {
-     "label": "Need",
-     "value": "Need"
     },
-    {
-     "label": "Want",
-     "value": "Want"
-    },
-    {
-     "label": "Save",
-     "value": "Save"
-    }
-   ],
-   "/view/open_bills": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "exclude",
-      "args": {
-       "list": {
-        "@path": "/bills"
-       },
-       "where": {
-        "paid": {
-         "@call": "formatDate",
-         "args": {
-          "value": {
-           "@call": "today",
-           "args": {}
-          },
-          "format": "yyyy-MM"
-         }
-        }
-       }
-      }
-     },
-     "by": "day"
-    }
-   },
-   "/view/upnext": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@path": "/view/open_bills"
-     },
-     "n": 3
-    }
-   },
-   "/view/s/bills_late": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/open_bills"
-     },
-     "below": {
-      "day": {
-       "@call": "formatDate",
+    "/view/s/left": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sub",
        "args": {
-        "value": {
+        "a": {
+         "@path": "/view/s/budget"
+        },
+        "b": {
+         "@path": "/view/s/month"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/days_left": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "daysBetween",
+       "args": {
+        "from": {
          "@call": "today",
          "args": {}
         },
-        "format": "d"
-       }
-      }
-     }
-    }
-   },
-   "/view/s/bills_n": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/bills"
-     }
-    }
-   },
-   "/view/bywho": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupSum",
-      "args": {
-       "list": {
-        "@path": "/view/month"
-       },
-       "by": "who",
-       "field": "amount"
-      }
-     },
-     "by": "value",
-     "desc": true
-    }
-   },
-   "/view/rep/bywho": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupSum",
-      "args": {
-       "list": {
-        "@path": "/view/rep/out"
-       },
-       "by": "who",
-       "field": "amount"
-      }
-     },
-     "by": "value",
-     "desc": true
-    }
-   },
-   "/view/rep/top": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "groupSum",
-        "args": {
-         "list": {
-          "@path": "/view/rep/out"
-         },
-         "by": "name",
-         "field": "amount"
-        }
-       },
-       "by": "value",
-       "desc": true
-      }
-     },
-     "n": 5
-    }
-   },
-   "/view/split": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupSum",
-      "args": {
-       "list": {
-        "@path": "/budgets"
-       },
-       "by": "kind",
-       "field": "limit"
-      }
-     },
-     "by": "value",
-     "desc": true
-    }
-   },
-   "/view/s/need": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/budgets"
-         },
-         "where": {
-          "kind": "Need"
+        "to": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "formatDate",
+               "args": {
+                "value": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "format": "yyyy-MM-28"
+               }
+              },
+              "days": 4
+             }
+            },
+            "format": "yyyy-MM-01"
+           }
+          },
+          "days": -1
          }
-        }
-       },
-       "field": "limit"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/want": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/budgets"
-         },
-         "where": {
-          "kind": "Want"
-         }
-        }
-       },
-       "field": "limit"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/save": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/budgets"
-         },
-         "where": {
-          "kind": "Save"
-         }
-        }
-       },
-       "field": "limit"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/setup/income": {
-    "@call": "gt",
-    "args": {
-     "a": {
-      "@path": "/income"
-     },
-     "b": 0
-    }
-   },
-   "/view/setup/budget": {
-    "@call": "not",
-    "args": {
-     "value": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/budgets"
-       }
-      }
-     }
-    }
-   },
-   "/view/setup/bill": {
-    "@call": "not",
-    "args": {
-     "value": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/bills"
-       }
-      }
-     }
-    }
-   },
-   "/view/setup/account": {
-    "@call": "not",
-    "args": {
-     "value": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/accounts"
-       }
-      }
-     }
-    }
-   },
-   "/view/setup/open": {
-    "@call": "or",
-    "args": {
-     "values": [
-      {
-       "@call": "not",
-       "args": {
-        "value": {
-         "@path": "/view/setup/income"
         }
        }
       },
-      {
-       "@call": "not",
-       "args": {
-        "value": {
-         "@path": "/view/setup/budget"
-        }
-       }
-      },
-      {
-       "@call": "not",
-       "args": {
-        "value": {
-         "@path": "/view/setup/bill"
-        }
-       }
-      },
-      {
-       "@call": "not",
-       "args": {
-        "value": {
-         "@path": "/view/setup/account"
-        }
-       }
-      }
-     ]
-    }
-   },
-   "/view/s/list_total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/view/list"
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/show/setup": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@path": "/view/setup/open"
-     },
-     "then": [
-      {
-       "id": "s"
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/show/sure": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@path": "/ui/sure"
-     },
-     "then": [
-      {
-       "id": "s"
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/s/list_n": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/list"
+      "b": 1
      }
-    }
-   },
-   "/view/latest": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
+    },
+    "/view/s/per_day": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "div",
+       "args": {
+        "a": {
+         "@path": "/view/s/left"
+        },
+        "b": {
+         "@path": "/view/s/days_left"
+        }
+       }
+      },
+      "digits": 0
+     }
+    },
+    "/view/on_track": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/view/s/left"
+      },
+      "b": 0
+     }
+    },
+    "/view/bycat": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupSum",
+       "args": {
+        "list": {
+         "@path": "/view/month"
+        },
+        "by": "cat",
+        "field": "amount"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    },
+    "/view/trend": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/expenses"
+      },
+      "date": "date",
+      "field": "amount",
+      "days": 14
+     }
+    },
+    "/view/list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/expenses"
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "cat": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/f"
+           }
+          }
+         },
+         "who": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/w"
+           }
+          }
+         }
+        }
+       }
+      },
+      "by": "date",
+      "desc": true
+     }
+    },
+    "/view/recent": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@path": "/view/list"
+      },
+      "n": {
+       "@path": "/ui/shown"
+      }
+     }
+    },
+    "/view/bills": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/bills"
+      },
+      "by": "day"
+     }
+    },
+    "/view/s/bills_total": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/bills"
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/bills_paid": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/bills"
+          },
+          "where": {
+           "paid": {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@call": "today",
+              "args": {}
+             },
+             "format": "yyyy-MM"
+            }
+           }
+          }
+         }
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/bills_due": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sub",
+       "args": {
+        "a": {
+         "@path": "/view/s/bills_total"
+        },
+        "b": {
+         "@path": "/view/s/bills_paid"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/bills_open": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/bills"
+        }
+       }
+      },
+      "b": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/bills"
+        },
+        "where": {
+         "paid": {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@call": "today",
+            "args": {}
+           },
+           "format": "yyyy-MM"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/s/to_assign": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sub",
+       "args": {
+        "a": {
+         "@path": "/income"
+        },
+        "b": {
+         "@path": "/view/s/budget"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/saved": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/goals"
+        },
+        "field": "saved"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/target": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/goals"
+        },
+        "field": "target"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/assets": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/accounts"
+          },
+          "where": {
+           "kind": "Asset"
+          }
+         }
+        },
+        "field": "base"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/debts": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/accounts"
+          },
+          "where": {
+           "kind": "Debt"
+          }
+         }
+        },
+        "field": "base"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/worth": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sub",
+       "args": {
+        "a": {
+         "@path": "/view/s/assets"
+        },
+        "b": {
+         "@path": "/view/s/debts"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/worth_chart": [
+     {
+      "label": "Assets",
+      "value": {
+       "@path": "/view/s/assets"
+      }
+     },
+     {
+      "label": "Debts",
+      "value": {
+       "@path": "/view/s/debts"
+      }
+     }
+    ],
+    "/view/accounts": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/accounts"
+      },
+      "by": "kind"
+     }
+    },
+    "/view/s/owe": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/$apps/split-bills/debts"
+          },
+          "where": {
+           "debtor": "Me",
+           "settled": false
+          }
+         }
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/owed": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/$apps/split-bills/debts"
+          },
+          "where": {
+           "creditor": "Me",
+           "settled": false
+          }
+         }
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/group": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/$apps/group-expenses/splits"
+          },
+          "where": {
+           "person": "Me"
+          }
+         }
+        },
+        "field": "net"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/shared_on": {
+     "@call": "or",
+     "args": {
+      "values": [
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/$apps/split-bills/debts"
+           }
+          }
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/$apps/group-expenses/splits"
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "/view/imp/cols": {
+     "@call": "statementColumns",
+     "args": {
+      "text": {
+       "@path": "/imp/file/text"
+      }
+     }
+    },
+    "/view/imp/map": {
+     "date": {
+      "@call": "first",
       "args": {
-       "list": {
+       "value": {
+        "@path": "/imp/map/date"
+       }
+      }
+     },
+     "amount": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/imp/map/amount"
+       }
+      }
+     },
+     "debit": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/imp/map/debit"
+       }
+      }
+     },
+     "credit": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/imp/map/credit"
+       }
+      }
+     },
+     "memo": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/imp/map/memo"
+       }
+      }
+     },
+     "dates": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/imp/map/dates"
+       }
+      }
+     },
+     "name": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/imp/map/payee"
+       }
+      }
+     },
+     "flip": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/imp/map/flip"
+       },
+       "then": true,
+       "else": null
+      }
+     }
+    },
+    "/view/imp/rows": {
+     "@call": "categorize",
+     "args": {
+      "list": {
+       "@call": "dedupe",
+       "args": {
+        "list": {
+         "@call": "statement",
+         "args": {
+          "text": {
+           "@path": "/imp/file/text"
+          },
+          "map": {
+           "@path": "/view/imp/map"
+          },
+          "preset": {
+           "@path": "/imp/preset"
+          }
+         }
+        },
+        "against": [
+         {
+          "@path": "/expenses"
+         },
+         {
+          "@path": "/deposits"
+         },
+         {
+          "@path": "/transfers"
+         }
+        ]
+       }
+      },
+      "history": {
+       "@path": "/expenses"
+      },
+      "rules": {
+       "@path": "/rules"
+      },
+      "name": "name",
+      "cat": "cat",
+      "cats": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@path": "/budgets"
+        },
+        "field": "cat"
+       }
+      }
+     }
+    },
+    "/view/imp/new": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/imp/rows"
+      },
+      "where": {
+       "dup": false
+      }
+     }
+    },
+    "/view/imp/show": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@path": "/view/imp/rows"
+      },
+      "n": 40
+     }
+    },
+    "/view/imp/s/new": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/imp/new"
+      }
+     }
+    },
+    "/view/imp/s/dup": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/imp/rows"
+      },
+      "where": {
+       "dup": true
+      }
+     }
+    },
+    "/view/imp/s/all": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/imp/rows"
+      }
+     }
+    },
+    "/view/acct_opts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/accounts"
+      }
+     }
+    },
+    "/view/rep/after": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/rng"
+          }
+         }
+        },
+        "b": "last"
+       }
+      },
+      "then": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "month"
+             }
+            },
+            "days": -1
+           }
+          },
+          "unit": "month"
+         }
+        },
+        "days": -1
+       }
+      },
+      "else": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/rng"
+            }
+           }
+          },
+          "b": "six"
+         }
+        },
+        "then": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "startOf",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "unit": "month"
+               }
+              },
+              "days": -150
+             }
+            },
+            "unit": "month"
+           }
+          },
+          "days": -1
+         }
+        },
+        "else": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "month"
+           }
+          },
+          "days": -1
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/rep/before": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/rng"
+          }
+         }
+        },
+        "b": "last"
+       }
+      },
+      "then": {
+       "@call": "startOf",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "unit": "month"
+       }
+      },
+      "else": "9999"
+     }
+    },
+    "/view/rep/out": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/expenses"
+      },
+      "above": {
+       "date": {
+        "@path": "/view/rep/after"
+       }
+      },
+      "below": {
+       "date": {
+        "@path": "/view/rep/before"
+       }
+      }
+     }
+    },
+    "/view/rep/in": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/deposits"
+      },
+      "above": {
+       "date": {
+        "@path": "/view/rep/after"
+       }
+      },
+      "below": {
+       "date": {
+        "@path": "/view/rep/before"
+       }
+      }
+     }
+    },
+    "/view/rep/bycat": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupSum",
+       "args": {
+        "list": {
+         "@path": "/view/rep/out"
+        },
+        "by": "cat",
+        "field": "amount"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    },
+    "/view/rep/s/out": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/view/rep/out"
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/rep/s/in": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/view/rep/in"
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/rep/s/net": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sub",
+       "args": {
+        "a": {
+         "@path": "/view/rep/s/in"
+        },
+        "b": {
+         "@path": "/view/rep/s/out"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/rep/spent": {
+     "@call": "monthly",
+     "args": {
+      "list": {
+       "@path": "/expenses"
+      },
+      "months": 6
+     }
+    },
+    "/view/rep/income": {
+     "@call": "monthly",
+     "args": {
+      "list": {
+       "@path": "/deposits"
+      },
+      "months": 6
+     }
+    },
+    "/view/rep/net": {
+     "@call": "monthly",
+     "args": {
+      "series": {
+       "in": {
+        "@path": "/deposits"
+       },
+       "out": {
         "@path": "/expenses"
+       }
+      },
+      "months": 6,
+      "net": true
+     }
+    },
+    "/view/transfers": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@path": "/transfers"
+      },
+      "n": 10
+     }
+    },
+    "/view/goals_plan": {
+     "@call": "targets",
+     "args": {
+      "list": {
+       "@path": "/goals"
+      },
+      "goal": "target",
+      "saved": "saved"
+     }
+    },
+    "/view/budgets_roll": {
+     "@call": "rollover",
+     "args": {
+      "list": {
+       "@path": "/budgets"
+      },
+      "spent": {
+       "@path": "/expenses"
+      },
+      "key": "cat",
+      "match": "cat",
+      "limit": "limit"
+     }
+    },
+    "/view/s/aom": {
+     "@call": "ageOfMoney",
+     "args": {
+      "income": {
+       "@path": "/deposits"
+      },
+      "spent": {
+       "@path": "/expenses"
+      }
+     }
+    },
+    "/view/rec/open": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/expenses"
+      },
+      "where": {
+       "account": {
+        "@path": "/ui/ra/name"
        },
-       "by": "date",
-       "desc": true
+       "cleared": false
+      }
+     }
+    },
+    "/view/worthlog": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/worthlog"
+        },
+        "by": "month",
+        "desc": true
+       }
+      },
+      "n": 12
+     }
+    },
+    "/view/worthplot": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "take",
+       "args": {
+        "list": {
+         "@call": "sort",
+         "args": {
+          "list": {
+           "@path": "/worthlog"
+          },
+          "by": "month",
+          "desc": true
+         }
+        },
+        "n": 12
+       }
+      },
+      "by": "month"
+     }
+    },
+    "/view/cat_opts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/budgets"
+      },
+      "label": "tag",
+      "value": "cat"
+     }
+    },
+    "/view/who_opts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/people"
+      },
+      "label": "name",
+      "value": "name"
+     }
+    },
+    "/view/cur_opts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/rates"
+      },
+      "label": "cur",
+      "value": "cur"
+     }
+    },
+    "/view/kind_opts": [
+     {
+      "label": "Need",
+      "value": "Need"
+     },
+     {
+      "label": "Want",
+      "value": "Want"
+     },
+     {
+      "label": "Save",
+      "value": "Save"
+     }
+    ],
+    "/view/open_bills": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "exclude",
+       "args": {
+        "list": {
+         "@path": "/bills"
+        },
+        "where": {
+         "paid": {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@call": "today",
+            "args": {}
+           },
+           "format": "yyyy-MM"
+          }
+         }
+        }
+       }
+      },
+      "by": "day"
+     }
+    },
+    "/view/upnext": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@path": "/view/open_bills"
+      },
+      "n": 3
+     }
+    },
+    "/view/s/bills_late": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/open_bills"
+      },
+      "below": {
+       "day": {
+        "@call": "formatDate",
+        "args": {
+         "value": {
+          "@call": "today",
+          "args": {}
+         },
+         "format": "d"
+        }
+       }
+      }
+     }
+    },
+    "/view/s/bills_n": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/bills"
+      }
+     }
+    },
+    "/view/bywho": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupSum",
+       "args": {
+        "list": {
+         "@path": "/view/month"
+        },
+        "by": "who",
+        "field": "amount"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    },
+    "/view/rep/bywho": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupSum",
+       "args": {
+        "list": {
+         "@path": "/view/rep/out"
+        },
+        "by": "who",
+        "field": "amount"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    },
+    "/view/rep/top": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "groupSum",
+         "args": {
+          "list": {
+           "@path": "/view/rep/out"
+          },
+          "by": "name",
+          "field": "amount"
+         }
+        },
+        "by": "value",
+        "desc": true
+       }
+      },
+      "n": 5
+     }
+    },
+    "/view/split": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupSum",
+       "args": {
+        "list": {
+         "@path": "/budgets"
+        },
+        "by": "kind",
+        "field": "limit"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    },
+    "/view/s/need": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/budgets"
+          },
+          "where": {
+           "kind": "Need"
+          }
+         }
+        },
+        "field": "limit"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/want": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/budgets"
+          },
+          "where": {
+           "kind": "Want"
+          }
+         }
+        },
+        "field": "limit"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/save": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/budgets"
+          },
+          "where": {
+           "kind": "Save"
+          }
+         }
+        },
+        "field": "limit"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/setup/income": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/income"
+      },
+      "b": 0
+     }
+    },
+    "/view/setup/budget": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/budgets"
+        }
+       }
+      }
+     }
+    },
+    "/view/setup/bill": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/bills"
+        }
+       }
+      }
+     }
+    },
+    "/view/setup/account": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/accounts"
+        }
+       }
+      }
+     }
+    },
+    "/view/setup/open": {
+     "@call": "or",
+     "args": {
+      "values": [
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/setup/income"
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/setup/budget"
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/setup/bill"
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/setup/account"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "/view/s/list_total": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/view/list"
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/show/setup": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "/view/setup/open"
+      },
+      "then": [
+       {
+        "id": "s"
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/show/sure": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "/ui/sure"
+      },
+      "then": [
+       {
+        "id": "s"
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/s/list_n": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/list"
+      }
+     }
+    },
+    "/view/latest": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/expenses"
+        },
+        "by": "date",
+        "desc": true
+       }
+      },
+      "n": 5
+     }
+    },
+    "/view/bring/buckets": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/$apps/budget-buckets/buckets"
+      }
+     }
+    },
+    "/view/bring/envelopes": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/$apps/envelope-budget/envelopes"
+      }
+     }
+    },
+    "/view/bring/bills": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/$apps/bill-calendar/bills"
+      }
+     }
+    },
+    "/view/bring/accounts": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/$apps/net-worth/accounts"
+      }
+     }
+    },
+    "/view/bring/jars": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/$apps/savings-jars/jars"
+      }
+     }
+    },
+    "/view/bring/purchases": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/$apps/spend-log/purchases"
+      }
+     }
+    }
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "expenses": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "cat": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "note": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "account": {
+         "type": "string"
+        },
+        "ref": {
+         "type": "string"
+        },
+        "split": {
+         "type": "string"
+        },
+        "cleared": {
+         "type": "boolean"
+        },
+        "who": {
+         "type": "string"
+        },
+        "cur": {
+         "type": "string"
+        },
+        "orig": {
+         "type": "number"
+        },
+        "flag": {
+         "type": "string"
+        }
+       }
       }
      },
-     "n": 5
-    }
-   },
-   "/view/bring/buckets": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/$apps/budget-buckets/buckets"
+     "budgets": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "cat": {
+         "type": "string"
+        },
+        "icon": {
+         "type": "string"
+        },
+        "tag": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "number"
+        },
+        "kind": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "bills": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "day": {
+         "type": "number"
+        },
+        "cat": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "paid": {
+         "type": "string"
+        },
+        "auto": {
+         "type": "boolean"
+        },
+        "remind": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "goals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "target": {
+         "type": "number"
+        },
+        "saved": {
+         "type": "number"
+        },
+        "by": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     },
+     "accounts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "balance": {
+         "type": "number"
+        },
+        "cur": {
+         "type": "string"
+        },
+        "base": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "deposits": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "account": {
+         "type": "string"
+        },
+        "ref": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "transfers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "account": {
+         "type": "string"
+        },
+        "ref": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "match": {
+         "type": "string"
+        },
+        "cat": {
+         "type": "string"
+        },
+        "rename": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "presets": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "preset": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string"
+        },
+        "payee": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "string"
+        },
+        "debit": {
+         "type": "string"
+        },
+        "credit": {
+         "type": "string"
+        },
+        "memo": {
+         "type": "string"
+        },
+        "dates": {
+         "type": "string"
+        },
+        "flip": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "people": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "rates": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "cur": {
+         "type": "string"
+        },
+        "rate": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "worthlog": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "month": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        },
+        "assets": {
+         "type": "number"
+        },
+        "debts": {
+         "type": "number"
+        },
+        "net": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "templates": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "tpl": {
+         "type": "string"
+        },
+        "cat": {
+         "type": "string"
+        },
+        "icon": {
+         "type": "string"
+        },
+        "tag": {
+         "type": "string"
+        },
+        "share": {
+         "type": "number"
+        },
+        "kind": {
+         "type": "string"
+        }
+       }
+      }
      }
     }
    },
-   "/view/bring/envelopes": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/$apps/envelope-budget/envelopes"
+   "version": 2,
+   "migrations": {
+    "2": [
+     {
+      "op": "add",
+      "path": "/settings",
+      "value": {
+       "currency": {
+        "@path": "/currency"
+       },
+       "method": "categories",
+       "remind": true,
+       "remind_days": 3,
+       "auto_snapshot": true,
+       "me": ""
+      }
+     },
+     {
+      "op": "each",
+      "in": {
+       "@path": "/accounts"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/accounts",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "cur": {
+          "@path": "/currency"
+         },
+         "base": {
+          "@path": "/$event/item/balance"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "op": "each",
+      "in": {
+       "@path": "/budgets"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/budgets",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "tag": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@path": "/$event/item/icon"
+            },
+            " ",
+            {
+             "@path": "/$event/item/cat"
+            }
+           ]
+          }
+         },
+         "kind": "Need"
+        }
+       }
+      ]
+     },
+     {
+      "op": "each",
+      "in": {
+       "@path": "/bills"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/bills",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "remind": true
+        }
+       }
+      ]
+     },
+     {
+      "op": "add",
+      "path": "/worthlog",
+      "value": []
+     },
+     {
+      "op": "add",
+      "path": "/people",
+      "value": []
      }
-    }
-   },
-   "/view/bring/bills": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/$apps/bill-calendar/bills"
-     }
-    }
-   },
-   "/view/bring/accounts": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/$apps/net-worth/accounts"
-     }
-    }
-   },
-   "/view/bring/jars": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/$apps/savings-jars/jars"
-     }
-    }
-   },
-   "/view/bring/purchases": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/$apps/spend-log/purchases"
-     }
-    }
+    ]
    }
   },
   "widget": [
@@ -16276,212 +17110,20 @@
     "value": "/view/s/worth"
    }
   ],
-  "lists": {
-   "expenses": {
-    "name": "text",
-    "amount": "number",
-    "cat": "choice",
-    "date": "date",
-    "note": "longtext",
-    "photo": "image",
-    "account": "text",
-    "ref": "text",
-    "split": "text",
-    "cleared": "bool",
-    "who": "text",
-    "cur": "text",
-    "orig": "number",
-    "flag": "text"
+  "triggers": {
+   "accepts": {
+    "expenses": {
+     "text": "name",
+     "date": "date",
+     "file": "photo"
+    }
    },
-   "budgets": {
-    "cat": "text",
-    "icon": "text",
-    "tag": "text",
-    "limit": "number",
-    "kind": "text"
-   },
-   "bills": {
-    "name": "text",
-    "amount": "number",
-    "day": "number",
-    "cat": "choice",
-    "paid": "text",
-    "auto": "bool",
-    "remind": "bool"
-   },
-   "goals": {
-    "name": "text",
-    "target": "number",
-    "saved": "number",
-    "by": "date"
-   },
-   "accounts": {
-    "name": "text",
-    "kind": "choice",
-    "balance": "number",
-    "cur": "text",
-    "base": "number"
-   },
-   "deposits": {
-    "name": "text",
-    "amount": "number",
-    "date": "date",
-    "account": "text",
-    "ref": "text"
-   },
-   "transfers": {
-    "name": "text",
-    "amount": "number",
-    "date": "date",
-    "account": "text",
-    "ref": "text"
-   },
-   "rules": {
-    "match": "text",
-    "cat": "text",
-    "rename": "text"
-   },
-   "presets": {
-    "name": "text",
-    "preset": "text",
-    "date": "text",
-    "payee": "text",
-    "amount": "text",
-    "debit": "text",
-    "credit": "text",
-    "memo": "text",
-    "dates": "text",
-    "flip": "bool"
-   },
-   "people": {
-    "name": "text"
-   },
-   "rates": {
-    "cur": "text",
-    "rate": "number"
-   },
-   "worthlog": {
-    "month": "text",
-    "label": "text",
-    "assets": "number",
-    "debts": "number",
-    "net": "number"
-   },
-   "templates": {
-    "tpl": "text",
-    "cat": "text",
-    "icon": "text",
-    "tag": "text",
-    "share": "number",
-    "kind": "text"
-   }
-  },
-  "accepts": {
-   "expenses": {
-    "text": "name",
-    "date": "date",
-    "file": "photo"
-   }
-  },
-  "dataVersion": 2,
-  "migrations": {
-   "2": [
+   "schedule": [
     {
-     "set": "/settings",
-     "to": {
-      "currency": {
-       "@path": "/currency"
-      },
-      "method": "categories",
-      "remind": true,
-      "remind_days": 3,
-      "auto_snapshot": true,
-      "me": ""
-     }
-    },
-    {
-     "each": {
-      "@path": "/accounts"
-     },
-     "do": [
-      {
-       "patch": "/accounts",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "cur": {
-         "@path": "/currency"
-        },
-        "base": {
-         "@path": "/$event/item/balance"
-        }
-       }
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/budgets"
-     },
-     "do": [
-      {
-       "patch": "/budgets",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "tag": {
-         "@call": "concat",
-         "args": {
-          "values": [
-           {
-            "@path": "/$event/item/icon"
-           },
-           " ",
-           {
-            "@path": "/$event/item/cat"
-           }
-          ]
-         }
-        },
-        "kind": "Need"
-       }
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/bills"
-     },
-     "do": [
-      {
-       "patch": "/bills",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "remind": true
-       }
-      }
-     ]
-    },
-    {
-     "set": "/worthlog",
-     "to": []
-    },
-    {
-     "set": "/people",
-     "to": []
+     "run": "post_due",
+     "rrule": "FREQ=DAILY;BYHOUR=6;BYMINUTE=0"
     }
    ]
-  },
-  "schedule": [
-   {
-    "run": "post_due",
-    "every": "day",
-    "at": "06:00"
-   }
-  ]
+  }
  }
 }

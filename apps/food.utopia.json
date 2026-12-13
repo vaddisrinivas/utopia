@@ -1,4 +1,5 @@
 {
+ "spec": "2",
  "name": "Food",
  "description": "Recipes you can scale and cook step by step, a weekly meal plan that builds your shopping list, and a food diary with nutrition.",
  "messages": [
@@ -8552,1373 +8553,1973 @@
   }
  ],
  "utopia": {
-  "v": 1,
   "id": "food",
   "icon": "🍲",
   "color": "#c8451f",
   "category": "Food",
-  "permissions": [
-   "ai",
-   "share",
-   "camera",
-   "web",
-   "notify"
-  ],
-  "hosts": [
-   "en.wikibooks.org",
-   "world.openfoodfacts.org"
-  ],
-  "shares": [
-   "recipes",
-   "meals",
-   "shopping",
-   "pantry"
-  ],
-  "reads": [
-   "grocery-run.items",
-   "nutri-recipe-box.recipes",
-   "healthy-recipes.recipes",
-   "healthy-recipes.ingredients",
-   "nutri-meal-plan-week.meals",
-   "weekly-menu.meals",
-   "planner-week-meals.meals",
-   "meal-prep.meals",
-   "calorie-log.foods",
-   "nutri-food-diary.meals"
-  ],
-  "lists": {
-   "meals": {
-    "date": "date",
-    "slot": "choice",
-    "slotn": "number",
-    "name": "text",
-    "recipe": "id",
-    "servings": "number",
-    "kcal": "number",
-    "protein": "number",
-    "carbs": "number",
-    "fat": "number",
-    "day": "text",
-    "meal": "text"
-   },
-   "shopping": {
-    "name": "text",
-    "qty": "number",
-    "unit": "text",
-    "aisle": "text",
-    "recipe": "text",
-    "done": "bool"
-   },
-   "pantry": {
-    "name": "text",
-    "qty": "number",
-    "where": "text",
-    "expires": "date"
-   },
-   "log": {
-    "date": "date",
-    "slot": "choice",
-    "slotn": "number",
-    "name": "text",
-    "kcal": "number",
-    "protein": "number",
-    "carbs": "number",
-    "fat": "number"
-   },
-   "foods": {
-    "name": "text",
-    "per": "text",
-    "kcal": "number",
-    "protein": "number",
-    "carbs": "number",
-    "fat": "number"
-   }
+  "permissions": {
+   "grants": [
+    "ai",
+    "share",
+    "camera",
+    "web",
+    "notifications"
+   ],
+   "hosts": [
+    "en.wikibooks.org",
+    "world.openfoodfacts.org"
+   ],
+   "reads": [
+    "grocery-run.items",
+    "nutri-recipe-box.recipes",
+    "healthy-recipes.recipes",
+    "healthy-recipes.ingredients",
+    "nutri-meal-plan-week.meals",
+    "weekly-menu.meals",
+    "planner-week-meals.meals",
+    "meal-prep.meals",
+    "calorie-log.foods",
+    "nutri-food-diary.meals"
+   ]
   },
-  "accepts": {
-   "shopping": {
-    "text": "name"
-   },
-   "pantry": {
-    "text": "name"
-   },
-   "recipes": {
-    "text": "name",
-    "url": "url"
-   },
-   "log": {
-    "text": "name"
-   }
-  },
-  "computed": {
-   "/view/wk0": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "startOf",
-      "args": {
-       "date": {
-        "@call": "today",
-        "args": {}
-       },
-       "unit": "week"
-      }
-     },
-     "days": {
-      "@call": "mul",
-      "args": {
-       "a": {
-        "@path": "/ui/wk"
-       },
-       "b": 7
-      }
-     }
-    }
-   },
-   "/view/d0": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@path": "/view/wk0"
-     },
-     "days": 0
-    }
-   },
-   "/view/d1": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@path": "/view/wk0"
-     },
-     "days": 1
-    }
-   },
-   "/view/d2": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@path": "/view/wk0"
-     },
-     "days": 2
-    }
-   },
-   "/view/d3": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@path": "/view/wk0"
-     },
-     "days": 3
-    }
-   },
-   "/view/d4": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@path": "/view/wk0"
-     },
-     "days": 4
-    }
-   },
-   "/view/d5": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@path": "/view/wk0"
-     },
-     "days": 5
-    }
-   },
-   "/view/d6": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@path": "/view/wk0"
-     },
-     "days": 6
-    }
-   },
-   "/view/day0": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
+  "data": {
+   "shares": [
+    "recipes",
+    "meals",
+    "shopping",
+    "pantry"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "meals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
         "date": {
-         "@path": "/view/d0"
-        }
-       }
-      }
-     },
-     "by": "slotn"
-    }
-   },
-   "/view/k0": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/day0"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/day1": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/d1"
-        }
-       }
-      }
-     },
-     "by": "slotn"
-    }
-   },
-   "/view/k1": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/day1"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/day2": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/d2"
-        }
-       }
-      }
-     },
-     "by": "slotn"
-    }
-   },
-   "/view/k2": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/day2"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/day3": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/d3"
-        }
-       }
-      }
-     },
-     "by": "slotn"
-    }
-   },
-   "/view/k3": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/day3"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/day4": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/d4"
-        }
-       }
-      }
-     },
-     "by": "slotn"
-    }
-   },
-   "/view/k4": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/day4"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/day5": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/d5"
-        }
-       }
-      }
-     },
-     "by": "slotn"
-    }
-   },
-   "/view/k5": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/day5"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/day6": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/d6"
-        }
-       }
-      }
-     },
-     "by": "slotn"
-    }
-   },
-   "/view/k6": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/day6"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/weekMeals": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/meals"
-     },
-     "above": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@path": "/view/wk0"
+         "type": "string",
+         "format": "date"
         },
-        "days": -1
-       }
-      }
-     },
-     "below": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@path": "/view/wk0"
+        "slot": {
+         "type": "string",
+         "x-utopia-choice": true
         },
-        "days": 7
-       }
-      }
-     }
-    }
-   },
-   "/view/lastWeek": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/meals"
-     },
-     "above": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@path": "/view/wk0"
+        "slotn": {
+         "type": "number"
         },
-        "days": -8
-       }
-      }
-     },
-     "below": {
-      "date": {
-       "@path": "/view/wk0"
-      }
-     }
-    }
-   },
-   "/view/nWeek": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/weekMeals"
-     }
-    }
-   },
-   "/view/weekLabel": {
-    "@call": "formatString",
-    "args": {
-     "value": "${formatDate(value: ${/view/d0}, format: 'MMM d')} - ${formatDate(value: ${/view/d6}, format: 'MMM d')}"
-    }
-   },
-   "/view/thisWeek": {
-    "@call": "eq",
-    "args": {
-     "a": {
-      "@path": "/ui/wk"
-     },
-     "b": 0
-    }
-   },
-   "/view/today": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
+        "name": {
+         "type": "string"
+        },
+        "recipe": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "servings": {
+         "type": "number"
+        },
+        "kcal": {
+         "type": "number"
+        },
+        "protein": {
+         "type": "number"
+        },
+        "carbs": {
+         "type": "number"
+        },
+        "fat": {
+         "type": "number"
+        },
+        "day": {
+         "type": "string"
+        },
+        "meal": {
+         "type": "string"
         }
        }
       }
      },
-     "by": "slotn"
-    }
-   },
-   "/view/ntoday": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/today"
-     }
-    }
-   },
-   "/view/eatenToday": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
+     "shopping": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string"
+        },
+        "aisle": {
+         "type": "string"
+        },
+        "recipe": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
         }
        }
       }
      },
-     "field": "kcal"
-    }
-   },
-   "/view/leftToday": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@path": "/settings/kcal"
-     },
-     "b": {
-      "@path": "/view/eatenToday"
-     }
-    }
-   },
-   "/view/proToday": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
-       }
-      }
-     },
-     "field": "protein"
-    }
-   },
-   "/view/carToday": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
-       }
-      }
-     },
-     "field": "carbs"
-    }
-   },
-   "/view/fatToday": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
-       }
-      }
-     },
-     "field": "fat"
-    }
-   },
-   "/view/ld": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": {
-      "@path": "/ui/lo"
-     }
-    }
-   },
-   "/view/ldLabel": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/lo"
-       },
-       "b": 0
-      }
-     },
-     "then": "Today",
-     "else": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@path": "/ui/lo"
-         },
-         "b": -1
-        }
-       },
-       "then": "Yesterday",
-       "else": {
-        "@call": "formatDate",
-        "args": {
-         "value": {
-          "@path": "/view/ld"
-         },
-         "format": "EEE, MMM d"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/entries": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/ld"
-        }
-       }
-      }
-     },
-     "by": "slotn"
-    }
-   },
-   "/view/eaten": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/entries"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/pro": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/entries"
-     },
-     "field": "protein"
-    }
-   },
-   "/view/car": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/entries"
-     },
-     "field": "carbs"
-    }
-   },
-   "/view/fat": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/entries"
-     },
-     "field": "fat"
-    }
-   },
-   "/view/left": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@path": "/settings/kcal"
-     },
-     "b": {
-      "@path": "/view/eaten"
-     }
-    }
-   },
-   "/view/over": {
-    "@call": "lt",
-    "args": {
-     "a": {
-      "@path": "/view/left"
-     },
-     "b": 0
-    }
-   },
-   "/view/week": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/log"
-     },
-     "date": "date",
-     "field": "kcal",
-     "days": 7
-    }
-   },
-   "/view/avg": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "div",
-      "args": {
-       "a": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@path": "/view/week"
-         },
-         "field": "value"
-        }
-       },
-       "b": 7
-      }
-     },
-     "digits": 0
-    }
-   },
-   "/view/nEntries": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/entries"
-     }
-    }
-   },
-   "/view/r1": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/rtype/0"
-       },
-       "b": "fav"
-      }
-     },
-     "then": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/recipes"
-       },
-       "where": {
-        "fav": true
-       }
-      }
-     },
-     "else": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/recipes"
-       },
-       "where": {
-        "type": {
-         "@path": "/ui/rtype/0"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/r2": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/view/r1"
-     },
-     "search": {
-      "@path": "/ui/rtag/0"
-     }
-    }
-   },
-   "/view/recipes": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/view/r2"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     },
-     "by": "name"
-    }
-   },
-   "/view/nRecipes": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/recipes"
-     }
-    }
-   },
-   "/view/noRecipes": {
-    "@call": "eq",
-    "args": {
-     "a": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/recipes"
-       }
-      }
-     },
-     "b": 0
-    }
-   },
-   "/view/pickRecipes": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/recipes"
-       },
-       "search": {
-        "@path": "/ui/pq"
-       }
-      }
-     },
-     "by": "name"
-    }
-   },
-   "/view/favs": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/recipes"
-     },
-     "where": {
-      "fav": true
-     }
-    }
-   },
-   "/view/units": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/units/0"
-       }
-      }
-     },
-     "then": {
-      "@path": "/settings/units"
-     },
-     "else": {
-      "@path": "/ui/units/0"
-     }
-    }
-   },
-   "/view/scale": {
-    "@call": "div",
-    "args": {
-     "a": {
-      "@path": "/ui/serves"
-     },
-     "b": {
-      "@path": "/sel/servings"
-     }
-    }
-   },
-   "/view/photoRows": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/recipes"
-     },
-     "where": {
-      "id": {
-       "@path": "/sel/id"
-      },
-      "hasPhoto": true
-     }
-    }
-   },
-   "/view/nut": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@path": "/settings/showNutrition"
-     },
-     "then": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/recipes"
-       },
-       "where": {
-        "id": {
-         "@path": "/sel/id"
-        }
-       }
-      }
-     },
-     "else": []
-    }
-   },
-   "/view/totKcal": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "mul",
-      "args": {
-       "a": {
-        "@path": "/sel/kcal"
-       },
-       "b": {
-        "@path": "/ui/serves"
-       }
-      }
-     },
-     "digits": 0
-    }
-   },
-   "/view/nSteps": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/sel/steps"
-     }
-    }
-   },
-   "/view/cur": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sel/steps"
-       },
-       "where": {
-        "n": {
-         "@path": "/ui/step"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/curTimer": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/sel/steps"
-     },
-     "where": {
-      "n": {
-       "@path": "/ui/step"
-      }
-     },
-     "above": {
-      "mins": 0
-     }
-    }
-   },
-   "/view/lastStep": {
-    "@call": "eq",
-    "args": {
-     "a": {
-      "@path": "/ui/step"
-     },
-     "b": {
-      "@path": "/view/nSteps"
-     }
-    }
-   },
-   "/view/planRecipe": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/recipes"
-       },
-       "where": {
-        "id": {
-         "@path": "/ui/prid"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/planned": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/prid"
-       }
-      }
-     },
-     "then": [],
-     "else": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/recipes"
-       },
-       "where": {
-        "id": {
-         "@path": "/ui/prid"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/pdateLabel": {
-    "@call": "formatDate",
-    "args": {
-     "value": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/pdate"
-         }
-        }
-       },
-       "then": {
-        "@call": "today",
-        "args": {}
-       },
-       "else": {
-        "@path": "/ui/pdate"
-       }
-      }
-     },
-     "format": "EEEE, MMM d"
-    }
-   },
-   "/view/shop": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "by": "aisle"
-    }
-   },
-   "/view/toBuy": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/bought": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "where": {
-      "done": true
-     }
-    }
-   },
-   "/view/nBuy": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/view/toBuy"
-       }
-      }
-     },
-     "b": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/view/grTodo"
-       }
-      }
-     }
-    }
-   },
-   "/view/nBought": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/bought"
-     }
-    }
-   },
-   "/view/nShop": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/shopping"
-     }
-    }
-   },
-   "/view/buyLines": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/view/toBuy"
-     },
-     "field": "name"
-    }
-   },
-   "/view/groceries": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/$apps/grocery-run/items"
-     },
-     "where": {
-      "got": false
-     }
-    }
-   },
-   "/view/soon": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/pantry"
-       },
-       "below": {
+     "pantry": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "where": {
+         "type": "string"
+        },
         "expires": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 4
-         }
+         "type": "string",
+         "format": "date"
         }
        }
       }
      },
-     "by": "expires"
-    }
-   },
-   "/view/nSoon": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/soon"
-     }
-    }
-   },
-   "/view/pantry": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/pantry"
-     },
-     "by": "name"
-    }
-   },
-   "/view/pantryNames": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/pantry"
-     },
-     "field": "name"
-    }
-   },
-   "/view/soonNames": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/view/soon"
-     },
-     "field": "name"
-    }
-   },
-   "/view/oldN": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "add",
-      "args": {
-       "a": {
-        "@call": "add",
-        "args": {
-         "a": {
-          "@call": "add",
-          "args": {
-           "a": {
-            "@call": "add",
-            "args": {
-             "a": {
-              "@call": "add",
-              "args": {
-               "a": {
-                "@call": "add",
-                "args": {
-                 "a": {
-                  "@call": "length",
-                  "args": {
-                   "value": {
-                    "@path": "/$apps/nutri-recipe-box/recipes"
-                   }
-                  }
-                 },
-                 "b": {
-                  "@call": "length",
-                  "args": {
-                   "value": {
-                    "@path": "/$apps/healthy-recipes/recipes"
-                   }
-                  }
-                 }
-                }
-               },
-               "b": {
-                "@call": "length",
-                "args": {
-                 "value": {
-                  "@path": "/$apps/nutri-meal-plan-week/meals"
-                 }
-                }
-               }
-              }
-             },
-             "b": {
-              "@call": "length",
-              "args": {
-               "value": {
-                "@path": "/$apps/weekly-menu/meals"
-               }
-              }
-             }
-            }
-           },
-           "b": {
-            "@call": "length",
-            "args": {
-             "value": {
-              "@path": "/$apps/planner-week-meals/meals"
-             }
-            }
-           }
-          }
-         },
-         "b": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/$apps/meal-prep/meals"
-           }
-          }
-         }
-        }
-       },
-       "b": {
-        "@call": "length",
-        "args": {
-         "value": {
-          "@path": "/$apps/calorie-log/foods"
-         }
+     "log": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "slot": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "slotn": {
+         "type": "number"
+        },
+        "name": {
+         "type": "string"
+        },
+        "kcal": {
+         "type": "number"
+        },
+        "protein": {
+         "type": "number"
+        },
+        "carbs": {
+         "type": "number"
+        },
+        "fat": {
+         "type": "number"
         }
        }
       }
      },
-     "b": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/$apps/nutri-food-diary/meals"
+     "foods": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "per": {
+         "type": "string"
+        },
+        "kcal": {
+         "type": "number"
+        },
+        "protein": {
+         "type": "number"
+        },
+        "carbs": {
+         "type": "number"
+        },
+        "fat": {
+         "type": "number"
+        }
        }
       }
      }
     }
    },
-   "/view/oldOffer": {
-    "@call": "and",
-    "args": {
-     "values": [
-      {
-       "@call": "not",
+   "computed": {
+    "/view/wk0": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "startOf",
        "args": {
-        "value": {
-         "@path": "/imported"
-        }
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "unit": "week"
        }
       },
-      {
-       "@call": "gt",
+      "days": {
+       "@call": "mul",
        "args": {
         "a": {
-         "@path": "/view/oldN"
+         "@path": "/ui/wk"
+        },
+        "b": 7
+       }
+      }
+     }
+    },
+    "/view/d0": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@path": "/view/wk0"
+      },
+      "days": 0
+     }
+    },
+    "/view/d1": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@path": "/view/wk0"
+      },
+      "days": 1
+     }
+    },
+    "/view/d2": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@path": "/view/wk0"
+      },
+      "days": 2
+     }
+    },
+    "/view/d3": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@path": "/view/wk0"
+      },
+      "days": 3
+     }
+    },
+    "/view/d4": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@path": "/view/wk0"
+      },
+      "days": 4
+     }
+    },
+    "/view/d5": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@path": "/view/wk0"
+      },
+      "days": 5
+     }
+    },
+    "/view/d6": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@path": "/view/wk0"
+      },
+      "days": 6
+     }
+    },
+    "/view/day0": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/d0"
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/k0": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/day0"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/day1": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/d1"
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/k1": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/day1"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/day2": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/d2"
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/k2": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/day2"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/day3": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/d3"
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/k3": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/day3"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/day4": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/d4"
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/k4": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/day4"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/day5": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/d5"
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/k5": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/day5"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/day6": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/d6"
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/k6": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/day6"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/weekMeals": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/meals"
+      },
+      "above": {
+       "date": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@path": "/view/wk0"
+         },
+         "days": -1
+        }
+       }
+      },
+      "below": {
+       "date": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@path": "/view/wk0"
+         },
+         "days": 7
+        }
+       }
+      }
+     }
+    },
+    "/view/lastWeek": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/meals"
+      },
+      "above": {
+       "date": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@path": "/view/wk0"
+         },
+         "days": -8
+        }
+       }
+      },
+      "below": {
+       "date": {
+        "@path": "/view/wk0"
+       }
+      }
+     }
+    },
+    "/view/nWeek": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/weekMeals"
+      }
+     }
+    },
+    "/view/weekLabel": {
+     "@call": "formatString",
+     "args": {
+      "value": "${formatDate(value: ${/view/d0}, format: 'MMM d')} - ${formatDate(value: ${/view/d6}, format: 'MMM d')}"
+     }
+    },
+    "/view/thisWeek": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@path": "/ui/wk"
+      },
+      "b": 0
+     }
+    },
+    "/view/today": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/ntoday": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/today"
+      }
+     }
+    },
+    "/view/eatenToday": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/leftToday": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@path": "/settings/kcal"
+      },
+      "b": {
+       "@path": "/view/eatenToday"
+      }
+     }
+    },
+    "/view/proToday": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "field": "protein"
+     }
+    },
+    "/view/carToday": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "field": "carbs"
+     }
+    },
+    "/view/fatToday": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "field": "fat"
+     }
+    },
+    "/view/ld": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": {
+       "@path": "/ui/lo"
+      }
+     }
+    },
+    "/view/ldLabel": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/lo"
         },
         "b": 0
        }
+      },
+      "then": "Today",
+      "else": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/lo"
+          },
+          "b": -1
+         }
+        },
+        "then": "Yesterday",
+        "else": {
+         "@call": "formatDate",
+         "args": {
+          "value": {
+           "@path": "/view/ld"
+          },
+          "format": "EEE, MMM d"
+         }
+        }
+       }
       }
-     ]
-    }
-   },
-   "/view/grTodo": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/$apps/grocery-run/items"
-     },
-     "where": {
-      "got": false
+     }
+    },
+    "/view/entries": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/ld"
+         }
+        }
+       }
+      },
+      "by": "slotn"
+     }
+    },
+    "/view/eaten": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/entries"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/pro": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/entries"
+      },
+      "field": "protein"
+     }
+    },
+    "/view/car": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/entries"
+      },
+      "field": "carbs"
+     }
+    },
+    "/view/fat": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/entries"
+      },
+      "field": "fat"
+     }
+    },
+    "/view/left": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@path": "/settings/kcal"
+      },
+      "b": {
+       "@path": "/view/eaten"
+      }
+     }
+    },
+    "/view/over": {
+     "@call": "lt",
+     "args": {
+      "a": {
+       "@path": "/view/left"
+      },
+      "b": 0
+     }
+    },
+    "/view/week": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "date": "date",
+      "field": "kcal",
+      "days": 7
+     }
+    },
+    "/view/avg": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "div",
+       "args": {
+        "a": {
+         "@call": "sum",
+         "args": {
+          "list": {
+           "@path": "/view/week"
+          },
+          "field": "value"
+         }
+        },
+        "b": 7
+       }
+      },
+      "digits": 0
+     }
+    },
+    "/view/nEntries": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/entries"
+      }
+     }
+    },
+    "/view/r1": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/rtype/0"
+        },
+        "b": "fav"
+       }
+      },
+      "then": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/recipes"
+        },
+        "where": {
+         "fav": true
+        }
+       }
+      },
+      "else": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/recipes"
+        },
+        "where": {
+         "type": {
+          "@path": "/ui/rtype/0"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/r2": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/r1"
+      },
+      "search": {
+       "@path": "/ui/rtag/0"
+      }
+     }
+    },
+    "/view/recipes": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/r2"
+        },
+        "search": {
+         "@path": "/ui/q"
+        }
+       }
+      },
+      "by": "name"
+     }
+    },
+    "/view/nRecipes": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/recipes"
+      }
+     }
+    },
+    "/view/noRecipes": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/recipes"
+        }
+       }
+      },
+      "b": 0
+     }
+    },
+    "/view/pickRecipes": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/recipes"
+        },
+        "search": {
+         "@path": "/ui/pq"
+        }
+       }
+      },
+      "by": "name"
+     }
+    },
+    "/view/favs": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/recipes"
+      },
+      "where": {
+       "fav": true
+      }
+     }
+    },
+    "/view/units": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/units/0"
+        }
+       }
+      },
+      "then": {
+       "@path": "/settings/units"
+      },
+      "else": {
+       "@path": "/ui/units/0"
+      }
+     }
+    },
+    "/view/scale": {
+     "@call": "div",
+     "args": {
+      "a": {
+       "@path": "/ui/serves"
+      },
+      "b": {
+       "@path": "/sel/servings"
+      }
+     }
+    },
+    "/view/photoRows": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/recipes"
+      },
+      "where": {
+       "id": {
+        "@path": "/sel/id"
+       },
+       "hasPhoto": true
+      }
+     }
+    },
+    "/view/nut": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "/settings/showNutrition"
+      },
+      "then": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/recipes"
+        },
+        "where": {
+         "id": {
+          "@path": "/sel/id"
+         }
+        }
+       }
+      },
+      "else": []
+     }
+    },
+    "/view/totKcal": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "mul",
+       "args": {
+        "a": {
+         "@path": "/sel/kcal"
+        },
+        "b": {
+         "@path": "/ui/serves"
+        }
+       }
+      },
+      "digits": 0
+     }
+    },
+    "/view/nSteps": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/sel/steps"
+      }
+     }
+    },
+    "/view/cur": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/sel/steps"
+        },
+        "where": {
+         "n": {
+          "@path": "/ui/step"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/curTimer": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/sel/steps"
+      },
+      "where": {
+       "n": {
+        "@path": "/ui/step"
+       }
+      },
+      "above": {
+       "mins": 0
+      }
+     }
+    },
+    "/view/lastStep": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@path": "/ui/step"
+      },
+      "b": {
+       "@path": "/view/nSteps"
+      }
+     }
+    },
+    "/view/planRecipe": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/recipes"
+        },
+        "where": {
+         "id": {
+          "@path": "/ui/prid"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/planned": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/prid"
+        }
+       }
+      },
+      "then": [],
+      "else": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/recipes"
+        },
+        "where": {
+         "id": {
+          "@path": "/ui/prid"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/pdateLabel": {
+     "@call": "formatDate",
+     "args": {
+      "value": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/pdate"
+          }
+         }
+        },
+        "then": {
+         "@call": "today",
+         "args": {}
+        },
+        "else": {
+         "@path": "/ui/pdate"
+        }
+       }
+      },
+      "format": "EEEE, MMM d"
+     }
+    },
+    "/view/shop": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "by": "aisle"
+     }
+    },
+    "/view/toBuy": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "done": false
+      }
+     }
+    },
+    "/view/bought": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "done": true
+      }
+     }
+    },
+    "/view/nBuy": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/toBuy"
+        }
+       }
+      },
+      "b": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/grTodo"
+        }
+       }
+      }
+     }
+    },
+    "/view/nBought": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/bought"
+      }
+     }
+    },
+    "/view/nShop": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/shopping"
+      }
+     }
+    },
+    "/view/buyLines": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/view/toBuy"
+      },
+      "field": "name"
+     }
+    },
+    "/view/groceries": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/$apps/grocery-run/items"
+      },
+      "where": {
+       "got": false
+      }
+     }
+    },
+    "/view/soon": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/pantry"
+        },
+        "below": {
+         "expires": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 4
+          }
+         }
+        }
+       }
+      },
+      "by": "expires"
+     }
+    },
+    "/view/nSoon": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/soon"
+      }
+     }
+    },
+    "/view/pantry": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/pantry"
+      },
+      "by": "name"
+     }
+    },
+    "/view/pantryNames": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/pantry"
+      },
+      "field": "name"
+     }
+    },
+    "/view/soonNames": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/view/soon"
+      },
+      "field": "name"
+     }
+    },
+    "/view/oldN": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "add",
+               "args": {
+                "a": {
+                 "@call": "add",
+                 "args": {
+                  "a": {
+                   "@call": "length",
+                   "args": {
+                    "value": {
+                     "@path": "/$apps/nutri-recipe-box/recipes"
+                    }
+                   }
+                  },
+                  "b": {
+                   "@call": "length",
+                   "args": {
+                    "value": {
+                     "@path": "/$apps/healthy-recipes/recipes"
+                    }
+                   }
+                  }
+                 }
+                },
+                "b": {
+                 "@call": "length",
+                 "args": {
+                  "value": {
+                   "@path": "/$apps/nutri-meal-plan-week/meals"
+                  }
+                 }
+                }
+               }
+              },
+              "b": {
+               "@call": "length",
+               "args": {
+                "value": {
+                 "@path": "/$apps/weekly-menu/meals"
+                }
+               }
+              }
+             }
+            },
+            "b": {
+             "@call": "length",
+             "args": {
+              "value": {
+               "@path": "/$apps/planner-week-meals/meals"
+              }
+             }
+            }
+           }
+          },
+          "b": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/$apps/meal-prep/meals"
+            }
+           }
+          }
+         }
+        },
+        "b": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/$apps/calorie-log/foods"
+          }
+         }
+        }
+       }
+      },
+      "b": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/$apps/nutri-food-diary/meals"
+        }
+       }
+      }
+     }
+    },
+    "/view/oldOffer": {
+     "@call": "and",
+     "args": {
+      "values": [
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/imported"
+         }
+        }
+       },
+       {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/oldN"
+         },
+         "b": 0
+        }
+       }
+      ]
+     }
+    },
+    "/view/grTodo": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/$apps/grocery-run/items"
+      },
+      "where": {
+       "got": false
+      }
+     }
+    },
+    "/view/grNames": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/view/grTodo"
+      },
+      "field": "name"
      }
     }
    },
-   "/view/grNames": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/view/grTodo"
+   "version": 2,
+   "migrations": {
+    "2": [
+     {
+      "op": "each",
+      "in": {
+       "@path": "/recipes"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/recipes",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "emoji": "🍽️",
+         "tags": [],
+         "protein": 0,
+         "carbs": 0,
+         "fat": 0,
+         "fav": false,
+         "rating": 0,
+         "url": "",
+         "notes": "",
+         "cooked": 0,
+         "hasPhoto": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/photo"
+             }
+            }
+           }
+          }
+         },
+         "steps": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/steps"
+             }
+            }
+           },
+           "then": [],
+           "else": [
+            {
+             "n": 1,
+             "text": {
+              "@path": "/$event/item/steps"
+             },
+             "mins": 0
+            }
+           ]
+          }
+         }
+        }
+       }
+      ]
      },
-     "field": "name"
+     {
+      "op": "each",
+      "in": {
+       "@path": "/meals"
+      },
+      "do": [
+       {
+        "op": "add",
+        "path": "/ui/hit",
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/recipes"
+            },
+            "where": {
+             "name": {
+              "@path": "/$event/item/meal"
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       {
+        "op": "merge",
+        "path": "/meals",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "name": {
+          "@path": "/$event/item/meal"
+         },
+         "date": {
+          "@call": "dayDate",
+          "args": {
+           "day": {
+            "@path": "/$event/item/day"
+           }
+          }
+         },
+         "slot": "Dinner",
+         "slotn": 3,
+         "recipe": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/hit"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@path": "/ui/hit/id"
+           }
+          }
+         },
+         "servings": 1,
+         "kcal": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/hit"
+             }
+            }
+           },
+           "then": 0,
+           "else": {
+            "@path": "/ui/hit/kcal"
+           }
+          }
+         },
+         "protein": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/hit"
+             }
+            }
+           },
+           "then": 0,
+           "else": {
+            "@path": "/ui/hit/protein"
+           }
+          }
+         },
+         "carbs": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/hit"
+             }
+            }
+           },
+           "then": 0,
+           "else": {
+            "@path": "/ui/hit/carbs"
+           }
+          }
+         },
+         "fat": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/hit"
+             }
+            }
+           },
+           "then": 0,
+           "else": {
+            "@path": "/ui/hit/fat"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "op": "each",
+      "in": {
+       "@path": "/shopping"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/shopping",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "qty": 0,
+         "unit": "",
+         "aisle": "Other",
+         "recipe": ""
+        }
+       }
+      ]
+     },
+     {
+      "op": "add",
+      "path": "/log",
+      "value": []
+     },
+     {
+      "op": "add",
+      "path": "/draft/recipe",
+      "value": {
+       "name": "",
+       "emoji": "🍽️",
+       "type": [
+        "Dinner"
+       ],
+       "tags": [],
+       "minutes": 20,
+       "servings": 2,
+       "kcal": 0,
+       "protein": 0,
+       "carbs": 0,
+       "fat": 0,
+       "photo": "",
+       "url": "",
+       "notes": "",
+       "ingredients": [],
+       "steps": []
+      }
+     },
+     {
+      "op": "add",
+      "path": "/draft/ing",
+      "value": {
+       "qty": 1,
+       "unit": [
+        ""
+       ],
+       "name": ""
+      }
+     },
+     {
+      "op": "add",
+      "path": "/draft/step",
+      "value": {
+       "text": "",
+       "mins": 0
+      }
+     },
+     {
+      "op": "add",
+      "path": "/draft/log",
+      "value": {
+       "name": "",
+       "kcal": 0,
+       "protein": 0,
+       "carbs": 0,
+       "fat": 0,
+       "slot": [
+        "Breakfast"
+       ],
+       "save": false
+      }
+     },
+     {
+      "op": "add",
+      "path": "/ui/rtag",
+      "value": [
+       ""
+      ]
+     },
+     {
+      "op": "add",
+      "path": "/ui/units",
+      "value": [
+       ""
+      ]
+     },
+     {
+      "op": "add",
+      "path": "/ui/step",
+      "value": 1
+     },
+     {
+      "op": "add",
+      "path": "/ui/timers",
+      "value": []
+     },
+     {
+      "op": "add",
+      "path": "/ui/wk",
+      "value": 0
+     },
+     {
+      "op": "add",
+      "path": "/ui/lo",
+      "value": 0
+     },
+     {
+      "op": "add",
+      "path": "/ui/lslot",
+      "value": [
+       "Breakfast"
+      ]
+     },
+     {
+      "op": "add",
+      "path": "/ui/pdate",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/pslot",
+      "value": [
+       "Dinner"
+      ]
+     },
+     {
+      "op": "add",
+      "path": "/ui/psrv",
+      "value": 1
+     },
+     {
+      "op": "add",
+      "path": "/ui/pq",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/ptext",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/pkcal",
+      "value": 0
+     },
+     {
+      "op": "add",
+      "path": "/ui/prid",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/fq",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/ffound",
+      "value": {}
+     },
+     {
+      "op": "add",
+      "path": "/ui/code",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/scanned",
+      "value": {}
+     },
+     {
+      "op": "add",
+      "path": "/ui/say",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/est",
+      "value": {}
+     },
+     {
+      "op": "add",
+      "path": "/ui/grams",
+      "value": 100
+     },
+     {
+      "op": "add",
+      "path": "/ui/imp",
+      "value": {}
+     },
+     {
+      "op": "add",
+      "path": "/ui/impText",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/impPhoto",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/impUrl",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/busy",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/page",
+      "value": {}
+     },
+     {
+      "op": "add",
+      "path": "/ui/hit",
+      "value": {}
+     },
+     {
+      "op": "add",
+      "path": "/ui/pk",
+      "value": {}
+     },
+     {
+      "op": "add",
+      "path": "/ui/rr",
+      "value": {}
+     },
+     {
+      "op": "add",
+      "path": "/ui/f",
+      "value": 1
+     },
+     {
+      "op": "add",
+      "path": "/ui/rn",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/clr",
+      "value": false
+     },
+     {
+      "op": "add",
+      "path": "/ui/idea",
+      "value": ""
+     },
+     {
+      "op": "add",
+      "path": "/ui/undo",
+      "value": {}
+     }
+    ]
+   },
+   "uses": [
+    "grocery-run/items"
+   ]
+  },
+  "triggers": {
+   "accepts": {
+    "shopping": {
+     "text": "name"
+    },
+    "pantry": {
+     "text": "name"
+    },
+    "recipes": {
+     "text": "name",
+     "url": "url"
+    },
+    "log": {
+     "text": "name"
     }
-   }
+   },
+   "schedule": [
+    {
+     "run": "dinner_nudge",
+     "rrule": "FREQ=DAILY;BYHOUR=16;BYMINUTE=30"
+    }
+   ]
   },
   "functions": {
    "amt": {
-    "params": [
-     "qty",
-     "unit",
-     "f",
-     "sys"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "qty": {},
+      "unit": {},
+      "f": {},
+      "sys": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -10376,9 +10977,12 @@
     }
    },
    "dayDate": {
-    "params": [
-     "day"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "day": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -10646,8 +11250,9 @@
   "actions": {
    "open_recipe": [
     {
-     "set": "/sel",
-     "to": {
+     "op": "add",
+     "path": "/sel",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -10660,7 +11265,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -10670,29 +11276,34 @@
      },
      "then": [
       {
-       "toast": "That recipe is not in your box any more"
+       "op": "toast",
+       "message": "That recipe is not in your box any more"
       }
      ],
      "else": [
       {
-       "set": "/ui/serves",
-       "to": {
+       "op": "add",
+       "path": "/ui/serves",
+       "value": {
         "@path": "/sel/servings"
        }
       },
       {
-       "set": "/ui/step",
-       "to": 1
+       "op": "add",
+       "path": "/ui/step",
+       "value": 1
       },
       {
-       "go": "recipe"
+       "op": "go",
+       "screen": "recipe"
       }
      ]
     }
    ],
    "open_meal": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -10707,7 +11318,8 @@
      },
      "then": [
       {
-       "call": "open_recipe",
+       "op": "call",
+       "action": "open_recipe",
        "args": {
         "id": {
          "@path": "/$event/id"
@@ -10719,7 +11331,8 @@
    ],
    "serves_less": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -10730,7 +11343,8 @@
      },
      "then": [
       {
-       "inc": "/ui/serves",
+       "op": "increment",
+       "path": "/ui/serves",
        "by": -1
       }
      ]
@@ -10738,21 +11352,24 @@
    ],
    "serves_more": [
     {
-     "inc": "/ui/serves",
+     "op": "increment",
+     "path": "/ui/serves",
      "by": 1
     }
    ],
    "serves_reset": [
     {
-     "set": "/ui/serves",
-     "to": {
+     "op": "add",
+     "path": "/ui/serves",
+     "value": {
       "@path": "/sel/servings"
      }
     }
    ],
    "fav": [
     {
-     "patch": "/recipes",
+     "op": "merge",
+     "path": "/recipes",
      "id": {
       "@path": "/$event/id"
      },
@@ -10768,12 +11385,14 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "fav_sel": [
     {
-     "patch": "/recipes",
+     "op": "merge",
+     "path": "/recipes",
      "id": {
       "@path": "/sel/id"
      },
@@ -10789,8 +11408,9 @@
      }
     },
     {
-     "set": "/sel/fav",
-     "to": {
+     "op": "add",
+     "path": "/sel/fav",
+     "value": {
       "@call": "not",
       "args": {
        "value": {
@@ -10800,12 +11420,14 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "rate": [
     {
-     "patch": "/recipes",
+     "op": "merge",
+     "path": "/recipes",
      "id": {
       "@path": "/sel/id"
      },
@@ -10816,16 +11438,18 @@
      }
     },
     {
-     "set": "/sel/rating",
-     "to": {
+     "op": "add",
+     "path": "/sel/rating",
+     "value": {
       "@path": "/$event/n"
      }
     }
    ],
    "shop_recipe": [
     {
-     "set": "/ui/rr",
-     "to": {
+     "op": "add",
+     "path": "/ui/rr",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -10838,7 +11462,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -10853,8 +11478,9 @@
      },
      "then": [
       {
-       "set": "/ui/f",
-       "to": {
+       "op": "add",
+       "path": "/ui/f",
+       "value": {
         "@call": "div",
         "args": {
          "a": {
@@ -10867,19 +11493,22 @@
        }
       },
       {
-       "set": "/ui/rn",
-       "to": {
+       "op": "add",
+       "path": "/ui/rn",
+       "value": {
         "@path": "/ui/rr/name"
        }
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/ui/rr/ingredients"
        },
        "do": [
         {
-         "set": "/ui/hit",
-         "to": {
+         "op": "add",
+         "path": "/ui/hit",
+         "value": {
           "@call": "first",
           "args": {
            "value": {
@@ -10903,7 +11532,8 @@
          }
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "isEmpty",
           "args": {
            "value": {
@@ -10913,7 +11543,8 @@
          },
          "then": [
           {
-           "add": "/shopping",
+           "op": "append",
+           "path": "/shopping",
            "item": {
             "name": {
              "@path": "/$event/item/name"
@@ -10964,7 +11595,8 @@
          ],
          "else": [
           {
-           "patch": "/shopping",
+           "op": "merge",
+           "path": "/shopping",
            "id": {
             "@path": "/ui/hit/id"
            },
@@ -11005,7 +11637,8 @@
    ],
    "recipe_to_shop": [
     {
-     "call": "shop_recipe",
+     "op": "call",
+     "action": "shop_recipe",
      "args": {
       "id": {
        "@path": "/sel/id"
@@ -11016,7 +11649,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Added ${/sel/name} to your shopping list"
@@ -11026,35 +11660,41 @@
    ],
    "recipe_to_plan": [
     {
-     "set": "/ui/pdate",
-     "to": {
+     "op": "add",
+     "path": "/ui/pdate",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/ui/prid",
-     "to": {
+     "op": "add",
+     "path": "/ui/prid",
+     "value": {
       "@path": "/sel/id"
      }
     },
     {
-     "set": "/ui/psrv",
-     "to": {
+     "op": "add",
+     "path": "/ui/psrv",
+     "value": {
       "@path": "/ui/serves"
      }
     },
     {
-     "set": "/ui/pq",
-     "to": ""
+     "op": "add",
+     "path": "/ui/pq",
+     "value": ""
     },
     {
-     "go": "plan_add"
+     "op": "go",
+     "screen": "plan_add"
     }
    ],
    "recipe_log": [
     {
-     "add": "/log",
+     "op": "append",
+     "path": "/log",
      "item": {
       "date": {
        "@call": "today",
@@ -11203,7 +11843,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Logged ${/ui/serves} serving(s) of ${/sel/name}"
@@ -11213,7 +11854,8 @@
    ],
    "share_recipe": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -11224,7 +11866,8 @@
    ],
    "print_recipe": [
     {
-     "native": "print",
+     "op": "native",
+     "name": "print",
      "args": {
       "title": {
        "@path": "/sel/name"
@@ -11240,7 +11883,8 @@
    ],
    "open_source": [
     {
-     "native": "openUrl",
+     "op": "native",
+     "name": "openUrl",
      "args": {
       "url": {
        "@path": "/sel/url"
@@ -11250,8 +11894,9 @@
    ],
    "new_recipe": [
     {
-     "set": "/draft/recipe",
-     "to": {
+     "op": "add",
+     "path": "/draft/recipe",
+     "value": {
       "name": "",
       "emoji": "🍽️",
       "type": [
@@ -11274,8 +11919,9 @@
      }
     },
     {
-     "set": "/draft/ing",
-     "to": {
+     "op": "add",
+     "path": "/draft/ing",
+     "value": {
       "qty": 1,
       "unit": [
        ""
@@ -11284,48 +11930,56 @@
      }
     },
     {
-     "set": "/draft/step",
-     "to": {
+     "op": "add",
+     "path": "/draft/step",
+     "value": {
       "text": "",
       "mins": 0
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "edit_recipe": [
     {
-     "set": "/draft/recipe",
-     "to": {
+     "op": "add",
+     "path": "/draft/recipe",
+     "value": {
       "@path": "/sel"
      }
     },
     {
-     "set": "/draft/recipe/type",
-     "to": [
+     "op": "add",
+     "path": "/draft/recipe/type",
+     "value": [
       {
        "@path": "/sel/type"
       }
      ]
     },
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/sel/id"
      }
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "recipe_photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -11334,7 +11988,8 @@
    ],
    "add_ing": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11344,12 +11999,14 @@
      },
      "then": [
       {
-       "toast": "Name the ingredient"
+       "op": "toast",
+       "message": "Name the ingredient"
       }
      ],
      "else": [
       {
-       "add": "/draft/recipe/ingredients",
+       "op": "append",
+       "path": "/draft/recipe/ingredients",
        "item": {
         "qty": {
          "@path": "/draft/ing/qty"
@@ -11369,19 +12026,22 @@
        }
       },
       {
-       "set": "/draft/ing/name",
-       "to": ""
+       "op": "add",
+       "path": "/draft/ing/name",
+       "value": ""
       },
       {
-       "set": "/draft/ing/qty",
-       "to": 1
+       "op": "add",
+       "path": "/draft/ing/qty",
+       "value": 1
       }
      ]
     }
    ],
    "drop_ing": [
     {
-     "remove": "/draft/recipe/ingredients",
+     "op": "remove-item",
+     "path": "/draft/recipe/ingredients",
      "id": {
       "@path": "/$event/id"
      }
@@ -11389,7 +12049,8 @@
    ],
    "add_step": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11399,12 +12060,14 @@
      },
      "then": [
       {
-       "toast": "Write the step first"
+       "op": "toast",
+       "message": "Write the step first"
       }
      ],
      "else": [
       {
-       "add": "/draft/recipe/steps",
+       "op": "append",
+       "path": "/draft/recipe/steps",
        "item": {
         "n": {
          "@call": "add",
@@ -11429,8 +12092,9 @@
        }
       },
       {
-       "set": "/draft/step",
-       "to": {
+       "op": "add",
+       "path": "/draft/step",
+       "value": {
         "text": "",
         "mins": 0
        }
@@ -11440,18 +12104,21 @@
    ],
    "drop_step": [
     {
-     "remove": "/draft/recipe/steps",
+     "op": "remove-item",
+     "path": "/draft/recipe/steps",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/draft/recipe/steps"
      },
      "do": [
       {
-       "patch": "/draft/recipe/steps",
+       "op": "merge",
+       "path": "/draft/recipe/steps",
        "id": {
         "@path": "/$event/item/id"
        },
@@ -11472,7 +12139,8 @@
    ],
    "save_recipe": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11482,12 +12150,14 @@
      },
      "then": [
       {
-       "toast": "Name the recipe"
+       "op": "toast",
+       "message": "Name the recipe"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -11497,7 +12167,8 @@
        },
        "then": [
         {
-         "add": "/recipes",
+         "op": "append",
+         "path": "/recipes",
          "item": {
           "name": {
            "@path": "/draft/recipe/name"
@@ -11569,15 +12240,18 @@
          "top": true
         },
         {
-         "toast": "Saved to your recipes"
+         "op": "toast",
+         "message": "Saved to your recipes"
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         }
        ],
        "else": [
         {
-         "patch": "/recipes",
+         "op": "merge",
+         "path": "/recipes",
          "id": {
           "@path": "/ui/editing"
          },
@@ -11648,8 +12322,9 @@
          }
         },
         {
-         "set": "/sel",
-         "to": {
+         "op": "add",
+         "path": "/sel",
+         "value": {
           "@call": "find",
           "args": {
            "list": {
@@ -11662,10 +12337,12 @@
          }
         },
         {
-         "toast": "Recipe updated"
+         "op": "toast",
+         "message": "Recipe updated"
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         }
        ]
       }
@@ -11674,7 +12351,8 @@
    ],
    "dup_recipe": [
     {
-     "add": "/recipes",
+     "op": "append",
+     "path": "/recipes",
      "item": {
       "emoji": {
        "@path": "/sel/emoji"
@@ -11734,70 +12412,84 @@
      "top": true
     },
     {
-     "toast": "Copied. Find it in your recipes"
+     "op": "toast",
+     "message": "Copied. Find it in your recipes"
     }
    ],
    "delete_recipe": [
     {
-     "set": "/ui/undo",
-     "to": {
+     "op": "add",
+     "path": "/ui/undo",
+     "value": {
       "@path": "/sel"
      }
     },
     {
-     "remove": "/recipes",
+     "op": "remove-item",
+     "path": "/recipes",
      "id": {
       "@path": "/sel/id"
      }
     },
     {
-     "toast": "Recipe removed. Undo is on the Recipes tab."
+     "op": "toast",
+     "message": "Recipe removed. Undo is on the Recipes tab."
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "undo_delete": [
     {
-     "add": "/recipes",
+     "op": "append",
+     "path": "/recipes",
      "item": {
       "@path": "/ui/undo"
      }
     },
     {
-     "set": "/ui/undo",
-     "to": {}
+     "op": "add",
+     "path": "/ui/undo",
+     "value": {}
     },
     {
-     "toast": "Recipe restored"
+     "op": "toast",
+     "message": "Recipe restored"
     }
    ],
    "cook_start": [
     {
-     "set": "/ui/step",
-     "to": 1
+     "op": "add",
+     "path": "/ui/step",
+     "value": 1
     },
     {
-     "reset": "/ui/timers"
+     "op": "reset",
+     "path": "/ui/timers"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/settings/screenOn"
      },
      "then": [
       {
-       "native": "awake"
+       "op": "native",
+       "name": "awake"
       }
      ]
     },
     {
-     "go": "cook"
+     "op": "go",
+     "screen": "cook"
     }
    ],
    "cook_meal": [
     {
-     "set": "/sel",
-     "to": {
+     "op": "add",
+     "path": "/sel",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -11810,7 +12502,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -11820,18 +12513,21 @@
      },
      "then": [
       {
-       "toast": "That recipe is not in your box any more"
+       "op": "toast",
+       "message": "That recipe is not in your box any more"
       }
      ],
      "else": [
       {
-       "set": "/ui/serves",
-       "to": {
+       "op": "add",
+       "path": "/ui/serves",
+       "value": {
         "@path": "/$event/servings"
        }
       },
       {
-       "call": "cook_start",
+       "op": "call",
+       "action": "cook_start",
        "args": {}
       }
      ]
@@ -11839,7 +12535,8 @@
    ],
    "cook_next": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "lt",
       "args": {
        "a": {
@@ -11852,13 +12549,15 @@
      },
      "then": [
       {
-       "inc": "/ui/step",
+       "op": "increment",
+       "path": "/ui/step",
        "by": 1
       }
      ],
      "else": [
       {
-       "call": "cook_finish",
+       "op": "call",
+       "action": "cook_finish",
        "args": {}
       }
      ]
@@ -11866,7 +12565,8 @@
    ],
    "cook_prev": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -11877,7 +12577,8 @@
      },
      "then": [
       {
-       "inc": "/ui/step",
+       "op": "increment",
+       "path": "/ui/step",
        "by": -1
       }
      ]
@@ -11885,11 +12586,13 @@
    ],
    "cook_finish": [
     {
-     "native": "awake",
+     "op": "native",
+     "name": "awake",
      "args": false
     },
     {
-     "patch": "/recipes",
+     "op": "merge",
+     "path": "/recipes",
      "id": {
       "@path": "/sel/id"
      },
@@ -11906,8 +12609,9 @@
      }
     },
     {
-     "set": "/sel/cooked",
-     "to": {
+     "op": "add",
+     "path": "/sel/cooked",
+     "value": {
       "@call": "add",
       "args": {
        "a": {
@@ -11918,24 +12622,29 @@
      }
     },
     {
-     "toast": "Enjoy your meal"
+     "op": "toast",
+     "message": "Enjoy your meal"
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "cook_exit": [
     {
-     "native": "awake",
+     "op": "native",
+     "name": "awake",
      "args": false
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "timer_start": [
     {
-     "add": "/ui/timers",
+     "op": "append",
+     "path": "/ui/timers",
      "item": {
       "label": {
        "@path": "/$event/label"
@@ -11960,12 +12669,14 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/settings/timerNotify"
      },
      "then": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": {
          "@call": "formatString",
@@ -11995,12 +12706,14 @@
      ]
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "timer_stop": [
     {
-     "remove": "/ui/timers",
+     "op": "remove-item",
+     "path": "/ui/timers",
      "id": {
       "@path": "/$event/id"
      }
@@ -12008,10 +12721,12 @@
    ],
    "timer_done": [
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "${/$event/label}: time is up"
@@ -12021,80 +12736,95 @@
    ],
    "wk_prev": [
     {
-     "inc": "/ui/wk",
+     "op": "increment",
+     "path": "/ui/wk",
      "by": -1
     },
     {
-     "set": "/ui/clr",
-     "to": false
+     "op": "add",
+     "path": "/ui/clr",
+     "value": false
     }
    ],
    "wk_next": [
     {
-     "inc": "/ui/wk",
+     "op": "increment",
+     "path": "/ui/wk",
      "by": 1
     },
     {
-     "set": "/ui/clr",
-     "to": false
+     "op": "add",
+     "path": "/ui/clr",
+     "value": false
     }
    ],
    "wk_now": [
     {
-     "set": "/ui/wk",
-     "to": 0
+     "op": "add",
+     "path": "/ui/wk",
+     "value": 0
     },
     {
-     "set": "/ui/clr",
-     "to": false
+     "op": "add",
+     "path": "/ui/clr",
+     "value": false
     }
    ],
    "plan_open": [
     {
-     "set": "/ui/pdate",
-     "to": {
+     "op": "add",
+     "path": "/ui/pdate",
+     "value": {
       "@path": "/$event/date"
      }
     },
     {
-     "set": "/ui/prid",
-     "to": ""
+     "op": "add",
+     "path": "/ui/prid",
+     "value": ""
     },
     {
-     "set": "/ui/ptext",
-     "to": ""
+     "op": "add",
+     "path": "/ui/ptext",
+     "value": ""
     },
     {
-     "set": "/ui/pq",
-     "to": ""
+     "op": "add",
+     "path": "/ui/pq",
+     "value": ""
     },
     {
-     "set": "/ui/psrv",
-     "to": {
+     "op": "add",
+     "path": "/ui/psrv",
+     "value": {
       "@path": "/settings/servings"
      }
     },
     {
-     "go": "plan_add"
+     "op": "go",
+     "screen": "plan_add"
     }
    ],
    "plan_pick": [
     {
-     "set": "/ui/prid",
-     "to": {
+     "op": "add",
+     "path": "/ui/prid",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/ui/psrv",
-     "to": {
+     "op": "add",
+     "path": "/ui/psrv",
+     "value": {
       "@path": "/settings/servings"
      }
     }
    ],
    "psrv_less": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -12105,7 +12835,8 @@
      },
      "then": [
       {
-       "inc": "/ui/psrv",
+       "op": "increment",
+       "path": "/ui/psrv",
        "by": -1
       }
      ]
@@ -12113,13 +12844,15 @@
    ],
    "psrv_more": [
     {
-     "inc": "/ui/psrv",
+     "op": "increment",
+     "path": "/ui/psrv",
      "by": 1
     }
    ],
    "plan_save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -12134,7 +12867,8 @@
      },
      "then": [
       {
-       "add": "/meals",
+       "op": "append",
+       "path": "/meals",
        "item": {
         "date": {
          "@call": "if",
@@ -12305,19 +13039,23 @@
        }
       },
       {
-       "set": "/ui/prid",
-       "to": ""
+       "op": "add",
+       "path": "/ui/prid",
+       "value": ""
       },
       {
-       "toast": "Added to your plan"
+       "op": "toast",
+       "message": "Added to your plan"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -12327,12 +13065,14 @@
        },
        "then": [
         {
-         "toast": "Pick a recipe or type a meal"
+         "op": "toast",
+         "message": "Pick a recipe or type a meal"
         }
        ],
        "else": [
         {
-         "add": "/meals",
+         "op": "append",
+         "path": "/meals",
          "item": {
           "date": {
            "@call": "if",
@@ -12437,18 +13177,22 @@
          }
         },
         {
-         "set": "/ui/ptext",
-         "to": ""
+         "op": "add",
+         "path": "/ui/ptext",
+         "value": ""
         },
         {
-         "set": "/ui/pkcal",
-         "to": 0
+         "op": "add",
+         "path": "/ui/pkcal",
+         "value": 0
         },
         {
-         "toast": "Added to your plan"
+         "op": "toast",
+         "message": "Added to your plan"
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         }
        ]
       }
@@ -12457,7 +13201,8 @@
    ],
    "del_meal": [
     {
-     "remove": "/meals",
+     "op": "remove-item",
+     "path": "/meals",
      "id": {
       "@path": "/$event/id"
      }
@@ -12465,7 +13210,8 @@
    ],
    "plan_fill": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@call": "range",
       "args": {
        "n": 7
@@ -12473,8 +13219,9 @@
      },
      "do": [
       {
-       "set": "/ui/hit",
-       "to": {
+       "op": "add",
+       "path": "/ui/hit",
+       "value": {
         "@call": "filter",
         "args": {
          "list": {
@@ -12498,8 +13245,9 @@
        }
       },
       {
-       "set": "/ui/pk",
-       "to": {
+       "op": "add",
+       "path": "/ui/pk",
+       "value": {
         "@call": "pick",
         "args": {
          "list": {
@@ -12517,7 +13265,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -12547,7 +13296,8 @@
        },
        "then": [
         {
-         "add": "/meals",
+         "op": "append",
+         "path": "/meals",
          "item": {
           "date": {
            "@call": "addDays",
@@ -12646,17 +13396,20 @@
      ]
     },
     {
-     "toast": "Filled the empty dinners"
+     "op": "toast",
+     "message": "Filled the empty dinners"
     }
    ],
    "plan_copy": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/lastWeek"
      },
      "do": [
       {
-       "add": "/meals",
+       "op": "append",
+       "path": "/meals",
        "item": {
         "date": {
          "@call": "addDays",
@@ -12699,29 +13452,34 @@
      ]
     },
     {
-     "toast": "Copied last week's meals here"
+     "op": "toast",
+     "message": "Copied last week's meals here"
     }
    ],
    "plan_clear_ask": [
     {
-     "set": "/ui/clr",
-     "to": true
+     "op": "add",
+     "path": "/ui/clr",
+     "value": true
     }
    ],
    "plan_clear_no": [
     {
-     "set": "/ui/clr",
-     "to": false
+     "op": "add",
+     "path": "/ui/clr",
+     "value": false
     }
    ],
    "plan_clear": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/weekMeals"
      },
      "do": [
       {
-       "remove": "/meals",
+       "op": "remove-item",
+       "path": "/meals",
        "id": {
         "@path": "/$event/item/id"
        }
@@ -12729,21 +13487,25 @@
      ]
     },
     {
-     "set": "/ui/clr",
-     "to": false
+     "op": "add",
+     "path": "/ui/clr",
+     "value": false
     },
     {
-     "toast": "Week cleared"
+     "op": "toast",
+     "message": "Week cleared"
     }
    ],
    "plan_to_shop": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/weekMeals"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -12758,7 +13520,8 @@
        },
        "then": [
         {
-         "call": "shop_recipe",
+         "op": "call",
+         "action": "shop_recipe",
          "args": {
           "id": {
            "@path": "/$event/item/recipe"
@@ -12773,12 +13536,14 @@
      ]
     },
     {
-     "toast": "Shopping list built from this week's plan"
+     "op": "toast",
+     "message": "Shopping list built from this week's plan"
     }
    ],
    "log_meal": [
     {
-     "add": "/log",
+     "op": "append",
+     "path": "/log",
      "item": {
       "date": {
        "@call": "today",
@@ -12851,7 +13616,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Logged ${/$event/name}"
@@ -12861,7 +13627,8 @@
    ],
    "add_shop": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -12872,7 +13639,8 @@
      "then": [],
      "else": [
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "item": {
         "name": {
          "@path": "/draft/shop"
@@ -12886,15 +13654,17 @@
        "top": true
       },
       {
-       "set": "/draft/shop",
-       "to": ""
+       "op": "add",
+       "path": "/draft/shop",
+       "value": ""
       }
      ]
     }
    ],
    "del_shop": [
     {
-     "remove": "/shopping",
+     "op": "remove-item",
+     "path": "/shopping",
      "id": {
       "@path": "/$event/id"
      }
@@ -12902,23 +13672,27 @@
    ],
    "clear_bought": [
     {
-     "set": "/shopping",
-     "to": {
+     "op": "add",
+     "path": "/shopping",
+     "value": {
       "@path": "/view/toBuy"
      }
     },
     {
-     "toast": "Cleared what you bought"
+     "op": "toast",
+     "message": "Cleared what you bought"
     }
    ],
    "stock_bought": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/bought"
      },
      "do": [
       {
-       "add": "/pantry",
+       "op": "append",
+       "path": "/pantry",
        "item": {
         "name": {
          "@path": "/$event/item/name"
@@ -12940,7 +13714,8 @@
      ]
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Put away ${length(value: ${/view/bought})} items"
@@ -12948,15 +13723,17 @@
      }
     },
     {
-     "set": "/shopping",
-     "to": {
+     "op": "add",
+     "path": "/shopping",
+     "value": {
       "@path": "/view/toBuy"
      }
     }
    ],
    "share_list": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -12967,7 +13744,8 @@
    ],
    "add_item": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -12977,12 +13755,14 @@
      },
      "then": [
       {
-       "toast": "What is it called?"
+       "op": "toast",
+       "message": "What is it called?"
       }
      ],
      "else": [
       {
-       "add": "/pantry",
+       "op": "append",
+       "path": "/pantry",
        "item": {
         "name": {
          "@path": "/draft/item/name"
@@ -12999,7 +13779,8 @@
        }
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "${/draft/item/name} is in the ${/draft/item/where/0}"
@@ -13007,17 +13788,20 @@
        }
       },
       {
-       "reset": "/draft/item"
+       "op": "reset",
+       "path": "/draft/item"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "use_item": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "lt",
       "args": {
        "a": {
@@ -13028,13 +13812,15 @@
      },
      "then": [
       {
-       "remove": "/pantry",
+       "op": "remove-item",
+       "path": "/pantry",
        "id": {
         "@path": "/$event/id"
        }
       },
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "item": {
         "name": {
          "@path": "/$event/name"
@@ -13048,7 +13834,8 @@
        "top": true
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Out of ${/$event/name}: added to shopping"
@@ -13058,7 +13845,8 @@
      ],
      "else": [
       {
-       "patch": "/pantry",
+       "op": "merge",
+       "path": "/pantry",
        "id": {
         "@path": "/$event/id"
        },
@@ -13079,7 +13867,8 @@
    ],
    "delete_item": [
     {
-     "remove": "/pantry",
+     "op": "remove-item",
+     "path": "/pantry",
      "id": {
       "@path": "/$event/id"
      }
@@ -13087,13 +13876,15 @@
    ],
    "lo_prev": [
     {
-     "inc": "/ui/lo",
+     "op": "increment",
+     "path": "/ui/lo",
      "by": -1
     }
    ],
    "lo_next": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "lt",
       "args": {
        "a": {
@@ -13104,7 +13895,8 @@
      },
      "then": [
       {
-       "inc": "/ui/lo",
+       "op": "increment",
+       "path": "/ui/lo",
        "by": 1
       }
      ]
@@ -13112,14 +13904,16 @@
    ],
    "lo_today": [
     {
-     "set": "/ui/lo",
-     "to": 0
+     "op": "add",
+     "path": "/ui/lo",
+     "value": 0
     }
    ],
    "log_open": [
     {
-     "set": "/draft/log",
-     "to": {
+     "op": "add",
+     "path": "/draft/log",
+     "value": {
       "name": "",
       "kcal": 0,
       "protein": 0,
@@ -13132,24 +13926,29 @@
      }
     },
     {
-     "set": "/ui/ffound",
-     "to": {}
+     "op": "add",
+     "path": "/ui/ffound",
+     "value": {}
     },
     {
-     "set": "/ui/scanned",
-     "to": {}
+     "op": "add",
+     "path": "/ui/scanned",
+     "value": {}
     },
     {
-     "set": "/ui/est",
-     "to": {}
+     "op": "add",
+     "path": "/ui/est",
+     "value": {}
     },
     {
-     "go": "log_add"
+     "op": "go",
+     "screen": "log_add"
     }
    ],
    "log_save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13159,12 +13958,14 @@
      },
      "then": [
       {
-       "toast": "What did you eat?"
+       "op": "toast",
+       "message": "What did you eat?"
       }
      ],
      "else": [
       {
-       "add": "/log",
+       "op": "append",
+       "path": "/log",
        "item": {
         "date": {
          "@path": "/view/ld"
@@ -13256,12 +14057,14 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/draft/log/save"
        },
        "then": [
         {
-         "add": "/foods",
+         "op": "append",
+         "path": "/foods",
          "item": {
           "name": {
            "@path": "/draft/log/name"
@@ -13284,13 +14087,15 @@
        ]
       },
       {
-       "set": "/ui/lslot",
-       "to": {
+       "op": "add",
+       "path": "/ui/lslot",
+       "value": {
         "@path": "/draft/log/slot"
        }
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Logged ${/draft/log/name}"
@@ -13298,14 +14103,16 @@
        }
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "log_food": [
     {
-     "add": "/log",
+     "op": "append",
+     "path": "/log",
      "item": {
       "date": {
        "@path": "/view/ld"
@@ -13397,10 +14204,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Logged ${/$event/name}"
@@ -13410,7 +14219,8 @@
    ],
    "del_log": [
     {
-     "remove": "/log",
+     "op": "remove-item",
+     "path": "/log",
      "id": {
       "@path": "/$event/id"
      }
@@ -13418,7 +14228,8 @@
    ],
    "del_food": [
     {
-     "remove": "/foods",
+     "op": "remove-item",
+     "path": "/foods",
      "id": {
       "@path": "/$event/id"
      }
@@ -13426,7 +14237,8 @@
    ],
    "food_search": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13436,12 +14248,14 @@
      },
      "then": [
       {
-       "toast": "Type a food to search"
+       "op": "toast",
+       "message": "Type a food to search"
       }
      ],
      "else": [
       {
-       "native": "fetch",
+       "op": "native",
+       "name": "fetch",
        "args": {
         "url": {
          "@call": "formatString",
@@ -13457,8 +14271,9 @@
    ],
    "use_found": [
     {
-     "set": "/draft/log/name",
-     "to": {
+     "op": "add",
+     "path": "/draft/log/name",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -13477,8 +14292,9 @@
      }
     },
     {
-     "set": "/draft/log/kcal",
-     "to": {
+     "op": "add",
+     "path": "/draft/log/kcal",
+     "value": {
       "@call": "round",
       "args": {
        "value": {
@@ -13503,8 +14319,9 @@
      }
     },
     {
-     "set": "/draft/log/protein",
-     "to": {
+     "op": "add",
+     "path": "/draft/log/protein",
+     "value": {
       "@call": "round",
       "args": {
        "value": {
@@ -13529,8 +14346,9 @@
      }
     },
     {
-     "set": "/draft/log/carbs",
-     "to": {
+     "op": "add",
+     "path": "/draft/log/carbs",
+     "value": {
       "@call": "round",
       "args": {
        "value": {
@@ -13555,8 +14373,9 @@
      }
     },
     {
-     "set": "/draft/log/fat",
-     "to": {
+     "op": "add",
+     "path": "/draft/log/fat",
+     "value": {
       "@call": "round",
       "args": {
        "value": {
@@ -13581,19 +14400,23 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": "Filled in: review and save"
+     "op": "toast",
+     "message": "Filled in: review and save"
     }
    ],
    "scan": [
     {
-     "native": "scan",
+     "op": "native",
+     "name": "scan",
      "into": "/ui/code"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13603,15 +14426,18 @@
      },
      "then": [
       {
-       "toast": "No barcode read"
+       "op": "toast",
+       "message": "No barcode read"
       }
      ],
      "else": [
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "native": "fetch",
+       "op": "native",
+       "name": "fetch",
        "args": {
         "url": {
          "@call": "formatString",
@@ -13627,7 +14453,8 @@
    ],
    "use_scanned": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13637,13 +14464,15 @@
      },
      "then": [
       {
-       "toast": "Scan a barcode first"
+       "op": "toast",
+       "message": "Scan a barcode first"
       }
      ],
      "else": [
       {
-       "set": "/draft/log/name",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/name",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -13662,8 +14491,9 @@
        }
       },
       {
-       "set": "/draft/log/kcal",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/kcal",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -13688,8 +14518,9 @@
        }
       },
       {
-       "set": "/draft/log/protein",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/protein",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -13714,8 +14545,9 @@
        }
       },
       {
-       "set": "/draft/log/carbs",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/carbs",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -13740,8 +14572,9 @@
        }
       },
       {
-       "set": "/draft/log/fat",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/fat",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -13766,17 +14599,20 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": "Filled in: review and save"
+       "op": "toast",
+       "message": "Filled in: review and save"
       }
      ]
     }
    ],
    "ai_est": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13786,16 +14622,19 @@
      },
      "then": [
       {
-       "toast": "Describe the meal first"
+       "op": "toast",
+       "message": "Describe the meal first"
       }
      ],
      "else": [
       {
-       "set": "/ui/est",
-       "to": {}
+       "op": "add",
+       "path": "/ui/est",
+       "value": {}
       },
       {
-       "ask": {
+       "op": "ask",
+       "prompt": {
         "@call": "formatString",
         "args": {
          "value": "Estimate the calories and macros of this meal for one person: ${/ui/say}. Answer with JSON only, like {\"food\": \"short name\", \"kcal\": 520, \"protein\": 30, \"carbs\": 55, \"fat\": 18}, numbers only for kcal, protein, carbs and fat (grams)."
@@ -13809,7 +14648,8 @@
    ],
    "ai_use": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13819,13 +14659,15 @@
      },
      "then": [
       {
-       "toast": "Tap Estimate first"
+       "op": "toast",
+       "message": "Tap Estimate first"
       }
      ],
      "else": [
       {
-       "set": "/draft/log/name",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/name",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -13846,62 +14688,74 @@
        }
       },
       {
-       "set": "/draft/log/kcal",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/kcal",
+       "value": {
         "@path": "/ui/est/kcal"
        }
       },
       {
-       "set": "/draft/log/protein",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/protein",
+       "value": {
         "@path": "/ui/est/protein"
        }
       },
       {
-       "set": "/draft/log/carbs",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/carbs",
+       "value": {
         "@path": "/ui/est/carbs"
        }
       },
       {
-       "set": "/draft/log/fat",
-       "to": {
+       "op": "add",
+       "path": "/draft/log/fat",
+       "value": {
         "@path": "/ui/est/fat"
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": "Filled in: review and save"
+       "op": "toast",
+       "message": "Filled in: review and save"
       }
      ]
     }
    ],
    "open_import": [
     {
-     "set": "/ui/imp",
-     "to": {}
+     "op": "add",
+     "path": "/ui/imp",
+     "value": {}
     },
     {
-     "set": "/ui/impText",
-     "to": ""
+     "op": "add",
+     "path": "/ui/impText",
+     "value": ""
     },
     {
-     "set": "/ui/impUrl",
-     "to": ""
+     "op": "add",
+     "path": "/ui/impUrl",
+     "value": ""
     },
     {
-     "set": "/ui/busy",
-     "to": ""
+     "op": "add",
+     "path": "/ui/busy",
+     "value": ""
     },
     {
-     "go": "import"
+     "op": "go",
+     "screen": "import"
     }
    ],
    "import_ai": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13911,20 +14765,24 @@
      },
      "then": [
       {
-       "toast": "Paste the recipe text first"
+       "op": "toast",
+       "message": "Paste the recipe text first"
       }
      ],
      "else": [
       {
-       "set": "/ui/busy",
-       "to": "Reading the recipe..."
+       "op": "add",
+       "path": "/ui/busy",
+       "value": "Reading the recipe..."
       },
       {
-       "set": "/ui/imp",
-       "to": {}
+       "op": "add",
+       "path": "/ui/imp",
+       "value": {}
       },
       {
-       "ask": {
+       "op": "ask",
+       "prompt": {
         "@call": "concat",
         "args": {
          "values": [
@@ -13939,15 +14797,17 @@
        "json": true
       },
       {
-       "set": "/ui/busy",
-       "to": ""
+       "op": "add",
+       "path": "/ui/busy",
+       "value": ""
       }
      ]
     }
    ],
    "import_use": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -13957,13 +14817,15 @@
      },
      "then": [
       {
-       "toast": "Nothing to use yet: tap Read the recipe first"
+       "op": "toast",
+       "message": "Nothing to use yet: tap Read the recipe first"
       }
      ],
      "else": [
       {
-       "set": "/draft/recipe",
-       "to": {
+       "op": "add",
+       "path": "/draft/recipe",
+       "value": {
         "name": {
          "@path": "/ui/imp/name"
         },
@@ -14048,12 +14910,14 @@
        }
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/ui/imp/ingredients"
        },
        "do": [
         {
-         "add": "/draft/recipe/ingredients",
+         "op": "append",
+         "path": "/draft/recipe/ingredients",
          "item": {
           "qty": {
            "@path": "/$event/item/qty"
@@ -14070,12 +14934,14 @@
        ]
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/ui/imp/steps"
        },
        "do": [
         {
-         "add": "/draft/recipe/steps",
+         "op": "append",
+         "path": "/draft/recipe/steps",
          "item": {
           "n": {
            "@call": "add",
@@ -14097,30 +14963,35 @@
        ]
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "set": "/draft/step",
-       "to": {
+       "op": "add",
+       "path": "/draft/step",
+       "value": {
         "text": "",
         "mins": 0
        }
       },
       {
-       "go": "edit"
+       "op": "go",
+       "screen": "edit"
       }
      ]
     }
    ],
    "import_photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {},
      "into": "/ui/impPhoto"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -14130,16 +15001,19 @@
      },
      "then": [
       {
-       "toast": "No photo picked"
+       "op": "toast",
+       "message": "No photo picked"
       }
      ],
      "else": [
       {
-       "set": "/ui/busy",
-       "to": "Reading the photo..."
+       "op": "add",
+       "path": "/ui/busy",
+       "value": "Reading the photo..."
       },
       {
-       "native": "ocr",
+       "op": "native",
+       "name": "ocr",
        "args": {
         "uri": {
          "@path": "/ui/impPhoto"
@@ -14148,11 +15022,13 @@
        "into": "/ui/impText"
       },
       {
-       "set": "/ui/busy",
-       "to": ""
+       "op": "add",
+       "path": "/ui/busy",
+       "value": ""
       },
       {
-       "call": "import_ai",
+       "op": "call",
+       "action": "import_ai",
        "args": {}
       }
      ]
@@ -14160,7 +15036,8 @@
    ],
    "import_notes": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -14170,13 +15047,15 @@
      },
      "then": [
       {
-       "toast": "Paste the recipe text first"
+       "op": "toast",
+       "message": "Paste the recipe text first"
       }
      ],
      "else": [
       {
-       "set": "/draft/recipe",
-       "to": {
+       "op": "add",
+       "path": "/draft/recipe",
+       "value": {
         "name": "",
         "emoji": "🍽️",
         "type": [
@@ -14203,25 +15082,29 @@
        }
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "set": "/draft/step",
-       "to": {
+       "op": "add",
+       "path": "/draft/step",
+       "value": {
         "text": "",
         "mins": 0
        }
       },
       {
-       "go": "edit"
+       "op": "go",
+       "screen": "edit"
       }
      ]
     }
    ],
    "find_recipes": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -14231,12 +15114,14 @@
      },
      "then": [
       {
-       "toast": "Type a dish or an ingredient"
+       "op": "toast",
+       "message": "Type a dish or an ingredient"
       }
      ],
      "else": [
       {
-       "native": "fetch",
+       "op": "native",
+       "name": "fetch",
        "args": {
         "url": {
          "@call": "formatString",
@@ -14252,7 +15137,8 @@
    ],
    "open_found": [
     {
-     "native": "openUrl",
+     "op": "native",
+     "name": "openUrl",
      "args": {
       "url": {
        "@call": "formatString",
@@ -14265,8 +15151,9 @@
    ],
    "import_found": [
     {
-     "set": "/ui/impUrl",
-     "to": {
+     "op": "add",
+     "path": "/ui/impUrl",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "https://en.wikibooks.org/wiki/${/$event/title}"
@@ -14274,18 +15161,22 @@
      }
     },
     {
-     "set": "/ui/busy",
-     "to": "Fetching the page..."
+     "op": "add",
+     "path": "/ui/busy",
+     "value": "Fetching the page..."
     },
     {
-     "set": "/ui/imp",
-     "to": {}
+     "op": "add",
+     "path": "/ui/imp",
+     "value": {}
     },
     {
-     "go": "import"
+     "op": "go",
+     "screen": "import"
     },
     {
-     "native": "fetch",
+     "op": "native",
+     "name": "fetch",
      "args": {
       "url": {
        "@call": "formatString",
@@ -14297,23 +15188,27 @@
      "into": "/ui/page"
     },
     {
-     "set": "/ui/impText",
-     "to": {
+     "op": "add",
+     "path": "/ui/impText",
+     "value": {
       "@path": "/ui/page/parse/wikitext"
      }
     },
     {
-     "call": "import_ai",
+     "op": "call",
+     "action": "import_ai",
      "args": {}
     }
    ],
    "suggest": [
     {
-     "set": "/ai/idea",
-     "to": "Thinking..."
+     "op": "add",
+     "path": "/ai/idea",
+     "value": "Thinking..."
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "My pantry: ${join(list: ${/view/pantryNames}, sep: ', ')}. Use first: ${join(list: ${/view/soonNames}, sep: ', ')}. Suggest 3 dinners I can make tonight. One line each, starting with an emoji, no intro."
@@ -14324,12 +15219,14 @@
    ],
    "dinner_nudge": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/settings/dinnerNudge"
      },
      "then": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": "What's for dinner?",
         "body": {
@@ -14349,12 +15246,14 @@
    ],
    "bring_old": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/nutri-recipe-box/recipes"
      },
      "do": [
       {
-       "add": "/recipes",
+       "op": "append",
+       "path": "/recipes",
        "item": {
         "emoji": "🍽️",
         "tags": [],
@@ -14402,13 +15301,15 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/healthy-recipes/recipes"
      },
      "do": [
       {
-       "set": "/ui/hit",
-       "to": {
+       "op": "add",
+       "path": "/ui/hit",
+       "value": {
         "@call": "filter",
         "args": {
          "list": {
@@ -14423,7 +15324,8 @@
        }
       },
       {
-       "add": "/recipes",
+       "op": "append",
+       "path": "/recipes",
        "item": {
         "emoji": "🍽️",
         "tags": [],
@@ -14513,12 +15415,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/nutri-meal-plan-week/meals"
      },
      "do": [
       {
-       "add": "/meals",
+       "op": "append",
+       "path": "/meals",
        "item": {
         "date": {
          "@path": "/$event/item/date"
@@ -14594,12 +15498,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/weekly-menu/meals"
      },
      "do": [
       {
-       "add": "/meals",
+       "op": "append",
+       "path": "/meals",
        "item": {
         "date": {
          "@path": "/$event/item/day"
@@ -14723,12 +15629,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/planner-week-meals/meals"
      },
      "do": [
       {
-       "add": "/meals",
+       "op": "append",
+       "path": "/meals",
        "item": {
         "date": {
          "@call": "dayDate",
@@ -14857,12 +15765,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/meal-prep/meals"
      },
      "do": [
       {
-       "add": "/meals",
+       "op": "append",
+       "path": "/meals",
        "item": {
         "date": {
          "@call": "dayDate",
@@ -14929,12 +15839,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/calorie-log/foods"
      },
      "do": [
       {
-       "add": "/log",
+       "op": "append",
+       "path": "/log",
        "item": {
         "date": {
          "@path": "/$event/item/date"
@@ -15064,12 +15976,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/$apps/nutri-food-diary/meals"
      },
      "do": [
       {
-       "add": "/log",
+       "op": "append",
+       "path": "/log",
        "item": {
         "date": {
          "@path": "/$event/item/date"
@@ -15193,21 +16107,16 @@
      ]
     },
     {
-     "set": "/imported",
-     "to": true
+     "op": "add",
+     "path": "/imported",
+     "value": true
     },
     {
-     "toast": "Brought your older recipes, plans and diary into Food"
+     "op": "toast",
+     "message": "Brought your older recipes, plans and diary into Food"
     }
    ]
   },
-  "schedule": [
-   {
-    "run": "dinner_nudge",
-    "every": "day",
-    "at": "16:30"
-   }
-  ],
   "widget": [
    {
     "label": "Eaten today",
@@ -15242,434 +16151,6 @@
      "value": "/view/nBuy"
     }
    ]
-  },
-  "dataVersion": 2,
-  "migrations": {
-   "2": [
-    {
-     "each": {
-      "@path": "/recipes"
-     },
-     "do": [
-      {
-       "patch": "/recipes",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "emoji": "🍽️",
-        "tags": [],
-        "protein": 0,
-        "carbs": 0,
-        "fat": 0,
-        "fav": false,
-        "rating": 0,
-        "url": "",
-        "notes": "",
-        "cooked": 0,
-        "hasPhoto": {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/photo"
-            }
-           }
-          }
-         }
-        },
-        "steps": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/$event/item/steps"
-            }
-           }
-          },
-          "then": [],
-          "else": [
-           {
-            "n": 1,
-            "text": {
-             "@path": "/$event/item/steps"
-            },
-            "mins": 0
-           }
-          ]
-         }
-        }
-       }
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/meals"
-     },
-     "do": [
-      {
-       "set": "/ui/hit",
-       "to": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/recipes"
-           },
-           "where": {
-            "name": {
-             "@path": "/$event/item/meal"
-            }
-           }
-          }
-         }
-        }
-       }
-      },
-      {
-       "patch": "/meals",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "name": {
-         "@path": "/$event/item/meal"
-        },
-        "date": {
-         "@call": "dayDate",
-         "args": {
-          "day": {
-           "@path": "/$event/item/day"
-          }
-         }
-        },
-        "slot": "Dinner",
-        "slotn": 3,
-        "recipe": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/hit"
-            }
-           }
-          },
-          "then": "",
-          "else": {
-           "@path": "/ui/hit/id"
-          }
-         }
-        },
-        "servings": 1,
-        "kcal": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/hit"
-            }
-           }
-          },
-          "then": 0,
-          "else": {
-           "@path": "/ui/hit/kcal"
-          }
-         }
-        },
-        "protein": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/hit"
-            }
-           }
-          },
-          "then": 0,
-          "else": {
-           "@path": "/ui/hit/protein"
-          }
-         }
-        },
-        "carbs": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/hit"
-            }
-           }
-          },
-          "then": 0,
-          "else": {
-           "@path": "/ui/hit/carbs"
-          }
-         }
-        },
-        "fat": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/hit"
-            }
-           }
-          },
-          "then": 0,
-          "else": {
-           "@path": "/ui/hit/fat"
-          }
-         }
-        }
-       }
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/shopping"
-     },
-     "do": [
-      {
-       "patch": "/shopping",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "qty": 0,
-        "unit": "",
-        "aisle": "Other",
-        "recipe": ""
-       }
-      }
-     ]
-    },
-    {
-     "set": "/log",
-     "to": []
-    },
-    {
-     "set": "/draft/recipe",
-     "to": {
-      "name": "",
-      "emoji": "🍽️",
-      "type": [
-       "Dinner"
-      ],
-      "tags": [],
-      "minutes": 20,
-      "servings": 2,
-      "kcal": 0,
-      "protein": 0,
-      "carbs": 0,
-      "fat": 0,
-      "photo": "",
-      "url": "",
-      "notes": "",
-      "ingredients": [],
-      "steps": []
-     }
-    },
-    {
-     "set": "/draft/ing",
-     "to": {
-      "qty": 1,
-      "unit": [
-       ""
-      ],
-      "name": ""
-     }
-    },
-    {
-     "set": "/draft/step",
-     "to": {
-      "text": "",
-      "mins": 0
-     }
-    },
-    {
-     "set": "/draft/log",
-     "to": {
-      "name": "",
-      "kcal": 0,
-      "protein": 0,
-      "carbs": 0,
-      "fat": 0,
-      "slot": [
-       "Breakfast"
-      ],
-      "save": false
-     }
-    },
-    {
-     "set": "/ui/rtag",
-     "to": [
-      ""
-     ]
-    },
-    {
-     "set": "/ui/units",
-     "to": [
-      ""
-     ]
-    },
-    {
-     "set": "/ui/step",
-     "to": 1
-    },
-    {
-     "set": "/ui/timers",
-     "to": []
-    },
-    {
-     "set": "/ui/wk",
-     "to": 0
-    },
-    {
-     "set": "/ui/lo",
-     "to": 0
-    },
-    {
-     "set": "/ui/lslot",
-     "to": [
-      "Breakfast"
-     ]
-    },
-    {
-     "set": "/ui/pdate",
-     "to": ""
-    },
-    {
-     "set": "/ui/pslot",
-     "to": [
-      "Dinner"
-     ]
-    },
-    {
-     "set": "/ui/psrv",
-     "to": 1
-    },
-    {
-     "set": "/ui/pq",
-     "to": ""
-    },
-    {
-     "set": "/ui/ptext",
-     "to": ""
-    },
-    {
-     "set": "/ui/pkcal",
-     "to": 0
-    },
-    {
-     "set": "/ui/prid",
-     "to": ""
-    },
-    {
-     "set": "/ui/fq",
-     "to": ""
-    },
-    {
-     "set": "/ui/ffound",
-     "to": {}
-    },
-    {
-     "set": "/ui/code",
-     "to": ""
-    },
-    {
-     "set": "/ui/scanned",
-     "to": {}
-    },
-    {
-     "set": "/ui/say",
-     "to": ""
-    },
-    {
-     "set": "/ui/est",
-     "to": {}
-    },
-    {
-     "set": "/ui/grams",
-     "to": 100
-    },
-    {
-     "set": "/ui/imp",
-     "to": {}
-    },
-    {
-     "set": "/ui/impText",
-     "to": ""
-    },
-    {
-     "set": "/ui/impPhoto",
-     "to": ""
-    },
-    {
-     "set": "/ui/impUrl",
-     "to": ""
-    },
-    {
-     "set": "/ui/busy",
-     "to": ""
-    },
-    {
-     "set": "/ui/page",
-     "to": {}
-    },
-    {
-     "set": "/ui/hit",
-     "to": {}
-    },
-    {
-     "set": "/ui/pk",
-     "to": {}
-    },
-    {
-     "set": "/ui/rr",
-     "to": {}
-    },
-    {
-     "set": "/ui/f",
-     "to": 1
-    },
-    {
-     "set": "/ui/rn",
-     "to": ""
-    },
-    {
-     "set": "/ui/clr",
-     "to": false
-    },
-    {
-     "set": "/ui/idea",
-     "to": ""
-    },
-    {
-     "set": "/ui/undo",
-     "to": {}
-    }
-   ]
-  },
-  "uses": [
-   "grocery-run/items"
-  ]
+  }
  }
 }

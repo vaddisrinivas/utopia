@@ -2,6 +2,8 @@
 // `npx tsx scripts/infer-lists.mts` prints what it would do; `--write` writes the files back in their own style.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { initialData, lint, typeOf, type Shape, type UtopiaPackage } from "../src/utopia/package";
+import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
+import { styled } from "./lib/style";
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 /** The shape all items agree on, or why there is none. "" fits any string type; a field mixing links and pictures is a url. */
@@ -28,13 +30,12 @@ function infer(items: unknown[]): Shape | string {
 }
 
 // Each file is written as it was read: compact, or one-space indent (the hand-made apps).
-const styles = [(v: unknown) => JSON.stringify(v), (v: unknown) => JSON.stringify(v, null, 1)];
 
 const write = process.argv.includes("--write"), why: Record<string, string[]> = {}, apps: Record<string, number> = {};
 let lists = 0, changed = 0;
 const count = (o: Record<string, number>, k: string) => void (o[k] = (o[k] ?? 0) + 1);
 for (const file of readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort()) {
-  const text = readFileSync(`apps/${file}`, "utf8"), pkg = JSON.parse(text) as UtopiaPackage, nl = text.endsWith("\n") ? "\n" : "";
+  const text = readFileSync(`apps/${file}`, "utf8"), was = JSON.parse(text), pkg = v2to1(was) as unknown as UtopiaPackage;
   if (pkg.utopia.lists) { count(apps, "already declares lists"); continue; }
   const found: Record<string, Shape> = {};
   for (const [key, v] of Object.entries(initialData(pkg))) {
@@ -44,14 +45,12 @@ for (const file of readdirSync("apps").filter((f) => f.endsWith(".utopia.json"))
     else found[key] = shape;
   }
   if (!Object.keys(found).length) { count(apps, "no list with one clear shape"); continue; }
-  const style = styles.find((s) => s(pkg) + nl === text);
-  if (!style) { count(apps, "written in a style this can't reproduce"); continue; }
   pkg.utopia.lists = found;
   const off = lint(pkg).filter((w) => w.startsWith("lists "));
   if (off.length) throw new Error(`${file}: ${off.join("; ")}`); // inferred from these very items, so they must fit
   lists += Object.keys(found).length;
   changed++;
-  if (write) writeFileSync(`apps/${file}`, style(pkg) + nl);
+  if (write) writeFileSync(`apps/${file}`, styled(text, was, v1to2(pkg as never)));
 }
 console.log(`${write ? "declared" : "would declare"} ${lists} lists in ${changed} apps`);
 console.log("apps left as they are:", apps);

@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import type { UtopiaPackage } from "../../src/utopia/package";
+import { v2to1 } from "../../packages/spec/src/v1to2";
 import { withPresets, type Preset } from "../../src/utopia/presets";
 
 /** The catalog as files: apps/*.utopia.json and apps/presets/*.preset.json, so tools and tests see presets expanded (id, file name, package). */
@@ -11,6 +12,11 @@ export const KINDS = ["apps", "games"] as const;
 export type Kind = (typeof KINDS)[number];
 /** Every app and game file, as `apps/<id>.utopia.json` and `games/<id>.utopia.json`: what a check over "the catalog" walks. */
 export const appFiles = (): string[] => KINDS.flatMap((k) => fullFiles(k).map((f) => `${k}/${f.id}.utopia.json`));
-/** Every app and game, sorted by id: the full files and the presets, expanded. */
-export const catalogApps = (kinds: readonly Kind[] = KINDS): UtopiaPackage[] =>
+/** Every app and game as spec 2 files, sorted by id: the full files and the presets, expanded. */
+export const catalogV2 = (kinds: readonly Kind[] = KINDS): UtopiaPackage[] =>
   kinds.flatMap((dir) => withPresets(fullFiles(dir).map((f) => f.pkg), presetFiles(`${dir}/presets`).map((p) => p.preset))).sort((a, b) => (a.utopia.id < b.utopia.id ? -1 : 1));
+/** A spec 2 file as the runtime holds it (what parsePackage returns, without the check). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const compile = (v2: unknown): UtopiaPackage & any => v2to1(v2 as Record<string, unknown>) as unknown as UtopiaPackage;
+/** The same apps compiled, for tools and tests that read lists, actions and so on. */
+export const catalogApps = (kinds: readonly Kind[] = KINDS): UtopiaPackage[] => catalogV2(kinds).map(compile);

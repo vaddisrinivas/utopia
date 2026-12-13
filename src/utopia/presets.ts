@@ -1,6 +1,7 @@
 import type { UtopiaPackage } from "./package";
+import { v1to2 } from "../../packages/spec/src/v1to2";
 
-// A preset is an app that is another app with changes: `{ "extends": "<base id>", "patch": [ ...JSON Patch ops ] }`, stored as apps/presets/<id>.preset.json.
+// A preset is a spec 2 app that is another app with changes: `{ "extends": "<base id>", "patch": [ ...JSON Patch ops ] }`, stored as apps/presets/<id>.preset.json.
 // The catalog expands it to the full file at load, so Discover, install, links, shares, sync and packs see the same app id and file as before:
 // merging near-duplicates this way loses nothing, and an installed copy keeps its data because the id and the shape do not move.
 // Only `replace`, `add` and `remove` are used (RFC 6902 paths); arrays are patched by index.
@@ -74,7 +75,8 @@ const swapped = <T,>(v: T, swap: [string, string][]): T =>
   swap.length ? (JSON.parse(JSON.stringify(v), (_, x) => (typeof x === "string" ? swap.reduce((t, [a, b]) => t.split(a).join(b), x) : x)) as T) : v;
 
 /** The preset that turns `base` into `variant` (its `utopia.id` is in the patch, so the expanded app answers to the variant's own id). */
-export const presetOf = (base: UtopiaPackage, variant: UtopiaPackage): Preset => {
+export const presetOf = (base1: UtopiaPackage, variant1: UtopiaPackage): Preset => {
+  const base = v1to2(base1 as never) as unknown as UtopiaPackage, variant = v1to2(variant1 as never) as unknown as UtopiaPackage; // presets patch spec 2 files (a forge builds v1 in memory)
   const pairs: [string, string][] = [[base.utopia.id, variant.utopia.id], [base.description, variant.description], [base.name, variant.name], [base.utopia.icon ?? "", variant.utopia.icon ?? ""]];
   const swap = pairs.filter(([a, b]) => a && a !== b && !pairs.some(([c]) => c !== a && c.includes(a))).sort(([a], [b]) => b.length - a.length); // a word inside another swapped word is left to it
   return { extends: base.utopia.id, ...(swap.length ? { swap } : {}), patch: diff(swapped(base, swap), variant) };

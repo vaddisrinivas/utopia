@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { Redirect, Stack } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { ACCENTS, theme, variants } from "../renderer/theme";
 import { Banner, Btn, Card, Empty, Field, H, Muted, page, Row, Section } from "../renderer/ui";
@@ -37,7 +37,7 @@ function Specimen({ id, p }: { id: string; p: Palette }) {
 }
 
 /** The design page: every token and every shell component, in each theme (light, dark and their high-contrast versions) and the accents. */
-export default function Design() {
+function Design() {
   return (
     <ScrollView contentContainerStyle={[page, { paddingBottom: 60 }]}>
       <Stack.Screen options={{ title: w("Design") }} />
@@ -72,3 +72,6 @@ export default function Design() {
     </ScrollView>
   );
 }
+
+// A developer screen: only in builds made with EXPO_PUBLIC_UTOPIA_DEBUG=1 (as /debug); any other build sends it home.
+export default process.env.EXPO_PUBLIC_UTOPIA_DEBUG === "1" ? Design : () => <Redirect href="/" />;

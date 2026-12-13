@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The app-maker benchmark's Node side (src/utopia/appEval.ts has the logic). With no EVAL_ARGS it is the dry run CI does: one prompt per tier, both modes,
 // mocked models, no network. `npm run eval:apps -- --model <id> --tier <n>` (scripts/eval-apps.mts) sets EVAL_ARGS and runs it for real.
+import { compile } from "../scripts/lib/catalog";
 import { act, cleanup, render } from "@testing-library/react";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -98,7 +99,7 @@ describe(args.dry ? "app-maker eval (dry run, mocked models)" : `app-maker eval:
 });
 
 describe("checklist, checked by structure", () => {
-  const jobs = JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8")) as UtopiaPackage;
+  const jobs = compile(JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8")));
   const is = (kind: string, arg?: string | number) => structural(jobs, { id: "x", what: "", kind, arg });
   it("finds relations, states, rules and money in a real app, and not a session", () => {
     expect([is("lists", 2), is("relation"), is("relation_rule", "block"), is("state"), is("state_need"), is("rule"), is("id_field"), is("screens", 3)]).toEqual(Array(8).fill(true));

@@ -123,59 +123,166 @@ An app file with one game: catch the apples, three misses and it is over, ten ca
 
 ```json
 {
+  "spec": "2",
   "name": "Apple Catcher",
   "description": "Slide the basket under the falling apples.",
   "utopia": {
-    "v": 1,
     "id": "apple-catcher",
     "icon": "🍎",
     "category": "Games",
-    "lists": { "scores": { "score": "number", "outcome": "text" } },
-    "computed": { "/top": { "@call": "take", "args": { "list": { "@call": "sort", "args": { "list": { "@path": "/scores" }, "by": "score", "desc": true } }, "n": 5 } } },
+    "data": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {"score": {"type": "number"}, "outcome": {"type": "string"}}
+            }
+          }
+        }
+      },
+      "computed": {
+        "/top": {
+          "@call": "take",
+          "args": {
+            "list": {
+              "@call": "sort",
+              "args": {"list": {"@path": "/scores"}, "by": "score", "desc": true}
+            },
+            "n": 5
+          }
+        }
+      }
+    },
     "actions": {
       "end": [
-        { "add": "/scores", "item": { "score": { "@path": "/$event/score" }, "outcome": { "@path": "/$event/outcome" } }, "top": true },
-        { "if": { "@call": "gt", "args": { "a": { "@path": "/$event/score" }, "b": { "@path": "/best" } } }, "then": [{ "set": "/best", "to": { "@path": "/$event/score" } }] }
+        {
+          "op": "append",
+          "path": "/scores",
+          "item": {"score": {"@path": "/$event/score"}, "outcome": {"@path": "/$event/outcome"}},
+          "top": true
+        },
+        {
+          "op": "if",
+          "when": {
+            "@call": "gt",
+            "args": {"a": {"@path": "/$event/score"}, "b": {"@path": "/best"}}
+          },
+          "then": [{"op": "add", "path": "/best", "value": {"@path": "/$event/score"}}]
+        }
       ]
     }
   },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home",
-      "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "score": 0, "best": 0, "scores": [], "top": [] },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "play", "best", "list"] },
-        { "id": "title", "component": "Text", "text": "# 🍎 Apple Catcher" },
-        { "id": "play", "component": "Game", "label": "Apple Catcher: move the basket with the arrow keys or by tilting", "width": 240, "score": { "@path": "/score" }, "onEnd": { "event": { "name": "end" } },
-          "game": {
-            "seed": 5,
-            "world": { "w": 240, "h": 320, "background": "#0f172a" },
-            "values": { "missed": 0 },
-            "entities": [{ "id": "basket", "tags": ["basket"], "x": 120, "y": 290, "w": 50, "h": 18, "sprite": { "shape": "rect", "fill": "#38bdf8" }, "body": { "type": "kinematic", "sensor": true } }],
-            "templates": { "apple": { "tags": ["apple"], "x": { "@call": "randInt", "args": { "min": 20, "max": 220 } }, "y": -10, "vy": 140, "w": 16, "sprite": { "shape": "glyph", "glyph": "🍎" }, "body": { "type": "dynamic", "sensor": true } } },
-            "sounds": { "pop": { "hz": 600, "ms": 60 } },
-            "input": [{ "from": "key:ArrowLeft", "to": "move", "scale": -1 }, { "from": "key:ArrowRight", "to": "move" }, { "from": "tilt:x", "to": "move", "scale": 3 }],
-            "rules": [
-              { "every": "tick", "for": "basket", "then": [{ "set": "/self/vx", "to": { "@call": "mul", "args": { "a": { "@path": "/input/move" }, "b": 220 } } }] },
-              { "every": 0.7, "then": [{ "spawn": "apple" }] },
-              { "on": "collide", "tags": ["basket", "apple"], "then": [{ "remove": "b" }, { "score": 1 }, { "sound": "pop" }] },
-              { "every": "tick", "for": "apple", "if": { "@call": "gt", "args": { "a": { "@path": "/self/y" }, "b": 340 } }, "then": [{ "remove": "self" }, { "inc": "/v/missed" }] },
-              { "when": { "@call": "gte", "args": { "a": { "@path": "/v/missed" }, "b": 3 } }, "then": [{ "lose": true }] },
-              { "when": { "@call": "gte", "args": { "a": { "@path": "/score" }, "b": 10 } }, "then": [{ "win": true }] }
-            ]
-          } },
-        { "id": "best", "component": "Stat", "label": "Best", "value": { "@path": "/best" } },
-        { "id": "list", "component": "List", "children": { "componentId": "row", "path": "/top" } },
-        { "id": "row", "component": "Text", "text": { "@call": "formatString", "args": { "value": "${score} (${outcome})" } } }
-      ]
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"score": 0, "best": 0, "scores": [], "top": []},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "play", "best", "list"]},
+          {"id": "title", "component": "Text", "text": "# 🍎 Apple Catcher"},
+          {
+            "id": "play",
+            "component": "Game",
+            "label": "Apple Catcher: move the basket with the arrow keys or by tilting",
+            "width": 240,
+            "score": {"@path": "/score"},
+            "onEnd": {"event": {"name": "end"}},
+            "game": {
+              "seed": 5,
+              "world": {"w": 240, "h": 320, "background": "#0f172a"},
+              "values": {"missed": 0},
+              "entities": [
+                {
+                  "id": "basket",
+                  "tags": ["basket"],
+                  "x": 120,
+                  "y": 290,
+                  "w": 50,
+                  "h": 18,
+                  "sprite": {"shape": "rect", "fill": "#38bdf8"},
+                  "body": {"type": "kinematic", "sensor": true}
+                }
+              ],
+              "templates": {
+                "apple": {
+                  "tags": ["apple"],
+                  "x": {"@call": "randInt", "args": {"min": 20, "max": 220}},
+                  "y": -10,
+                  "vy": 140,
+                  "w": 16,
+                  "sprite": {"shape": "glyph", "glyph": "🍎"},
+                  "body": {"type": "dynamic", "sensor": true}
+                }
+              },
+              "sounds": {"pop": {"hz": 600, "ms": 60}},
+              "input": [
+                {"from": "key:ArrowLeft", "to": "move", "scale": -1},
+                {"from": "key:ArrowRight", "to": "move"},
+                {"from": "tilt:x", "to": "move", "scale": 3}
+              ],
+              "rules": [
+                {
+                  "every": "tick",
+                  "for": "basket",
+                  "then": [
+                    {
+                      "set": "/self/vx",
+                      "to": {"@call": "mul", "args": {"a": {"@path": "/input/move"}, "b": 220}}
+                    }
+                  ]
+                },
+                {"every": 0.7, "then": [{"spawn": "apple"}]},
+                {
+                  "on": "collide",
+                  "tags": ["basket", "apple"],
+                  "then": [{"remove": "b"}, {"score": 1}, {"sound": "pop"}]
+                },
+                {
+                  "every": "tick",
+                  "for": "apple",
+                  "if": {"@call": "gt", "args": {"a": {"@path": "/self/y"}, "b": 340}},
+                  "then": [{"remove": "self"}, {"inc": "/v/missed"}]
+                },
+                {
+                  "when": {"@call": "gte", "args": {"a": {"@path": "/v/missed"}, "b": 3}},
+                  "then": [{"lose": true}]
+                },
+                {
+                  "when": {"@call": "gte", "args": {"a": {"@path": "/score"}, "b": 10}},
+                  "then": [{"win": true}]
+                }
+              ]
+            }
+          },
+          {"id": "best", "component": "Stat", "label": "Best", "value": {"@path": "/best"}},
+          {"id": "list", "component": "List", "children": {"componentId": "row", "path": "/top"}},
+          {
+            "id": "row",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${score} (${outcome})"}}
+          }
+        ]
+      }
     }
-  }],
-  "examples": [{ "name": "Fresh start" }],
+  ],
+  "examples": [{"name": "Fresh start"}],
   "tests": [
-    { "name": "A finished game is kept and sets the best", "run": [{ "action": "end", "event": { "score": 7, "outcome": "lost" } }], "expect": { "/best": 7, "/scores/0/outcome": "lost" } },
-    { "name": "A lower score keeps the best", "data": { "score": 0, "best": 9, "scores": [], "top": [] }, "run": [{ "action": "end", "event": { "score": 2, "outcome": "lost" } }], "expect": { "/best": 9 } }
+    {
+      "name": "A finished game is kept and sets the best",
+      "run": [{"action": "end", "event": {"score": 7, "outcome": "lost"}}],
+      "expect": {"/best": 7, "/scores/0/outcome": "lost"}
+    },
+    {
+      "name": "A lower score keeps the best",
+      "data": {"score": 0, "best": 9, "scores": [], "top": []},
+      "run": [{"action": "end", "event": {"score": 2, "outcome": "lost"}}],
+      "expect": {"/best": 9}
+    }
   ]
 }
 ```

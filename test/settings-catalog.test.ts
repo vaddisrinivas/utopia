@@ -70,3 +70,8 @@ it("search finds the options under More, and the ones that moved, by their secti
   expect(where("guided access")).toEqual(["lock"]);
   expect(where("intro")).toEqual(["help"]); // Welcome is a row of Help now
 });
+
+it("a term starts a whole word: 'loc' finds Lock, 'ock' does not", () => {
+  expect(matches({ title: "Lock", keywords: "kiosk" }, "loc")).toBe(true);
+  expect(matches({ title: "Lock", keywords: "kiosk" }, "ock")).toBe(false);
+});

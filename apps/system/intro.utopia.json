@@ -1,0 +1,80 @@
+{
+  "spec": "2",
+  "name": "Welcome",
+  "description": "The first-run welcome: start fresh, bring your apps from another device, or get them back with no device left.",
+  "utopia": {
+    "id": "sys-intro",
+    "capabilities": ["t", "intro", "intro.close", "intro.go", "intro.way"],
+    "icon": "👋",
+    "data": {
+      "computed": {
+        "/isMain": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/step"}, "b": "main"}}, "then": [{}], "else": []}},
+        "/isPair": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/step"}, "b": "pair"}}, "then": [{}], "else": []}},
+        "/isLost": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/step"}, "b": "lost"}}, "then": [{}], "else": []}}
+      }
+    },
+    "actions": {
+      "close": [{"op": "native", "name": "sys.intro.close"}],
+      "pair": [{"op": "add", "path": "/step", "value": "pair"}],
+      "lost": [{"op": "add", "path": "/step", "value": "lost"}],
+      "main": [{"op": "add", "path": "/step", "value": "main"}],
+      "scan": [{"op": "native", "name": "sys.intro.go", "args": {"to": "/scan"}}],
+      "storage": [{"op": "native", "name": "sys.intro.go", "args": {"to": "/settings/storage"}}],
+      "backup": [{"op": "native", "name": "sys.intro.go", "args": {"to": "/settings/backup"}}],
+      "way": [{"op": "native", "name": "sys.intro.way", "args": {"i": {"@path": "/$event/i"}}}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"step": "main"},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["main", "pair", "lost"]},
+          {"id": "back", "component": "Button", "variant": "borderless", "child": "backText", "action": {"event": {"name": "main"}}},
+          {"id": "backText", "component": "Text", "text": {"@path": "/$sys/t/intro.back"}},
+          {"id": "main", "component": "Column", "children": {"componentId": "mainCol", "path": "/isMain"}},
+          {"id": "mainCol", "component": "Column", "children": ["wave", "title", "body", "start", "pairBtn", "lostBtn", "ways"]},
+          {"id": "wave", "component": "Glyph", "name": "waving-hand", "size": 40, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "title", "component": "Text", "variant": "h2", "text": {"@path": "/$sys/t/intro.title"}},
+          {"id": "body", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/intro.body"}},
+          {"id": "start", "component": "Button", "variant": "primary", "child": "startText", "action": {"event": {"name": "close"}}},
+          {"id": "startText", "component": "Text", "text": {"@path": "/$sys/t/intro.start"}},
+          {"id": "pairBtn", "component": "Button", "child": "pairText", "action": {"event": {"name": "pair"}}},
+          {"id": "pairText", "component": "Text", "text": {"@path": "/$sys/t/intro.pair"}},
+          {"id": "lostBtn", "component": "Button", "variant": "borderless", "child": "lostText", "action": {"event": {"name": "lost"}}},
+          {"id": "lostText", "component": "Text", "text": {"@path": "/$sys/t/intro.lost"}},
+          {"id": "ways", "component": "Column", "children": {"componentId": "wayBtn", "path": "/$sys/intro/ways"}},
+          {
+            "id": "wayBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "wayText",
+            "action": {"event": {"name": "way", "context": {"i": {"@path": "i"}}}}
+          },
+          {"id": "wayText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "pair", "component": "Column", "children": {"componentId": "pairCol", "path": "/isPair"}},
+          {"id": "pairCol", "component": "Column", "children": ["pairTitle", "pairBody", "scan", "typeCode", "back"]},
+          {"id": "pairTitle", "component": "Text", "variant": "h2", "text": {"@path": "/$sys/t/intro.pairTitle"}},
+          {"id": "pairBody", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/intro.pairBody"}},
+          {"id": "scan", "component": "Button", "variant": "primary", "child": "scanText", "action": {"event": {"name": "scan"}}},
+          {"id": "scanText", "component": "Text", "text": {"@path": "/$sys/t/intro.scan"}},
+          {"id": "typeCode", "component": "Button", "child": "typeCodeText", "action": {"event": {"name": "storage"}}},
+          {"id": "typeCodeText", "component": "Text", "text": {"@path": "/$sys/t/intro.code"}},
+          {"id": "lost", "component": "Column", "children": {"componentId": "lostCol", "path": "/isLost"}},
+          {"id": "lostCol", "component": "Column", "children": ["lostTitle", "lostBody", "google", "backup", "code", "back"]},
+          {"id": "lostTitle", "component": "Text", "variant": "h2", "text": {"@path": "/$sys/t/intro.lostTitle"}},
+          {"id": "lostBody", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/intro.lostBody"}},
+          {"id": "google", "component": "Button", "variant": "primary", "child": "googleText", "action": {"event": {"name": "storage"}}},
+          {"id": "googleText", "component": "Text", "text": {"@path": "/$sys/t/intro.google"}},
+          {"id": "backup", "component": "Button", "child": "backupText", "action": {"event": {"name": "backup"}}},
+          {"id": "backupText", "component": "Text", "text": {"@path": "/$sys/t/intro.backup"}},
+          {"id": "code", "component": "Button", "child": "codeText", "action": {"event": {"name": "pair"}}},
+          {"id": "codeText", "component": "Text", "text": {"@path": "/$sys/t/intro.code"}}
+        ]
+      }
+    }
+  ]
+}

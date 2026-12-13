@@ -12,7 +12,7 @@ export type Review = { problems: string[]; changes: string[]; asks: string[]; re
 export function review(next: UtopiaPackage, base?: UtopiaPackage): Review {
   const was = base ?? library.get(next.utopia.id) ?? undefined, ex = extraAsks(was?.utopia ?? {}, next.utopia);
   return {
-    problems: check(next),
+    problems: check(next, false, true), // an AI edit is in the runtime's own shape
     changes: was ? changes(was, next) : [],
     asks: Object.entries(ex).flatMap(([k, l]) => l.map((x) => `${k}: ${x}`)),
     replaces: !!library.get(next.utopia.id),

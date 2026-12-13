@@ -7,7 +7,7 @@ import { CONTRACTS } from "../../utopia/contracts.gen";
 import { diagnostics as report, events } from "../../utopia/log";
 import { command } from "../commands";
 import app from "../../../apps/system/diagnostics.utopia.json";
-import type { Sys } from "./kit";
+import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { locale } from "../strings";
@@ -23,10 +23,7 @@ const run = async (id: string, p?: Record<string, unknown>) => {
  * never data or secrets), and crash reports, scrubbed and grouped: open one to read exactly what would be sent; it goes only on Send,
  * or by itself if you turned that on.
  */
-export const diagnostics: Sys = {
-  app,
-  reset: () => void (open = ""),
-  state: () => {
+provide("diagnostics", "The last failures and runs, this build's contracts and custom rules, and the crash reports with the open one", () => {
     const list = events().slice(0, 20).map((e) => ({ msg: e.msg, sub: `${e.app || "Utopia"} · ${e.kind} · ${new Date(e.at).toLocaleString(locale())}` }));
     const found = crashes(), to = destination();
     return {
@@ -41,19 +38,19 @@ export const diagnostics: Sys = {
       })),
       many: one(found.length > 1, {}),
     };
-  },
-  ops: {
-    copy: () => Clipboard.setStringAsync(report(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev })))),
-    refresh: () => undefined,
-    read: (a) => void (open = open === a.id ? "" : String(a.id)),
-    auto: () => run("crash_auto_send", { on: !auto() }),
-    send: async (a) => {
-      const x = crashes().find((c) => c.id === a.id);
-      if (!x) return;
-      await send(x);
-      toast(destination()?.kind === "endpoint" ? w("Report sent") : w("Opened, ready to send"));
-    },
-    forget: (a) => forget(String(a.id)),
-    forgetAll: () => run("forget_crashes"),
-  },
-};
+}, { reset: () => void (open = "") });
+ops("diagnostics", {
+  copy: ["Copy the diagnostics: app ids, versions and the build, never data or secrets", "", () => Clipboard.setStringAsync(report(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev }))))],
+  refresh: ["Read the lists again", "", () => undefined],
+  read: ["Open or close one crash report to read what would be sent", "id:string", (a) => void (open = open === a.id ? "" : String(a.id))],
+  auto: ["Turn automatic sending of crash reports on or off", "", () => run("crash_auto_send", { on: !auto() })],
+  send: ["Send one crash report", "id:string", async (a) => {
+    const x = crashes().find((c) => c.id === a.id);
+    if (!x) return;
+    await send(x);
+    toast(destination()?.kind === "endpoint" ? w("Report sent") : w("Opened, ready to send"));
+  }],
+  forget: ["Forget one crash report", "id:string", (a) => forget(String(a.id))],
+  forgetAll: ["Forget every crash report", "", () => run("forget_crashes")],
+});
+export const diagnostics = system("diagnostics", app);

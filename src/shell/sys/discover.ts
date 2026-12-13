@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import type { Flow } from "../../../packages/runner/flows";
 import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
 import app from "../../../apps/system/discover.utopia.json";
+import curated from "../../utopia/curated.json";
 import { toast } from "../../renderer/ui";
 import { catalog as builtin } from "../../utopia/bundled";
 import { fromAny, library, pickPackage, type Listing } from "../../utopia/device";
@@ -16,7 +17,7 @@ import { why } from "../../utopia/why";
 import { byFamily, familyOf } from "../../utopia/families";
 import { take } from "../incoming";
 import { installedGames, paste } from "../../games/store";
-import { seeded, type Sys } from "./kit";
+import { ops, provide, system } from "../capabilities";
 
 import { w as tw, nm } from "../strings/localize";
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): unknown } };
@@ -151,6 +152,9 @@ const installed = () => new Map(library.all().map((p) => [p.utopia.id, rev(p)]))
 const sig = () => [...installed()].join();
 /** Installed apps changed since Discover last looked (one got from a file or link, one removed): the route opens it afresh. */
 export const stale = () => seen !== "" && seen !== sig();
+/** ADR 0027: Discover browses the curated thirty (and the tools, listed apart); a search reaches every app. */
+const CURATED = new Set(curated.ids);
+const browsed = (e: Entry) => CURATED.has(e.p.utopia.id) || e.p.utopia.id.startsWith("tool-");
 const ranked = () => rank([...new Map([...shipped, ...library.repo(), ...added()].map((p) => [p.utopia.id, p])).values()]);
 const find = (id: unknown) => ranked().find((e) => e.p.utopia.id === id)?.p;
 const label = (p: Listing, mine = installed()) => { const have = mine.get(p.utopia.id); return have === undefined ? "Get" : have === rev(p) ? "Open" : "Update"; };
@@ -168,7 +172,7 @@ const open = async (p: Listing) => {
 };
 /** One row's fields: only what a search should match (name, description) and what the row shows (its id, icon). */
 const THERE = "\u2713"; // a row's `works` when this device is one the app is for: a mark no search matches
-const row = (e: Entry) => ({ id: e.p.utopia.id, family: familyOf(e.p).id, fit: fitLabel(targetsOf(e.p)), works: fits(targetsOf(e.p), hereDevices(deviceKind())) ? THERE : "", name: e.name, description: e.p.description ?? "", icon: e.p.utopia.icon ?? ICON, color: e.p.utopia.color ?? "" });
+const row = (e: Entry) => ({ id: e.p.utopia.id, family: familyOf(e.p).id, fit: fitLabel(targetsOf(e.p)), works: fits(targetsOf(e.p), hereDevices(deviceKind())) ? THERE : "", name: e.name, score: e.score, updated: e.updated, description: e.p.description ?? "", icon: e.p.utopia.icon ?? ICON, color: e.p.utopia.color ?? "" });
 const lines = (title: string, texts: string[], note?: string) => (texts.length ? [{ title, lines: [...texts, ...(note ? [note] : [])].map((text) => ({ text })) }] : []);
 
 /** What an app you don't have would like, before you get it. The index entry shows at once; hosts and links come with the full file. */
@@ -209,85 +213,82 @@ let asked = "", askedCat = "";
 export const opening = (q: string, cat = "") => void ((asked = q), (askedCat = cat)); // `?cat=Games` opens on that category
 
 /** Discover: every app you can get, the built-in catalog plus your app sources, best first. A source's newer copy of an installed app is an update. */
-export const discover: Sys = {
-  get app() { return seeded(app, { q: asked, was: asked, ...(askedCat && { cat: askedCat }) }); }, // a new search (from empty) goes back to All
+provide("discover", "Every app you can get, the built-in catalog plus your app sources, best first: categories, shelves, families, packs, and the open app or pack sheet", () => {
+  const all = ranked(), mine = installed(), apps = all.filter((e) => !e.p.utopia.id.startsWith("tool-")), groups = ["All", ...[...CATEGORIES, "Other"].filter((c) => all.some((e) => e.cat === c))]; // a category with nothing in it gets no chip
+  seen = sig();
+  const cats = groups.map((id) => {
+    const every = id === "All" ? apps : all.filter((e) => e.cat === id), es = every.filter(browsed), f = fresh(es);
+    return { id, head: id === "All" ? tw("All apps") : tw(id), apps: es.map(row), all: every.map(row), shelf: f.length ? [{ list: f.map(row) }] : [] };
+  });
+  return {
+    loaded, cats,
+    // the store front: a shelf per category, its top apps, games first (Discover's "All" with no search)
+    rows: cats.filter((k) => k.id !== "All" && k.id !== "Tools" && k.apps.length).sort((a, b) => Number(b.id === "Games") - Number(a.id === "Games")).map((k) => ({ id: k.id, title: k.head, list: k.apps.slice(0, 12) })),
+    // the same apps by what they are for (tasks, money, health…): a second row of chips that narrows whatever the category shows
+    fits: [{ value: "", label: tw("Any device") }, { value: THERE, label: tw("Works on this device") }],
+    families: [{ value: "", label: tw("All families") }, ...byFamily(apps.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
+    // a chip's count follows the search: the runtime counts it, as it filters the list
+    chips: groups.map((id, i) => ({ value: id, label: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: { "@path": `/$sys/discover/cats/${i}/apps` }, else: { "@path": `/$sys/discover/cats/${i}/all` } } }, search: { "@path": "/q" } } }] } } })),
+    mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
+    packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: k.icon ?? ICON, description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
+    about: about ? [sheet(about)] : [], pack: pack ? [packSheet(pack)] : [],
+    fail: Object.fromEntries(["file", "link", "packs", "app"].map((at) => [at, say(at)])),
+  };
+}, {
   reset: () => void ((about = null), (pack = null), (fail = null)), // a sheet or a failed get from the last visit stays behind
   warm: () => (loaded ? undefined : Promise.all([builtin().then((s) => void (shipped = s)), packs().then((k) => void (bundles = k)), indexPublisher().then((x) => void (pub = x))]).then(() => void (loaded = true))),
-  state: () => {
-    const all = ranked(), mine = installed(), apps = all.filter((e) => !e.p.utopia.id.startsWith("tool-")), groups = ["All", ...[...CATEGORIES, "Other"].filter((c) => all.some((e) => e.cat === c))]; // a category with nothing in it gets no chip
-    seen = sig();
-    const cats = groups.map((id) => {
-      const es = id === "All" ? apps : all.filter((e) => e.cat === id), f = fresh(es);
-      return { id, head: id === "All" ? tw("All apps") : tw(id), apps: es.map(row), shelf: f.length ? [{ list: f.map(row) }] : [] };
-    });
-    return {
-      loaded, cats,
-      // the store front: a shelf per category, its top apps, games first (Discover's "All" with no search)
-      rows: cats.filter((k) => k.id !== "All" && k.id !== "Tools" && k.apps.length).sort((a, b) => Number(b.id === "Games") - Number(a.id === "Games")).map((k) => ({ id: k.id, title: k.head, list: k.apps.slice(0, 12) })),
-      // the same apps by what they are for (tasks, money, health…): a second row of chips that narrows whatever the category shows
-      fits: [{ value: "", label: tw("Any device") }, { value: THERE, label: tw("Works on this device") }],
-      families: [{ value: "", label: tw("All families") }, ...byFamily(apps.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
-      // a chip's count follows the search: the runtime counts it, as it filters the list
-      chips: groups.map((id, i) => ({ value: id, label: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@path": `/$sys/discover/cats/${i}/apps` }, search: { "@path": "/q" } } }] } } })),
-      mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
-      packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: k.icon ?? ICON, description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
-      about: about ? [sheet(about)] : [], pack: pack ? [packSheet(pack)] : [],
-      fail: Object.fromEntries(["file", "link", "packs", "app"].map((at) => [at, say(at)])),
-    };
-  },
-  ops: {
-    /** A row or card: one you have opens at once; one you don't shows its sheet ("app") first. */
-    pick: async (a) => {
-      const p = find(a.id);
-      if (!p) return "";
-      if (isGame(p)) return void router.push({ pathname: "/game/[id]", params: { id: p.utopia.id, ...(p.url ? { url: p.url } : {}) } }); // a web game: its own permission screen, then the sealed frame (src/games)
-      if (label(p) !== "Get") return void (await open(p));
-      fail = null;
-      about = { p };
-      return "app";
-    },
-    /** The sheet's full file and publisher, once it shows the index entry. */
-    load: async () => {
-      const at = about;
-      if (!at) return;
-      await details(at.p).then((f) => void (at.file = f), () => void (at.bad = true));
-    },
-    get: async () => { const p = about?.p; about = null; if (p) await open(p); },
-    close: () => void ((about = pack = null), (fail = null)),
-    showPack: (a) => void (pack = bundles.find((k) => k.id === a.id) ?? null),
-    getPack: async () => {
-      const k = pack;
-      if (!k) return;
-      pack = fail = null;
-      toast(tw("Getting {name}…", { name: k.name }));
-      try {
-        const { done, problem } = told(await getPack(k, ranked().map((e) => e.p)));
-        toast(done ?? "");
-        if (problem) fail = { at: "packs", msg: problem };
-      } catch (e) {
-        toast("");
-        fail = { at: "packs", msg: tw("Couldn't get {name}: {p2}", { name: k.name, p2: line(e) }) };
-      }
-    },
-    file: async () => {
-      fail = null;
-      try {
-        const p = await pickPackage();
-        if (p) take({ pkg: p }); // a file can be another app under an id you have: asked on /open
-      } catch (e) {
-        fail = { at: "file", msg: line(e) };
-      }
-    },
-    paste: async (a) => { // a share link, the address of an app file, or the app's JSON or YAML
-      fail = null;
-      try {
-        const text = String(a.link ?? "");
-        if (/^\s*\{[\s\S]*"commit"/.test(text)) return void router.push({ pathname: "/game/[id]", params: { id: paste(text) } }); // "Add a game": a pasted JSON entry
-        take(await fromAny(text));
-      } catch (e) {
-        fail = { at: "link", msg: /^This link|signed|publisher|^That address|^Not JSON|^That isn't a (usable )?game/.test((e as Error).message) ? (e as Error).message : tw("That isn't a Utopia app") };
-      }
-    },
-    scan: () => router.push("/scan"),
-  },
-};
+});
+ops("discover", {
+  pick: ["A row or card: an app you have opens at once, a game opens its own screen, one you don't have shows its sheet (returns \"app\")", "id:string", async (a) => {
+    const p = find(a.id);
+    if (!p) return "";
+    if (isGame(p)) return void router.push({ pathname: "/game/[id]", params: { id: p.utopia.id, ...(p.url ? { url: p.url } : {}) } }); // a web game: its own permission screen, then the sealed frame (src/games)
+    if (label(p) !== "Get") return void (await open(p));
+    fail = null;
+    about = { p };
+    return "app";
+  }, "string"],
+  load: ["Download the open sheet's full file and publisher", "", async () => {
+    const at = about;
+    if (!at) return;
+    await details(at.p).then((f) => void (at.file = f), () => void (at.bad = true));
+  }],
+  get: ["Get the app on the open sheet (or update it) and open it", "", async () => { const p = about?.p; about = null; if (p) await open(p); }],
+  close: ["Close the open sheet", "", () => void ((about = pack = null), (fail = null))],
+  showPack: ["Open a pack's sheet", "id:string", (a) => void (pack = bundles.find((k) => k.id === a.id) ?? null)],
+  getPack: ["Get the open pack: its apps, its folder and its rules (switched off)", "", async () => {
+    const k = pack;
+    if (!k) return;
+    pack = fail = null;
+    toast(tw("Getting {name}…", { name: k.name }));
+    try {
+      const { done, problem } = told(await getPack(k, ranked().map((e) => e.p)));
+      toast(done ?? "");
+      if (problem) fail = { at: "packs", msg: problem };
+    } catch (e) {
+      toast("");
+      fail = { at: "packs", msg: tw("Couldn't get {name}: {p2}", { name: k.name, p2: line(e) }) };
+    }
+  }],
+  file: ["Pick an app file from this device", "", async () => {
+    fail = null;
+    try {
+      const p = await pickPackage();
+      if (p) take({ pkg: p }); // a file can be another app under an id you have: asked on /open
+    } catch (e) {
+      fail = { at: "file", msg: line(e) };
+    }
+  }],
+  paste: ["Add an app from a share link, the address of an app file, the app's JSON or YAML, or a game's JSON entry", "link:string", async (a) => {
+    fail = null;
+    try {
+      const text = String(a.link ?? "");
+      if (/^\s*\{[\s\S]*"commit"/.test(text)) return void router.push({ pathname: "/game/[id]", params: { id: paste(text) } }); // "Add a game": a pasted JSON entry
+      take(await fromAny(text));
+    } catch (e) {
+      fail = { at: "link", msg: /^This link|signed|publisher|^That address|^Not JSON|^That isn't a (usable )?game/.test((e as Error).message) ? (e as Error).message : tw("That isn't a Utopia app") };
+    }
+  }],
+  scan: ["Open the QR scanner", "", () => router.push("/scan")],
+});
+export const discover = system("discover", app, () => ({ q: asked, was: asked, ...(askedCat && { cat: askedCat }) })); // a new search (from empty) goes back to All

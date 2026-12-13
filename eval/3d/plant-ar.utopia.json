@@ -1,47 +1,49 @@
 {
+ "spec": "2",
  "name": "Plant on My Table",
  "description": "A potted plant made from a text prompt with your own Meshy key, shown on your table in AR.",
  "utopia": {
-  "v": 1,
   "id": "plant-on-my-table",
   "icon": "🪴",
   "color": "#16a34a",
   "category": "3D & AR",
-  "permissions": [
-   "ar",
-   "web"
-  ],
-  "connectors": [
-   {
-    "id": "meshy",
-    "name": "Meshy",
-    "icon": "🧊",
-    "base": "https://api.meshy.ai",
-    "auth": {
-     "type": "bearer",
-     "label": "Your API key",
-     "help": "From your own account on the provider's site"
-    },
-    "retry": {
-     "max": 2
-    },
-    "ops": {
-     "make": {
-      "name": "Make a 3D model from words",
-      "method": "POST",
-      "path": "/openapi/v2/text-to-3d",
-      "body": {
-       "prompt": "{prompt}",
-       "should_texture": true
-      }
+  "permissions": {
+   "grants": [
+    "ar",
+    "web"
+   ],
+   "connectors": [
+    {
+     "id": "meshy",
+     "name": "Meshy",
+     "icon": "🧊",
+     "base": "https://api.meshy.ai",
+     "auth": {
+      "type": "bearer",
+      "label": "Your API key",
+      "help": "From your own account on the provider's site"
      },
-     "status": {
-      "name": "Check a model",
-      "path": "/openapi/v2/tasks/{id}"
+     "retry": {
+      "max": 2
+     },
+     "ops": {
+      "make": {
+       "name": "Make a 3D model from words",
+       "method": "POST",
+       "path": "/openapi/v2/text-to-3d",
+       "body": {
+        "prompt": "{prompt}",
+        "should_texture": true
+       }
+      },
+      "status": {
+       "name": "Check a model",
+       "path": "/openapi/v2/tasks/{id}"
+      }
      }
     }
-   }
-  ]
+   ]
+  }
  },
  "messages": [
   {

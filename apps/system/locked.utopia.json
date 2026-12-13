@@ -1,0 +1,43 @@
+{
+  "spec": "2",
+  "name": "Locked app",
+  "description": "The screen of a locked app: unlock it with this device's own check.",
+  "utopia": {
+    "id": "sys-locked",
+    "icon": "🔒",
+    "capabilities": ["locked", "locked.unlock"],
+    "actions": {"unlock": [{"op": "native", "name": "sys.locked.unlock", "args": {"id": {"@path": "/$sys/locked/id"}}}]}
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "main",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "align": "center", "children": ["icon", "name", "lock", "say", "unlockRow", "errRow"]},
+          {
+            "id": "icon",
+            "component": "Avatar",
+            "icon": {"@path": "/$sys/locked/icon"},
+            "glyph": {"@path": "/$sys/locked/glyph"},
+            "color": {"@path": "/$sys/locked/color"},
+            "url": {"@path": "/$sys/locked/url"},
+            "name": {"@path": "/$sys/locked/name"},
+            "size": 88,
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "name", "component": "Text", "variant": "h2", "text": {"@path": "/$sys/locked/name"}},
+          {"id": "lock", "component": "Glyph", "name": "lock", "size": 28, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "say", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/locked/say"}},
+          {"id": "unlockRow", "component": "Column", "children": {"componentId": "unlockBtn", "path": "/$sys/locked/can"}},
+          {"id": "unlockBtn", "component": "Button", "variant": "primary", "child": "unlockText", "action": {"event": {"name": "unlock"}}},
+          {"id": "unlockText", "component": "Text", "text": "Unlock"},
+          {"id": "errRow", "component": "Column", "children": {"componentId": "err", "path": "/$sys/locked/err"}},
+          {"id": "err", "component": "Text", "variant": "caption", "text": {"@path": "text"}}
+        ]
+      }
+    }
+  ]
+}

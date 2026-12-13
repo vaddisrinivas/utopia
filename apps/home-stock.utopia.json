@@ -1,149 +1,172 @@
 {
+ "spec": "2",
  "name": "Home Stock",
  "description": "Know what's in the house: scan barcodes (Open Food Facts), photos, rooms, use-by reminders, and used-up things land on a shopping list.",
  "utopia": {
-  "v": 1,
   "id": "home-stock",
   "icon": "📦",
   "color": "#0891b2",
   "category": "Home",
-  "permissions": [
-   "camera",
-   "web",
-   "notify",
-   "share"
-  ],
-  "hosts": [
-   "openfoodfacts.org"
-  ],
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "where": {
-        "room": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/room"
+  "permissions": {
+   "grants": [
+    "camera",
+    "web",
+    "notifications",
+    "share"
+   ],
+   "hosts": [
+    "openfoodfacts.org"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "where": {
+         "room": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/room"
+           }
           }
          }
+        },
+        "search": {
+         "@path": "/ui/q"
         }
-       },
-       "search": {
-        "@path": "/ui/q"
        }
-      }
-     },
-     "by": "name"
-    }
-   },
-   "/view/soon": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "below": {
-        "expires": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 7
+      },
+      "by": "name"
+     }
+    },
+    "/view/soon": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "below": {
+         "expires": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 7
+          }
          }
+        },
+        "above": {
+         "expires": ""
         }
-       },
-       "above": {
-        "expires": ""
+       }
+      },
+      "by": "expires"
+     }
+    },
+    "/view/expired": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "below": {
+       "expires": {
+        "@call": "today",
+        "args": {}
+       }
+      },
+      "above": {
+       "expires": ""
+      }
+     }
+    },
+    "/view/byRoom": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "by": "room",
+      "field": "qty"
+     }
+    },
+    "/view/n": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/items"
+      }
+     }
+    },
+    "/view/units": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "field": "qty"
+     }
+    },
+    "/view/shopText": {
+     "@call": "join",
+     "args": {
+      "list": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@path": "/shop"
+        },
+        "field": "name"
+       }
+      },
+      "sep": ", "
+     }
+    }
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "shop": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
        }
       }
-     },
-     "by": "expires"
-    }
-   },
-   "/view/expired": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "below": {
-      "expires": {
-       "@call": "today",
-       "args": {}
-      }
-     },
-     "above": {
-      "expires": ""
      }
-    }
-   },
-   "/view/byRoom": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "by": "room",
-     "field": "qty"
-    }
-   },
-   "/view/n": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/items"
-     }
-    }
-   },
-   "/view/units": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "field": "qty"
-    }
-   },
-   "/view/shopText": {
-    "@call": "join",
-    "args": {
-     "list": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@path": "/shop"
-       },
-       "field": "name"
-      }
-     },
-     "sep": ", "
     }
    }
   },
   "actions": {
    "scan": [
     {
-     "native": "scan",
+     "op": "native",
+     "name": "scan",
      "into": "/draft/code"
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "native": "fetch",
+     "op": "native",
+     "name": "fetch",
      "args": {
       "url": {
        "@call": "formatString",
@@ -155,7 +178,8 @@
      "into": "/ui/found"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -170,19 +194,22 @@
      },
      "then": [
       {
-       "set": "/draft/name",
-       "to": {
+       "op": "add",
+       "path": "/draft/name",
+       "value": {
         "@path": "/ui/found/product/product_name"
        }
       },
       {
-       "set": "/draft/photo",
-       "to": {
+       "op": "add",
+       "path": "/draft/photo",
+       "value": {
         "@path": "/ui/found/product/image_front_small_url"
        }
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Found ${/draft/name}"
@@ -192,14 +219,16 @@
      ],
      "else": [
       {
-       "toast": "Not in Open Food Facts — type the name"
+       "op": "toast",
+       "message": "Not in Open Food Facts — type the name"
       }
      ]
     }
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -208,7 +237,8 @@
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -218,12 +248,14 @@
      },
      "then": [
       {
-       "toast": "Name it or scan it"
+       "op": "toast",
+       "message": "Name it or scan it"
       }
      ],
      "else": [
       {
-       "add": "/items",
+       "op": "append",
+       "path": "/items",
        "item": {
         "name": {
          "@path": "/draft/name"
@@ -252,7 +284,8 @@
        "top": true
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "gt",
         "args": {
          "a": {
@@ -272,7 +305,8 @@
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "title": {
            "@call": "formatString",
@@ -308,20 +342,24 @@
        ]
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Stocked"
+       "op": "toast",
+       "message": "Stocked"
       }
      ]
     }
    ],
    "use": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -332,7 +370,8 @@
      },
      "then": [
       {
-       "patch": "/items",
+       "op": "merge",
+       "path": "/items",
        "id": {
         "@path": "/$event/id"
        },
@@ -349,18 +388,21 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ],
      "else": [
       {
-       "remove": "/items",
+       "op": "remove-item",
+       "path": "/items",
        "id": {
         "@path": "/$event/id"
        }
       },
       {
-       "add": "/shop",
+       "op": "append",
+       "path": "/shop",
        "item": {
         "name": {
          "@path": "/$event/name"
@@ -368,7 +410,8 @@
        }
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Used up — ${/$event/name} is on the shopping list"
@@ -380,7 +423,8 @@
    ],
    "more": [
     {
-     "patch": "/items",
+     "op": "merge",
+     "path": "/items",
      "id": {
       "@path": "/$event/id"
      },
@@ -399,7 +443,8 @@
    ],
    "bought": [
     {
-     "remove": "/shop",
+     "op": "remove-item",
+     "path": "/shop",
      "id": {
       "@path": "/$event/id"
      }
@@ -407,7 +452,8 @@
    ],
    "badge": [
     {
-     "native": "badge",
+     "op": "native",
+     "name": "badge",
      "args": {
       "count": {
        "@path": "/view/expired"
@@ -415,7 +461,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "${/view/expired} expired on the app badge"
@@ -425,7 +472,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -436,17 +484,14 @@
    ],
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ]
-  },
-  "lists": {
-   "shop": {
-    "name": "text"
-   }
   }
  },
  "messages": [

@@ -41,6 +41,10 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0033](0033-watch-companions.md) | Watch companions are controllers and heart-rate senders, through the phone | Accepted | 2026-12-12 |
 | [0034](0034-tv.md) | TV: a remote drives everything, and the TV is the big screen | Accepted | 2026-12-12 |
 | [0035](0035-car.md) | Utopia in cars: each platform's rules, one glance, one lock | Accepted | 2026-12-12 |
+| [0036](0036-thin-shell.md) | A thin shell: every screen is an app, the shell only parses the spec and talks to the hardware | Accepted | 2026-12-12 |
+| [0037](0037-spec-v2-standards.md) | Spec v2: small parts, each on the closest open standard | Accepted | 2026-12-12 |
+| [0038](0038-monorepo-boundaries.md) | One repository, boundaries that make a split mechanical | Accepted | 2026-12-12 |
+| [0039](0039-models-as-tools.md) | Small models ship as tools, with one runner in the shell | Accepted | 2026-12-12 |
 
 ## Writing a new one
 

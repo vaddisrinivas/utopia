@@ -1,31 +1,345 @@
 {
+ "spec": "2",
  "name": "Healthy Recipes",
  "description": "Easy, nourishing recipes with ingredients you can scale, calories and protein, a week planner, a shopping list and a cook-mode timer.",
  "utopia": {
-  "v": 1,
   "id": "healthy-recipes",
   "icon": "🍲",
   "color": "#ef6c00",
   "category": "Food",
-  "permissions": [
-   "share",
-   "camera",
-   "web",
-   "ai"
-  ],
-  "hosts": [
-   "en.wikibooks.org"
-  ],
-  "shares": [
-   "recipes",
-   "ingredients",
-   "plan",
-   "shopping"
-  ],
-  "uses": [
-   "food/pantry",
-   "grocery-run/items"
-  ],
+  "permissions": {
+   "grants": [
+    "share",
+    "camera",
+    "web",
+    "ai"
+   ],
+   "hosts": [
+    "en.wikibooks.org"
+   ]
+  },
+  "data": {
+   "shares": [
+    "recipes",
+    "ingredients",
+    "plan",
+    "shopping"
+   ],
+   "uses": [
+    "food/pantry",
+    "grocery-run/items"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "recipes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "type": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "diet": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "minutes": {
+         "type": "number"
+        },
+        "servings": {
+         "type": "number"
+        },
+        "kcal": {
+         "type": "number"
+        },
+        "protein": {
+         "type": "number"
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "steps": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "tried": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "ingredients": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "recipe": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "plan": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "day": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "n": {
+         "type": "number"
+        },
+        "recipe": {
+         "type": "string"
+        },
+        "kcal": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "shopping": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    }
+   },
+   "computed": {
+    "/view/list": {
+     "@call": "sort",
+     "args": {
+      "by": "name",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/recipes"
+          },
+          "search": {
+           "@path": "/ui/q"
+          },
+          "where": {
+           "type": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/type"
+             }
+            }
+           }
+          }
+         }
+        },
+        "search": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/diet"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/r": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/recipes"
+      },
+      "id": {
+       "@path": "/ui/open"
+      }
+     }
+    },
+    "/view/ings": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/ingredients"
+      },
+      "where": {
+       "recipe": {
+        "@path": "/ui/open"
+       }
+      }
+     }
+    },
+    "/view/scale": {
+     "@call": "div",
+     "args": {
+      "a": {
+       "@path": "/ui/serves"
+      },
+      "b": {
+       "@path": "/view/r/servings"
+      }
+     }
+    },
+    "/view/plan": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/plan"
+      },
+      "by": "n"
+     }
+    },
+    "/view/kcalByDay": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/view/plan"
+      },
+      "by": "day",
+      "field": "kcal"
+     }
+    },
+    "/view/toBuy": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "done": false
+      }
+     }
+    },
+    "/view/pantry": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/$apps/food/pantry"
+      },
+      "field": "name"
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/recipes"
+      }
+     }
+    },
+    "/view/s/tried": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/recipes"
+      },
+      "where": {
+       "tried": true
+      }
+     }
+    },
+    "/view/s/avg": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "avg",
+       "args": {
+        "list": {
+         "@path": "/recipes"
+        },
+        "field": "kcal"
+       }
+      },
+      "digits": 0
+     }
+    },
+    "/view/s/planned": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/plan"
+      }
+     }
+    },
+    "/view/s/toBuy": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/toBuy"
+        }
+       }
+      },
+      "b": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/grTodo"
+        }
+       }
+      }
+     }
+    },
+    "/view/s/weekKcal": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/plan"
+      },
+      "field": "kcal"
+     }
+    },
+    "/view/grTodo": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/$apps/grocery-run/items"
+      },
+      "where": {
+       "got": false
+      }
+     }
+    },
+    "/view/grNames": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/view/grTodo"
+      },
+      "field": "name"
+     }
+    }
+   }
+  },
   "widget": [
    {
     "label": "Recipes",
@@ -40,307 +354,82 @@
     "value": "/view/s/toBuy"
    }
   ],
-  "lists": {
-   "recipes": {
-    "name": "text",
-    "type": "choice",
-    "diet": "choice",
-    "minutes": "number",
-    "servings": "number",
-    "kcal": "number",
-    "protein": "number",
-    "photo": "image",
-    "steps": "longtext",
-    "tried": "bool"
-   },
-   "ingredients": {
-    "recipe": "text",
-    "qty": "number",
-    "unit": "text",
-    "name": "text"
-   },
-   "plan": {
-    "day": "choice",
-    "n": "number",
-    "recipe": "text",
-    "kcal": "number"
-   },
-   "shopping": {
-    "name": "text",
-    "done": "bool"
-   }
-  },
-  "accepts": {
-   "recipes": {
-    "text": "name",
-    "file": "photo"
-   },
-   "shopping": {
-    "text": "name"
-   }
-  },
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/recipes"
-         },
-         "search": {
-          "@path": "/ui/q"
-         },
-         "where": {
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/type"
-            }
-           }
-          }
-         }
-        }
-       },
-       "search": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/diet"
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/r": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/recipes"
-     },
-     "id": {
-      "@path": "/ui/open"
-     }
-    }
-   },
-   "/view/ings": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/ingredients"
-     },
-     "where": {
-      "recipe": {
-       "@path": "/ui/open"
-      }
-     }
-    }
-   },
-   "/view/scale": {
-    "@call": "div",
-    "args": {
-     "a": {
-      "@path": "/ui/serves"
-     },
-     "b": {
-      "@path": "/view/r/servings"
-     }
-    }
-   },
-   "/view/plan": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/plan"
-     },
-     "by": "n"
-    }
-   },
-   "/view/kcalByDay": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/view/plan"
-     },
-     "by": "day",
-     "field": "kcal"
-    }
-   },
-   "/view/toBuy": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/pantry": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/$apps/food/pantry"
-     },
-     "field": "name"
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/recipes"
-     }
-    }
-   },
-   "/view/s/tried": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/recipes"
-     },
-     "where": {
-      "tried": true
-     }
-    }
-   },
-   "/view/s/avg": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "avg",
-      "args": {
-       "list": {
-        "@path": "/recipes"
-       },
-       "field": "kcal"
-      }
-     },
-     "digits": 0
-    }
-   },
-   "/view/s/planned": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/plan"
-     }
-    }
-   },
-   "/view/s/toBuy": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/view/toBuy"
-       }
-      }
-     },
-     "b": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/view/grTodo"
-       }
-      }
-     }
-    }
-   },
-   "/view/s/weekKcal": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/plan"
-     },
-     "field": "kcal"
-    }
-   },
-   "/view/grTodo": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/$apps/grocery-run/items"
-     },
-     "where": {
-      "got": false
-     }
-    }
-   },
-   "/view/grNames": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/view/grTodo"
-     },
-     "field": "name"
+  "triggers": {
+   "accepts": {
+    "recipes": {
+     "text": "name",
+     "file": "photo"
+    },
+    "shopping": {
+     "text": "name"
     }
    }
   },
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "open": [
     {
-     "set": "/ui/open",
-     "to": {
+     "op": "add",
+     "path": "/ui/open",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/ui/serves",
-     "to": {
+     "op": "add",
+     "path": "/ui/serves",
+     "value": {
       "@path": "/view/r/servings"
      }
     },
     {
-     "set": "/ui/timer",
-     "to": ""
+     "op": "add",
+     "path": "/ui/timer",
+     "value": ""
     },
     {
-     "go": "recipe"
+     "op": "go",
+     "screen": "recipe"
     }
    ],
    "edit": [
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@path": "/view/r"
      }
     },
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/ui/open"
      }
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -350,12 +439,14 @@
      },
      "then": [
       {
-       "toast": "Name the recipe"
+       "op": "toast",
+       "message": "Name the recipe"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -365,7 +456,8 @@
        },
        "then": [
         {
-         "add": "/recipes",
+         "op": "append",
+         "path": "/recipes",
          "top": true,
          "item": {
           "name": {
@@ -404,37 +496,45 @@
          }
         },
         {
-         "reset": "/draft"
+         "op": "reset",
+         "path": "/draft"
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "set": "/ui/open",
-         "to": {
+         "op": "add",
+         "path": "/ui/open",
+         "value": {
           "@path": "/recipes/0/id"
          }
         },
         {
-         "set": "/ui/serves",
-         "to": {
+         "op": "add",
+         "path": "/ui/serves",
+         "value": {
           "@path": "/view/r/servings"
          }
         },
         {
-         "set": "/ui/timer",
-         "to": ""
+         "op": "add",
+         "path": "/ui/timer",
+         "value": ""
         },
         {
-         "go": "recipe"
+         "op": "go",
+         "screen": "recipe"
         },
         {
-         "toast": "Saved: now add the ingredients"
+         "op": "toast",
+         "message": "Saved: now add the ingredients"
         }
        ],
        "else": [
         {
-         "patch": "/recipes",
+         "op": "merge",
+         "path": "/recipes",
          "id": {
           "@path": "/ui/editing"
          },
@@ -474,17 +574,21 @@
          }
         },
         {
-         "reset": "/draft"
+         "op": "reset",
+         "path": "/draft"
         },
         {
-         "set": "/ui/editing",
-         "to": ""
+         "op": "add",
+         "path": "/ui/editing",
+         "value": ""
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "toast": "Recipe saved"
+         "op": "toast",
+         "message": "Recipe saved"
         }
        ]
       }
@@ -493,37 +597,45 @@
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "remove": [
     {
-     "remove": "/recipes",
+     "op": "remove-item",
+     "path": "/recipes",
      "id": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/ui/open",
-     "to": ""
+     "op": "add",
+     "path": "/ui/open",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Recipe deleted"
+     "op": "toast",
+     "message": "Recipe deleted"
     }
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -532,7 +644,8 @@
    ],
    "tried": [
     {
-     "patch": "/recipes",
+     "op": "merge",
+     "path": "/recipes",
      "id": {
       "@path": "/ui/open"
      },
@@ -548,12 +661,14 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "ing_add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -563,12 +678,14 @@
      },
      "then": [
       {
-       "toast": "Name the ingredient"
+       "op": "toast",
+       "message": "Name the ingredient"
       }
      ],
      "else": [
       {
-       "add": "/ingredients",
+       "op": "append",
+       "path": "/ingredients",
        "item": {
         "recipe": {
          "@path": "/ui/open"
@@ -585,14 +702,16 @@
        }
       },
       {
-       "reset": "/ui/ing"
+       "op": "reset",
+       "path": "/ui/ing"
       }
      ]
     }
    ],
    "ing_del": [
     {
-     "remove": "/ingredients",
+     "op": "remove-item",
+     "path": "/ingredients",
      "id": {
       "@path": "/$event/id"
      }
@@ -600,7 +719,8 @@
    ],
    "serves_less": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -611,7 +731,8 @@
      },
      "then": [
       {
-       "inc": "/ui/serves",
+       "op": "increment",
+       "path": "/ui/serves",
        "by": -1
       }
      ]
@@ -619,18 +740,21 @@
    ],
    "serves_more": [
     {
-     "inc": "/ui/serves",
+     "op": "increment",
+     "path": "/ui/serves",
      "by": 1
     }
    ],
    "to_shop": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/ings"
      },
      "do": [
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "top": true,
        "item": {
         "name": {
@@ -642,12 +766,14 @@
      ]
     },
     {
-     "toast": "Ingredients added to your list"
+     "op": "toast",
+     "message": "Ingredients added to your list"
     }
    ],
    "plan_add": [
     {
-     "add": "/plan",
+     "op": "append",
+     "path": "/plan",
      "item": {
       "day": {
        "@call": "first",
@@ -807,7 +933,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Planned for ${first(value: ${/ui/pday})}"
@@ -817,7 +944,8 @@
    ],
    "plan_del": [
     {
-     "remove": "/plan",
+     "op": "remove-item",
+     "path": "/plan",
      "id": {
       "@path": "/$event/id"
      }
@@ -825,7 +953,8 @@
    ],
    "shop_add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -836,7 +965,8 @@
      "then": [],
      "else": [
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "top": true,
        "item": {
         "name": {
@@ -846,26 +976,30 @@
        }
       },
       {
-       "set": "/ui/shop",
-       "to": ""
+       "op": "add",
+       "path": "/ui/shop",
+       "value": ""
       }
      ]
     }
    ],
    "shop_clear": [
     {
-     "set": "/shopping",
-     "to": {
+     "op": "add",
+     "path": "/shopping",
+     "value": {
       "@path": "/view/toBuy"
      }
     },
     {
-     "toast": "Cleared what you bought"
+     "op": "toast",
+     "message": "Cleared what you bought"
     }
    ],
    "share_list": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -876,7 +1010,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -887,11 +1022,13 @@
    ],
    "cook": [
     {
-     "native": "awake"
+     "op": "native",
+     "name": "awake"
     },
     {
-     "set": "/ui/timer",
-     "to": {
+     "op": "add",
+     "path": "/ui/timer",
+     "value": {
       "@call": "addSeconds",
       "args": {
        "seconds": {
@@ -907,25 +1044,30 @@
      }
     },
     {
-     "toast": "Cook mode: the screen stays on"
+     "op": "toast",
+     "message": "Cook mode: the screen stays on"
     }
    ],
    "cook_stop": [
     {
-     "native": "awake",
+     "op": "native",
+     "name": "awake",
      "args": false
     },
     {
-     "set": "/ui/timer",
-     "to": ""
+     "op": "add",
+     "path": "/ui/timer",
+     "value": ""
     }
    ],
    "timer_done": [
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "⏰ ${/view/r/name} should be ready"
@@ -935,11 +1077,13 @@
    ],
    "ai_pantry": [
     {
-     "set": "/ui/idea",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ui/idea",
+     "value": "Thinking…"
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "Suggest 3 healthy meals I can make. In my pantry: ${join(list: ${/view/pantry}, sep: ', ')}. My recipes: ${join(list: ${pluck(list: ${/recipes}, field: 'name')}, sep: ', ')}. One line each with rough kcal, starting with an emoji. No intro."
@@ -950,11 +1094,13 @@
    ],
    "ai_week": [
     {
-     "set": "/ui/idea",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ui/idea",
+     "value": "Thinking…"
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "Plan a balanced week of dinners (about 500 kcal each) using these recipes where they fit: ${join(list: ${pluck(list: ${/recipes}, field: 'name')}, sep: ', ')}. One line per day, Mon to Sun. No intro."
@@ -965,7 +1111,8 @@
    ],
    "find_recipes": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -975,12 +1122,14 @@
      },
      "then": [
       {
-       "toast": "Type a dish or an ingredient"
+       "op": "toast",
+       "message": "Type a dish or an ingredient"
       }
      ],
      "else": [
       {
-       "native": "fetch",
+       "op": "native",
+       "name": "fetch",
        "args": {
         "url": {
          "@call": "formatString",
@@ -996,7 +1145,8 @@
    ],
    "open_found": [
     {
-     "native": "openUrl",
+     "op": "native",
+     "name": "openUrl",
      "args": {
       "url": {
        "@call": "formatString",
@@ -1009,7 +1159,8 @@
    ],
    "keep_found": [
     {
-     "add": "/recipes",
+     "op": "append",
+     "path": "/recipes",
      "top": true,
      "item": {
       "name": {
@@ -1032,7 +1183,8 @@
      }
     },
     {
-     "toast": "Saved to your recipes"
+     "op": "toast",
+     "message": "Saved to your recipes"
     }
    ]
   }

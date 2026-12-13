@@ -1,6 +1,8 @@
-// packages/spec/utopia-v1.schema.json stays in step with check() and lint(): every app passes both, the schema's lists are the code's,
-// and files check() refuses for their shape the schema refuses too.
-import { catalogApps } from "../scripts/lib/catalog";
+// The schemas stay in step with check() and lint(): every app (spec 2) passes the v2 schema and check(), the schema's lists are the code's
+// (packages/spec/utopia-v1.schema.json holds the shared definitions the v2 parts point at), and files check() refuses for their shape the schema refuses too.
+import { catalogV2 } from "../scripts/lib/catalog";
+import { v1to2 } from "../packages/spec/src/v1to2";
+import { validatorV2 } from "../packages/spec/src/validate";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
@@ -12,7 +14,8 @@ const schema: S = JSON.parse(readFileSync("packages/spec/utopia-v1.schema.json",
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 const errors = (s: S, v: unknown): string[] => { const f = ajv.compile(s === schema ? s : { ...s, $defs: schema.$defs }); return f(v) ? [] : (f.errors ?? []).map((e: { instancePath: string; message?: string }) => `${e.instancePath}: ${e.message}`); };
-const valid = (v: unknown) => errors(schema, v);
+const validV2 = validatorV2();
+const two = (p: unknown) => v1to2(p as S); // the fixtures below are written in the runtime's own shape
 const defs = schema.$defs, u = defs.utopia.properties;
 
 const water = () => ({
@@ -23,12 +26,12 @@ const water = () => ({
   ] } }],
 });
 
-describe("packages/spec/utopia-v1.schema.json", () => {
-  it("every app in apps/ passes the schema and check()", () => {
-    const all = catalogApps();
+describe("the app schemas", () => {
+  it("every app in apps/ passes the v2 schema and check()", () => {
+    const all = catalogV2();
     expect(all.length).toBeGreaterThan(100);
     for (const p of all) {
-      expect([...valid(p), ...check(p)], p.utopia.id).toEqual([]);
+      expect([...validV2(p), ...check(p)], p.utopia.id).toEqual([]);
     }
   });
 
@@ -52,15 +55,15 @@ describe("packages/spec/utopia-v1.schema.json", () => {
     const p = water();
     p.utopia.permissions = ["web"];
     p.utopia.connectors = ["notion", { id: "todo", name: "Todo", base: "https://todo.example.com/api", auth: { type: "header", name: "X-Key" }, ops: { list: { path: "/items" } } }];
-    expect([...valid(p), ...check(p)]).toEqual([]);
+    expect([...validV2(two(p)), ...check(two(p))]).toEqual([]);
   });
 
   it("refuses what check() refuses for its shape", () => {
+    const NOT_IN_SCHEMA: string[] = ["host without web", "connector without web"]; // cross-key rules: check() alone enforces them
     const bad: [string, (p: ReturnType<typeof water>) => void][] = [
       ["no name", (p) => void ((p as S).name = "")],
       ["no messages", (p) => void (p.messages = [])],
       ["bad id", (p) => void (p.utopia.id = "Water App")],
-      ["v 2", (p) => void (p.utopia.v = 2)],
       ["unknown permission", (p) => void (p.utopia.permissions = ["teleport"])],
       ["bad host", (p) => void Object.assign(p.utopia, { permissions: ["web"], hosts: ["https://x.org"] })],
       ["host without web", (p) => void (p.utopia.hosts = ["openlibrary.org"])],
@@ -78,10 +81,11 @@ describe("packages/spec/utopia-v1.schema.json", () => {
     for (const [why, edit] of bad) {
       const p = water();
       edit(p);
-      expect(check(p).length, why).toBeGreaterThan(0);
-      expect(valid(p).length, why).toBeGreaterThan(0);
+      expect(check(two(p)).length, why).toBeGreaterThan(0);
+      if (!NOT_IN_SCHEMA.includes(why)) expect(validV2(two(p)).length, why).toBeGreaterThan(0);
     }
-    expect([...valid(water()), ...check(water())]).toEqual([]);
+    expect([...validV2(two(water())), ...check(two(water()))]).toEqual([]);
+    expect(check(water(), false, false)).toEqual(["This app is an old format (spec 1): get it again from Discover"]);
   });
 
   it("utopia-check prints check() and lint() and fails on errors", () => {
@@ -91,11 +95,11 @@ describe("packages/spec/utopia-v1.schema.json", () => {
     expect(ok.out).toMatch(/: ok/);
     const bad = run("package.json");
     expect(bad.code).toBe(1);
-    expect(bad.out).toMatch(/error: name is required|error: utopia must be/);
+    expect(bad.out).toMatch(/error: This app is an old format/);
   }, 30_000);
 
   it("the first-app guide's app passes check() and the schema", () => {
     const app = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(readFileSync("docs/guide/first-app.md", "utf8"))![1]);
-    expect([...valid(app), ...check(app)]).toEqual([]);
+    expect([...validV2(app), ...check(app)]).toEqual([]);
   });
 });

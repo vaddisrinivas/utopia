@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Building-block manifests (src/capabilities/<name>/manifest.ts) and `utopia.targets`: the lists the generator builds, where an app works (worked out, then overridden),
 // Discover's badge and filter, the note on this device, the nav row, and a list row that looks up a name by id.
+import { compile } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { Listing } from "../src/utopia/device";
@@ -95,9 +96,10 @@ describe("targets: worked out from the blocks, set by the app", () => {
   });
 });
 
+// Discover browses the curated thirty (ADR 0027), so the three fixtures take curated ids.
 describe("Discover shows where an app works", () => {
   const entry = (id: string, targets?: object) => ({ name: id, description: `About ${id}`, utopia: { v: 1, id, category: "Fun", score: 50, ...(targets ? { targets } : {}) }, url: `apps/${id}.utopia.json` }) as unknown as Listing;
-  const INDEX = [entry("anywhere"), entry("phoneonly", { devices: ["phone", "tablet"] }), entry("padgame", { input: ["gamepad"], bestOn: ["desktop", "web"] })];
+  const INDEX = [entry("notes"), entry("my-day", { devices: ["phone", "tablet"] }), entry("habits", { input: ["gamepad"], bestOn: ["desktop", "web"] })];
   vi.doMock("../src/utopia/bundled", () => ({ catalog: async () => INDEX }));
 
   it("badges each row, and the filter keeps what works on this device (the web here)", async () => {
@@ -109,10 +111,10 @@ describe("Discover shows where an app works", () => {
     const rt = new AppRuntime(parsePackage(discover.app, true), undefined, { sys: () => ({ ...common(), discover: discover.state?.() as never }), native: async () => null });
     const ids = () => (rt.data.found as { id: string }[]).map((r) => r.id).sort();
     const fit = Object.fromEntries((rt.data.found as { id: string; fit: string }[]).map((r) => [r.id, r.fit]));
-    expect(fit).toEqual({ anywhere: "Works everywhere", phoneonly: "Works on phone and tablet", padgame: "Best on desktop and web" });
-    expect(ids()).toEqual(["anywhere", "padgame", "phoneonly"]);
+    expect(fit).toEqual({ notes: "Works everywhere", "my-day": "Works on phone and tablet", habits: "Best on desktop and web" });
+    expect(ids()).toEqual(["habits", "my-day", "notes"]);
     rt.processor.setData("home", "/fit", "✓");
-    expect(ids()).toEqual(["anywhere", "padgame"]);
+    expect(ids()).toEqual(["habits", "notes"]);
     expect((rt.data.$sys as { discover: { fits: { label: string }[] } }).discover.fits.map((f) => f.label)).toEqual(["Any device", "Works on this device"]);
   });
 });
@@ -152,7 +154,7 @@ describe("the nav row and name lookups", () => {
     const m = await mountU(rows, { members: [{ id: "m1", name: "Asha" }, { id: "m2", name: "Dev" }], chores: [{ id: "c1", who: "m2" }] });
     expect(m.screen.getByText("Turn: Dev")).toBeTruthy();
     m.cleanup();
-    const raw = JSON.stringify(JSON.parse(readFileSync("apps/household-os.utopia.json", "utf8"))); // formatting aside
+    const raw = JSON.stringify(compile(JSON.parse(readFileSync("apps/household-os.utopia.json", "utf8")))); // formatting aside
     expect(raw).toContain('"mem":{"params":["id","f"]'); // Household's chore row reads the member's name through its own function, with the same filter, pluck and first, not "m1"
     expect(raw).not.toContain("Turn: ${formatString");
   });

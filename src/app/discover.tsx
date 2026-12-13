@@ -1,7 +1,6 @@
 import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { AppPage } from "../renderer/AppView";
-import { page } from "../renderer/ui";
 import { SysApp } from "../shell/sys";
 import { opening, stale } from "../shell/sys/discover";
 
@@ -15,7 +14,7 @@ export default function Discover() {
   return (
     <>
       <Stack.Screen options={{ title: w("Discover") }} />
-      <AppPage contentContainerStyle={[page, { paddingBottom: 60 }]} keyboardShouldPersistTaps="handled">
+      <AppPage contentContainerStyle={{ paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
         <SysApp id="discover" refresh={k} />
       </AppPage>
     </>

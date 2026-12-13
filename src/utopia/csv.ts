@@ -1,4 +1,4 @@
-// CSV in and out of one list, by the list's shape (C3). Pure: the file picker and share sheet live in shell/CsvSheet.tsx.
+// CSV in and out of one list, by the list's shape (C3). Pure: the file picker and share sheet live in shell/sys/import.ts and appsettings.ts.
 import type { JsonObject } from "../a2ui";
 import { newId } from "./id";
 import { coerce, initialData, shapeOf, typeOf, type Shape, type UtopiaPackage } from "./package";

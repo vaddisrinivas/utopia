@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Animated, Linking, ScrollView, View, type HostInstance, type ScrollViewProps } from "react-native";
 import { isWeb, pick } from "../utopia/platform";
-import type { AppRuntime } from "../utopia/runtime";
+import type { UtopiaPackage } from "../utopia/package";
+import { AppRuntime } from "../utopia/runtime";
 import { VirtualPage, type Page } from "./basicCatalog";
-import { A2uiSurface } from "./Surface";
+import { A2uiSurface, type ComponentRenderer } from "./Surface";
 import { Explainable } from "./ExplainSheet";
 import { KitBridge, KitHosts } from "./kit";
 import { utopiaRendererCatalog } from "./utopiaCatalog";
@@ -13,7 +14,13 @@ import { AppLookProvider } from "./look";
 import { useReduceMotion } from "./motion";
 import { theme } from "./theme";
 
-const CATALOGS = [utopiaRendererCatalog];
+/** A live app inside a screen (Create's draft), never saving: `app` is the bound app file as JSON text; it starts again when the file changes. */
+const AppPreview: ComponentRenderer = ({ def, node }) => {
+  const text = node.string(def.app); // JSON text: an object in the data would have its own @path and @call read as the screen's
+  const rt = useMemo(() => (text ? new AppRuntime(JSON.parse(text) as UtopiaPackage, undefined, { save: () => undefined, toast: () => undefined }) : undefined), [text]);
+  return rt ? <View style={[{ width: "100%", height: 520, borderWidth: 1, borderColor: theme.color.border, borderRadius: theme.round.lg, overflow: "hidden" }, node.style]} {...node.a11y}><AppView runtime={rt} /></View> : null;
+};
+const CATALOGS = [{ ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, AppPreview } }]; // here, not in utopiaCatalog: it draws AppView
 const HOST = { openUrl: (url: string) => void Linking.openURL(url) };
 
 /** A screen arriving: it fades in and settles up a few points. Nothing moves with reduced motion. */

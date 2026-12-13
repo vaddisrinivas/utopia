@@ -1,65 +1,90 @@
 {
+ "spec": "2",
  "name": "Quiz Streak",
  "description": "Trivia rounds of ten: keep the streak alive, beat your best, confetti for records.",
  "utopia": {
-  "v": 1,
   "id": "quiz-streak",
   "icon": "🧠",
   "color": "#7c3aed",
   "category": "Fun",
-  "permissions": [
-   "share",
-   "web"
-  ],
-  "hosts": [
-   "lottiefiles.com"
-  ],
-  "computed": {
-   "/view/q": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/qs"
-     },
-     "id": {
-      "@call": "formatString",
-      "args": {
-       "value": "q${/ui/qi}"
+  "permissions": {
+   "grants": [
+    "share",
+    "web"
+   ],
+   "hosts": [
+    "lottiefiles.com"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/q": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/qs"
+      },
+      "id": {
+       "@call": "formatString",
+       "args": {
+        "value": "q${/ui/qi}"
+       }
       }
+     }
+    },
+    "/view/right": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@path": "/ui/picked"
+      },
+      "b": {
+       "@path": "/view/q/ans"
+      }
+     }
+    },
+    "/view/avg": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "avg",
+       "args": {
+        "list": {
+         "@path": "/rounds"
+        },
+        "field": "score"
+       }
+      },
+      "digits": 1
      }
     }
    },
-   "/view/right": {
-    "@call": "eq",
-    "args": {
-     "a": {
-      "@path": "/ui/picked"
-     },
-     "b": {
-      "@path": "/view/q/ans"
-     }
-    }
-   },
-   "/view/avg": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "avg",
-      "args": {
-       "list": {
-        "@path": "/rounds"
-       },
-       "field": "score"
+   "schema": {
+    "type": "object",
+    "properties": {
+     "rounds": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "score": {
+         "type": "number"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
+       }
       }
-     },
-     "digits": 1
+     }
     }
    }
   },
   "actions": {
    "answer": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -69,16 +94,19 @@
      },
      "then": [
       {
-       "set": "/ui/picked",
-       "to": {
+       "op": "add",
+       "path": "/ui/picked",
+       "value": {
         "@path": "/$event/t"
        }
       },
       {
-       "inc": "/ui/asked"
+       "op": "increment",
+       "path": "/ui/asked"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -91,16 +119,20 @@
        },
        "then": [
         {
-         "inc": "/ui/score"
+         "op": "increment",
+         "path": "/ui/score"
         },
         {
-         "inc": "/ui/streak"
+         "op": "increment",
+         "path": "/ui/streak"
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "gt",
           "args": {
            "a": {
@@ -113,13 +145,15 @@
          },
          "then": [
           {
-           "set": "/ui/best",
-           "to": {
+           "op": "add",
+           "path": "/ui/best",
+           "value": {
             "@path": "/ui/streak"
            }
           },
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "gt",
             "args": {
              "a": {
@@ -130,10 +164,12 @@
            },
            "then": [
             {
-             "inc": "/ui/party"
+             "op": "increment",
+             "path": "/ui/party"
             },
             {
-             "toast": {
+             "op": "toast",
+             "message": {
               "@call": "formatString",
               "args": {
                "value": "New best streak: ${/ui/streak} 🔥"
@@ -147,11 +183,13 @@
        ],
        "else": [
         {
-         "set": "/ui/streak",
-         "to": 0
+         "op": "add",
+         "path": "/ui/streak",
+         "value": 0
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         }
        ]
       }
@@ -160,7 +198,8 @@
    ],
    "next": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -170,13 +209,15 @@
      },
      "then": [
       {
-       "toast": "Pick an answer first"
+       "op": "toast",
+       "message": "Pick an answer first"
       }
      ],
      "else": [
       {
-       "set": "/ui/qi",
-       "to": {
+       "op": "add",
+       "path": "/ui/qi",
+       "value": {
         "@call": "sub",
         "args": {
          "a": {
@@ -225,11 +266,13 @@
        }
       },
       {
-       "set": "/ui/picked",
-       "to": ""
+       "op": "add",
+       "path": "/ui/picked",
+       "value": ""
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -245,7 +288,8 @@
        },
        "then": [
         {
-         "add": "/rounds",
+         "op": "append",
+         "path": "/rounds",
          "item": {
           "score": {
            "@path": "/ui/score"
@@ -257,7 +301,8 @@
          }
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Round over: ${/ui/score}/10"
@@ -265,12 +310,14 @@
          }
         },
         {
-         "set": "/ui/score",
-         "to": 0
+         "op": "add",
+         "path": "/ui/score",
+         "value": 0
         },
         {
-         "set": "/ui/asked",
-         "to": 0
+         "op": "add",
+         "path": "/ui/asked",
+         "value": 0
         }
        ]
       }
@@ -279,8 +326,9 @@
    ],
    "shuffle": [
     {
-     "set": "/ui/qi",
-     "to": {
+     "op": "add",
+     "path": "/ui/qi",
+     "value": {
       "@call": "random",
       "args": {
        "min": 0,
@@ -289,24 +337,29 @@
      }
     },
     {
-     "set": "/ui/picked",
-     "to": ""
+     "op": "add",
+     "path": "/ui/picked",
+     "value": ""
     },
     {
-     "set": "/ui/score",
-     "to": 0
+     "op": "add",
+     "path": "/ui/score",
+     "value": 0
     },
     {
-     "set": "/ui/asked",
-     "to": 0
+     "op": "add",
+     "path": "/ui/asked",
+     "value": 0
     },
     {
-     "toast": "New round of 10"
+     "op": "toast",
+     "message": "New round of 10"
     }
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -315,12 +368,6 @@
      }
     }
    ]
-  },
-  "lists": {
-   "rounds": {
-    "score": "number",
-    "date": "date"
-   }
   }
  },
  "messages": [

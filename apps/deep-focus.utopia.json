@@ -1,26 +1,658 @@
 {
+ "spec": "2",
  "name": "Deep Focus",
  "description": "Focus blocks that run themselves: pick a task, a countdown with a break after every block and a longer one every few rounds, an alert when time is up even with the app closed, and a log you can browse on a calendar. Goal ring, charts for days, tags and time per task; shares its sessions with Pomo Rounds.",
  "utopia": {
-  "v": 1,
   "id": "deep-focus",
   "icon": "🎯",
   "color": "#6366f1",
   "category": "Work",
-  "permissions": [
-   "notify",
-   "share",
-   "web"
-  ],
-  "hosts": [
-   "youtube-nocookie.com"
-  ],
-  "shares": [
-   "sessions"
-  ],
-  "uses": [
-   "focus-pomo-rounds/sessions"
-  ],
+  "permissions": {
+   "grants": [
+    "notifications",
+    "share",
+    "web"
+   ],
+   "hosts": [
+    "youtube-nocookie.com"
+   ]
+  },
+  "data": {
+   "shares": [
+    "sessions"
+   ],
+   "uses": [
+    "focus-pomo-rounds/sessions"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "sessions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "mins": {
+         "type": "number"
+        },
+        "tag": {
+         "type": "string"
+        },
+        "task": {
+         "type": "string"
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "tasks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "tag": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
+        },
+        "rounds": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    }
+   },
+   "computed": {
+    "/view/today": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/sessions"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "field": "mins"
+     }
+    },
+    "/view/week": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/sessions"
+        },
+        "above": {
+         "date": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": -7
+          }
+         }
+        }
+       }
+      },
+      "field": "mins"
+     }
+    },
+    "/view/otherToday": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/$apps/focus-pomo-rounds/sessions"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "field": "mins"
+     }
+    },
+    "/view/otherWeek": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/$apps/focus-pomo-rounds/sessions"
+        },
+        "above": {
+         "date": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": -7
+          }
+         }
+        }
+       }
+      },
+      "field": "mins"
+     }
+    },
+    "/view/allToday": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/view/today"
+      },
+      "b": {
+       "@path": "/view/otherToday"
+      }
+     }
+    },
+    "/view/allWeek": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/view/week"
+      },
+      "b": {
+       "@path": "/view/otherWeek"
+      }
+     }
+    },
+    "/view/pairNote": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/$apps/focus-pomo-rounds/sessions"
+        }
+       }
+      },
+      "then": "Install Pomo Rounds to add its focus minutes here.",
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "Pomo Rounds added ${/view/otherToday} min today and ${/view/otherWeek} min this week."
+       }
+      }
+     }
+    },
+    "/view/daily": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/sessions"
+      },
+      "date": "date",
+      "field": "mins",
+      "days": 14
+     }
+    },
+    "/view/byTag": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/sessions"
+      },
+      "by": "tag",
+      "field": "mins"
+     }
+    },
+    "/view/byTask": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/sessions"
+      },
+      "by": "task",
+      "field": "mins"
+     }
+    },
+    "/view/total": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "div",
+       "args": {
+        "a": {
+         "@call": "sum",
+         "args": {
+          "list": {
+           "@path": "/sessions"
+          },
+          "field": "mins"
+         }
+        },
+        "b": 60
+       }
+      },
+      "digits": 1
+     }
+    },
+    "/view/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/sessions"
+      }
+     }
+    },
+    "/view/openCount": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/tasks"
+      },
+      "where": {
+       "done": false
+      }
+     }
+    },
+    "/view/cfgTag": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/cfg/tag"
+          }
+         }
+        }
+       }
+      },
+      "then": "Focus",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/cfg/tag"
+        }
+       }
+      }
+     }
+    },
+    "/view/curName": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/task"
+        }
+       }
+      },
+      "then": "No task",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/tasks"
+            },
+            "where": {
+             "id": {
+              "@path": "/ui/task"
+             }
+            }
+           }
+          },
+          "field": "name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/curTag": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/task"
+        }
+       }
+      },
+      "then": {
+       "@path": "/view/cfgTag"
+      },
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/tasks"
+            },
+            "where": {
+             "id": {
+              "@path": "/ui/task"
+             }
+            }
+           }
+          },
+          "field": "tag"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/tag": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/curTag"
+        }
+       }
+      },
+      "then": {
+       "@path": "/view/cfgTag"
+      },
+      "else": {
+       "@path": "/view/curTag"
+      }
+     }
+    },
+    "/view/label": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/mode"
+        },
+        "b": "focus"
+       }
+      },
+      "then": {
+       "@call": "formatString",
+       "args": {
+        "value": "Focus · ${/view/tag}"
+       }
+      },
+      "else": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/mode"
+          },
+          "b": "break"
+         }
+        },
+        "then": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/ui/long"
+          },
+          "then": "Long break — step away for a while",
+          "else": "Break — look away from the screen"
+         }
+        },
+        "else": "Ready when you are"
+       }
+      }
+     }
+    },
+    "/view/on": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/task"
+        },
+        "b": ""
+       }
+      },
+      "then": "Pick a task below, or just start a block.",
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "On: ${/view/curName}"
+       }
+      }
+     }
+    },
+    "/view/tasks": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/tasks"
+      },
+      "by": "done",
+      "desc": false
+     }
+    },
+    "/view/hist": {
+     "@call": "sort",
+     "args": {
+      "by": "date",
+      "desc": true,
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/sessions"
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "date": {
+          "@path": "/ui/day"
+         },
+         "tag": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/f"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/histMins": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/hist"
+      },
+      "field": "mins"
+     }
+    },
+    "/view/histHead": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/day"
+        }
+       }
+      },
+      "then": {
+       "@call": "formatString",
+       "args": {
+        "value": "All sessions · ${/view/histMins} min"
+       }
+      },
+      "else": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "/ui/day"
+           },
+           "format": "EEEE d MMM"
+          }
+         },
+         {
+          "@call": "formatString",
+          "args": {
+           "value": " · ${/view/histMins} min"
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "settings": [
+    {
+     "path": "/cfg/mins",
+     "schema": {
+      "title": "Focus minutes",
+      "default": 25,
+      "type": "number",
+      "minimum": 5,
+      "maximum": 90,
+      "multipleOf": 5
+     }
+    },
+    {
+     "path": "/cfg/brk",
+     "schema": {
+      "title": "Break minutes",
+      "default": 5,
+      "type": "number",
+      "minimum": 1,
+      "maximum": 20,
+      "multipleOf": 1
+     }
+    },
+    {
+     "path": "/cfg/long",
+     "schema": {
+      "title": "Long break minutes",
+      "default": 15,
+      "type": "number",
+      "minimum": 10,
+      "maximum": 45,
+      "multipleOf": 5
+     }
+    },
+    {
+     "path": "/cfg/every",
+     "schema": {
+      "title": "Long break after this many rounds",
+      "default": 4,
+      "type": "number",
+      "minimum": 2,
+      "maximum": 6,
+      "multipleOf": 1
+     }
+    },
+    {
+     "path": "/cfg/goal",
+     "schema": {
+      "title": "Daily goal (min)",
+      "default": 120,
+      "type": "number",
+      "minimum": 30,
+      "maximum": 300,
+      "multipleOf": 15
+     }
+    },
+    {
+     "path": "/cfg/tag",
+     "schema": {
+      "title": "Working on",
+      "description": "A timer keeps the end time, so it still rings when the app is closed. Open the app and tap Finish & log to record it.",
+      "default": "Writing",
+      "oneOf": [
+       {
+        "const": "Writing",
+        "title": "Writing"
+       },
+       {
+        "const": "Code",
+        "title": "Code"
+       },
+       {
+        "const": "Study",
+        "title": "Study"
+       },
+       {
+        "const": "Design",
+        "title": "Design"
+       },
+       {
+        "const": "Admin",
+        "title": "Admin"
+       },
+       {
+        "const": "Reading",
+        "title": "Reading"
+       }
+      ]
+     }
+    }
+   ]
+  },
   "widget": [
    {
     "label": "Focused today",
@@ -37,523 +669,24 @@
     "of": "/cfg/every"
    }
   ],
-  "lists": {
-   "sessions": {
-    "date": "date",
-    "mins": "number",
-    "tag": "text",
-    "task": "text",
-    "note": "text"
-   },
-   "tasks": {
-    "name": "text",
-    "tag": "text",
-    "done": "bool",
-    "rounds": "number"
-   }
-  },
-  "accepts": {
-   "tasks": {
-    "text": "name"
-   }
-  },
-  "computed": {
-   "/view/today": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sessions"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
-       }
-      }
-     },
-     "field": "mins"
-    }
-   },
-   "/view/week": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sessions"
-       },
-       "above": {
-        "date": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": -7
-         }
-        }
-       }
-      }
-     },
-     "field": "mins"
-    }
-   },
-   "/view/otherToday": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/$apps/focus-pomo-rounds/sessions"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
-       }
-      }
-     },
-     "field": "mins"
-    }
-   },
-   "/view/otherWeek": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/$apps/focus-pomo-rounds/sessions"
-       },
-       "above": {
-        "date": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": -7
-         }
-        }
-       }
-      }
-     },
-     "field": "mins"
-    }
-   },
-   "/view/allToday": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@path": "/view/today"
-     },
-     "b": {
-      "@path": "/view/otherToday"
-     }
-    }
-   },
-   "/view/allWeek": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@path": "/view/week"
-     },
-     "b": {
-      "@path": "/view/otherWeek"
-     }
-    }
-   },
-   "/view/pairNote": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$apps/focus-pomo-rounds/sessions"
-       }
-      }
-     },
-     "then": "Install Pomo Rounds to add its focus minutes here.",
-     "else": {
-      "@call": "formatString",
-      "args": {
-       "value": "Pomo Rounds added ${/view/otherToday} min today and ${/view/otherWeek} min this week."
-      }
-     }
-    }
-   },
-   "/view/daily": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/sessions"
-     },
-     "date": "date",
-     "field": "mins",
-     "days": 14
-    }
-   },
-   "/view/byTag": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/sessions"
-     },
-     "by": "tag",
-     "field": "mins"
-    }
-   },
-   "/view/byTask": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/sessions"
-     },
-     "by": "task",
-     "field": "mins"
-    }
-   },
-   "/view/total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "div",
-      "args": {
-       "a": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@path": "/sessions"
-         },
-         "field": "mins"
-        }
-       },
-       "b": 60
-      }
-     },
-     "digits": 1
-    }
-   },
-   "/view/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/sessions"
-     }
-    }
-   },
-   "/view/openCount": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/tasks"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/cfgTag": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/cfg/tag"
-         }
-        }
-       }
-      }
-     },
-     "then": "Focus",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/cfg/tag"
-       }
-      }
-     }
-    }
-   },
-   "/view/curName": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/task"
-       }
-      }
-     },
-     "then": "No task",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/tasks"
-           },
-           "where": {
-            "id": {
-             "@path": "/ui/task"
-            }
-           }
-          }
-         },
-         "field": "name"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/curTag": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/task"
-       }
-      }
-     },
-     "then": {
-      "@path": "/view/cfgTag"
-     },
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/tasks"
-           },
-           "where": {
-            "id": {
-             "@path": "/ui/task"
-            }
-           }
-          }
-         },
-         "field": "tag"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/tag": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/curTag"
-       }
-      }
-     },
-     "then": {
-      "@path": "/view/cfgTag"
-     },
-     "else": {
-      "@path": "/view/curTag"
-     }
-    }
-   },
-   "/view/label": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/mode"
-       },
-       "b": "focus"
-      }
-     },
-     "then": {
-      "@call": "formatString",
-      "args": {
-       "value": "Focus · ${/view/tag}"
-      }
-     },
-     "else": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@path": "/ui/mode"
-         },
-         "b": "break"
-        }
-       },
-       "then": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@path": "/ui/long"
-         },
-         "then": "Long break — step away for a while",
-         "else": "Break — look away from the screen"
-        }
-       },
-       "else": "Ready when you are"
-      }
-     }
-    }
-   },
-   "/view/on": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/task"
-       },
-       "b": ""
-      }
-     },
-     "then": "Pick a task below, or just start a block.",
-     "else": {
-      "@call": "formatString",
-      "args": {
-       "value": "On: ${/view/curName}"
-      }
-     }
-    }
-   },
-   "/view/tasks": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/tasks"
-     },
-     "by": "done",
-     "desc": false
-    }
-   },
-   "/view/hist": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sessions"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "date": {
-         "@path": "/ui/day"
-        },
-        "tag": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/f"
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/histMins": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/hist"
-     },
-     "field": "mins"
-    }
-   },
-   "/view/histHead": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/day"
-       }
-      }
-     },
-     "then": {
-      "@call": "formatString",
-      "args": {
-       "value": "All sessions · ${/view/histMins} min"
-      }
-     },
-     "else": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@call": "formatDate",
-         "args": {
-          "value": {
-           "@path": "/ui/day"
-          },
-          "format": "EEEE d MMM"
-         }
-        },
-        {
-         "@call": "formatString",
-         "args": {
-          "value": " · ${/view/histMins} min"
-         }
-        }
-       ]
-      }
-     }
+  "triggers": {
+   "accepts": {
+    "tasks": {
+     "text": "name"
     }
    }
   },
   "actions": {
    "start": [
     {
-     "set": "/ui/mode",
-     "to": "focus"
+     "op": "add",
+     "path": "/ui/mode",
+     "value": "focus"
     },
     {
-     "set": "/ui/end",
-     "to": {
+     "op": "add",
+     "path": "/ui/end",
+     "value": {
       "@call": "addSeconds",
       "args": {
        "seconds": {
@@ -569,13 +702,16 @@
      }
     },
     {
-     "native": "awake"
+     "op": "native",
+     "name": "awake"
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "title": "🎯 Focus block done",
       "body": {
@@ -591,7 +727,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "${/cfg/mins} minutes. Phone down."
@@ -601,7 +738,8 @@
    ],
    "timeup": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -612,7 +750,8 @@
      },
      "then": [
       {
-       "add": "/sessions",
+       "op": "append",
+       "path": "/sessions",
        "top": true,
        "item": {
         "date": {
@@ -634,10 +773,12 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -652,7 +793,8 @@
        },
        "then": [
         {
-         "each": {
+         "op": "each",
+         "in": {
           "@call": "filter",
           "args": {
            "list": {
@@ -667,7 +809,8 @@
          },
          "do": [
           {
-           "patch": "/tasks",
+           "op": "merge",
+           "path": "/tasks",
            "id": {
             "@path": "/$event/item/id"
            },
@@ -688,16 +831,20 @@
        ]
       },
       {
-       "inc": "/ui/party"
+       "op": "increment",
+       "path": "/ui/party"
       },
       {
-       "inc": "/ui/round"
+       "op": "increment",
+       "path": "/ui/round"
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "gt",
         "args": {
          "a": {
@@ -716,12 +863,14 @@
        },
        "then": [
         {
-         "set": "/ui/long",
-         "to": true
+         "op": "add",
+         "path": "/ui/long",
+         "value": true
         },
         {
-         "set": "/ui/end",
-         "to": {
+         "op": "add",
+         "path": "/ui/end",
+         "value": {
           "@call": "addSeconds",
           "args": {
            "seconds": {
@@ -737,7 +886,8 @@
          }
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -748,12 +898,14 @@
        ],
        "else": [
         {
-         "set": "/ui/long",
-         "to": false
+         "op": "add",
+         "path": "/ui/long",
+         "value": false
         },
         {
-         "set": "/ui/end",
-         "to": {
+         "op": "add",
+         "path": "/ui/end",
+         "value": {
           "@call": "addSeconds",
           "args": {
            "seconds": {
@@ -769,7 +921,8 @@
          }
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -780,17 +933,20 @@
        ]
       },
       {
-       "set": "/ui/mode",
-       "to": "break"
+       "op": "add",
+       "path": "/ui/mode",
+       "value": "break"
       },
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "cancel": "block"
        }
       },
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": "🎯 Break over",
         "body": "Ready for the next block?",
@@ -803,7 +959,8 @@
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -814,34 +971,41 @@
        },
        "then": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@path": "/ui/long"
          },
          "then": [
           {
-           "set": "/ui/round",
-           "to": 0
+           "op": "add",
+           "path": "/ui/round",
+           "value": 0
           },
           {
-           "set": "/ui/long",
-           "to": false
+           "op": "add",
+           "path": "/ui/long",
+           "value": false
           }
          ]
         },
         {
-         "set": "/ui/mode",
-         "to": "idle"
+         "op": "add",
+         "path": "/ui/mode",
+         "value": "idle"
         },
         {
-         "set": "/ui/end",
-         "to": ""
+         "op": "add",
+         "path": "/ui/end",
+         "value": ""
         },
         {
-         "native": "awake",
+         "op": "native",
+         "name": "awake",
          "args": false
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": "Break's over. Ready for another?"
         }
        ]
@@ -851,7 +1015,8 @@
    ],
    "finish": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -862,7 +1027,8 @@
      },
      "then": [
       {
-       "add": "/sessions",
+       "op": "append",
+       "path": "/sessions",
        "top": true,
        "item": {
         "date": {
@@ -884,10 +1050,12 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -902,7 +1070,8 @@
        },
        "then": [
         {
-         "each": {
+         "op": "each",
+         "in": {
           "@call": "filter",
           "args": {
            "list": {
@@ -917,7 +1086,8 @@
          },
          "do": [
           {
-           "patch": "/tasks",
+           "op": "merge",
+           "path": "/tasks",
            "id": {
             "@path": "/$event/item/id"
            },
@@ -938,16 +1108,20 @@
        ]
       },
       {
-       "inc": "/ui/party"
+       "op": "increment",
+       "path": "/ui/party"
       },
       {
-       "inc": "/ui/round"
+       "op": "increment",
+       "path": "/ui/round"
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "gt",
         "args": {
          "a": {
@@ -966,12 +1140,14 @@
        },
        "then": [
         {
-         "set": "/ui/long",
-         "to": true
+         "op": "add",
+         "path": "/ui/long",
+         "value": true
         },
         {
-         "set": "/ui/end",
-         "to": {
+         "op": "add",
+         "path": "/ui/end",
+         "value": {
           "@call": "addSeconds",
           "args": {
            "seconds": {
@@ -987,7 +1163,8 @@
          }
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -998,12 +1175,14 @@
        ],
        "else": [
         {
-         "set": "/ui/long",
-         "to": false
+         "op": "add",
+         "path": "/ui/long",
+         "value": false
         },
         {
-         "set": "/ui/end",
-         "to": {
+         "op": "add",
+         "path": "/ui/end",
+         "value": {
           "@call": "addSeconds",
           "args": {
            "seconds": {
@@ -1019,7 +1198,8 @@
          }
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -1030,17 +1210,20 @@
        ]
       },
       {
-       "set": "/ui/mode",
-       "to": "break"
+       "op": "add",
+       "path": "/ui/mode",
+       "value": "break"
       },
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "cancel": "block"
        }
       },
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": "🎯 Break over",
         "body": "Ready for the next block?",
@@ -1053,47 +1236,56 @@
      ],
      "else": [
       {
-       "toast": "No focus block is running."
+       "op": "toast",
+       "message": "No focus block is running."
       }
      ]
     }
    ],
    "stop": [
     {
-     "set": "/ui/mode",
-     "to": "idle"
+     "op": "add",
+     "path": "/ui/mode",
+     "value": "idle"
     },
     {
-     "set": "/ui/end",
-     "to": ""
+     "op": "add",
+     "path": "/ui/end",
+     "value": ""
     },
     {
-     "set": "/ui/long",
-     "to": false
+     "op": "add",
+     "path": "/ui/long",
+     "value": false
     },
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "cancel": "block"
      }
     },
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "cancel": "rest"
      }
     },
     {
-     "native": "awake",
+     "op": "native",
+     "name": "awake",
      "args": false
     },
     {
-     "toast": "Stopped — not logged"
+     "op": "toast",
+     "message": "Stopped — not logged"
     }
    ],
    "log": [
     {
-     "add": "/sessions",
+     "op": "append",
+     "path": "/sessions",
      "top": true,
      "item": {
       "date": {
@@ -1115,10 +1307,12 @@
      }
     },
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1133,7 +1327,8 @@
      },
      "then": [
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@call": "filter",
         "args": {
          "list": {
@@ -1148,7 +1343,8 @@
        },
        "do": [
         {
-         "patch": "/tasks",
+         "op": "merge",
+         "path": "/tasks",
          "id": {
           "@path": "/$event/item/id"
          },
@@ -1169,12 +1365,14 @@
      ]
     },
     {
-     "toast": "Logged by hand"
+     "op": "toast",
+     "message": "Logged by hand"
     }
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -1185,8 +1383,9 @@
    ],
    "pick": [
     {
-     "set": "/ui/task",
-     "to": {
+     "op": "add",
+     "path": "/ui/task",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -1210,7 +1409,8 @@
    ],
    "taskAdd": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1220,12 +1420,14 @@
      },
      "then": [
       {
-       "toast": "Name the task first"
+       "op": "toast",
+       "message": "Name the task first"
       }
      ],
      "else": [
       {
-       "add": "/tasks",
+       "op": "append",
+       "path": "/tasks",
        "item": {
         "name": {
          "@path": "/draft/tname"
@@ -1238,18 +1440,21 @@
        }
       },
       {
-       "set": "/draft/tname",
-       "to": ""
+       "op": "add",
+       "path": "/draft/tname",
+       "value": ""
       },
       {
-       "toast": "Task added"
+       "op": "toast",
+       "message": "Task added"
       }
      ]
     }
    ],
    "taskDone": [
     {
-     "patch": "/tasks",
+     "op": "merge",
+     "path": "/tasks",
      "id": {
       "@path": "/$event/id"
      },
@@ -1265,18 +1470,21 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "taskDel": [
     {
-     "remove": "/tasks",
+     "op": "remove-item",
+     "path": "/tasks",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -1289,110 +1497,34 @@
      },
      "then": [
       {
-       "set": "/ui/task",
-       "to": ""
+       "op": "add",
+       "path": "/ui/task",
+       "value": ""
       }
      ]
     }
    ],
    "sessionDel": [
     {
-     "remove": "/sessions",
+     "op": "remove-item",
+     "path": "/sessions",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "toast": "Session removed"
+     "op": "toast",
+     "message": "Session removed"
     }
    ],
    "allDays": [
     {
-     "set": "/ui/day",
-     "to": ""
+     "op": "add",
+     "path": "/ui/day",
+     "value": ""
     }
    ]
-  },
-  "settings": [
-   {
-    "label": "Focus minutes",
-    "type": "number",
-    "path": "/cfg/mins",
-    "min": 5,
-    "max": 90,
-    "step": 5,
-    "default": 25
-   },
-   {
-    "label": "Break minutes",
-    "type": "number",
-    "path": "/cfg/brk",
-    "min": 1,
-    "max": 20,
-    "step": 1,
-    "default": 5
-   },
-   {
-    "label": "Long break minutes",
-    "type": "number",
-    "path": "/cfg/long",
-    "min": 10,
-    "max": 45,
-    "step": 5,
-    "default": 15
-   },
-   {
-    "label": "Long break after this many rounds",
-    "type": "number",
-    "path": "/cfg/every",
-    "min": 2,
-    "max": 6,
-    "step": 1,
-    "default": 4
-   },
-   {
-    "label": "Daily goal (min)",
-    "type": "number",
-    "path": "/cfg/goal",
-    "min": 30,
-    "max": 300,
-    "step": 15,
-    "default": 120
-   },
-   {
-    "label": "Working on",
-    "type": "choice",
-    "path": "/cfg/tag",
-    "options": [
-     {
-      "label": "Writing",
-      "value": "Writing"
-     },
-     {
-      "label": "Code",
-      "value": "Code"
-     },
-     {
-      "label": "Study",
-      "value": "Study"
-     },
-     {
-      "label": "Design",
-      "value": "Design"
-     },
-     {
-      "label": "Admin",
-      "value": "Admin"
-     },
-     {
-      "label": "Reading",
-      "value": "Reading"
-     }
-    ],
-    "default": "Writing",
-    "hint": "A timer keeps the end time, so it still rings when the app is closed. Open the app and tap Finish & log to record it."
-   }
-  ]
+  }
  },
  "messages": [
   {

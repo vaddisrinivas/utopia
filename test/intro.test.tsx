@@ -33,7 +33,7 @@ describe("first-run intro", () => {
     await launch("/");
     act(() => void fireEvent.click(screen.getByRole("button", { name: "I have another device" })));
     expect(screen.getByText("Bring your apps over")).toBeTruthy();
-    expect(screen.getByLabelText("Sync code")).toBeTruthy(); // the pair flow: Storage's "All your devices" panel, tested with Settings
+    expect(screen.getByRole("button", { name: "I have my sync code" })).toBeTruthy(); // typed in Storage's "All your devices" panel, tested with Settings
     act(() => void fireEvent.click(screen.getByRole("button", { name: "Back" })));
     expect(screen.getByRole("button", { name: "Start fresh" })).toBeTruthy();
     act(() => void fireEvent.click(screen.getByRole("button", { name: "I have another device" })));
@@ -56,7 +56,7 @@ describe("first-run intro", () => {
     await act(() => new Promise((r) => setTimeout(r, 0)));
     act(() => void fireEvent.click(screen.getByRole("button", { name: "I lost my devices" })));
     act(() => void fireEvent.click(screen.getByRole("button", { name: "I have my sync code" })));
-    expect(screen.getByLabelText("Sync code")).toBeTruthy(); // the pair flow: Storage's "All your devices" panel, tested with Settings
+    expect(screen.getByText("Bring your apps over")).toBeTruthy(); // the pair step, where the sync code is typed
   });
 
   it("shows other ways in that register themselves (Sign in with Google)", async () => {

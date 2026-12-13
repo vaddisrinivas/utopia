@@ -1,106 +1,150 @@
 {
+ "spec": "2",
  "name": "Rise",
  "description": "A guided morning: each step times itself, reads out what's next and keeps the screen on; streak heatmap and a wake-up nudge.",
  "utopia": {
-  "v": 1,
   "id": "rise-routine",
   "icon": "🌅",
   "color": "#f97316",
   "category": "Health",
-  "permissions": [
-   "notify"
-  ],
-  "computed": {
-   "/view/cur": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/steps"
-       },
-       "where": {
-        "done": false
+  "permissions": {
+   "grants": [
+    "notifications"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/cur": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/steps"
+        },
+        "where": {
+         "done": false
+        }
+       }
+      }
+     }
+    },
+    "/view/doneN": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/steps"
+      },
+      "where": {
+       "done": true
+      }
+     }
+    },
+    "/view/n": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/steps"
+      }
+     }
+    },
+    "/view/mins": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/steps"
+      },
+      "field": "mins"
+     }
+    },
+    "/view/left": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/steps"
+        },
+        "where": {
+         "done": false
+        }
+       }
+      },
+      "field": "mins"
+     }
+    },
+    "/view/days": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/log"
+      }
+     }
+    },
+    "/view/trend": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "date": "date",
+      "field": "mins",
+      "days": 14
+     }
+    },
+    "/view/todayDone": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "where": {
+       "date": {
+        "@call": "today",
+        "args": {}
        }
       }
      }
     }
    },
-   "/view/doneN": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/steps"
-     },
-     "where": {
-      "done": true
-     }
-    }
-   },
-   "/view/n": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/steps"
-     }
-    }
-   },
-   "/view/mins": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/steps"
-     },
-     "field": "mins"
-    }
-   },
-   "/view/left": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/steps"
-       },
-       "where": {
-        "done": false
+   "schema": {
+    "type": "object",
+    "properties": {
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "mins": {
+         "type": "number"
+        },
+        "icon": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
+        }
        }
       }
      },
-     "field": "mins"
-    }
-   },
-   "/view/days": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/log"
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/log"
-     },
-     "date": "date",
-     "field": "mins",
-     "days": 14
-    }
-   },
-   "/view/todayDone": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/log"
-     },
-     "where": {
-      "date": {
-       "@call": "today",
-       "args": {}
+     "log": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "mins": {
+         "type": "number"
+        }
+       }
       }
      }
     }
@@ -109,7 +153,8 @@
   "actions": {
    "start": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -119,20 +164,24 @@
      },
      "then": [
       {
-       "toast": "All done — tap Reset for tomorrow"
+       "op": "toast",
+       "message": "All done — tap Reset for tomorrow"
       }
      ],
      "else": [
       {
-       "set": "/ui/run",
-       "to": true
+       "op": "add",
+       "path": "/ui/run",
+       "value": true
       },
       {
-       "native": "awake"
+       "op": "native",
+       "name": "awake"
       },
       {
-       "set": "/ui/end",
-       "to": {
+       "op": "add",
+       "path": "/ui/end",
+       "value": {
         "@call": "addSeconds",
         "args": {
          "seconds": {
@@ -148,7 +197,8 @@
        }
       },
       {
-       "native": "speak",
+       "op": "native",
+       "name": "speak",
        "args": {
         "@call": "formatString",
         "args": {
@@ -157,14 +207,16 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "next": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -189,7 +241,8 @@
      },
      "then": [
       {
-       "patch": "/steps",
+       "op": "merge",
+       "path": "/steps",
        "id": {
         "@path": "/view/cur/id"
        },
@@ -198,7 +251,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -213,8 +267,9 @@
        },
        "then": [
         {
-         "set": "/ui/end",
-         "to": {
+         "op": "add",
+         "path": "/ui/end",
+         "value": {
           "@call": "addSeconds",
           "args": {
            "seconds": {
@@ -230,7 +285,8 @@
          }
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -239,24 +295,29 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         }
        ],
        "else": [
         {
-         "set": "/ui/run",
-         "to": false
+         "op": "add",
+         "path": "/ui/run",
+         "value": false
         },
         {
-         "set": "/ui/end",
-         "to": ""
+         "op": "add",
+         "path": "/ui/end",
+         "value": ""
         },
         {
-         "native": "awake",
+         "op": "native",
+         "name": "awake",
          "args": false
         },
         {
-         "add": "/log",
+         "op": "append",
+         "path": "/log",
          "item": {
           "date": {
            "@call": "today",
@@ -268,10 +329,12 @@
          }
         },
         {
-         "inc": "/ui/party"
+         "op": "increment",
+         "path": "/ui/party"
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -286,7 +349,8 @@
    ],
    "skip": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -301,7 +365,8 @@
      },
      "then": [
       {
-       "patch": "/steps",
+       "op": "merge",
+       "path": "/steps",
        "id": {
         "@path": "/view/cur/id"
        },
@@ -310,10 +375,12 @@
        }
       },
       {
-       "toast": "Skipped"
+       "op": "toast",
+       "message": "Skipped"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -338,8 +405,9 @@
        },
        "then": [
         {
-         "set": "/ui/end",
-         "to": {
+         "op": "add",
+         "path": "/ui/end",
+         "value": {
           "@call": "addSeconds",
           "args": {
            "seconds": {
@@ -355,7 +423,8 @@
          }
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -364,7 +433,8 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         }
        ]
       }
@@ -373,29 +443,35 @@
    ],
    "stop": [
     {
-     "set": "/ui/run",
-     "to": false
+     "op": "add",
+     "path": "/ui/run",
+     "value": false
     },
     {
-     "set": "/ui/end",
-     "to": ""
+     "op": "add",
+     "path": "/ui/end",
+     "value": ""
     },
     {
-     "native": "awake",
+     "op": "native",
+     "name": "awake",
      "args": false
     },
     {
-     "toast": "Paused — Start picks up where you left off"
+     "op": "toast",
+     "message": "Paused — Start picks up where you left off"
     }
    ],
    "reset": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/steps"
      },
      "do": [
       {
-       "patch": "/steps",
+       "op": "merge",
+       "path": "/steps",
        "id": {
         "@path": "/$event/item/id"
        },
@@ -406,20 +482,24 @@
      ]
     },
     {
-     "set": "/ui/run",
-     "to": false
+     "op": "add",
+     "path": "/ui/run",
+     "value": false
     },
     {
-     "set": "/ui/end",
-     "to": ""
+     "op": "add",
+     "path": "/ui/end",
+     "value": ""
     },
     {
-     "toast": "Fresh morning"
+     "op": "toast",
+     "message": "Fresh morning"
     }
    ],
    "toggle": [
     {
-     "patch": "/steps",
+     "op": "merge",
+     "path": "/steps",
      "id": {
       "@path": "/$event/id"
      },
@@ -437,7 +517,8 @@
    ],
    "remove": [
     {
-     "remove": "/steps",
+     "op": "remove-item",
+     "path": "/steps",
      "id": {
       "@path": "/$event/id"
      }
@@ -445,7 +526,8 @@
    ],
    "add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -455,12 +537,14 @@
      },
      "then": [
       {
-       "toast": "Name the step"
+       "op": "toast",
+       "message": "Name the step"
       }
      ],
      "else": [
       {
-       "add": "/steps",
+       "op": "append",
+       "path": "/steps",
        "item": {
         "title": {
          "@path": "/draft/title"
@@ -489,17 +573,20 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "toast": "Step added"
+       "op": "toast",
+       "message": "Step added"
       }
      ]
     }
    ],
    "alarm": [
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "title": "🌅 Rise",
       "body": {
@@ -532,7 +619,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Tomorrow at ${/cfg/wake}"
@@ -540,18 +628,6 @@
      }
     }
    ]
-  },
-  "lists": {
-   "steps": {
-    "title": "text",
-    "mins": "number",
-    "icon": "text",
-    "done": "bool"
-   },
-   "log": {
-    "date": "date",
-    "mins": "number"
-   }
   }
  },
  "messages": [

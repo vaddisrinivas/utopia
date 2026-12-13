@@ -1,12 +1,13 @@
 // Money and Envelope budget, driven through their own actions: statement import (CSV, QIF splits), duplicates on a second import,
 // rules learned from an edit, splits, transfers, bills that log themselves, reports and goals by date. All data is made up.
+import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "../src/utopia/runtime";
 import { lint, type UtopiaPackage } from "../src/utopia/package";
 
 type Row = Record<string, unknown>;
-const load = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")) as UtopiaPackage;
+const load = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const today = new Date(), ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const mdy = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
 const t0 = ymd(today), t0m = mdy(today);

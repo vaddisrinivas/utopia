@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import ts from "typescript";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 
+import { compile } from "../scripts/lib/catalog";
 vi.doMock("expo-localization", () => ({ getLocales: () => [] }));
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem() {}, removeItem() {} } });
 const { untranslated } = await import("../src/shell/strings/localize");
@@ -35,7 +36,7 @@ describe("no English literal reaches the screen unwrapped", () => {
     const apps = [["apps/system", /./], ["apps", /^(food|habits|my-day|showcase|business-card|money|notes)\./]] as const;
     const left: string[] = [];
     for (const [dir, only] of apps) for (const f of readdirSync(dir).filter((f) => f.endsWith(".utopia.json") && only.test(f))) {
-      const pkg = JSON.parse(readFileSync(`${dir}/${f}`, "utf8"));
+      const pkg = compile(JSON.parse(readFileSync(`${dir}/${f}`, "utf8")));
       for (const l of ["te", "hi", "mr", "kn", "ta"]) for (const s of untranslated(pkg, l)) if (!/^\$\{t\(/.test(s) && !BRAND.test(s) && /\p{L}{2}/u.test(strip(s))) left.push(`${l} ${f}: ${s.slice(0, 70)}`);
     }
     expect(left).toEqual([]);

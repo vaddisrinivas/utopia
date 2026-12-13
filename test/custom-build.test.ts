@@ -1,5 +1,6 @@
 // The local custom builder (docs/guide/custom-builds.md): the profile schema and presets, what a profile turns into, the CLI's dry run and signed
 // output, the bundle with a library left out, and the app enforcing the signed manifest it carries.
+import { compile } from "../scripts/lib/catalog";
 import { execFileSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -208,7 +209,7 @@ describe("the app enforces its manifest", () => {
     expect(pol.relayAllowed("https://other.net")).toBe(false);
     store.set("utopia:sources", JSON.stringify(["https://apps.good.example/i.json", "https://x.net/i.json"]));
     expect(dev.library.sources()).toEqual(["https://apps.good.example/i.json"]);
-    const habits = JSON.parse(readFileSync(`${ROOT}/apps/habits.utopia.json`, "utf8")), notes = JSON.parse(readFileSync(`${ROOT}/apps/notes.utopia.json`, "utf8")), other = JSON.parse(readFileSync(`${ROOT}/apps/money.utopia.json`, "utf8"));
+    const load = (id: string) => compile(JSON.parse(readFileSync(`${ROOT}/apps/${id}.utopia.json`, "utf8"))), habits = load("habits"), notes = load("notes"), other = load("money");
     expect(() => dev.library.install(other)).toThrow(/allows only the apps it lists/);
     dev.library.install(habits);
     expect(() => dev.library.install(notes)).toThrow(/at most 1 apps/);

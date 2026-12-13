@@ -1,94 +1,143 @@
 {
+ "spec": "2",
  "name": "Lucky Climb",
  "description": "Push-your-luck dice for two: keep rolling to climb, bank before a 1 sends you sliding.",
  "utopia": {
-  "v": 1,
   "id": "lucky-climb",
   "icon": "🎲",
   "color": "#f59e0b",
   "category": "Fun",
-  "permissions": [
-   "motion"
-  ],
-  "computed": {
-   "/view/curName": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/cur"
-       },
-       "b": 0
+  "permissions": {
+   "grants": [
+    "accelerometer"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/curName": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/cur"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@path": "/p/0/name"
+      },
+      "else": {
+       "@path": "/p/1/name"
       }
-     },
-     "then": {
-      "@path": "/p/0/name"
-     },
-     "else": {
-      "@path": "/p/1/name"
+     }
+    },
+    "/view/curScore": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/cur"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@path": "/p/0/score"
+      },
+      "else": {
+       "@path": "/p/1/score"
+      }
+     }
+    },
+    "/view/dist": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupCount",
+       "args": {
+        "list": {
+         "@path": "/rolls"
+        },
+        "field": "v"
+       }
+      },
+      "by": "label"
+     }
+    },
+    "/view/wins": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/games"
+      },
+      "field": "winner"
+     }
+    },
+    "/view/need": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@path": "/ui/target"
+      },
+      "b": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/view/curScore"
+        },
+        "b": {
+         "@path": "/ui/turn"
+        }
+       }
+      }
      }
     }
    },
-   "/view/curScore": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/cur"
-       },
-       "b": 0
+   "schema": {
+    "type": "object",
+    "properties": {
+     "p": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "score": {
+         "type": "number"
+        }
+       }
       }
      },
-     "then": {
-      "@path": "/p/0/score"
-     },
-     "else": {
-      "@path": "/p/1/score"
-     }
-    }
-   },
-   "/view/dist": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupCount",
-      "args": {
-       "list": {
-        "@path": "/rolls"
-       },
-       "field": "v"
+     "rolls": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "v": {
+         "type": "number"
+        }
+       }
       }
      },
-     "by": "label"
-    }
-   },
-   "/view/wins": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/games"
-     },
-     "field": "winner"
-    }
-   },
-   "/view/need": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@path": "/ui/target"
-     },
-     "b": {
-      "@call": "add",
-      "args": {
-       "a": {
-        "@path": "/view/curScore"
-       },
-       "b": {
-        "@path": "/ui/turn"
+     "games": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "winner": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
        }
       }
      }
@@ -98,7 +147,8 @@
   "actions": {
    "roll": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -113,13 +163,15 @@
      },
      "then": [
       {
-       "toast": "Game over — tap New game"
+       "op": "toast",
+       "message": "Game over — tap New game"
       }
      ],
      "else": [
       {
-       "set": "/ui/die",
-       "to": {
+       "op": "add",
+       "path": "/ui/die",
+       "value": {
         "@call": "random",
         "args": {
          "min": 1,
@@ -128,7 +180,8 @@
        }
       },
       {
-       "add": "/rolls",
+       "op": "append",
+       "path": "/rolls",
        "item": {
         "v": {
          "@path": "/ui/die"
@@ -136,10 +189,12 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -150,7 +205,8 @@
        },
        "then": [
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Rolled a 1 — ${/view/curName} drops ${/ui/turn} points"
@@ -158,12 +214,14 @@
          }
         },
         {
-         "set": "/ui/turn",
-         "to": 0
+         "op": "add",
+         "path": "/ui/turn",
+         "value": 0
         },
         {
-         "set": "/ui/cur",
-         "to": {
+         "op": "add",
+         "path": "/ui/cur",
+         "value": {
           "@call": "sub",
           "args": {
            "a": 1,
@@ -176,7 +234,8 @@
        ],
        "else": [
         {
-         "inc": "/ui/turn",
+         "op": "increment",
+         "path": "/ui/turn",
          "by": {
           "@path": "/ui/die"
          }
@@ -188,22 +247,26 @@
    ],
    "shake": [
     {
-     "toast": "Shake to roll…"
+     "op": "toast",
+     "message": "Shake to roll…"
     },
     {
-     "native": "motion",
+     "op": "native",
+     "name": "motion",
      "args": {
       "shake": 5
      },
      "into": "/ui/shook"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/ui/shook"
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -218,13 +281,15 @@
        },
        "then": [
         {
-         "toast": "Game over — tap New game"
+         "op": "toast",
+         "message": "Game over — tap New game"
         }
        ],
        "else": [
         {
-         "set": "/ui/die",
-         "to": {
+         "op": "add",
+         "path": "/ui/die",
+         "value": {
           "@call": "random",
           "args": {
            "min": 1,
@@ -233,7 +298,8 @@
          }
         },
         {
-         "add": "/rolls",
+         "op": "append",
+         "path": "/rolls",
          "item": {
           "v": {
            "@path": "/ui/die"
@@ -241,10 +307,12 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -255,7 +323,8 @@
          },
          "then": [
           {
-           "toast": {
+           "op": "toast",
+           "message": {
             "@call": "formatString",
             "args": {
              "value": "Rolled a 1 — ${/view/curName} drops ${/ui/turn} points"
@@ -263,12 +332,14 @@
            }
           },
           {
-           "set": "/ui/turn",
-           "to": 0
+           "op": "add",
+           "path": "/ui/turn",
+           "value": 0
           },
           {
-           "set": "/ui/cur",
-           "to": {
+           "op": "add",
+           "path": "/ui/cur",
+           "value": {
             "@call": "sub",
             "args": {
              "a": 1,
@@ -281,7 +352,8 @@
          ],
          "else": [
           {
-           "inc": "/ui/turn",
+           "op": "increment",
+           "path": "/ui/turn",
            "by": {
             "@path": "/ui/die"
            }
@@ -293,14 +365,16 @@
      ],
      "else": [
       {
-       "toast": "No shake felt — tap Roll"
+       "op": "toast",
+       "message": "No shake felt — tap Roll"
       }
      ]
     }
    ],
    "hold": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -326,17 +400,20 @@
      },
      "then": [
       {
-       "inc": "/p/${/ui/cur}/score",
+       "op": "increment",
+       "path": "/p/${/ui/cur}/score",
        "by": {
         "@path": "/ui/turn"
        }
       },
       {
-       "set": "/ui/turn",
-       "to": 0
+       "op": "add",
+       "path": "/ui/turn",
+       "value": 0
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -354,16 +431,19 @@
        },
        "then": [
         {
-         "set": "/ui/over",
-         "to": {
+         "op": "add",
+         "path": "/ui/over",
+         "value": {
           "@path": "/view/curName"
          }
         },
         {
-         "inc": "/ui/party"
+         "op": "increment",
+         "path": "/ui/party"
         },
         {
-         "add": "/games",
+         "op": "append",
+         "path": "/games",
          "item": {
           "winner": {
            "@path": "/view/curName"
@@ -375,7 +455,8 @@
          }
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -386,8 +467,9 @@
        ],
        "else": [
         {
-         "set": "/ui/cur",
-         "to": {
+         "op": "add",
+         "path": "/ui/cur",
+         "value": {
           "@call": "sub",
           "args": {
            "a": 1,
@@ -398,7 +480,8 @@
          }
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Banked. ${/view/curName}'s turn"
@@ -410,49 +493,43 @@
      ],
      "else": [
       {
-       "toast": "Roll at least once before banking"
+       "op": "toast",
+       "message": "Roll at least once before banking"
       }
      ]
     }
    ],
    "new": [
     {
-     "set": "/p/0/score",
-     "to": 0
+     "op": "add",
+     "path": "/p/0/score",
+     "value": 0
     },
     {
-     "set": "/p/1/score",
-     "to": 0
+     "op": "add",
+     "path": "/p/1/score",
+     "value": 0
     },
     {
-     "set": "/ui/turn",
-     "to": 0
+     "op": "add",
+     "path": "/ui/turn",
+     "value": 0
     },
     {
-     "set": "/ui/cur",
-     "to": 0
+     "op": "add",
+     "path": "/ui/cur",
+     "value": 0
     },
     {
-     "set": "/ui/over",
-     "to": ""
+     "op": "add",
+     "path": "/ui/over",
+     "value": ""
     },
     {
-     "toast": "Fresh climb!"
+     "op": "toast",
+     "message": "Fresh climb!"
     }
    ]
-  },
-  "lists": {
-   "p": {
-    "name": "text",
-    "score": "number"
-   },
-   "rolls": {
-    "v": "number"
-   },
-   "games": {
-    "winner": "text",
-    "date": "date"
-   }
   }
  },
  "messages": [

@@ -2,19 +2,19 @@
 // Check app files the way Utopia does: utopia-check [--strict] <file|dir>…  (--strict adds style rules most apps would fail, like repeated row labels)
 // Tools: --format [--write]   canonical key order (stable output)    --rename action:old=new | component:old=new | field:list.old=new [--write]   (dry run prints the changed lines)
 //        --graph              dataflow edges                         --why /path   what produces that value  (npm run check-app -- apps/water.utopia.json)
-// A dir is searched for *.utopia.json. Errors are check() (install refuses the file); warnings are lint() and the JSON Schema
-// (packages/spec/utopia-v1.schema.json: it installs, the catalog gate refuses). Exit 1 on any error.
+// Files are spec 2 (`"spec": "2"`, packages/spec/v2/): checked against the v2 parts and as the app they compile to. A spec 1 file is refused. The refactor tools (--format, --rename, --graph, --why) read and write spec 2.
+// A dir is searched for *.utopia.json. Errors are check() (install refuses the file); warnings are lint() and the v2 schema
+// (packages/spec/v2/app.schema.json: it installs, the catalog gate refuses). Exit 1 on any error.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { Ajv2020 } from "ajv/dist/2020.js";
 import { check, lint, type UtopiaPackage } from "../../../src/utopia/package";
 import { canonical, graph, parseRename, rename, whereFrom } from "../src/refactor";
+import { majorOf, v1to2, v2to1 } from "../src/v1to2";
+import { validatorV2 } from "../src/validate";
 
-const schema = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../utopia-v1.schema.json"), "utf8"));
-const shape = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
+let shapeV2: ReturnType<typeof validatorV2> | undefined;
 const files = (a: string): string[] => (statSync(a).isDirectory() ? readdirSync(a).sort().flatMap((f) => files(join(a, f))) : [a]);
-const sibling = (f: string) => (id: string) => (existsSync(join(dirname(f), `${id}.utopia.json`)) ? (JSON.parse(readFileSync(join(dirname(f), `${id}.utopia.json`), "utf8")) as UtopiaPackage) : undefined); // for `uses`
+const sibling = (f: string) => (id: string) => (existsSync(join(dirname(f), `${id}.utopia.json`)) ? (v2to1(JSON.parse(readFileSync(join(dirname(f), `${id}.utopia.json`), "utf8"))) as unknown as UtopiaPackage) : undefined); // for `uses`
 
 const argv = process.argv.slice(2), opt = (k: string) => { const i = argv.indexOf(k); return i < 0 ? undefined : argv.splice(i, k === "--format" || k === "--graph" || k === "--write" || k === "--strict" ? 1 : 2)[1] ?? ""; };
 const strict = opt("--strict") !== undefined, write = opt("--write") !== undefined, fmt = opt("--format") !== undefined, showGraph = opt("--graph") !== undefined, ren = opt("--rename"), why = opt("--why");
@@ -29,13 +29,15 @@ for (const f of args.flatMap((a) => (statSync(a).isDirectory() ? files(a).filter
     failed = true;
     continue;
   }
+  const v2 = majorOf(p) === "2";
+  if (!v2 && (fmt || ren || showGraph || why !== undefined)) { console.log(`${f}\n  error: ${check(p)[0] ?? "not spec 2"}`); failed = true; continue; }
   if (fmt || ren || showGraph || why !== undefined) {
-    const before = JSON.stringify(p, null, 1);
-    if (showGraph) graph(p).forEach((e) => console.log(`${e.from} —${e.how}→ ${e.to}`));
-    else if (why !== undefined) console.log(whereFrom(p, why).join("\n") || `${why}: nothing writes it`);
+    const before = JSON.stringify(p, null, 1), app = v2to1(p as Record<string, unknown>); // the tools work on what the app compiles to, and write spec 2 back
+    if (showGraph) graph(app).forEach((e) => console.log(`${e.from} —${e.how}→ ${e.to}`));
+    else if (why !== undefined) console.log(whereFrom(app, why).join("\n") || `${why}: nothing writes it`);
     else {
       let next: unknown = p;
-      try { next = ren ? rename(p, parseRename(ren)).app : canonical(p); } catch (e) { console.log(`${f}\n  error: ${(e as Error).message}`); failed = true; continue; }
+      try { next = v1to2((ren ? rename(app, parseRename(ren)).app : canonical(app)) as Record<string, unknown>); } catch (e) { console.log(`${f}\n  error: ${(e as Error).message}`); failed = true; continue; }
       const after = JSON.stringify(next, null, 1), was = before.split("\n"), now = after.split("\n");
       const diff = now.flatMap((l, i) => (l === was[i] ? [] : [`${i + 1}: ${was[i]?.trim() ?? ""}  →  ${l.trim()}`]));
       console.log(`${f}: ${diff.length ? `${diff.length} lines change` : "no change"}`);
@@ -45,7 +47,7 @@ for (const f of args.flatMap((a) => (statSync(a).isDirectory() ? files(a).filter
     continue;
   }
   const errors = check(p);
-  const warnings = errors.length ? [] : [...lint(p as UtopiaPackage, sibling(f), strict), ...(shape(p) ? [] : (shape.errors ?? []).map((e) => `schema ${e.instancePath || "/"}: ${e.message}`))];
+  const warnings = errors.length ? [] : [...lint(v2to1(p as Record<string, unknown>) as unknown as UtopiaPackage, sibling(f), strict), ...(shapeV2 ??= validatorV2())(p)];
   failed ||= errors.length > 0;
   console.log(`${f}: ${errors.length ? `${errors.length} errors` : "ok"}${warnings.length ? `, ${warnings.length} warnings` : ""}`);
   errors.forEach((e) => console.log(`  error: ${e}`));

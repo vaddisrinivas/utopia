@@ -1,28 +1,249 @@
 {
+ "spec": "2",
  "name": "Mood Journal",
  "description": "Log your mood in two taps, then what you did and why. Trends, a calendar, streaks, prompts, photos, weather and locked entries.",
  "utopia": {
-  "v": 1,
   "id": "mood-journal",
   "icon": "🙂",
   "color": "#e0662a",
   "category": "Health",
-  "permissions": [
-   "share",
-   "notify",
-   "microphone",
-   "camera",
-   "location",
-   "web",
-   "biometrics",
-   "ai"
-  ],
-  "hosts": [
-   "api.open-meteo.com"
-  ],
-  "shares": [
-   "entries"
-  ],
+  "permissions": {
+   "grants": [
+    "share",
+    "notifications",
+    "microphone",
+    "camera",
+    "geolocation",
+    "web",
+    "biometrics",
+    "ai"
+   ],
+   "hosts": [
+    "api.open-meteo.com"
+   ]
+  },
+  "data": {
+   "shares": [
+    "entries"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "entries": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "mood": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "score": {
+         "type": "number"
+        },
+        "note": {
+         "type": "string"
+        },
+        "body": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "tags": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "place": {
+         "type": "string"
+        },
+        "weather": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "locked": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "prompts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "text": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   "computed": {
+    "/view/list": {
+     "@call": "sort",
+     "args": {
+      "by": "date",
+      "desc": true,
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/entries"
+          },
+          "search": {
+           "@path": "/ui/q"
+          }
+         }
+        },
+        "search": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/tag"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/entry": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/entries"
+      },
+      "id": {
+       "@path": "/ui/open"
+      }
+     }
+    },
+    "/view/day": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/entries"
+      },
+      "where": {
+       "date": {
+        "@path": "/ui/day"
+       }
+      }
+     }
+    },
+    "/view/yearAgo": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/entries"
+      },
+      "where": {
+       "date": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -365
+        }
+       }
+      }
+     }
+    },
+    "/view/trend": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/entries"
+      },
+      "date": "date",
+      "field": "score",
+      "days": 14
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/entries"
+      }
+     }
+    },
+    "/view/s/week": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/entries"
+      },
+      "above": {
+       "date": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
+       }
+      }
+     }
+    },
+    "/view/s/avg": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "avg",
+       "args": {
+        "list": {
+         "@path": "/entries"
+        },
+        "field": "score"
+       }
+      },
+      "digits": 1
+     }
+    },
+    "/view/s/streak": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "lt",
+       "args": {
+        "a": {
+         "@call": "daysBetween",
+         "args": {
+          "from": {
+           "@path": "/streak/last"
+          },
+          "to": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        },
+        "b": 2
+       }
+      },
+      "then": {
+       "@path": "/streak/n"
+      },
+      "else": 0
+     }
+    }
+   }
+  },
   "widget": [
    {
     "label": "Streak",
@@ -39,215 +260,47 @@
     "unit": "of 10"
    }
   ],
-  "lists": {
-   "entries": {
-    "mood": "choice",
-    "score": "number",
-    "note": "text",
-    "body": "longtext",
-    "tags": "choice",
-    "photo": "image",
-    "place": "text",
-    "weather": "text",
-    "date": "date",
-    "locked": "bool"
-   },
-   "prompts": {
-    "text": "text"
-   }
-  },
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/entries"
-         },
-         "search": {
-          "@path": "/ui/q"
-         }
-        }
-       },
-       "search": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/tag"
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/entry": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/entries"
-     },
-     "id": {
-      "@path": "/ui/open"
-     }
-    }
-   },
-   "/view/day": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/entries"
-     },
-     "where": {
-      "date": {
-       "@path": "/ui/day"
-      }
-     }
-    }
-   },
-   "/view/yearAgo": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/entries"
-     },
-     "where": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -365
-       }
-      }
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/entries"
-     },
-     "date": "date",
-     "field": "score",
-     "days": 14
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/entries"
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/entries"
-     },
-     "above": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -7
-       }
-      }
-     }
-    }
-   },
-   "/view/s/avg": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "avg",
-      "args": {
-       "list": {
-        "@path": "/entries"
-       },
-       "field": "score"
-      }
-     },
-     "digits": 1
-    }
-   },
-   "/view/s/streak": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "lt",
-      "args": {
-       "a": {
-        "@call": "daysBetween",
-        "args": {
-         "from": {
-          "@path": "/streak/last"
-         },
-         "to": {
-          "@call": "today",
-          "args": {}
-         }
-        }
-       },
-       "b": 2
-      }
-     },
-     "then": {
-      "@path": "/streak/n"
-     },
-     "else": 0
-    }
-   }
-  },
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "from_prompt": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/draft/body",
-     "to": {
+     "op": "add",
+     "path": "/draft/body",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "_${/ui/prompt}_\n\n"
@@ -255,17 +308,20 @@
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "next_prompt": [
     {
-     "set": "/ui/prompt",
-     "to": {
+     "op": "add",
+     "path": "/ui/prompt",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -288,94 +344,111 @@
    ],
    "ai_prompt": [
     {
-     "set": "/ui/prompt",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ui/prompt",
+     "value": "Thinking…"
     },
     {
-     "ask": "Give me one short, specific journaling prompt for today. Reply with the prompt only.",
+     "op": "ask",
+     "prompt": "Give me one short, specific journaling prompt for today. Reply with the prompt only.",
      "into": "/ui/prompt"
     }
    ],
    "open": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/$event/locked"
      },
      "then": [
       {
-       "native": "unlock",
+       "op": "native",
+       "name": "unlock",
        "args": {
         "reason": "Open a locked entry"
        },
        "into": "/ui/ok"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/ui/ok"
        },
        "then": [
         {
-         "set": "/ui/ok",
-         "to": false
+         "op": "add",
+         "path": "/ui/ok",
+         "value": false
         },
         {
-         "set": "/ui/open",
-         "to": {
+         "op": "add",
+         "path": "/ui/open",
+         "value": {
           "@path": "/$event/id"
          }
         },
         {
-         "set": "/ui/ai",
-         "to": ""
+         "op": "add",
+         "path": "/ui/ai",
+         "value": ""
         },
         {
-         "go": "entry"
+         "op": "go",
+         "screen": "entry"
         }
        ],
        "else": [
         {
-         "toast": "Still locked"
+         "op": "toast",
+         "message": "Still locked"
         }
        ]
       }
      ],
      "else": [
       {
-       "set": "/ui/open",
-       "to": {
+       "op": "add",
+       "path": "/ui/open",
+       "value": {
         "@path": "/$event/id"
        }
       },
       {
-       "set": "/ui/ai",
-       "to": ""
+       "op": "add",
+       "path": "/ui/ai",
+       "value": ""
       },
       {
-       "go": "entry"
+       "op": "go",
+       "screen": "entry"
       }
      ]
     }
    ],
    "edit": [
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@path": "/view/entry"
      }
     },
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/ui/open"
      }
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -385,12 +458,14 @@
      },
      "then": [
       {
-       "toast": "What happened is required"
+       "op": "toast",
+       "message": "What happened is required"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -400,7 +475,8 @@
        },
        "then": [
         {
-         "add": "/entries",
+         "op": "append",
+         "path": "/entries",
          "top": true,
          "item": {
           "mood": {
@@ -439,7 +515,8 @@
          }
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -453,7 +530,8 @@
          },
          "then": [
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "eq",
             "args": {
              "a": {
@@ -473,13 +551,15 @@
            },
            "then": [
             {
-             "inc": "/streak/n",
+             "op": "increment",
+             "path": "/streak/n",
              "by": 1
             }
            ],
            "else": [
             {
-             "if": {
+             "op": "if",
+             "when": {
               "@call": "eq",
               "args": {
                "a": {
@@ -494,16 +574,18 @@
              "then": [],
              "else": [
               {
-               "set": "/streak/n",
-               "to": 1
+               "op": "add",
+               "path": "/streak/n",
+               "value": 1
               }
              ]
             }
            ]
           },
           {
-           "set": "/streak/last",
-           "to": {
+           "op": "add",
+           "path": "/streak/last",
+           "value": {
             "@call": "today",
             "args": {}
            }
@@ -513,7 +595,8 @@
        ],
        "else": [
         {
-         "patch": "/entries",
+         "op": "merge",
+         "path": "/entries",
          "id": {
           "@path": "/ui/editing"
          },
@@ -555,20 +638,25 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -595,45 +683,55 @@
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "remove": [
     {
-     "remove": "/entries",
+     "op": "remove-item",
+     "path": "/entries",
      "id": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/ui/open",
-     "to": ""
+     "op": "add",
+     "path": "/ui/open",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Entry deleted"
+     "op": "toast",
+     "message": "Entry deleted"
     }
    ],
    "dictate": [
     {
-     "set": "/ui/heard",
-     "to": ""
+     "op": "add",
+     "path": "/ui/heard",
+     "value": ""
     },
     {
-     "native": "dictate",
+     "op": "native",
+     "name": "dictate",
      "into": "/ui/heard"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -648,8 +746,9 @@
      },
      "then": [
       {
-       "set": "/draft/body",
-       "to": {
+       "op": "add",
+       "path": "/draft/body",
+       "value": {
         "@call": "concat",
         "args": {
          "values": [
@@ -683,7 +782,8 @@
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -692,18 +792,21 @@
    ],
    "unphoto": [
     {
-     "set": "/draft/photo",
-     "to": ""
+     "op": "add",
+     "path": "/draft/photo",
+     "value": ""
     }
    ],
    "place": [
     {
-     "native": "location",
+     "op": "native",
+     "name": "location",
      "into": "/ui/loc"
     },
     {
-     "set": "/draft/place",
-     "to": {
+     "op": "add",
+     "path": "/draft/place",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "📍 ${round(value: ${/ui/loc/lat}, digits: 3)}, ${round(value: ${/ui/loc/lng}, digits: 3)}"
@@ -711,7 +814,8 @@
      }
     },
     {
-     "native": "fetch",
+     "op": "native",
+     "name": "fetch",
      "args": {
       "url": {
        "@call": "formatString",
@@ -723,8 +827,9 @@
      "into": "/ui/wx"
     },
     {
-     "set": "/draft/weather",
-     "to": {
+     "op": "add",
+     "path": "/draft/weather",
+     "value": {
       "@call": "concat",
       "args": {
        "values": [
@@ -837,19 +942,22 @@
    ],
    "lock": [
     {
-     "native": "unlock",
+     "op": "native",
+     "name": "unlock",
      "args": {
       "reason": "Lock or unlock this entry"
      },
      "into": "/ui/ok"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/ui/ok"
      },
      "then": [
       {
-       "patch": "/entries",
+       "op": "merge",
+       "path": "/entries",
        "id": {
         "@path": "/ui/open"
        },
@@ -865,11 +973,13 @@
        }
       },
       {
-       "set": "/ui/ok",
-       "to": false
+       "op": "add",
+       "path": "/ui/ok",
+       "value": false
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -885,7 +995,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -896,7 +1007,8 @@
    ],
    "pdf": [
     {
-     "native": "pdf",
+     "op": "native",
+     "name": "pdf",
      "args": {
       "title": {
        "@path": "/view/entry/note"
@@ -912,11 +1024,13 @@
    ],
    "reflect": [
     {
-     "set": "/ui/ai",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ui/ai",
+     "value": "Thinking…"
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "Read this journal entry. Reply with two short sentences: one kind reflection, then one question to think about.\n\n${/view/entry/note}\n${/view/entry/body}"
@@ -927,11 +1041,13 @@
    ],
    "week_ai": [
     {
-     "set": "/ui/ai",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ui/ai",
+     "value": "Thinking…"
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "Here are my recent journal entries (mood out of 10 in brackets): ${join(list: ${pluck(list: ${take(list: ${/view/list}, n: 7)}, field: 'note')}, sep: '; ')}. Average mood ${/view/s/avg}. In three short lines: what stands out, one pattern, one gentle suggestion."
@@ -942,7 +1058,8 @@
    ],
    "remind": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -952,12 +1069,14 @@
      },
      "then": [
       {
-       "toast": "Pick a day and time first"
+       "op": "toast",
+       "message": "Pick a day and time first"
       }
      ],
      "else": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": "🙂 Time to write",
         "body": "A few lines in your Mood Journal",
@@ -968,7 +1087,8 @@
        "into": "/ui/set"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -995,137 +1115,167 @@
    ],
    "quick_Great": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/draft/mood",
-     "to": "Great"
+     "op": "add",
+     "path": "/draft/mood",
+     "value": "Great"
     },
     {
-     "set": "/draft/score",
-     "to": 9
+     "op": "add",
+     "path": "/draft/score",
+     "value": 9
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "quick_Good": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/draft/mood",
-     "to": "Good"
+     "op": "add",
+     "path": "/draft/mood",
+     "value": "Good"
     },
     {
-     "set": "/draft/score",
-     "to": 7
+     "op": "add",
+     "path": "/draft/score",
+     "value": 7
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "quick_Okay": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/draft/mood",
-     "to": "Okay"
+     "op": "add",
+     "path": "/draft/mood",
+     "value": "Okay"
     },
     {
-     "set": "/draft/score",
-     "to": 5
+     "op": "add",
+     "path": "/draft/score",
+     "value": 5
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "quick_Meh": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/draft/mood",
-     "to": "Meh"
+     "op": "add",
+     "path": "/draft/mood",
+     "value": "Meh"
     },
     {
-     "set": "/draft/score",
-     "to": 3
+     "op": "add",
+     "path": "/draft/score",
+     "value": 3
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "quick_Low": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/draft/mood",
-     "to": "Low"
+     "op": "add",
+     "path": "/draft/mood",
+     "value": "Low"
     },
     {
-     "set": "/draft/score",
-     "to": 2
+     "op": "add",
+     "path": "/draft/score",
+     "value": 2
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ]
   }

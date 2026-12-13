@@ -49,33 +49,74 @@ One 3D engine for every device: three.js on WebGPU (Metal on iOS, Vulkan on Andr
 
 ```json
 {
+  "spec": "2",
   "name": "Chair",
   "description": "A chair made of boxes, with a tappable seat.",
-  "utopia": { "v": 1, "id": "chair", "actions": { "sit": [{ "inc": "/sits", "by": 1 }] } },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home",
-      "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "sits": 0 },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["view", "count"] },
-        {
-          "id": "view", "component": "Scene3D", "width": 320, "height": 240, "autoRotate": true, "environment": "studio",
-          "camera": { "kind": "orbit", "position": [2.4, 1.8, 2.6], "target": [0, 0.5, 0], "fov": 50 },
-          "lights": [{ "kind": "point", "position": [0, 3, 0], "intensity": 1000 }],
-          "nodes": [{
-            "id": "chair", "kind": "group", "position": [0, 0, 0], "children": [
-              { "id": "seat", "kind": "box", "size": [1, 0.1, 1], "position": [0, 0.5, 0], "material": { "preset": "plastic", "color": "accent" }, "onTap": { "event": { "name": "sit" } } },
-              { "id": "back", "kind": "box", "size": [1, 1, 0.1], "position": [0, 1, -0.45], "material": { "preset": "plastic", "color": "accent" } },
-              { "id": "leg", "kind": "cylinder", "size": [0.1, 0.5], "position": [0.4, 0.25, 0.4], "material": { "preset": "metal", "color": "muted" } }
+  "utopia": {"id": "chair", "actions": {"sit": [{"op": "increment", "path": "/sits", "by": 1}]}},
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"sits": 0},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["view", "count"]},
+          {
+            "id": "view",
+            "component": "Scene3D",
+            "width": 320,
+            "height": 240,
+            "autoRotate": true,
+            "environment": "studio",
+            "camera": {
+              "kind": "orbit",
+              "position": [2.4, 1.8, 2.6],
+              "target": [0, 0.5, 0],
+              "fov": 50
+            },
+            "lights": [{"kind": "point", "position": [0, 3, 0], "intensity": 1000}],
+            "nodes": [
+              {
+                "id": "chair",
+                "kind": "group",
+                "position": [0, 0, 0],
+                "children": [
+                  {
+                    "id": "seat",
+                    "kind": "box",
+                    "size": [1, 0.1, 1],
+                    "position": [0, 0.5, 0],
+                    "material": {"preset": "plastic", "color": "accent"},
+                    "onTap": {"event": {"name": "sit"}}
+                  },
+                  {
+                    "id": "back",
+                    "kind": "box",
+                    "size": [1, 1, 0.1],
+                    "position": [0, 1, -0.45],
+                    "material": {"preset": "plastic", "color": "accent"}
+                  },
+                  {
+                    "id": "leg",
+                    "kind": "cylinder",
+                    "size": [0.1, 0.5],
+                    "position": [0.4, 0.25, 0.4],
+                    "material": {"preset": "metal", "color": "muted"}
+                  }
+                ]
+              }
             ]
-          }]
-        },
-        { "id": "count", "component": "Text", "text": { "@call": "formatString", "args": { "value": "Sat ${/sits} times" } } }
-      ]
+          },
+          {
+            "id": "count",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "Sat ${/sits} times"}}
+          }
+        ]
+      }
     }
-  }]
+  ]
 }
 ```
 

@@ -1,182 +1,188 @@
 {
+ "spec": "2",
  "name": "Audio Loop",
  "description": "Loop your sounds or a YouTube video: line up several tracks and recordings, set how many times each plays, and stop after a while (1h, 2h…) or at a clock time. Audio keeps going with the screen off. Past loops replay in one tap.",
  "utopia": {
-  "v": 1,
   "id": "audio-loop",
   "icon": "🔁",
   "color": "#0ea5e9",
   "category": "Tools",
-  "permissions": [
-   "files",
-   "microphone",
-   "web"
-  ],
-  "hosts": [
-   "www.youtube-nocookie.com",
-   "www.youtube.com"
-  ],
-  "computed": {
-   "/view/queue": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/sounds"
-     },
-     "where": {
-      "on": true
+  "permissions": {
+   "grants": [
+    "files",
+    "microphone",
+    "web"
+   ],
+   "hosts": [
+    "www.youtube-nocookie.com",
+    "www.youtube.com"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/queue": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/sounds"
+      },
+      "where": {
+       "on": true
+      }
      }
-    }
-   },
-   "/view/queueName": {
-    "@call": "join",
-    "args": {
-     "list": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/sounds"
-         },
-         "where": {
-          "on": true
+    },
+    "/view/queueName": {
+     "@call": "join",
+     "args": {
+      "list": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/sounds"
+          },
+          "where": {
+           "on": true
+          }
          }
+        },
+        "field": "name"
+       }
+      },
+      "sep": " → "
+     }
+    },
+    "/view/for": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/cfg/durText"
         }
-       },
-       "field": "name"
-      }
-     },
-     "sep": " → "
-    }
-   },
-   "/view/for": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/cfg/durText"
        }
-      }
-     },
-     "then": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/cfg/dur"
+      },
+      "then": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/cfg/dur"
+        }
        }
-      }
-     },
-     "else": {
-      "@path": "/cfg/durText"
-     }
-    }
-   },
-   "/view/recLabel": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@path": "/rec/on"
-     },
-     "then": "■ Stop recording",
-     "else": "🎙️ Record"
-    }
-   },
-   "/view/clock": {
-    "@call": "formatDate",
-    "args": {
-     "value": {
-      "@call": "now",
-      "args": {}
-     },
-     "format": "MMM d, h:mm a"
-    }
-   },
-   "/view/endLabel": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/last/why"
-       },
-       "b": "stopped"
-      }
-     },
-     "then": "⏹ Stopped",
-     "else": "✅ Done"
-    }
-   },
-   "/view/ticked": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/sounds"
-     },
-     "where": {
-      "on": true
-     }
-    }
-   },
-   "/view/total": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/sounds"
-     }
-    }
-   },
-   "/view/soundsNote": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/sounds"
-       }
-      }
-     },
-     "then": "No sounds yet: add a track from your files or record one.",
-     "else": {
-      "@call": "formatString",
-      "args": {
-       "value": "${/view/ticked} of ${/view/total} ticked · ↑ ↓ to reorder, − + for how many times each plays"
+      },
+      "else": {
+       "@path": "/cfg/durText"
       }
      }
-    }
-   },
-   "/view/histNote": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/history"
+    },
+    "/view/recLabel": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "/rec/on"
+      },
+      "then": "■ Stop recording",
+      "else": "🎙️ Record"
+     }
+    },
+    "/view/clock": {
+     "@call": "formatDate",
+     "args": {
+      "value": {
+       "@call": "now",
+       "args": {}
+      },
+      "format": "MMM d, h:mm a"
+     }
+    },
+    "/view/endLabel": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/last/why"
+        },
+        "b": "stopped"
+       }
+      },
+      "then": "⏹ Stopped",
+      "else": "✅ Done"
+     }
+    },
+    "/view/ticked": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/sounds"
+      },
+      "where": {
+       "on": true
+      }
+     }
+    },
+    "/view/total": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/sounds"
+      }
+     }
+    },
+    "/view/soundsNote": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/sounds"
+        }
+       }
+      },
+      "then": "No sounds yet: add a track from your files or record one.",
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/ticked} of ${/view/total} ticked · ↑ ↓ to reorder, − + for how many times each plays"
        }
       }
-     },
-     "then": "Nothing looped yet. Every loop you start shows up here, so you can play it again the same way in one tap.",
-     "else": "Your loops, newest first. ▶ Again plays one the same way."
+     }
+    },
+    "/view/histNote": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/history"
+        }
+       }
+      },
+      "then": "Nothing looped yet. Every loop you start shows up here, so you can play it again the same way in one tap.",
+      "else": "Your loops, newest first. ▶ Again plays one the same way."
+     }
     }
    }
   },
   "actions": {
    "pick": [
     {
-     "native": "pickFile",
+     "op": "native",
+     "name": "pickFile",
      "args": {
       "keep": false
      },
      "into": "/picked"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -187,7 +193,8 @@
      "then": [],
      "else": [
       {
-       "add": "/sounds",
+       "op": "append",
+       "path": "/sounds",
        "item": {
         "name": {
          "@path": "/picked/name"
@@ -200,8 +207,9 @@
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "Added. Add more, or choose when it stops below."
@@ -209,22 +217,25 @@
        }
       },
       {
-       "set": "/picked",
-       "to": {}
+       "op": "add",
+       "path": "/picked",
+       "value": {}
       }
      ]
     }
    ],
    "rec": [
     {
-     "native": "record",
+     "op": "native",
+     "name": "record",
      "args": {
       "keep": false
      },
      "into": "/rec/out"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -235,21 +246,25 @@
      },
      "then": [
       {
-       "set": "/rec/on",
-       "to": true
+       "op": "add",
+       "path": "/rec/on",
+       "value": true
       },
       {
-       "set": "/ui/status",
-       "to": "🎙️ Recording… tap Stop recording when done"
+       "op": "add",
+       "path": "/ui/status",
+       "value": "🎙️ Recording… tap Stop recording when done"
       }
      ],
      "else": [
       {
-       "set": "/rec/on",
-       "to": false
+       "op": "add",
+       "path": "/rec/on",
+       "value": false
       },
       {
-       "add": "/sounds",
+       "op": "append",
+       "path": "/sounds",
        "item": {
         "name": {
          "@call": "formatString",
@@ -265,8 +280,9 @@
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "Added. Add more, or choose when it stops below."
@@ -278,7 +294,8 @@
    ],
    "toggleSound": [
     {
-     "patch": "/sounds",
+     "op": "merge",
+     "path": "/sounds",
      "id": {
       "@path": "/$event/id"
      },
@@ -296,7 +313,8 @@
    ],
    "more": [
     {
-     "patch": "/sounds",
+     "op": "merge",
+     "path": "/sounds",
      "id": {
       "@path": "/$event/id"
      },
@@ -315,7 +333,8 @@
    ],
    "less": [
     {
-     "patch": "/sounds",
+     "op": "merge",
+     "path": "/sounds",
      "id": {
       "@path": "/$event/id"
      },
@@ -349,7 +368,8 @@
    ],
    "up": [
     {
-     "move": "/sounds",
+     "op": "reorder",
+     "path": "/sounds",
      "id": {
       "@path": "/$event/id"
      },
@@ -358,7 +378,8 @@
    ],
    "down": [
     {
-     "move": "/sounds",
+     "op": "reorder",
+     "path": "/sounds",
      "id": {
       "@path": "/$event/id"
      },
@@ -367,13 +388,15 @@
    ],
    "dropSound": [
     {
-     "remove": "/sounds",
+     "op": "remove-item",
+     "path": "/sounds",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "native": "dropFile",
+     "op": "native",
+     "name": "dropFile",
      "args": {
       "@path": "/$event/uri"
      }
@@ -381,8 +404,9 @@
    ],
    "sortName": [
     {
-     "set": "/sounds",
-     "to": {
+     "op": "add",
+     "path": "/sounds",
+     "value": {
       "@call": "sort",
       "args": {
        "list": {
@@ -395,12 +419,14 @@
    ],
    "tickAll": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/sounds"
      },
      "do": [
       {
-       "patch": "/sounds",
+       "op": "merge",
+       "path": "/sounds",
        "id": {
         "@path": "/$event/item/id"
        },
@@ -413,12 +439,14 @@
    ],
    "tickNone": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/sounds"
      },
      "do": [
       {
-       "patch": "/sounds",
+       "op": "merge",
+       "path": "/sounds",
        "id": {
         "@path": "/$event/item/id"
        },
@@ -431,7 +459,8 @@
    ],
    "playRounds": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -441,19 +470,22 @@
      },
      "then": [
       {
-       "toast": "Tick at least one sound first (add a track or record one)"
+       "op": "toast",
+       "message": "Tick at least one sound first (add a track or record one)"
       }
      ],
      "else": [
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "stop": true
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "🔁 **${/view/queueName}** · ${/cfg/rounds}× through"
@@ -461,7 +493,8 @@
        }
       },
       {
-       "add": "/history",
+       "op": "append",
+       "path": "/history",
        "top": true,
        "item": {
         "queue": {
@@ -485,7 +518,8 @@
        }
       },
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "queue": {
          "@path": "/view/queue"
@@ -497,8 +531,9 @@
        "into": "/last"
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "${/view/endLabel} · played ${/last/played}×"
@@ -506,14 +541,16 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "playFor": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -523,19 +560,22 @@
      },
      "then": [
       {
-       "toast": "Tick at least one sound first (add a track or record one)"
+       "op": "toast",
+       "message": "Tick at least one sound first (add a track or record one)"
       }
      ],
      "else": [
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "stop": true
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "🔁 **${/view/queueName}** · for ${/view/for}"
@@ -543,7 +583,8 @@
        }
       },
       {
-       "add": "/history",
+       "op": "append",
+       "path": "/history",
        "top": true,
        "item": {
         "queue": {
@@ -567,7 +608,8 @@
        }
       },
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "queue": {
          "@path": "/view/queue"
@@ -579,8 +621,9 @@
        "into": "/last"
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "${/view/endLabel} · played ${/last/played}×"
@@ -588,14 +631,16 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "playUntil": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -605,19 +650,22 @@
      },
      "then": [
       {
-       "toast": "Tick at least one sound first (add a track or record one)"
+       "op": "toast",
+       "message": "Tick at least one sound first (add a track or record one)"
       }
      ],
      "else": [
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "stop": true
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "🔁 **${/view/queueName}** · until ${/cfg/until}"
@@ -625,7 +673,8 @@
        }
       },
       {
-       "add": "/history",
+       "op": "append",
+       "path": "/history",
        "top": true,
        "item": {
         "queue": {
@@ -649,7 +698,8 @@
        }
       },
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "queue": {
          "@path": "/view/queue"
@@ -661,8 +711,9 @@
        "into": "/last"
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "${/view/endLabel} · played ${/last/played}×"
@@ -670,14 +721,16 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "playForever": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -687,19 +740,22 @@
      },
      "then": [
       {
-       "toast": "Tick at least one sound first (add a track or record one)"
+       "op": "toast",
+       "message": "Tick at least one sound first (add a track or record one)"
       }
      ],
      "else": [
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "stop": true
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "🔁 **${/view/queueName}** · until you stop it"
@@ -707,7 +763,8 @@
        }
       },
       {
-       "add": "/history",
+       "op": "append",
+       "path": "/history",
        "top": true,
        "item": {
         "queue": {
@@ -729,7 +786,8 @@
        }
       },
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "queue": {
          "@path": "/view/queue"
@@ -738,8 +796,9 @@
        "into": "/last"
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "${/view/endLabel} · played ${/last/played}×"
@@ -747,14 +806,16 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "ytFor": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -764,19 +825,22 @@
      },
      "then": [
       {
-       "toast": "Paste a YouTube link first"
+       "op": "toast",
+       "message": "Paste a YouTube link first"
       }
      ],
      "else": [
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "stop": true
        }
       },
       {
-       "set": "/yt/now",
-       "to": {
+       "op": "add",
+       "path": "/yt/now",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "${/yt/url}"
@@ -784,8 +848,9 @@
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "▶️ Looping the video · for ${/view/for}"
@@ -793,7 +858,8 @@
        }
       },
       {
-       "add": "/history",
+       "op": "append",
+       "path": "/history",
        "top": true,
        "item": {
         "queue": [],
@@ -815,10 +881,12 @@
        }
       },
       {
-       "native": "awake"
+       "op": "native",
+       "name": "awake"
       },
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "for": {
          "@path": "/view/for"
@@ -827,28 +895,33 @@
        "into": "/last"
       },
       {
-       "set": "/yt/now",
-       "to": ""
+       "op": "add",
+       "path": "/yt/now",
+       "value": ""
       },
       {
-       "native": "awake",
+       "op": "native",
+       "name": "awake",
        "args": false
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@path": "/view/endLabel"
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "ytUntil": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -858,19 +931,22 @@
      },
      "then": [
       {
-       "toast": "Paste a YouTube link first"
+       "op": "toast",
+       "message": "Paste a YouTube link first"
       }
      ],
      "else": [
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "stop": true
        }
       },
       {
-       "set": "/yt/now",
-       "to": {
+       "op": "add",
+       "path": "/yt/now",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "${/yt/url}"
@@ -878,8 +954,9 @@
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "▶️ Looping the video · until ${/cfg/until}"
@@ -887,7 +964,8 @@
        }
       },
       {
-       "add": "/history",
+       "op": "append",
+       "path": "/history",
        "top": true,
        "item": {
         "queue": [],
@@ -909,10 +987,12 @@
        }
       },
       {
-       "native": "awake"
+       "op": "native",
+       "name": "awake"
       },
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "until": {
          "@path": "/cfg/until"
@@ -921,28 +1001,33 @@
        "into": "/last"
       },
       {
-       "set": "/yt/now",
-       "to": ""
+       "op": "add",
+       "path": "/yt/now",
+       "value": ""
       },
       {
-       "native": "awake",
+       "op": "native",
+       "name": "awake",
        "args": false
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@path": "/view/endLabel"
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "ytForever": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -952,19 +1037,22 @@
      },
      "then": [
       {
-       "toast": "Paste a YouTube link first"
+       "op": "toast",
+       "message": "Paste a YouTube link first"
       }
      ],
      "else": [
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {
         "stop": true
        }
       },
       {
-       "set": "/yt/now",
-       "to": {
+       "op": "add",
+       "path": "/yt/now",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "${/yt/url}"
@@ -972,8 +1060,9 @@
        }
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "▶️ Looping the video · until you stop it"
@@ -981,7 +1070,8 @@
        }
       },
       {
-       "add": "/history",
+       "op": "append",
+       "path": "/history",
        "top": true,
        "item": {
         "queue": [],
@@ -1001,58 +1091,69 @@
        }
       },
       {
-       "native": "awake"
+       "op": "native",
+       "name": "awake"
       },
       {
-       "native": "loop",
+       "op": "native",
+       "name": "loop",
        "args": {},
        "into": "/last"
       },
       {
-       "set": "/yt/now",
-       "to": ""
+       "op": "add",
+       "path": "/yt/now",
+       "value": ""
       },
       {
-       "native": "awake",
+       "op": "native",
+       "name": "awake",
        "args": false
       },
       {
-       "set": "/ui/status",
-       "to": {
+       "op": "add",
+       "path": "/ui/status",
+       "value": {
         "@path": "/view/endLabel"
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "stop": [
     {
-     "native": "loop",
+     "op": "native",
+     "name": "loop",
      "args": {
       "stop": true
      }
     },
     {
-     "set": "/yt/now",
-     "to": ""
+     "op": "add",
+     "path": "/yt/now",
+     "value": ""
     },
     {
-     "native": "awake",
+     "op": "native",
+     "name": "awake",
      "args": false
     }
    ],
    "again": [
     {
-     "remove": "/history",
+     "op": "remove-item",
+     "path": "/history",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1062,7 +1163,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1072,19 +1174,22 @@
        },
        "then": [
         {
-         "toast": "Tick at least one sound first (add a track or record one)"
+         "op": "toast",
+         "message": "Tick at least one sound first (add a track or record one)"
         }
        ],
        "else": [
         {
-         "native": "loop",
+         "op": "native",
+         "name": "loop",
          "args": {
           "stop": true
          }
         },
         {
-         "set": "/ui/status",
-         "to": {
+         "op": "add",
+         "path": "/ui/status",
+         "value": {
           "@call": "formatString",
           "args": {
            "value": "🔁 **${/$event/name}** · ${/$event/how}"
@@ -1092,7 +1197,8 @@
          }
         },
         {
-         "add": "/history",
+         "op": "append",
+         "path": "/history",
          "top": true,
          "item": {
           "queue": {
@@ -1120,7 +1226,8 @@
          }
         },
         {
-         "native": "loop",
+         "op": "native",
+         "name": "loop",
          "args": {
           "queue": {
            "@path": "/$event/queue"
@@ -1138,8 +1245,9 @@
          "into": "/last"
         },
         {
-         "set": "/ui/status",
-         "to": {
+         "op": "add",
+         "path": "/ui/status",
+         "value": {
           "@call": "formatString",
           "args": {
            "value": "${/view/endLabel} · played ${/last/played}×"
@@ -1147,20 +1255,23 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         }
        ]
       }
      ],
      "else": [
       {
-       "set": "/yt/url",
-       "to": {
+       "op": "add",
+       "path": "/yt/url",
+       "value": {
         "@path": "/$event/yt"
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1170,19 +1281,22 @@
        },
        "then": [
         {
-         "toast": "Paste a YouTube link first"
+         "op": "toast",
+         "message": "Paste a YouTube link first"
         }
        ],
        "else": [
         {
-         "native": "loop",
+         "op": "native",
+         "name": "loop",
          "args": {
           "stop": true
          }
         },
         {
-         "set": "/yt/now",
-         "to": {
+         "op": "add",
+         "path": "/yt/now",
+         "value": {
           "@call": "formatString",
           "args": {
            "value": "${/yt/url}"
@@ -1190,8 +1304,9 @@
          }
         },
         {
-         "set": "/ui/status",
-         "to": {
+         "op": "add",
+         "path": "/ui/status",
+         "value": {
           "@call": "formatString",
           "args": {
            "value": "▶️ Looping the video · ${/$event/how}"
@@ -1199,7 +1314,8 @@
          }
         },
         {
-         "add": "/history",
+         "op": "append",
+         "path": "/history",
          "top": true,
          "item": {
           "queue": [],
@@ -1225,10 +1341,12 @@
          }
         },
         {
-         "native": "awake"
+         "op": "native",
+         "name": "awake"
         },
         {
-         "native": "loop",
+         "op": "native",
+         "name": "loop",
          "args": {
           "rounds": {
            "@path": "/$event/rounds"
@@ -1243,21 +1361,25 @@
          "into": "/last"
         },
         {
-         "set": "/yt/now",
-         "to": ""
+         "op": "add",
+         "path": "/yt/now",
+         "value": ""
         },
         {
-         "native": "awake",
+         "op": "native",
+         "name": "awake",
          "args": false
         },
         {
-         "set": "/ui/status",
-         "to": {
+         "op": "add",
+         "path": "/ui/status",
+         "value": {
           "@path": "/view/endLabel"
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         }
        ]
       }
@@ -1266,7 +1388,8 @@
    ],
    "forget": [
     {
-     "remove": "/history",
+     "op": "remove-item",
+     "path": "/history",
      "id": {
       "@path": "/$event/id"
      }
@@ -1274,8 +1397,9 @@
    ],
    "clearHistory": [
     {
-     "set": "/history",
-     "to": []
+     "op": "add",
+     "path": "/history",
+     "value": []
     }
    ]
   }

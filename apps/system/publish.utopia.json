@@ -1,0 +1,94 @@
+{
+  "spec": "2",
+  "name": "Publish",
+  "description": "Put a list's data on your relay as a read-only link: a web page, an RSS feed, a calendar or JSON.",
+  "utopia": {
+    "id": "sys-publish",
+    "capabilities": ["publish", "publish.toggle", "publish.copy"],
+    "icon": "🌐",
+    "actions": {
+      "toggle": [
+        {
+          "op": "native",
+          "name": "sys.publish.toggle",
+          "args": {"id": {"@path": "/$event/id"}, "key": {"@path": "/$event/key"}, "f": {"@path": "/$event/f"}, "on": {"@path": "/$event/on"}}
+        }
+      ],
+      "copy": [
+        {"op": "native", "name": "sys.publish.copy", "args": {"id": {"@path": "/$event/id"}, "key": {"@path": "/$event/key"}, "f": {"@path": "/$event/f"}}}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["intro", "noRelay", "lists", "none"]},
+          {
+            "id": "intro",
+            "component": "Text",
+            "variant": "caption",
+            "text": "Publishing puts a list's data on your relay as a read-only link. Anyone with the link can read it; nobody can change your data through it. Turn a format off, or revoke, to take it down."
+          },
+          {"id": "noRelay", "component": "Column", "children": {"componentId": "noRelayText", "path": "/$sys/publish/noRelay"}},
+          {"id": "noRelayText", "component": "Text", "text": "Set up a relay first in Settings → Storage — that's where a published list is served from."},
+          {"id": "lists", "component": "Column", "children": {"componentId": "list", "path": "/$sys/publish/lists"}},
+          {"id": "list", "component": "Card", "child": "listCol"},
+          {"id": "listCol", "component": "Column", "children": ["head", "fmts", "copies"]},
+          {"id": "head", "component": "Row", "align": "center", "children": ["tile", "headText"]},
+          {
+            "id": "tile",
+            "component": "Avatar",
+            "icon": {"@path": "icon"},
+            "glyph": {"@path": "glyph"},
+            "color": {"@path": "color"},
+            "url": {"@path": "url"},
+            "size": 40,
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "headText", "component": "Column", "weight": 1, "children": ["title", "state"]},
+          {"id": "title", "component": "Text", "text": {"@path": "title"}},
+          {"id": "state", "component": "Text", "variant": "caption", "text": {"@path": "state"}},
+          {"id": "fmts", "component": "Column", "children": {"componentId": "fmt", "path": "formats"}},
+          {"id": "fmt", "component": "Row", "align": "center", "children": ["fmtText", "fmtOn"]},
+          {"id": "fmtText", "component": "Column", "weight": 1, "children": ["fmtLabel", "fmtLink"]},
+          {"id": "fmtLabel", "component": "Text", "text": {"@path": "label"}},
+          {"id": "fmtLink", "component": "Text", "variant": "caption", "text": {"@path": "link"}},
+          {
+            "id": "fmtOn",
+            "component": "CheckBox",
+            "variant": "switch",
+            "value": {"@path": "on"},
+            "action": {
+              "event": {
+                "name": "toggle",
+                "context": {"id": {"@path": "id"}, "key": {"@path": "key"}, "f": {"@path": "f"}, "on": {"@call": "not", "args": {"value": {"@path": "on"}}}}
+              }
+            },
+            "@accessibility": {"label": {"@path": "a11y"}}
+          },
+          {"id": "copies", "component": "Row", "children": {"componentId": "copy", "path": "copies"}},
+          {
+            "id": "copy",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "copyText",
+            "action": {"event": {"name": "copy", "context": {"id": {"@path": "id"}, "key": {"@path": "key"}, "f": {"@path": "f"}}}}
+          },
+          {"id": "copyText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "/$sys/publish/none"}},
+          {
+            "id": "noneText",
+            "component": "Text",
+            "variant": "caption",
+            "text": "Nothing to publish. Install an app with a list first, then publish it from here."
+          }
+        ]
+      }
+    }
+  ]
+}

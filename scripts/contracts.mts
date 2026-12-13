@@ -141,7 +141,7 @@ export function problems(): string[] {
     }
     const older = versionsOf(c).filter((v) => cmp(v, c.version) < 0), prev = older.at(-1);
     if (prev) {
-      const was = JSON.parse(readFileSync(`${OUT}/${c.id}/${prev}.schema.json`, "utf8")), br = breaks(was, schemaOf(c));
+      const was = JSON.parse(readFileSync(`${OUT}/${c.id}/${prev}.schema.json`, "utf8")), br = major(prev) === major(c.version) ? breaks(was, schemaOf(c)) : []; // a new major is allowed to break
       if (major(prev) === major(c.version) && br.length) {
         const proof = c.witness ? witnessed(c, prev) : undefined; // [] = every real document and every older golden still validates
         if (proof === undefined || proof.length) bad.push(`${c.id}: ${prev} → ${c.version} breaks old documents (${br.slice(0, 3).join("; ")}${proof?.length ? `; e.g. ${proof[0]}` : ""}): that needs a new major version`);

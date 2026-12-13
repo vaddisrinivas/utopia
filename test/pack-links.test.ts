@@ -11,7 +11,7 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 vi.doMock("expo-router", () => ({ router: { push: vi.fn() } }));
 vi.doMock("../src/renderer/ui", () => ({ toast: vi.fn() }));
 vi.doMock("../src/shell/incoming", () => ({ take: vi.fn() }));
-vi.doMock("../src/shell/sys/kit", () => ({ seeded: (a: unknown) => a }));
+vi.doMock("../src/shell/sys/kit", () => ({ seeded: (a: unknown) => a, apps: () => [], tile: () => ({}) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("../src/utopia/device");

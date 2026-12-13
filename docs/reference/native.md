@@ -85,13 +85,16 @@ From `apps/tip-and-split.utopia.json`, a native op, with the permission it needs
 
 ```json
 {
-  "permissions": [
-    "share"
-  ],
+  "permissions": {
+    "grants": [
+      "share"
+    ]
+  },
   "actions": {
     "share": [
       {
-        "native": "share",
+        "op": "native",
+        "name": "share",
         "args": {
           "@call": "formatString",
           "args": {

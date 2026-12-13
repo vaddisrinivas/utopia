@@ -1,7 +1,7 @@
 // Publish every app to a folder: the apps repo (tsx scripts/publish.mts ../utopia-apps [--push]) or the web build's catalog (public/catalog).
 // `--kind games` does the same for games/ (the `games` branch, ADR 0024): signed games/<id>.utopia.json and its own index.json, so give it its own folder; no packs.
 // Key: .utopia-key, or the file in UTOPIA_KEY.
-// Writes signed apps/<id>.utopia.json, a light index.json for Discover (full apps download on Get), packs.json (packs/, checked) and a README,
+// Writes signed apps/<id>.utopia.json (spec 2), a light index.json for Discover (full apps download on Get), packs.json (packs/, checked) and a README,
 // then commits. --push pushes only when the GitHub remote is private.
 // Each index entry's utopia also has `score` (scripts/score.mts) and `updated` (Unix seconds: the file's last commit, else its mtime).
 // The index is signed too, with `at` (publish time), and every file carries the key notes in .utopia-keys.json (docs/roadmap/design/publisher-keys.md).
@@ -12,7 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, 
 import { dirname } from "node:path";
 import { check, type UtopiaPackage } from "../src/utopia/package";
 import { writePacks } from "./packs.mts";
-import { fullFiles, KINDS, presetFiles, type Kind } from "./lib/catalog";
+import { compile, fullFiles, KINDS, presetFiles, type Kind } from "./lib/catalog";
 import { readGames } from "./lib/games";
 import { gameId } from "../src/games/entry";
 import { withPresets } from "../src/utopia/presets";
@@ -76,8 +76,8 @@ for (const { pkg, f } of catalogFiles()) {
   const signed = sign(pkg, secret, notes);
   key = signed.signature!.key;
   writeFileSync(`${dir}/${kind}/${pkg.utopia.id}.utopia.json`, JSON.stringify(signed));
-  const { id, icon, color, category, rev, permissions } = pkg.utopia;
-  index.push({ name: pkg.name, description: pkg.description, utopia: { v: 1, id, icon, color, category, rev, permissions, ...(pkg.utopia.targets ? { targets: pkg.utopia.targets } : narrow(pkg)), score: score(pkg).score, updated: updated(f) }, url: `${kind}/${id}.utopia.json` });
+  const { id, icon, color, category, rev, permissions } = compile(pkg).utopia; // the catalog publishes spec 2 files; the listing is the app card
+  index.push({ name: pkg.name, description: pkg.description, utopia: { v: 1, id, icon, color, category, rev, permissions, ...(pkg.utopia.targets ? { targets: pkg.utopia.targets } : narrow(pkg)), score: score(compile(pkg)).score, updated: updated(f) }, url: `${kind}/${id}.utopia.json` });
 }
 // Web games (ADR 0026): games/<id>/entry.json and its mirrored files, hashes verified (readGames throws on a mismatch). The entry is signed with the same key; its files are
 // copied unchanged to games/<id>/files/ beside it, so a game runs offline and cannot change underneath anyone. The listing points at the entry.

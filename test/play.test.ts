@@ -5,9 +5,10 @@ import { AppRuntime } from "../src/utopia/runtime";
 import { check, lint, type UtopiaPackage } from "../src/utopia/package";
 import { forgePlay, type PlaySpec } from "../packages/forge/play";
 import { withPresets } from "../src/utopia/presets";
-import { fullFiles, presetFiles } from "../scripts/lib/catalog";
+import { compile, fullFiles, presetFiles } from "../scripts/lib/catalog";
 
-const catalog = withPresets(fullFiles().map((f) => f.pkg), presetFiles().map((p) => p.preset));
+const catalog = withPresets(fullFiles().map((f) => f.pkg), presetFiles().map((p) => p.preset)).map(compile);
+const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Record<string, unknown>)[k])])) : v);
 const load = (id: string) => catalog.find((p) => p.utopia.id === id)!;
 const top = readFileSync("specs/play-1.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as PlaySpec);
 const specs = top.flatMap(({ variants = [], ...b }) => [b, ...variants.map((v) => ({ ...b, ...v }))]) as PlaySpec[];
@@ -24,7 +25,7 @@ describe("every play app", () => {
     const p = load(s.id);
     expect(check(p)).toEqual([]);
     expect(lint(p)).toEqual([]);
-    expect(JSON.stringify(p)).toBe(JSON.stringify(forgePlay(s)));
+    expect(sorted(p)).toEqual(sorted(forgePlay(s))); // the `utopia` block's key order is the converter's, the content is the spec's
     expect(p.utopia.session?.phases.length).toBeGreaterThan(0);
   });
   it("story choices lead to scenes that exist, and a quest's needs name real clues", () => {

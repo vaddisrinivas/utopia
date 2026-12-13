@@ -1,35 +1,53 @@
 {
+ "spec": "2",
  "name": "Spending in 3D",
  "description": "Monthly spending by category as 3D bars; drag to orbit, tap a bar to see its row.",
  "utopia": {
-  "v": 1,
   "id": "spending-in-3d",
   "icon": "📊",
   "color": "#0ea5e9",
   "category": "3D & AR",
-  "lists": {
-   "spend": {
-    "month": "text",
-    "category": "text",
-    "amount": "number"
-   }
-  },
-  "computed": {
-   "/total": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/spend"
-     },
-     "field": "amount"
+  "data": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "spend": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "month": {
+         "type": "string"
+        },
+        "category": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    }
+   },
+   "computed": {
+    "/total": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/spend"
+      },
+      "field": "amount"
+     }
     }
    }
   },
   "actions": {
    "pick": [
     {
-     "set": "/picked",
-     "to": {
+     "op": "add",
+     "path": "/picked",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "${/$event/row/month} ${/$event/row/category}: ${/$event/row/amount}"

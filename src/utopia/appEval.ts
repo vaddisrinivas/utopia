@@ -102,7 +102,7 @@ async function play(pkg: UtopiaPackage, host: RuntimeHost = {}): Promise<Pick<St
 
 async function staticScore(pkg: unknown, host?: RuntimeHost): Promise<Static> {
   let problems: string[] = [];
-  try { problems = check(pkg); } catch (e) { problems = [(e as Error).message]; }
+  try { problems = check(pkg, false, true); } catch (e) { problems = [(e as Error).message]; }
   if (problems.length) return { valid: false, problems: problems.slice(0, 5), warnings: 0, runs: "n/a", add: "n/a", edit: "n/a", run: "n/a", notes: [] };
   const p = pkg as UtopiaPackage;
   return { valid: true, problems: [], warnings: lint(p).length, ...(await play(p, host)) };

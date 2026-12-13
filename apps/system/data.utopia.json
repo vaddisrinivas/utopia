@@ -1,13 +1,12 @@
 {
+  "spec": "2",
   "name": "Data",
   "description": "The way to Your data: what apps share, and which may join workflows; and when schedules run on this device.",
   "utopia": {
-    "v": 1,
     "id": "sys-data",
+    "capabilities": ["data", "t", "nav.go"],
     "icon": "🗂️",
-    "actions": {
-      "open": [{ "native": "sys.data.open" }]
-    }
+    "actions": {"open": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/data"}}]}
   },
   "messages": [
     {
@@ -17,12 +16,18 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {},
         "components": [
-          { "id": "root", "component": "Column", "children": ["link", "whileOpen"] },
-          { "id": "link", "component": "Button", "child": "linkRow", "@accessibility": { "label": { "@path": "/$sys/t/data.link" } }, "action": { "event": { "name": "open" } } },
-          { "id": "linkRow", "component": "Row", "justify": "center", "children": ["linkIcon", "linkText"] },
-          { "id": "linkIcon", "component": "Glyph", "name": "account-tree", "size": 18 },
-          { "id": "linkText", "component": "Text", "text": { "@path": "/$sys/t/data.link" } },
-          { "id": "whileOpen", "component": "Text", "variant": "caption", "text": { "@path": "/$sys/data/whileOpen" } }
+          {"id": "root", "component": "Column", "children": ["link", "whileOpen"]},
+          {
+            "id": "link",
+            "component": "Button",
+            "child": "linkRow",
+            "@accessibility": {"label": {"@path": "/$sys/t/data.link"}},
+            "action": {"event": {"name": "open"}}
+          },
+          {"id": "linkRow", "component": "Row", "justify": "center", "children": ["linkIcon", "linkText"]},
+          {"id": "linkIcon", "component": "Glyph", "name": "account-tree", "size": 18},
+          {"id": "linkText", "component": "Text", "text": {"@path": "/$sys/t/data.link"}},
+          {"id": "whileOpen", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/data/whileOpen"}}
         ]
       }
     }

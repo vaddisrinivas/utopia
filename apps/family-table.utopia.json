@@ -1,120 +1,182 @@
 {
+ "spec": "2",
  "name": "Family Table",
  "description": "Shared groceries and a week of meals: who added what, who's cooking tonight, AI ingredients for any dish, list as share or QR.",
  "utopia": {
-  "v": 1,
   "id": "family-table",
   "icon": "🥘",
   "color": "#16a34a",
   "category": "Food",
-  "permissions": [
-   "share",
-   "ai",
-   "microphone"
-  ],
-  "computed": {
-   "/view/need": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "where": {
-      "got": false
+  "permissions": {
+   "grants": [
+    "share",
+    "ai",
+    "microphone"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/need": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "where": {
+       "got": false
+      }
      }
-    }
-   },
-   "/view/needN": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "where": {
-      "got": false
+    },
+    "/view/needN": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "where": {
+       "got": false
+      }
      }
-    }
-   },
-   "/view/gotN": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "where": {
-      "got": true
+    },
+    "/view/gotN": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "where": {
+       "got": true
+      }
      }
-    }
-   },
-   "/view/aisles": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/view/need"
-     },
-     "field": "aisle"
-    }
-   },
-   "/view/tonight": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "day": {
-         "@call": "formatDate",
-         "args": {
-          "value": {
-           "@call": "now",
-           "args": {}
-          },
-          "format": "EEE"
+    },
+    "/view/aisles": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/view/need"
+      },
+      "field": "aisle"
+     }
+    },
+    "/view/tonight": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "day": {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@call": "now",
+            "args": {}
+           },
+           "format": "EEE"
+          }
          }
         }
        }
       }
      }
+    },
+    "/view/text": {
+     "@call": "join",
+     "args": {
+      "list": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@path": "/view/need"
+        },
+        "field": "name"
+       }
+      },
+      "sep": ", "
+     }
+    },
+    "/view/cooks": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/meals"
+      },
+      "field": "cook"
+     }
     }
    },
-   "/view/text": {
-    "@call": "join",
-    "args": {
-     "list": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@path": "/view/need"
-       },
-       "field": "name"
+   "schema": {
+    "type": "object",
+    "properties": {
+     "members": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       }
       }
      },
-     "sep": ", "
-    }
-   },
-   "/view/cooks": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/meals"
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "string"
+        },
+        "aisle": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        },
+        "got": {
+         "type": "boolean"
+        }
+       }
+      }
      },
-     "field": "cook"
+     "meals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "day": {
+         "type": "string"
+        },
+        "dish": {
+         "type": "string"
+        },
+        "cook": {
+         "type": "string"
+        }
+       }
+      }
+     }
     }
    }
   },
   "actions": {
    "pickWho": [
     {
-     "set": "/ui/me",
-     "to": {
+     "op": "add",
+     "path": "/ui/me",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Adding as ${/ui/me}"
@@ -124,7 +186,8 @@
    ],
    "add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -134,12 +197,14 @@
      },
      "then": [
       {
-       "toast": "What do we need?"
+       "op": "toast",
+       "message": "What do we need?"
       }
      ],
      "else": [
       {
-       "add": "/items",
+       "op": "append",
+       "path": "/items",
        "item": {
         "name": {
          "@path": "/draft/name"
@@ -163,36 +228,43 @@
        "top": true
       },
       {
-       "reset": "/draft/name"
+       "op": "reset",
+       "path": "/draft/name"
       },
       {
-       "reset": "/draft/qty"
+       "op": "reset",
+       "path": "/draft/qty"
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "dictate": [
     {
-     "native": "dictate",
+     "op": "native",
+     "name": "dictate",
      "into": "/draft/name"
     }
    ],
    "clear": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/items"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/$event/item/got"
        },
        "then": [
         {
-         "remove": "/items",
+         "op": "remove-item",
+         "path": "/items",
          "id": {
           "@path": "/$event/item/id"
          }
@@ -202,12 +274,14 @@
      ]
     },
     {
-     "toast": "Cleared the basket"
+     "op": "toast",
+     "message": "Cleared the basket"
     }
    ],
    "cook": [
     {
-     "patch": "/meals",
+     "op": "merge",
+     "path": "/meals",
      "id": {
       "@path": "/$event/id"
      },
@@ -218,7 +292,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "${/ui/me} is cooking"
@@ -228,7 +303,8 @@
    ],
    "dish": [
     {
-     "patch": "/meals",
+     "op": "merge",
+     "path": "/meals",
      "id": {
       "@path": "/$event/id"
      },
@@ -239,12 +315,14 @@
      }
     },
     {
-     "toast": "Menu updated"
+     "op": "toast",
+     "message": "Menu updated"
     }
    ],
    "ingredients": [
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "List the grocery ingredients for ${/$event/dish} as a JSON array of short names, nothing else."
@@ -254,12 +332,14 @@
      "into": "/ui/ai"
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/ui/ai"
      },
      "do": [
       {
-       "add": "/items",
+       "op": "append",
+       "path": "/items",
        "item": {
         "name": {
          "@path": "/$event/item"
@@ -273,7 +353,8 @@
      ]
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Added ingredients for ${/$event/dish}"
@@ -283,7 +364,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -294,32 +376,17 @@
    ],
    "copy": [
     {
-     "native": "clipboard",
+     "op": "native",
+     "name": "clipboard",
      "args": {
       "@path": "/view/text"
      }
     },
     {
-     "toast": "List copied"
+     "op": "toast",
+     "message": "List copied"
     }
    ]
-  },
-  "lists": {
-   "members": {
-    "name": "text"
-   },
-   "items": {
-    "name": "text",
-    "qty": "text",
-    "aisle": "text",
-    "who": "text",
-    "got": "bool"
-   },
-   "meals": {
-    "day": "text",
-    "dish": "text",
-    "cook": "text"
-   }
   }
  },
  "messages": [

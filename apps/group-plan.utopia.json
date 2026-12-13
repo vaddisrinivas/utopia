@@ -1,93 +1,124 @@
 {
+ "spec": "2",
  "name": "Group Plan",
  "description": "Plan something with friends: add options, everyone says which they can make, choose the winner.",
  "utopia": {
-  "v": 1,
   "id": "group-plan",
   "icon": "🗳️",
   "color": "#0ca678",
   "category": "Fun",
-  "lists": {
-   "options": {
-    "title": "text",
-    "date": "date",
-    "place": "text",
-    "status": "text"
-   },
-   "votes": {
-    "option": "id",
-    "who": "text"
-   }
-  },
-  "model": {
-   "options": {
-    "required": [
-     "title"
-    ],
-    "states": {
-     "field": "status",
-     "start": "open",
-     "moves": {
-      "open": {
-       "chosen": [
-        "date"
-       ],
-       "dropped": []
-      },
-      "chosen": {
-       "open": []
-      },
-      "dropped": {
-       "open": []
+  "data": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "options": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "place": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "votes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "option": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "who": {
+         "type": "string"
+        }
+       }
       }
      }
     }
    },
-   "votes": {
-    "relations": {
-     "option": {
-      "to": "options",
-      "kind": "one-to-many",
-      "onDelete": "cascade"
+   "model": {
+    "options": {
+     "required": [
+      "title"
+     ],
+     "states": {
+      "field": "status",
+      "start": "open",
+      "moves": {
+       "open": {
+        "chosen": [
+         "date"
+        ],
+        "dropped": []
+       },
+       "chosen": {
+        "open": []
+       },
+       "dropped": {
+        "open": []
+       }
+      }
      }
     },
-    "required": [
-     "option",
-     "who"
-    ],
-    "unique": [
-     {
-      "fields": [
-       "option",
-       "who"
-      ]
-     }
-    ]
-   }
-  },
-  "computed": {
-   "/view/open": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/options"
+    "votes": {
+     "relations": {
+      "option": {
+       "to": "options",
+       "kind": "one-to-many",
+       "onDelete": "cascade"
+      }
      },
-     "where": {
-      "status": "open"
-     }
+     "required": [
+      "option",
+      "who"
+     ],
+     "unique": [
+      {
+       "fields": [
+        "option",
+        "who"
+       ]
+      }
+     ]
     }
    },
-   "/view/chosen": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/options"
-       },
-       "where": {
-        "status": "chosen"
+   "computed": {
+    "/view/open": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/options"
+      },
+      "where": {
+       "status": "open"
+      }
+     }
+    },
+    "/view/chosen": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/options"
+        },
+        "where": {
+         "status": "chosen"
+        }
        }
       }
      }
@@ -97,15 +128,18 @@
   "actions": {
    "newOption": [
     {
-     "reset": "/draft/o"
+     "op": "reset",
+     "path": "/draft/o"
     },
     {
-     "go": "option"
+     "op": "go",
+     "screen": "option"
     }
    ],
    "saveOption": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "options",
@@ -116,32 +150,38 @@
      },
      "then": [
       {
-       "add": "/options",
+       "op": "append",
+       "path": "/options",
        "item": {
         "@path": "/draft/o"
        },
        "submit": true
       },
       {
-       "reset": "/draft/o"
+       "op": "reset",
+       "path": "/draft/o"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Option added"
+       "op": "toast",
+       "message": "Option added"
       }
      ],
      "else": [
       {
-       "toast": "Give it a title"
+       "op": "toast",
+       "message": "Give it a title"
       }
      ]
     }
    ],
    "vote": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -151,12 +191,14 @@
      },
      "then": [
       {
-       "toast": "Add your name first"
+       "op": "toast",
+       "message": "Add your name first"
       }
      ],
      "else": [
       {
-       "add": "/votes",
+       "op": "append",
+       "path": "/votes",
        "item": {
         "option": {
          "@path": "/$event/id"
@@ -172,7 +214,8 @@
    ],
    "unvote": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -182,12 +225,14 @@
      },
      "then": [
       {
-       "toast": "Add your name first"
+       "op": "toast",
+       "message": "Add your name first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -221,12 +266,14 @@
        },
        "then": [
         {
-         "toast": "You haven't said you can make it"
+         "op": "toast",
+         "message": "You haven't said you can make it"
         }
        ],
        "else": [
         {
-         "remove": "/votes",
+         "op": "remove-item",
+         "path": "/votes",
          "id": {
           "@call": "first",
           "args": {
@@ -262,7 +309,8 @@
    ],
    "choose": [
     {
-     "patch": "/options",
+     "op": "merge",
+     "path": "/options",
      "id": {
       "@path": "/$event/id"
      },
@@ -273,7 +321,8 @@
    ],
    "reopen": [
     {
-     "patch": "/options",
+     "op": "merge",
+     "path": "/options",
      "id": {
       "@path": "/$event/id"
      },
@@ -284,7 +333,8 @@
    ],
    "drop": [
     {
-     "patch": "/options",
+     "op": "merge",
+     "path": "/options",
      "id": {
       "@path": "/$event/id"
      },
@@ -295,15 +345,18 @@
    ],
    "cancel": [
     {
-     "reset": "/draft/o"
+     "op": "reset",
+     "path": "/draft/o"
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "invite": [
     {
-     "native": "invite"
+     "op": "native",
+     "name": "invite"
     }
    ]
   }

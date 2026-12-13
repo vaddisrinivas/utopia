@@ -1,31 +1,68 @@
-import { nm } from "../strings/localize";
 import { router } from "expo-router";
 import { publishOSIndex } from "../../../packages/native/osSearch";
-import { isLocked } from "../../utopia/applock";
-import { installed } from "../../utopia/home";
-import { buildIndex, groupByApp, osItems, searchIndex, type IndexItem } from "../../utopia/search";
+import { catalog } from "../../utopia/bundled";
+import { hiddenRoute } from "../../utopia/bundle";
+import { library } from "../../utopia/device";
+import { find as findData, installed } from "../../utopia/home";
+import { shownApps } from "../../utopia/modes";
+import { boxHits, type Hit } from "../../utopia/onebox";
+import type { UtopiaPackage } from "../../utopia/package";
+import { buildIndex, osItems } from "../../utopia/search";
 import app from "../../../apps/system/find.utopia.json";
-import type { Sys } from "./kit";
+import { ops, provide, system } from "../capabilities";
+import { howToFix } from "../failure";
+import { openCode } from "../incoming";
+import { t as tr } from "../strings";
+import { localize, w } from "../strings/localize";
+import { tile } from "./kit";
 
-let index: IndexItem[] | undefined; // built once per visit (and offered to the OS); small, so not rebuilt per keystroke
-const built = () => (index ??= buildIndex(installed()));
-const one = <T>(on: unknown, x: T) => (on ? [x] : []);
-
-/** `/find?q=…`: search inside every app, one index over the list items of apps you allowed, results grouped by app; a tap opens the item. */
-export const find: Sys = {
-  app,
-  reset: () => void (index = undefined), // each visit builds afresh: nothing from the last one shows first
-  warm: () => void publishOSIndex(osItems(built())).catch(() => undefined),
-  state: (p = {}) => {
-    const live = built().filter((it) => !isLocked(it.appId)); // locked since it was built: gone at once
-    const q = (p.q ?? "").trim(), groups = groupByApp(searchIndex(live, q), installed()), empty = !live.length;
-    return {
-      none: one(empty, {}), hint: one(!empty && !q, {}), miss: one(q && !groups.length, { q }),
-      groups: groups.map(({ app: a, items }) => ({
-        name: nm(a), icon: a.utopia.icon ?? "", color: a.utopia.color ?? "", n: String(items.length),
-        items: items.map((it) => ({ app: it.appId, id: it.id, title: it.title, sub: it.fields.length ? `${it.typeLabel ? `${it.typeLabel} · ` : ""}${it.fields.slice(0, 3).map((f) => `${f.label}: ${f.value}`).join(" · ")}` : (it.typeLabel ?? "") })),
-      })),
-    };
-  },
-  ops: { open: (a) => router.push({ pathname: "/app/[id]", params: { id: String(a.app), item: String(a.id) } }) },
+let q = "", store: UtopiaPackage[] = [], failed = ""; // what is typed, the apps to get, and why the last tap failed
+const SUGGEST = [["auto-awesome", "launch.askAI", "/chat"], ["add", "nav.create", "/create"], ["apps", "launch.discover", "/discover"], ["qr-code-scanner", "launch.scan", "/scan"]] as const;
+const CODE: Record<string, [string, string, string]> = {
+  share: ["group-add", "Join this shared app", "You start as a viewer until the owner adds you."], sync: ["sync", "Pair this device for sync", "Your apps and data will sync with that device."],
+  live: ["sports-esports", "Join this live game", "This device becomes a controller once the host lets you in."], app: ["download", "Open this app", "You see what it is before anything is installed."],
 };
+const go = (id: string) => router.push({ pathname: "/app/[id]", params: { id } });
+const hits = (): Hit[] => {
+  const mine = shownApps(installed()).map((a) => localize(a)), line = q.trim(), use = library.usage();
+  if (line) return boxHits(line, { apps: mine, store: store.filter((p) => !library.get(p.utopia.id)), data: findData(line, mine).hits, ask: !hiddenRoute("/chat"), create: !hiddenRoute("/create") });
+  return [...mine.filter((a) => use[a.utopia.id]).sort((a, b) => use[b.utopia.id].at - use[a.utopia.id].at).slice(0, 5).map((app) => ({ kind: "app", app }) as Hit), ...SUGGEST.filter(([, , to]) => !hiddenRoute(to)).map(([icon, key, to]) => ({ kind: "go", to, icon, label: tr(key) }) as Hit)];
+};
+const group = (h: Hit) => (h.kind === "app" ? (q.trim() ? tr("launch.apps") : tr("launch.recent")) : h.kind === "get" ? tr("launch.getGroup") : h.kind === "data" ? tr("launch.inApps") : h.kind === "go" ? tr("launch.suggest") : "");
+const row = (h: Hit): Record<string, unknown> => {
+  if (h.kind === "app" || h.kind === "get") return { ...tile(h.app), title: h.app.name, sub: h.app.description, label: tr(h.kind === "get" ? "launch.get" : "launch.open") };
+  if (h.kind === "data") return { ...tile(h.hit.app), title: h.hit.text, sub: h.hit.app.name, label: "" };
+  if (h.kind === "code") return { glyph: CODE[h.code][0], title: w(CODE[h.code][1]), sub: w(CODE[h.code][2]), label: "" };
+  if (h.kind === "go") return { glyph: h.icon, title: h.label, sub: "", label: "" };
+  return h.kind === "ask" ? { glyph: "auto-awesome", title: tr("launch.askQ", { q: q.trim() }), sub: tr("launch.askSub"), label: "" } : { glyph: "add", title: tr("launch.createQ", { q: q.trim() }), sub: tr("launch.createSub"), label: "" };
+};
+const pick = async (h?: Hit) => {
+  try {
+    failed = "";
+    if (!h) return;
+    const line = q.trim(), to = (path: "/chat" | "/create", key: string) => router.push(line ? { pathname: path, params: { [key]: line } } : path);
+    if (h.kind === "app" || h.kind === "data") go(h.kind === "app" ? h.app.utopia.id : h.hit.app.utopia.id);
+    else if (h.kind === "get") { library.install(await library.fetchApp(h.app)); go(h.app.utopia.id); }
+    else if (h.kind === "ask") to("/chat", "q");
+    else if (h.kind === "create") to("/create", "d");
+    else if (h.kind === "code") await openCode(line);
+    else if (h.kind === "go") router.push(h.to as never);
+  } catch (e) {
+    failed = howToFix(e); // a download that doesn't match its listing, a refused publisher, no network
+  }
+};
+
+/** `/find?q=…`, ⌘K, voice and Shortcuts: the one box. Apps by name, apps to get, what is inside your apps, a pasted Utopia code, Ask Utopia and Create with the line typed. */
+provide("find", "The one box: what the typed line finds (apps, apps to get, items inside apps, a pasted code, Ask, Create), each with its group", () => {
+  const all = hits();
+  return { q, rows: all.map((h, i) => ({ i, ...row(h), head: group(h) && group(h) !== (all[i - 1] && group(all[i - 1])) ? [{ text: group(h) }] : [] })), failed: failed ? [{ text: failed }] : [] };
+}, {
+  reset: (p) => { q = p?.q ?? ""; failed = ""; },
+  warm: () => Promise.all([catalog().then((x) => void (store = x)), publishOSIndex(osItems(buildIndex(installed()))).catch(() => undefined)]).then(() => undefined), // the OS search gets the index once per visit
+});
+ops("find", {
+  type: ["Set the line typed in the box", "q:string", (a) => void (q = String(a.q ?? ""), failed = "")],
+  pick: ["Take the row at index i (open, get, join, ask, create)", "i:number", (a) => pick(hits()[Number(a.i)])],
+  first: ["Take the first row (Enter)", "", () => pick(hits()[0])],
+});
+export const find = system("find", app, () => ({ q }));

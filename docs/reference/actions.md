@@ -39,13 +39,15 @@ From `apps/tip-and-split.utopia.json`, an action: set a value, then buzz:
 {
   "preset": [
     {
-      "set": "/tip",
-      "to": {
+      "op": "add",
+      "path": "/tip",
+      "value": {
         "@path": "/$event/t"
       }
     },
     {
-      "native": "haptic"
+      "op": "native",
+      "name": "haptic"
     }
   ]
 }

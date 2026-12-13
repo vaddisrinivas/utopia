@@ -1,96 +1,2367 @@
 {
+ "spec": "2",
  "name": "Household",
  "description": "The whole home in one place: chores that rotate and earn points, rewards, a shared family board and calendar, shopping and to-do lists, a home inventory with rooms, receipts and warranties, and upkeep schedules. Everyone sees changes live.",
  "utopia": {
-  "v": 1,
   "id": "household-os",
   "icon": "🏡",
   "color": "#0f766e",
   "category": "Home",
-  "permissions": [
-   "share",
-   "notify",
-   "camera"
-  ],
-  "shares": [
-   "chores",
-   "events",
-   "shopping",
-   "items",
-   "upkeep"
-  ],
-  "dataVersion": 1,
-  "migrations": {
-   "1": [
-    {
-     "each": {
-      "@path": "/pantry"
-     },
-     "do": [
-      {
-       "add": "/items",
-       "item": {
-        "name": {
-         "@path": "/$event/item/name"
-        },
-        "room": "Kitchen",
-        "brand": "",
-        "value": 0,
-        "bought": "",
-        "warranty": "",
-        "code": {
-         "@call": "concat",
-         "args": {
-          "values": [
-           "HH-",
-           {
-            "@call": "add",
-            "args": {
-             "a": 900,
-             "b": {
-              "@path": "/$event/index"
+  "permissions": {
+   "grants": [
+    "share",
+    "notifications",
+    "camera"
+   ]
+  },
+  "data": {
+   "shares": [
+    "chores",
+    "events",
+    "shopping",
+    "items",
+    "upkeep"
+   ],
+   "version": 1,
+   "migrations": {
+    "1": [
+     {
+      "op": "each",
+      "in": {
+       "@path": "/pantry"
+      },
+      "do": [
+       {
+        "op": "append",
+        "path": "/items",
+        "item": {
+         "name": {
+          "@path": "/$event/item/name"
+         },
+         "room": "Kitchen",
+         "brand": "",
+         "value": 0,
+         "bought": "",
+         "warranty": "",
+         "code": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "HH-",
+            {
+             "@call": "add",
+             "args": {
+              "a": 900,
+              "b": {
+               "@path": "/$event/index"
+              }
              }
             }
-           }
-          ]
+           ]
+          }
+         },
+         "serial": "",
+         "qty": {
+          "@path": "/$event/item/qty"
+         },
+         "min": {
+          "@path": "/$event/item/min"
+         },
+         "low": {
+          "@path": "/$event/item/low"
+         },
+         "photo": "",
+         "receipt": "",
+         "note": {
+          "@path": "/$event/item/unit"
          }
+        }
+       }
+      ]
+     },
+     {
+      "op": "each",
+      "in": {
+       "@path": "/shopping"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/shopping",
+        "id": {
+         "@path": "/$event/item/id"
         },
-        "serial": "",
-        "qty": {
-         "@path": "/$event/item/qty"
+        "with": {
+         "list": "Groceries"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "members": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
         },
-        "min": {
-         "@path": "/$event/item/min"
+        "order": {
+         "type": "number"
         },
-        "low": {
-         "@path": "/$event/item/low"
+        "points": {
+         "type": "number"
         },
-        "photo": "",
-        "receipt": "",
-        "note": {
-         "@path": "/$event/item/unit"
+        "color": {
+         "type": "string"
+        },
+        "emoji": {
+         "type": "string"
+        },
+        "kid": {
+         "type": "boolean"
         }
        }
       }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/shopping"
      },
-     "do": [
-      {
-       "patch": "/shopping",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "list": "Groceries"
+     "rooms": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "emoji": {
+         "type": "string"
+        }
        }
       }
-     ]
+     },
+     "chores": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "every": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "points": {
+         "type": "number"
+        },
+        "next": {
+         "type": "string",
+         "format": "date"
+        },
+        "last": {
+         "type": "string",
+         "format": "date"
+        },
+        "room": {
+         "type": "string"
+        },
+        "turn": {
+         "type": "string",
+         "x-utopia-choice": true
+        }
+       }
+      }
+     },
+     "chorelog": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "chore": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        },
+        "whoid": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "points": {
+         "type": "number"
+        },
+        "room": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "rewards": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "cost": {
+         "type": "number"
+        },
+        "emoji": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "claims": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "reward": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        },
+        "cost": {
+         "type": "number"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "time": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        },
+        "place": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "by": {
+         "type": "string"
+        },
+        "pinned": {
+         "type": "boolean"
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        }
+       }
+      }
+     },
+     "shopping": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string"
+        },
+        "got": {
+         "type": "boolean"
+        },
+        "src": {
+         "type": "string"
+        },
+        "list": {
+         "type": "string",
+         "x-utopia-choice": true
+        }
+       }
+      }
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "room": {
+         "type": "string"
+        },
+        "brand": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        },
+        "bought": {
+         "type": "string",
+         "format": "date"
+        },
+        "warranty": {
+         "type": "string",
+         "format": "date"
+        },
+        "code": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "serial": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "min": {
+         "type": "number"
+        },
+        "low": {
+         "type": "boolean"
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "receipt": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "note": {
+         "type": "string",
+         "x-utopia-multiline": true
+        }
+       }
+      }
+     },
+     "upkeep": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "every": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "next": {
+         "type": "string",
+         "format": "date"
+        },
+        "last": {
+         "type": "string",
+         "format": "date"
+        },
+        "who": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "room": {
+         "type": "string"
+        },
+        "cost": {
+         "type": "number"
+        },
+        "note": {
+         "type": "string",
+         "x-utopia-multiline": true
+        }
+       }
+      }
+     },
+     "upkeeplog": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "cost": {
+         "type": "number"
+        },
+        "who": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "accounts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "balance": {
+         "type": "number"
+        },
+        "owner": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "txns": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "what": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "account": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "cat": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "who": {
+         "type": "string"
+        },
+        "month": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "budgets": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "cat": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "limit": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "bills": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "next": {
+         "type": "string",
+         "format": "date"
+        },
+        "every": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "account": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "cat": {
+         "type": "string",
+         "x-utopia-choice": true
+        }
+       }
+      }
+     },
+     "recipes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "serves": {
+         "type": "number"
+        },
+        "minutes": {
+         "type": "number"
+        },
+        "tags": {
+         "type": "string"
+        },
+        "steps": {
+         "type": "string",
+         "x-utopia-multiline": true
+        }
+       }
+      }
+     },
+     "ingredients": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "recipe": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "name": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "pantry": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string"
+        },
+        "min": {
+         "type": "number"
+        },
+        "where": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "low": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "meals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "slot": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "recipe": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "title": {
+         "type": "string"
+        }
+       }
+      }
+     }
     }
-   ]
+   },
+   "model": {
+    "members": {
+     "required": [
+      "name"
+     ],
+     "unique": [
+      {
+       "fields": [
+        "name"
+       ]
+      }
+     ]
+    },
+    "rooms": {
+     "required": [
+      "name"
+     ],
+     "unique": [
+      {
+       "fields": [
+        "name"
+       ]
+      }
+     ]
+    },
+    "chores": {
+     "required": [
+      "title",
+      "who"
+     ],
+     "relations": {
+      "who": {
+       "to": "members",
+       "kind": "one-to-many",
+       "onDelete": "block"
+      }
+     }
+    },
+    "rewards": {
+     "required": [
+      "title"
+     ]
+    },
+    "events": {
+     "required": [
+      "title",
+      "date"
+     ]
+    },
+    "notes": {
+     "required": [
+      "text"
+     ]
+    },
+    "shopping": {
+     "required": [
+      "name"
+     ]
+    },
+    "items": {
+     "required": [
+      "name"
+     ]
+    },
+    "upkeep": {
+     "required": [
+      "title",
+      "who"
+     ],
+     "relations": {
+      "who": {
+       "to": "members",
+       "kind": "one-to-many",
+       "onDelete": "block"
+      }
+     }
+    }
+   },
+   "computed": {
+    "/nav": [
+     {
+      "label": "🏠 Today",
+      "to": "home"
+     },
+     {
+      "label": "✅ Chores",
+      "to": "chores"
+     },
+     {
+      "label": "📌 Board",
+      "to": "board"
+     },
+     {
+      "label": "🛒 Lists",
+      "to": "lists"
+     },
+     {
+      "label": "📦 Home",
+      "to": "house"
+     },
+     {
+      "label": "🔧 Upkeep",
+      "to": "upkeep"
+     },
+     {
+      "label": "👪 Family",
+      "to": "family"
+     }
+    ],
+    "/memberOpts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/members"
+      },
+      "label": "name",
+      "value": "id"
+     }
+    },
+    "/roomOpts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/rooms"
+      },
+      "label": "name",
+      "value": "name"
+     }
+    },
+    "/view/today": {
+     "@call": "today",
+     "args": {}
+    },
+    "/view/tomorrow": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 1
+     }
+    },
+    "/view/horizon": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": {
+       "@path": "/settings/warrantyDays"
+      }
+     }
+    },
+    "/view/upHorizon": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": {
+       "@path": "/settings/upkeepDays"
+      }
+     }
+    },
+    "/view/due": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/chores"
+        },
+        "below": {
+         "next": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         }
+        }
+       }
+      },
+      "by": "next"
+     }
+    },
+    "/view/s/due": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/chores"
+      },
+      "below": {
+       "next": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": 1
+        }
+       }
+      }
+     }
+    },
+    "/view/doneToday": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/chorelog"
+      },
+      "where": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     }
+    },
+    "/view/total": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/view/doneToday"
+      },
+      "b": {
+       "@path": "/view/s/due"
+      }
+     }
+    },
+    "/view/ringMax": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/total"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@path": "/view/total"
+      },
+      "else": 1
+     }
+    },
+    "/view/cDue": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/chores"
+        },
+        "below": {
+         "next": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         }
+        },
+        "where": {
+         "who": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/fm"
+           }
+          }
+         },
+         "room": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/fr"
+           }
+          }
+         }
+        }
+       }
+      },
+      "by": "next"
+     }
+    },
+    "/view/cSoon": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/chores"
+        },
+        "above": {
+         "next": {
+          "@call": "today",
+          "args": {}
+         }
+        },
+        "where": {
+         "who": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/fm"
+           }
+          }
+         },
+         "room": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/fr"
+           }
+          }
+         }
+        }
+       }
+      },
+      "by": "next"
+     }
+    },
+    "/view/fmOn": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/fm"
+          }
+         }
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/frOn": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/fr"
+          }
+         }
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/rmOn": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/rm"
+          }
+         }
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/choresEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/chores"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/dueEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/cDue"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/todayEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/due"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/log": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/chorelog"
+        },
+        "by": "date",
+        "desc": true
+       }
+      },
+      "n": 8
+     }
+    },
+    "/view/weekLog": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/chorelog"
+      },
+      "above": {
+       "date": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
+       }
+      }
+     }
+    },
+    "/view/week": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/view/weekLog"
+      },
+      "by": "who",
+      "field": "points"
+     }
+    },
+    "/view/weekDone": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/weekLog"
+      }
+     }
+    },
+    "/view/board": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/members"
+      },
+      "by": "points",
+      "desc": true
+     }
+    },
+    "/view/kidBoard": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/members"
+        },
+        "where": {
+         "kid": true
+        }
+       }
+      },
+      "by": "points",
+      "desc": true
+     }
+    },
+    "/view/s/weekPts": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/weekLog"
+      },
+      "field": "points"
+     }
+    },
+    "/view/spender": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/members"
+      },
+      "id": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/spender"
+        }
+       }
+      }
+     }
+    },
+    "/view/claims": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/claims"
+        },
+        "by": "date",
+        "desc": true
+       }
+      },
+      "n": 6
+     }
+    },
+    "/view/s/members": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/members"
+      }
+     }
+    },
+    "/view/legacy": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/accounts"
+            }
+           }
+          },
+          "b": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/txns"
+            }
+           }
+          }
+         }
+        },
+        "b": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/bills"
+            }
+           }
+          },
+          "b": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/budgets"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "b": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/recipes"
+          }
+         }
+        },
+        "b": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/meals"
+            }
+           }
+          },
+          "b": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/pantry"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/legacyOn": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/legacy"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/shown": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/day"
+        }
+       }
+      },
+      "then": {
+       "@call": "today",
+       "args": {}
+      },
+      "else": {
+       "@path": "/ui/day"
+      }
+     }
+    },
+    "/view/day": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/events"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/shown"
+         }
+        }
+       }
+      },
+      "by": "time"
+     }
+    },
+    "/view/dayEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/day"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/evToday": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/events"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "by": "time"
+     }
+    },
+    "/view/s/evToday": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/events"
+      },
+      "where": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     }
+    },
+    "/view/evNext": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/events"
+          },
+          "above": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -1
+            }
+           }
+          }
+         }
+        },
+        "by": "date"
+       }
+      },
+      "n": 6
+     }
+    },
+    "/view/evEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/evNext"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/pinned": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "where": {
+       "pinned": true
+      }
+     }
+    },
+    "/view/others": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/notes"
+        },
+        "where": {
+         "pinned": false
+        }
+       }
+      },
+      "by": "at",
+      "desc": true
+     }
+    },
+    "/view/pinText": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@path": "/view/pinned"
+           },
+           "field": "title"
+          }
+         }
+        }
+       },
+       {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/pinned"
+           }
+          }
+         },
+         "then": "",
+         "else": ": "
+        }
+       },
+       {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@path": "/view/pinned"
+           },
+           "field": "text"
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "/view/notesEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/notes"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/shop": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/shopping"
+        },
+        "where": {
+         "got": false,
+         "list": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/ls"
+           }
+          }
+         }
+        }
+       }
+      },
+      "by": "name"
+     }
+    },
+    "/view/shopDone": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "got": true,
+       "list": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/ls"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/shopEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/shop"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/s/shop": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "got": false
+      }
+     }
+    },
+    "/view/s/shopDone": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "got": true
+      }
+     }
+    },
+    "/view/shopDoneOn": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/s/shopDone"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/low": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "where": {
+         "low": true
+        }
+       }
+      },
+      "by": "name"
+     }
+    },
+    "/view/lowOn": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/low"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/items": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "where": {
+         "room": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/rm"
+           }
+          }
+         }
+        },
+        "search": {
+         "@path": "/ui/iq"
+        }
+       }
+      },
+      "by": "name"
+     }
+    },
+    "/view/itemsEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/items"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/s/items": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/items"
+      }
+     }
+    },
+    "/view/s/value": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "field": "value"
+       }
+      },
+      "digits": 0
+     }
+    },
+    "/view/s/warn": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "above": {
+       "warranty": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -1
+        }
+       }
+      },
+      "below": {
+       "warranty": {
+        "@path": "/view/horizon"
+       }
+      }
+     }
+    },
+    "/view/s/expired": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "above": {
+       "warranty": "2000-01-01"
+      },
+      "below": {
+       "warranty": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     }
+    },
+    "/view/warn": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "above": {
+         "warranty": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": -1
+          }
+         }
+        },
+        "below": {
+         "warranty": {
+          "@path": "/view/horizon"
+         }
+        }
+       }
+      },
+      "by": "warranty"
+     }
+    },
+    "/view/it": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "id": {
+       "@path": "/ui/item"
+      }
+     }
+    },
+    "/view/itLeft": {
+     "@call": "daysBetween",
+     "args": {
+      "from": {
+       "@call": "today",
+       "args": {}
+      },
+      "to": {
+       "@path": "/view/it/warranty"
+      }
+     }
+    },
+    "/view/itHasWarranty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/it/warranty"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/itStock": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/it/min"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/itHasPhoto": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/it/photo"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/itHasReceipt": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/it/receipt"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/roomSel": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/rm"
+          }
+         }
+        }
+       }
+      },
+      "then": [],
+      "else": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/rooms"
+        },
+        "where": {
+         "name": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/rm"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/roomsEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/rooms"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/upDue": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/upkeep"
+        },
+        "below": {
+         "next": {
+          "@path": "/view/upHorizon"
+         }
+        }
+       }
+      },
+      "by": "next"
+     }
+    },
+    "/view/upLater": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/upkeep"
+        },
+        "above": {
+         "next": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@path": "/view/upHorizon"
+           },
+           "days": -1
+          }
+         }
+        }
+       }
+      },
+      "by": "next"
+     }
+    },
+    "/view/s/upDue": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/upkeep"
+      },
+      "below": {
+       "next": {
+        "@path": "/view/upHorizon"
+       }
+      }
+     }
+    },
+    "/view/s/upOver": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/upkeep"
+      },
+      "below": {
+       "next": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     }
+    },
+    "/view/upLog": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/upkeeplog"
+        },
+        "by": "date",
+        "desc": true
+       }
+      },
+      "n": 6
+     }
+    },
+    "/view/s/upYear": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/upkeeplog"
+          },
+          "above": {
+           "date": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              {
+               "@call": "formatDate",
+               "args": {
+                "value": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "format": "yyyy"
+               }
+              },
+              "-01-01"
+             ]
+            }
+           }
+          }
+         }
+        },
+        "field": "cost"
+       }
+      },
+      "digits": 0
+     }
+    },
+    "/view/upEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/upkeep"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/upDueEmpty": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/upDue"
+        }
+       }
+      },
+      "then": [
+       {
+        "x": 1
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/ringUp": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/upkeep"
+        }
+       }
+      },
+      "b": {
+       "@path": "/view/s/upDue"
+      }
+     }
+    },
+    "/personNames": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/members"
+      },
+      "label": "name",
+      "value": "name"
+     }
+    },
+    "/view/editing/chore": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing/chore"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/editing/member": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing/member"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/editing/reward": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing/reward"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/editing/event": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing/event"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/editing/note": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing/note"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/editing/room": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing/room"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/editing/task": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing/task"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    },
+    "/view/editing/item": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing/item"
+        }
+       }
+      },
+      "then": [],
+      "else": [
+       {
+        "x": 1
+       }
+      ]
+     }
+    }
+   }
   },
   "widget": [
    {
@@ -168,1892 +2439,15 @@
     }
    ]
   },
-  "lists": {
-   "members": {
-    "name": "text",
-    "order": "number",
-    "points": "number",
-    "color": "text",
-    "emoji": "text",
-    "kid": "bool"
-   },
-   "rooms": {
-    "name": "text",
-    "emoji": "text"
-   },
-   "chores": {
-    "title": "text",
-    "who": "id",
-    "every": "choice",
-    "points": "number",
-    "next": "date",
-    "last": "date",
-    "room": "text",
-    "turn": "choice"
-   },
-   "chorelog": {
-    "chore": "text",
-    "who": "text",
-    "whoid": "id",
-    "date": "date",
-    "points": "number",
-    "room": "text"
-   },
-   "rewards": {
-    "title": "text",
-    "cost": "number",
-    "emoji": "text"
-   },
-   "claims": {
-    "reward": "text",
-    "who": "text",
-    "cost": "number",
-    "date": "date"
-   },
-   "events": {
-    "title": "text",
-    "date": "date",
-    "time": "text",
-    "who": "text",
-    "place": "text"
-   },
-   "notes": {
-    "title": "text",
-    "text": "longtext",
-    "by": "text",
-    "pinned": "bool",
-    "kind": "choice"
-   },
-   "shopping": {
-    "name": "text",
-    "qty": "number",
-    "unit": "text",
-    "got": "bool",
-    "src": "text",
-    "list": "choice"
-   },
-   "items": {
-    "name": "text",
-    "room": "text",
-    "brand": "text",
-    "value": "number",
-    "bought": "date",
-    "warranty": "date",
-    "code": "id",
-    "serial": "text",
-    "qty": "number",
-    "min": "number",
-    "low": "bool",
-    "photo": "image",
-    "receipt": "image",
-    "note": "longtext"
-   },
-   "upkeep": {
-    "title": "text",
-    "every": "choice",
-    "next": "date",
-    "last": "date",
-    "who": "id",
-    "room": "text",
-    "cost": "number",
-    "note": "longtext"
-   },
-   "upkeeplog": {
-    "title": "text",
-    "date": "date",
-    "cost": "number",
-    "who": "text"
-   },
-   "accounts": {
-    "name": "text",
-    "kind": "choice",
-    "balance": "number",
-    "owner": "text"
-   },
-   "txns": {
-    "date": "date",
-    "what": "text",
-    "amount": "number",
-    "account": "id",
-    "cat": "choice",
-    "kind": "choice",
-    "who": "text",
-    "month": "text"
-   },
-   "budgets": {
-    "cat": "choice",
-    "limit": "number"
-   },
-   "bills": {
-    "name": "text",
-    "amount": "number",
-    "next": "date",
-    "every": "choice",
-    "account": "id",
-    "cat": "choice"
-   },
-   "recipes": {
-    "title": "text",
-    "serves": "number",
-    "minutes": "number",
-    "tags": "text",
-    "steps": "longtext"
-   },
-   "ingredients": {
-    "recipe": "id",
-    "name": "text",
-    "qty": "number",
-    "unit": "text"
-   },
-   "pantry": {
-    "name": "text",
-    "qty": "number",
-    "unit": "text",
-    "min": "number",
-    "where": "choice",
-    "low": "bool"
-   },
-   "meals": {
-    "date": "date",
-    "slot": "choice",
-    "recipe": "id",
-    "title": "text"
-   }
-  },
-  "model": {
-   "members": {
-    "required": [
-     "name"
-    ],
-    "unique": [
-     {
-      "fields": [
-       "name"
-      ]
-     }
-    ]
-   },
-   "rooms": {
-    "required": [
-     "name"
-    ],
-    "unique": [
-     {
-      "fields": [
-       "name"
-      ]
-     }
-    ]
-   },
-   "chores": {
-    "required": [
-     "title",
-     "who"
-    ],
-    "relations": {
-     "who": {
-      "to": "members",
-      "kind": "one-to-many",
-      "onDelete": "block"
-     }
-    }
-   },
-   "rewards": {
-    "required": [
-     "title"
-    ]
-   },
-   "events": {
-    "required": [
-     "title",
-     "date"
-    ]
-   },
-   "notes": {
-    "required": [
-     "text"
-    ]
-   },
-   "shopping": {
-    "required": [
-     "name"
-    ]
-   },
-   "items": {
-    "required": [
-     "name"
-    ]
-   },
-   "upkeep": {
-    "required": [
-     "title",
-     "who"
-    ],
-    "relations": {
-     "who": {
-      "to": "members",
-      "kind": "one-to-many",
-      "onDelete": "block"
-     }
-    }
-   }
-  },
-  "computed": {
-   "/nav": [
-    {
-     "label": "🏠 Today",
-     "to": "home"
-    },
-    {
-     "label": "✅ Chores",
-     "to": "chores"
-    },
-    {
-     "label": "📌 Board",
-     "to": "board"
-    },
-    {
-     "label": "🛒 Lists",
-     "to": "lists"
-    },
-    {
-     "label": "📦 Home",
-     "to": "house"
-    },
-    {
-     "label": "🔧 Upkeep",
-     "to": "upkeep"
-    },
-    {
-     "label": "👪 Family",
-     "to": "family"
-    }
-   ],
-   "/memberOpts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/members"
-     },
-     "label": "name",
-     "value": "id"
-    }
-   },
-   "/roomOpts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/rooms"
-     },
-     "label": "name",
-     "value": "name"
-    }
-   },
-   "/view/today": {
-    "@call": "today",
-    "args": {}
-   },
-   "/view/tomorrow": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": 1
-    }
-   },
-   "/view/horizon": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": {
-      "@path": "/settings/warrantyDays"
-     }
-    }
-   },
-   "/view/upHorizon": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": {
-      "@path": "/settings/upkeepDays"
-     }
-    }
-   },
-   "/view/due": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/chores"
-       },
-       "below": {
-        "next": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 1
-         }
-        }
-       }
-      }
-     },
-     "by": "next"
-    }
-   },
-   "/view/s/due": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/chores"
-     },
-     "below": {
-      "next": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": 1
-       }
-      }
-     }
-    }
-   },
-   "/view/doneToday": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/chorelog"
-     },
-     "where": {
-      "date": {
-       "@call": "today",
-       "args": {}
-      }
-     }
-    }
-   },
-   "/view/total": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@path": "/view/doneToday"
-     },
-     "b": {
-      "@path": "/view/s/due"
-     }
-    }
-   },
-   "/view/ringMax": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/view/total"
-       },
-       "b": 0
-      }
-     },
-     "then": {
-      "@path": "/view/total"
-     },
-     "else": 1
-    }
-   },
-   "/view/cDue": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/chores"
-       },
-       "below": {
-        "next": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 1
-         }
-        }
-       },
-       "where": {
-        "who": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/fm"
-          }
-         }
-        },
-        "room": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/fr"
-          }
-         }
-        }
-       }
-      }
-     },
-     "by": "next"
-    }
-   },
-   "/view/cSoon": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/chores"
-       },
-       "above": {
-        "next": {
-         "@call": "today",
-         "args": {}
-        }
-       },
-       "where": {
-        "who": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/fm"
-          }
-         }
-        },
-        "room": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/fr"
-          }
-         }
-        }
-       }
-      }
-     },
-     "by": "next"
-    }
-   },
-   "/view/fmOn": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/fm"
-         }
-        }
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/frOn": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/fr"
-         }
-        }
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/rmOn": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/rm"
-         }
-        }
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/choresEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/chores"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/dueEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/cDue"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/todayEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/due"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/log": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@path": "/chorelog"
-       },
-       "by": "date",
-       "desc": true
-      }
-     },
-     "n": 8
-    }
-   },
-   "/view/weekLog": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/chorelog"
-     },
-     "above": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -7
-       }
-      }
-     }
-    }
-   },
-   "/view/week": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/view/weekLog"
-     },
-     "by": "who",
-     "field": "points"
-    }
-   },
-   "/view/weekDone": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/weekLog"
-     }
-    }
-   },
-   "/view/board": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/members"
-     },
-     "by": "points",
-     "desc": true
-    }
-   },
-   "/view/kidBoard": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/members"
-       },
-       "where": {
-        "kid": true
-       }
-      }
-     },
-     "by": "points",
-     "desc": true
-    }
-   },
-   "/view/s/weekPts": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@path": "/view/weekLog"
-     },
-     "field": "points"
-    }
-   },
-   "/view/spender": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/members"
-     },
-     "id": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/ui/spender"
-       }
-      }
-     }
-    }
-   },
-   "/view/claims": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@path": "/claims"
-       },
-       "by": "date",
-       "desc": true
-      }
-     },
-     "n": 6
-    }
-   },
-   "/view/s/members": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/members"
-     }
-    }
-   },
-   "/view/legacy": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "add",
-      "args": {
-       "a": {
-        "@call": "add",
-        "args": {
-         "a": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/accounts"
-           }
-          }
-         },
-         "b": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/txns"
-           }
-          }
-         }
-        }
-       },
-       "b": {
-        "@call": "add",
-        "args": {
-         "a": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/bills"
-           }
-          }
-         },
-         "b": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/budgets"
-           }
-          }
-         }
-        }
-       }
-      }
-     },
-     "b": {
-      "@call": "add",
-      "args": {
-       "a": {
-        "@call": "length",
-        "args": {
-         "value": {
-          "@path": "/recipes"
-         }
-        }
-       },
-       "b": {
-        "@call": "add",
-        "args": {
-         "a": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/meals"
-           }
-          }
-         },
-         "b": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/pantry"
-           }
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/legacyOn": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/view/legacy"
-       },
-       "b": 0
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/shown": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/day"
-       }
-      }
-     },
-     "then": {
-      "@call": "today",
-      "args": {}
-     },
-     "else": {
-      "@path": "/ui/day"
-     }
-    }
-   },
-   "/view/day": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/events"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/shown"
-        }
-       }
-      }
-     },
-     "by": "time"
-    }
-   },
-   "/view/dayEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/day"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/evToday": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/events"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
-       }
-      }
-     },
-     "by": "time"
-    }
-   },
-   "/view/s/evToday": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/events"
-     },
-     "where": {
-      "date": {
-       "@call": "today",
-       "args": {}
-      }
-     }
-    }
-   },
-   "/view/evNext": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/events"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -1
-           }
-          }
-         }
-        }
-       },
-       "by": "date"
-      }
-     },
-     "n": 6
-    }
-   },
-   "/view/evEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/evNext"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/pinned": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "where": {
-      "pinned": true
-     }
-    }
-   },
-   "/view/others": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/notes"
-       },
-       "where": {
-        "pinned": false
-       }
-      }
-     },
-     "by": "at",
-     "desc": true
-    }
-   },
-   "/view/pinText": {
-    "@call": "concat",
-    "args": {
-     "values": [
-      {
-       "@call": "first",
-       "args": {
-        "value": {
-         "@call": "pluck",
-         "args": {
-          "list": {
-           "@path": "/view/pinned"
-          },
-          "field": "title"
-         }
-        }
-       }
-      },
-      {
-       "@call": "if",
-       "args": {
-        "condition": {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/view/pinned"
-          }
-         }
-        },
-        "then": "",
-        "else": ": "
-       }
-      },
-      {
-       "@call": "first",
-       "args": {
-        "value": {
-         "@call": "pluck",
-         "args": {
-          "list": {
-           "@path": "/view/pinned"
-          },
-          "field": "text"
-         }
-        }
-       }
-      }
-     ]
-    }
-   },
-   "/view/notesEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/notes"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/shop": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/shopping"
-       },
-       "where": {
-        "got": false,
-        "list": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/ls"
-          }
-         }
-        }
-       }
-      }
-     },
-     "by": "name"
-    }
-   },
-   "/view/shopDone": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "where": {
-      "got": true,
-      "list": {
-       "@call": "first",
-       "args": {
-        "value": {
-         "@path": "/ui/ls"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/shopEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/shop"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/s/shop": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "where": {
-      "got": false
-     }
-    }
-   },
-   "/view/s/shopDone": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "where": {
-      "got": true
-     }
-    }
-   },
-   "/view/shopDoneOn": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/view/s/shopDone"
-       },
-       "b": 0
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/low": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "where": {
-        "low": true
-       }
-      }
-     },
-     "by": "name"
-    }
-   },
-   "/view/lowOn": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/low"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/items": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "where": {
-        "room": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/rm"
-          }
-         }
-        }
-       },
-       "search": {
-        "@path": "/ui/iq"
-       }
-      }
-     },
-     "by": "name"
-    }
-   },
-   "/view/itemsEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/items"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/s/items": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/items"
-     }
-    }
-   },
-   "/view/s/value": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "field": "value"
-      }
-     },
-     "digits": 0
-    }
-   },
-   "/view/s/warn": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "above": {
-      "warranty": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -1
-       }
-      }
-     },
-     "below": {
-      "warranty": {
-       "@path": "/view/horizon"
-      }
-     }
-    }
-   },
-   "/view/s/expired": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "above": {
-      "warranty": "2000-01-01"
-     },
-     "below": {
-      "warranty": {
-       "@call": "today",
-       "args": {}
-      }
-     }
-    }
-   },
-   "/view/warn": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "above": {
-        "warranty": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": -1
-         }
-        }
-       },
-       "below": {
-        "warranty": {
-         "@path": "/view/horizon"
-        }
-       }
-      }
-     },
-     "by": "warranty"
-    }
-   },
-   "/view/it": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "id": {
-      "@path": "/ui/item"
-     }
-    }
-   },
-   "/view/itLeft": {
-    "@call": "daysBetween",
-    "args": {
-     "from": {
-      "@call": "today",
-      "args": {}
-     },
-     "to": {
-      "@path": "/view/it/warranty"
-     }
-    }
-   },
-   "/view/itHasWarranty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/it/warranty"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/itStock": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/view/it/min"
-       },
-       "b": 0
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/itHasPhoto": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/it/photo"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/itHasReceipt": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/it/receipt"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/roomSel": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/rm"
-         }
-        }
-       }
-      }
-     },
-     "then": [],
-     "else": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/rooms"
-       },
-       "where": {
-        "name": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/rm"
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/roomsEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/rooms"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/upDue": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/upkeep"
-       },
-       "below": {
-        "next": {
-         "@path": "/view/upHorizon"
-        }
-       }
-      }
-     },
-     "by": "next"
-    }
-   },
-   "/view/upLater": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/upkeep"
-       },
-       "above": {
-        "next": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@path": "/view/upHorizon"
-          },
-          "days": -1
-         }
-        }
-       }
-      }
-     },
-     "by": "next"
-    }
-   },
-   "/view/s/upDue": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/upkeep"
-     },
-     "below": {
-      "next": {
-       "@path": "/view/upHorizon"
-      }
-     }
-    }
-   },
-   "/view/s/upOver": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/upkeep"
-     },
-     "below": {
-      "next": {
-       "@call": "today",
-       "args": {}
-      }
-     }
-    }
-   },
-   "/view/upLog": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@path": "/upkeeplog"
-       },
-       "by": "date",
-       "desc": true
-      }
-     },
-     "n": 6
-    }
-   },
-   "/view/s/upYear": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/upkeeplog"
-         },
-         "above": {
-          "date": {
-           "@call": "concat",
-           "args": {
-            "values": [
-             {
-              "@call": "formatDate",
-              "args": {
-               "value": {
-                "@call": "today",
-                "args": {}
-               },
-               "format": "yyyy"
-              }
-             },
-             "-01-01"
-            ]
-           }
-          }
-         }
-        }
-       },
-       "field": "cost"
-      }
-     },
-     "digits": 0
-    }
-   },
-   "/view/upEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/upkeep"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/upDueEmpty": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/upDue"
-       }
-      }
-     },
-     "then": [
-      {
-       "x": 1
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/ringUp": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/upkeep"
-       }
-      }
-     },
-     "b": {
-      "@path": "/view/s/upDue"
-     }
-    }
-   },
-   "/personNames": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/members"
-     },
-     "label": "name",
-     "value": "name"
-    }
-   },
-   "/view/editing/chore": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/editing/chore"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/editing/member": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/editing/member"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/editing/reward": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/editing/reward"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/editing/event": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/editing/event"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/editing/note": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/editing/note"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/editing/room": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/editing/room"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/editing/task": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/editing/task"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   },
-   "/view/editing/item": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/editing/item"
-       }
-      }
-     },
-     "then": [],
-     "else": [
-      {
-       "x": 1
-      }
-     ]
-    }
-   }
-  },
   "functions": {
    "mem": {
-    "params": [
-     "id",
-     "f"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "id": {},
+      "f": {}
+     }
+    },
     "body": {
      "@call": "first",
      "args": {
@@ -2082,9 +2476,12 @@
     }
    },
    "dueLabel": {
-    "params": [
-     "d"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "d": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -2208,9 +2605,12 @@
     }
    },
    "dueTone": {
-    "params": [
-     "d"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "d": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -2276,9 +2676,12 @@
     }
    },
    "wLabel": {
-    "params": [
-     "d"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "d": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -2366,9 +2769,12 @@
     }
    },
    "wTone": {
-    "params": [
-     "d"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "d": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -2439,26 +2845,31 @@
   "actions": {
    "new_chore": [
     {
-     "reset": "/draft/chore"
+     "op": "reset",
+     "path": "/draft/chore"
     },
     {
-     "set": "/ui/editing/chore",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/chore",
+     "value": ""
     },
     {
-     "go": "chore"
+     "op": "go",
+     "screen": "chore"
     }
    ],
    "edit_chore": [
     {
-     "set": "/ui/editing/chore",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/chore",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/chore",
-     "to": {
+     "op": "add",
+     "path": "/draft/chore",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -2471,13 +2882,15 @@
      }
     },
     {
-     "go": "chore"
+     "op": "go",
+     "screen": "chore"
     }
    ],
    "save_chore": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "title": {
        "@path": "/draft/chore/title"
       },
@@ -2522,7 +2935,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "chores",
@@ -2533,7 +2947,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -2543,7 +2958,8 @@
        },
        "then": [
         {
-         "add": "/chores",
+         "op": "append",
+         "path": "/chores",
          "item": {
           "@path": "/ui/cand"
          },
@@ -2552,7 +2968,8 @@
        ],
        "else": [
         {
-         "patch": "/chores",
+         "op": "merge",
+         "path": "/chores",
          "id": {
           "@path": "/ui/editing/chore"
          },
@@ -2564,69 +2981,84 @@
        ]
       },
       {
-       "reset": "/draft/chore"
+       "op": "reset",
+       "path": "/draft/chore"
       },
       {
-       "set": "/ui/editing/chore",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/chore",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "del_chore": [
     {
-     "remove": "/chores",
+     "op": "remove-item",
+     "path": "/chores",
      "id": {
       "@path": "/ui/editing/chore"
      }
     },
     {
-     "reset": "/draft/chore"
+     "op": "reset",
+     "path": "/draft/chore"
     },
     {
-     "set": "/ui/editing/chore",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/chore",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Removed."
+     "op": "toast",
+     "message": "Removed."
     }
    ],
    "new_member": [
     {
-     "reset": "/draft/member"
+     "op": "reset",
+     "path": "/draft/member"
     },
     {
-     "set": "/ui/editing/member",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/member",
+     "value": ""
     },
     {
-     "go": "member"
+     "op": "go",
+     "screen": "member"
     }
    ],
    "edit_member": [
     {
-     "set": "/ui/editing/member",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/member",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/member",
-     "to": {
+     "op": "add",
+     "path": "/draft/member",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -2639,13 +3071,15 @@
      }
     },
     {
-     "go": "member"
+     "op": "go",
+     "screen": "member"
     }
    ],
    "save_member": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "name": {
        "@path": "/draft/member/name"
       },
@@ -2671,7 +3105,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "members",
@@ -2682,7 +3117,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -2692,7 +3128,8 @@
        },
        "then": [
         {
-         "add": "/members",
+         "op": "append",
+         "path": "/members",
          "item": {
           "name": {
            "@path": "/ui/cand/name"
@@ -2728,7 +3165,8 @@
        ],
        "else": [
         {
-         "patch": "/members",
+         "op": "merge",
+         "path": "/members",
          "id": {
           "@path": "/ui/editing/member"
          },
@@ -2740,69 +3178,84 @@
        ]
       },
       {
-       "reset": "/draft/member"
+       "op": "reset",
+       "path": "/draft/member"
       },
       {
-       "set": "/ui/editing/member",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/member",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "del_member": [
     {
-     "remove": "/members",
+     "op": "remove-item",
+     "path": "/members",
      "id": {
       "@path": "/ui/editing/member"
      }
     },
     {
-     "reset": "/draft/member"
+     "op": "reset",
+     "path": "/draft/member"
     },
     {
-     "set": "/ui/editing/member",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/member",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Removed."
+     "op": "toast",
+     "message": "Removed."
     }
    ],
    "new_reward": [
     {
-     "reset": "/draft/reward"
+     "op": "reset",
+     "path": "/draft/reward"
     },
     {
-     "set": "/ui/editing/reward",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/reward",
+     "value": ""
     },
     {
-     "go": "reward"
+     "op": "go",
+     "screen": "reward"
     }
    ],
    "edit_reward": [
     {
-     "set": "/ui/editing/reward",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/reward",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/reward",
-     "to": {
+     "op": "add",
+     "path": "/draft/reward",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -2815,13 +3268,15 @@
      }
     },
     {
-     "go": "reward"
+     "op": "go",
+     "screen": "reward"
     }
    ],
    "save_reward": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "title": {
        "@path": "/draft/reward/title"
       },
@@ -2839,7 +3294,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "rewards",
@@ -2850,7 +3306,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -2860,7 +3317,8 @@
        },
        "then": [
         {
-         "add": "/rewards",
+         "op": "append",
+         "path": "/rewards",
          "item": {
           "@path": "/ui/cand"
          },
@@ -2869,7 +3327,8 @@
        ],
        "else": [
         {
-         "patch": "/rewards",
+         "op": "merge",
+         "path": "/rewards",
          "id": {
           "@path": "/ui/editing/reward"
          },
@@ -2881,76 +3340,92 @@
        ]
       },
       {
-       "reset": "/draft/reward"
+       "op": "reset",
+       "path": "/draft/reward"
       },
       {
-       "set": "/ui/editing/reward",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/reward",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "del_reward": [
     {
-     "remove": "/rewards",
+     "op": "remove-item",
+     "path": "/rewards",
      "id": {
       "@path": "/ui/editing/reward"
      }
     },
     {
-     "reset": "/draft/reward"
+     "op": "reset",
+     "path": "/draft/reward"
     },
     {
-     "set": "/ui/editing/reward",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/reward",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Removed."
+     "op": "toast",
+     "message": "Removed."
     }
    ],
    "new_event": [
     {
-     "reset": "/draft/event"
+     "op": "reset",
+     "path": "/draft/event"
     },
     {
-     "set": "/ui/editing/event",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/event",
+     "value": ""
     },
     {
-     "set": "/draft/event/date",
-     "to": {
+     "op": "add",
+     "path": "/draft/event/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "go": "event"
+     "op": "go",
+     "screen": "event"
     }
    ],
    "edit_event": [
     {
-     "set": "/ui/editing/event",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/event",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/event",
-     "to": {
+     "op": "add",
+     "path": "/draft/event",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -2963,13 +3438,15 @@
      }
     },
     {
-     "go": "event"
+     "op": "go",
+     "screen": "event"
     }
    ],
    "save_event": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "title": {
        "@path": "/draft/event/title"
       },
@@ -2988,7 +3465,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "events",
@@ -2999,7 +3477,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3009,7 +3488,8 @@
        },
        "then": [
         {
-         "add": "/events",
+         "op": "append",
+         "path": "/events",
          "item": {
           "@path": "/ui/cand"
          },
@@ -3018,7 +3498,8 @@
        ],
        "else": [
         {
-         "patch": "/events",
+         "op": "merge",
+         "path": "/events",
          "id": {
           "@path": "/ui/editing/event"
          },
@@ -3030,69 +3511,84 @@
        ]
       },
       {
-       "reset": "/draft/event"
+       "op": "reset",
+       "path": "/draft/event"
       },
       {
-       "set": "/ui/editing/event",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/event",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "del_event": [
     {
-     "remove": "/events",
+     "op": "remove-item",
+     "path": "/events",
      "id": {
       "@path": "/ui/editing/event"
      }
     },
     {
-     "reset": "/draft/event"
+     "op": "reset",
+     "path": "/draft/event"
     },
     {
-     "set": "/ui/editing/event",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/event",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Removed."
+     "op": "toast",
+     "message": "Removed."
     }
    ],
    "new_note": [
     {
-     "reset": "/draft/note"
+     "op": "reset",
+     "path": "/draft/note"
     },
     {
-     "set": "/ui/editing/note",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/note",
+     "value": ""
     },
     {
-     "go": "note"
+     "op": "go",
+     "screen": "note"
     }
    ],
    "edit_note": [
     {
-     "set": "/ui/editing/note",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/note",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/note",
-     "to": {
+     "op": "add",
+     "path": "/draft/note",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -3105,13 +3601,15 @@
      }
     },
     {
-     "go": "note"
+     "op": "go",
+     "screen": "note"
     }
    ],
    "save_note": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "title": {
        "@path": "/draft/note/title"
       },
@@ -3140,7 +3638,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "notes",
@@ -3151,7 +3650,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3161,7 +3661,8 @@
        },
        "then": [
         {
-         "add": "/notes",
+         "op": "append",
+         "path": "/notes",
          "item": {
           "@path": "/ui/cand"
          },
@@ -3171,7 +3672,8 @@
        ],
        "else": [
         {
-         "patch": "/notes",
+         "op": "merge",
+         "path": "/notes",
          "id": {
           "@path": "/ui/editing/note"
          },
@@ -3183,69 +3685,84 @@
        ]
       },
       {
-       "reset": "/draft/note"
+       "op": "reset",
+       "path": "/draft/note"
       },
       {
-       "set": "/ui/editing/note",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/note",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "del_note": [
     {
-     "remove": "/notes",
+     "op": "remove-item",
+     "path": "/notes",
      "id": {
       "@path": "/ui/editing/note"
      }
     },
     {
-     "reset": "/draft/note"
+     "op": "reset",
+     "path": "/draft/note"
     },
     {
-     "set": "/ui/editing/note",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/note",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Removed."
+     "op": "toast",
+     "message": "Removed."
     }
    ],
    "new_room": [
     {
-     "reset": "/draft/room"
+     "op": "reset",
+     "path": "/draft/room"
     },
     {
-     "set": "/ui/editing/room",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/room",
+     "value": ""
     },
     {
-     "go": "room"
+     "op": "go",
+     "screen": "room"
     }
    ],
    "edit_room": [
     {
-     "set": "/ui/editing/room",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/room",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/room",
-     "to": {
+     "op": "add",
+     "path": "/draft/room",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -3258,13 +3775,15 @@
      }
     },
     {
-     "go": "room"
+     "op": "go",
+     "screen": "room"
     }
    ],
    "save_room": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "name": {
        "@path": "/draft/room/name"
       },
@@ -3279,7 +3798,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "rooms",
@@ -3290,7 +3810,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3300,7 +3821,8 @@
        },
        "then": [
         {
-         "add": "/rooms",
+         "op": "append",
+         "path": "/rooms",
          "item": {
           "@path": "/ui/cand"
          },
@@ -3309,7 +3831,8 @@
        ],
        "else": [
         {
-         "patch": "/rooms",
+         "op": "merge",
+         "path": "/rooms",
          "id": {
           "@path": "/ui/editing/room"
          },
@@ -3321,69 +3844,84 @@
        ]
       },
       {
-       "reset": "/draft/room"
+       "op": "reset",
+       "path": "/draft/room"
       },
       {
-       "set": "/ui/editing/room",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/room",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "del_room": [
     {
-     "remove": "/rooms",
+     "op": "remove-item",
+     "path": "/rooms",
      "id": {
       "@path": "/ui/editing/room"
      }
     },
     {
-     "reset": "/draft/room"
+     "op": "reset",
+     "path": "/draft/room"
     },
     {
-     "set": "/ui/editing/room",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/room",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Removed."
+     "op": "toast",
+     "message": "Removed."
     }
    ],
    "new_task": [
     {
-     "reset": "/draft/task"
+     "op": "reset",
+     "path": "/draft/task"
     },
     {
-     "set": "/ui/editing/task",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/task",
+     "value": ""
     },
     {
-     "go": "task"
+     "op": "go",
+     "screen": "task"
     }
    ],
    "edit_task": [
     {
-     "set": "/ui/editing/task",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/task",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/task",
-     "to": {
+     "op": "add",
+     "path": "/draft/task",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -3396,13 +3934,15 @@
      }
     },
     {
-     "go": "task"
+     "op": "go",
+     "screen": "task"
     }
    ],
    "save_task": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "title": {
        "@path": "/draft/task/title"
       },
@@ -3442,7 +3982,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "upkeep",
@@ -3453,7 +3994,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3463,7 +4005,8 @@
        },
        "then": [
         {
-         "add": "/upkeep",
+         "op": "append",
+         "path": "/upkeep",
          "item": {
           "@path": "/ui/cand"
          },
@@ -3472,7 +4015,8 @@
        ],
        "else": [
         {
-         "patch": "/upkeep",
+         "op": "merge",
+         "path": "/upkeep",
          "id": {
           "@path": "/ui/editing/task"
          },
@@ -3484,69 +4028,84 @@
        ]
       },
       {
-       "reset": "/draft/task"
+       "op": "reset",
+       "path": "/draft/task"
       },
       {
-       "set": "/ui/editing/task",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/task",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "del_task": [
     {
-     "remove": "/upkeep",
+     "op": "remove-item",
+     "path": "/upkeep",
      "id": {
       "@path": "/ui/editing/task"
      }
     },
     {
-     "reset": "/draft/task"
+     "op": "reset",
+     "path": "/draft/task"
     },
     {
-     "set": "/ui/editing/task",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/task",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Removed."
+     "op": "toast",
+     "message": "Removed."
     }
    ],
    "new_item": [
     {
-     "reset": "/draft/item"
+     "op": "reset",
+     "path": "/draft/item"
     },
     {
-     "set": "/ui/editing/item",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/item",
+     "value": ""
     },
     {
-     "go": "item"
+     "op": "go",
+     "screen": "item"
     }
    ],
    "edit_item": [
     {
-     "set": "/ui/editing/item",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/item",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/item",
-     "to": {
+     "op": "add",
+     "path": "/draft/item",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -3559,13 +4118,15 @@
      }
     },
     {
-     "go": "item"
+     "op": "go",
+     "screen": "item"
     }
    ],
    "save_item": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "name": {
        "@path": "/draft/item/name"
       },
@@ -3665,7 +4226,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "items",
@@ -3676,7 +4238,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3686,14 +4249,16 @@
        },
        "then": [
         {
-         "add": "/items",
+         "op": "append",
+         "path": "/items",
          "item": {
           "@path": "/ui/cand"
          },
          "submit": true
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "isEmpty",
           "args": {
            "value": {
@@ -3703,7 +4268,8 @@
          },
          "then": [
           {
-           "inc": "/settings/nextCode",
+           "op": "increment",
+           "path": "/settings/nextCode",
            "by": 1
           }
          ]
@@ -3711,7 +4277,8 @@
        ],
        "else": [
         {
-         "patch": "/items",
+         "op": "merge",
+         "path": "/items",
          "id": {
           "@path": "/ui/editing/item"
          },
@@ -3723,50 +4290,61 @@
        ]
       },
       {
-       "reset": "/draft/item"
+       "op": "reset",
+       "path": "/draft/item"
       },
       {
-       "set": "/ui/editing/item",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/item",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fix the marked fields first"
+       "op": "toast",
+       "message": "Fix the marked fields first"
       }
      ]
     }
    ],
    "del_item": [
     {
-     "remove": "/items",
+     "op": "remove-item",
+     "path": "/items",
      "id": {
       "@path": "/ui/editing/item"
      }
     },
     {
-     "reset": "/draft/item"
+     "op": "reset",
+     "path": "/draft/item"
     },
     {
-     "set": "/ui/editing/item",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/item",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Removed."
+     "op": "toast",
+     "message": "Removed."
     }
    ],
    "photo_item": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -3775,31 +4353,36 @@
    ],
    "receipt_item": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {},
      "into": "/draft/item/receipt"
     }
    ],
    "open_item": [
     {
-     "set": "/ui/item",
-     "to": {
+     "op": "add",
+     "path": "/ui/item",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "go": "item_view"
+     "op": "go",
+     "screen": "item_view"
     }
    ],
    "scan_item": [
     {
-     "native": "scan",
+     "op": "native",
+     "name": "scan",
      "args": null,
      "into": "/ui/scan"
     },
     {
-     "set": "/ui/rid",
-     "to": {
+     "op": "add",
+     "path": "/ui/rid",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -3825,7 +4408,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3835,25 +4419,29 @@
      },
      "then": [
       {
-       "toast": "No item has that label"
+       "op": "toast",
+       "message": "No item has that label"
       }
      ],
      "else": [
       {
-       "set": "/ui/item",
-       "to": {
+       "op": "add",
+       "path": "/ui/item",
+       "value": {
         "@path": "/ui/rid"
        }
       },
       {
-       "go": "item_view"
+       "op": "go",
+       "screen": "item_view"
       }
      ]
     }
    ],
    "label_pdf": [
     {
-     "native": "tool",
+     "op": "native",
+     "name": "tool",
      "args": {
       "id": "export-qr-as-pdf-svg",
       "input": {
@@ -3866,7 +4454,8 @@
      "into": "/ui/qrf"
     },
     {
-     "native": "shareFile",
+     "op": "native",
+     "name": "shareFile",
      "args": {
       "@path": "/ui/qrf"
      }
@@ -3874,8 +4463,9 @@
    ],
    "use_one": [
     {
-     "set": "/ui/c",
-     "to": {
+     "op": "add",
+     "path": "/ui/c",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -3888,7 +4478,8 @@
      }
     },
     {
-     "patch": "/items",
+     "op": "merge",
+     "path": "/items",
      "id": {
       "@path": "/$event/id"
      },
@@ -3945,8 +4536,9 @@
    ],
    "restock_item": [
     {
-     "set": "/ui/c",
-     "to": {
+     "op": "add",
+     "path": "/ui/c",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -3959,7 +4551,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -3981,7 +4574,8 @@
      },
      "then": [
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "item": {
         "name": {
          "@path": "/ui/c/name"
@@ -4036,24 +4630,28 @@
        "submit": true
       },
       {
-       "toast": "Added to your Home & DIY list"
+       "op": "toast",
+       "message": "Added to your Home & DIY list"
       }
      ],
      "else": [
       {
-       "toast": "Already on the list"
+       "op": "toast",
+       "message": "Already on the list"
       }
      ]
     }
    ],
    "restock_all": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/low"
      },
      "do": [
       {
-       "call": "restock_item",
+       "op": "call",
+       "action": "restock_item",
        "args": {
         "id": {
          "@path": "/$event/item/id"
@@ -4065,12 +4663,14 @@
    ],
    "remind_warranty": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/warn"
      },
      "do": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": "Warranty ending",
         "body": {
@@ -4091,13 +4691,15 @@
      ]
     },
     {
-     "toast": "Reminders set"
+     "op": "toast",
+     "message": "Reminders set"
     }
    ],
    "complete_chore": [
     {
-     "set": "/ui/c",
-     "to": {
+     "op": "add",
+     "path": "/ui/c",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4110,8 +4712,9 @@
      }
     },
     {
-     "set": "/ui/w",
-     "to": {
+     "op": "add",
+     "path": "/ui/w",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4124,7 +4727,8 @@
      }
     },
     {
-     "add": "/chorelog",
+     "op": "append",
+     "path": "/chorelog",
      "item": {
       "chore": {
        "@path": "/ui/c/title"
@@ -4149,7 +4753,8 @@
      "top": true
     },
     {
-     "patch": "/members",
+     "op": "merge",
+     "path": "/members",
      "id": {
       "@path": "/ui/c/who"
      },
@@ -4168,7 +4773,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -4179,7 +4785,8 @@
      },
      "then": [
       {
-       "remove": "/chores",
+       "op": "remove-item",
+       "path": "/chores",
        "id": {
         "@path": "/$event/id"
        }
@@ -4187,8 +4794,9 @@
      ],
      "else": [
       {
-       "set": "/ui/nx",
-       "to": {
+       "op": "add",
+       "path": "/ui/nx",
+       "value": {
         "@call": "first",
         "args": {
          "value": {
@@ -4214,7 +4822,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -4224,8 +4833,9 @@
        },
        "then": [
         {
-         "set": "/ui/nx",
-         "to": {
+         "op": "add",
+         "path": "/ui/nx",
+         "value": {
           "@call": "first",
           "args": {
            "value": {
@@ -4243,7 +4853,8 @@
        ]
       },
       {
-       "patch": "/chores",
+       "op": "merge",
+       "path": "/chores",
        "id": {
         "@path": "/$event/id"
        },
@@ -4289,7 +4900,8 @@
      ]
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "concat",
       "args": {
        "values": [
@@ -4307,13 +4919,15 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "skip_chore": [
     {
-     "set": "/ui/c",
-     "to": {
+     "op": "add",
+     "path": "/ui/c",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4326,8 +4940,9 @@
      }
     },
     {
-     "set": "/ui/w",
-     "to": {
+     "op": "add",
+     "path": "/ui/w",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4340,8 +4955,9 @@
      }
     },
     {
-     "set": "/ui/nx",
-     "to": {
+     "op": "add",
+     "path": "/ui/nx",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -4367,7 +4983,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -4377,8 +4994,9 @@
      },
      "then": [
       {
-       "set": "/ui/nx",
-       "to": {
+       "op": "add",
+       "path": "/ui/nx",
+       "value": {
         "@call": "first",
         "args": {
          "value": {
@@ -4396,7 +5014,8 @@
      ]
     },
     {
-     "patch": "/chores",
+     "op": "merge",
+     "path": "/chores",
      "id": {
       "@path": "/$event/id"
      },
@@ -4407,7 +5026,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "concat",
       "args": {
        "values": [
@@ -4422,7 +5042,8 @@
    ],
    "seed_chores": [
     {
-     "add": "/chores",
+     "op": "append",
+     "path": "/chores",
      "item": {
       "title": "Wash up after dinner",
       "who": {
@@ -4454,7 +5075,8 @@
      }
     },
     {
-     "add": "/chores",
+     "op": "append",
+     "path": "/chores",
      "item": {
       "title": "Take out the bins",
       "who": {
@@ -4486,7 +5108,8 @@
      }
     },
     {
-     "add": "/chores",
+     "op": "append",
+     "path": "/chores",
      "item": {
       "title": "Tidy up the living room",
       "who": {
@@ -4520,17 +5143,20 @@
    ],
    "remind_chores": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/settings/remind"
      },
      "then": [
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/view/due"
        },
        "do": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "title": "Chore due",
           "body": {
@@ -4569,8 +5195,9 @@
    ],
    "claim": [
     {
-     "set": "/ui/r",
-     "to": {
+     "op": "add",
+     "path": "/ui/r",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4583,13 +5210,15 @@
      }
     },
     {
-     "set": "/ui/w",
-     "to": {
+     "op": "add",
+     "path": "/ui/w",
+     "value": {
       "@path": "/view/spender"
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -4599,12 +5228,14 @@
      },
      "then": [
       {
-       "toast": "Pick who is claiming first"
+       "op": "toast",
+       "message": "Pick who is claiming first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "lt",
         "args": {
          "a": {
@@ -4617,7 +5248,8 @@
        },
        "then": [
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "concat",
           "args": {
            "values": [
@@ -4644,7 +5276,8 @@
        ],
        "else": [
         {
-         "patch": "/members",
+         "op": "merge",
+         "path": "/members",
          "id": {
           "@path": "/ui/w/id"
          },
@@ -4663,7 +5296,8 @@
          }
         },
         {
-         "add": "/claims",
+         "op": "append",
+         "path": "/claims",
          "item": {
           "reward": {
            "@path": "/ui/r/title"
@@ -4682,7 +5316,8 @@
          "top": true
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "concat",
           "args": {
            "values": [
@@ -4699,7 +5334,8 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         }
        ]
       }
@@ -4708,8 +5344,9 @@
    ],
    "pin_note": [
     {
-     "set": "/ui/c",
-     "to": {
+     "op": "add",
+     "path": "/ui/c",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4722,7 +5359,8 @@
      }
     },
     {
-     "patch": "/notes",
+     "op": "merge",
+     "path": "/notes",
      "id": {
       "@path": "/$event/id"
      },
@@ -4740,7 +5378,8 @@
    ],
    "quick_note": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -4755,7 +5394,8 @@
      },
      "then": [
       {
-       "add": "/notes",
+       "op": "append",
+       "path": "/notes",
        "item": {
         "title": "",
         "text": {
@@ -4768,24 +5408,28 @@
        "top": true
       },
       {
-       "set": "/ui/qn",
-       "to": ""
+       "op": "add",
+       "path": "/ui/qn",
+       "value": ""
       },
       {
-       "toast": "Posted to the board"
+       "op": "toast",
+       "message": "Posted to the board"
       }
      ]
     }
    ],
    "show_all_events": [
     {
-     "set": "/ui/day",
-     "to": ""
+     "op": "add",
+     "path": "/ui/day",
+     "value": ""
     }
    ],
    "add_shop": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -4800,7 +5444,8 @@
      },
      "then": [
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "item": {
         "name": {
          "@path": "/ui/quick"
@@ -4840,20 +5485,23 @@
        "submit": true
       },
       {
-       "set": "/ui/quick",
-       "to": ""
+       "op": "add",
+       "path": "/ui/quick",
+       "value": ""
       }
      ]
     }
    ],
    "clear_done": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/shopDone"
      },
      "do": [
       {
-       "remove": "/shopping",
+       "op": "remove-item",
+       "path": "/shopping",
        "id": {
         "@path": "/$event/item/id"
        }
@@ -4863,7 +5511,8 @@
    ],
    "del_shop": [
     {
-     "remove": "/shopping",
+     "op": "remove-item",
+     "path": "/shopping",
      "id": {
       "@path": "/$event/id"
      }
@@ -4871,8 +5520,9 @@
    ],
    "share_list": [
     {
-     "set": "/ui/txt",
-     "to": {
+     "op": "add",
+     "path": "/ui/txt",
+     "value": {
       "@call": "concat",
       "args": {
        "values": [
@@ -4909,13 +5559,15 @@
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/shop"
      },
      "do": [
       {
-       "set": "/ui/txt",
-       "to": {
+       "op": "add",
+       "path": "/ui/txt",
+       "value": {
         "@call": "concat",
         "args": {
          "values": [
@@ -4942,7 +5594,8 @@
      ]
     },
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@path": "/ui/txt"
      }
@@ -4950,8 +5603,9 @@
    ],
    "done_task": [
     {
-     "set": "/ui/c",
-     "to": {
+     "op": "add",
+     "path": "/ui/c",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4964,7 +5618,8 @@
      }
     },
     {
-     "add": "/upkeeplog",
+     "op": "append",
+     "path": "/upkeeplog",
      "item": {
       "title": {
        "@path": "/ui/c/title"
@@ -4989,7 +5644,8 @@
      "top": true
     },
     {
-     "patch": "/upkeep",
+     "op": "merge",
+     "path": "/upkeep",
      "id": {
       "@path": "/$event/id"
      },
@@ -5013,7 +5669,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "concat",
       "args": {
        "values": [
@@ -5039,12 +5696,14 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "seed_upkeep": [
     {
-     "add": "/upkeep",
+     "op": "append",
+     "path": "/upkeep",
      "item": {
       "title": "Replace the HVAC filter",
       "every": "3 months",
@@ -5085,7 +5744,8 @@
      }
     },
     {
-     "add": "/upkeep",
+     "op": "append",
+     "path": "/upkeep",
      "item": {
       "title": "Test the smoke alarms",
       "every": "6 months",
@@ -5126,7 +5786,8 @@
      }
     },
     {
-     "add": "/upkeep",
+     "op": "append",
+     "path": "/upkeep",
      "item": {
       "title": "Clean the gutters",
       "every": "6 months",
@@ -5167,7 +5828,8 @@
      }
     },
     {
-     "add": "/upkeep",
+     "op": "append",
+     "path": "/upkeep",
      "item": {
       "title": "Service the boiler",
       "every": "year",
@@ -5208,7 +5870,8 @@
      }
     },
     {
-     "add": "/upkeep",
+     "op": "append",
+     "path": "/upkeep",
      "item": {
       "title": "Flush the water heater",
       "every": "year",
@@ -5249,7 +5912,8 @@
      }
     },
     {
-     "add": "/upkeep",
+     "op": "append",
+     "path": "/upkeep",
      "item": {
       "title": "Clean the dryer vent",
       "every": "year",
@@ -5292,17 +5956,20 @@
    ],
    "remind_upkeep": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/settings/remind"
      },
      "then": [
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/view/upDue"
        },
        "do": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "title": "Home upkeep",
           "body": {
@@ -5327,53 +5994,57 @@
    ],
    "clear_fm": [
     {
-     "set": "/ui/fm",
-     "to": ""
+     "op": "add",
+     "path": "/ui/fm",
+     "value": ""
     }
    ],
    "clear_fr": [
     {
-     "set": "/ui/fr",
-     "to": ""
+     "op": "add",
+     "path": "/ui/fr",
+     "value": ""
     }
    ],
    "clear_rm": [
     {
-     "set": "/ui/rm",
-     "to": ""
+     "op": "add",
+     "path": "/ui/rm",
+     "value": ""
     }
    ],
    "fridge_open": [
     {
-     "go": "fridge"
+     "op": "go",
+     "screen": "fridge"
     }
    ]
   },
-  "schedule": [
-   {
-    "run": "remind_chores",
-    "every": "day",
-    "at": "07:30"
-   },
-   {
-    "run": "remind_upkeep",
-    "every": "day",
-    "at": "08:00"
-   }
-  ],
-  "accepts": {
-   "shopping": {
-    "text": "name"
-   },
-   "events": {
-    "text": "title",
-    "date": "date"
-   },
-   "notes": {
-    "text": "text"
-   },
-   "items": {
-    "text": "name"
+  "triggers": {
+   "schedule": [
+    {
+     "run": "remind_chores",
+     "rrule": "FREQ=DAILY;BYHOUR=7;BYMINUTE=30"
+    },
+    {
+     "run": "remind_upkeep",
+     "rrule": "FREQ=DAILY;BYHOUR=8;BYMINUTE=0"
+    }
+   ],
+   "accepts": {
+    "shopping": {
+     "text": "name"
+    },
+    "events": {
+     "text": "title",
+     "date": "date"
+    },
+    "notes": {
+     "text": "text"
+    },
+    "items": {
+     "text": "name"
+    }
    }
   }
  },

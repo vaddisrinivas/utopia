@@ -72,12 +72,14 @@ describe("2: a visit's screen state doesn't outlive it", () => {
   it("every system app with module state can forget it", () => {
     for (const id of ["backup", "import", "find", "discover", "connections", "ai"]) expect(SYSTEM[id].reset, id).toBeTypeOf("function");
   });
-  it("Find builds its index afresh each visit, without a locked app", () => {
+  it("Find builds its index afresh each visit, without a locked app", async () => {
     library.install(parsePackage(app([{ id: "root", component: "Text", text: "x" }], { types: {} }, { notes: [{ id: "1", title: "secret" }] })));
     library.grant("t");
     library.save("t", { notes: [{ id: "1", title: "secret" }] });
+    const rows = async () => { SYSTEM.find.reset?.({ q: "secret" }); await SYSTEM.find.warm?.(); return (SYSTEM.find.state!({ q: "secret" }) as { rows: { title: string }[] }).rows.filter((r) => r.title === "secret"); }; // the item itself, not the "Ask Utopia: …" row that echoes the query
+    expect(await rows()).toHaveLength(1); // unlocked: found, so an empty index can't pass
     localStorage.setItem("utopia:locks", JSON.stringify({ t: {} }));
-    expect((SYSTEM.find.state!({ q: "secret" }) as { groups: unknown[] }).groups).toEqual([]);
+    expect(await rows()).toHaveLength(0); // locked: the next visit's index leaves it out
   });
 });
 

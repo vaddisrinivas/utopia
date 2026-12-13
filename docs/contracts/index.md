@@ -4,7 +4,7 @@
 
 | id | version | surface | owner | minor allows | major needs |
 | --- | --- | --- | --- | --- | --- |
-| [`app.file`](app.file.md) | 1.15.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
+| [`app.file`](app.file.md) | 2.0.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
 | [`app.pack`](app.pack.md) | 1.0.0 | app | `src/utopia/pack.ts` | add optional | migration + no-loss test |
 | [`app.preset`](app.preset.md) | 1.0.0 | app | `src/utopia/presets.ts` | add optional | migration + no-loss test |
 | [`app.session`](app.session.md) | 1.0.0 | app | `src/utopia/session.ts` | add optional | migration + no-loss test |

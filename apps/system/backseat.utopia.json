@@ -1,0 +1,100 @@
+{
+  "spec": "2",
+  "name": "Back seat",
+  "description": "Games first, hosting a live room for friends, then every app, with big targets. The home of a car's screen and a tablet handed to the back of the car.",
+  "utopia": {
+    "id": "sys-backseat",
+    "capabilities": ["games", "apps", "apps.open", "games.play", "games.find", "games.host", "games.share"],
+    "icon": "🚗",
+    "data": {
+      "computed": {
+        "/noGames": {
+          "@call": "if",
+          "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/games/mine"}}}, "then": [{"on": true}], "else": []}
+        }
+      }
+    },
+    "actions": {
+      "find": [{"op": "native", "name": "sys.games.find"}],
+      "play": [{"op": "native", "name": "sys.games.play", "args": {"id": {"@path": "/$event/id"}}}],
+      "host": [{"op": "native", "name": "sys.games.host", "args": {"id": {"@path": "/$event/id"}, "name": {"@path": "/$event/name"}}, "into": "/invite"}],
+      "share": [{"op": "native", "name": "sys.games.share", "args": {"text": {"@path": "/$event/text"}}}],
+      "app": [{"op": "native", "name": "sys.apps.open", "args": {"id": {"@path": "/$event/id"}}}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"invite": []},
+        "components": [
+          {"id": "root", "component": "Page", "children": ["gamesHead", "none", "games", "invite", "appsHead", "apps"]},
+          {"id": "gamesHead", "component": "Text", "variant": "h3", "text": "Games"},
+          {"id": "none", "component": "Column", "children": {"componentId": "find", "path": "/noGames"}},
+          {
+            "id": "find",
+            "component": "Button",
+            "variant": "primary",
+            "child": "findBody",
+            "action": {"event": {"name": "find"}},
+            "@accessibility": {"label": "Find a game"}
+          },
+          {"id": "findBody", "component": "Column", "children": ["findName", "findSub"]},
+          {"id": "findName", "component": "Text", "text": "Find a game"},
+          {"id": "findSub", "component": "Text", "variant": "caption", "text": "Open source games that play on any screen"},
+          {"id": "games", "component": "Column", "children": {"componentId": "game", "path": "/$sys/games/mine"}},
+          {"id": "game", "component": "Row", "children": ["gamePlay", "gameHost"]},
+          {
+            "id": "gamePlay",
+            "component": "Button",
+            "variant": "primary",
+            "weight": 1,
+            "child": "gamePlayBody",
+            "action": {"event": {"name": "play", "context": {"id": {"@path": "id"}}}},
+            "@accessibility": {"label": {"@path": "name"}}
+          },
+          {"id": "gamePlayBody", "component": "Column", "children": ["gameName", "gamePlayText"]},
+          {"id": "gameName", "component": "Text", "text": {"@path": "name"}},
+          {"id": "gamePlayText", "component": "Text", "variant": "caption", "text": "Play"},
+          {
+            "id": "gameHost",
+            "component": "Button",
+            "weight": 1,
+            "child": "gameHostBody",
+            "action": {"event": {"name": "host", "context": {"id": {"@path": "id"}, "name": {"@path": "name"}}}},
+            "@accessibility": {"label": "Host with friends"}
+          },
+          {"id": "gameHostBody", "component": "Column", "children": ["gameHostName", "gameHostText"]},
+          {"id": "gameHostName", "component": "Text", "text": "Host with friends"},
+          {"id": "gameHostText", "component": "Text", "variant": "caption", "text": "Make a room and share its link"},
+          {"id": "invite", "component": "Column", "children": {"componentId": "inviteCard", "path": "/invite"}},
+          {"id": "inviteCard", "component": "Card", "child": "inviteBody"},
+          {"id": "inviteBody", "component": "Column", "children": ["inviteFor", "inviteText", "shareBtn"]},
+          {
+            "id": "inviteFor",
+            "component": "Text",
+            "variant": "caption",
+            "text": {"@call": "formatString", "args": {"value": "Room for ${game}: send this to friends, then open the game."}}
+          },
+          {"id": "inviteText", "component": "Text", "text": {"@path": "text"}},
+          {"id": "shareBtn", "component": "Button", "child": "shareText", "action": {"event": {"name": "share", "context": {"text": {"@path": "text"}}}}},
+          {"id": "shareText", "component": "Text", "text": "Share the link"},
+          {"id": "appsHead", "component": "Text", "variant": "h3", "text": "Apps"},
+          {"id": "apps", "component": "List", "direction": "horizontal", "children": {"componentId": "app", "path": "/$sys/apps"}},
+          {
+            "id": "app",
+            "component": "Button",
+            "child": "appBody",
+            "action": {"event": {"name": "app", "context": {"id": {"@path": "id"}}}},
+            "@accessibility": {"label": {"@path": "name"}}
+          },
+          {"id": "appBody", "component": "Row", "align": "center", "children": ["appIcon", "appName"]},
+          {"id": "appIcon", "component": "Avatar", "icon": {"@path": "icon"}, "size": 48, "@accessibility": {"hidden": true}},
+          {"id": "appName", "component": "Text", "text": {"@path": "name"}}
+        ]
+      }
+    }
+  ]
+}

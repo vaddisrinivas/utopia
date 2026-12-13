@@ -16,12 +16,13 @@ import {
   type TextStyle as RNTextStyle,
   type ViewStyle,
 } from "react-native";
+import { held } from "./ui";
 import { BASIC_CATALOG_ID, type BasicComponentType } from "../a2ui";
 import type { ComponentRenderer, NodeApi, RendererCatalog } from "./Surface";
 import { composeGate, composing } from "./ime";
 import { ago } from "./asof";
 import { parsePaste } from "./paste";
-import { columnsFor, stacked, useWindowClass } from "./layout";
+import { cardColumns, columnsFor, stacked, useWindowClass } from "./layout";
 import RNSlider from "@react-native-community/slider";
 import { Image as XImage, type ImageContentFit } from "expo-image";
 import { glyph, KIT, md, useLoadable } from "./kit";
@@ -219,9 +220,10 @@ const List: ComponentRenderer = ({ def, node }) => {
   if (none) return <View style={[s.empty, node.style]} role="status" {...node.a11y}>{glyph("inbox", 28, c.muted)}<RNText style={[body(), { textAlign: "center" }]}>{node.string(def.empty)}</RNText>{node.string(def.scope) ? <RNText style={[s.caption, { textAlign: "center" }]}>{node.string(def.scope)}</RNText> : null}</View>;
   // A row of buttons is a tab or nav row: on a narrow screen it wraps to a second line, so every tab shows (a row of cards still scrolls sideways)
   const ids: unknown[] = Array.isArray(def.children) ? def.children : [(def.children as { componentId?: unknown } | undefined)?.componentId];
+  if (!horizontal && (def.select !== undefined || def.keys === true)) return <Picked def={def} node={node} />;
   if (horizontal && ids.length > 1 && ids.every((id) => node.kind(id) === "Stat")) return <TileGrid kids={node.children(def.children)} style={node.style} a11y={node.a11y} />; // tiles in a row are a grid: none is cut off at the edge
-  if (horizontal && ids.length && ids.every((id) => node.kind(id) === "Button" && node.def(id)?.width !== undefined)) // a row of cards (buttons with a width) is a shelf: one line that scrolls sideways inside the column, as a store's rows do
-    return <ScrollView horizontal showsHorizontalScrollIndicator={web && cls !== "compact"} style={[node.style, { flexGrow: 0 }]} contentContainerStyle={[s.row, { alignItems: "stretch", paddingBottom: web && cls !== "compact" ? 8 : 0 }]} {...node.a11y}>{node.children(def.children)}</ScrollView>;
+  if (horizontal && ids.length && ids.every((id) => node.kind(id) === "Button" && node.def(id)?.width !== undefined)) // a row of cards (buttons with a width): a shelf on a phone, a grid elsewhere
+    return <Cards kids={node.children(def.children)} card={Number(node.def(ids[0])?.width)} rows={node.number(def.rows)} shelf={cls === "compact"} style={node.style} a11y={node.a11y} />;
   if (horizontal && ids.length && ids.every((id) => node.kind(id) === "Button" && node.def(id)?.width === undefined)) { // a row of buttons is a tab bar: one segmented control, scrolling on a phone, the screen you are on filled
     const bar = <NavRow.Provider value><View style={s.navBar}>{node.children(def.children)}</View></NavRow.Provider>;
     return cls === "compact" ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[node.style, { flexGrow: 0 }]} {...node.a11y}>{bar}</ScrollView> : <View style={[node.style, { alignItems: "flex-start" }]} {...node.a11y}>{bar}</View>;
@@ -232,11 +234,72 @@ const List: ComponentRenderer = ({ def, node }) => {
   if (!horizontal && ids.length && ids.every((id) => node.kind(id) === "Text")) // lines of text are rows of one panel, each with its own line under it
     return <View style={[s.panel, node.style]} {...node.a11y}>{node.children(def.children).map((k, i) => <View key={i} style={[s.line, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>{k}</View>)}</View>;
   return (
-    <ScrollView horizontal={horizontal} style={[node.style, horizontal && { flexGrow: 0 }]} contentContainerStyle={[horizontal ? s.row : s.column, align]} {...node.a11y}>
+    <ScrollView horizontal={horizontal} showsHorizontalScrollIndicator={false} style={[node.style, horizontal && { flexGrow: 0 }]} contentContainerStyle={[horizontal ? s.row : s.column, align]} {...node.a11y}>
       {deep ? node.children(def.children).map((k, i) => <Depth key={i}>{k}</Depth>) : node.children(def.children)}
     </ScrollView>
   );
 };
+
+/**
+ * A vertical List with `select` (a bound list of row ids) or `keys: true`. Web: Shift-click takes the rows from the last one clicked, Cmd/Ctrl-click toggles one, Esc clears;
+ * a plain click acts as it always did. `keys`: ArrowDown/ArrowUp move between the rows (from a text field too, which ArrowUp returns to), Enter takes the row.
+ */
+function Picked({ def, node }: { def: Parameters<ComponentRenderer>[0]["def"]; node: NodeApi }) {
+  const box = useRef<HostInstance>(null), anchor = useRef(0), typing = useRef<HTMLElement | null>(null), kids = node.children(def.children);
+  const path = (def.children as { path?: string } | undefined)?.path, bound = def.select !== undefined, on = node.resolve(def.select);
+  const chosen = Array.isArray(on) ? on.map(String) : [], ids = () => { const l = path ? node.resolve({ "@path": path }) : []; return Array.isArray(l) ? l.map((x) => String((x as { id?: unknown })?.id)) : []; };
+  const set = (v: string[]) => node.write(def.select, v);
+  const click = (ev: MouseEvent) => {
+    const row = (ev.target as HTMLElement).closest?.("[data-row]");
+    if (!bound || !row || !(ev.shiftKey || ev.metaKey || ev.ctrlKey)) return;
+    const i = Number(row.getAttribute("data-row")), all = ids(), id = all[i];
+    ev.preventDefault(); ev.stopPropagation();
+    set(ev.shiftKey ? [...new Set([...chosen, ...all.slice(Math.min(anchor.current, i), Math.max(anchor.current, i) + 1)])] : chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]);
+    anchor.current = i;
+  };
+  useEffect(() => { // no deps: reads this render's selection
+    if (Platform.OS !== "web") return;
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement, within = (box.current as unknown as HTMLElement | null)?.contains(t), field = /^(INPUT|TEXTAREA)$/.test(t.tagName), d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (e.key === "Escape" && bound && within && chosen.length) return set([]);
+      if (!def.keys || !d || !(within || field)) return;
+      const rows = [...(box.current as unknown as HTMLElement).querySelectorAll<HTMLElement>("button,a,[role=button],[tabindex='0']")], at = rows.findIndex((r) => r.contains(t)), to = rows[at + d];
+      if (field && d > 0) typing.current = t;
+      if (to || (at === 0 && typing.current)) (e.preventDefault(), (to ?? typing.current)!.focus());
+    };
+    const at = box.current as unknown as HTMLElement; // React Native Web does not pass onClickCapture on
+    document.addEventListener("keydown", key);
+    at.addEventListener("click", click, true);
+    return () => (document.removeEventListener("keydown", key), at.removeEventListener("click", click, true));
+  });
+  const all = bound ? ids() : [];
+  return (
+    <View ref={box} style={node.style} {...node.a11y}>
+      <View style={[s.column, { alignItems: "stretch" }]}>
+        {kids.map((k, i) => <View key={i} {...({ dataSet: { row: i } } as object)} style={chosen.includes(all[i]) && { backgroundColor: c.surface, borderRadius: theme.radius }}>{k}</View>)}
+      </View>
+    </View>
+  );
+}
+
+/** Inside a card grid's cell: the Button fills the cell instead of keeping its own width. */
+const Cell = createContext(false);
+/**
+ * A collection of cards (a horizontal List of Buttons with a `width`). With `rows: n` (a preview, e.g. under a Section's "See all"): one line you swipe on a phone, none of it
+ * hidden, and a wrapping grid of at most n rows on a tablet or desktop; without `rows`, a grid of all of them at every width. The columns follow the width the list is given
+ * (cards never narrower than their `width`) and share it out. No scrollbar is drawn: on a desktop the grid has none to need, on a phone you swipe.
+ */
+function Cards({ kids, card, rows, shelf, style, a11y }: { kids: ReactNode[]; card: number; rows?: number; shelf: boolean; style: StyleProp<ViewStyle>; a11y: Record<string, unknown> }) {
+  const [w, setW] = useState(0), gap = theme.space(3), cols = cardColumns(w, card, gap);
+  if (shelf && rows) return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[style, { flexGrow: 0 }]} contentContainerStyle={[s.row, { alignItems: "stretch" }]} {...a11y}>{kids}</ScrollView>;
+  return (
+    <Cell.Provider value>
+      <View onLayout={(e) => setW(Math.floor(e.nativeEvent.layout.width))} style={[style, s.row, s.wrap, { gap, alignItems: "stretch" }]} {...a11y}>
+        {(rows && !shelf ? kids.slice(0, rows * cols) : kids).map((k, i) => <View key={i} style={{ width: w ? Math.floor((w - (cols - 1) * gap) / cols) : card }}>{k}</View>)}
+      </View>
+    </Cell.Provider>
+  );
+}
 
 /**
  * A long List on the app screen: the rows within a screen of what's shown, between spacers as tall as the rows they stand for
@@ -308,13 +371,15 @@ const Tabs: ComponentRenderer = ({ def, node }) => {
   );
 };
 
+/** A dialog over the page. `trigger` opens it; or `open` (bound to a yes/no) shows it while true, and `onClose` (an action) runs when it is closed. */
 const Modal: ComponentRenderer = ({ def, node }) => {
-  const [open, setOpen] = useState(false), still = useReduceMotion();
+  const [here, setHere] = useState(false), still = useReduceMotion(), bound = def.open !== undefined, open = bound ? node.resolve(def.open) === true : here;
+  const setOpen = (v: boolean) => void (bound ? v || node.dispatch(def.onClose) : setHere(v));
   return (
     <View style={node.style} {...node.a11y}>
-      <ModalTrigger.Provider value={() => setOpen(true)}>
+      {def.trigger !== undefined && <ModalTrigger.Provider value={() => setOpen(true)}>
         <Pressable onPress={() => setOpen(true)}>{node.child(def.trigger)}</Pressable>
-      </ModalTrigger.Provider>
+      </ModalTrigger.Provider>}
       <RNModal visible={open} transparent animationType={still ? "none" : "fade"} onRequestClose={() => setOpen(false)}>
         <View style={s.backdrop}>
           <View style={[s.card, s.modal]}>
@@ -336,7 +401,7 @@ const Button: ComponentRenderer = ({ def, node }) => {
   const nav = useContext(NavRow) && node.string(def.variant) === "borderless", listed = useContext(InColumn) && node.string(def.variant) === "borderless" && !nav;
   const to = nav ? node.string((def.action as { event?: { context?: { to?: unknown } } } | undefined)?.event?.context?.to) : "", here = nav && !!to && to === node.surfaceId; // this tab is the screen shown
   const variant = node.string(def.variant) || "default"; // may be bound, e.g. primary when chosen
-  const { accent, accentText } = useAccent(), still = useReduceMotion();
+  const { accent, accentText } = useAccent(), still = useReduceMotion(), cell = useContext(Cell);
   return (
     <Pressable
       role="button"
@@ -347,6 +412,7 @@ const Button: ComponentRenderer = ({ def, node }) => {
         node.dispatch(def.action);
         openModal?.();
       }}
+      {...held(def.hold ? () => node.dispatch(def.hold) : undefined)}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         s.button,
         web && s.glide,
@@ -356,11 +422,12 @@ const Button: ComponentRenderer = ({ def, node }) => {
         pressed && { opacity: 0.8, ...(!still && { transform: [{ scale: 0.97 }] }) }, // a press you can feel; none with reduced motion
         disabled && { opacity: 0.4 },
         node.style,
+        cell && { width: "100%", flexGrow: 1 },
       ]}
       {...node.a11y}
     >
       <ButtonTextColor.Provider value={variant === "primary" ? accentText : variant === "borderless" ? (nav ? (here ? accentText : c.text) : accent) : variant === "danger" ? c.danger : c.text}>
-        <LinkButton.Provider value={variant === "borderless"}>{node.child(def.child)}</LinkButton.Provider>
+        <LinkButton.Provider value={variant === "borderless"}><Cell.Provider value={false}>{node.child(def.child)}</Cell.Provider></LinkButton.Provider>
       </ButtonTextColor.Provider>
     </Pressable>
   );
@@ -414,6 +481,8 @@ const TextField: ComponentRenderer = ({ def, node }) => {
         multiline={variant === "longText"}
         secureTextEntry={variant === "obscured"}
         selectTextOnFocus={def.selectOnFocus === true} // a tap selects all, so typing replaces it
+        autoFocus={def.autoFocus === true}
+        onSubmitEditing={def.onSubmit ? () => node.dispatch(def.onSubmit) : undefined} // Enter runs `onSubmit`
         keyboardType={variant === "number" ? "decimal-pad" : "default"}
         {...(Object.hasOwn(FIELD_PROPS, variant) ? FIELD_PROPS[variant] : {})}
         aria-label={node.string(def.label)}
@@ -487,8 +556,8 @@ const ChoicePicker: ComponentRenderer = ({ def, node }) => {
       {def.filterable === true ? (
         <TextInput value={filter} onChangeText={setFilter} placeholder={tw("Filter…")} placeholderTextColor={c.muted} style={s.input} />
       ) : null}
-      {def.direction === "horizontal" || (cls === "compact" && !def.label) ? ( // a filter strip is one row you scroll, not three that wrap; a labelled field shows every choice // a filter strip is one row you scroll, not three that wrap; a labelled field shows every choice
-        <ScrollView ref={strip as never} horizontal showsHorizontalScrollIndicator={web && cls !== "compact"} contentContainerStyle={[s.row, { paddingRight: theme.space(4) }]}>{chips}</ScrollView>
+      {cls === "compact" && (def.direction === "horizontal" || !def.label) ? ( // on a phone a filter strip is one row you swipe, not three that wrap; with room, or labelled, every choice shows
+        <ScrollView ref={strip as never} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.row, { paddingRight: theme.space(4) }]}>{chips}</ScrollView>
       ) : (
         <View style={[s.row, s.wrap]}>{chips}</View>
       )}

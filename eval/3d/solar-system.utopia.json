@@ -1,21 +1,23 @@
 {
+ "spec": "2",
  "name": "Solar System",
  "description": "Tap a planet to read about it; drag to fly around.",
  "utopia": {
-  "v": 1,
   "id": "solar-system",
   "icon": "🪐",
   "color": "#6366f1",
   "category": "3D & AR",
-  "computed": {
-   "/info": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/bodies"
-     },
-     "id": {
-      "@path": "/picked"
+  "data": {
+   "computed": {
+    "/info": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/bodies"
+      },
+      "id": {
+       "@path": "/picked"
+      }
      }
     }
    }
@@ -23,8 +25,9 @@
   "actions": {
    "pick": [
     {
-     "set": "/picked",
-     "to": {
+     "op": "add",
+     "path": "/picked",
+     "value": {
       "@path": "/$event/id"
      }
     }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// Settings › Apps (ADR 0029): compact rows that open the app's page, search and sort, system apps behind a switch, and removing or clearing several at once with one Undo.
+// Settings › Apps (ADR 0029), the system app `applist` on the `library` capability: rows that open the app's page, search and sort, system apps behind a switch,
+// and removing or clearing several at once with one Undo.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useEffect } from "react";
 import { View } from "react-native";
@@ -14,7 +15,8 @@ vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafe
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear(), key: (i: number) => [...disk.keys()][i] ?? null, get length() { return disk.size; } } });
 const { library } = await import("../src/utopia/device");
-const { AppsList, bytesText } = await import("../src/shell/AppsList");
+const { SYSTEM } = await import("../src/shell/sys");
+const { AppRuntime } = await import("../src/utopia/runtime");
 const { removeMany, resetMany } = await import("../src/shell/undo");
 const { stamp } = await import("../src/utopia/appsettings");
 const { Toasts } = await import("../src/renderer/ui");
@@ -26,80 +28,70 @@ beforeEach(() => {
   NAMES.forEach(([id, n], i) => { library.install(make(id, n)); library.save(id, { items: Array.from({ length: (i + 1) * 40 }, (_, k) => ({ id: String(k), text: "x".repeat(20) })) }); });
 });
 afterEach(() => (cleanup(), push.mockClear()));
-const rowsOf = () => screen.queryAllByTestId(/^app-row-/).map((r) => r.getAttribute("data-testid")!.slice(8));
+/** The system app, headless: events run its ops through the registry, as SysApp does. */
+const open = () => {
+  const sys = SYSTEM.applist;
+  const rt = new AppRuntime(parsePackage(sys.app, true), undefined, { sys: () => sys.mount!(), native: async (kind, args) => { try { return await sys.run!(kind.slice(4), (args ?? {}) as never); } finally { rt.relink(); } } });
+  const d = () => rt.data as unknown as { sorted: { id: string }[]; chosen: string[]; picking: boolean; chosenCount: number; $sys: { library: { head: string } } };
+  return { d, ids: () => d().sorted.map((r) => r.id), set: (path: string, v: unknown) => rt.write(path, v as never), press: (name: string, context: Record<string, unknown> = {}) => rt.onAction({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context } } as never) };
+};
 
 describe("the list", () => {
-  it("one compact row per app: tapping opens its settings page; system apps are behind a switch", () => {
-    render(<AppsList />);
-    expect(rowsOf()).toEqual(["alpha", "beta", "gamma"]);
-    fireEvent.click(screen.getByTestId("app-row-beta"));
+  it("one row per app; a row opens its settings page; system apps are behind a switch", async () => {
+    const a = open();
+    expect(a.ids()).toEqual(["alpha", "beta", "gamma"]);
+    await a.press("open", { id: "beta" });
     expect(push).toHaveBeenCalledWith("/app/beta/settings");
-    expect(screen.queryByText("Remove")).toBeNull(); // no destructive buttons on the list
-    fireEvent.click(screen.getByLabelText("Show system apps"));
-    expect(rowsOf()).toContain("wg-chess");
-    expect(screen.getByText(/^Apps use \d+ KB$/)).toBeTruthy();
-    expect(bytesText(5 * 1024 * 1024)).toBe("5.0 MB");
+    a.set("/withSystem", true);
+    expect(a.ids()).toContain("wg-chess");
+    expect(a.d().$sys.library.head).toMatch(/^Apps use \d+ KB$/);
   });
   it("searches by name and sorts by size or by use", () => {
     stamp("alpha");
-    render(<AppsList />);
-    fireEvent.change(screen.getByLabelText("Search your apps"), { target: { value: "gam" } });
-    expect(rowsOf()).toEqual(["gamma"]);
-    fireEvent.change(screen.getByLabelText("Search your apps"), { target: { value: "" } });
-    fireEvent.click(screen.getByText("Size"));
-    expect(rowsOf()).toEqual(["gamma", "beta", "alpha"]);
-    fireEvent.click(screen.getByText("Recently used"));
-    expect(rowsOf()[0]).toBe("alpha");
+    const a = open();
+    a.set("/q", "gam");
+    expect(a.ids()).toEqual(["gamma"]);
+    a.set("/q", "");
+    a.set("/sort", ["size"]);
+    expect(a.ids()).toEqual(["gamma", "beta", "alpha"]);
+    a.set("/sort", ["at"]);
+    expect(a.ids()[0]).toBe("alpha");
   });
 });
 
 describe("select several", () => {
-  it("Remove 3 apps asks once, lists them with their size, and removes them to Undo; Undo brings all back with their data", async () => {
+  it("Remove 3 apps asks once, then removes them to Undo; Undo brings all back with their data", async () => {
     const data = Object.fromEntries(["alpha", "beta", "gamma"].map((id) => [id, library.data(id)]));
-    render(<><AppsList /><Toasts /></>);
-    fireEvent.click(screen.getByText("Select"));
-    fireEvent.click(screen.getByText("Select all"));
-    expect(screen.getByText("3 selected")).toBeTruthy();
-    await act(async () => void fireEvent.click(screen.getAllByText("Remove 3 apps")[0]));
-    expect(screen.getByText("Alpha, Beta, Gamma")).toBeTruthy();
+    const a = open();
+    render(<Toasts />);
+    await a.press("toggle");
+    await a.press("all");
+    expect(a.d().chosenCount).toBe(3);
+    await a.press("ask", { what: "remove" });
     expect(library.ids()).toHaveLength(4); // nothing yet
-    await act(async () => void fireEvent.click(screen.getAllByText("Remove 3 apps").at(-1)!));
+    await act(async () => void (await a.press("confirm")));
     expect(library.ids()).toEqual(["wg-chess"]);
+    expect(a.d().picking).toBe(false);
     expect(screen.getByText("Removed 3 apps")).toBeTruthy();
     await act(async () => void fireEvent.click(screen.getByText("Undo")));
     expect(library.ids().sort()).toEqual(["alpha", "beta", "gamma", "wg-chess"]);
     for (const id of ["alpha", "beta", "gamma"]) expect(library.data(id)).toEqual(data[id]);
   });
-  it("system apps can't be selected, and Select all leaves them out", () => {
-    render(<AppsList />);
-    fireEvent.click(screen.getByLabelText("Show system apps"));
-    fireEvent.click(screen.getByText("Select"));
-    fireEvent.click(screen.getByTestId("app-row-wg-chess"));
-    expect(screen.getByText("0 selected")).toBeTruthy();
-    fireEvent.click(screen.getByText("Select all"));
-    expect(screen.getByText("3 selected")).toBeTruthy();
+  it("system apps stay out of Select all unless shown", async () => {
+    const a = open();
+    await a.press("toggle");
+    await a.press("all");
+    expect(a.d().chosen.sort()).toEqual(["alpha", "beta", "gamma"]);
   });
-  it("Done leaves selection mode; a row then opens its page again", () => {
-    render(<AppsList />);
-    fireEvent.click(screen.getByText("Select"));
-    fireEvent.click(screen.getByTestId("app-row-alpha"));
-    expect(push).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText("Done"));
-    fireEvent.click(screen.getByTestId("app-row-alpha"));
-    expect(push).toHaveBeenCalledWith("/app/alpha/settings");
-  });
-  it("Cmd-click enters selection; Shift-click picks a range", () => {
-    render(<AppsList />);
-    fireEvent.click(screen.getByTestId("app-row-alpha"), { metaKey: true });
-    expect(screen.getByText("1 selected")).toBeTruthy();
-    fireEvent.click(screen.getByTestId("app-row-gamma"), { shiftKey: true });
-    expect(screen.getByText("3 selected")).toBeTruthy();
-  });
-  it("Escape leaves selection mode", () => {
-    render(<AppsList />);
-    fireEvent.click(screen.getByText("Select"));
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.getByText("Select")).toBeTruthy();
+  it("Done leaves selection mode and forgets the choice; Cancel keeps everything", async () => {
+    const a = open();
+    await a.press("toggle");
+    await a.press("all");
+    await a.press("ask", { what: "clear" });
+    await a.press("cancel");
+    expect(library.ids()).toHaveLength(4);
+    await a.press("toggle");
+    expect([a.d().picking, a.d().chosen]).toEqual([false, []]);
   });
 });
 

@@ -1,0 +1,229 @@
+{
+  "spec": "2",
+  "name": "Ask Utopia",
+  "description": "Ask, add, change, install or open anything by chat. Changes can be undone; removals ask first.",
+  "utopia": {
+    "id": "sys-chat",
+    "capabilities": [
+      "chat",
+      "chat.send",
+      "chat.approve",
+      "chat.allow",
+      "chat.undo",
+      "chat.cloud",
+      "chat.dictate",
+      "chat.speak",
+      "chat.make",
+      "chat.saving",
+      "chat.save",
+      "nav.go"
+    ],
+    "icon": "✨",
+    "actions": {
+      "send": [
+        {"op": "add", "path": "/sent", "value": {"@path": "/text"}},
+        {"op": "add", "path": "/text", "value": ""},
+        {"op": "native", "name": "sys.chat.send", "args": {"text": {"@path": "/sent"}}}
+      ],
+      "try": [{"op": "native", "name": "sys.chat.send", "args": {"text": {"@path": "/$event/text"}}}],
+      "allow": [{"op": "native", "name": "sys.chat.approve", "args": {"id": {"@path": "/$event/id"}, "ok": true}}],
+      "deny": [{"op": "native", "name": "sys.chat.approve", "args": {"id": {"@path": "/$event/id"}, "ok": false}}],
+      "allowAll": [{"op": "native", "name": "sys.chat.allow", "args": {"m": {"@path": "/$event/m"}}}],
+      "undo": [{"op": "native", "name": "sys.chat.undo", "args": {"m": {"@path": "/$event/m"}, "j": {"@path": "/$event/j"}}}],
+      "cloud": [{"op": "native", "name": "sys.chat.cloud"}],
+      "dictate": [{"op": "native", "name": "sys.chat.dictate"}],
+      "speak": [{"op": "native", "name": "sys.chat.speak", "args": {"m": {"@path": "/$event/m"}}}],
+      "make": [{"op": "native", "name": "sys.chat.make", "args": {"m": {"@path": "/$event/m"}, "prev": {"@path": "/$event/prev"}}}],
+      "keep": [{"op": "native", "name": "sys.chat.saving", "args": {"m": {"@path": "/$event/m"}}}],
+      "close": [{"op": "native", "name": "sys.chat.saving", "args": {"m": ""}}],
+      "save": [{"op": "native", "name": "sys.chat.save", "args": {"app": {"@path": "/$event/app"}, "key": {"@path": "/$event/key"}}}],
+      "settings": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/settings/ai"}}],
+      "discover": [{"op": "native", "name": "sys.chat.saving", "args": {"m": ""}}, {"op": "native", "name": "sys.nav.go", "args": {"to": "/discover"}}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"text": "", "sent": ""},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["noKey", "start", "composer", "cloud", "thinking", "error", "saveTo", "rows", "spend"]},
+          {"id": "noKey", "component": "Column", "align": "center", "children": {"componentId": "noKeyBox", "path": "/$sys/chat/noKey"}},
+          {"id": "noKeyBox", "component": "Column", "align": "center", "children": ["noKeyText", "noKeyBtn"]},
+          {"id": "noKeyText", "component": "Text", "variant": "caption", "text": "Add an AI key or server to run your apps by chat."},
+          {"id": "noKeyBtn", "component": "Button", "variant": "primary", "child": "noKeyLabel", "action": {"event": {"name": "settings"}}},
+          {"id": "noKeyLabel", "component": "Text", "text": "Open Settings"},
+          {"id": "start", "component": "Column", "children": {"componentId": "startBox", "path": "/$sys/chat/start"}},
+          {"id": "startBox", "component": "Column", "children": ["startText", "try1", "try2", "try3"]},
+          {
+            "id": "startText",
+            "component": "Text",
+            "variant": "caption",
+            "text": "Ask, add, change, install or open anything. Changes can be undone; removals ask first."
+          },
+          {
+            "id": "try1",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "try1Text",
+            "action": {"event": {"name": "try", "context": {"text": "What did I eat today?"}}}
+          },
+          {"id": "try1Text", "component": "Text", "text": "What did I eat today?"},
+          {
+            "id": "try2",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "try2Text",
+            "action": {"event": {"name": "try", "context": {"text": "Add oat milk to my shopping list"}}}
+          },
+          {"id": "try2Text", "component": "Text", "text": "Add oat milk to my shopping list"},
+          {
+            "id": "try3",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "try3Text",
+            "action": {"event": {"name": "try", "context": {"text": "Install a habit tracker"}}}
+          },
+          {"id": "try3Text", "component": "Text", "text": "Install a habit tracker"},
+          {"id": "composer", "component": "Row", "align": "center", "children": ["mic", "field", "send"]},
+          {
+            "id": "mic",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "micIcon",
+            "@accessibility": {"label": "Dictate"},
+            "action": {"event": {"name": "dictate"}}
+          },
+          {"id": "micIcon", "component": "Glyph", "name": "mic", "size": 22, "color": "accent"},
+          {
+            "id": "field",
+            "component": "TextField",
+            "variant": "shortText",
+            "weight": 1,
+            "placeholder": "Ask or tell Utopia…",
+            "value": {"@path": "/text"},
+            "autoFocus": true,
+            "onSubmit": {"event": {"name": "send"}},
+            "@accessibility": {"label": "Message"}
+          },
+          {"id": "send", "component": "Button", "variant": "primary", "child": "sendText", "action": {"event": {"name": "send"}}},
+          {"id": "sendText", "component": "Text", "text": "Send"},
+          {"id": "cloud", "component": "Column", "children": {"componentId": "cloudBtn", "path": "/$sys/chat/cloud"}},
+          {"id": "cloudBtn", "component": "Button", "variant": {"@path": "variant"}, "child": "cloudText", "action": {"event": {"name": "cloud"}}},
+          {"id": "cloudText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "thinking", "component": "Column", "children": {"componentId": "thinkingText", "path": "/$sys/chat/thinking"}},
+          {"id": "thinkingText", "component": "Text", "variant": "caption", "text": "Thinking…"},
+          {"id": "error", "component": "Column", "children": {"componentId": "errorText", "path": "/$sys/chat/error"}},
+          {"id": "errorText", "component": "Text", "text": {"@path": "text"}},
+          {"id": "spend", "component": "Column", "children": {"componentId": "spendText", "path": "/$sys/chat/spend"}},
+          {"id": "spendText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "saveTo", "component": "Column", "children": {"componentId": "saveCard", "path": "/$sys/chat/saveTo"}},
+          {"id": "saveCard", "component": "Card", "child": "saveCol"},
+          {"id": "saveCol", "component": "Column", "children": ["saveHead", "targets", "noTargets", "saveClose"]},
+          {"id": "saveHead", "component": "Text", "variant": "h3", "text": "Save as a note in…"},
+          {"id": "targets", "component": "Column", "children": {"componentId": "target", "path": "targets"}},
+          {
+            "id": "target",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "targetRow",
+            "@accessibility": {"label": {"@path": "label"}},
+            "action": {"event": {"name": "save", "context": {"app": {"@path": "app"}, "key": {"@path": "key"}}}}
+          },
+          {"id": "targetRow", "component": "Row", "align": "center", "children": ["targetTile", "targetBody"]},
+          {"id": "targetTile", "component": "Avatar", "icon": {"@path": "icon"}, "size": 36, "@accessibility": {"hidden": true}},
+          {"id": "targetBody", "component": "Column", "weight": 1, "children": ["targetTitle", "targetSub"]},
+          {"id": "targetTitle", "component": "Text", "text": {"@path": "title"}},
+          {"id": "targetSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "noTargets", "component": "Column", "children": {"componentId": "noTargetsBox", "path": "none"}},
+          {"id": "noTargetsBox", "component": "Column", "children": ["noTargetsText", "discover"]},
+          {"id": "noTargetsText", "component": "Text", "variant": "caption", "text": "None of your apps can keep a note yet. Get one that can."},
+          {"id": "discover", "component": "Button", "variant": "primary", "child": "discoverText", "action": {"event": {"name": "discover"}}},
+          {"id": "discoverText", "component": "Text", "text": "Open Discover"},
+          {"id": "saveClose", "component": "Button", "variant": "borderless", "child": "saveCloseText", "action": {"event": {"name": "close"}}},
+          {"id": "saveCloseText", "component": "Text", "text": "Cancel"},
+          {"id": "rows", "component": "Column", "children": {"componentId": "msg", "path": "/$sys/chat/rows"}},
+          {"id": "msg", "component": "Column", "children": ["steps", "mine", "theirs", "brain", "meter", "actions"]},
+          {"id": "steps", "component": "Column", "children": {"componentId": "step", "path": "steps"}},
+          {"id": "step", "component": "Column", "children": ["ask", "stepText", "stepUndo"]},
+          {"id": "ask", "component": "Column", "children": {"componentId": "askCard", "path": "ask"}},
+          {"id": "askCard", "component": "Card", "child": "askCol"},
+          {"id": "askCol", "component": "Column", "children": ["askText", "askNote", "askButtons"]},
+          {"id": "askText", "component": "Text", "text": {"@path": "text"}},
+          {"id": "askNote", "component": "Text", "variant": "caption", "text": {"@path": "note"}},
+          {"id": "askButtons", "component": "Row", "children": ["allow", "deny", "allowAll"]},
+          {
+            "id": "allow",
+            "component": "Button",
+            "variant": "primary",
+            "child": "allowText",
+            "action": {"event": {"name": "allow", "context": {"id": {"@path": "id"}}}}
+          },
+          {"id": "allowText", "component": "Text", "text": "Allow"},
+          {
+            "id": "deny",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "denyText",
+            "action": {"event": {"name": "deny", "context": {"id": {"@path": "id"}}}}
+          },
+          {"id": "denyText", "component": "Text", "text": "Don't"},
+          {"id": "allowAll", "component": "Column", "children": {"componentId": "allowAllBtn", "path": "many"}},
+          {
+            "id": "allowAllBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "allowAllText",
+            "action": {"event": {"name": "allowAll", "context": {"m": {"@path": "m"}}}}
+          },
+          {"id": "allowAllText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "stepText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "stepUndo", "component": "Column", "children": {"componentId": "undoBtn", "path": "undo"}},
+          {
+            "id": "undoBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "undoText",
+            "action": {"event": {"name": "undo", "context": {"m": {"@path": "m"}, "j": {"@path": "j"}}}}
+          },
+          {"id": "undoText", "component": "Text", "text": "Undo"},
+          {"id": "mine", "component": "Column", "align": "end", "children": {"componentId": "mineCard", "path": "mine"}},
+          {"id": "mineCard", "component": "Card", "child": "mineText"},
+          {"id": "mineText", "component": "Text", "text": {"@path": "said"}},
+          {"id": "theirs", "component": "Column", "children": {"componentId": "theirsBtn", "path": "theirs"}},
+          {
+            "id": "theirsBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "theirsText",
+            "action": {"event": {"name": "speak", "context": {"m": {"@path": "id"}}}}
+          },
+          {"id": "theirsText", "component": "Text", "text": {"@path": "said"}},
+          {"id": "brain", "component": "Column", "children": {"componentId": "caption", "path": "brain"}},
+          {"id": "meter", "component": "Column", "children": {"componentId": "caption", "path": "meter"}},
+          {"id": "caption", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "actions", "component": "Row", "children": {"componentId": "actionBtns", "path": "actions"}},
+          {"id": "actionBtns", "component": "Row", "children": ["make", "keep"]},
+          {
+            "id": "make",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "makeText",
+            "action": {"event": {"name": "make", "context": {"m": {"@path": "m"}, "prev": {"@path": "prev"}}}}
+          },
+          {"id": "makeText", "component": "Text", "text": "Make this an app"},
+          {
+            "id": "keep",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "keepText",
+            "action": {"event": {"name": "keep", "context": {"m": {"@path": "m"}}}}
+          },
+          {"id": "keepText", "component": "Text", "text": "Save as a note"}
+        ]
+      }
+    }
+  ]
+}

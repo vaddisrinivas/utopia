@@ -16,7 +16,7 @@ type Native = { setIndex(json: string, scheme: string): void; setGlance?(json: s
 const mod = requireOptionalNativeModule<Native>("UtopiaVoice");
 
 /** The assistant's answer (this device's model first, brain.ts), when there is an AI: Siri says it. */
-const ai = async (text: string) => (await (await import("./Chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
+const ai = async (text: string) => (await (await import("./chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
 
 let last = "", lastGlance = "";
 const write = () => {

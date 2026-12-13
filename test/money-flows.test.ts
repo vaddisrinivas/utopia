@@ -1,13 +1,14 @@
 // Money, the flagship: its key flows through its own actions. Data saved by the earlier Money still opens, the six apps it replaces
 // can be brought in, other currencies are priced, net worth is kept month by month, reminders go out, templates add categories.
 // Every name and amount is made up.
+import { compile } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { initialData, lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
 import { AppRuntime } from "../src/utopia/runtime";
 
 type Row = Record<string, unknown>;
-const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")) as UtopiaPackage;
+const file = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const money = () => file("money");
 const today = new Date();
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // Create without a key: copy the prompt, paste a chatbot's reply, see problems or preview, install. No network.
+import { compile } from "../scripts/lib/catalog";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +9,10 @@ import { SYSTEM, userPrompt } from "../src/utopia/prompt";
 const copied: string[] = [];
 vi.doMock("expo-clipboard", () => ({ setStringAsync: async (t: string) => void copied.push(t) }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+const take = vi.hoisted(() => vi.fn());
+vi.doMock("../src/shell/incoming", () => ({ take, openCode: vi.fn(), heldFor: vi.fn(), codeKind: vi.fn() }));
+vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() }, Stack: { Screen: () => null }, useLocalSearchParams: () => ({}) }));
 const fetchCalls: unknown[] = [];
 beforeEach(() => {
   copied.length = 0;
@@ -16,15 +21,17 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-const { Chatbot } = await import("../src/shell/create/Chatbot");
+const { SysApp } = await import("../src/shell/sys");
 const { parseReply } = await import("../src/shell/create/reply");
 const { Toasts } = await import("../src/renderer/ui");
-const habits = JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"));
+const habits = compile(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 
-const setup = () => {
-  const onInstall = vi.fn();
-  render(<><Chatbot onInstall={onInstall} /><Toasts /></>);
-  return onInstall;
+const setup = async () => {
+  take.mockClear();
+  render(<><SysApp id="create" params={{ d: "an app" }} /><Toasts /></>); // no key: Create offers any chatbot
+  fireEvent.click(screen.getByRole("button", { name: "Use any chatbot" }));
+  await screen.findByLabelText("Your idea");
+  return take;
 };
 const paste = (text: string) => {
   fireEvent.change(screen.getByLabelText("The chatbot's reply"), { target: { value: text } });
@@ -33,7 +40,7 @@ const paste = (text: string) => {
 
 describe("Create with any chatbot", () => {
   it("Copy prompt copies the same text the AI path sends", async () => {
-    setup();
+    await setup();
     fireEvent.change(screen.getByLabelText("Your idea"), { target: { value: "plant reminders" } });
     fireEvent.click(screen.getByRole("button", { name: "Copy prompt" }));
     await waitFor(() => expect(copied).toHaveLength(1));
@@ -43,16 +50,16 @@ describe("Create with any chatbot", () => {
   });
 
   it("a good paste, with prose and a code fence around it, previews and installs", async () => {
-    const onInstall = setup();
+    const onInstall = await setup();
     paste("Sure! Here is your app:\n```json\n" + JSON.stringify(habits) + "\n```\nHope it helps {really}.");
-    const install = await screen.findByRole("button", { name: `Install ${habits.name}` });
+    const install = await screen.findByRole("button", { name: `Install ${habits.name}` }).catch((e) => { console.log("BTNS:" + screen.queryAllByRole("button").map((b) => b.textContent).join(" | ")); throw e; });
     fireEvent.click(install);
     expect(onInstall).toHaveBeenCalledOnce();
-    expect(onInstall.mock.calls[0][0].utopia.id).toBe(habits.utopia.id);
+    expect(onInstall.mock.calls[0][0].pkg.utopia.id).toBe(habits.utopia.id);
   });
 
   it("a paste with problems lists them, blocks install, and the fix request carries them", async () => {
-    setup();
+    await setup();
     const broken = { ...habits, messages: [] };
     const { errors } = parseReply(JSON.stringify(broken));
     expect(errors.length).toBeGreaterThan(0);
@@ -67,7 +74,7 @@ describe("Create with any chatbot", () => {
   });
 
   it("prose with no JSON gets a plain message", async () => {
-    setup();
+    await setup();
     paste("I can't do that, sorry.");
     await screen.findByText(/No app found in that reply/);
     expect(screen.queryByRole("button", { name: "Copy fix request" })).toBeNull();
@@ -77,8 +84,8 @@ describe("Create with any chatbot", () => {
     expect(parseReply('```json\n{"name": "x", \n```').message).toMatch(/cut off or has a typo/);
   });
 
-  it("makes no network call", () => {
-    setup();
+  it("makes no network call", async () => {
+    await setup();
     paste("```json\n" + JSON.stringify(habits) + "\n```");
     paste("no json");
     expect(fetchCalls).toEqual([]);

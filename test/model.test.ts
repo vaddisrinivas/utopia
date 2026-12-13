@@ -1,4 +1,5 @@
 // The app data model (utopia.model): relations, delete rules, unique fields, cross-field checks, drafts, process states, missing values.
+import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { evaluate, ROOT_SCOPE } from "../src/a2ui";
 import { check, CATALOG_ID, coerce, lint, utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
@@ -190,7 +191,7 @@ describe("running the model", () => {
 });
 
 describe("the Clients & Jobs starter", () => {
-  const pkg = JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8")) as UtopiaPackage;
+  const pkg = compile(JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8")));
   it("passes check() and lint() clean", () => { expect(check(pkg)).toEqual([]); expect(lint(pkg)).toEqual([]); });
   it("walks a job through its states, refuses a client with jobs, and says what is in the way", async () => {
     const { rt, run, toasts } = open(pkg);
@@ -228,7 +229,7 @@ describe("the Clients & Jobs starter", () => {
 });
 
 describe("the Field Service starter", () => {
-  const pkg = JSON.parse(readFileSync("apps/field-service.utopia.json", "utf8")) as UtopiaPackage;
+  const pkg = compile(JSON.parse(readFileSync("apps/field-service.utopia.json", "utf8")));
   it("passes check() and lint() clean", () => { expect(check(pkg)).toEqual([]); expect(lint(pkg)).toEqual([]); });
   it("moves a job new → scheduled → on site → done → invoiced, asking for what each step needs", async () => {
     const { rt, run, toasts } = open(pkg);
@@ -267,7 +268,7 @@ describe("the Field Service starter", () => {
 });
 
 describe("the Side Quest starter", () => {
-  const pkg = JSON.parse(readFileSync("apps/side-quest.utopia.json", "utf8")) as UtopiaPackage;
+  const pkg = compile(JSON.parse(readFileSync("apps/side-quest.utopia.json", "utf8")));
   it("passes check() and lint() clean", () => { expect(check(pkg)).toEqual([]); expect(lint(pkg)).toEqual([]); });
   it("draws one quest a day from the deck, finishes it for someone, and keeps the board", async () => {
     const { rt, run, toasts } = open(pkg);
@@ -299,7 +300,7 @@ describe("the Side Quest starter", () => {
 });
 
 describe("the Group Plan starter", () => {
-  const pkg = JSON.parse(readFileSync("apps/group-plan.utopia.json", "utf8")) as UtopiaPackage;
+  const pkg = compile(JSON.parse(readFileSync("apps/group-plan.utopia.json", "utf8")));
   const as = (rt: { data: unknown }, who: string) => { rt.data = { ...(rt.data as O), draft: { ...((rt.data as O).draft as O), who } }; };
   it("passes check() and lint() clean", () => { expect(check(pkg)).toEqual([]); expect(lint(pkg)).toEqual([]); });
   it("counts each person once per option, takes a vote back, and never wipes the others", async () => {

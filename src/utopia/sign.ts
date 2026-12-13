@@ -2,6 +2,7 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import type { UtopiaPackage } from "./package";
+import { majorOf, v1to2 } from "../../packages/spec/src/v1to2";
 
 /**
  * Publisher signatures. A signed package carries {"signature": {"key", "sig", "keys"?}} over its canonical JSON (signature left out).
@@ -14,12 +15,14 @@ export const canon = (v: unknown): string =>
   Array.isArray(v) ? `[${v.map(canon).join(",")}]`
   : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(",")}}`
   : JSON.stringify(v);
-const body = ({ signature: _, cosigs: __, ...v }: { signature?: unknown; cosigs?: unknown }) => new TextEncoder().encode(canon(v));
+/** An app is signed (and its rev hashed) as the spec 2 file it was published as, in whichever form it is held: v1to2 gives back exactly what the runtime's compile (v2to1) was given. */
+const asFile = (v: object): object => { const a = v as { utopia?: unknown; messages?: unknown }; return a.utopia && typeof a.utopia === "object" && Array.isArray(a.messages) && majorOf(a) === "1" ? v1to2(a as never) : v; };
+const body = ({ signature: _, cosigs: __, ...v }: { signature?: unknown; cosigs?: unknown }) => new TextEncoder().encode(canon(asFile(v)));
 /** Content revision: the first 12 hex of sha256 over the app as authored (no rev, no signature). Equal revs = same app. */
 const revs = new WeakMap<object, string>();
 export const rev = (p: Signed) => {
   const { signature: _, ...pkg } = p;
-  if (!revs.has(p)) revs.set(p, pkg.utopia.rev ?? bytesToHex(sha256(new TextEncoder().encode(canon(pkg)))).slice(0, 12));
+  if (!revs.has(p)) revs.set(p, pkg.utopia.rev ?? bytesToHex(sha256(new TextEncoder().encode(canon(asFile(pkg))))).slice(0, 12));
   return revs.get(p)!;
 };
 

@@ -1,59 +1,126 @@
 {
+ "spec": "2",
  "name": "Showcase",
  "description": "Every Utopia kit element in one launch-week dashboard.",
  "utopia": {
-  "v": 1,
   "id": "showcase",
   "icon": "🚀",
   "color": "#7c9cff",
   "category": "Tools",
-  "permissions": [
-   "web",
-   "ar"
-  ],
-  "hosts": [
-   "lottiefiles.com",
-   "youtube-nocookie.com",
-   "openstreetmap.org",
-   "test-videos.co.uk"
-  ],
+  "permissions": {
+   "grants": [
+    "web",
+    "ar"
+   ],
+   "hosts": [
+    "lottiefiles.com",
+    "youtube-nocookie.com",
+    "openstreetmap.org",
+    "test-videos.co.uk"
+   ]
+  },
   "actions": {
    "celebrate": [
     {
-     "inc": "/shipped",
+     "op": "increment",
+     "path": "/shipped",
      "by": 1
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": "Shipped 🎉"
+     "op": "toast",
+     "message": "Shipped 🎉"
     }
    ]
   },
-  "lists": {
-   "spend": {
-    "label": "text",
-    "value": "number"
-   },
-   "week": {
-    "label": "text",
-    "value": "number"
-   },
-   "log": {
-    "date": "date",
-    "minutes": "number"
-   },
-   "picks": {
-    "name": "text",
-    "caption": "text",
-    "icon": "text"
-   },
-   "team": {
-    "name": "text",
-    "status": "text",
-    "tone": "text",
-    "icon": "text"
+  "data": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "spend": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "week": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "log": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "minutes": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "picks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "caption": {
+         "type": "string"
+        },
+        "icon": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "team": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string"
+        },
+        "tone": {
+         "type": "string"
+        },
+        "icon": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
    }
   }
  },

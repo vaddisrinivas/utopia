@@ -1,0 +1,17 @@
+{
+  "spec": "2",
+  "name": "Signing in",
+  "description": "Where a service's sign-in page sends you back to Utopia.",
+  "utopia": {"id": "sys-oauth", "capabilities": ["oauth"], "icon": "🔑"},
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [{"id": "root", "component": "Text", "variant": "caption", "text": "Signing in… you can close this window."}]
+      }
+    }
+  ]
+}

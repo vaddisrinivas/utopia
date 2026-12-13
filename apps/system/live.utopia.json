@@ -1,0 +1,51 @@
+{
+  "spec": "2",
+  "name": "Live play",
+  "description": "The TV shows a room's code and QR; phones join with it, and can play or act as the remote.",
+  "utopia": {"id": "sys-live", "capabilities": ["live.room", "live.start"], "icon": "📺", "actions": {"retry": [{"op": "native", "name": "sys.live.start"}]}},
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Page", "children": ["off", "fail", "starting", "room"]},
+          {"id": "off", "component": "Column", "children": {"componentId": "offBox", "path": "/$sys/live.room/off"}},
+          {"id": "offBox", "component": "Column", "align": "center", "children": ["offIcon", "offTitle", "offNote"]},
+          {"id": "offIcon", "component": "Glyph", "name": "qr-code-2", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "offTitle", "component": "Text", "text": "Live play isn't on this build yet"},
+          {
+            "id": "offNote",
+            "component": "Text",
+            "variant": "caption",
+            "text": "When it is, the TV shows a code here and phones join with it. They can play, or act as the remote."
+          },
+          {"id": "fail", "component": "Column", "children": {"componentId": "failBox", "path": "/$sys/live.room/fail"}},
+          {"id": "failBox", "component": "Column", "align": "center", "children": ["failIcon", "failTitle", "failNote", "failBtn"]},
+          {"id": "failIcon", "component": "Glyph", "name": "error-outline", "size": 44, "color": "bad", "@accessibility": {"hidden": true}},
+          {"id": "failTitle", "component": "Text", "text": "Couldn't start the room"},
+          {"id": "failNote", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "failBtn", "component": "Button", "variant": "primary", "child": "failBtnText", "action": {"event": {"name": "retry"}}},
+          {"id": "failBtnText", "component": "Text", "text": "Try again"},
+          {"id": "starting", "component": "Column", "children": {"componentId": "startingText", "path": "/$sys/live.room/starting"}},
+          {"id": "startingText", "component": "Text", "variant": "caption", "text": "Starting the room…"},
+          {"id": "room", "component": "Column", "children": {"componentId": "roomBox", "path": "/$sys/live.room/room"}},
+          {"id": "roomBox", "component": "Column", "align": "center", "children": ["roomHead", "qr", "code", "roomNote", "players"]},
+          {"id": "roomHead", "component": "Text", "variant": "h3", "text": "Scan with your phone to join"},
+          {"id": "qr", "component": "QR", "value": {"@path": "link"}, "size": 280},
+          {"id": "code", "component": "Text", "variant": "h3", "text": {"@path": "code"}},
+          {
+            "id": "roomNote",
+            "component": "Text",
+            "variant": "caption",
+            "text": "Or type the code in the box on your phone. Its arrows then work as this TV's remote."
+          },
+          {"id": "players", "component": "Column", "children": {"componentId": "player", "path": "players"}},
+          {"id": "player", "component": "Text", "text": {"@path": "name"}}
+        ]
+      }
+    }
+  ]
+}

@@ -7,19 +7,21 @@ vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
+const { registered } = await import("../src/shell/capabilities");
 const { check, gate, parsePackage } = await import("../src/utopia/package");
 const { AppRuntime } = await import("../src/utopia/runtime");
 
 describe.each(Object.entries(SYSTEM))("system app %s", (id, sys) => {
   it("is a valid package", () => expect(check(sys.app, true)).toEqual([]));
-  it("calls only its own sys ops, and they exist", () => {
+  it("calls only ops that exist: its own (sys.<id>.<op>) or a shared capability the registry checks", () => {
     const used = [...JSON.stringify(sys.app).matchAll(/"native":\s*"(sys\.[^"]+)"/g)].map((m) => m[1]);
-    for (const k of used) expect(sys.ops?.[k.split(".")[2]], k).toBeTypeOf("function");
-    expect(used.every((k) => k.startsWith(`sys.${id}.`))).toBe(true);
+    const own = used.filter((k) => k.startsWith(`sys.${id}.`));
+    for (const k of own) expect(sys.ops?.[k.split(".")[2]], k).toBeTypeOf("function");
+    for (const k of used.filter((k) => !own.includes(k))) expect(registered(), k).toContain(k.slice(4)); // shared: settings.set, nav.go, library.remove ...
   });
   it("opens on live state with no errors", async () => {
     await sys.warm?.();
-    const rt = new AppRuntime(parsePackage(sys.app, true), undefined, { sys: () => ({ ...common(), [id]: (sys.state?.() ?? {}) as never }) });
+    const rt = new AppRuntime(parsePackage(sys.app, true), undefined, { sys: () => sys.mount?.() ?? ({ ...common(), [id]: (sys.state?.() ?? {}) as never }) });
     expect(rt.errors).toEqual([]);
     expect(rt.failures).toEqual([]);
   });
@@ -51,6 +53,6 @@ describe("a non-system app", () => {
   });
   it("a system package copied as an ordinary app is refused", () => {
     const lock = SYSTEM.lock.app;
-    expect(check(lock).join()).toMatch(/unknown native sys\.lock|\/\$sys is only/);
+    expect(check(lock).join()).toMatch(/unknown native sys\.lock|\/\$sys is only|capabilities is only/);
   });
 });

@@ -1,73 +1,24 @@
 {
+  "spec": "2",
   "name": "Devices",
   "description": "Give each device its own key: approve new ones, remove a lost one, and keep a recovery key for the day you lose them all.",
   "utopia": {
-    "v": 1,
     "id": "sys-devices",
+    "capabilities": ["devices", "devices.approve", "devices.asks", "devices.enable", "devices.recover", "devices.recovery", "devices.remove"],
     "icon": "🔑",
     "actions": {
-      "enable": [
-        {
-          "native": "sys.devices.enable",
-          "into": "/msg"
-        }
-      ],
+      "enable": [{"op": "native", "name": "sys.devices.enable", "into": "/msg"}],
       "remove": [
-        {
-          "native": "sys.devices.remove",
-          "args": {
-            "id": {
-              "@path": "/$event/id"
-            }
-          },
-          "into": "/msg"
-        },
-        {
-          "native": "sys.devices.asks",
-          "into": "/asks"
-        }
+        {"op": "native", "name": "sys.devices.remove", "args": {"id": {"@path": "/$event/id"}}, "into": "/msg"},
+        {"op": "native", "name": "sys.devices.asks", "into": "/asks"}
       ],
       "approve": [
-        {
-          "native": "sys.devices.approve",
-          "args": {
-            "id": {
-              "@path": "/$event/id"
-            }
-          },
-          "into": "/msg"
-        },
-        {
-          "native": "sys.devices.asks",
-          "into": "/asks"
-        }
+        {"op": "native", "name": "sys.devices.approve", "args": {"id": {"@path": "/$event/id"}}, "into": "/msg"},
+        {"op": "native", "name": "sys.devices.asks", "into": "/asks"}
       ],
-      "refresh": [
-        {
-          "native": "sys.devices.asks",
-          "into": "/asks"
-        }
-      ],
-      "recovery": [
-        {
-          "native": "sys.devices.recovery",
-          "into": "/rec"
-        }
-      ],
-      "recover": [
-        {
-          "native": "sys.devices.recover",
-          "args": {
-            "key": {
-              "@path": "/rkey"
-            },
-            "relay": {
-              "@path": "/relay"
-            }
-          },
-          "into": "/msg"
-        }
-      ]
+      "refresh": [{"op": "native", "name": "sys.devices.asks", "into": "/asks"}],
+      "recovery": [{"op": "native", "name": "sys.devices.recovery", "into": "/rec"}],
+      "recover": [{"op": "native", "name": "sys.devices.recover", "args": {"key": {"@path": "/rkey"}, "relay": {"@path": "/relay"}}, "into": "/msg"}]
     }
   },
   "messages": [
@@ -76,350 +27,79 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {
-          "asks": [],
-          "msg": "",
-          "rec": "",
-          "rkey": "",
-          "relay": ""
-        },
+        "dataModel": {"asks": [], "msg": "", "rec": "", "rkey": "", "relay": ""},
         "components": [
-          {
-            "id": "root",
-            "component": "Column",
-            "children": [
-              "about",
-              "offBox",
-              "waitBox",
-              "goneBox",
-              "onBox",
-              "recoverBox",
-              "msg"
-            ]
-          },
+          {"id": "root", "component": "Column", "children": ["about", "offBox", "waitBox", "goneBox", "onBox", "recoverBox", "msg"]},
           {
             "id": "about",
             "component": "Text",
             "text": "Each device gets its own key. If one is lost, remove it here: your others get a new key and the lost one can't read what you save from then on. It still has what it already read, so change any passwords or keys it could see.",
             "variant": "caption"
           },
-          {
-            "id": "offBox",
-            "component": "Column",
-            "children": {
-              "componentId": "offIn",
-              "path": "/$sys/devices/off"
-            }
-          },
-          {
-            "id": "offIn",
-            "component": "Column",
-            "children": [
-              "offText",
-              "onBtn"
-            ]
-          },
+          {"id": "offBox", "component": "Column", "children": {"componentId": "offIn", "path": "/$sys/devices/off"}},
+          {"id": "offIn", "component": "Column", "children": ["offText", "onBtn"]},
           {
             "id": "offText",
             "component": "Text",
             "text": "Device keys are off: every device with your sync code can read your synced data. Turn them on and the code alone can't."
           },
-          {
-            "id": "onBtn",
-            "component": "Button",
-            "child": "onBtnT",
-            "action": {
-              "event": {
-                "name": "enable"
-              }
-            },
-            "variant": "primary"
-          },
-          {
-            "id": "onBtnT",
-            "component": "Text",
-            "text": "Turn on device keys"
-          },
-          {
-            "id": "waitBox",
-            "component": "Column",
-            "children": {
-              "componentId": "waitText",
-              "path": "/$sys/devices/waiting"
-            }
-          },
-          {
-            "id": "waitText",
-            "component": "Text",
-            "text": {
-              "@path": "text"
-            }
-          },
-          {
-            "id": "goneBox",
-            "component": "Column",
-            "children": {
-              "componentId": "goneText",
-              "path": "/$sys/devices/gone"
-            }
-          },
+          {"id": "onBtn", "component": "Button", "child": "onBtnT", "action": {"event": {"name": "enable"}}, "variant": "primary"},
+          {"id": "onBtnT", "component": "Text", "text": "Turn on device keys"},
+          {"id": "waitBox", "component": "Column", "children": {"componentId": "waitText", "path": "/$sys/devices/waiting"}},
+          {"id": "waitText", "component": "Text", "text": {"@path": "text"}},
+          {"id": "goneBox", "component": "Column", "children": {"componentId": "goneText", "path": "/$sys/devices/gone"}},
           {
             "id": "goneText",
             "component": "Text",
             "text": "This device was removed from your devices. Your data stays here. To sync again, recover with your recovery key or ask for approval."
           },
-          {
-            "id": "onBox",
-            "component": "Column",
-            "children": {
-              "componentId": "onIn",
-              "path": "/$sys/devices/on"
-            }
-          },
-          {
-            "id": "onIn",
-            "component": "Column",
-            "children": [
-              "devHead",
-              "list",
-              "askHead",
-              "asks",
-              "refreshBtn",
-              "recHead",
-              "recText",
-              "recBtn",
-              "recKey"
-            ]
-          },
-          {
-            "id": "devHead",
-            "component": "Text",
-            "text": "**Your devices**",
-            "markdown": true
-          },
-          {
-            "id": "list",
-            "component": "Column",
-            "children": {
-              "componentId": "devRow",
-              "path": "/$sys/devices/list"
-            }
-          },
-          {
-            "id": "devRow",
-            "component": "Row",
-            "align": "center",
-            "children": [
-              "devText",
-              "rmBox"
-            ]
-          },
-          {
-            "id": "devText",
-            "component": "Text",
-            "text": {
-              "@path": "line"
-            },
-            "weight": 1
-          },
-          {
-            "id": "rmBox",
-            "component": "Column",
-            "children": {
-              "componentId": "rmBtn",
-              "path": "removable"
-            }
-          },
-          {
-            "id": "rmBtn",
-            "component": "Button",
-            "child": "rmT",
-            "action": {
-              "event": {
-                "name": "remove",
-                "context": {
-                  "id": {
-                    "@path": "id"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "id": "rmT",
-            "component": "Text",
-            "text": "Remove"
-          },
-          {
-            "id": "askHead",
-            "component": "Text",
-            "text": "**Waiting to join**",
-            "markdown": true
-          },
-          {
-            "id": "asks",
-            "component": "Column",
-            "children": {
-              "componentId": "askRow",
-              "path": "/asks"
-            }
-          },
-          {
-            "id": "askRow",
-            "component": "Row",
-            "align": "center",
-            "children": [
-              "askText",
-              "askBtn"
-            ]
-          },
-          {
-            "id": "askText",
-            "component": "Text",
-            "text": {
-              "@path": "line"
-            },
-            "weight": 1
-          },
+          {"id": "onBox", "component": "Column", "children": {"componentId": "onIn", "path": "/$sys/devices/on"}},
+          {"id": "onIn", "component": "Column", "children": ["devHead", "list", "askHead", "asks", "refreshBtn", "recHead", "recText", "recBtn", "recKey"]},
+          {"id": "devHead", "component": "Text", "text": "**Your devices**", "markdown": true},
+          {"id": "list", "component": "Column", "children": {"componentId": "devRow", "path": "/$sys/devices/list"}},
+          {"id": "devRow", "component": "Row", "align": "center", "children": ["devText", "rmBox"]},
+          {"id": "devText", "component": "Text", "text": {"@path": "line"}, "weight": 1},
+          {"id": "rmBox", "component": "Column", "children": {"componentId": "rmBtn", "path": "removable"}},
+          {"id": "rmBtn", "component": "Button", "child": "rmT", "action": {"event": {"name": "remove", "context": {"id": {"@path": "id"}}}}},
+          {"id": "rmT", "component": "Text", "text": "Remove"},
+          {"id": "askHead", "component": "Text", "text": "**Waiting to join**", "markdown": true},
+          {"id": "asks", "component": "Column", "children": {"componentId": "askRow", "path": "/asks"}},
+          {"id": "askRow", "component": "Row", "align": "center", "children": ["askText", "askBtn"]},
+          {"id": "askText", "component": "Text", "text": {"@path": "line"}, "weight": 1},
           {
             "id": "askBtn",
             "component": "Button",
             "child": "askT",
             "variant": "primary",
-            "action": {
-              "event": {
-                "name": "approve",
-                "context": {
-                  "id": {
-                    "@path": "id"
-                  }
-                }
-              }
-            }
+            "action": {"event": {"name": "approve", "context": {"id": {"@path": "id"}}}}
           },
-          {
-            "id": "askT",
-            "component": "Text",
-            "text": "Approve"
-          },
-          {
-            "id": "refreshBtn",
-            "component": "Button",
-            "child": "refreshBtnT",
-            "action": {
-              "event": {
-                "name": "refresh"
-              }
-            }
-          },
-          {
-            "id": "refreshBtnT",
-            "component": "Text",
-            "text": "Check for new devices"
-          },
-          {
-            "id": "recHead",
-            "component": "Text",
-            "text": "**Recovery key**",
-            "markdown": true
-          },
+          {"id": "askT", "component": "Text", "text": "Approve"},
+          {"id": "refreshBtn", "component": "Button", "child": "refreshBtnT", "action": {"event": {"name": "refresh"}}},
+          {"id": "refreshBtnT", "component": "Text", "text": "Check for new devices"},
+          {"id": "recHead", "component": "Text", "text": "**Recovery key**", "markdown": true},
           {
             "id": "recText",
             "component": "Text",
             "text": "If you lose every device, a recovery key opens your data on a new one. Utopia can't recover it for you, so write it down and keep it safe. Making a new one replaces the old."
           },
-          {
-            "id": "recBtn",
-            "component": "Button",
-            "child": "recBtnT",
-            "action": {
-              "event": {
-                "name": "recovery"
-              }
-            }
-          },
-          {
-            "id": "recBtnT",
-            "component": "Text",
-            "text": "Make a recovery key"
-          },
-          {
-            "id": "recKey",
-            "component": "Text",
-            "text": {
-              "@path": "/rec"
-            }
-          },
-          {
-            "id": "recoverBox",
-            "component": "Column",
-            "children": {
-              "componentId": "recoverIn",
-              "path": "/$sys/devices/recover"
-            }
-          },
-          {
-            "id": "recoverIn",
-            "component": "Column",
-            "children": [
-              "recoverHead",
-              "relay",
-              "rkey",
-              "recoverBtn"
-            ]
-          },
-          {
-            "id": "recoverHead",
-            "component": "Text",
-            "text": "**Lost every device?**",
-            "markdown": true
-          },
+          {"id": "recBtn", "component": "Button", "child": "recBtnT", "action": {"event": {"name": "recovery"}}},
+          {"id": "recBtnT", "component": "Text", "text": "Make a recovery key"},
+          {"id": "recKey", "component": "Text", "text": {"@path": "/rec"}},
+          {"id": "recoverBox", "component": "Column", "children": {"componentId": "recoverIn", "path": "/$sys/devices/recover"}},
+          {"id": "recoverIn", "component": "Column", "children": ["recoverHead", "relay", "rkey", "recoverBtn"]},
+          {"id": "recoverHead", "component": "Text", "text": "**Lost every device?**", "markdown": true},
           {
             "id": "relay",
             "component": "TextField",
             "variant": "url",
             "placeholder": "Relay",
-            "value": {
-              "@path": "/relay"
-            },
-            "@accessibility": {
-              "label": "Relay"
-            }
+            "value": {"@path": "/relay"},
+            "@accessibility": {"label": "Relay"}
           },
-          {
-            "id": "rkey",
-            "component": "TextField",
-            "placeholder": "Recovery key",
-            "value": {
-              "@path": "/rkey"
-            },
-            "@accessibility": {
-              "label": "Recovery key"
-            }
-          },
-          {
-            "id": "recoverBtn",
-            "component": "Button",
-            "child": "recoverBtnT",
-            "action": {
-              "event": {
-                "name": "recover"
-              }
-            }
-          },
-          {
-            "id": "recoverBtnT",
-            "component": "Text",
-            "text": "Recover with the key"
-          },
-          {
-            "id": "msg",
-            "component": "Text",
-            "text": {
-              "@path": "/msg"
-            },
-            "variant": "caption"
-          }
+          {"id": "rkey", "component": "TextField", "placeholder": "Recovery key", "value": {"@path": "/rkey"}, "@accessibility": {"label": "Recovery key"}},
+          {"id": "recoverBtn", "component": "Button", "child": "recoverBtnT", "action": {"event": {"name": "recover"}}},
+          {"id": "recoverBtnT", "component": "Text", "text": "Recover with the key"},
+          {"id": "msg", "component": "Text", "text": {"@path": "/msg"}, "variant": "caption"}
         ]
       }
     }

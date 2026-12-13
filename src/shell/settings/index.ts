@@ -7,7 +7,6 @@ import { system } from "../sys";
 import { Modes } from "./modes";
 import { QuickActions } from "./quick";
 import { You } from "./you";
-import { AppsList } from "../AppsList";
 
 export { byCategory, search } from "./catalog";
 
@@ -26,7 +25,7 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   language: system("language"),
   ai: system("ai"),
   shortcuts: system("shortcuts"),
-  apps: AppsList,
+  apps: system("applist"),
   features: system("features"),
   lock: system("lock"),
   solo: system("solo"),

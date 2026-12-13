@@ -1,7 +1,8 @@
 # catalog https://utopia.dev/catalog/v1: apps using each
 
-## components ×52
+## components ×55
 ARScene 1
+AppPreview 0
 AudioPlayer 0
 Avatar 503
 Badge 339
@@ -32,6 +33,7 @@ Map 4
 Markdown 22
 Media 12
 Modal 0
+Page 0
 Plot 350
 Plot3D 0
 Progress 329
@@ -41,6 +43,7 @@ Ring 213
 Rive 1
 Row 1040
 Scene3D 0
+Section 0
 Sketch 3
 Skia 1
 Slider 328

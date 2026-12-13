@@ -1,0 +1,75 @@
+// Ask Utopia, the engine behind the `chat` capability (sys/chat.ts): the AI SDK's chat loop on this device, with every answer's tool steps,
+// approvals, brain and meter. Loaded a moment after start-up (the AI SDK is big), not with the app's first load.
+import { Chat } from "@ai-sdk/react";
+import { DirectChatTransport, getToolName, isToolUIPart, lastAssistantMessageIsCompleteWithApprovalResponses, type ChatTransport, type UIMessage } from "ai";
+import { router } from "expo-router";
+import { assistant, asking, lastBrain, reversible, type Changed } from "../utopia/agent";
+import { cloudAlways, cloudSet, probeDevice } from "../utopia/brain";
+import { library, native } from "../utopia/device";
+import { meter, meterText, type Meter } from "../utopia/freehand";
+import { addSpend, spendOf, spendText } from "../utopia/spend";
+import { howToFix } from "./failure";
+import { createRoute, noteTargets, saveNote } from "./saveAnswer";
+import { toast } from "../renderer/ui";
+import { tell } from "./undo";
+import { w } from "./strings/localize";
+
+export { assistant }; // voice.ts asks through here, so the AI SDK has one lazy home (this chunk) instead of a shared chunk that loads at start-up
+/** A fresh assistant per message, so apps installed mid-chat bring their actions; its words pick its tools and its brain. Each answer carries its meter: tokens, cost, time. */
+let cloudNow = false, t0 = 0, saving = "", asked = false; // the Cloud switch (this request goes to your cloud key); the answer being saved as a note; the opening line was sent
+const metered = { messageMetadata: ({ part }: { part: { type: string; totalUsage?: object } }) => part.type === "start" ? ((t0 = Date.now()), undefined) : part.type === "finish" ? { meter: meter(part.totalUsage ?? {}, lastBrain?.where === "cloud" ? library.model() || lastBrain.ai.name : "", Date.now() - t0) } : undefined };
+const transport: ChatTransport<UIMessage> = { sendMessages: (o) => new DirectChatTransport({ agent: assistant({ messages: o.messages, cloud: cloudNow })!, ...(metered as object) }).sendMessages(o as never), reconnectToStream: async () => null };
+const brains = new Map<string, string>(); // answer id → which brain gave it
+const said = (m?: UIMessage) => (m?.parts ?? []).map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+const meterOf = (m: UIMessage) => (m.metadata as { meter?: Meter } | undefined)?.meter;
+const one = <T>(on: unknown, x: T) => (on ? [x] : []);
+const waiting = (m: UIMessage) => m.parts.flatMap((p) => (isToolUIPart(p) && p.state === "approval-requested" ? [p] : []));
+
+const make = () => {
+  const c = new Chat<UIMessage>({ transport, sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
+    onFinish: ({ message }) => { const m = meterOf(message); if (m) addSpend(m); if (lastBrain) brains.set(message.id, lastBrain.label); } });
+  for (const on of ["~registerMessagesCallback", "~registerStatusCallback", "~registerErrorCallback"] as const) c[on](tell); // the screen reads again as it streams
+  return c;
+};
+let chat = make();
+const find = (id: string) => chat.messages.find((m) => m.id === id)!;
+const busy = () => chat.status === "submitted" || chat.status === "streaming";
+
+/** What the screen shows, newest answer first (the composer is above the list). */
+export const view = () => {
+  const msgs = chat.messages, key = !!assistant();
+  return {
+    noKey: one(!key, {}), start: one(key && !msgs.length, {}), thinking: one(busy(), {}), error: chat.error ? [{ text: howToFix(chat.error, true) }] : [],
+    spend: one(msgs.length && spendOf().requests, { text: w("This month on your key: {text}", { text: spendText(spendOf()) }) }),
+    cloud: one(cloudSet() && !cloudAlways(), { label: cloudNow ? "Use this device's AI" : "Use your cloud AI for this", variant: cloudNow ? "primary" : "borderless" }),
+    rows: msgs.map((m, i) => ({
+      id: m.id, mine: one(m.role === "user" && said(m), { said: said(m) }), theirs: one(m.role !== "user" && said(m), { id: m.id, said: said(m) }),
+      steps: m.parts.flatMap((p, j) => {
+        if (!isToolUIPart(p)) return [];
+        const name = getToolName(p).replace(/_/g, " "), out = p.state === "output-available" ? (p.output as Changed | string) : null, n = waiting(m).length;
+        return [p.state === "approval-requested"
+          ? { ask: [{ id: p.approval.id, text: asking(getToolName(p), p.input), note: { undo: w("You can undo this."), away: w("This can't be undone here."), outside: w("This changes an outside service: undoing it means making a change there.") }[reversible(getToolName(p))], many: one(n > 1, { m: m.id, label: w("Allow all {n}", { n }) }) }], text: "", undo: [] }
+          : { ask: [], text: p.state === "output-error" ? w("{name} failed", { name }) : p.state === "output-denied" ? w("{name} skipped", { name }) : typeof out === "object" && out ? out.text : w("Used {name}", { name }), undo: one(typeof out === "object" && out?.undo, { m: m.id, j }) }];
+      }),
+      brain: m.role === "assistant" && brains.get(m.id) ? [{ text: brains.get(m.id) }] : [], meter: meterOf(m) ? [{ text: meterText(meterOf(m)!) }] : [],
+      actions: one(m.role === "assistant" && said(m), { m: m.id, prev: said(msgs[i - 1]) }),
+    })).reverse(),
+    saveTo: one(saving, { targets: noteTargets(said(find(saving))).map((x) => ({ m: saving, app: x.app.utopia.id, key: x.key, title: x.app.name, sub: x.key, icon: x.app.utopia.icon ?? "", label: w("Save to {name} {key}", { name: x.app.name, key: x.key }) })), none: one(!noteTargets(said(find(saving))).length, {}) }),
+  };
+};
+
+export const send = async (text: string) => { if (text.trim() && !busy() && assistant()) await chat.sendMessage({ text: text.trim() }); };
+/** A new visit: nothing of the last one, then the line typed on Home (`/chat?q=`) goes straight on, once. */
+export const open = (q?: string) => { chat = make(); saving = ""; cloudNow = false; asked = false; void probeDevice().then(tell); if (q) void start(q); };
+const start = async (q: string) => { if (asked || !assistant()) return; asked = true; await send(q); };
+export const act = {
+  approve: (id: string, approved: boolean) => void chat.addToolApprovalResponse({ id, approved }),
+  allow: (m: string) => waiting(find(m)).forEach((p) => void chat.addToolApprovalResponse({ id: p.approval.id, approved: true })),
+  undo: (m: string, j: number) => { const p = find(m).parts[j]; if (isToolUIPart(p) && p.state === "output-available") [(p.output as Changed).undo ?? []].flat().forEach((u) => library.restore(u.app, u.at)); },
+  cloud: () => void (cloudNow = !cloudNow),
+  dictate: async () => { const heard = String((await native("dictate", undefined)) ?? ""); if (heard) await send(heard); },
+  speak: (m: string) => void native("speak", said(find(m))),
+  make: (m: string, prev: string) => router.push(createRoute(prev, said(find(m)))),
+  saving: (m: string) => void (saving = m),
+  save: (app: string, key: string) => { const a = library.get(app); if (a) toast(w("Saved to {p1}", { p1: saveNote(a, key, said(find(saving))) })); saving = ""; },
+};

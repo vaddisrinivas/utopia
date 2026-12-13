@@ -1,53 +1,61 @@
 {
+ "spec": "2",
  "name": "Draw Gallery",
  "description": "One of each drawing block: SVG, Vega-Lite chart, Skia, Rive, animation and picture export.",
  "utopia": {
-  "v": 1,
   "id": "draw-gallery",
   "icon": "🎨",
   "color": "#6366f1",
   "category": "Tools",
-  "permissions": [
-   "web"
-  ],
-  "hosts": [
-   "cdn.rive.app"
-  ],
+  "permissions": {
+   "grants": [
+    "web"
+   ],
+   "hosts": [
+    "cdn.rive.app"
+   ]
+  },
   "actions": {
    "add": [
     {
-     "inc": "/n",
+     "op": "increment",
+     "path": "/n",
      "by": 1
     }
    ],
    "reset": [
     {
-     "set": "/n",
-     "to": 1
+     "op": "add",
+     "path": "/n",
+     "value": 1
     }
    ],
    "tap": [
     {
-     "set": "/tap/x",
-     "to": {
+     "op": "add",
+     "path": "/tap/x",
+     "value": {
       "@path": "/$event/x"
      }
     },
     {
-     "set": "/tap/y",
-     "to": {
+     "op": "add",
+     "path": "/tap/y",
+     "value": {
       "@path": "/$event/y"
      }
     }
    ],
    "riveDone": [
     {
-     "toast": "Rive says done"
+     "op": "toast",
+     "message": "Rive says done"
     }
    ],
    "make": [
     {
-     "native": "picture",
+     "op": "native",
+     "name": "picture",
      "args": {
       "width": 480,
       "height": 240,

@@ -23,7 +23,7 @@ import { codeBits, codeLevel } from "../../utopia/devicekeys";
 import { newCode } from "../../utopia/sync";
 import { command } from "../commands";
 import app from "../../../apps/system/storage.utopia.json";
-import { seeded, type Sys } from "./kit";
+import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { ago, locale, t } from "../strings";
@@ -102,121 +102,115 @@ const saveClient = (text: string | null) => {
  * Settings › Storage: this device, all your devices (encrypted sync), your Google account, or a folder. One place at a time.
  * With `only` (the welcome's pair step) it is just the "All your devices" panel.
  */
-export const storage: Sys = {
-  get app() {
-    const now = inUse(), c = library.syncConfig(), d = dav();
-    const relay = c && c.relay !== "google" ? c.relay : usual(); // "google": Your Google account's own panel
-    return seeded(app, {
-      pick: now.mode, relay, code: c?.code ?? library.vaultCode(),
-      routes: library.routes().join(", "), addrs: library.peers.manual().join(", "),
-      dav: d && !d.connector ? d.url.replace("://", `://${d.user ? `${d.user}:${d.pass}@` : ""}`) : "",
-      more: drimeOn() || !!d, rmore: relay !== usual(), gmore: !!myGoogleClient(),
-      fstate: library.folderAt() ? "" : w("Not connected"), rstate: library.syncedAt() ? "" : w("Not set up"), // "last synced" is said once, in the In use line
-      gstate: "",
-    });
-  },
+provide("storage", "Where your data lives: what is in use, the folder, Google Drive or Drime, nearby pairing, your Google account and its sync code; /storage?only=relay is just the pair step", (p) => {
+  const name = folderName(), drive = driveOn(), drime = drimeOn(), id = googleClientId(), mine = myGoogleClient(), on = onGoogle();
+  return {
+    whole: one(!p?.only), only: one(p?.only),
+    inUse: inUse().text, kept: keptText(),
+    folderSub: t("storage.folderSub"), readable: readable(),
+    choose: name && !drive && !drime ? w("Change folder") : w("Choose folder"),
+    folder: name ? [{ name, forget: drive ? w("Disconnect Google Drive") : drime ? w("Disconnect Drime") : w("Forget the folder") }] : [],
+    drive: { label: drive ? w("Google Drive connected") : w("Connect Google Drive"), ready: web && !!id && !drive },
+    driveNote: one(!drive, { text: !web ? w("Google Drive sign-in works on the web for now.") : !id ? w("Google Drive needs your Google client: add it under Your Google account.") : w("A folder named Utopia: Utopia sees only its own files.") }),
+    drime: one(!drime && !web),
+    drimeNote: one(drime || web, { text: drime ? w("Drime connected. Utopia keeps its files in a folder named Utopia in your Drime.") : w("Drime works in the phone app: Drime lets browsers reach it only from its own site.") }),
+    warn: warnings(),
+    radios: one(radios, { near: library.nearbyOn() }), unpaired: one(radios && !library.syncConfig()),
+    hasClient: !!id, noClient: one(!id), withClient: one(id),
+    mine: one(mine, { sub: mine && `${mine.client_id.slice(0, 12)}… · ${mine.type}` }), notMine: one(!mine, { hint: web ? w("Your Google web client JSON (Google Cloud › Credentials › Download JSON)") : w("Your Google iOS client id (bundle id {id}), or its JSON", { id: BRAND.id }) }),
+    signedOut: one(!on && !locked), locked: one(!on && locked), web: one(web),
+    signedIn: one(on, { sub: `${on ? library.vaultCode() : ""} · ${w("Write it down: if you lose every device, it opens your data on a new one")}`, pair: on ? `utopia-sync:${JSON.stringify({ relay: "google", code: library.vaultCode() })}` : "" }),
+  };
+}, {
   reset: () => void (locked = false),
   warm: async () => {
     radios = !!(await radio());
     if (web) await keepStorage().then(storageState).then((x) => void (kept.text = `${x.persistent ? w("Kept: the browser won't delete it when space runs low.") : w("Not guaranteed: the browser may delete it when space runs low or after a long time away.")}${x.used != null ? ` ${x.quota ? w("{used} used of {quota}.", { used: mb(x.used), quota: mb(x.quota) }) : w("{used} used.", { used: mb(x.used) })}` : ""}`));
   },
-  state: (p) => {
-    const name = folderName(), drive = driveOn(), drime = drimeOn(), id = googleClientId(), mine = myGoogleClient(), on = onGoogle();
-    return {
-      whole: one(!p?.only), only: one(p?.only),
-      inUse: inUse().text, kept: keptText(),
-      folderSub: t("storage.folderSub"), readable: readable(),
-      choose: name && !drive && !drime ? w("Change folder") : w("Choose folder"),
-      folder: name ? [{ name, forget: drive ? w("Disconnect Google Drive") : drime ? w("Disconnect Drime") : w("Forget the folder") }] : [],
-      drive: { label: drive ? w("Google Drive connected") : w("Connect Google Drive"), ready: web && !!id && !drive },
-      driveNote: one(!drive, { text: !web ? w("Google Drive sign-in works on the web for now.") : !id ? w("Google Drive needs your Google client: add it under Your Google account.") : w("A folder named Utopia: Utopia sees only its own files.") }),
-      drime: one(!drime && !web),
-      drimeNote: one(drime || web, { text: drime ? w("Drime connected. Utopia keeps its files in a folder named Utopia in your Drime.") : w("Drime works in the phone app: Drime lets browsers reach it only from its own site.") }),
-      warn: warnings(),
-      radios: one(radios, { near: library.nearbyOn() }), unpaired: one(radios && !library.syncConfig()),
-      hasClient: !!id, noClient: one(!id), withClient: one(id),
-      mine: one(mine, { sub: mine && `${mine.client_id.slice(0, 12)}… · ${mine.type}` }), notMine: one(!mine, { hint: web ? w("Your Google web client JSON (Google Cloud › Credentials › Download JSON)") : w("Your Google iOS client id (bundle id {id}), or its JSON", { id: BRAND.id }) }),
-      signedOut: one(!on && !locked), locked: one(!on && locked), web: one(web),
-      signedIn: one(on, { sub: `${on ? library.vaultCode() : ""} · ${w("Write it down: if you lose every device, it opens your data on a new one")}`, pair: on ? `utopia-sync:${JSON.stringify({ relay: "google", code: library.vaultCode() })}` : "" }),
-    };
-  },
-  ops: {
-    device: async () => (library.setSync(null), void (await command("storage_local"))),
-    pickFolder: () => into(() => pickFolder().then(() => (forgetDrive(), forgetDrime()))),
-    drive: () => signIn(() => connectDrive(googleClientId()).then(() => forgetDrime())),
-    drime: (a) => signIn(() => connectDrime(String(a.token ?? "")).then(() => (forgetDrive(), setSecret("dav", "")))),
-    dav: (a) => {
-      const text = s(a.url);
-      try {
-        const u = new URL(text), user = decodeURIComponent(u.username), pass = decodeURIComponent(u.password);
-        u.username = u.password = "";
-        setSecret("dav", JSON.stringify({ url: u.href, user, pass }));
-      } catch {
-        setSecret("dav", "");
-        return text ? w("✗ That isn't a web address") : w(w("Not connected"));
-      }
-      forgetDrive();
-      forgetDrime();
-      return folderNow();
-    },
-    /** Any HTTP storage: a connector's JSON (S3, WebDAV, your own server: docs/guide/storage.md) and the account's key ("user:secret" for AWS). */
-    connector: (a) => {
-      let c: Connector;
-      try { c = JSON.parse(s(a.json)); } catch { return w("✗ That isn't JSON"); }
-      const bad = connectorProblems(c)[0] ?? (c.base === "ask" ? w("write the storage's address in base") : !["list", "get", "put"].every((o) => c.ops[o]) ? w("it needs list, get and put ops") : "");
-      if (bad) return `✗ ${bad}`;
-      const k = s(a.key), i = k.indexOf(":"), split = c.auth.type === "basic" && i > 0;
-      setSecret("dav", JSON.stringify({ url: c.base, user: split ? k.slice(0, i) : "", pass: split ? k.slice(i + 1) : k, connector: c } satisfies DavSecret));
-      forgetDrive();
-      forgetDrime();
-      return folderNow();
-    },
-    /** The order sync tries its routes, and the addresses of your devices to try ("host:port", a Tailscale name works). Empty: the default order. */
-    routes: (a) => {
-      library.setRoutes(s(a.routes));
-      library.peers.setManual(s(a.addrs).split(/[\s,]+/).filter(Boolean));
-      return `✓ ${w("Sync tries: {routes}", { routes: library.routes().join(" → ") })}`;
-    },
-    folderSync: folderNow,
-    /** Keep files readable (not sealed): the next round moves what is in the folder. */
-    readable: () => (setReadable(!readable()), folderNow().then(() => undefined)),
-    forget: () => forgetFolder().then(() => w(w("Not connected"))),
-    newCode: () => newCode(),
-    /** One place at a time: the relay in, a folder out. Empty fields turn sync off. */
-    relaySync: async (a) => {
-      const relay = s(a.relay), code = s(a.code);
-      if (!relay || !code) return (await command("sync_off"), w("Sync off"));
-      library.setSync({ relay, code });
-      void startNearby(); // its tag comes from the code
-      forgetDrive();
-      void forgetFolder();
-      const weak = codeLevel(code) === "weak" ? ` · ${w("This sync code is easy to guess (about {bits} bits). Anyone who guesses it can read your synced data. Use Make a code, or a long phrase.", { bits: codeBits(code) })}` : ""; // a typed code only warns: a pairing link is never refused
-      try {
-        await library.sync();
-        tell();
-        return synced() + weak;
-      } catch (e) {
-        return fail(e) + weak;
-      }
-    },
-    pair: (a) => `utopia-sync:${JSON.stringify({ relay: s(a.relay), code: s(a.code) })}`,
-    nearby: async (a) => void (await command("nearby", { on: !!a.on })),
-    /** A new device waits for one of yours; the code it gets goes back into the field. */
-    pairNearby: async (a) => {
-      const r = await command("pair_device"), ok = r.ok && !!library.syncConfig();
-      if (ok) tell();
-      return { code: library.syncConfig()?.code ?? s(a.code), text: !r.ok ? `✗ ${r.text}` : ok ? `✓ ${r.text}` : r.text };
-    },
-    scan: () => router.push("/scan"),
-    join: (a) => library.join(String(a.link ?? "")).then((c) => (tell(), router.push({ pathname: "/app/[id]", params: { id: c.app } }), ""), fail), // a failure shows by Sync now, as before
-    signIn: () => google(async () => (await signInGoogle(googleClientId()), useCode(library.vaultCode()))),
-    unlock: () => google(async () => { const c = await unlockWithPasskey(); return c ? useCode(c) : w("No passkey answered: type the sync code from your other device."); }),
-    useCode: (a) => google(() => useCode(s(a.code))),
-    googleSync: () => google(() => useCode(library.vaultCode())),
-    passkey: () => google(async () => ((await lockWithPasskey(library.vaultCode())) ? w("✓ Your passkey unlocks your data on your other devices now") : w("This browser or passkey can't do that (no PRF): your sync code still works everywhere."))),
-    signOut: async () => { const r = await command("sign_out_google"); return r.ok ? w("Signed out. Your data stays in your Google account and on this device.") : `✗ ${r.text}`; },
-    client: (a) => saveClient(s(a.text)),
-    clientFile: () => pickText().then(saveClient),
-    clientDrop: () => setGoogleClient(null),
-  },
-};
+});
+ops("storage", {
+  device: ["Keep your data on this device only: sync off", "", async () => (library.setSync(null), void (await command("storage_local")))],
+  pickFolder: ["Choose a folder to sync into; returns a status line", "", () => into(() => pickFolder().then(() => (forgetDrive(), forgetDrime()))), "string"],
+  drive: ["Sign in to Google Drive and sync into it; returns {ok, text}", "", () => signIn(() => connectDrive(googleClientId()).then(() => forgetDrime())), "object"],
+  drime: ["Connect Drime with a token and sync into it; returns {ok, text}", "token:string", (a) => signIn(() => connectDrime(String(a.token ?? "")).then(() => (forgetDrive(), setSecret("dav", "")))), "object"],
+  dav: ["Sync into a WebDAV address (user:pass@host allowed); empty disconnects; returns a status line", "url:string", (a) => {
+    const text = s(a.url);
+    try {
+      const u = new URL(text), user = decodeURIComponent(u.username), pass = decodeURIComponent(u.password);
+      u.username = u.password = "";
+      setSecret("dav", JSON.stringify({ url: u.href, user, pass }));
+    } catch {
+      setSecret("dav", "");
+      return text ? w("✗ That isn't a web address") : w(w("Not connected"));
+    }
+    forgetDrive();
+    forgetDrime();
+    return folderNow();
+  }, "string"],
+  connector: ["Any HTTP storage: a connector's JSON (S3, WebDAV, your own server) and the account's key (user:secret for AWS); returns a status line", "json:string key:string", (a) => {
+    let c: Connector;
+    try { c = JSON.parse(s(a.json)); } catch { return w("✗ That isn't JSON"); }
+    const bad = connectorProblems(c)[0] ?? (c.base === "ask" ? w("write the storage's address in base") : !["list", "get", "put"].every((o) => c.ops[o]) ? w("it needs list, get and put ops") : "");
+    if (bad) return `✗ ${bad}`;
+    const k = s(a.key), i = k.indexOf(":"), split = c.auth.type === "basic" && i > 0;
+    setSecret("dav", JSON.stringify({ url: c.base, user: split ? k.slice(0, i) : "", pass: split ? k.slice(i + 1) : k, connector: c } satisfies DavSecret));
+    forgetDrive();
+    forgetDrime();
+    return folderNow();
+  }, "string"],
+  routes: ["The order sync tries its routes and the addresses of your devices to try (host:port; empty: the default order)", "routes:string addrs:string", (a) => {
+    library.setRoutes(s(a.routes));
+    library.peers.setManual(s(a.addrs).split(/[\s,]+/).filter(Boolean));
+    return `✓ ${w("Sync tries: {routes}", { routes: library.routes().join(" → ") })}`;
+  }, "string"],
+  folderSync: ["Sync with the folder now; returns a status line", "", folderNow, "string"],
+  readable: ["Keep files readable (not sealed), or seal them again", "", () => (setReadable(!readable()), folderNow().then(() => undefined))],
+  forget: ["Forget the folder", "", () => forgetFolder().then(() => w(w("Not connected"))), "string"],
+  newCode: ["Make a new sync code", "", () => newCode(), "string"],
+  relaySync: ["Sync through a relay under a code (one place at a time); empty fields turn sync off; returns a status line", "relay:string code:string", async (a) => {
+    const relay = s(a.relay), code = s(a.code);
+    if (!relay || !code) return (await command("sync_off"), w("Sync off"));
+    library.setSync({ relay, code });
+    void startNearby(); // its tag comes from the code
+    forgetDrive();
+    void forgetFolder();
+    const weak = codeLevel(code) === "weak" ? ` · ${w("This sync code is easy to guess (about {bits} bits). Anyone who guesses it can read your synced data. Use Make a code, or a long phrase.", { bits: codeBits(code) })}` : ""; // a typed code only warns: a pairing link is never refused
+    try {
+      await library.sync();
+      tell();
+      return synced() + weak;
+    } catch (e) {
+      return fail(e) + weak;
+    }
+  }, "string"],
+  pair: ["The pairing link for a relay and code", "relay:string code:string", (a) => `utopia-sync:${JSON.stringify({ relay: s(a.relay), code: s(a.code) })}`, "string"],
+  nearby: ["Find other devices nearby, or stop", "on:boolean", async (a) => void (await command("nearby", { on: !!a.on }))],
+  pairNearby: ["Wait for one of your devices to pair; returns {code, text}", "code?:string", async (a) => {
+    const r = await command("pair_device"), ok = r.ok && !!library.syncConfig();
+    if (ok) tell();
+    return { code: library.syncConfig()?.code ?? s(a.code), text: !r.ok ? `✗ ${r.text}` : ok ? `✓ ${r.text}` : r.text };
+  }, "object"],
+  scan: ["Open the QR scanner", "", () => router.push("/scan")],
+  join: ["Join a sync from a pairing link, then open its app; returns an error line if it fails", "link:string", (a) => library.join(String(a.link ?? "")).then((c) => (tell(), router.push({ pathname: "/app/[id]", params: { id: c.app } }), ""), fail), "string"],
+  signIn: ["Sign in to your Google account and sync with it; returns a status line", "", () => google(async () => (await signInGoogle(googleClientId()), useCode(library.vaultCode()))), "string"],
+  unlock: ["Unlock your Google account's data with a passkey", "", () => google(async () => { const c = await unlockWithPasskey(); return c ? useCode(c) : w("No passkey answered: type the sync code from your other device."); }), "string"],
+  useCode: ["Unlock your Google account's data with the sync code of your other devices", "code:string", (a) => google(() => useCode(s(a.code))), "string"],
+  googleSync: ["Sync with your Google account now", "", () => google(() => useCode(library.vaultCode())), "string"],
+  passkey: ["Lock your Google account's data with a passkey", "", () => google(async () => ((await lockWithPasskey(library.vaultCode())) ? w("✓ Your passkey unlocks your data on your other devices now") : w("This browser or passkey can't do that (no PRF): your sync code still works everywhere."))), "string"],
+  signOut: ["Sign out of Google; the data stays in your account and here", "", async () => { const r = await command("sign_out_google"); return r.ok ? w("Signed out. Your data stays in your Google account and on this device.") : `✗ ${r.text}`; }, "string"],
+  client: ["Save your own Google OAuth client (Google Cloud's JSON, pasted)", "text:string", (a) => saveClient(s(a.text)), "boolean"],
+  clientFile: ["Save your own Google OAuth client from a picked file", "", () => pickText().then(saveClient), "boolean"],
+  clientDrop: ["Forget your own Google OAuth client", "", () => setGoogleClient(null)],
+});
+export const storage = system("storage", app, () => {
+  const now = inUse(), c = library.syncConfig(), d = dav();
+  const relay = c && c.relay !== "google" ? c.relay : usual(); // "google": Your Google account's own panel
+  return {
+    pick: now.mode, relay, code: c?.code ?? library.vaultCode(),
+    routes: library.routes().join(", "), addrs: library.peers.manual().join(", "),
+    dav: d && !d.connector ? d.url.replace("://", `://${d.user ? `${d.user}:${d.pass}@` : ""}`) : "",
+    more: drimeOn() || !!d, rmore: relay !== usual(), gmore: !!myGoogleClient(),
+    fstate: library.folderAt() ? "" : w("Not connected"), rstate: library.syncedAt() ? "" : w("Not set up"), // "last synced" is said once, in the In use line
+    gstate: "",
+  };
+});

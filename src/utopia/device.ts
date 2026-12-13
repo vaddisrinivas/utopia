@@ -3,6 +3,7 @@ import { isWeb } from "./platform";
 import { forgetLock, isLocked, isSealed, newLock, sealWith, snapLocks, takeLocks, toStore, unlock, unseal, view } from "./applock";
 import type { JsonObject } from "../a2ui";
 import { asksAny, asksMore, breaksFor, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "./package";
+import { v1to2 } from "../../packages/spec/src/v1to2";
 import { forget } from "./perms";
 import { admit, follows, learn, rev, ring, stolen, verify, type Ring, type Signed, type Signature } from "./sign";
 import { filesIn, homeFolders, putFiles, syncFolder, type Snapshot } from "./folder";
@@ -335,7 +336,7 @@ export const library = {
       try {
         if (pkg?.utopia?.id !== id) throw new Error("it came under another app's id");
         same = !!had && rev(had) === rev(pkg);
-        if (!same) admit(parsePackage(pkg) as Signed, pinned || s.signers?.[id] || ""); // throws: broken, tampered, or another publisher
+        if (!same) admit(parsePackage(pkg, false, true) as Signed, pinned || s.signers?.[id] || ""); // throws: broken, tampered, or another publisher
       } catch (e) {
         const name = typeof pkg?.name === "string" ? pkg.name : id, title = `Sync skipped ${name}`, body = (e as Error).message.split("\n")[0].slice(0, 300);
         if (!library.inbox().some((n) => n.app === id && n.title === title && n.body === body)) library.note({ app: id, title, body }); // once, not every sync
@@ -711,7 +712,7 @@ const origin = () => (Platform.OS === "web" ? globalThis.location.origin + (proc
 /** `why`: what History calls the version this replaces (a remix says so); links never carry it. */
 export type Shared = { pkg: UtopiaPackage; data?: JsonObject; why?: string };
 /** `…/open#z<deflated JSON>`: the app, or `{pkg, data}` when sharing data too. */
-export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => `${origin()}/open#z${b64(deflateSync(strToU8(JSON.stringify(data ? { pkg, data } : pkg)), { level: 9 }), true)}`;
+export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => { const file = v1to2(pkg as never); return `${origin()}/open#z${b64(deflateSync(strToU8(JSON.stringify(data ? { pkg: file, data } : file)), { level: 9 }), true)}`; }; // a link carries the spec 2 file
 const tooBig = () => new Error("This link is too big to open");
 /** Inflates a little at a time and stops past 4 MB: a small link can't balloon. */
 const inflateCapped = (z: Uint8Array) => {

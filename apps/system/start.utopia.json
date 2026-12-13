@@ -1,0 +1,640 @@
+{
+  "spec": "2",
+  "name": "Home",
+  "description": "Your apps, what is coming up, and the way to search, ask and make.",
+  "utopia": {
+    "id": "sys-start",
+    "icon": "🏠",
+    "capabilities": [
+      "apps",
+      "folders",
+      "pinnedGames",
+      "feed",
+      "syncStatus",
+      "nav.go",
+      "nav.close",
+      "library.open",
+      "library.pin",
+      "library.unpin",
+      "library.archive",
+      "library.remove",
+      "library.share",
+      "library.move",
+      "library.newFolder",
+      "library.renameFolder",
+      "library.deleteFolder",
+      "library.seen",
+      "games.open"
+    ],
+    "data": {
+      "computed": {
+        "/spring": {
+          "@call": "if",
+          "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/$sys/feed/style"}, "b": "springboard"}}, "then": [{}], "else": []}
+        },
+        "/index": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/$sys/feed/style"}, "b": "index"}}, "then": [{}], "else": []}},
+        "/command": {
+          "@call": "if",
+          "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/$sys/feed/style"}, "b": "command"}}, "then": [{}], "else": []}
+        },
+        "/grid": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/$sys/feed/style"}, "b": "index"}}, "then": [], "else": [{}]}},
+        "/live": {"@call": "filter", "args": {"list": {"@path": "/$sys/apps"}, "where": {"archived": false}}},
+        "/looseAll": {"@call": "filter", "args": {"list": {"@path": "/live"}, "where": {"loose": true}}},
+        "/loose": {"@call": "filter", "args": {"list": {"@path": "/live"}, "where": {"loose": true, "fav": false}}},
+        "/favs": {"@call": "filter", "args": {"list": {"@path": "/$sys/apps"}, "where": {"fav": true, "archived": false}}},
+        "/menuApp": {
+          "@call": "if",
+          "args": {
+            "condition": {"@call": "eq", "args": {"a": {"@path": "/menu/kind"}, "b": "app"}},
+            "then": {"@call": "filter", "args": {"list": {"@path": "/$sys/apps"}, "where": {"id": {"@path": "/menu/id"}}}},
+            "else": []
+          }
+        },
+        "/menuMove": {
+          "@call": "if",
+          "args": {
+            "condition": {"@call": "eq", "args": {"a": {"@path": "/menu/kind"}, "b": "move"}},
+            "then": {"@call": "filter", "args": {"list": {"@path": "/$sys/apps"}, "where": {"id": {"@path": "/menu/id"}}}},
+            "else": []
+          }
+        },
+        "/menuOut": {"@call": "filter", "args": {"list": {"@path": "/menuMove"}, "where": {"loose": false}}},
+        "/menuFolder": {
+          "@call": "if",
+          "args": {
+            "condition": {"@call": "eq", "args": {"a": {"@path": "/menu/kind"}, "b": "folder"}},
+            "then": {"@call": "filter", "args": {"list": {"@path": "/$sys/folders"}, "where": {"id": {"@path": "/menu/id"}}}},
+            "else": []
+          }
+        },
+        "/menuOwn": {"@call": "filter", "args": {"list": {"@path": "/menuFolder"}, "where": {"tools": false}}},
+        "/myFolders": {"@call": "filter", "args": {"list": {"@path": "/$sys/folders"}, "where": {"tools": false}}},
+        "/asking": {"@call": "if", "args": {"condition": {"@path": "/menu/ask"}, "then": [{}], "else": []}},
+        "/notAsking": {"@call": "if", "args": {"condition": {"@path": "/menu/ask"}, "then": [], "else": [{}]}},
+        "/widgets": {"@call": "take", "args": {"list": {"@path": "/$sys/feed/widgets"}, "n": 2}},
+        "/soonShown": {
+          "@call": "if",
+          "args": {
+            "condition": {"@call": "eq", "args": {"a": {"@path": "/$sys/feed/style"}, "b": "command"}},
+            "then": [],
+            "else": {
+              "@call": "if",
+              "args": {
+                "condition": {"@call": "eq", "args": {"a": {"@path": "/$sys/feed/style"}, "b": "springboard"}},
+                "then": {"@call": "take", "args": {"list": {"@path": "/$sys/feed/soon"}, "n": 1}},
+                "else": {"@path": "/$sys/feed/soon"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "open": [{"op": "native", "name": "sys.library.open", "args": {"id": {"@path": "/$event/id"}}}],
+      "backTo": [{"op": "native", "name": "sys.nav.close", "args": {"to": {"@path": "/$event/to"}}}],
+      "nav": [{"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}],
+      "hold": [
+        {"op": "add", "path": "/menu/kind", "value": "app"},
+        {"op": "add", "path": "/menu/id", "value": {"@path": "/$event/id"}},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "add", "path": "/menu/on", "value": true}
+      ],
+      "folder": [
+        {"op": "add", "path": "/menu/kind", "value": "folder"},
+        {"op": "add", "path": "/menu/id", "value": {"@path": "/$event/id"}},
+        {"op": "add", "path": "/menu/on", "value": true}
+      ],
+      "close": [{"op": "add", "path": "/menu/on", "value": false}, {"op": "add", "path": "/menu/ask", "value": false}],
+      "menuOpen": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.open", "args": {"id": {"@path": "/$event/id"}}}
+      ],
+      "settings": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}
+      ],
+      "pin": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {
+          "op": "if",
+          "when": {"@path": "/$event/pinned"},
+          "then": [{"op": "native", "name": "sys.library.unpin", "args": {"id": {"@path": "/$event/id"}}}],
+          "else": [{"op": "native", "name": "sys.library.pin", "args": {"id": {"@path": "/$event/id"}}}]
+        }
+      ],
+      "archive": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.archive", "args": {"id": {"@path": "/$event/id"}, "on": true}}
+      ],
+      "share": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.share", "args": {"id": {"@path": "/$event/id"}}}
+      ],
+      "move": [{"op": "add", "path": "/menu/kind", "value": "move"}],
+      "ask": [{"op": "add", "path": "/menu/ask", "value": true}],
+      "remove": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.remove", "args": {"id": {"@path": "/$event/id"}}}
+      ],
+      "into": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.move", "args": {"id": {"@path": "/menu/id"}, "folder": {"@path": "/$event/id"}}}
+      ],
+      "outof": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.move", "args": {"id": {"@path": "/menu/id"}}}
+      ],
+      "newFolder": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.newFolder", "args": {"name": {"@path": "/name"}, "id": {"@path": "/menu/id"}}},
+        {"op": "add", "path": "/name", "value": ""}
+      ],
+      "rename": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.renameFolder", "args": {"id": {"@path": "/menu/id"}, "name": {"@path": "/name"}}},
+        {"op": "add", "path": "/name", "value": ""}
+      ],
+      "delFolder": [
+        {"op": "add", "path": "/menu/on", "value": false},
+        {"op": "add", "path": "/menu/ask", "value": false},
+        {"op": "native", "name": "sys.library.deleteFolder", "args": {"id": {"@path": "/$event/id"}}}
+      ],
+      "play": [{"op": "native", "name": "sys.games.open", "args": {"key": {"@path": "/$event/key"}}}],
+      "seen": [{"op": "native", "name": "sys.library.seen", "args": {"since": {"@path": "/$event/since"}}}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "main",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"menu": {"on": false, "kind": "app", "id": "", "ask": false}, "name": ""},
+        "components": [
+          {
+            "id": "root",
+            "component": "Page",
+            "children": [
+              "menu",
+              "head",
+              "searchBtn",
+              "cmdTitle",
+              "backRow",
+              "away",
+              "parkedList",
+              "cardsList",
+              "spring",
+              "soonSec",
+              "favsSec",
+              "indexAll",
+              "recentSec",
+              "gridAll",
+              "tail"
+            ]
+          },
+          {"id": "head", "component": "Column", "children": ["headText", "headBtns"]},
+          {"id": "headText", "component": "Column", "children": ["day", "dayNote", "syncBtn"]},
+          {"id": "day", "component": "Text", "text": {"@path": "/$sys/feed/day"}, "variant": "h2"},
+          {
+            "id": "dayNote",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "${/$sys/feed/today} things today · ${/$sys/feed/news} new"}},
+            "variant": "caption"
+          },
+          {
+            "id": "syncBtn",
+            "component": "Button",
+            "child": "syncRow",
+            "action": {"event": {"name": "nav", "context": {"to": {"@path": "/$sys/syncStatus/to"}}}},
+            "variant": "borderless",
+            "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Sync: ${/$sys/syncStatus/label}"}}}
+          },
+          {"id": "syncRow", "component": "Row", "align": "center", "children": ["syncG", "syncT"]},
+          {
+            "id": "syncG",
+            "component": "Glyph",
+            "name": {"@path": "/$sys/syncStatus/icon"},
+            "size": 16,
+            "color": {"@path": "/$sys/syncStatus/tone"},
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "syncT", "component": "Text", "text": {"@path": "/$sys/syncStatus/label"}, "variant": "caption"},
+          {
+            "id": "inboxBtn",
+            "component": "Button",
+            "child": "inboxBtnG",
+            "action": {"event": {"name": "nav", "context": {"to": "/inbox"}}},
+            "variant": "borderless",
+            "@accessibility": {"label": "Inbox"}
+          },
+          {
+            "id": "inboxBtnG",
+            "component": "Glyph",
+            "name": {
+              "@call": "if",
+              "args": {
+                "condition": {"@call": "gt", "args": {"a": {"@path": "/$sys/feed/news"}, "b": 0}},
+                "then": "notifications-active",
+                "else": "notifications-none"
+              }
+            },
+            "size": 22,
+            "@accessibility": {"hidden": true}
+          },
+          {
+            "id": "carBtn",
+            "component": "Button",
+            "child": "carBtnG",
+            "action": {"event": {"name": "nav", "context": {"to": "/backseat"}}},
+            "variant": "borderless",
+            "@accessibility": {"label": "Back seat"}
+          },
+          {"id": "carBtnG", "component": "Glyph", "name": "directions-car", "size": 22, "@accessibility": {"hidden": true}},
+          {
+            "id": "setBtn",
+            "component": "Button",
+            "child": "setBtnG",
+            "action": {"event": {"name": "nav", "context": {"to": "/settings"}}},
+            "variant": "borderless",
+            "@accessibility": {"label": "Settings"}
+          },
+          {"id": "setBtnG", "component": "Glyph", "name": "settings", "size": 22, "@accessibility": {"hidden": true}},
+          {
+            "id": "searchBtn",
+            "component": "Button",
+            "child": "searchRow",
+            "action": {"event": {"name": "nav", "context": {"to": "/find"}}},
+            "@accessibility": {"label": "Search your apps, get one, ask Utopia, or make an app"}
+          },
+          {"id": "searchRow", "component": "Row", "align": "center", "children": ["searchG", "searchT"]},
+          {"id": "searchG", "component": "Glyph", "name": "search", "size": 20, "@accessibility": {"hidden": true}},
+          {"id": "searchT", "component": "Text", "text": "Search your apps, get one, ask Utopia, or make an app"},
+          {"id": "cmdTitle", "component": "Column", "children": {"componentId": "cmdText", "path": "/command"}},
+          {"id": "cmdText", "component": "Text", "text": "What do you want to do?", "variant": "h2"},
+          {"id": "backRow", "component": "Column", "children": {"componentId": "backBtn", "path": "/$sys/feed/back"}},
+          {
+            "id": "backBtn",
+            "component": "Button",
+            "child": "backT",
+            "action": {"event": {"name": "backTo", "context": {"to": {"@call": "concat", "args": {"values": ["/app/", {"@path": "id"}]}}}}},
+            "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Back to ${name}"}}}
+          },
+          {"id": "backT", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Back to ${name}"}}},
+          {"id": "away", "component": "Column", "children": {"componentId": "awayBtn", "path": "/$sys/feed/away"}},
+          {
+            "id": "awayBtn",
+            "component": "Button",
+            "child": "awayRow",
+            "action": {"event": {"name": "seen", "context": {"since": {"@path": "since"}}}},
+            "variant": "borderless",
+            "@accessibility": {"label": "Since you were away: hide"}
+          },
+          {"id": "awayRow", "component": "Row", "align": "center", "children": ["awayG", "awayCol", "awayHide"]},
+          {"id": "awayG", "component": "Glyph", "name": "history", "size": 18, "@accessibility": {"hidden": true}},
+          {"id": "awayCol", "component": "Column", "weight": 1, "children": ["awayT1", "awayT2"]},
+          {"id": "awayT1", "component": "Text", "text": "Since you were away"},
+          {"id": "awayT2", "component": "Text", "text": {"@path": "text"}, "variant": "caption"},
+          {"id": "awayHide", "component": "Text", "text": "Hide", "variant": "caption"},
+          {"id": "parkedList", "component": "Column", "children": {"componentId": "parkedBtn", "path": "/$sys/feed/parked"}},
+          {
+            "id": "parkedBtn",
+            "component": "Button",
+            "child": "parkedCol",
+            "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "parkedCol", "component": "Column", "children": ["parkedT", "parkedN"]},
+          {"id": "parkedT", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Parked: ${name}"}}},
+          {"id": "parkedN", "component": "Text", "text": {"@path": "note"}, "variant": "caption"},
+          {"id": "cardsList", "component": "Column", "children": {"componentId": "cardBtn", "path": "/$sys/feed/cards"}},
+          {
+            "id": "cardBtn",
+            "component": "Button",
+            "child": "cardCol",
+            "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "cardCol", "component": "Column", "children": ["cardT", "cardL"]},
+          {"id": "cardT", "component": "Text", "text": {"@path": "title"}, "variant": "caption"},
+          {"id": "cardL", "component": "Text", "text": {"@path": "line"}},
+          {"id": "spring", "component": "Column", "children": {"componentId": "springBody", "path": "/spring"}},
+          {"id": "springBody", "component": "List", "direction": "horizontal", "children": {"componentId": "widgetBtn", "path": "/widgets"}},
+          {
+            "id": "widgetBtn",
+            "component": "Button",
+            "child": "widgetStat",
+            "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
+            "width": 150,
+            "@accessibility": {"label": {"@call": "formatString", "args": {"value": "${name}: ${value} ${label}"}}}
+          },
+          {"id": "widgetStat", "component": "Stat", "label": {"@path": "name"}, "value": {"@path": "value"}, "caption": {"@path": "label"}},
+          {"id": "soonSec", "component": "Section", "title": "Coming up", "children": ["soonList"]},
+          {"id": "soonList", "component": "Column", "children": {"componentId": "soonBtn", "path": "/soonShown"}},
+          {
+            "id": "soonBtn",
+            "component": "Button",
+            "child": "soonCol",
+            "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "soonCol", "component": "Column", "children": ["soonT", "soonN"]},
+          {"id": "soonT", "component": "Text", "text": {"@path": "text"}},
+          {"id": "soonN", "component": "Text", "text": {"@path": "line"}, "variant": "caption"},
+          {"id": "favsSec", "component": "Section", "title": "Pinned", "children": ["favList", "gameList"]},
+          {"id": "favList", "component": "List", "direction": "horizontal", "children": {"componentId": "tile", "path": "/favs"}},
+          {"id": "gameList", "component": "List", "direction": "horizontal", "children": {"componentId": "gameTile", "path": "/$sys/pinnedGames"}},
+          {
+            "id": "gameTile",
+            "component": "Button",
+            "child": "gameCol",
+            "action": {"event": {"name": "play", "context": {"key": {"@path": "key"}}}},
+            "variant": "borderless",
+            "width": 96,
+            "@accessibility": {"label": {"@path": "name"}}
+          },
+          {"id": "gameCol", "component": "Column", "align": "center", "children": ["gameAv", "gameT"]},
+          {
+            "id": "gameAv",
+            "component": "Avatar",
+            "glyph": "sports-esports",
+            "color": {"@path": "accent"},
+            "size": {"@path": "/$sys/feed/icon"},
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "gameT", "component": "Text", "text": {"@path": "name"}, "variant": "caption", "maxLines": 1},
+          {
+            "id": "tile",
+            "component": "Button",
+            "child": "tileCol",
+            "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless",
+            "width": 96,
+            "hold": {"event": {"name": "hold", "context": {"id": {"@path": "id"}}}},
+            "@accessibility": {"label": {"@path": "name"}}
+          },
+          {"id": "tileCol", "component": "Column", "align": "center", "children": ["tileAv", "tileT"]},
+          {
+            "id": "tileAv",
+            "component": "Avatar",
+            "icon": {"@path": "icon"},
+            "glyph": {"@path": "glyph"},
+            "color": {"@path": "color"},
+            "url": {"@path": "url"},
+            "name": {"@path": "name"},
+            "size": {"@path": "/$sys/feed/icon"},
+            "@accessibility": {"hidden": true}
+          },
+          {
+            "id": "tileT",
+            "component": "Text",
+            "text": {"@call": "if", "args": {"condition": {"@path": "/$sys/feed/labels"}, "then": {"@path": "name"}, "else": ""}},
+            "variant": "caption",
+            "maxLines": 1
+          },
+          {
+            "id": "folderTile",
+            "component": "Button",
+            "child": "folderCol",
+            "action": {"event": {"name": "folder", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless",
+            "width": 96,
+            "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Folder ${name}"}}}
+          },
+          {"id": "folderCol", "component": "Column", "align": "center", "children": ["folderAv", "folderT"]},
+          {
+            "id": "folderAv",
+            "component": "Avatar",
+            "glyph": "folder",
+            "url": {"@path": "cover"},
+            "name": {"@path": "name"},
+            "size": {"@path": "/$sys/feed/icon"},
+            "@accessibility": {"hidden": true}
+          },
+          {
+            "id": "folderT",
+            "component": "Text",
+            "text": {"@call": "if", "args": {"condition": {"@path": "/$sys/feed/labels"}, "then": {"@path": "name"}, "else": ""}},
+            "variant": "caption",
+            "maxLines": 1
+          },
+          {"id": "indexAll", "component": "Column", "children": {"componentId": "indexBody", "path": "/index"}},
+          {"id": "indexBody", "component": "Section", "title": "All apps", "children": ["indexFolders", "indexList"]},
+          {"id": "indexFolders", "component": "Column", "children": {"componentId": "folderRow", "path": "/$sys/folders"}},
+          {
+            "id": "folderRow",
+            "component": "Button",
+            "child": "folderRowR",
+            "action": {"event": {"name": "folder", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless",
+            "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Folder ${name}"}}}
+          },
+          {"id": "folderRowR", "component": "Row", "align": "center", "children": ["folderRowG", "folderRowT", "folderRowN"]},
+          {"id": "folderRowG", "component": "Glyph", "name": "folder", "size": 24, "@accessibility": {"hidden": true}},
+          {"id": "folderRowT", "component": "Text", "text": {"@path": "name"}, "weight": 1},
+          {"id": "folderRowN", "component": "Text", "text": {"@call": "formatString", "args": {"value": "${count} apps"}}, "variant": "caption"},
+          {"id": "indexList", "component": "Column", "children": {"componentId": "rowBtn", "path": "/looseAll"}},
+          {
+            "id": "rowBtn",
+            "component": "Button",
+            "child": "rowR",
+            "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless",
+            "hold": {"event": {"name": "hold", "context": {"id": {"@path": "id"}}}},
+            "@accessibility": {"label": {"@path": "name"}}
+          },
+          {"id": "rowR", "component": "Row", "align": "center", "children": ["rowAv", "rowT", "rowAgo"]},
+          {
+            "id": "rowAv",
+            "component": "Avatar",
+            "icon": {"@path": "icon"},
+            "glyph": {"@path": "glyph"},
+            "color": {"@path": "color"},
+            "url": {"@path": "url"},
+            "name": {"@path": "name"},
+            "size": 32,
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "rowT", "component": "Text", "text": {"@path": "name"}, "weight": 1},
+          {"id": "rowAgo", "component": "Text", "text": {"@path": "ago"}, "variant": "caption"},
+          {"id": "recentSec", "component": "Column", "children": {"componentId": "recentBody", "path": "/command"}},
+          {"id": "recentBody", "component": "Section", "title": "Recent", "children": ["recentList"]},
+          {"id": "recentList", "component": "Column", "children": {"componentId": "rowBtn", "path": "/$sys/feed/recent"}},
+          {"id": "gridAll", "component": "Column", "children": {"componentId": "gridBody", "path": "/grid"}},
+          {"id": "gridBody", "component": "Column", "children": ["gridFolders", "gridApps"]},
+          {"id": "gridFolders", "component": "List", "direction": "horizontal", "children": {"componentId": "folderTile", "path": "/$sys/folders"}},
+          {"id": "gridApps", "component": "List", "direction": "horizontal", "children": {"componentId": "tile", "path": "/loose"}},
+          {"id": "tail", "component": "List", "direction": "horizontal", "children": ["gamesBtn", "getBtn"]},
+          {
+            "id": "gamesBtn",
+            "component": "Button",
+            "child": "gamesCol",
+            "action": {"event": {"name": "nav", "context": {"to": "/games"}}},
+            "variant": "borderless",
+            "width": 96
+          },
+          {"id": "gamesCol", "component": "Column", "align": "center", "children": ["gamesAv", "gamesT"]},
+          {"id": "gamesAv", "component": "Avatar", "glyph": "sports-esports", "size": {"@path": "/$sys/feed/icon"}, "@accessibility": {"hidden": true}},
+          {"id": "gamesT", "component": "Text", "text": "Games", "variant": "caption"},
+          {
+            "id": "getBtn",
+            "component": "Button",
+            "child": "getCol",
+            "action": {"event": {"name": "nav", "context": {"to": "/discover"}}},
+            "variant": "borderless",
+            "width": 96,
+            "@accessibility": {"label": "Discover"}
+          },
+          {"id": "getCol", "component": "Column", "align": "center", "children": ["getAv", "getT"]},
+          {"id": "getAv", "component": "Avatar", "glyph": "add", "size": {"@path": "/$sys/feed/icon"}, "@accessibility": {"hidden": true}},
+          {"id": "getT", "component": "Text", "text": "Get more", "variant": "caption"},
+          {"id": "menu", "component": "Modal", "open": {"@path": "/menu/on"}, "onClose": {"event": {"name": "close"}}, "content": "menuBody"},
+          {"id": "menuBody", "component": "Column", "children": ["appMenu", "moveMenu", "folderMenu"]},
+          {"id": "appMenu", "component": "Column", "children": {"componentId": "appBody", "path": "/menuApp"}},
+          {
+            "id": "appBody",
+            "component": "Column",
+            "children": ["amName", "amOpen", "amSettings", "amPin", "amMove", "amArchive", "amShare", "amRemove", "amAsk"]
+          },
+          {"id": "amName", "component": "Text", "text": {"@path": "name"}, "variant": "h3"},
+          {
+            "id": "amOpen",
+            "component": "Button",
+            "child": "amOpenT",
+            "action": {"event": {"name": "menuOpen", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "amOpenT", "component": "Text", "text": "Open"},
+          {
+            "id": "amSettings",
+            "component": "Button",
+            "child": "amSettingsT",
+            "action": {"event": {"name": "settings", "context": {"to": {"@call": "concat", "args": {"values": ["/app/", {"@path": "id"}, "/settings"]}}}}},
+            "variant": "borderless"
+          },
+          {"id": "amSettingsT", "component": "Text", "text": "Settings"},
+          {
+            "id": "amPin",
+            "component": "Button",
+            "child": "amPinT",
+            "action": {"event": {"name": "pin", "context": {"id": {"@path": "id"}, "pinned": {"@path": "pinned"}}}},
+            "variant": "borderless"
+          },
+          {"id": "amPinT", "component": "Text", "text": {"@call": "if", "args": {"condition": {"@path": "pinned"}, "then": "Unpin", "else": "Pin"}}},
+          {"id": "amMove", "component": "Button", "child": "amMoveT", "action": {"event": {"name": "move"}}, "variant": "borderless"},
+          {"id": "amMoveT", "component": "Text", "text": "Move to a folder"},
+          {
+            "id": "amArchive",
+            "component": "Button",
+            "child": "amArchiveT",
+            "action": {"event": {"name": "archive", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "amArchiveT", "component": "Text", "text": "Archive"},
+          {
+            "id": "amShare",
+            "component": "Button",
+            "child": "amShareT",
+            "action": {"event": {"name": "share", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "amShareT", "component": "Text", "text": "Share"},
+          {"id": "amRemove", "component": "Column", "children": {"componentId": "amRemoveB", "path": "/notAsking"}},
+          {"id": "amRemoveB", "component": "Button", "child": "amRemoveBT", "action": {"event": {"name": "ask"}}, "variant": "borderless"},
+          {"id": "amRemoveBT", "component": "Text", "text": "Remove"},
+          {"id": "amAsk", "component": "Column", "children": {"componentId": "amAskBody", "path": "/asking"}},
+          {"id": "amAskBody", "component": "Column", "children": ["amAskT", "amAskYes"]},
+          {
+            "id": "amAskT",
+            "component": "Text",
+            "text": {"@call": "formatString", "args": {"value": "Remove ${/menuApp/0/name}? Its data goes too; Undo brings it back."}},
+            "variant": "caption"
+          },
+          {
+            "id": "amAskYes",
+            "component": "Button",
+            "child": "amAskYesT",
+            "action": {"event": {"name": "remove", "context": {"id": {"@path": "/menu/id"}}}},
+            "variant": "danger"
+          },
+          {"id": "amAskYesT", "component": "Text", "text": "Remove"},
+          {"id": "moveMenu", "component": "Column", "children": {"componentId": "moveBody", "path": "/menuMove"}},
+          {"id": "moveBody", "component": "Column", "children": ["mvName", "mvFolders", "mvOut", "mvNew"]},
+          {"id": "mvName", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Move ${name} to…"}}, "variant": "h3"},
+          {"id": "mvFolders", "component": "Column", "children": {"componentId": "mvFolder", "path": "/myFolders"}},
+          {
+            "id": "mvFolder",
+            "component": "Button",
+            "child": "mvFolderT",
+            "action": {"event": {"name": "into", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "mvFolderT", "component": "Text", "text": {"@path": "name"}},
+          {"id": "mvOut", "component": "Column", "children": {"componentId": "mvOutB", "path": "/menuOut"}},
+          {"id": "mvOutB", "component": "Button", "child": "mvOutBT", "action": {"event": {"name": "outof"}}, "variant": "borderless"},
+          {"id": "mvOutBT", "component": "Text", "text": "Out of its folder"},
+          {"id": "mvNew", "component": "Row", "align": "center", "children": ["nameField", "newBtn"]},
+          {
+            "id": "nameField",
+            "component": "TextField",
+            "weight": 1,
+            "placeholder": "New folder name",
+            "value": {"@path": "/name"},
+            "@accessibility": {"label": "Folder name"}
+          },
+          {"id": "newBtn", "component": "Button", "child": "newBtnT", "action": {"event": {"name": "newFolder"}}, "variant": "primary"},
+          {"id": "newBtnT", "component": "Text", "text": "Create"},
+          {"id": "folderMenu", "component": "Column", "children": {"componentId": "folderBody", "path": "/menuFolder"}},
+          {"id": "folderBody", "component": "Column", "children": ["fmName", "fmApps", "fmOwn"]},
+          {"id": "fmName", "component": "Text", "text": {"@path": "name"}, "variant": "h3"},
+          {"id": "fmApps", "component": "Column", "children": {"componentId": "fmApp", "path": "apps"}},
+          {
+            "id": "fmApp",
+            "component": "Button",
+            "child": "fmAppR",
+            "action": {"event": {"name": "menuOpen", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless",
+            "hold": {"event": {"name": "hold", "context": {"id": {"@path": "id"}}}},
+            "@accessibility": {"label": {"@path": "name"}}
+          },
+          {"id": "fmAppR", "component": "Row", "align": "center", "children": ["fmAv", "fmT"]},
+          {
+            "id": "fmAv",
+            "component": "Avatar",
+            "icon": {"@path": "icon"},
+            "glyph": {"@path": "glyph"},
+            "color": {"@path": "color"},
+            "url": {"@path": "url"},
+            "name": {"@path": "name"},
+            "size": 32,
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "fmT", "component": "Text", "text": {"@path": "name"}},
+          {"id": "fmOwn", "component": "Column", "children": {"componentId": "fmOwnBody", "path": "/menuOwn"}},
+          {"id": "fmOwnBody", "component": "Column", "children": ["fmRow", "fmDel"]},
+          {"id": "fmRow", "component": "Row", "align": "center", "children": ["nameField", "renameBtn"]},
+          {"id": "renameBtn", "component": "Button", "child": "renameBtnT", "action": {"event": {"name": "rename"}}, "variant": "primary"},
+          {"id": "renameBtnT", "component": "Text", "text": "Rename"},
+          {
+            "id": "fmDel",
+            "component": "Button",
+            "child": "fmDelT",
+            "action": {"event": {"name": "delFolder", "context": {"id": {"@path": "id"}}}},
+            "variant": "borderless"
+          },
+          {"id": "fmDelT", "component": "Text", "text": "Delete folder"},
+          {"id": "headBtns", "component": "Row", "align": "center", "children": ["inboxBtn", "carBtn", "setBtn"]}
+        ]
+      }
+    }
+  ]
+}

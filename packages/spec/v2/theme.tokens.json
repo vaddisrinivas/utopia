@@ -1,0 +1,261 @@
+{
+  "$description": "Utopia theme tokens (W3C Design Tokens format). src/renderer/theme.ts reads this file; a theme pack or an imported token file layers over it.",
+  "color": {
+    "dark": {
+      "bg": {
+        "$type": "color",
+        "$value": "#0b0f17"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#141a26"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "#1b2332"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#2a3445"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#e8edf5"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#8b97ab"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#7c9cff"
+      },
+      "accentText": {
+        "$type": "color",
+        "$value": "#0b0f17"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#ff6b81"
+      },
+      "good": {
+        "$type": "color",
+        "$value": "#5fd4a0"
+      },
+      "warn": {
+        "$type": "color",
+        "$value": "#f7c948"
+      },
+      "white": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "black": {
+        "$type": "color",
+        "$value": "#000000"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "rgba(0,0,0,0.8)"
+      },
+      "series": {
+        "0": {
+          "$type": "color",
+          "$value": "#7c9cff"
+        },
+        "1": {
+          "$type": "color",
+          "$value": "#ff9f6b"
+        },
+        "2": {
+          "$type": "color",
+          "$value": "#5fd4a0"
+        },
+        "3": {
+          "$type": "color",
+          "$value": "#f7c948"
+        },
+        "4": {
+          "$type": "color",
+          "$value": "#c08bff"
+        },
+        "5": {
+          "$type": "color",
+          "$value": "#ff6b81"
+        },
+        "6": {
+          "$type": "color",
+          "$value": "#4fc3f7"
+        },
+        "7": {
+          "$type": "color",
+          "$value": "#a3e635"
+        }
+      }
+    },
+    "light": {
+      "bg": {
+        "$type": "color",
+        "$value": "#f4f6fa"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "#e9edf4"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#d4dae4"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#141a26"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#5c6678"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#3d5fd6"
+      },
+      "accentText": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#c4243f"
+      },
+      "good": {
+        "$type": "color",
+        "$value": "#127a55"
+      },
+      "warn": {
+        "$type": "color",
+        "$value": "#925f00"
+      },
+      "white": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "black": {
+        "$type": "color",
+        "$value": "#000000"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "rgba(0,0,0,0.6)"
+      },
+      "series": {
+        "0": {
+          "$type": "color",
+          "$value": "#3d5fd6"
+        },
+        "1": {
+          "$type": "color",
+          "$value": "#c4501a"
+        },
+        "2": {
+          "$type": "color",
+          "$value": "#127a55"
+        },
+        "3": {
+          "$type": "color",
+          "$value": "#925f00"
+        },
+        "4": {
+          "$type": "color",
+          "$value": "#8a4fd8"
+        },
+        "5": {
+          "$type": "color",
+          "$value": "#c4243f"
+        },
+        "6": {
+          "$type": "color",
+          "$value": "#0a76a8"
+        },
+        "7": {
+          "$type": "color",
+          "$value": "#4a820a"
+        }
+      }
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "999px"
+    }
+  },
+  "size": {
+    "$description": "Text sizes before the text-scale setting: five for the shell and apps, four for titles and figures.",
+    "xs": {
+      "$type": "dimension",
+      "$value": "11px"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "13px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "22px"
+    },
+    "h3": {
+      "$type": "dimension",
+      "$value": "17px"
+    },
+    "h2": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "h1": {
+      "$type": "dimension",
+      "$value": "28px"
+    },
+    "title": {
+      "$type": "dimension",
+      "$value": "32px"
+    }
+  },
+  "space": {
+    "$description": "step: one spacing unit (comfortable density; compact uses 3). page: the widest a Page grows; gutter: its side padding in steps.",
+    "step": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "page": {
+      "$type": "dimension",
+      "$value": "1200px"
+    },
+    "gutter": {
+      "$type": "number",
+      "$value": 5
+    }
+  }
+}

@@ -18,3 +18,6 @@ export const columnsFor = (cls: WindowClass, columns: unknown): number => {
   for (let i = WINDOW_CLASSES.indexOf(cls); i >= 0; i--) { const n = m[WINDOW_CLASSES[i]]; if (typeof n === "number" && n >= 1 && n <= 12) return Math.floor(n); }
   return 0;
 };
+
+/** How many cards of at least `card` points fit a line `width` points wide with `gap` between them (at least 1). */
+export const cardColumns = (width: number, card: number, gap: number): number => Math.max(1, Math.floor((width + gap) / (card + gap)));

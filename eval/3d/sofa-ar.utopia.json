@@ -1,19 +1,22 @@
 {
+ "spec": "2",
  "name": "Sofa in Place",
  "description": "See a 1.8 m sofa at real size in your room: tap the floor to place it, drag to move, twist to turn.",
  "utopia": {
-  "v": 1,
   "id": "sofa-in-place",
   "icon": "🛋️",
   "color": "#64748b",
   "category": "3D & AR",
-  "permissions": [
-   "ar"
-  ],
+  "permissions": {
+   "grants": [
+    "ar"
+   ]
+  },
   "actions": {
    "tapped": [
     {
-     "toast": "It is 1.8 m wide, 0.9 m deep and 0.8 m tall."
+     "op": "toast",
+     "message": "It is 1.8 m wide, 0.9 m deep and 0.8 m tall."
     }
    ]
   }

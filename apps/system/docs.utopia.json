@@ -1,0 +1,76 @@
+{
+  "spec": "2",
+  "name": "Help",
+  "description": "The user guide and the reference, bundled so it works offline: search, contents, previous and next.",
+  "utopia": {
+    "id": "sys-docs",
+    "capabilities": ["docs", "docs.search", "docs.link", "nav.go"],
+    "icon": "❓",
+    "actions": {
+      "search": [{"op": "native", "name": "sys.docs.search", "args": {"q": {"@path": "/q"}}}],
+      "link": [{"op": "native", "name": "sys.docs.link", "args": {"href": {"@path": "/href"}}}],
+      "visit": [
+        {"op": "native", "name": "sys.docs.search", "args": {"q": ""}},
+        {"op": "add", "path": "/q", "value": ""},
+        {"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}
+      ],
+      "contents": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/docs"}}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"q": "", "href": ""},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["q", "error", "miss", "hits", "gone", "page", "contents"]},
+          {
+            "id": "q",
+            "component": "TextField",
+            "variant": "shortText",
+            "placeholder": "Search help",
+            "value": {"@path": "/q"},
+            "action": {"event": {"name": "search"}},
+            "@accessibility": {"label": "Search help"}
+          },
+          {"id": "error", "component": "Column", "children": {"componentId": "text", "path": "/$sys/docs/error"}},
+          {"id": "text", "component": "Text", "text": {"@path": "text"}},
+          {"id": "miss", "component": "Column", "children": {"componentId": "text", "path": "/$sys/docs/miss"}},
+          {"id": "gone", "component": "Column", "children": {"componentId": "text", "path": "/$sys/docs/gone"}},
+          {"id": "hits", "component": "Column", "children": {"componentId": "link", "path": "/$sys/docs/hits"}},
+          {
+            "id": "link",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "linkBody",
+            "@accessibility": {"label": {"@path": "title"}},
+            "action": {"event": {"name": "visit", "context": {"to": {"@path": "href"}}}}
+          },
+          {"id": "linkBody", "component": "Column", "children": ["linkTitle", "linkSub"]},
+          {"id": "linkTitle", "component": "Text", "text": {"@path": "title"}},
+          {"id": "linkSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "page", "component": "Column", "children": {"componentId": "pageCol", "path": "/$sys/docs/page"}},
+          {"id": "pageCol", "component": "Column", "children": ["body", "nav"]},
+          {"id": "body", "component": "Markdown", "text": {"@path": "body"}, "link": {"@path": "/href"}, "linkAction": {"event": {"name": "link"}}},
+          {"id": "nav", "component": "Row", "children": ["prev", "next"]},
+          {"id": "prev", "component": "Column", "weight": 1, "children": {"componentId": "link", "path": "prev"}},
+          {"id": "next", "component": "Column", "weight": 1, "children": {"componentId": "link", "path": "next"}},
+          {"id": "contents", "component": "Column", "children": {"componentId": "section", "path": "/$sys/docs/contents"}},
+          {"id": "section", "component": "Column", "children": ["sectionHead", "sectionPages"]},
+          {"id": "sectionHead", "component": "Text", "variant": "caption", "text": {"@path": "head"}},
+          {"id": "sectionPages", "component": "Column", "children": {"componentId": "contentsLink", "path": "pages"}},
+          {
+            "id": "contentsLink",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "contentsTitle",
+            "action": {"event": {"name": "visit", "context": {"to": {"@path": "href"}}}}
+          },
+          {"id": "contentsTitle", "component": "Text", "text": {"@path": "title"}}
+        ]
+      }
+    }
+  ]
+}

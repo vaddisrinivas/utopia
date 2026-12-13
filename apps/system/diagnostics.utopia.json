@@ -1,18 +1,29 @@
 {
+  "spec": "2",
   "name": "Diagnostics",
   "description": "The last failures and runs on this device, and crash reports. Nothing is sent until you say.",
   "utopia": {
-    "v": 1,
     "id": "sys-diagnostics",
+    "capabilities": [
+      "diagnostics",
+      "t",
+      "diagnostics.auto",
+      "diagnostics.copy",
+      "diagnostics.forget",
+      "diagnostics.forgetAll",
+      "diagnostics.read",
+      "diagnostics.refresh",
+      "diagnostics.send"
+    ],
     "icon": "🩺",
     "actions": {
-      "copy": [{"native": "sys.diagnostics.copy"}, {"toast": {"@path": "/$sys/t/diag.copied"}}],
-      "refresh": [{"native": "sys.diagnostics.refresh"}],
-      "read": [{"native": "sys.diagnostics.read", "args": {"id": {"@path": "/$event/id"}}}],
-      "auto": [{"native": "sys.diagnostics.auto"}],
-      "send": [{"native": "sys.diagnostics.send", "args": {"id": {"@path": "/$event/id"}}}],
-      "forget": [{"native": "sys.diagnostics.forget", "args": {"id": {"@path": "/$event/id"}}}],
-      "forgetAll": [{"native": "sys.diagnostics.forgetAll"}]
+      "copy": [{"op": "native", "name": "sys.diagnostics.copy"}, {"op": "toast", "message": {"@path": "/$sys/t/diag.copied"}}],
+      "refresh": [{"op": "native", "name": "sys.diagnostics.refresh"}],
+      "read": [{"op": "native", "name": "sys.diagnostics.read", "args": {"id": {"@path": "/$event/id"}}}],
+      "auto": [{"op": "native", "name": "sys.diagnostics.auto"}],
+      "send": [{"op": "native", "name": "sys.diagnostics.send", "args": {"id": {"@path": "/$event/id"}}}],
+      "forget": [{"op": "native", "name": "sys.diagnostics.forget", "args": {"id": {"@path": "/$event/id"}}}],
+      "forgetAll": [{"op": "native", "name": "sys.diagnostics.forgetAll"}]
     }
   },
   "messages": [
@@ -23,7 +34,28 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {},
         "components": [
-          {"id": "root", "component": "Column", "children": ["note", "custom", "none", "list", "buttons", "divider", "contractsHead", "contractsNote", "contracts", "divider2", "crashHead", "crashNote", "auto", "calm", "crashes", "all"]},
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "note",
+              "custom",
+              "none",
+              "list",
+              "buttons",
+              "divider",
+              "contractsHead",
+              "contractsNote",
+              "contracts",
+              "divider2",
+              "crashHead",
+              "crashNote",
+              "auto",
+              "calm",
+              "crashes",
+              "all"
+            ]
+          },
           {"id": "note", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/diag.note"}},
           {"id": "custom", "component": "Column", "children": {"componentId": "customLine", "path": "/$sys/diagnostics/custom"}},
           {"id": "customLine", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
@@ -51,12 +83,26 @@
           {"id": "autoText", "component": "Column", "weight": 1, "children": ["autoTitle", "autoSub"]},
           {"id": "autoTitle", "component": "Text", "text": "Send automatically"},
           {"id": "autoSub", "component": "Text", "variant": "caption", "text": "New crash reports go as they happen"},
-          {"id": "autoSwitch", "component": "CheckBox", "variant": "switch", "value": {"@path": "on"}, "action": {"event": {"name": "auto"}}, "@accessibility": {"label": "Send crash reports automatically"}},
+          {
+            "id": "autoSwitch",
+            "component": "CheckBox",
+            "variant": "switch",
+            "value": {"@path": "on"},
+            "action": {"event": {"name": "auto"}},
+            "@accessibility": {"label": "Send crash reports automatically"}
+          },
           {"id": "calm", "component": "Column", "children": {"componentId": "calmText", "path": "/$sys/diagnostics/calm"}},
           {"id": "calmText", "component": "Text", "variant": "caption", "text": "No crashes."},
           {"id": "crashes", "component": "Column", "children": {"componentId": "crash", "path": "/$sys/diagnostics/crashes"}},
           {"id": "crash", "component": "Column", "children": ["crashBtn", "crashOpen"]},
-          {"id": "crashBtn", "component": "Button", "variant": "borderless", "child": "crashLine", "action": {"event": {"name": "read", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "label"}}},
+          {
+            "id": "crashBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "crashLine",
+            "action": {"event": {"name": "read", "context": {"id": {"@path": "id"}}}},
+            "@accessibility": {"label": {"@path": "label"}}
+          },
           {"id": "crashLine", "component": "Column", "children": ["crashTitle", "crashSub"]},
           {"id": "crashTitle", "component": "Text", "text": {"@path": "title"}},
           {"id": "crashSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
@@ -65,9 +111,21 @@
           {"id": "report", "component": "Text", "variant": "caption", "text": {"@path": "report"}},
           {"id": "reportBtns", "component": "Row", "align": "center", "children": ["sends", "forgetBtn"]},
           {"id": "sends", "component": "Column", "children": {"componentId": "sendBtn", "path": "send"}},
-          {"id": "sendBtn", "component": "Button", "variant": "primary", "child": "sendBtnText", "action": {"event": {"name": "send", "context": {"id": {"@path": "id"}}}}},
+          {
+            "id": "sendBtn",
+            "component": "Button",
+            "variant": "primary",
+            "child": "sendBtnText",
+            "action": {"event": {"name": "send", "context": {"id": {"@path": "id"}}}}
+          },
           {"id": "sendBtnText", "component": "Text", "text": {"@path": "label"}},
-          {"id": "forgetBtn", "component": "Button", "variant": "borderless", "child": "forgetBtnText", "action": {"event": {"name": "forget", "context": {"id": {"@path": "id"}}}}},
+          {
+            "id": "forgetBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "forgetBtnText",
+            "action": {"event": {"name": "forget", "context": {"id": {"@path": "id"}}}}
+          },
           {"id": "forgetBtnText", "component": "Text", "text": "Forget"},
           {"id": "all", "component": "Column", "children": {"componentId": "allBtn", "path": "/$sys/diagnostics/many"}},
           {"id": "allBtn", "component": "Button", "variant": "borderless", "child": "allBtnText", "action": {"event": {"name": "forgetAll"}}},

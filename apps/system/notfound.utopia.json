@@ -1,0 +1,30 @@
+{
+  "spec": "2",
+  "name": "Not found",
+  "description": "A link that leads nowhere: a way home.",
+  "utopia": {"id": "sys-notfound", "capabilities": ["nav.home"], "icon": "🧭", "actions": {"home": [{"op": "native", "name": "sys.nav.home"}]}},
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "align": "center", "children": ["icon", "title", "note", "go"]},
+          {"id": "icon", "component": "Glyph", "name": "search-off", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "title", "component": "Text", "variant": "h2", "align": "center", "text": "That page doesn't exist"},
+          {
+            "id": "note",
+            "component": "Text",
+            "variant": "caption",
+            "align": "center",
+            "text": "The link may be mistyped or from a newer version of Utopia. Your apps and data are untouched."
+          },
+          {"id": "go", "component": "Button", "child": "goText", "action": {"event": {"name": "home"}}},
+          {"id": "goText", "component": "Text", "text": "Go to Home"}
+        ]
+      }
+    }
+  ]
+}

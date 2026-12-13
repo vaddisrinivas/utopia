@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.dev/spec/v2/triggers.schema.json",
+  "title": "Utopia triggers (v2)",
+  "description": "What starts an action without a tap. `schedule`: an action that runs by itself, repeating as an RFC 5545 RRULE (FREQ HOURLY, DAILY, WEEKLY or MONTHLY; BYDAY, BYHOUR, BYMINUTE). There is no DTSTART: a weekly rule without BYDAY is Mondays, a monthly one the 1st, a time left out 00:00, in the person's own time zone. `events`: named events of other apps this app hears (app.event, app.*). `accepts`: what each list takes from outside (the share sheet, workflows): the field for its text, url, file and date.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schedule": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": ["run", "rrule"],
+            "additionalProperties": false,
+            "properties": {
+              "run": { "type": "string", "minLength": 1, "description": "The name of one of the app's actions; it runs without the app's screen." },
+              "rrule": { "type": "string", "pattern": "^FREQ=(HOURLY|DAILY|WEEKLY|MONTHLY)(;(BYDAY|BYHOUR|BYMINUTE|BYMONTHDAY)=[A-Z0-9,]+)*$" }
+            }
+          },
+          { "type": "object", "required": ["x-utopia-v1"], "description": "What an RRULE cannot say, kept whole as it was written in v1." }
+        ]
+      }
+    },
+    "events": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/subscribes" },
+    "accepts": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/accepts" }
+  }
+}

@@ -1,26 +1,452 @@
 {
+ "spec": "2",
  "name": "Quick Pad",
  "description": "Jot quick notes with labels, colours, checklists, sketches, photos, text from photos, [[links]], folders, an archive, reminders and locks; pin the ones you need daily.",
  "utopia": {
-  "v": 1,
   "id": "notes-quick-pad",
   "icon": "📝",
   "color": "#d97706",
   "category": "Tools",
-  "permissions": [
-   "share",
-   "microphone",
-   "camera",
-   "notify",
-   "biometrics",
-   "ai",
-   "files"
-  ],
-  "shares": [
-   "notes",
-   "checks",
-   "images"
-  ],
+  "permissions": {
+   "grants": [
+    "share",
+    "microphone",
+    "camera",
+    "notifications",
+    "biometrics",
+    "ai",
+    "files"
+   ]
+  },
+  "data": {
+   "shares": [
+    "notes",
+    "checks",
+    "images"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "body": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "label": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "pinned": {
+         "type": "boolean"
+        },
+        "locked": {
+         "type": "boolean"
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "remind": {
+         "type": "string",
+         "format": "date"
+        },
+        "color": {
+         "type": "string"
+        },
+        "sketch": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "archived": {
+         "type": "boolean"
+        },
+        "folder": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "checks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "note": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "images": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "note": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "text": {
+         "type": "string",
+         "x-utopia-multiline": true
+        }
+       }
+      }
+     },
+     "views": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "q": {
+         "type": "string"
+        },
+        "tag": {
+         "type": "string"
+        },
+        "folder": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   "computed": {
+    "/view/pinned": {
+     "@call": "sort",
+     "args": {
+      "by": "at",
+      "desc": true,
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/ui/arch"
+          },
+          "then": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@call": "inFolder",
+             "args": {
+              "list": {
+               "@path": "/notes"
+              },
+              "folder": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/folder"
+                }
+               }
+              }
+             }
+            },
+            "where": {
+             "archived": true
+            }
+           }
+          },
+          "else": {
+           "@call": "exclude",
+           "args": {
+            "list": {
+             "@call": "inFolder",
+             "args": {
+              "list": {
+               "@path": "/notes"
+              },
+              "folder": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/folder"
+                }
+               }
+              }
+             }
+            },
+            "where": {
+             "archived": true
+            }
+           }
+          }
+         }
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "label": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/label"
+           }
+          }
+         },
+         "pinned": true,
+         "color": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/color"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/rest": {
+     "@call": "sort",
+     "args": {
+      "by": "at",
+      "desc": true,
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/ui/arch"
+          },
+          "then": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@call": "inFolder",
+             "args": {
+              "list": {
+               "@path": "/notes"
+              },
+              "folder": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/folder"
+                }
+               }
+              }
+             }
+            },
+            "where": {
+             "archived": true
+            }
+           }
+          },
+          "else": {
+           "@call": "exclude",
+           "args": {
+            "list": {
+             "@call": "inFolder",
+             "args": {
+              "list": {
+               "@path": "/notes"
+              },
+              "folder": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/folder"
+                }
+               }
+              }
+             }
+            },
+            "where": {
+             "archived": true
+            }
+           }
+          }
+         }
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "label": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/label"
+           }
+          }
+         },
+         "pinned": false,
+         "color": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/color"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/note": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "id": {
+       "@path": "/ui/open"
+      }
+     }
+    },
+    "/view/checks": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/checks"
+      },
+      "where": {
+       "note": {
+        "@path": "/ui/open"
+       }
+      }
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/notes"
+      }
+     }
+    },
+    "/view/s/pinned": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "where": {
+       "pinned": true
+      }
+     }
+    },
+    "/view/s/soon": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "above": {
+       "remind": {
+        "@call": "now",
+        "args": {}
+       }
+      }
+     }
+    },
+    "/view/s/ck_done": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/checks"
+      },
+      "where": {
+       "note": {
+        "@path": "/ui/open"
+       },
+       "done": true
+      }
+     }
+    },
+    "/view/backlinks": {
+     "@call": "linksTo",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "title": {
+       "@path": "/view/note/title"
+      },
+      "except": {
+       "@path": "/ui/open"
+      }
+     }
+    },
+    "/view/images": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/images"
+      },
+      "where": {
+       "note": {
+        "@path": "/ui/open"
+       }
+      }
+     }
+    },
+    "/view/folders": {
+     "@call": "folders",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "all": "All folders"
+     }
+    },
+    "/view/note_folder": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/note/folder"
+        }
+       }
+      },
+      "then": "",
+      "else": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "📁 ",
+         {
+          "@path": "/view/note/folder"
+         },
+         " · "
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
   "widget": [
    {
     "label": "Notes",
@@ -35,366 +461,24 @@
     "value": "/view/s/soon"
    }
   ],
-  "lists": {
-   "notes": {
-    "title": "text",
-    "body": "longtext",
-    "label": "choice",
-    "pinned": "bool",
-    "locked": "bool",
-    "photo": "image",
-    "remind": "date",
-    "color": "text",
-    "sketch": "longtext",
-    "archived": "bool",
-    "folder": "text"
-   },
-   "checks": {
-    "note": "text",
-    "text": "text",
-    "done": "bool"
-   },
-   "images": {
-    "note": "text",
-    "url": "image",
-    "text": "longtext"
-   },
-   "views": {
-    "name": "text",
-    "q": "text",
-    "tag": "text",
-    "folder": "text"
-   }
-  },
-  "accepts": {
-   "notes": {
-    "text": "title",
-    "url": "body"
-   }
-  },
-  "computed": {
-   "/view/pinned": {
-    "@call": "sort",
-    "args": {
-     "by": "at",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@path": "/ui/arch"
-         },
-         "then": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@call": "inFolder",
-            "args": {
-             "list": {
-              "@path": "/notes"
-             },
-             "folder": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@path": "/ui/folder"
-               }
-              }
-             }
-            }
-           },
-           "where": {
-            "archived": true
-           }
-          }
-         },
-         "else": {
-          "@call": "exclude",
-          "args": {
-           "list": {
-            "@call": "inFolder",
-            "args": {
-             "list": {
-              "@path": "/notes"
-             },
-             "folder": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@path": "/ui/folder"
-               }
-              }
-             }
-            }
-           },
-           "where": {
-            "archived": true
-           }
-          }
-         }
-        }
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "label": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/label"
-          }
-         }
-        },
-        "pinned": true,
-        "color": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/color"
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/rest": {
-    "@call": "sort",
-    "args": {
-     "by": "at",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@path": "/ui/arch"
-         },
-         "then": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@call": "inFolder",
-            "args": {
-             "list": {
-              "@path": "/notes"
-             },
-             "folder": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@path": "/ui/folder"
-               }
-              }
-             }
-            }
-           },
-           "where": {
-            "archived": true
-           }
-          }
-         },
-         "else": {
-          "@call": "exclude",
-          "args": {
-           "list": {
-            "@call": "inFolder",
-            "args": {
-             "list": {
-              "@path": "/notes"
-             },
-             "folder": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@path": "/ui/folder"
-               }
-              }
-             }
-            }
-           },
-           "where": {
-            "archived": true
-           }
-          }
-         }
-        }
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "label": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/label"
-          }
-         }
-        },
-        "pinned": false,
-        "color": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/color"
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/note": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "id": {
-      "@path": "/ui/open"
-     }
-    }
-   },
-   "/view/checks": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/checks"
-     },
-     "where": {
-      "note": {
-       "@path": "/ui/open"
-      }
-     }
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/notes"
-     }
-    }
-   },
-   "/view/s/pinned": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "where": {
-      "pinned": true
-     }
-    }
-   },
-   "/view/s/soon": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "above": {
-      "remind": {
-       "@call": "now",
-       "args": {}
-      }
-     }
-    }
-   },
-   "/view/s/ck_done": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/checks"
-     },
-     "where": {
-      "note": {
-       "@path": "/ui/open"
-      },
-      "done": true
-     }
-    }
-   },
-   "/view/backlinks": {
-    "@call": "linksTo",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "title": {
-      "@path": "/view/note/title"
-     },
-     "except": {
-      "@path": "/ui/open"
-     }
-    }
-   },
-   "/view/images": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/images"
-     },
-     "where": {
-      "note": {
-       "@path": "/ui/open"
-      }
-     }
-    }
-   },
-   "/view/folders": {
-    "@call": "folders",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "all": "All folders"
-    }
-   },
-   "/view/note_folder": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/note/folder"
-       }
-      }
-     },
-     "then": "",
-     "else": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📁 ",
-        {
-         "@path": "/view/note/folder"
-        },
-        " · "
-       ]
-      }
-     }
+  "triggers": {
+   "accepts": {
+    "notes": {
+     "text": "title",
+     "url": "body"
     }
    }
   },
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/folder",
-     "to": {
+     "op": "add",
+     "path": "/draft/folder",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -404,16 +488,19 @@
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "quick": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -423,12 +510,14 @@
      },
      "then": [
       {
-       "toast": "Type a note first"
+       "op": "toast",
+       "message": "Type a note first"
       }
      ],
      "else": [
       {
-       "add": "/notes",
+       "op": "append",
+       "path": "/notes",
        "top": true,
        "item": {
         "title": {
@@ -480,21 +569,25 @@
        }
       },
       {
-       "set": "/ui/quick",
-       "to": ""
+       "op": "add",
+       "path": "/ui/quick",
+       "value": ""
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": "Noted"
+       "op": "toast",
+       "message": "Noted"
       }
      ]
     }
    ],
    "tpl_list": [
     {
-     "add": "/notes",
+     "op": "append",
+     "path": "/notes",
      "top": true,
      "item": {
       "title": "Shopping list",
@@ -507,26 +600,31 @@
      }
     },
     {
-     "set": "/ui/open",
-     "to": {
+     "op": "add",
+     "path": "/ui/open",
+     "value": {
       "@path": "/notes/0/id"
      }
     },
     {
-     "set": "/ui/ai",
-     "to": ""
+     "op": "add",
+     "path": "/ui/ai",
+     "value": ""
     },
     {
-     "set": "/ui/when",
-     "to": ""
+     "op": "add",
+     "path": "/ui/when",
+     "value": ""
     },
     {
-     "go": "note"
+     "op": "go",
+     "screen": "note"
     }
    ],
    "tpl_idea": [
     {
-     "add": "/notes",
+     "op": "append",
+     "path": "/notes",
      "top": true,
      "item": {
       "title": "Idea",
@@ -539,26 +637,31 @@
      }
     },
     {
-     "set": "/ui/open",
-     "to": {
+     "op": "add",
+     "path": "/ui/open",
+     "value": {
       "@path": "/notes/0/id"
      }
     },
     {
-     "set": "/ui/ai",
-     "to": ""
+     "op": "add",
+     "path": "/ui/ai",
+     "value": ""
     },
     {
-     "set": "/ui/when",
-     "to": ""
+     "op": "add",
+     "path": "/ui/when",
+     "value": ""
     },
     {
-     "go": "note"
+     "op": "go",
+     "screen": "note"
     }
    ],
    "tpl_call": [
     {
-     "add": "/notes",
+     "op": "append",
+     "path": "/notes",
      "top": true,
      "item": {
       "title": "Call",
@@ -571,123 +674,146 @@
      }
     },
     {
-     "set": "/ui/open",
-     "to": {
+     "op": "add",
+     "path": "/ui/open",
+     "value": {
       "@path": "/notes/0/id"
      }
     },
     {
-     "set": "/ui/ai",
-     "to": ""
+     "op": "add",
+     "path": "/ui/ai",
+     "value": ""
     },
     {
-     "set": "/ui/when",
-     "to": ""
+     "op": "add",
+     "path": "/ui/when",
+     "value": ""
     },
     {
-     "go": "note"
+     "op": "go",
+     "screen": "note"
     }
    ],
    "open": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/$event/locked"
      },
      "then": [
       {
-       "native": "unlock",
+       "op": "native",
+       "name": "unlock",
        "args": {
         "reason": "Open a locked note"
        },
        "into": "/ui/ok"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/ui/ok"
        },
        "then": [
         {
-         "set": "/ui/ok",
-         "to": false
+         "op": "add",
+         "path": "/ui/ok",
+         "value": false
         },
         {
-         "set": "/ui/open",
-         "to": {
+         "op": "add",
+         "path": "/ui/open",
+         "value": {
           "@path": "/$event/id"
          }
         },
         {
-         "set": "/ui/body",
-         "to": {
+         "op": "add",
+         "path": "/ui/body",
+         "value": {
           "@path": "/$event/body"
          }
         },
         {
-         "set": "/ui/ai",
-         "to": ""
+         "op": "add",
+         "path": "/ui/ai",
+         "value": ""
         },
         {
-         "set": "/ui/when",
-         "to": ""
+         "op": "add",
+         "path": "/ui/when",
+         "value": ""
         },
         {
-         "go": "note"
+         "op": "go",
+         "screen": "note"
         }
        ],
        "else": [
         {
-         "toast": "Still locked"
+         "op": "toast",
+         "message": "Still locked"
         }
        ]
       }
      ],
      "else": [
       {
-       "set": "/ui/open",
-       "to": {
+       "op": "add",
+       "path": "/ui/open",
+       "value": {
         "@path": "/$event/id"
        }
       },
       {
-       "set": "/ui/body",
-       "to": {
+       "op": "add",
+       "path": "/ui/body",
+       "value": {
         "@path": "/$event/body"
        }
       },
       {
-       "set": "/ui/ai",
-       "to": ""
+       "op": "add",
+       "path": "/ui/ai",
+       "value": ""
       },
       {
-       "set": "/ui/when",
-       "to": ""
+       "op": "add",
+       "path": "/ui/when",
+       "value": ""
       },
       {
-       "go": "note"
+       "op": "go",
+       "screen": "note"
       }
      ]
     }
    ],
    "edit": [
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@path": "/view/note"
      }
     },
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/ui/open"
      }
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -697,12 +823,14 @@
      },
      "then": [
       {
-       "toast": "Give the note a title"
+       "op": "toast",
+       "message": "Give the note a title"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -712,7 +840,8 @@
        },
        "then": [
         {
-         "add": "/notes",
+         "op": "append",
+         "path": "/notes",
          "top": true,
          "item": {
           "title": {
@@ -757,7 +886,8 @@
        ],
        "else": [
         {
-         "patch": "/notes",
+         "op": "merge",
+         "path": "/notes",
          "id": {
           "@path": "/ui/editing"
          },
@@ -801,63 +931,77 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "set": "/ui/body",
-       "to": {
+       "op": "add",
+       "path": "/ui/body",
+       "value": {
         "@path": "/draft/body"
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ]
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "remove": [
     {
-     "remove": "/notes",
+     "op": "remove-item",
+     "path": "/notes",
      "id": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/ui/open",
-     "to": ""
+     "op": "add",
+     "path": "/ui/open",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Note deleted"
+     "op": "toast",
+     "message": "Note deleted"
     }
    ],
    "pin": [
     {
-     "patch": "/notes",
+     "op": "merge",
+     "path": "/notes",
      "id": {
       "@path": "/ui/open"
      },
@@ -873,10 +1017,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "if",
       "args": {
        "condition": {
@@ -890,7 +1036,8 @@
    ],
    "share_all": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "concat",
       "args": {
@@ -918,7 +1065,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -929,7 +1077,8 @@
    ],
    "pdf": [
     {
-     "native": "pdf",
+     "op": "native",
+     "name": "pdf",
      "args": {
       "title": {
        "@path": "/view/note/title"
@@ -942,15 +1091,18 @@
    ],
    "dictate": [
     {
-     "set": "/ui/heard",
-     "to": ""
+     "op": "add",
+     "path": "/ui/heard",
+     "value": ""
     },
     {
-     "native": "dictate",
+     "op": "native",
+     "name": "dictate",
      "into": "/ui/heard"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -965,8 +1117,9 @@
      },
      "then": [
       {
-       "set": "/draft/body",
-       "to": {
+       "op": "add",
+       "path": "/draft/body",
+       "value": {
         "@call": "concat",
         "args": {
          "values": [
@@ -1000,7 +1153,8 @@
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -1009,13 +1163,15 @@
    ],
    "unphoto": [
     {
-     "set": "/draft/photo",
-     "to": ""
+     "op": "add",
+     "path": "/draft/photo",
+     "value": ""
     }
    ],
    "check_add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1025,12 +1181,14 @@
      },
      "then": [
       {
-       "toast": "Type an item first"
+       "op": "toast",
+       "message": "Type an item first"
       }
      ],
      "else": [
       {
-       "add": "/checks",
+       "op": "append",
+       "path": "/checks",
        "item": {
         "note": {
          "@path": "/ui/open"
@@ -1042,15 +1200,17 @@
        }
       },
       {
-       "set": "/ui/check",
-       "to": ""
+       "op": "add",
+       "path": "/ui/check",
+       "value": ""
       }
      ]
     }
    ],
    "check_toggle": [
     {
-     "patch": "/checks",
+     "op": "merge",
+     "path": "/checks",
      "id": {
       "@path": "/$event/id"
      },
@@ -1066,12 +1226,14 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "check_del": [
     {
-     "remove": "/checks",
+     "op": "remove-item",
+     "path": "/checks",
      "id": {
       "@path": "/$event/id"
      }
@@ -1079,7 +1241,8 @@
    ],
    "remind": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1089,12 +1252,14 @@
      },
      "then": [
       {
-       "toast": "Pick a day and time first"
+       "op": "toast",
+       "message": "Pick a day and time first"
       }
      ],
      "else": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": {
          "@call": "formatString",
@@ -1110,7 +1275,8 @@
        "into": "/ui/set"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -1121,12 +1287,14 @@
        },
        "then": [
         {
-         "toast": "That time has passed"
+         "op": "toast",
+         "message": "That time has passed"
         }
        ],
        "else": [
         {
-         "patch": "/notes",
+         "op": "merge",
+         "path": "/notes",
          "id": {
           "@path": "/ui/open"
          },
@@ -1137,7 +1305,8 @@
          }
         },
         {
-         "toast": "🔔 Reminder set"
+         "op": "toast",
+         "message": "🔔 Reminder set"
         }
        ]
       }
@@ -1146,19 +1315,22 @@
    ],
    "lock": [
     {
-     "native": "unlock",
+     "op": "native",
+     "name": "unlock",
      "args": {
       "reason": "Lock or unlock this note"
      },
      "into": "/ui/ok"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/ui/ok"
      },
      "then": [
       {
-       "patch": "/notes",
+       "op": "merge",
+       "path": "/notes",
        "id": {
         "@path": "/ui/open"
        },
@@ -1174,11 +1346,13 @@
        }
       },
       {
-       "set": "/ui/ok",
-       "to": false
+       "op": "add",
+       "path": "/ui/ok",
+       "value": false
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -1194,11 +1368,13 @@
    ],
    "tidy": [
     {
-     "set": "/ui/ai",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ui/ai",
+     "value": "Thinking…"
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "Tidy this quick note: fix typos, turn loose items into a short markdown list, and add a one-line summary on top. Reply with the note only.\n\n${/view/note/title}\n${/view/note/body}"
@@ -1209,7 +1385,8 @@
    ],
    "use_ai": [
     {
-     "patch": "/notes",
+     "op": "merge",
+     "path": "/notes",
      "id": {
       "@path": "/ui/open"
      },
@@ -1220,16 +1397,19 @@
      }
     },
     {
-     "set": "/ui/ai",
-     "to": ""
+     "op": "add",
+     "path": "/ui/ai",
+     "value": ""
     },
     {
-     "toast": "Note updated"
+     "op": "toast",
+     "message": "Note updated"
     }
    ],
    "tick": [
     {
-     "patch": "/notes",
+     "op": "merge",
+     "path": "/notes",
      "id": {
       "@path": "/ui/open"
      },
@@ -1240,13 +1420,15 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "open_link": [
     {
-     "set": "/ui/hit",
-     "to": {
+     "op": "add",
+     "path": "/ui/hit",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -1266,7 +1448,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1276,23 +1459,28 @@
      },
      "then": [
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "set": "/draft/title",
-       "to": {
+       "op": "add",
+       "path": "/draft/title",
+       "value": {
         "@path": "/ui/link"
        }
       },
       {
-       "go": "edit"
+       "op": "go",
+       "screen": "edit"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "New note: ${/ui/link}"
@@ -1302,80 +1490,95 @@
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/ui/hit/locked"
        },
        "then": [
         {
-         "native": "unlock",
+         "op": "native",
+         "name": "unlock",
          "args": {
           "reason": "Open a locked note"
          },
          "into": "/ui/ok"
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@path": "/ui/ok"
          },
          "then": [
           {
-           "set": "/ui/ok",
-           "to": false
+           "op": "add",
+           "path": "/ui/ok",
+           "value": false
           },
           {
-           "set": "/ui/open",
-           "to": {
+           "op": "add",
+           "path": "/ui/open",
+           "value": {
             "@path": "/ui/hit/id"
            }
           },
           {
-           "set": "/ui/body",
-           "to": {
+           "op": "add",
+           "path": "/ui/body",
+           "value": {
             "@path": "/ui/hit/body"
            }
           },
           {
-           "set": "/ui/ai",
-           "to": ""
+           "op": "add",
+           "path": "/ui/ai",
+           "value": ""
           },
           {
-           "set": "/ui/when",
-           "to": ""
+           "op": "add",
+           "path": "/ui/when",
+           "value": ""
           },
           {
-           "go": "note"
+           "op": "go",
+           "screen": "note"
           }
          ],
          "else": [
           {
-           "toast": "Still locked"
+           "op": "toast",
+           "message": "Still locked"
           }
          ]
         }
        ],
        "else": [
         {
-         "set": "/ui/open",
-         "to": {
+         "op": "add",
+         "path": "/ui/open",
+         "value": {
           "@path": "/ui/hit/id"
          }
         },
         {
-         "set": "/ui/body",
-         "to": {
+         "op": "add",
+         "path": "/ui/body",
+         "value": {
           "@path": "/ui/hit/body"
          }
         },
         {
-         "set": "/ui/ai",
-         "to": ""
+         "op": "add",
+         "path": "/ui/ai",
+         "value": ""
         },
         {
-         "set": "/ui/when",
-         "to": ""
+         "op": "add",
+         "path": "/ui/when",
+         "value": ""
         },
         {
-         "go": "note"
+         "op": "go",
+         "screen": "note"
         }
        ]
       }
@@ -1384,18 +1587,21 @@
    ],
    "add_image": [
     {
-     "set": "/ui/shot",
-     "to": ""
+     "op": "add",
+     "path": "/ui/shot",
+     "value": ""
     },
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
      "into": "/ui/shot"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1410,7 +1616,8 @@
      },
      "then": [
       {
-       "add": "/images",
+       "op": "append",
+       "path": "/images",
        "item": {
         "note": {
          "@path": "/ui/open"
@@ -1422,36 +1629,43 @@
        }
       },
       {
-       "set": "/ui/shot",
-       "to": ""
+       "op": "add",
+       "path": "/ui/shot",
+       "value": ""
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": "Photo added"
+       "op": "toast",
+       "message": "Photo added"
       }
      ]
     }
    ],
    "scan_text": [
     {
-     "set": "/ui/shot",
-     "to": ""
+     "op": "add",
+     "path": "/ui/shot",
+     "value": ""
     },
     {
-     "set": "/ui/scanned",
-     "to": ""
+     "op": "add",
+     "path": "/ui/scanned",
+     "value": ""
     },
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
      "into": "/ui/shot"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1466,7 +1680,8 @@
      },
      "then": [
       {
-       "native": "ocr",
+       "op": "native",
+       "name": "ocr",
        "args": {
         "uri": {
          "@path": "/ui/shot"
@@ -1475,7 +1690,8 @@
        "into": "/ui/scanned"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1485,13 +1701,15 @@
        },
        "then": [
         {
-         "toast": "No text found in that photo"
+         "op": "toast",
+         "message": "No text found in that photo"
         }
        ],
        "else": [
         {
-         "set": "/ui/body",
-         "to": {
+         "op": "add",
+         "path": "/ui/body",
+         "value": {
           "@call": "concat",
           "args": {
            "values": [
@@ -1521,7 +1739,8 @@
          }
         },
         {
-         "patch": "/notes",
+         "op": "merge",
+         "path": "/notes",
          "id": {
           "@path": "/ui/open"
          },
@@ -1532,7 +1751,8 @@
          }
         },
         {
-         "add": "/images",
+         "op": "append",
+         "path": "/images",
          "item": {
           "note": {
            "@path": "/ui/open"
@@ -1546,20 +1766,23 @@
          }
         },
         {
-         "toast": "Added the text from the photo"
+         "op": "toast",
+         "message": "Added the text from the photo"
         }
        ]
       },
       {
-       "set": "/ui/shot",
-       "to": ""
+       "op": "add",
+       "path": "/ui/shot",
+       "value": ""
       }
      ]
     }
    ],
    "image_del": [
     {
-     "remove": "/images",
+     "op": "remove-item",
+     "path": "/images",
      "id": {
       "@path": "/$event/id"
      }
@@ -1567,7 +1790,8 @@
    ],
    "archive": [
     {
-     "patch": "/notes",
+     "op": "merge",
+     "path": "/notes",
      "id": {
       "@path": "/ui/open"
      },
@@ -1584,10 +1808,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "if",
       "args": {
        "condition": {
@@ -1601,7 +1827,8 @@
    ],
    "duplicate": [
     {
-     "add": "/notes",
+     "op": "append",
+     "path": "/notes",
      "top": true,
      "item": {
       "body": {
@@ -1644,23 +1871,28 @@
      }
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Made a copy of the note"
+     "op": "toast",
+     "message": "Made a copy of the note"
     }
    ],
    "add_file": [
     {
-     "set": "/ui/shot",
-     "to": ""
+     "op": "add",
+     "path": "/ui/shot",
+     "value": ""
     },
     {
-     "native": "pickFile",
+     "op": "native",
+     "name": "pickFile",
      "into": "/ui/shot"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1675,7 +1907,8 @@
      },
      "then": [
       {
-       "add": "/images",
+       "op": "append",
+       "path": "/images",
        "item": {
         "note": {
          "@path": "/ui/open"
@@ -1689,23 +1922,27 @@
        }
       },
       {
-       "set": "/ui/shot",
-       "to": ""
+       "op": "add",
+       "path": "/ui/shot",
+       "value": ""
       },
       {
-       "toast": "File added"
+       "op": "toast",
+       "message": "File added"
       }
      ]
     }
    ],
    "record": [
     {
-     "native": "record",
+     "op": "native",
+     "name": "record",
      "into": "/ui/rec"
     },
     {
-     "set": "/ui/recording",
-     "to": {
+     "op": "add",
+     "path": "/ui/recording",
+     "value": {
       "@call": "not",
       "args": {
        "value": {
@@ -1715,7 +1952,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1730,7 +1968,8 @@
      },
      "then": [
       {
-       "add": "/images",
+       "op": "append",
+       "path": "/images",
        "item": {
         "note": {
          "@path": "/ui/open"
@@ -1747,22 +1986,26 @@
        }
       },
       {
-       "set": "/ui/rec",
-       "to": ""
+       "op": "add",
+       "path": "/ui/rec",
+       "value": ""
       },
       {
-       "set": "/ui/recording",
-       "to": false
+       "op": "add",
+       "path": "/ui/recording",
+       "value": false
       },
       {
-       "toast": "Voice note added"
+       "op": "toast",
+       "message": "Voice note added"
       }
      ]
     }
    ],
    "view_save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -1805,12 +2048,14 @@
      },
      "then": [
       {
-       "toast": "Pick a folder or tag, or search, then save the view"
+       "op": "toast",
+       "message": "Pick a folder or tag, or search, then save the view"
       }
      ],
      "else": [
       {
-       "add": "/views",
+       "op": "append",
+       "path": "/views",
        "item": {
         "name": {
          "@call": "concat",
@@ -1911,29 +2156,33 @@
        }
       },
       {
-       "toast": "Saved this view"
+       "op": "toast",
+       "message": "Saved this view"
       }
      ]
     }
    ],
    "view_use": [
     {
-     "set": "/ui/q",
-     "to": {
+     "op": "add",
+     "path": "/ui/q",
+     "value": {
       "@path": "/$event/q"
      }
     },
     {
-     "set": "/ui/label",
-     "to": [
+     "op": "add",
+     "path": "/ui/label",
+     "value": [
       {
        "@path": "/$event/tag"
       }
      ]
     },
     {
-     "set": "/ui/folder",
-     "to": [
+     "op": "add",
+     "path": "/ui/folder",
+     "value": [
       {
        "@path": "/$event/folder"
       }
@@ -1942,7 +2191,8 @@
    ],
    "view_del": [
     {
-     "remove": "/views",
+     "op": "remove-item",
+     "path": "/views",
      "id": {
       "@path": "/$event/id"
      }

@@ -1,13 +1,14 @@
 // Split (apps/split-bills.utopia.json): its key flows, driven through its own actions. All names and amounts are made up.
 // Expenses split equally, by shares, percent and exact amounts, in two currencies; balances; settle up; recurring; comments; groups;
 // and the data of the apps it absorbed (Split Bills as it was, Group Expenses, trip and bill ledgers) still opens.
+import { compile } from "../scripts/lib/catalog";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "../src/utopia/runtime";
 import { check, lint, type UtopiaPackage } from "../src/utopia/package";
 
 type Row = Record<string, unknown>;
-const pkg = JSON.parse(readFileSync("apps/split-bills.utopia.json", "utf8")) as UtopiaPackage;
+const pkg = compile(JSON.parse(readFileSync("apps/split-bills.utopia.json", "utf8")));
 const legacy = (name: string) => JSON.parse(readFileSync(`test/fixtures/split-legacy/${name}.json`, "utf8")) as Row;
 
 function open(saved?: Row) {

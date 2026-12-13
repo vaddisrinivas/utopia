@@ -9,35 +9,48 @@ An app is one JSON file. This one counts taps. Save it as `counter.utopia.json`.
 
 ```json
 {
+  "spec": "2",
   "name": "Counter",
   "description": "Tap to count.",
   "utopia": {
-    "v": 1,
     "id": "counter",
     "icon": "🔢",
     "category": "Tools",
     "actions": {
-      "up": [{ "inc": "/count", "by": 1 }, { "native": "haptic" }],
-      "reset": [{ "set": "/count", "to": 0 }]
+      "up": [{"op": "increment", "path": "/count", "by": 1}, {"op": "native", "name": "haptic"}],
+      "reset": [{"op": "add", "path": "/count", "value": 0}]
     }
   },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home",
-      "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "count": 0 },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "n", "plus", "zero"] },
-        { "id": "title", "component": "Text", "text": "# Counter" },
-        { "id": "n", "component": "Stat", "label": "Count", "value": { "@path": "/count" } },
-        { "id": "plus", "component": "Button", "variant": "primary", "child": "plus_t", "action": { "event": { "name": "up" } } },
-        { "id": "plus_t", "component": "Text", "text": "Add one" },
-        { "id": "zero", "component": "Button", "child": "zero_t", "action": { "event": { "name": "reset" } } },
-        { "id": "zero_t", "component": "Text", "text": "Start over" }
-      ]
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"count": 0},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "n", "plus", "zero"]},
+          {"id": "title", "component": "Text", "text": "# Counter"},
+          {"id": "n", "component": "Stat", "label": "Count", "value": {"@path": "/count"}},
+          {
+            "id": "plus",
+            "component": "Button",
+            "variant": "primary",
+            "child": "plus_t",
+            "action": {"event": {"name": "up"}}
+          },
+          {"id": "plus_t", "component": "Text", "text": "Add one"},
+          {
+            "id": "zero",
+            "component": "Button",
+            "child": "zero_t",
+            "action": {"event": {"name": "reset"}}
+          },
+          {"id": "zero_t", "component": "Text", "text": "Start over"}
+        ]
+      }
     }
-  }]
+  ]
 }
 ```
 
@@ -45,7 +58,7 @@ What is in it:
 
 - `messages` draw the screen. `dataModel` is the app's data; `{"@path": "/count"}` shows a value from it.
 - A button names an event (`up`). `utopia.actions.up` is the list of ops that run when it is pressed.
-- `haptic` is a native op that needs no permission. Ops that touch the device, like `share` or `camera`, must be listed in `utopia.permissions`.
+- `haptic` is a native op that needs no permission. Ops that touch the device, like `share` or `camera`, must be listed in `utopia.permissions.grants`.
 
 ## Check it
 

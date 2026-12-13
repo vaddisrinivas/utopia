@@ -1,132 +1,162 @@
 {
+ "spec": "2",
  "name": "Side Quest",
  "description": "A small daily challenge to do with friends: draw today's quest, mark who did it, and see who keeps up.",
  "utopia": {
-  "v": 1,
   "id": "side-quest",
   "icon": "🧭",
   "color": "#7048e8",
   "category": "Fun",
-  "lists": {
-   "deck": {
-    "text": "text"
-   },
-   "days": {
-    "date": "date",
-    "quest": "text",
-    "who": "text",
-    "done": "bool",
-    "note": "text"
-   }
-  },
-  "model": {
-   "deck": {
-    "required": [
-     "text"
-    ],
-    "unique": [
-     {
-      "fields": [
-       "text"
-      ]
-     }
-    ]
-   },
-   "days": {
-    "required": [
-     "date",
-     "quest"
-    ],
-    "unique": [
-     {
-      "fields": [
-       "date"
-      ]
-     }
-    ]
-   }
-  },
-  "computed": {
-   "/view/today": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/days"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
+  "data": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "deck": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "text": {
+         "type": "string"
         }
        }
       }
-     }
-    }
-   },
-   "/view/has": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/days"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/done": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/days"
      },
-     "where": {
-      "done": true
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "quest": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      }
      }
     }
    },
-   "/view/board": {
-    "@call": "sort",
-    "args": {
-     "by": "value",
-     "desc": true,
-     "list": {
-      "@call": "groupCount",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/days"
-         },
-         "where": {
-          "done": true
+   "model": {
+    "deck": {
+     "required": [
+      "text"
+     ],
+     "unique": [
+      {
+       "fields": [
+        "text"
+       ]
+      }
+     ]
+    },
+    "days": {
+     "required": [
+      "date",
+      "quest"
+     ],
+     "unique": [
+      {
+       "fields": [
+        "date"
+       ]
+      }
+     ]
+    }
+   },
+   "computed": {
+    "/view/today": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/days"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
          }
         }
-       },
-       "field": "who"
+       }
       }
      }
-    }
-   },
-   "/view/recent": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@path": "/days"
+    },
+    "/view/has": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/days"
+        },
+        "where": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/done": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/days"
+      },
+      "where": {
+       "done": true
+      }
+     }
+    },
+    "/view/board": {
+     "@call": "sort",
+     "args": {
+      "by": "value",
+      "desc": true,
+      "list": {
+       "@call": "groupCount",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/days"
+          },
+          "where": {
+           "done": true
+          }
+         }
+        },
+        "field": "who"
+       }
+      }
+     }
+    },
+    "/view/recent": {
+     "@call": "sort",
+     "args": {
+      "by": "date",
+      "desc": true,
+      "list": {
+       "@path": "/days"
+      }
      }
     }
    }
@@ -134,7 +164,8 @@
   "actions": {
    "draw": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -145,7 +176,8 @@
      },
      "then": [
       {
-       "add": "/days",
+       "op": "append",
+       "path": "/days",
        "item": {
         "date": {
          "@call": "today",
@@ -179,14 +211,16 @@
      ],
      "else": [
       {
-       "toast": "Today's quest is already drawn"
+       "op": "toast",
+       "message": "Today's quest is already drawn"
       }
      ]
     }
    ],
    "redraw": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -212,7 +246,8 @@
      },
      "then": [
       {
-       "patch": "/days",
+       "op": "merge",
+       "path": "/days",
        "id": {
         "@path": "/view/today/id"
        },
@@ -241,14 +276,16 @@
      ],
      "else": [
       {
-       "toast": "Nothing to redraw"
+       "op": "toast",
+       "message": "Nothing to redraw"
       }
      ]
     }
    ],
    "done": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -258,12 +295,14 @@
      },
      "then": [
       {
-       "toast": "Who did it? Add a name"
+       "op": "toast",
+       "message": "Who did it? Add a name"
       }
      ],
      "else": [
       {
-       "patch": "/days",
+       "op": "merge",
+       "path": "/days",
        "id": {
         "@path": "/view/today/id"
        },
@@ -278,17 +317,20 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "toast": "Quest done"
+       "op": "toast",
+       "message": "Quest done"
       }
      ]
     }
    ],
    "addQuest": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -299,7 +341,8 @@
      "then": [],
      "else": [
       {
-       "add": "/deck",
+       "op": "append",
+       "path": "/deck",
        "item": {
         "text": {
          "@path": "/draft/q"
@@ -308,18 +351,21 @@
        "submit": true
       },
       {
-       "set": "/draft/q",
-       "to": ""
+       "op": "add",
+       "path": "/draft/q",
+       "value": ""
       },
       {
-       "toast": "Added to the deck"
+       "op": "toast",
+       "message": "Added to the deck"
       }
      ]
     }
    ],
    "removeQuest": [
     {
-     "remove": "/deck",
+     "op": "remove-item",
+     "path": "/deck",
      "id": {
       "@path": "/$event/id"
      }
@@ -327,17 +373,20 @@
    ],
    "invite": [
     {
-     "native": "invite"
+     "op": "native",
+     "name": "invite"
     }
    ],
    "editDeck": [
     {
-     "go": "deck"
+     "op": "go",
+     "screen": "deck"
     }
    ],
    "closeDeck": [
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ]
   }

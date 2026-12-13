@@ -31,6 +31,7 @@ import { isLocked } from "../../src/utopia/applock";
 import { speechTag } from "../../src/shell/strings";
 import { webHeading, webMotion } from "./webSensors";
 import { parsePackage, type UtopiaPackage } from "../../src/utopia/package";
+import { v1to2 } from "../spec/src/v1to2";
 import { parseText } from "../../src/utopia/yaml";
 import { fileName, fileOf, filesIn, folderFiles, readFile, sum, type Store } from "../../src/utopia/folder";
 import { gltfProblem } from "../../src/utopia/scene3d";
@@ -58,7 +59,7 @@ import { defineNative, natives, type Call } from "./registry";
 import { library, raw } from "../../src/utopia/device";
 import { isWeb, pick } from "../../src/utopia/platform";
 export async function sharePackage(pkg: UtopiaPackage) {
-  const json = JSON.stringify(pkg, null, 1), name = `${pkg.utopia.id}.utopia.json`;
+  const json = JSON.stringify(v1to2(pkg as never), null, 1), name = `${pkg.utopia.id}.utopia.json`;
   if (isWeb()) {
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([json], { type: "application/json" })), download: name });
     a.click();

@@ -1,5 +1,5 @@
 // Packs (src/utopia/pack.ts, src/shell/sys/discover.ts, scripts/packs.mts): the file format, packs.json at publish, and Get pack.
-import { catalogApps } from "../scripts/lib/catalog";
+import { catalogV2 } from "../scripts/lib/catalog";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,19 +15,19 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 vi.doMock("expo-router", () => ({ router: { push: vi.fn() } }));
 vi.doMock("../src/renderer/ui", () => ({ toast: vi.fn() }));
 vi.doMock("../src/shell/incoming", () => ({ take: vi.fn() }));
-vi.doMock("../src/shell/sys/kit", () => ({ seeded: (a: unknown) => a }));
+vi.doMock("../src/shell/sys/kit", () => ({ seeded: (a: unknown) => a, apps: () => [], tile: () => ({}) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("../src/utopia/device");
 const { folders, newFolder } = await import("../src/utopia/home");
 const { getPack, packs, told } = await import("../src/shell/sys/discover");
 
-const catalog = new Map(catalogApps().map((p) => [p.utopia.id, p]));
+const catalog = new Map(catalogV2().map((p) => [p.utopia.id, p]));
 const load = (id: string): UtopiaPackage => parsePackage(structuredClone(catalog.get(id)!));
 const file = JSON.parse(readFileSync("packs/meetings.pack.json", "utf8"));
 const meetings = parsePack(file, "meetings").pack;
 const APPS = ["meeting-agenda-notes", "meeting-action-items", "decision-log", "workflows"];
-const listings = () => APPS.map(load); // full files, as a phone's catalog has them: Get installs them as they are
+const listings = () => APPS.map((id) => structuredClone(catalog.get(id)!)); // full files, as a phone's catalog has them: Get installs them as they are
 const rules = () => (library.data("workflows")?.flows ?? []) as { id: string; enabled?: boolean }[];
 
 beforeEach(() => store.clear());
@@ -97,7 +97,7 @@ describe("packs.json at publish", () => {
 
   it("every pack in packs/ passes against the apps in apps/, warning-free", () => {
     const files = readdirSync("packs").filter((f) => f.endsWith(".pack.json")).map((f): [string, string] => [f, readFileSync(`packs/${f}`, "utf8")]);
-    const { packs: all, notes } = catalogPacks(files, new Set(catalogApps().map((p) => p.utopia.id)));
+    const { packs: all, notes } = catalogPacks(files, new Set(catalogV2().map((p) => p.utopia.id)));
     expect(notes).toEqual([]);
     expect(all.length).toBe(files.length);
     for (const id of all.flatMap((k) => k.apps)) expect(() => load(id)).not.toThrow();

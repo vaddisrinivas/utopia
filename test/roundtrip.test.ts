@@ -1,4 +1,5 @@
 // Reading and writing keeps what it doesn't understand (U063): extension keys and unknown keys survive every tool that rewrites an app file.
+import { compile } from "../scripts/lib/catalog";
 import { readFileSync, readdirSync } from "node:fs";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -7,7 +8,7 @@ import { check, parsePackage } from "../src/utopia/package";
 import { parsePack } from "../src/utopia/pack";
 import { isExtensionKey } from "../src/utopia/authoring";
 
-const jobs = JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8"));
+const jobs = compile(JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8")));
 const ext = fc.stringMatching(/^x-[a-z]{1,6}-[a-z]{1,8}$/), dns = fc.stringMatching(/^[a-z]{2,6}\.[a-z]{2,6}\.[a-z]{2,8}$/);
 const json = fc.jsonValue({ maxDepth: 3 }).map((v) => JSON.parse(JSON.stringify(v))); // as a file holds it (-0 is 0)
 const pack = { id: "p", name: "P", icon: "box", description: "d", apps: ["habits"], folder: "F", rules: [] };

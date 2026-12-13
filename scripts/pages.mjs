@@ -1,6 +1,7 @@
 // After pwa.mjs: writes dist/app/<id>.html for every catalog app and one page per shell route, so GitHub Pages
 // answers those URLs with 200 (a file, not a folder: /app/x/ would redirect and change the route) and links unfurl with the app's name. Each page is dist/index.html (same CSP meta and
 // utopia-build meta, same scripts) with only the title and share tags changed. They stay out of sw.js's file list.
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { specFiles } from "./spec-urls.mjs";
@@ -58,7 +59,7 @@ for (const [dir, prefix] of [["docs/guide", "docs/"], ["docs/reference", "docs/r
 }
 
 // The app-file schema at stable versioned URLs (docs/maintainer/spec-versions.md).
-for (const f of specFiles(readFileSync("packages/spec/utopia-v1.schema.json", "utf8"), JSON.parse(readFileSync("packages/spec/package.json", "utf8")).version, site)) {
+for (const f of specFiles(execFileSync("npx", ["tsx", "packages/spec/bin/bundle.mts"], { encoding: "utf8", maxBuffer: 1 << 26 }), JSON.parse(readFileSync("packages/spec/package.json", "utf8")).version, site)) {
   mkdirSync(join(dist, dirname(f.path)), { recursive: true });
   writeFileSync(join(dist, f.path), f.text);
 }

@@ -1,10 +1,9 @@
-import { router } from "expo-router";
 import { diagnose, reminders } from "../../../packages/native/reminders";
 import { DAY_CAP, type Source } from "../../utopia/attention";
 import { library } from "../../utopia/device";
 import { hushed } from "../../utopia/modes";
 import app from "../../../apps/system/inbox.utopia.json";
-import type { Sys } from "./kit";
+import { ops, provide, system } from "../capabilities";
 
 import { w, nm } from "../strings/localize";
 import { ago as agoText, locale } from "../strings";
@@ -24,23 +23,16 @@ const reason = (c: string) => c === "off" ? w("Notifications are turned off for 
 let coming: { head: string; lines: { text: string }[] }[] = []; // the reminders still to come and why one might not (async: read when the inbox opens)
 
 /** `/inbox`: one inbox for every app, reminders they set and what your workflows did; opening it marks them seen (home's badge). Each says why it came, and the reminders still to come say why one might not. */
-export const inbox: Sys = {
-  app,
-  warm: async () => {
+provide("inbox", "What apps and workflows left in the inbox, the conflicts waiting, and the reminders still to come (opening it marks them seen)", () => {
+    const notes = library.inbox().map((n) => { const a = library.get(n.app); return { icon: a?.utopia.icon ?? "", color: a?.utopia.color ?? "", title: n.title, body: n.body ? [{ text: n.body }] : [], why: wise(n.src, a ? nm(a) : n.app) ? [{ text: wise(n.src, a ? nm(a) : n.app) }] : [], ago: ago(n.at), open: a ? [{ app: n.app, label: w("Open {name}: {title}", { name: a.name, title: n.title }) }] : [] }; });
+    const n = library.conflicts().filter((c) => !c.done).length;
+    return { conflicts: n ? [{ text: n === 1 ? w("Two devices changed the same thing. Both versions are kept until you choose.") : w("{n} things were changed on two devices. Both versions are kept until you choose.", { n }), label: w("Review conflicts") }] : [], notes, empty: notes.length ? [] : [{}], any: notes.length ? [{}] : [], coming };
+}, { warm: async () => {
     globalThis.localStorage?.setItem("utopia:inboxSeen", String(Date.now()));
     coming = await Promise.all(reminders().sort((x, y) => x.at - y.at).slice(0, 8).map(async (r) => {
       const why = await diagnose(r, hushed(r.app, r.urgency)).catch(() => []);
       return { head: `${r.title} · ${nm(library.get(r.app), r.app)} · ${new Date(r.at).toLocaleString(locale())}`, lines: (why.length ? why.map(reason) : [w("Nothing is in the way.")]).map((text) => ({ text })) };
     }));
-  },
-  state: () => {
-    const notes = library.inbox().map((n) => { const a = library.get(n.app); return { icon: a?.utopia.icon ?? "", color: a?.utopia.color ?? "", title: n.title, body: n.body ? [{ text: n.body }] : [], why: wise(n.src, a ? nm(a) : n.app) ? [{ text: wise(n.src, a ? nm(a) : n.app) }] : [], ago: ago(n.at), open: a ? [{ app: n.app, label: w("Open {name}: {title}", { name: a.name, title: n.title }) }] : [] }; });
-    const n = library.conflicts().filter((c) => !c.done).length;
-    return { conflicts: n ? [{ text: n === 1 ? w("Two devices changed the same thing. Both versions are kept until you choose.") : w("{n} things were changed on two devices. Both versions are kept until you choose.", { n }), label: w("Review conflicts") }] : [], notes, empty: notes.length ? [] : [{}], any: notes.length ? [{}] : [], coming };
-  },
-  ops: {
-    conflicts: () => router.push({ pathname: "/conflicts" }),
-    open: (a) => router.push({ pathname: "/app/[id]", params: { id: String(a.app) } }),
-    clear: () => library.clearInbox(),
-  },
-};
+} });
+ops("inbox", { clear: ["Clear the inbox", "", () => library.clearInbox()] });
+export const inbox = system("inbox", app);

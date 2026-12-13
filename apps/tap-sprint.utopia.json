@@ -1,59 +1,87 @@
 {
+ "spec": "2",
  "name": "Tap Sprint",
  "description": "Reflex games: most taps in 10 seconds, and stop the hidden clock at exactly 5.00 s.",
  "utopia": {
-  "v": 1,
   "id": "tap-sprint",
   "icon": "⚡",
   "color": "#22c55e",
   "category": "Fun",
-  "permissions": [
-   "share"
-  ],
-  "computed": {
-   "/view/sprints": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/runs"
-     },
-     "where": {
-      "mode": "sprint"
-     }
-    }
-   },
-   "/view/stops": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/runs"
-     },
-     "where": {
-      "mode": "stop"
-     }
-    }
-   },
-   "/view/rate": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "div",
-      "args": {
-       "a": {
-        "@path": "/ui/taps"
-       },
-       "b": 10
+  "permissions": {
+   "grants": [
+    "share"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/sprints": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/runs"
+      },
+      "where": {
+       "mode": "sprint"
       }
-     },
-     "digits": 1
+     }
+    },
+    "/view/stops": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/runs"
+      },
+      "where": {
+       "mode": "stop"
+      }
+     }
+    },
+    "/view/rate": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "div",
+       "args": {
+        "a": {
+         "@path": "/ui/taps"
+        },
+        "b": 10
+       }
+      },
+      "digits": 1
+     }
+    }
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "runs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "mode": {
+         "type": "string"
+        },
+        "score": {
+         "type": "number"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     }
     }
    }
   },
   "actions": {
    "sprint": [
     {
-     "set": "/ui/end",
-     "to": {
+     "op": "add",
+     "path": "/ui/end",
+     "value": {
       "@call": "addSeconds",
       "args": {
        "seconds": 10
@@ -61,52 +89,63 @@
      }
     },
     {
-     "set": "/ui/taps",
-     "to": 0
+     "op": "add",
+     "path": "/ui/taps",
+     "value": 0
     },
     {
-     "set": "/ui/run",
-     "to": true
+     "op": "add",
+     "path": "/ui/run",
+     "value": true
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": "GO! Tap the big button until the clock hits zero"
+     "op": "toast",
+     "message": "GO! Tap the big button until the clock hits zero"
     }
    ],
    "tap": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/ui/run"
      },
      "then": [
       {
-       "inc": "/ui/taps"
+       "op": "increment",
+       "path": "/ui/taps"
       }
      ],
      "else": [
       {
-       "toast": "Tap Start sprint first"
+       "op": "toast",
+       "message": "Tap Start sprint first"
       }
      ]
     }
    ],
    "timeup": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/ui/run"
      },
      "then": [
       {
-       "set": "/ui/run",
-       "to": false
+       "op": "add",
+       "path": "/ui/run",
+       "value": false
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "add": "/runs",
+       "op": "append",
+       "path": "/runs",
        "item": {
         "mode": "sprint",
         "score": {
@@ -119,7 +158,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "gt",
         "args": {
          "a": {
@@ -132,16 +172,19 @@
        },
        "then": [
         {
-         "set": "/best/sprint",
-         "to": {
+         "op": "add",
+         "path": "/best/sprint",
+         "value": {
           "@path": "/ui/taps"
          }
         },
         {
-         "inc": "/ui/party"
+         "op": "increment",
+         "path": "/ui/party"
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": {
           "@call": "formatString",
           "args": {
@@ -152,7 +195,8 @@
        ],
        "else": [
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Time! ${/ui/taps} taps"
@@ -166,27 +210,32 @@
    ],
    "start2": [
     {
-     "set": "/ui/s0",
-     "to": {
+     "op": "add",
+     "path": "/ui/s0",
+     "value": {
       "@call": "now",
       "args": {}
      }
     },
     {
-     "set": "/ui/run2",
-     "to": true
+     "op": "add",
+     "path": "/ui/run2",
+     "value": true
     },
     {
-     "set": "/ui/off",
-     "to": ""
+     "op": "add",
+     "path": "/ui/off",
+     "value": ""
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "stop2": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -196,24 +245,28 @@
      },
      "then": [
       {
-       "toast": "Tap Start the clock first"
+       "op": "toast",
+       "message": "Tap Start the clock first"
       }
      ],
      "else": [
       {
-       "set": "/ui/s1",
-       "to": {
+       "op": "add",
+       "path": "/ui/s1",
+       "value": {
         "@call": "now",
         "args": {}
        }
       },
       {
-       "set": "/ui/run2",
-       "to": false
+       "op": "add",
+       "path": "/ui/run2",
+       "value": false
       },
       {
-       "set": "/ui/el2",
-       "to": {
+       "op": "add",
+       "path": "/ui/el2",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -667,8 +720,9 @@
        }
       },
       {
-       "set": "/ui/off",
-       "to": {
+       "op": "add",
+       "path": "/ui/off",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -720,10 +774,12 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "add": "/runs",
+       "op": "append",
+       "path": "/runs",
        "item": {
         "mode": "stop",
         "score": {
@@ -736,7 +792,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "lt",
         "args": {
          "a": {
@@ -749,16 +806,19 @@
        },
        "then": [
         {
-         "set": "/best/stop",
-         "to": {
+         "op": "add",
+         "path": "/best/stop",
+         "value": {
           "@path": "/ui/off"
          }
         },
         {
-         "inc": "/ui/party"
+         "op": "increment",
+         "path": "/ui/party"
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "${/ui/el2} s — new closest!"
@@ -768,7 +828,8 @@
        ],
        "else": [
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "${/ui/el2} s — off by ${/ui/off}"
@@ -782,7 +843,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -791,13 +853,6 @@
      }
     }
    ]
-  },
-  "lists": {
-   "runs": {
-    "mode": "text",
-    "score": "number",
-    "date": "date"
-   }
   }
  },
  "messages": [

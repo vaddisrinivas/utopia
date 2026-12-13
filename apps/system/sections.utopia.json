@@ -1,0 +1,131 @@
+{
+  "spec": "2",
+  "name": "Settings",
+  "description": "Everything you can change, by group, with search.",
+  "utopia": {
+    "id": "sys-sections",
+    "capabilities": ["sections", "sections.type", "apps", "t", "nav.go"],
+    "icon": "⚙️",
+    "data": {
+      "computed": {
+        "/hitRows": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}}},
+                  {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/found"}}}}}
+                ]
+              }
+            },
+            "then": [{}],
+            "else": []
+          }
+        },
+        "/found": {"@path": "/$sys/sections/flat"},
+        "/foundApps": {"@call": "filter", "args": {"list": {"@path": "/$sys/apps"}, "search": {"@path": "/q"}}},
+        "/appRows": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}}},
+                  {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/foundApps"}}}}}
+                ]
+              }
+            },
+            "then": [{}],
+            "else": []
+          }
+        },
+        "/noneRows": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}}},
+                  {"@call": "isEmpty", "args": {"value": {"@path": "/found"}}},
+                  {"@call": "isEmpty", "args": {"value": {"@path": "/foundApps"}}}
+                ]
+              }
+            },
+            "then": [{}],
+            "else": []
+          }
+        },
+        "/groups": {
+          "@call": "if",
+          "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}, "then": {"@path": "/$sys/sections/groups"}, "else": []}
+        }
+      }
+    },
+    "actions": {"type": [{"op": "native", "name": "sys.sections.type", "args": {"q": {"@path": "/q"}}}], "visit": [{"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}]}
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"q": ""},
+        "components": [
+          {"id": "root", "component": "Page", "children": ["search", "browse", "hits", "apps", "none"]},
+          {
+            "id": "search",
+            "component": "TextField",
+            "placeholder": {"@path": "/$sys/t/settings.search"},
+            "value": {"@path": "/q"},
+            "action": {"event": {"name": "type"}},
+            "@accessibility": {"label": {"@path": "/$sys/t/settings.search"}}
+          },
+          {"id": "browse", "component": "Column", "children": {"componentId": "group", "path": "/groups"}},
+          {"id": "group", "component": "Section", "title": {"@path": "title"}, "children": ["groupCard"]},
+          {"id": "groupCard", "component": "Card", "child": "groupList"},
+          {"id": "groupList", "component": "List", "children": {"componentId": "row", "path": "items"}},
+          {"id": "hits", "component": "Column", "children": {"componentId": "hitsSection", "path": "/hitRows"}},
+          {"id": "hitsSection", "component": "Section", "title": "Settings", "children": ["hitsCard"]},
+          {"id": "hitsCard", "component": "Card", "child": "hitsList"},
+          {"id": "hitsList", "component": "List", "children": {"componentId": "row", "path": "/found"}},
+          {"id": "apps", "component": "Column", "children": {"componentId": "appsSection", "path": "/appRows"}},
+          {"id": "appsSection", "component": "Section", "title": "Apps", "children": ["appsCard"]},
+          {"id": "appsCard", "component": "Card", "child": "appsList"},
+          {"id": "appsList", "component": "List", "children": {"componentId": "appRow", "path": "/foundApps"}},
+          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "/noneRows"}},
+          {"id": "noneText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "No settings match “${/q}”"}}, "variant": "caption"},
+          {
+            "id": "row",
+            "component": "Button",
+            "child": "rowBody",
+            "action": {"event": {"name": "visit", "context": {"to": {"@path": "to"}}}},
+            "variant": "borderless"
+          },
+          {"id": "rowBody", "component": "Row", "align": "center", "children": ["rowIcon", "rowText", "rowChev"]},
+          {"id": "rowIcon", "component": "Glyph", "name": {"@path": "icon"}, "size": 22, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "rowText", "component": "Column", "weight": 1, "align": "start", "children": ["rowTitle", "rowSub"]},
+          {"id": "rowTitle", "component": "Text", "text": {"@path": "title"}},
+          {"id": "rowSub", "component": "Text", "text": {"@path": "sub"}, "variant": "caption"},
+          {"id": "rowChev", "component": "Glyph", "name": "chevron-right", "size": 20, "color": "muted", "@accessibility": {"hidden": true}},
+          {
+            "id": "appRow",
+            "component": "Button",
+            "child": "appRowBody",
+            "action": {"event": {"name": "visit", "context": {"to": {"@call": "formatString", "args": {"value": "/app/${id}/settings"}}}}},
+            "variant": "borderless"
+          },
+          {"id": "appRowBody", "component": "Row", "align": "center", "children": ["appRowIcon", "appRowText", "appRowChev"]},
+          {"id": "appRowIcon", "component": "Avatar", "icon": {"@path": "icon"}, "size": 28, "@accessibility": {"hidden": true}},
+          {"id": "appRowText", "component": "Column", "weight": 1, "align": "start", "children": ["appRowTitle", "appRowSub"]},
+          {"id": "appRowTitle", "component": "Text", "text": {"@path": "name"}},
+          {"id": "appRowSub", "component": "Text", "text": "App settings", "variant": "caption"},
+          {"id": "appRowChev", "component": "Glyph", "name": "chevron-right", "size": 20, "color": "muted", "@accessibility": {"hidden": true}}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.dev/spec/v2/ui.catalog.json",
+  "title": "Utopia catalog (ui)",
+  "description": "The catalog https://utopia.dev/catalog/v1: A2UI's basic components plus Utopia's own, as the `catalog.json` that A2UI's message schema resolves. The envelope of every component is A2UI's (id, @accessibility, ...); a component's own properties are checked by Utopia's check() until each has a schema here.",
+  "x-utopia-components": {
+    "basic": [
+      "Text",
+      "Image",
+      "Icon",
+      "Video",
+      "AudioPlayer",
+      "Row",
+      "Column",
+      "List",
+      "Card",
+      "Tabs",
+      "Modal",
+      "Divider",
+      "Button",
+      "TextField",
+      "CheckBox",
+      "ChoicePicker",
+      "Slider",
+      "DateTimeInput"
+    ],
+    "utopia": {
+      "Stat": "A big number tile with label and caption. `currency` (an ISO code such as USD, or auto for the device's own) shows a numeric value as money, symbol included; Text takes it too.",
+      "Chart": "Bar chart of a list.",
+      "Progress": "A progress bar: value of max.",
+      "Board": "Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move.",
+      "Page": "The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop.",
+      "Section": "A titled part of a page: `title`, `children`; with an `action`, a \"See all\" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and \"See all\" can open the whole collection.",
+      "AppPreview": "A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed."
+    },
+    "kit": {
+      "Glyph": "Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…); `color` is a colour or a tone (accent, good, warn, bad, muted).",
+      "Plot": "Line, area, bar, stacked, pie, donut, radar or pyramid chart.",
+      "Calendar": "Month view with dots on dated items; pick a day. `month` fixes the month shown (a year view is twelve of them).",
+      "TimeGrid": "Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize.",
+      "Heatmap": "Contribution grid of dated items.",
+      "QR": "A QR code of a value.",
+      "Markdown": "Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action.",
+      "Lottie": "An animation from a URL (host in `hosts`, permission web). Blank on the web build for now.",
+      "Embed": "A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: \"blocks\"` shows a page Utopia carries (the visual workflow editor).",
+      "Media": "Shows any URL as what it is: YouTube, video, audio, image, else a link card.",
+      "Video": "A video from a URL.",
+      "Map": "A map with one pin, or one pin per list item.",
+      "Gradient": "A gradient card around a child.",
+      "Glass": "A frosted card around a child.",
+      "Confetti": "Bursts each time `when` turns true.",
+      "Countdown": "Live days/hours/minutes/seconds to a time; runs an action at zero.",
+      "Carousel": "Swipeable cards from a list.",
+      "Avatar": "Initials or a picture; with `icon` (emoji) or `glyph` and `color`, an app icon on its coloured tile.",
+      "Badge": "A small pill with a tone and icon.",
+      "Ring": "A progress ring.",
+      "RichText": "A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction).",
+      "Sketch": "Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it).",
+      "Svg": "SVG markup with `{{name}}` filled from `values` (bound); scripts, event handlers and links outside the app's `hosts` are removed. Size with `width`, `height`.",
+      "Skia": "Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia's wasm on first use.",
+      "Game": "A whole game as data: `game` holds `world` (size, background, gravity, camera follow), `entities` (sprite shape, glyph, path, svg or image; position, velocity, size, `tags`, a physics `body`, `values`), `templates`, `levels`, `input` bindings (tap, swipe, drag, tilt, keys, gamepad) and `rules` (`every` tick or seconds, `on` collide or input, `when` a condition) whose effects set values, spawn, remove, play a sound, add score, win, lose or go to a level. Rules are the app's own expressions, no code. `score` and `level` are bound to app data, `onEnd` gets `score`, `outcome`, `level` and `time` (keep scores in a list). Paused when hidden; pause and restart buttons; `label` is the accessible name. Physics is planck.js, loaded on first use.",
+      "Rive": "A Rive animation (`url`: a .riv file from `hosts` or one the app holds); `machine` and `inputs` (bound to app values) drive its state machine, `events` maps an event name to an action.",
+      "ARScene": "Augmented reality on a phone with ARKit or ARCore (permission `ar`; elsewhere a one-line note). `nodes` are {id, kind: box|sphere|plane|cylinder|text|model, size (metres), text, src (.glb or .gltf from the app or `hosts`, 25 MB at most), position, rotation, scale, material {preset|color|metal|rough|opacity}, animation, anchor: \"plane\" or \"image:<id>\", onTap}; `planes` is horizontal, vertical or both; `images` [{id, src, width}] are pictures to track; `lights`; `gestures: false` turns off move, rotate and pinch. Tap a detected plane to place the \"plane\" nodes there; the \"image\" ones appear on their picture.",
+      "Scene3D": "3D as data (three.js on WebGPU, WebGL2 on the web), the node format ARScene shares: metres, degrees, a number is a cube. `nodes` are `box`, `sphere`, `plane`, `cylinder` (each with `size`), `text` (`text`), `extrude` (`path`, an SVG path d), `model` (`src`: a glb or gltf from the app or a declared host, 25 MB at most) and `group` (`children`, nested); each has `position`, `rotation`, `scale`, a `material` ({preset: matte, plastic, metal, wood, rubber, gold, glass, emissive or wire, color (hex or theme name), metal, rough, opacity}), a glTF `animation` clip and an `onTap` action that gets `id`. `usdz` (on a model): the same model as an https USDZ file, for iPhone's system AR viewer. `viewInRoom: true` adds a View in your room button that opens the first model in iOS Quick Look (its `usdz`) or Android Scene Viewer (its glb), both from a declared host; `vr: true` adds an Enter VR button (WebXR, only where the browser has it) and a phone Cardboard split screen with head look, and turns auto-rotate off in VR. Also `width`, `height`, `background`, a `camera` ({kind: orbit, fixed or first, position, target, fov}), an `environment` (studio, day, sunset, night, none), `lights` (intensity 1000 is ordinary) and `autoRotate` (still under reduced motion). No shaders, no scripts.",
+      "Plot3D": "A list as a 3D chart on the Scene3D engine: `kind` scatter (points at `xKey`, `yKey`, `zKey`), bars (an x by y grid of bars, heights from `zKey`, summed per cell) or surface (a sheet over that grid). `data` is the list, bound like Plot's; `seriesKey` colours points and bars by series from the theme's colours; `xLabel`, `yLabel`, `zLabel` name the axes; drag to orbit; `onTap` gets `row` (the tapped row) and `index`. Up to 5000 points (70 x 70 for bars and surface); past that the plot says how many it shows. Where 3D can't run it is the 2D Plot of the same data.",
+      "Thumb3D": "A 3D item as a picture, like an Image: the model's first frame is drawn once, off screen, and cached, so a list row can show one with no live canvas. `src` is a glb or gltf from the app or a declared host (25 MB at most), or `nodes` the way Scene3D takes them; `width` and `height` (default 96); `environment`, `background`, `camera` ({position, target}); `label` for screen readers. On phones it shows a placeholder cube until a thumbnail can be drawn there.",
+      "VegaChart": "A Vega-Lite chart: `spec` is the Vega-Lite JSON, `data` the app's rows (replaces the spec's own data). Drawn on the device, no network; its own `url` data must be on `hosts`."
+    }
+  },
+  "$defs": {
+    "anyComponent": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/ComponentCommon"
+        }
+      ],
+      "required": [
+        "component"
+      ],
+      "properties": {
+        "component": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "anyFunction": {
+      "type": "object",
+      "required": [
+        "@call"
+      ],
+      "properties": {
+        "@call": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

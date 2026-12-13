@@ -1,5 +1,6 @@
 // My Day, the flagship (ADR 0027 row 2): quick add in plain words, Today/Inbox/Upcoming, repeats, triage, the day plan, projects,
 // and "nothing is lost": the data of the apps it replaces comes across once, never twice. The clock is fixed at Saturday 2026-12-12.
+import { compile } from "../scripts/lib/catalog";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "../src/utopia/runtime";
@@ -7,7 +8,7 @@ import { check, lint, type UtopiaPackage } from "../src/utopia/package";
 import { fakeDevice } from "./fakeDevice";
 
 type Row = Record<string, unknown>;
-const load = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")) as UtopiaPackage;
+const load = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-12T10:30:00") }));
 afterEach(() => vi.useRealTimers());
 

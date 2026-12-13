@@ -1,40 +1,56 @@
 {
+ "spec": "2",
  "name": "Moss Marble",
  "description": "Tilt the phone to roll the marble to the glowing ring; keep out of the dark holes.",
  "utopia": {
-  "v": 1,
   "id": "moss-marble",
   "icon": "🔮",
   "color": "#8b5cf6",
   "category": "Games",
-  "lists": {
-   "scores": {
-    "score": "number",
-    "outcome": "text"
-   }
-  },
-  "computed": {
-   "/top": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@path": "/scores"
-       },
-       "by": "score",
-       "desc": true
+  "data": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "scores": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "score": {
+         "type": "number"
+        },
+        "outcome": {
+         "type": "string"
+        }
+       }
       }
-     },
-     "n": 5
+     }
+    }
+   },
+   "computed": {
+    "/top": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/scores"
+        },
+        "by": "score",
+        "desc": true
+       }
+      },
+      "n": 5
+     }
     }
    }
   },
   "actions": {
    "end": [
     {
-     "add": "/scores",
+     "op": "append",
+     "path": "/scores",
      "item": {
       "score": {
        "@path": "/$event/score"
@@ -46,7 +62,8 @@
      "top": true
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -59,8 +76,9 @@
      },
      "then": [
       {
-       "set": "/best",
-       "to": {
+       "op": "add",
+       "path": "/best",
+       "value": {
         "@path": "/$event/score"
        }
       }

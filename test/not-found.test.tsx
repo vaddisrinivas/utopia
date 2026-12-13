@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
-// A link that leads nowhere shows a plain page with a way home, not the router's developer sitemap.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+// A link that leads nowhere shows a plain page with a way home, not the router's developer sitemap: the `notfound` system app.
+import { expect, it, vi } from "vitest";
 
-const replace = vi.fn();
-vi.doMock("expo-router", () => ({ router: { replace }, Stack: { Screen: () => null } }));
-vi.doMock("expo-localization", () => ({ getLocales: () => [] }));
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem() {}, removeItem() {} } });
-const { default: NotFound } = await import("../src/app/+not-found");
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false };
+vi.doMock("expo-router", () => ({ router }));
+const { SYSTEM } = await import("../src/shell/sys");
+const { common } = await import("../src/shell/sys/kit");
+const { parsePackage } = await import("../src/utopia/package");
+const { AppRuntime } = await import("../src/utopia/runtime");
 
-afterEach(cleanup);
-
-describe("not found", () => {
-  it("says what happened, that nothing is lost, and goes Home on a tap", () => {
-    render(<NotFound />);
-    expect(screen.getByText("That page doesn't exist")).toBeTruthy();
-    expect(screen.getByText(/Your apps and data are untouched/)).toBeTruthy();
-    fireEvent.click(screen.getByText("Go to Home"));
-    expect(replace).toHaveBeenCalledWith("/");
-  });
+it("says what happened, that nothing is lost, and goes Home on a tap", async () => {
+  const sys = SYSTEM.notfound;
+  const text = JSON.stringify(sys.app);
+  expect(text).toContain("That page doesn't exist");
+  expect(text).toMatch(/Your apps and data are untouched/);
+  const rt = new AppRuntime(parsePackage(sys.app, true), undefined, { sys: () => ({ ...common() }), native: async (k, a) => sys.run!(k.slice(4), (a ?? {}) as never, {}) });
+  await rt.onAction({ action: { name: "home", context: {} } } as never);
+  expect(router.replace).toHaveBeenCalledWith("/");
 });

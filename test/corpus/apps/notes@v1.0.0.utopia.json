@@ -1,169 +1,173 @@
 {
+ "spec": "2",
  "name": "Notes",
  "description": "Notion-style pages: markdown, tags, pins, templates and dictation.",
  "utopia": {
-  "v": 1,
   "id": "notes",
   "icon": "📝",
   "color": "#a78bfa",
-  "permissions": [
-   "share",
-   "microphone"
-  ],
-  "computed": {
-   "/view/pinned": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/pages"
-           },
-           "search": {
-            "@path": "/ui/q"
-           }
-          }
-         },
-         "search": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@path": "/ui/tag"
-           }
-          }
-         }
-        }
-       },
-       "where": {
-        "pinned": true
-       }
-      }
-     },
-     "by": "updated",
-     "desc": true
-    }
-   },
-   "/view/rest": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/pages"
-           },
-           "search": {
-            "@path": "/ui/q"
-           }
-          }
-         },
-         "search": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@path": "/ui/tag"
-           }
-          }
-         }
-        }
-       },
-       "where": {
-        "pinned": false
-       }
-      }
-     },
-     "by": "updated",
-     "desc": true
-    }
-   },
-   "/view/page": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "id": {
-      "@path": "/ui/open"
-     }
-    }
-   },
-   "/view/page_tags": {
-    "@call": "join",
-    "args": {
-     "list": {
-      "@path": "/view/page/tags"
-     },
-     "sep": " · "
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/pages"
-     }
-    }
-   },
-   "/view/s/pinned": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "where": {
-      "pinned": true
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "above": {
-      "updated": {
-       "@call": "addDays",
+  "permissions": {
+   "grants": [
+    "share",
+    "microphone"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/pinned": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
        "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/pages"
+            },
+            "search": {
+             "@path": "/ui/q"
+            }
+           }
+          },
+          "search": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/tag"
+            }
+           }
+          }
+         }
         },
-        "days": -7
+        "where": {
+         "pinned": true
+        }
+       }
+      },
+      "by": "updated",
+      "desc": true
+     }
+    },
+    "/view/rest": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/pages"
+            },
+            "search": {
+             "@path": "/ui/q"
+            }
+           }
+          },
+          "search": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/tag"
+            }
+           }
+          }
+         }
+        },
+        "where": {
+         "pinned": false
+        }
+       }
+      },
+      "by": "updated",
+      "desc": true
+     }
+    },
+    "/view/page": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/pages"
+      },
+      "id": {
+       "@path": "/ui/open"
+      }
+     }
+    },
+    "/view/page_tags": {
+     "@call": "join",
+     "args": {
+      "list": {
+       "@path": "/view/page/tags"
+      },
+      "sep": " · "
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/pages"
+      }
+     }
+    },
+    "/view/s/pinned": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/pages"
+      },
+      "where": {
+       "pinned": true
+      }
+     }
+    },
+    "/view/s/week": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/pages"
+      },
+      "above": {
+       "updated": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
        }
       }
      }
-    }
-   },
-   "/view/s/words": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@call": "join",
-      "args": {
-       "list": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@path": "/pages"
-         },
-         "field": "body"
-        }
-       },
-       "sep": " "
+    },
+    "/view/s/words": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/pages"
+          },
+          "field": "body"
+         }
+        },
+        "sep": " "
+       }
       }
      }
     }
@@ -172,31 +176,38 @@
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "tpl_todo": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/icon",
-     "to": "✅"
+     "op": "add",
+     "path": "/draft/icon",
+     "value": "✅"
     },
     {
-     "set": "/draft/title",
-     "to": {
+     "op": "add",
+     "path": "/draft/title",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "To-do — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
@@ -204,34 +215,41 @@
      }
     },
     {
-     "set": "/draft/body",
-     "to": "- [ ] \n- [ ] \n- [ ] "
+     "op": "add",
+     "path": "/draft/body",
+     "value": "- [ ] \n- [ ] \n- [ ] "
     },
     {
-     "set": "/draft/tags",
-     "to": [
+     "op": "add",
+     "path": "/draft/tags",
+     "value": [
       "Todo"
      ]
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "tpl_meeting": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/icon",
-     "to": "🗓️"
+     "op": "add",
+     "path": "/draft/icon",
+     "value": "🗓️"
     },
     {
-     "set": "/draft/title",
-     "to": {
+     "op": "add",
+     "path": "/draft/title",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "Meeting — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
@@ -239,34 +257,41 @@
      }
     },
     {
-     "set": "/draft/body",
-     "to": "## Attendees\n- \n\n## Agenda\n- \n\n## Decisions\n- \n\n## Action items\n- [ ] "
+     "op": "add",
+     "path": "/draft/body",
+     "value": "## Attendees\n- \n\n## Agenda\n- \n\n## Decisions\n- \n\n## Action items\n- [ ] "
     },
     {
-     "set": "/draft/tags",
-     "to": [
+     "op": "add",
+     "path": "/draft/tags",
+     "value": [
       "Work"
      ]
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "tpl_journal": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/icon",
-     "to": "📓"
+     "op": "add",
+     "path": "/draft/icon",
+     "value": "📓"
     },
     {
-     "set": "/draft/title",
-     "to": {
+     "op": "add",
+     "path": "/draft/title",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "Journal — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
@@ -274,22 +299,26 @@
      }
     },
     {
-     "set": "/draft/body",
-     "to": "**Mood:** \n\n**Grateful for:** \n\n**Today I…**\n"
+     "op": "add",
+     "path": "/draft/body",
+     "value": "**Mood:** \n\n**Grateful for:** \n\n**Today I…**\n"
     },
     {
-     "set": "/draft/tags",
-     "to": [
+     "op": "add",
+     "path": "/draft/tags",
+     "value": [
       "Journal"
      ]
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -299,12 +328,14 @@
      },
      "then": [
       {
-       "toast": "Give the page a title"
+       "op": "toast",
+       "message": "Give the page a title"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -314,7 +345,8 @@
        },
        "then": [
         {
-         "add": "/pages",
+         "op": "append",
+         "path": "/pages",
          "top": true,
          "item": {
           "icon": {
@@ -341,7 +373,8 @@
        ],
        "else": [
         {
-         "patch": "/pages",
+         "op": "merge",
+         "path": "/pages",
          "id": {
           "@path": "/ui/editing"
          },
@@ -370,67 +403,81 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ]
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "open": [
     {
-     "set": "/ui/open",
-     "to": {
+     "op": "add",
+     "path": "/ui/open",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "go": "page"
+     "op": "go",
+     "screen": "page"
     }
    ],
    "edit": [
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@path": "/view/page"
      }
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "pin": [
     {
-     "patch": "/pages",
+     "op": "merge",
+     "path": "/pages",
      "id": {
       "@path": "/ui/open"
      },
@@ -446,10 +493,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "if",
       "args": {
        "condition": {
@@ -463,7 +512,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -474,7 +524,8 @@
    ],
    "speak": [
     {
-     "native": "speak",
+     "op": "native",
+     "name": "speak",
      "args": {
       "@call": "formatString",
       "args": {
@@ -485,15 +536,18 @@
    ],
    "dictate": [
     {
-     "set": "/ui/heard",
-     "to": ""
+     "op": "add",
+     "path": "/ui/heard",
+     "value": ""
     },
     {
-     "native": "dictate",
+     "op": "native",
+     "name": "dictate",
      "into": "/ui/heard"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -508,8 +562,9 @@
      },
      "then": [
       {
-       "set": "/draft/body",
-       "to": {
+       "op": "add",
+       "path": "/draft/body",
+       "value": {
         "@call": "concat",
         "args": {
          "values": [
@@ -539,27 +594,32 @@
        }
       },
       {
-       "toast": "Added what you said"
+       "op": "toast",
+       "message": "Added what you said"
       }
      ]
     }
    ],
    "remove": [
     {
-     "remove": "/pages",
+     "op": "remove-item",
+     "path": "/pages",
      "id": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/ui/open",
-     "to": ""
+     "op": "add",
+     "path": "/ui/open",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Page deleted"
+     "op": "toast",
+     "message": "Page deleted"
     }
    ]
   },

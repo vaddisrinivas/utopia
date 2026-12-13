@@ -1,45 +1,79 @@
-// L1: a plugin reaches the host only through registered, typed, permission-checked capabilities, and never widens on its own.
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-import { call, clear, manifestProblems, offer, offered, widens, type Manifest } from "../src/utopia/capabilities";
-import { setPolicy } from "../src/utopia/policy";
+// @vitest-environment jsdom
+// The capability registry (src/shell/capabilities.ts, ADR 0036): declared vs undeclared, privileged refusal, and packages/spec/v2/capabilities.json kept equal to what is registered.
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 
-beforeEach(() => {
-  const ls = new Map<string, string>();
-  vi.stubGlobal("localStorage", { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k) });
-  clear();
-  offer({ id: "files.save", perm: "files", args: z.object({ name: z.string().min(1), text: z.string() }), run: ({ name }) => `saved ${name}` });
-  offer({ id: "text.count", perm: null, args: z.object({ text: z.string() }), run: ({ text }) => text.length });
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false } }));
+const { SYSTEM } = await import("../src/shell/sys");
+const { describe: describeAll, ops, provide, registered, scope, system } = await import("../src/shell/capabilities");
+const { check } = await import("../src/utopia/package");
+
+ops("test", { echo: ["Echo", "x:string", (a) => a.x], open: ["Open to anyone", "", () => "ok"] }, { privileged: false });
+ops("test", { secret: ["Privileged", "", () => "s"] });
+provide("testdata", "Test data", () => ({ n: 1 }));
+
+describe("scope", () => {
+  it("runs and reads what is declared", () => {
+    const s = scope(["testdata", "test.echo"], true);
+    expect(s.state()).toEqual({ testdata: { n: 1 } });
+    expect(s.run("test.echo", { x: "hi" })).toBe("hi");
+  });
+  it("refuses what is registered but not declared, on every call", () => {
+    const s = scope(["test.echo"], true);
+    expect(() => s.run("test.secret")).toThrow(/not declared/);
+    expect(() => s.run("sys.test.echo")).toThrow(/No capability/);
+  });
+  it("refuses a name nobody registered, when the app first opens (not at load, so file order does not matter)", () => {
+    expect(() => scope(["test.nope"], true).state()).toThrow(/No capability test.nope/);
+  });
+  it("lets an ordinary app use only the non-privileged ones", () => {
+    expect(scope(["test.open"], false).run("test.open")).toBe("ok");
+    expect(() => scope(["test.secret"], false).run("test.secret")).toThrow(/only for Utopia's own apps/);
+    expect(() => scope(["testdata"], false).state()).toThrow(/only for Utopia's own apps/);
+  });
+  it("refuses a second registration of a name", () => {
+    expect(() => provide("testdata", "again", () => ({}))).toThrow(/already registered/);
+  });
+  it("a system app's host reads and runs only its declared list", () => {
+    const sys = system("test", { utopia: { capabilities: ["testdata", "test.echo"] } });
+    expect(Object.keys(sys.ops!)).toEqual(["echo"]);
+    expect(() => sys.run!("test.secret", {})).toThrow(/not declared/);
+  });
 });
-const m = (capabilities: string[]): Manifest => ({ id: "pdf-tools", version: "1.0.0", capabilities });
 
-describe("capabilities", () => {
-  it("a capability is offered once and listed", () => {
-    expect(offered()).toEqual(["files.save", "text.count"]);
-    expect(() => offer({ id: "text.count", perm: null, args: z.object({}), run: () => 0 })).toThrow(/already offered/);
+describe("the checker", () => {
+  const pkg = (utopia: object, native = "sys.test.echo") => ({
+    name: "X", description: "", utopia: { v: 1, id: "sys-x", actions: { fire: [{ native }] }, ...utopia },
+    messages: [{ version: "1.0", createSurface: { surfaceId: "main", catalogId: "https://utopia.dev/catalog/v1", dataModel: {}, components: [{ id: "root", component: "Button", child: "t", action: { event: { name: "fire" } } }, { id: "t", component: "Text", text: "Hi" }] } }],
   });
-  it("a manifest names only offered capabilities and carries nothing else", () => {
-    expect(manifestProblems(m(["files.save"]))).toEqual([]);
-    expect(manifestProblems(m(["net.raw"]))[0]).toMatch(/doesn't offer net.raw/);
-    expect(manifestProblems({ ...m([]), script: "alert(1)" })[0]).toMatch(/script: not part/);
-    expect(manifestProblems({ id: "X", version: "1", capabilities: "all" }).length).toBe(3);
+  it("accepts a system app that lists what it uses", () => expect(check(pkg({ capabilities: ["test.echo"] }), true)).toEqual([]));
+  it("refuses a native or /$sys read that is not listed", () => {
+    expect(check(pkg({ capabilities: ["testdata"] }), true).join()).toMatch(/"test.echo" is used but not listed/);
   });
-  it("a call needs the manifest, the person's OK, the permission and valid arguments", async () => {
-    const ok = { name: "a.txt", text: "x" };
-    await expect(call(m(["text.count"]), ["files.save"], ["files"], "files.save", ok)).rejects.toThrow(/doesn't list/);
-    await expect(call(m(["files.save"]), [], ["files"], "files.save", ok)).rejects.toThrow(/needs your OK/);
-    await expect(call(m(["files.save"]), ["files.save"], [], "files.save", ok)).rejects.toThrow(/needs the files permission/);
-    await expect(call(m(["files.save"]), ["files.save"], ["files"], "files.save", { name: "" })).rejects.toThrow(/name/);
-    await expect(call(m(["files.save"]), ["files.save"], ["files"], "files.save", ok)).resolves.toBe("saved a.txt");
-    await expect(call(m(["text.count"]), ["text.count"], [], "text.count", { text: "abc" })).resolves.toBe(3);
-    await expect(call(m(["x"]), ["x"], [], "x", {})).rejects.toThrow(/no capability/);
+  it("refuses an ordinary app that declares capabilities", () => {
+    expect(check(pkg({ capabilities: ["test.echo"] })).join()).toMatch(/only for Utopia's own apps/);
   });
-  it("the administrator's policy overrides a held permission", async () => {
-    setPolicy({ deny: ["files"] });
-    await expect(call(m(["files.save"]), ["files.save"], ["files"], "files.save", { name: "a", text: "" })).rejects.toThrow(/administrator/);
+});
+
+describe("the system apps", () => {
+  it("declare every capability they use, and each one exists", () => {
+    for (const [id, sys] of Object.entries(SYSTEM)) {
+      const caps = (sys.app as { utopia: { capabilities?: string[] } }).utopia.capabilities;
+      if (!caps) continue; // not yet moved onto the registry
+      expect(check(sys.app, true), id).toEqual([]);
+      caps.forEach((c) => expect(registered(), `${id}: ${c}`).toContain(c));
+    }
   });
-  it("an update that lists more is off for the new ones until agreed", () => {
-    expect(widens(["files.save"], m(["files.save", "text.count"]))).toEqual(["text.count"]);
-    expect(widens(["files.save", "text.count"], m(["files.save"]))).toEqual([]);
+});
+
+describe("packages/spec/v2/capabilities.json", () => {
+  const file = "packages/spec/v2/capabilities.json";
+  const real = () => { const d = describeAll(); return { providers: d.providers.filter((p) => !p.name.startsWith("test")), ops: d.ops.filter((o) => !o.name.startsWith("test.")) }; };
+  const doc = () => ({ $comment: "Generated by test/capabilities.test.ts from src/shell/capabilities.ts (UPDATE_CAPABILITIES=1 rewrites it). Ops are MCP tool definitions (name, description, inputSchema); a system app lists the ones it uses in utopia.capabilities; privileged ones are for system apps only.", version: 1, ...real() });
+  it("describes every provider and op that is registered", () => {
+    if (process.env.UPDATE_CAPABILITIES) { mkdirSync("packages/spec/v2", { recursive: true }); writeFileSync(file, `${JSON.stringify(doc(), null, 2)}\n`); }
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(JSON.parse(JSON.stringify(doc())));
   });
 });

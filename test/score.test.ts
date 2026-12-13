@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import type { UtopiaPackage } from "../src/utopia/package";
 // @ts-expect-error tsx-only script path
@@ -31,7 +32,7 @@ describe("quality score", () => {
     expect(r.missing).toEqual(expect.arrayContaining(["perms", "iconContrast", "lintClean"]));
   });
   it("a real app scores in range", () => {
-    const p = JSON.parse(readFileSync("apps/notes.utopia.json", "utf8")) as UtopiaPackage;
+    const p = compile(JSON.parse(readFileSync("apps/notes.utopia.json", "utf8")));
     const r = score(p);
     expect(r.score).toBeGreaterThan(0);
     expect(r.score).toBeLessThanOrEqual(100);

@@ -1,179 +1,233 @@
 {
+ "spec": "2",
  "name": "Family Board",
  "description": "The family's week on one calendar: pickups, lessons and parties, who it's for, who's driving, the day's homework, 30-minute reminders, directions in one tap.",
  "utopia": {
-  "v": 1,
   "id": "family-board",
   "icon": "📅",
   "color": "#0ea5e9",
   "category": "Family",
-  "permissions": [
-   "share",
-   "notify",
-   "calendar"
-  ],
-  "uses": [
-   "homestretch-tasks/assignments",
-   "family-chores/chores"
-  ],
-  "computed": {
-   "/view/day": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/day"
-       }
-      }
-     },
-     "then": {
-      "@call": "today",
-      "args": {}
-     },
-     "else": {
-      "@path": "/ui/day"
-     }
-    }
-   },
-   "/view/dayList": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/events"
-       },
-       "where": {
-        "date": {
-         "@path": "/view/day"
+  "permissions": {
+   "grants": [
+    "share",
+    "notifications",
+    "calendar"
+   ]
+  },
+  "data": {
+   "uses": [
+    "homestretch-tasks/assignments",
+    "family-chores/chores"
+   ],
+   "computed": {
+    "/view/day": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/day"
         }
        }
+      },
+      "then": {
+       "@call": "today",
+       "args": {}
+      },
+      "else": {
+       "@path": "/ui/day"
       }
-     },
-     "by": "time"
-    }
-   },
-   "/view/upcoming": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/events"
-         },
-         "above": {
-          "when": {
-           "@call": "formatDate",
-           "args": {
-            "value": {
-             "@call": "now",
-             "args": {}
-            },
-            "format": "yyyy-MM-dd'T'HH:mm"
+     }
+    },
+    "/view/dayList": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/events"
+        },
+        "where": {
+         "date": {
+          "@path": "/view/day"
+         }
+        }
+       }
+      },
+      "by": "time"
+     }
+    },
+    "/view/upcoming": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/events"
+          },
+          "above": {
+           "when": {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@call": "now",
+              "args": {}
+             },
+             "format": "yyyy-MM-dd'T'HH:mm"
+            }
            }
           }
          }
-        }
-       },
-       "by": "when"
-      }
-     },
-     "n": 6
-    }
-   },
-   "/view/next": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@path": "/view/upcoming"
-     }
-    }
-   },
-   "/view/open": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/view/upcoming"
+        },
+        "by": "when"
        }
-      }
-     },
-     "b": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/upcoming"
-       },
-       "above": {
-        "driver": ""
-       }
-      }
-     }
-    }
-   },
-   "/view/byWho": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/events"
-     },
-     "field": "who"
-    }
-   },
-   "/view/text": {
-    "@call": "join",
-    "args": {
-     "list": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@path": "/view/upcoming"
-       },
-       "field": "title"
-      }
-     },
-     "sep": " · "
-    }
-   },
-   "/view/hw": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/$apps/homestretch-tasks/assignments"
-     },
-     "where": {
-      "due": {
-       "@path": "/view/day"
       },
-      "done": false
+      "n": 6
+     }
+    },
+    "/view/next": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@path": "/view/upcoming"
+      }
+     }
+    },
+    "/view/open": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/upcoming"
+        }
+       }
+      },
+      "b": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/upcoming"
+        },
+        "above": {
+         "driver": ""
+        }
+       }
+      }
+     }
+    },
+    "/view/byWho": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/events"
+      },
+      "field": "who"
+     }
+    },
+    "/view/text": {
+     "@call": "join",
+     "args": {
+      "list": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@path": "/view/upcoming"
+        },
+        "field": "title"
+       }
+      },
+      "sep": " · "
+     }
+    },
+    "/view/hw": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/$apps/homestretch-tasks/assignments"
+      },
+      "where": {
+       "due": {
+        "@path": "/view/day"
+       },
+       "done": false
+      }
+     }
+    },
+    "/view/s/hw": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/hw"
+      }
+     }
+    },
+    "/view/s/chores": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/$apps/family-chores/chores"
+      },
+      "where": {
+       "done": false
+      }
      }
     }
    },
-   "/view/s/hw": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/hw"
-     }
-    }
-   },
-   "/view/s/chores": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/$apps/family-chores/chores"
+   "schema": {
+    "type": "object",
+    "properties": {
+     "members": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       }
+      }
      },
-     "where": {
-      "done": false
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "time": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string"
+        },
+        "place": {
+         "type": "string"
+        },
+        "driver": {
+         "type": "string"
+        },
+        "when": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
      }
     }
    }
@@ -195,21 +249,24 @@
   "actions": {
    "pickWho": [
     {
-     "set": "/draft/who",
-     "to": {
+     "op": "add",
+     "path": "/draft/who",
+     "value": {
       "@path": "/$event/name"
      }
     }
    ],
    "pickMe": [
     {
-     "set": "/ui/me",
-     "to": {
+     "op": "add",
+     "path": "/ui/me",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Hi ${/ui/me}"
@@ -219,7 +276,8 @@
    ],
    "add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "or",
       "args": {
        "values": [
@@ -244,13 +302,15 @@
      },
      "then": [
       {
-       "toast": "Add a title and a date"
+       "op": "toast",
+       "message": "Add a title and a date"
       }
      ],
      "else": [
       {
-       "set": "/draft/when",
-       "to": {
+       "op": "add",
+       "path": "/draft/when",
+       "value": {
         "@call": "concat",
         "args": {
          "values": [
@@ -280,7 +340,8 @@
        }
       },
       {
-       "add": "/events",
+       "op": "append",
+       "path": "/events",
        "item": {
         "title": {
          "@path": "/draft/title"
@@ -326,12 +387,14 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/draft/cal"
        },
        "then": [
         {
-         "native": "addEvent",
+         "op": "native",
+         "name": "addEvent",
          "args": {
           "title": {
            "@call": "formatString",
@@ -351,7 +414,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "gt",
         "args": {
          "a": {
@@ -371,7 +435,8 @@
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "title": {
            "@call": "formatString",
@@ -399,26 +464,31 @@
        ]
       },
       {
-       "set": "/ui/day",
-       "to": {
+       "op": "add",
+       "path": "/ui/day",
+       "value": {
         "@path": "/draft/date"
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved to the board"
+       "op": "toast",
+       "message": "Saved to the board"
       }
      ]
     }
    ],
    "claim": [
     {
-     "patch": "/events",
+     "op": "merge",
+     "path": "/events",
      "id": {
       "@path": "/$event/id"
      },
@@ -429,10 +499,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "${/ui/me} has it 🚗"
@@ -442,7 +514,8 @@
    ],
    "drive": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -452,12 +525,14 @@
      },
      "then": [
       {
-       "toast": "No place on this one"
+       "op": "toast",
+       "message": "No place on this one"
       }
      ],
      "else": [
       {
-       "native": "navigate",
+       "op": "native",
+       "name": "navigate",
        "args": {
         "to": {
          "@path": "/$event/place"
@@ -469,36 +544,42 @@
    ],
    "remove": [
     {
-     "remove": "/events",
+     "op": "remove-item",
+     "path": "/events",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "toast": "Removed"
+     "op": "toast",
+     "message": "Removed"
     }
    ],
    "today": [
     {
-     "set": "/ui/day",
-     "to": ""
+     "op": "add",
+     "path": "/ui/day",
+     "value": ""
     }
    ],
    "import": [
     {
-     "native": "events",
+     "op": "native",
+     "name": "events",
      "args": {
       "days": 14
      },
      "into": "/ui/cal"
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/ui/cal"
      },
      "do": [
       {
-       "add": "/events",
+       "op": "append",
+       "path": "/events",
        "item": {
         "title": {
          "@path": "/$event/item/title"
@@ -543,8 +624,9 @@
      ]
     },
     {
-     "set": "/ui/got",
-     "to": {
+     "op": "add",
+     "path": "/ui/got",
+     "value": {
       "@call": "length",
       "args": {
        "value": {
@@ -554,7 +636,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Imported ${/ui/got} events from your calendar"
@@ -562,13 +645,15 @@
      }
     },
     {
-     "set": "/ui/cal",
-     "to": []
+     "op": "add",
+     "path": "/ui/cal",
+     "value": []
     }
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -578,25 +663,12 @@
     }
    ]
   },
-  "lists": {
-   "members": {
-    "name": "text"
-   },
-   "events": {
-    "title": "text",
-    "who": "text",
-    "date": "date",
-    "time": "text",
-    "kind": "text",
-    "place": "text",
-    "driver": "text",
-    "when": "date"
-   }
-  },
-  "accepts": {
-   "events": {
-    "text": "title",
-    "date": "date"
+  "triggers": {
+   "accepts": {
+    "events": {
+     "text": "title",
+     "date": "date"
+    }
    }
   }
  },

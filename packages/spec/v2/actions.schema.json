@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.dev/spec/v2/actions.schema.json",
+  "title": "Utopia actions (v2)",
+  "description": "What a button does: action name -> steps. A data change is a JSON Patch (RFC 6902) operation on a JSON Pointer path (`add`); the others are named ops: data changes JSON Patch cannot say (append with an id, remove by id, merge into an item, toggle, increment, reorder, reset), flow (go, back, if, each, call) and side effects (toast, ask, native, script). `native` names a device or service op (notify, share, open, fetch, ...). A path may hold ${...} parts filled in when the step runs.",
+  "type": "object",
+  "propertyNames": {
+    "not": {
+      "enum": [
+        "go",
+        "back"
+      ]
+    }
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/steps"
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "^/|\\$\\{",
+      "description": "A JSON Pointer (RFC 6901) such as /items, with ${...} parts filled in when it runs."
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "step": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/step/$defs/add"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/append"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/remove-item"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/merge"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/toggle"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/increment"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/reorder"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/reset"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/go"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/back"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/if"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/each"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/toast"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/ask"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/native"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/call"
+        },
+        {
+          "$ref": "#/$defs/step/$defs/script"
+        }
+      ],
+      "$defs": {
+        "add": {
+          "type": "object",
+          "required": [
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "RFC 6902 add: Set a value: {\"set\": \"/path\", \"to\": v}.",
+          "properties": {
+            "op": {
+              "const": "add"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "value": {}
+          }
+        },
+        "append": {
+          "type": "object",
+          "required": [
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "Add an item to a list (gets id and at); top puts it first.",
+          "properties": {
+            "op": {
+              "const": "append"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "item": {},
+            "top": {},
+            "submit": {
+              "type": "boolean"
+            }
+          }
+        },
+        "remove-item": {
+          "type": "object",
+          "required": [
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "Remove an item by id, a plain value, or all of a list.",
+          "properties": {
+            "op": {
+              "const": "remove-item"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "id": {},
+            "all": {}
+          }
+        },
+        "merge": {
+          "type": "object",
+          "required": [
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "Merge fields into an item (id) or an object (with).",
+          "properties": {
+            "op": {
+              "const": "merge"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "id": {},
+            "with": {},
+            "submit": {
+              "type": "boolean"
+            }
+          }
+        },
+        "toggle": {
+          "type": "object",
+          "required": [
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "Flip a yes/no value.",
+          "properties": {
+            "op": {
+              "const": "toggle"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        },
+        "increment": {
+          "type": "object",
+          "required": [
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "Add by (default 1) to a number.",
+          "properties": {
+            "op": {
+              "const": "increment"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "by": {}
+          }
+        },
+        "reorder": {
+          "type": "object",
+          "required": [
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "Move an item up (negative by) or down in its list.",
+          "properties": {
+            "op": {
+              "const": "reorder"
+            },
+            "path": {},
+            "id": {},
+            "by": {}
+          }
+        },
+        "reset": {
+          "type": "object",
+          "required": [
+            "op",
+            "path"
+          ],
+          "additionalProperties": false,
+          "description": "Put a value back to its starting data.",
+          "properties": {
+            "op": {
+              "const": "reset"
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        },
+        "go": {
+          "type": "object",
+          "required": [
+            "op",
+            "screen"
+          ],
+          "additionalProperties": false,
+          "description": "Open another screen of the app.",
+          "properties": {
+            "op": {
+              "const": "go"
+            },
+            "screen": {
+              "type": "string",
+              "description": "A surfaceId."
+            }
+          }
+        },
+        "back": {
+          "type": "object",
+          "required": [
+            "op",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "Go back a screen.",
+          "properties": {
+            "op": {
+              "const": "back"
+            },
+            "value": {}
+          }
+        },
+        "if": {
+          "type": "object",
+          "required": [
+            "op",
+            "when"
+          ],
+          "additionalProperties": false,
+          "description": "Run then or else ops on a condition.",
+          "properties": {
+            "op": {
+              "const": "if"
+            },
+            "when": {},
+            "then": {
+              "$ref": "#/$defs/steps"
+            },
+            "else": {
+              "$ref": "#/$defs/steps"
+            }
+          }
+        },
+        "each": {
+          "type": "object",
+          "required": [
+            "op",
+            "in",
+            "do"
+          ],
+          "additionalProperties": false,
+          "description": "Run do ops once per item of a list (/$event/item, /$event/index).",
+          "properties": {
+            "op": {
+              "const": "each"
+            },
+            "in": {},
+            "do": {
+              "$ref": "#/$defs/steps"
+            }
+          }
+        },
+        "toast": {
+          "type": "object",
+          "required": [
+            "op",
+            "message"
+          ],
+          "additionalProperties": false,
+          "description": "Show a short message.",
+          "properties": {
+            "op": {
+              "const": "toast"
+            },
+            "message": {}
+          }
+        },
+        "ask": {
+          "type": "object",
+          "required": [
+            "op",
+            "prompt"
+          ],
+          "additionalProperties": false,
+          "description": "Ask the AI; the answer goes into a path (json to parse it). Needs permission ai.",
+          "properties": {
+            "op": {
+              "const": "ask"
+            },
+            "prompt": {},
+            "into": {
+              "type": "string"
+            },
+            "json": {}
+          }
+        },
+        "native": {
+          "type": "object",
+          "required": [
+            "op",
+            "name"
+          ],
+          "additionalProperties": false,
+          "description": "Use the device or an outside service. See [Native ops and permissions](native.md).",
+          "properties": {
+            "op": {
+              "const": "native"
+            },
+            "name": {
+              "enum": [
+                "share",
+                "haptic",
+                "clipboard",
+                "speak",
+                "battery",
+                "play",
+                "loop",
+                "dropFile",
+                "call",
+                "sms",
+                "email",
+                "pickImage",
+                "scan",
+                "location",
+                "heading",
+                "notify",
+                "openUrl",
+                "steps",
+                "dictate",
+                "record",
+                "pickContact",
+                "addEvent",
+                "unlock",
+                "pickFile",
+                "fetch",
+                "tool",
+                "shareFile",
+                "paste",
+                "print",
+                "pdf",
+                "awake",
+                "brightness",
+                "device",
+                "network",
+                "locale",
+                "navigate",
+                "settings",
+                "motion",
+                "pressure",
+                "events",
+                "address",
+                "badge",
+                "savePhoto",
+                "pickVideo",
+                "nfc",
+                "folder",
+                "smsCode",
+                "connector",
+                "health",
+                "thumbnail",
+                "ocr",
+                "mediaSearch",
+                "picture",
+                "publish",
+                "invite",
+                "bleScan",
+                "bleConnect",
+                "bleRead",
+                "bleWrite",
+                "bleSubscribe",
+                "bleDisconnect",
+                "serialOpen",
+                "serialWrite",
+                "serialRead",
+                "serialClose",
+                "background",
+                "arStart"
+              ]
+            },
+            "args": {},
+            "into": {
+              "type": "string"
+            }
+          }
+        },
+        "call": {
+          "type": "object",
+          "required": [
+            "op",
+            "action"
+          ],
+          "additionalProperties": false,
+          "description": "Run another of the app's actions; args arrive there as /$event/<name>.",
+          "properties": {
+            "op": {
+              "const": "call"
+            },
+            "action": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The name of one of the app's actions."
+            },
+            "args": {}
+          }
+        },
+        "script": {
+          "type": "object",
+          "required": [
+            "op",
+            "body",
+            "into"
+          ],
+          "additionalProperties": false,
+          "description": "Run JavaScript (a function body that returns a JSON value) in the sandbox: no network, no device, it sees only args; the answer goes into a path. Limited to 2 s and 64 KB.",
+          "properties": {
+            "op": {
+              "const": "script"
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "description": "JavaScript, a function body that returns a JSON value; it sees only `args`."
+            },
+            "args": {},
+            "into": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        }
+      }
+    }
+  }
+}

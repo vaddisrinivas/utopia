@@ -4,6 +4,7 @@ import { counts, library } from "./device";
 import { homeFolders, type HomeFolder, type Snapshot } from "./folder";
 import { HOMES } from "./home";
 import { parsePackage } from "./package";
+import { v1to2 } from "../../packages/spec/src/v1to2";
 import { admit, type Signed } from "./sign";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
@@ -27,7 +28,7 @@ const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 
 export function makeBackup(): Backup {
   const { order, apps, data, grants, folders = [], locks, vault } = library.snapshot();
-  return { utopia: "backup", v: 1, at: Date.now(), order, apps, data, grants, pinned: library.pinned(), folders, home: ls().getItem("utopia:home") ?? undefined, ...(locks && { locks }), ...(vault && { vault }) };
+  return { utopia: "backup", v: 1, at: Date.now(), order, apps: Object.fromEntries(Object.entries(apps).map(([id, p]) => [id, v1to2(p as never) as never])), data, grants, pinned: library.pinned(), folders, home: ls().getItem("utopia:home") ?? undefined, ...(locks && { locks }), ...(vault && { vault }) };
 }
 
 export const backupName = (d = new Date()) => `utopia-backup-${d.toLocaleDateString("en-CA")}.json`;

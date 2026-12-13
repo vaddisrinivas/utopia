@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { Redirect, Stack } from "expo-router";
 import { useRef, useState } from "react";
 import { Platform, ScrollView, Text } from "react-native";
 import { deviceAI, onDevice } from "../utopia/ai";
@@ -21,7 +21,7 @@ const save = (name: string, text: string, type: string) => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
-export default function Eval() {
+function Eval() {
   const c = theme.color, [tier, setTier] = useState(1), [status, setStatus] = useState(""), [runs, setRuns] = useState<Run[]>([]), [busy, setBusy] = useState(false), stop = useRef(false);
   const card = (): Scorecard => ({ model: "Chrome built-in model", date: new Date().toISOString().slice(0, 10), attempts: 2, judge: "the same built-in model", judgeCalls: 0, priceNote: "free: on device, tokens not counted", runs });
   const go = async () => {
@@ -53,3 +53,6 @@ export default function Eval() {
     </ScrollView>
   );
 }
+
+// A developer screen: only in builds made with EXPO_PUBLIC_UTOPIA_DEBUG=1 (as /debug); any other build sends it home.
+export default process.env.EXPO_PUBLIC_UTOPIA_DEBUG === "1" ? Eval : () => <Redirect href="/" />;

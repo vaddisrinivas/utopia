@@ -1,17 +1,17 @@
 // The app-file language server's logic (U071), apart from the wiring: JSON-Schema completion and hover (vscode-json-languageservice),
 // diagnostics from check() and lint() placed on the node they name, and go-to-definition for action names and component ids.
 // bin/utopia-lsp.mts speaks LSP over stdio; an editor runs it for *.utopia.json.
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { findNodeAtLocation, findNodeAtOffset, getNodePath, parseTree, type Node } from "jsonc-parser";
 import { getLanguageService, TextDocument, type Diagnostic, type Position } from "vscode-json-languageservice";
 import { check, lint, type UtopiaPackage } from "../../../src/utopia/package";
+import { v2to1 } from "./v1to2";
+import { schemasV2 } from "./validate";
 
-const schema = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../utopia-v1.schema.json"), "utf8"));
-const SCHEMA_URI = "inmemory://schema/utopia-v1.json"; // an id only: the service never fetches it
-const service = getLanguageService({ schemaRequestService: async (uri) => (uri === SCHEMA_URI ? JSON.stringify(schema) : Promise.reject(new Error(`no schema ${uri}`))) });
-service.configure({ allowComments: false, schemas: [{ uri: SCHEMA_URI, fileMatch: ["*.utopia.json", "*"], schema }] });
+// The app schema is spec 2's (packages/spec/v2/app.schema.json); the parts it points at are served from memory by their ids.
+const docs = new Map(schemasV2().map(([s, id]) => [id ?? (s as { $id: string }).$id, JSON.stringify(s)]));
+const SCHEMA_URI = "https://utopia.dev/spec/v2/app.schema.json";
+const service = getLanguageService({ schemaRequestService: async (uri) => docs.get(uri.split("#")[0]) ?? Promise.reject(new Error(`no schema ${uri}`)) });
+service.configure({ allowComments: false, schemas: [{ uri: SCHEMA_URI, fileMatch: ["*.utopia.json", "*"], schema: JSON.parse(docs.get(SCHEMA_URI)!) }] });
 
 export const open = (text: string, uri = "file:///app.utopia.json") => TextDocument.create(uri, "json", 1, text);
 
@@ -28,11 +28,11 @@ function where(root: Node, message: string): Node | undefined {
   const comp = m(/component ([\w-]+)/) ?? m(/at ([\w-]+)$/) ?? m(/^(?:TextField|Button|Image) ([\w-]+)/);
   if (comp && componentNode(root, comp)) return componentNode(root, comp);
   const list = m(/^(?:lists|model|types|accepts) ([\w-]+)/);
-  if (list) return at("utopia", "lists", list) ?? at("utopia", "model", list) ?? at("utopia", "types", list);
+  if (list) return at("utopia", "data", "schema", "properties", list) ?? at("utopia", "data", "model", list) ?? at("utopia", "data", "types", list);
   const key = m(/^utopia: unknown key "([^"]+)"/);
   if (key) return at("utopia", key);
   const top = m(/^(computed|widget|schedule|migrations|strings|permissions|needs|wants|shares|uses|hosts|connectors|dataVersion)\b/);
-  return top ? at("utopia", top) : undefined;
+  return top ? at("utopia", top) ?? at("utopia", "data", top) ?? at("utopia", "triggers", top) ?? at("utopia", "permissions", top) : undefined;
 }
 
 /** Problems for a whole file: not JSON, check() errors, then lint() warnings and the schema's complaints. */
@@ -42,7 +42,7 @@ export async function diagnostics(doc: TextDocument): Promise<Diagnostic[]> {
   try { app = JSON.parse(text); } catch (e) { return [{ message: `not JSON: ${(e as Error).message}`, severity: 1 as const, range: range(doc, root), source: "utopia" }]; }
   const errors = check(app), out: Diagnostic[] = errors.map((message) => ({ message, severity: 1 as const, range: range(doc, root && where(root, message)), source: "utopia-check" }));
   if (errors.length) return out;
-  lint(app as UtopiaPackage).forEach((message) => out.push({ message, severity: 2 as const, range: range(doc, root && where(root, message)), source: "utopia-lint" }));
+  lint(v2to1(app as Record<string, unknown>) as unknown as UtopiaPackage).forEach((message) => out.push({ message, severity: 2 as const, range: range(doc, root && where(root, message)), source: "utopia-lint" }));
   const shape = await service.doValidation(doc, service.parseJSONDocument(doc));
   return [...out, ...shape.map((d) => ({ ...d, severity: 2 as const, source: "utopia-schema" }))];
 }

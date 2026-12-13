@@ -6,26 +6,48 @@ Back to the [developer guide](index.md). Moved from the README; the generated [a
 
 ```json
 {
+  "spec": "2",
   "name": "Water",
   "description": "Glasses of water today.",
   "utopia": {
-    "v": 1, "id": "water", "icon": "💧", "color": "#4fc3f7",
-    "actions": { "drink": [{ "inc": "/glasses", "by": 1 }, { "native": "haptic" }] }
-  },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home", "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "glasses": 0 },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "ring", "add"] },
-        { "id": "title", "component": "Text", "text": "# 💧 Water" },
-        { "id": "ring", "component": "Ring", "value": { "@path": "/glasses" }, "max": 8, "label": "of 8 glasses" },
-        { "id": "add", "component": "Button", "child": "add_t", "action": { "event": { "name": "drink" } } },
-        { "id": "add_t", "component": "Text", "text": "Drink one" }
+    "id": "water",
+    "icon": "💧",
+    "color": "#4fc3f7",
+    "actions": {
+      "drink": [
+        {"op": "increment", "path": "/glasses", "by": 1},
+        {"op": "native", "name": "haptic"}
       ]
     }
-  }]
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"glasses": 0},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "ring", "add"]},
+          {"id": "title", "component": "Text", "text": "# 💧 Water"},
+          {
+            "id": "ring",
+            "component": "Ring",
+            "value": {"@path": "/glasses"},
+            "max": 8,
+            "label": "of 8 glasses"
+          },
+          {
+            "id": "add",
+            "component": "Button",
+            "child": "add_t",
+            "action": {"event": {"name": "drink"}}
+          },
+          {"id": "add_t", "component": "Text", "text": "Drink one"}
+        ]
+      }
+    }
+  ]
 }
 ```
 
@@ -92,32 +114,47 @@ An `examples` entry opens the app on its `data` (or empty) and passes if nothing
 
 ```json
 {
+  "spec": "2",
   "name": "Room Cube",
   "description": "Put a cube on the table, and tap it to count.",
   "utopia": {
-    "v": 1,
     "id": "room-cube",
     "icon": "🧊",
     "category": "Tools",
-    "permissions": ["ar"],
-    "actions": { "tapped": [{ "inc": "/taps", "by": 1 }] }
+    "permissions": {"grants": ["ar"]},
+    "actions": {"tapped": [{"op": "increment", "path": "/taps", "by": 1}]}
   },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home",
-      "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "taps": 0, "side": 0.2 },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "n", "ar"] },
-        { "id": "title", "component": "Text", "text": "# Room Cube" },
-        { "id": "n", "component": "Stat", "label": "Taps", "value": { "@path": "/taps" } },
-        { "id": "ar", "component": "ARScene", "height": 360, "planes": "horizontal", "nodes": [
-          { "id": "cube", "kind": "box", "size": { "@path": "/side" }, "position": [0, 0.1, 0], "material": { "preset": "gold" }, "onTap": { "event": { "name": "tapped" } } }
-        ] }
-      ]
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"taps": 0, "side": 0.2},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "n", "ar"]},
+          {"id": "title", "component": "Text", "text": "# Room Cube"},
+          {"id": "n", "component": "Stat", "label": "Taps", "value": {"@path": "/taps"}},
+          {
+            "id": "ar",
+            "component": "ARScene",
+            "height": 360,
+            "planes": "horizontal",
+            "nodes": [
+              {
+                "id": "cube",
+                "kind": "box",
+                "size": {"@path": "/side"},
+                "position": [0, 0.1, 0],
+                "material": {"preset": "gold"},
+                "onTap": {"event": {"name": "tapped"}}
+              }
+            ]
+          }
+        ]
+      }
     }
-  }]
+  ]
 }
 ```
 

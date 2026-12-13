@@ -7,6 +7,7 @@ import { parsePackage } from "../src/utopia/package";
 
 for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(x, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
 const cred = { create: vi.fn(async () => ({ rawId: new Uint8Array([7, 7, 7]).buffer })), get: vi.fn(async () => ({})) };
@@ -19,7 +20,7 @@ const { LockedApp } = await import("../src/shell/LockedApp");
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const mine = { habits: [{ id: "a", name: "Morning run" }] };
-const show = async () => { render(<LockedApp id="habits" pkg={habits} />); await act(() => new Promise((r) => setTimeout(r, 20))); };
+const show = async () => { render(<LockedApp id="habits" />); await act(() => new Promise((r) => setTimeout(r, 20))); };
 library.syncSoon = (() => undefined) as never;
 beforeAll(async () => {
   disk.set("utopia:sync", JSON.stringify({ relay: "https://relay.example.test", code: "abcd-efgh-ijkl" })); // the web keeps the key only wrapped by it

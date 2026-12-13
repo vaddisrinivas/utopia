@@ -5,7 +5,7 @@ import { compare, draft, marked, propose, value, type Field } from "../../utopia
 import type { Conflict } from "../../utopia/crdt";
 import app from "../../../apps/system/conflicts.utopia.json";
 import one from "../../../apps/system/conflict.utopia.json";
-import type { Sys } from "./kit";
+import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { w } from "../strings/localize";
 
@@ -18,70 +18,65 @@ const find = (id: string | undefined) => open().find((c) => c.id === id);
 const fail = (e: unknown) => [{ msg: (e as Error).message.split("\n")[0] }];
 
 /** `/conflicts` (all) or `/conflicts?app=…`: what is still to settle, and what was settled lately (each with Undo). */
-export const conflicts: Sys = {
-  app,
-  state: (p = {}) => {
-    const mine = (c: Conflict) => !p.app || c.app === p.app, list = open().filter(mine);
-    const done = library.conflicts().filter((c) => c.done && mine(c)).sort((a, b) => b.done!.at - a.done!.at).slice(0, 10);
-    return {
-      empty: list.length ? [] : [{}],
-      open: list.map((c) => ({ id: c.id ?? "", title: `${appName(c)} · ${c.path.split("/").slice(1).join(" › ") || c.path}`, sub: w("{a} against {b}", { a: who(c.keepBy, c.keepAt, c.keepGone), b: who(c.by, c.at, c.gone) }), label: w("Compare and choose: {name}", { name: appName(c) }) })),
-      anyDone: done.length ? [{}] : [],
-      done: done.map((c) => ({ id: c.id ?? "", text: `${appName(c)} · ${c.path} · ${c.done!.pick === "merge" ? w("combined") : c.done!.pick === "keep" ? w("kept the newer") : w("kept the other")}`, label: w("Undo: {name}", { name: appName(c) }) })),
-    };
-  },
-  ops: {
-    review: (a) => router.push({ pathname: "/conflict", params: { id: String(a.id) } }),
-    undo: (a) => {
-      try { library.settle(String(a.id), "undo"); } catch (e) { return fail(e); }
-      return [];
-    },
-  },
-};
+provide("conflicts", "What is still to settle between devices, and what was settled lately; /conflicts?app=<id> narrows to one app", (p = {}) => {
+  const mine = (c: Conflict) => !p.app || c.app === p.app, list = open().filter(mine);
+  const done = library.conflicts().filter((c) => c.done && mine(c)).sort((a, b) => b.done!.at - a.done!.at).slice(0, 10);
+  return {
+    empty: list.length ? [] : [{}],
+    open: list.map((c) => ({ id: c.id ?? "", title: `${appName(c)} · ${c.path.split("/").slice(1).join(" › ") || c.path}`, sub: w("{a} against {b}", { a: who(c.keepBy, c.keepAt, c.keepGone), b: who(c.by, c.at, c.gone) }), label: w("Compare and choose: {name}", { name: appName(c) }) })),
+    anyDone: done.length ? [{}] : [],
+    done: done.map((c) => ({ id: c.id ?? "", text: `${appName(c)} · ${c.path} · ${c.done!.pick === "merge" ? w("combined") : c.done!.pick === "keep" ? w("kept the newer") : w("kept the other")}`, label: w("Undo: {name}", { name: appName(c) }) })),
+  };
+});
+ops("conflicts", {
+  review: ["Open the comparison of one conflict", "id:string", (a) => router.push({ pathname: "/conflict", params: { id: String(a.id) } })],
+  undo: ["Take back a settled conflict; returns an error line if it cannot", "id:string", (a) => {
+    try { library.settle(String(a.id), "undo"); } catch (e) { return fail(e); }
+    return [];
+  }, "array"],
+});
+export const conflicts = system("conflicts", app);
 
 const marks = (f: Field) => { const [keep, other] = marked(f.keep, f.other, w("(nothing)")); return { label: f.label, keep, other }; };
 /** `/conflict?id=…`: the two versions of one record, field by field, and the ways to settle it. */
-export const conflict: Sys = {
-  app: one,
-  state: (p = {}) => {
+provide("conflict", "The two versions of one conflicting record, field by field, and the ways to settle it; /conflict?id=<id>", (p = {}) => {
+  const c = find(p.id);
+  if (!c) return { missing: [{}], head: [], locked: [], same: [], vwide: [], vnarrow: [], pick: [], fwide: [], fnarrow: [], actions: [], canAsk: [] };
+  const v = compare(c), wide = Dimensions.get("window").width >= 720, fields = v.fields.map(marks), ok = !v.locked;
+  return {
+    missing: [], head: [{ text: `${appName(c)} · ${c.path}` }], locked: v.locked ? [{}] : [], same: v.same ? [{}] : [],
+    keepWho: who(c.keepBy, c.keepAt, c.keepGone), otherWho: who(c.by, c.at, c.gone),
+    vwide: ok && wide ? [{}] : [], vnarrow: ok && !wide ? [{}] : [], pick: ok ? [{ keepLabel: w("Keep this one: {who}", { who: who(c.keepBy, c.keepAt) }), otherLabel: w("Keep that one: {who}", { who: who(c.by, c.at) }) }] : [],
+    fwide: wide ? fields : [], fnarrow: wide ? [] : fields,
+    actions: ok && !v.same ? [{}] : [], canAsk: ok && !v.same ? [{}] : [],
+  };
+});
+ops("conflict", {
+  pick: ["Settle the open conflict by keeping one version, then go back", "pick:string", (a, p = {}) => {
+    try {
+      library.settle(String(p.id), a.pick as "keep" | "other");
+    } catch (e) { return fail(e); }
+    router.back();
+    return [];
+  }, "array"],
+  combine: ["Settle it with the merged text, then go back", "text:string", (a, p = {}) => {
     const c = find(p.id);
-    if (!c) return { missing: [{}], head: [], locked: [], same: [], vwide: [], vnarrow: [], pick: [], fwide: [], fnarrow: [], actions: [], canAsk: [] };
-    const v = compare(c), wide = Dimensions.get("window").width >= 720, fields = v.fields.map(marks), ok = !v.locked;
-    return {
-      missing: [], head: [{ text: `${appName(c)} · ${c.path}` }], locked: v.locked ? [{}] : [], same: v.same ? [{}] : [],
-      keepWho: who(c.keepBy, c.keepAt, c.keepGone), otherWho: who(c.by, c.at, c.gone),
-      vwide: ok && wide ? [{}] : [], vnarrow: ok && !wide ? [{}] : [], pick: ok ? [{ keepLabel: w("Keep this one: {who}", { who: who(c.keepBy, c.keepAt) }), otherLabel: w("Keep that one: {who}", { who: who(c.by, c.at) }) }] : [],
-      fwide: wide ? fields : [], fnarrow: wide ? [] : fields,
-      actions: ok && !v.same ? [{}] : [], canAsk: ok && !v.same ? [{}] : [],
-    };
-  },
-  ops: {
-    pick: (a, p = {}) => {
-      try {
-        library.settle(String(p.id), a.pick as "keep" | "other");
-      } catch (e) { return fail(e); }
-      router.back();
-      return [];
-    },
-    combine: (a, p = {}) => {
-      const c = find(p.id);
-      try {
-        if (!c) throw new Error(w("That one is settled already."));
-        library.settle(c.id!, "merge", value(c, String(a.text || draft(c))));
-      } catch (e) { return fail(e); }
-      router.back();
-      return [];
-    },
-    /** The merge box: filled from both versions on request, or with what the AI proposed. */
-    edit: (a) => String(a.text),
-    start: (_a, p = {}) => { const c = find(p.id); return c ? draft(c) : ""; },
-    ask: async (_a, p = {}) => {
-      const c = find(p.id);
-      try {
-        if (!c) throw new Error(w("That one is settled already."));
-        const text = await propose(c), [shown] = marked(text, draft(c), w("(nothing)"));
-        return [{ shown, text, can: [{ text }] }];
-      } catch (e) { return [{ shown: (e as Error).message, text: "", can: [] }]; }
-    },
-  },
-};
+    try {
+      if (!c) throw new Error(w("That one is settled already."));
+      library.settle(c.id!, "merge", value(c, String(a.text || draft(c))));
+    } catch (e) { return fail(e); }
+    router.back();
+    return [];
+  }, "array"],
+  edit: ["The merge box's text as typed", "text:string", (a) => String(a.text), "string"],
+  start: ["The merge box filled from both versions", "", (_a, p = {}) => { const c = find(p.id); return c ? draft(c) : ""; }, "string"],
+  ask: ["Ask the AI to propose a merge", "", async (_a, p = {}) => {
+    const c = find(p.id);
+    try {
+      if (!c) throw new Error(w("That one is settled already."));
+      const text = await propose(c), [shown] = marked(text, draft(c), w("(nothing)"));
+      return [{ shown, text, can: [{ text }] }];
+    } catch (e) { return [{ shown: (e as Error).message, text: "", can: [] }]; }
+  }, "array"],
+});
+export const conflict = system("conflict", one);

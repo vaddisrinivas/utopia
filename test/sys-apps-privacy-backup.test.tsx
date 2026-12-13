@@ -23,8 +23,8 @@ const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.ut
 /** A headless system app: events run its ops, as SysApp does. */
 const open = (id: string, sys: S) => {
   const rt = new AppRuntime(parsePackage(sys.app, true), undefined, {
-    sys: () => ({ ...common(), [id]: sys.state?.() as never }),
-    native: async (kind, args) => { try { return await sys.ops![kind.split(".")[2]]((args ?? {}) as Record<string, unknown>); } finally { rt.relink(); } },
+    sys: () => sys.mount!(),
+    native: async (kind, args) => { try { return await sys.run!(kind.slice(4), (args ?? {}) as Record<string, unknown>); } finally { rt.relink(); } },
   });
   return { rt, sys: () => rt.data.$sys as Record<string, any>, press: (name: string, context: Record<string, unknown> = {}) => rt.onAction({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context } } as never) };
 };
@@ -47,7 +47,7 @@ describe("system apps: privacy, backup", () => {
     await a.press("open", { id: "habits" });
     expect(router.push).toHaveBeenCalledWith("/app/habits/settings?section=permissions");
     expect(perms.isDenied("habits", "camera")).toBe(false);
-    expect(Object.keys(privacy.ops!).sort()).toEqual(["copyAudit", "copyEgress", "forgetAll", "open", "relock"]);
+    expect(Object.keys(privacy.ops!).sort()).toEqual(["copyAudit", "copyEgress", "forgetAll", "relock"]);
   });
 
   it("Privacy: no calls yet; Clear all call logs shows only with a log", () => {

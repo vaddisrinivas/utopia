@@ -1,344 +1,465 @@
 {
+ "spec": "2",
  "name": "Notes",
  "description": "Pages with rich text, checklists, [[links]] between pages, nested folders, colours, sketches, attachments, text from photos, reminders, locks and an AI summary.",
  "utopia": {
-  "v": 1,
   "id": "notes",
   "icon": "📝",
   "color": "#8b5cf6",
   "category": "Tools",
-  "permissions": [
-   "share",
-   "microphone",
-   "camera",
-   "notify",
-   "biometrics",
-   "ai",
-   "files"
-  ],
-  "computed": {
-   "/view/pinned": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@call": "inFolder",
-            "args": {
-             "list": {
-              "@call": "if",
-              "args": {
-               "condition": {
-                "@path": "/ui/arch"
-               },
-               "then": {
-                "@call": "filter",
-                "args": {
-                 "list": {
-                  "@path": "/pages"
-                 },
-                 "where": {
-                  "archived": true
-                 }
-                }
-               },
-               "else": {
-                "@call": "exclude",
-                "args": {
-                 "list": {
-                  "@path": "/pages"
-                 },
-                 "where": {
-                  "archived": true
-                 }
-                }
-               }
-              }
-             },
-             "folder": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@path": "/ui/folder"
-               }
-              }
-             }
-            }
-           },
-           "search": {
-            "@path": "/ui/q"
-           }
-          }
-         },
-         "search": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@path": "/ui/tag"
-           }
-          }
-         }
-        }
-       },
-       "where": {
-        "pinned": true
-       }
-      }
-     },
-     "by": "updated",
-     "desc": true
-    }
-   },
-   "/view/rest": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@call": "inFolder",
-            "args": {
-             "list": {
-              "@call": "if",
-              "args": {
-               "condition": {
-                "@path": "/ui/arch"
-               },
-               "then": {
-                "@call": "filter",
-                "args": {
-                 "list": {
-                  "@path": "/pages"
-                 },
-                 "where": {
-                  "archived": true
-                 }
-                }
-               },
-               "else": {
-                "@call": "exclude",
-                "args": {
-                 "list": {
-                  "@path": "/pages"
-                 },
-                 "where": {
-                  "archived": true
-                 }
-                }
-               }
-              }
-             },
-             "folder": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@path": "/ui/folder"
-               }
-              }
-             }
-            }
-           },
-           "search": {
-            "@path": "/ui/q"
-           }
-          }
-         },
-         "search": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@path": "/ui/tag"
-           }
-          }
-         }
-        }
-       },
-       "where": {
-        "pinned": false
-       }
-      }
-     },
-     "by": "updated",
-     "desc": true
-    }
-   },
-   "/view/page": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "id": {
-      "@path": "/ui/open"
-     }
-    }
-   },
-   "/view/page_tags": {
-    "@call": "join",
-    "args": {
-     "list": {
-      "@path": "/view/page/tags"
-     },
-     "sep": " · "
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/pages"
-     }
-    }
-   },
-   "/view/s/pinned": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "where": {
-      "pinned": true
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "above": {
-      "updated": {
-       "@call": "addDays",
+  "permissions": {
+   "grants": [
+    "share",
+    "microphone",
+    "camera",
+    "notifications",
+    "biometrics",
+    "ai",
+    "files"
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/pinned": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
        "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@call": "inFolder",
+             "args": {
+              "list": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@path": "/ui/arch"
+                },
+                "then": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/pages"
+                  },
+                  "where": {
+                   "archived": true
+                  }
+                 }
+                },
+                "else": {
+                 "@call": "exclude",
+                 "args": {
+                  "list": {
+                   "@path": "/pages"
+                  },
+                  "where": {
+                   "archived": true
+                  }
+                 }
+                }
+               }
+              },
+              "folder": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/folder"
+                }
+               }
+              }
+             }
+            },
+            "search": {
+             "@path": "/ui/q"
+            }
+           }
+          },
+          "search": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/tag"
+            }
+           }
+          }
+         }
         },
-        "days": -7
-       }
-      }
-     }
-    }
-   },
-   "/view/s/words": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@call": "join",
-      "args": {
-       "list": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@path": "/pages"
-         },
-         "field": "body"
+        "where": {
+         "pinned": true
         }
-       },
-       "sep": " "
-      }
-     }
-    }
-   },
-   "/view/checks": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/checks"
-     },
-     "where": {
-      "page": {
-       "@path": "/ui/open"
-      }
-     }
-    }
-   },
-   "/view/s/ck_done": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/checks"
-     },
-     "where": {
-      "page": {
-       "@path": "/ui/open"
+       }
       },
-      "done": true
+      "by": "updated",
+      "desc": true
      }
-    }
-   },
-   "/view/backlinks": {
-    "@call": "linksTo",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "title": {
-      "@path": "/view/page/title"
-     },
-     "except": {
-      "@path": "/ui/open"
+    },
+    "/view/rest": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@call": "inFolder",
+             "args": {
+              "list": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@path": "/ui/arch"
+                },
+                "then": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/pages"
+                  },
+                  "where": {
+                   "archived": true
+                  }
+                 }
+                },
+                "else": {
+                 "@call": "exclude",
+                 "args": {
+                  "list": {
+                   "@path": "/pages"
+                  },
+                  "where": {
+                   "archived": true
+                  }
+                 }
+                }
+               }
+              },
+              "folder": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/folder"
+                }
+               }
+              }
+             }
+            },
+            "search": {
+             "@path": "/ui/q"
+            }
+           }
+          },
+          "search": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/tag"
+            }
+           }
+          }
+         }
+        },
+        "where": {
+         "pinned": false
+        }
+       }
+      },
+      "by": "updated",
+      "desc": true
      }
-    }
-   },
-   "/view/images": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/images"
-     },
-     "where": {
-      "page": {
+    },
+    "/view/page": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/pages"
+      },
+      "id": {
        "@path": "/ui/open"
+      }
+     }
+    },
+    "/view/page_tags": {
+     "@call": "join",
+     "args": {
+      "list": {
+       "@path": "/view/page/tags"
+      },
+      "sep": " · "
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/pages"
+      }
+     }
+    },
+    "/view/s/pinned": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/pages"
+      },
+      "where": {
+       "pinned": true
+      }
+     }
+    },
+    "/view/s/week": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/pages"
+      },
+      "above": {
+       "updated": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
+       }
+      }
+     }
+    },
+    "/view/s/words": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/pages"
+          },
+          "field": "body"
+         }
+        },
+        "sep": " "
+       }
+      }
+     }
+    },
+    "/view/checks": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/checks"
+      },
+      "where": {
+       "page": {
+        "@path": "/ui/open"
+       }
+      }
+     }
+    },
+    "/view/s/ck_done": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/checks"
+      },
+      "where": {
+       "page": {
+        "@path": "/ui/open"
+       },
+       "done": true
+      }
+     }
+    },
+    "/view/backlinks": {
+     "@call": "linksTo",
+     "args": {
+      "list": {
+       "@path": "/pages"
+      },
+      "title": {
+       "@path": "/view/page/title"
+      },
+      "except": {
+       "@path": "/ui/open"
+      }
+     }
+    },
+    "/view/images": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/images"
+      },
+      "where": {
+       "page": {
+        "@path": "/ui/open"
+       }
+      }
+     }
+    },
+    "/view/folders": {
+     "@call": "folders",
+     "args": {
+      "list": {
+       "@path": "/pages"
+      },
+      "all": "All folders"
+     }
+    },
+    "/view/page_folder": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/page/folder"
+        }
+       }
+      },
+      "then": "",
+      "else": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "📁 ",
+         {
+          "@path": "/view/page/folder"
+         },
+         " · "
+        ]
+       }
       }
      }
     }
    },
-   "/view/folders": {
-    "@call": "folders",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "all": "All folders"
-    }
-   },
-   "/view/page_folder": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/page/folder"
+   "shares": [
+    "pages"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "pages": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "icon": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "body": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "tags": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "pinned": {
+         "type": "boolean"
+        },
+        "locked": {
+         "type": "boolean"
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "remind": {
+         "type": "string",
+         "format": "date"
+        },
+        "updated": {
+         "type": "string",
+         "format": "date"
+        },
+        "folder": {
+         "type": "string"
+        },
+        "color": {
+         "type": "string"
+        },
+        "sketch": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "archived": {
+         "type": "boolean"
+        }
        }
       }
      },
-     "then": "",
-     "else": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📁 ",
-        {
-         "@path": "/view/page/folder"
+     "checks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "page": {
+         "type": "string"
         },
-        " · "
-       ]
+        "text": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "images": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "page": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "text": {
+         "type": "string",
+         "x-utopia-multiline": true
+        }
+       }
+      }
+     },
+     "views": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "q": {
+         "type": "string"
+        },
+        "tag": {
+         "type": "string"
+        },
+        "folder": {
+         "type": "string"
+        }
+       }
       }
      }
     }
@@ -347,11 +468,13 @@
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/folder",
-     "to": {
+     "op": "add",
+     "path": "/draft/folder",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -361,20 +484,24 @@
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "tpl_todo": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/folder",
-     "to": {
+     "op": "add",
+     "path": "/draft/folder",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -384,16 +511,19 @@
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/icon",
-     "to": "✅"
+     "op": "add",
+     "path": "/draft/icon",
+     "value": "✅"
     },
     {
-     "set": "/draft/title",
-     "to": {
+     "op": "add",
+     "path": "/draft/title",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "To-do — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
@@ -401,26 +531,31 @@
      }
     },
     {
-     "set": "/draft/body",
-     "to": "- [ ] \n- [ ] \n- [ ] "
+     "op": "add",
+     "path": "/draft/body",
+     "value": "- [ ] \n- [ ] \n- [ ] "
     },
     {
-     "set": "/draft/tags",
-     "to": [
+     "op": "add",
+     "path": "/draft/tags",
+     "value": [
       "Todo"
      ]
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "tpl_meeting": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/folder",
-     "to": {
+     "op": "add",
+     "path": "/draft/folder",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -430,16 +565,19 @@
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/icon",
-     "to": "🗓️"
+     "op": "add",
+     "path": "/draft/icon",
+     "value": "🗓️"
     },
     {
-     "set": "/draft/title",
-     "to": {
+     "op": "add",
+     "path": "/draft/title",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "Meeting — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
@@ -447,26 +585,31 @@
      }
     },
     {
-     "set": "/draft/body",
-     "to": "## Attendees\n- \n\n## Agenda\n- \n\n## Decisions\n- \n\n## Action items\n- [ ] "
+     "op": "add",
+     "path": "/draft/body",
+     "value": "## Attendees\n- \n\n## Agenda\n- \n\n## Decisions\n- \n\n## Action items\n- [ ] "
     },
     {
-     "set": "/draft/tags",
-     "to": [
+     "op": "add",
+     "path": "/draft/tags",
+     "value": [
       "Work"
      ]
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "tpl_journal": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/draft/folder",
-     "to": {
+     "op": "add",
+     "path": "/draft/folder",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -476,16 +619,19 @@
      }
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/icon",
-     "to": "📓"
+     "op": "add",
+     "path": "/draft/icon",
+     "value": "📓"
     },
     {
-     "set": "/draft/title",
-     "to": {
+     "op": "add",
+     "path": "/draft/title",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "Journal — ${formatDate(value: ${/$event/day}, format: 'MMM d')}"
@@ -493,22 +639,26 @@
      }
     },
     {
-     "set": "/draft/body",
-     "to": "**Mood:** \n\n**Grateful for:** \n\n**Today I…**\n"
+     "op": "add",
+     "path": "/draft/body",
+     "value": "**Mood:** \n\n**Grateful for:** \n\n**Today I…**\n"
     },
     {
-     "set": "/draft/tags",
-     "to": [
+     "op": "add",
+     "path": "/draft/tags",
+     "value": [
       "Journal"
      ]
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -518,12 +668,14 @@
      },
      "then": [
       {
-       "toast": "Give the page a title"
+       "op": "toast",
+       "message": "Give the page a title"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -533,7 +685,8 @@
        },
        "then": [
         {
-         "add": "/pages",
+         "op": "append",
+         "path": "/pages",
          "top": true,
          "item": {
           "icon": {
@@ -580,7 +733,8 @@
        ],
        "else": [
         {
-         "patch": "/pages",
+         "op": "merge",
+         "path": "/pages",
          "id": {
           "@path": "/ui/editing"
          },
@@ -626,142 +780,170 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "set": "/ui/body",
-       "to": {
+       "op": "add",
+       "path": "/ui/body",
+       "value": {
         "@path": "/draft/body"
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ]
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "open": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/$event/locked"
      },
      "then": [
       {
-       "native": "unlock",
+       "op": "native",
+       "name": "unlock",
        "args": {
         "reason": "Open a locked page"
        },
        "into": "/ui/ok"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/ui/ok"
        },
        "then": [
         {
-         "set": "/ui/ok",
-         "to": false
+         "op": "add",
+         "path": "/ui/ok",
+         "value": false
         },
         {
-         "set": "/ui/open",
-         "to": {
+         "op": "add",
+         "path": "/ui/open",
+         "value": {
           "@path": "/$event/id"
          }
         },
         {
-         "set": "/ui/body",
-         "to": {
+         "op": "add",
+         "path": "/ui/body",
+         "value": {
           "@path": "/$event/body"
          }
         },
         {
-         "set": "/ui/ai",
-         "to": ""
+         "op": "add",
+         "path": "/ui/ai",
+         "value": ""
         },
         {
-         "set": "/ui/when",
-         "to": ""
+         "op": "add",
+         "path": "/ui/when",
+         "value": ""
         },
         {
-         "go": "page"
+         "op": "go",
+         "screen": "page"
         }
        ],
        "else": [
         {
-         "toast": "Still locked"
+         "op": "toast",
+         "message": "Still locked"
         }
        ]
       }
      ],
      "else": [
       {
-       "set": "/ui/open",
-       "to": {
+       "op": "add",
+       "path": "/ui/open",
+       "value": {
         "@path": "/$event/id"
        }
       },
       {
-       "set": "/ui/body",
-       "to": {
+       "op": "add",
+       "path": "/ui/body",
+       "value": {
         "@path": "/$event/body"
        }
       },
       {
-       "set": "/ui/ai",
-       "to": ""
+       "op": "add",
+       "path": "/ui/ai",
+       "value": ""
       },
       {
-       "set": "/ui/when",
-       "to": ""
+       "op": "add",
+       "path": "/ui/when",
+       "value": ""
       },
       {
-       "go": "page"
+       "op": "go",
+       "screen": "page"
       }
      ]
     }
    ],
    "edit": [
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@path": "/view/page"
      }
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "pin": [
     {
-     "patch": "/pages",
+     "op": "merge",
+     "path": "/pages",
      "id": {
       "@path": "/ui/open"
      },
@@ -777,10 +959,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "if",
       "args": {
        "condition": {
@@ -794,7 +978,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -805,7 +990,8 @@
    ],
    "speak": [
     {
-     "native": "speak",
+     "op": "native",
+     "name": "speak",
      "args": {
       "@call": "formatString",
       "args": {
@@ -816,15 +1002,18 @@
    ],
    "dictate": [
     {
-     "set": "/ui/heard",
-     "to": ""
+     "op": "add",
+     "path": "/ui/heard",
+     "value": ""
     },
     {
-     "native": "dictate",
+     "op": "native",
+     "name": "dictate",
      "into": "/ui/heard"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -839,8 +1028,9 @@
      },
      "then": [
       {
-       "set": "/draft/body",
-       "to": {
+       "op": "add",
+       "path": "/draft/body",
+       "value": {
         "@call": "concat",
         "args": {
          "values": [
@@ -870,44 +1060,52 @@
        }
       },
       {
-       "toast": "Added what you said"
+       "op": "toast",
+       "message": "Added what you said"
       }
      ]
     }
    ],
    "remove": [
     {
-     "remove": "/pages",
+     "op": "remove-item",
+     "path": "/pages",
      "id": {
       "@path": "/ui/open"
      }
     },
     {
-     "set": "/ui/open",
-     "to": ""
+     "op": "add",
+     "path": "/ui/open",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Page deleted"
+     "op": "toast",
+     "message": "Page deleted"
     }
    ],
    "lock": [
     {
-     "native": "unlock",
+     "op": "native",
+     "name": "unlock",
      "args": {
       "reason": "Lock or unlock this page"
      },
      "into": "/ui/ok"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/ui/ok"
      },
      "then": [
       {
-       "patch": "/pages",
+       "op": "merge",
+       "path": "/pages",
        "id": {
         "@path": "/ui/open"
        },
@@ -923,11 +1121,13 @@
        }
       },
       {
-       "set": "/ui/ok",
-       "to": false
+       "op": "add",
+       "path": "/ui/ok",
+       "value": false
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -943,7 +1143,8 @@
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -952,13 +1153,15 @@
    ],
    "unphoto": [
     {
-     "set": "/draft/photo",
-     "to": ""
+     "op": "add",
+     "path": "/draft/photo",
+     "value": ""
     }
    ],
    "check_add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -968,12 +1171,14 @@
      },
      "then": [
       {
-       "toast": "Type an item first"
+       "op": "toast",
+       "message": "Type an item first"
       }
      ],
      "else": [
       {
-       "add": "/checks",
+       "op": "append",
+       "path": "/checks",
        "item": {
         "page": {
          "@path": "/ui/open"
@@ -985,18 +1190,21 @@
        }
       },
       {
-       "set": "/ui/check",
-       "to": ""
+       "op": "add",
+       "path": "/ui/check",
+       "value": ""
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ]
     }
    ],
    "check_toggle": [
     {
-     "patch": "/checks",
+     "op": "merge",
+     "path": "/checks",
      "id": {
       "@path": "/$event/id"
      },
@@ -1012,12 +1220,14 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "check_del": [
     {
-     "remove": "/checks",
+     "op": "remove-item",
+     "path": "/checks",
      "id": {
       "@path": "/$event/id"
      }
@@ -1025,7 +1235,8 @@
    ],
    "remind": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1035,12 +1246,14 @@
      },
      "then": [
       {
-       "toast": "Pick a day and time first"
+       "op": "toast",
+       "message": "Pick a day and time first"
       }
      ],
      "else": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": {
          "@call": "formatString",
@@ -1056,7 +1269,8 @@
        "into": "/ui/set"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -1067,12 +1281,14 @@
        },
        "then": [
         {
-         "toast": "That time has passed"
+         "op": "toast",
+         "message": "That time has passed"
         }
        ],
        "else": [
         {
-         "patch": "/pages",
+         "op": "merge",
+         "path": "/pages",
          "id": {
           "@path": "/ui/open"
          },
@@ -1083,7 +1299,8 @@
          }
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "🔔 Reminder set for ${formatDate(value: ${/ui/when}, format: 'EEE, MMM d h:mm a')}"
@@ -1097,11 +1314,13 @@
    ],
    "summarize": [
     {
-     "set": "/ui/ai",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ui/ai",
+     "value": "Thinking…"
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "Summarize this page in three short bullet points, then suggest one next step. No intro.\n\n# ${/view/page/title}\n${/view/page/body}"
@@ -1112,7 +1331,8 @@
    ],
    "pdf": [
     {
-     "native": "pdf",
+     "op": "native",
+     "name": "pdf",
      "args": {
       "title": {
        "@call": "formatString",
@@ -1128,7 +1348,8 @@
    ],
    "tick": [
     {
-     "patch": "/pages",
+     "op": "merge",
+     "path": "/pages",
      "id": {
       "@path": "/ui/open"
      },
@@ -1143,13 +1364,15 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "open_link": [
     {
-     "set": "/ui/hit",
-     "to": {
+     "op": "add",
+     "path": "/ui/hit",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -1169,7 +1392,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1179,29 +1403,35 @@
      },
      "then": [
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "set": "/draft/title",
-       "to": {
+       "op": "add",
+       "path": "/draft/title",
+       "value": {
         "@path": "/ui/link"
        }
       },
       {
-       "set": "/draft/folder",
-       "to": {
+       "op": "add",
+       "path": "/draft/folder",
+       "value": {
         "@path": "/view/page/folder"
        }
       },
       {
-       "go": "edit"
+       "op": "go",
+       "screen": "edit"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "New page: ${/ui/link}"
@@ -1211,80 +1441,95 @@
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/ui/hit/locked"
        },
        "then": [
         {
-         "native": "unlock",
+         "op": "native",
+         "name": "unlock",
          "args": {
           "reason": "Open a locked page"
          },
          "into": "/ui/ok"
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@path": "/ui/ok"
          },
          "then": [
           {
-           "set": "/ui/ok",
-           "to": false
+           "op": "add",
+           "path": "/ui/ok",
+           "value": false
           },
           {
-           "set": "/ui/open",
-           "to": {
+           "op": "add",
+           "path": "/ui/open",
+           "value": {
             "@path": "/ui/hit/id"
            }
           },
           {
-           "set": "/ui/body",
-           "to": {
+           "op": "add",
+           "path": "/ui/body",
+           "value": {
             "@path": "/ui/hit/body"
            }
           },
           {
-           "set": "/ui/ai",
-           "to": ""
+           "op": "add",
+           "path": "/ui/ai",
+           "value": ""
           },
           {
-           "set": "/ui/when",
-           "to": ""
+           "op": "add",
+           "path": "/ui/when",
+           "value": ""
           },
           {
-           "go": "page"
+           "op": "go",
+           "screen": "page"
           }
          ],
          "else": [
           {
-           "toast": "Still locked"
+           "op": "toast",
+           "message": "Still locked"
           }
          ]
         }
        ],
        "else": [
         {
-         "set": "/ui/open",
-         "to": {
+         "op": "add",
+         "path": "/ui/open",
+         "value": {
           "@path": "/ui/hit/id"
          }
         },
         {
-         "set": "/ui/body",
-         "to": {
+         "op": "add",
+         "path": "/ui/body",
+         "value": {
           "@path": "/ui/hit/body"
          }
         },
         {
-         "set": "/ui/ai",
-         "to": ""
+         "op": "add",
+         "path": "/ui/ai",
+         "value": ""
         },
         {
-         "set": "/ui/when",
-         "to": ""
+         "op": "add",
+         "path": "/ui/when",
+         "value": ""
         },
         {
-         "go": "page"
+         "op": "go",
+         "screen": "page"
         }
        ]
       }
@@ -1293,18 +1538,21 @@
    ],
    "add_image": [
     {
-     "set": "/ui/shot",
-     "to": ""
+     "op": "add",
+     "path": "/ui/shot",
+     "value": ""
     },
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
      "into": "/ui/shot"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1319,7 +1567,8 @@
      },
      "then": [
       {
-       "add": "/images",
+       "op": "append",
+       "path": "/images",
        "item": {
         "page": {
          "@path": "/ui/open"
@@ -1331,36 +1580,43 @@
        }
       },
       {
-       "set": "/ui/shot",
-       "to": ""
+       "op": "add",
+       "path": "/ui/shot",
+       "value": ""
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": "Photo added"
+       "op": "toast",
+       "message": "Photo added"
       }
      ]
     }
    ],
    "scan_text": [
     {
-     "set": "/ui/shot",
-     "to": ""
+     "op": "add",
+     "path": "/ui/shot",
+     "value": ""
     },
     {
-     "set": "/ui/scanned",
-     "to": ""
+     "op": "add",
+     "path": "/ui/scanned",
+     "value": ""
     },
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
      "into": "/ui/shot"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1375,7 +1631,8 @@
      },
      "then": [
       {
-       "native": "ocr",
+       "op": "native",
+       "name": "ocr",
        "args": {
         "uri": {
          "@path": "/ui/shot"
@@ -1384,7 +1641,8 @@
        "into": "/ui/scanned"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1394,13 +1652,15 @@
        },
        "then": [
         {
-         "toast": "No text found in that photo"
+         "op": "toast",
+         "message": "No text found in that photo"
         }
        ],
        "else": [
         {
-         "set": "/ui/body",
-         "to": {
+         "op": "add",
+         "path": "/ui/body",
+         "value": {
           "@call": "concat",
           "args": {
            "values": [
@@ -1430,7 +1690,8 @@
          }
         },
         {
-         "patch": "/pages",
+         "op": "merge",
+         "path": "/pages",
          "id": {
           "@path": "/ui/open"
          },
@@ -1445,7 +1706,8 @@
          }
         },
         {
-         "add": "/images",
+         "op": "append",
+         "path": "/images",
          "item": {
           "page": {
            "@path": "/ui/open"
@@ -1459,20 +1721,23 @@
          }
         },
         {
-         "toast": "Added the text from the photo"
+         "op": "toast",
+         "message": "Added the text from the photo"
         }
        ]
       },
       {
-       "set": "/ui/shot",
-       "to": ""
+       "op": "add",
+       "path": "/ui/shot",
+       "value": ""
       }
      ]
     }
    ],
    "image_del": [
     {
-     "remove": "/images",
+     "op": "remove-item",
+     "path": "/images",
      "id": {
       "@path": "/$event/id"
      }
@@ -1480,7 +1745,8 @@
    ],
    "archive": [
     {
-     "patch": "/pages",
+     "op": "merge",
+     "path": "/pages",
      "id": {
       "@path": "/ui/open"
      },
@@ -1497,10 +1763,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "if",
       "args": {
        "condition": {
@@ -1514,7 +1782,8 @@
    ],
    "duplicate": [
     {
-     "add": "/pages",
+     "op": "append",
+     "path": "/pages",
      "top": true,
      "item": {
       "icon": {
@@ -1560,23 +1829,28 @@
      }
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Made a copy of the page"
+     "op": "toast",
+     "message": "Made a copy of the page"
     }
    ],
    "add_file": [
     {
-     "set": "/ui/shot",
-     "to": ""
+     "op": "add",
+     "path": "/ui/shot",
+     "value": ""
     },
     {
-     "native": "pickFile",
+     "op": "native",
+     "name": "pickFile",
      "into": "/ui/shot"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1591,7 +1865,8 @@
      },
      "then": [
       {
-       "add": "/images",
+       "op": "append",
+       "path": "/images",
        "item": {
         "page": {
          "@path": "/ui/open"
@@ -1605,23 +1880,27 @@
        }
       },
       {
-       "set": "/ui/shot",
-       "to": ""
+       "op": "add",
+       "path": "/ui/shot",
+       "value": ""
       },
       {
-       "toast": "File added"
+       "op": "toast",
+       "message": "File added"
       }
      ]
     }
    ],
    "record": [
     {
-     "native": "record",
+     "op": "native",
+     "name": "record",
      "into": "/ui/rec"
     },
     {
-     "set": "/ui/recording",
-     "to": {
+     "op": "add",
+     "path": "/ui/recording",
+     "value": {
       "@call": "not",
       "args": {
        "value": {
@@ -1631,7 +1910,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -1646,7 +1926,8 @@
      },
      "then": [
       {
-       "add": "/images",
+       "op": "append",
+       "path": "/images",
        "item": {
         "page": {
          "@path": "/ui/open"
@@ -1663,22 +1944,26 @@
        }
       },
       {
-       "set": "/ui/rec",
-       "to": ""
+       "op": "add",
+       "path": "/ui/rec",
+       "value": ""
       },
       {
-       "set": "/ui/recording",
-       "to": false
+       "op": "add",
+       "path": "/ui/recording",
+       "value": false
       },
       {
-       "toast": "Voice note added"
+       "op": "toast",
+       "message": "Voice note added"
       }
      ]
     }
    ],
    "view_save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -1721,12 +2006,14 @@
      },
      "then": [
       {
-       "toast": "Pick a folder or tag, or search, then save the view"
+       "op": "toast",
+       "message": "Pick a folder or tag, or search, then save the view"
       }
      ],
      "else": [
       {
-       "add": "/views",
+       "op": "append",
+       "path": "/views",
        "item": {
         "name": {
          "@call": "concat",
@@ -1827,29 +2114,33 @@
        }
       },
       {
-       "toast": "Saved this view"
+       "op": "toast",
+       "message": "Saved this view"
       }
      ]
     }
    ],
    "view_use": [
     {
-     "set": "/ui/q",
-     "to": {
+     "op": "add",
+     "path": "/ui/q",
+     "value": {
       "@path": "/$event/q"
      }
     },
     {
-     "set": "/ui/tag",
-     "to": [
+     "op": "add",
+     "path": "/ui/tag",
+     "value": [
       {
        "@path": "/$event/tag"
       }
      ]
     },
     {
-     "set": "/ui/folder",
-     "to": [
+     "op": "add",
+     "path": "/ui/folder",
+     "value": [
       {
        "@path": "/$event/folder"
       }
@@ -1858,7 +2149,8 @@
    ],
    "view_del": [
     {
-     "remove": "/views",
+     "op": "remove-item",
+     "path": "/views",
      "id": {
       "@path": "/$event/id"
      }
@@ -1879,47 +2171,13 @@
     "value": "/view/s/week"
    }
   ],
-  "shares": [
-   "pages"
-  ],
-  "lists": {
-   "pages": {
-    "icon": "text",
-    "title": "text",
-    "body": "longtext",
-    "tags": "choice",
-    "pinned": "bool",
-    "locked": "bool",
-    "photo": "image",
-    "remind": "date",
-    "updated": "date",
-    "folder": "text",
-    "color": "text",
-    "sketch": "longtext",
-    "archived": "bool"
-   },
-   "checks": {
-    "page": "text",
-    "text": "text",
-    "done": "bool"
-   },
-   "images": {
-    "page": "text",
-    "url": "image",
-    "text": "longtext"
-   },
-   "views": {
-    "name": "text",
-    "q": "text",
-    "tag": "text",
-    "folder": "text"
-   }
-  },
-  "accepts": {
-   "pages": {
-    "text": "title",
-    "url": "body",
-    "date": "updated"
+  "triggers": {
+   "accepts": {
+    "pages": {
+     "text": "title",
+     "url": "body",
+     "date": "updated"
+    }
    }
   }
  },

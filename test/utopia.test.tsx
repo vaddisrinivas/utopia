@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import habits from "../apps/habits.utopia.json";
+import habitsFile from "../apps/habits.utopia.json";
+import { compile } from "../scripts/lib/catalog";
+const habits = compile(habitsFile);
 // @ts-expect-error tsx-only script path
 import { categorize } from "../scripts/categorize.mts";
 import { forge } from "../packages/forge/forge";

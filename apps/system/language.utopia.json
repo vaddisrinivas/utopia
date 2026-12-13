@@ -1,14 +1,15 @@
 {
+  "spec": "2",
   "name": "Language",
   "description": "Utopia's own words: the device's language or one picked here. A change saves and reloads Utopia.",
   "utopia": {
-    "v": 1,
     "id": "sys-language",
+    "capabilities": ["language", "t", "language.install", "language.remove", "settings.set"],
     "icon": "🌐",
     "actions": {
-      "set": [{"native": "sys.language.set", "args": {"what": {"@path": "/$event/what"}, "v": {"@path": "/$event/v"}}}],
-      "install": [{"native": "sys.language.install", "args": {"json": {"@path": "/draft"}}}],
-      "remove": [{"native": "sys.language.remove", "args": {"v": {"@path": "/$event/v"}}}]
+      "set": [{"op": "native", "name": "sys.settings.set", "args": {"what": {"@path": "/$event/what"}, "v": {"@path": "/$event/v"}}}],
+      "install": [{"op": "native", "name": "sys.language.install", "args": {"json": {"@path": "/draft"}}}],
+      "remove": [{"op": "native", "name": "sys.language.remove", "args": {"v": {"@path": "/$event/v"}}}]
     }
   },
   "messages": [
@@ -30,15 +31,32 @@
           {"id": "pill", "component": "Row", "children": ["pillOn", "pillOff"]},
           {"id": "pillOn", "component": "Column", "children": {"componentId": "onBtn", "path": "on"}},
           {"id": "pillOff", "component": "Column", "children": {"componentId": "offBtn", "path": "off"}},
-          {"id": "onBtn", "component": "Button", "variant": "primary", "child": "onText", "action": {"event": {"name": "set", "context": {"what": {"@path": "what"}, "v": {"@path": "id"}}}}},
+          {
+            "id": "onBtn",
+            "component": "Button",
+            "variant": "primary",
+            "child": "onText",
+            "action": {"event": {"name": "set", "context": {"what": {"@path": "what"}, "v": {"@path": "id"}}}}
+          },
           {"id": "onText", "component": "Text", "text": {"@path": "label"}},
-          {"id": "offBtn", "component": "Button", "child": "offText", "action": {"event": {"name": "set", "context": {"what": {"@path": "what"}, "v": {"@path": "id"}}}}},
+          {
+            "id": "offBtn",
+            "component": "Button",
+            "child": "offText",
+            "action": {"event": {"name": "set", "context": {"what": {"@path": "what"}, "v": {"@path": "id"}}}}
+          },
           {"id": "offText", "component": "Text", "text": {"@path": "label"}},
           {"id": "packHead", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/language.pack"}},
           {"id": "packs", "component": "List", "direction": "horizontal", "children": {"componentId": "packBtn", "path": "/$sys/language/packs"}},
           {"id": "packBtn", "component": "Button", "child": "packText", "action": {"event": {"name": "remove", "context": {"v": {"@path": "id"}}}}},
           {"id": "packText", "component": "Text", "text": {"@path": "label"}},
-          {"id": "draft", "component": "TextField", "placeholder": {"@path": "/$sys/t/language.paste"}, "value": {"@path": "/draft"}, "@accessibility": {"label": {"@path": "/$sys/t/language.paste"}}},
+          {
+            "id": "draft",
+            "component": "TextField",
+            "placeholder": {"@path": "/$sys/t/language.paste"},
+            "value": {"@path": "/draft"},
+            "@accessibility": {"label": {"@path": "/$sys/t/language.paste"}}
+          },
           {"id": "install", "component": "Button", "variant": "primary", "child": "installText", "action": {"event": {"name": "install", "context": {}}}},
           {"id": "installText", "component": "Text", "text": {"@path": "/$sys/t/language.install"}}
         ]

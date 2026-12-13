@@ -1,0 +1,50 @@
+{
+  "spec": "2",
+  "name": "Allow an app",
+  "description": "What an app would like to use before it first opens, or what an update added.",
+  "utopia": {
+    "id": "sys-consent",
+    "icon": "🔑",
+    "capabilities": ["consent", "consent.allow"],
+    "actions": {"allow": [{"op": "native", "name": "sys.consent.allow", "args": {"id": {"@path": "/$sys/consent/id"}}}]}
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "main",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "align": "center", "children": ["icon", "name", "description", "about", "card", "note", "allow"]},
+          {
+            "id": "icon",
+            "component": "Avatar",
+            "icon": {"@path": "/$sys/consent/icon"},
+            "glyph": {"@path": "/$sys/consent/glyph"},
+            "color": {"@path": "/$sys/consent/color"},
+            "url": {"@path": "/$sys/consent/url"},
+            "name": {"@path": "/$sys/consent/name"},
+            "size": 88,
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "name", "component": "Text", "variant": "h2", "text": {"@path": "/$sys/consent/name"}},
+          {"id": "description", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/consent/description"}},
+          {"id": "about", "component": "Column", "children": {"componentId": "line", "path": "/$sys/consent/about"}},
+          {"id": "line", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "card", "component": "Card", "child": "cardBody"},
+          {"id": "cardBody", "component": "Column", "children": ["head", "asks", "extras", "byRow"]},
+          {"id": "head", "component": "Text", "markdown": true, "text": {"@call": "formatString", "args": {"value": "**${/$sys/consent/head}**"}}},
+          {"id": "asks", "component": "Column", "children": {"componentId": "line", "path": "/$sys/consent/asks"}},
+          {"id": "extras", "component": "Column", "children": {"componentId": "line", "path": "/$sys/consent/extras"}},
+          {"id": "byRow", "component": "Row", "align": "center", "children": ["byGlyph", "by"]},
+          {"id": "byGlyph", "component": "Glyph", "name": {"@path": "/$sys/consent/byIcon"}, "size": 16, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "by", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/consent/by"}},
+          {"id": "note", "component": "Text", "variant": "caption", "text": "You can change any of this later in the app's settings."},
+          {"id": "allow", "component": "Button", "variant": "primary", "child": "allowText", "action": {"event": {"name": "allow"}}},
+          {"id": "allowText", "component": "Text", "text": {"@path": "/$sys/consent/allow"}}
+        ]
+      }
+    }
+  ]
+}

@@ -61,7 +61,7 @@ export function FolderIcon({ f, size = 56 }: { f: Shelf; size?: number }) {
  * A folder as a list section (the sidebar, the Index home): its header opens and closes it (remembered on this device) and holds for its menu;
  * open, its apps under it (Tools by group). In the sidebar (`nav`) a closed folder lights up when the app on screen (`here`, the path) is in it.
  */
-export function Fold({ f, row, onHold, nav, here }: { f: Shelf; row: (a: UtopiaPackage) => ReactNode; onHold: () => void; nav?: boolean; here?: string }) {
+export function Fold({ f, row, onHold, nav, here }: { f: Shelf; row: (a: UtopiaPackage) => ReactNode; onHold?: () => void; nav?: boolean; here?: string }) {
   const open = opened().includes(f.id), g = (i: number) => (f.id === TOOLS_ID && i >= 0 ? toolGroup(f.list[i].utopia.id) : undefined);
   return (
     <>

@@ -1,0 +1,127 @@
+// @vitest-environment jsdom
+// The app frame (apps/system/appframe.utopia.json): the ⋯ menu's Park, QR, Icon and Remove, the exit-code sheet of an app Utopia is locked to,
+// the notes under the bar (picked up where you left off) and the screens for an app that can't open.
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { useEffect, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { parsePackage } from "../src/utopia/package";
+
+const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => false), canDismiss: vi.fn(() => false), dismissAll: vi.fn() }));
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.doMock("expo-status-bar", () => ({ StatusBar: () => null }));
+vi.doMock("expo-router", () => ({
+  router: nav, usePathname: () => "/", useLocalSearchParams: () => ({ id: "habits" }),
+  useFocusEffect: (f: () => void) => useEffect(() => f(), [f]),
+  Stack: { Screen: ({ options }: { options: Record<string, unknown> }) => <>{(options.headerRight as (() => ReactNode) | undefined)?.()}</> },
+}));
+vi.doMock("react-native-safe-area-context", async () => { const { View } = await import("react-native"); return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }; });
+const disk = new Map<string, string>();
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
+const { library } = await import("../src/utopia/device");
+const { lockTo, showAll } = await import("../src/utopia/lock");
+const { stopSolo } = await import("../src/utopia/solo");
+const { resumeOf, saveResume } = await import("../src/utopia/resume");
+const { iconOverride } = await import("../src/utopia/home");
+const { SysApp } = await import("../src/shell/sys");
+const { default: AppScreen } = await import("../src/app/app/[id]");
+const { Toasts } = await import("../src/renderer/ui");
+
+const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
+const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
+const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+beforeEach(() => { disk.clear(); vi.clearAllMocks(); library.install(habits); library.grant("habits"); });
+afterEach(() => (cleanup(), showAll(), stopSolo()));
+
+describe("the ⋯ menu", () => {
+  it("parks the open app with a note and leaves it: it comes back parked", async () => {
+    render(<><AppScreen /><Toasts /></>);
+    await settle();
+    press("App menu");
+    press("Park with a note");
+    fireEvent.change(screen.getByLabelText("Note"), { target: { value: "Back at six" } });
+    press("Park");
+    await settle();
+    expect(nav.replace).toHaveBeenCalledWith("/");
+    expect(screen.getByText("Parked Habits")).toBeTruthy();
+    expect(resumeOf("habits")).toMatchObject({ parked: true, note: "Back at six" });
+  });
+
+  it("QR code shows the link; Icon sets an emoji and Reset takes it away", async () => {
+    render(<AppScreen />);
+    await settle();
+    press("App menu");
+    press("QR code");
+    await settle();
+    expect(screen.queryByRole("button", { name: "Share file" })).toBeNull(); // the QR view replaced the rows (the code itself is stubbed in tests)
+    cleanup();
+    render(<AppScreen />);
+    await settle();
+    press("App menu");
+    press("Icon");
+    fireEvent.change(screen.getByLabelText("Emoji"), { target: { value: "🎧" } });
+    press("Use emoji");
+    await settle();
+    expect(iconOverride("habits")).toMatchObject({ emoji: "🎧" });
+    press("Reset");
+    await settle();
+    expect(iconOverride("habits")).toBeUndefined();
+  });
+
+  it("Remove asks first, then removes and goes home", async () => {
+    render(<AppScreen />);
+    await settle();
+    press("App menu");
+    press("Remove");
+    expect(library.get("habits")).not.toBeNull();
+    press("Remove");
+    await settle();
+    expect(library.get("habits")).toBeNull();
+    expect(nav.replace).toHaveBeenCalledWith("/");
+  });
+});
+
+describe("the app Utopia is locked to", () => {
+  it("opens Settings only with the exit code", async () => {
+    lockTo("habits", "2468");
+    render(<><AppScreen /><Toasts /></>);
+    await settle();
+    expect(screen.queryByRole("button", { name: "App menu" })).toBeNull();
+    press("Unlock");
+    fireEvent.change(screen.getByLabelText("Exit code"), { target: { value: "1111" } });
+    press("Open Settings");
+    await settle();
+    expect(screen.getByText("That code doesn't match.")).toBeTruthy();
+    expect(nav.push).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Exit code"), { target: { value: "2468" } });
+    press("Open Settings");
+    await settle();
+    expect(nav.push).toHaveBeenCalledWith("/settings");
+  });
+});
+
+describe("the notes and the screens for an app that can't open", () => {
+  it("picked up where you left off, with Start over", async () => {
+    saveResume("habits", ["home", "log"], "Mid-entry");
+    render(<SysApp id="appframe" params={{ id: "habits", part: "bar", picked: "1", note: "Mid-entry" }} />);
+    await settle();
+    expect(screen.getByText("Picked up where you left off: Mid-entry")).toBeTruthy();
+    press("Start over");
+    await settle();
+    expect(resumeOf("habits")).toBeNull();
+  });
+
+  it("a damaged file says so and offers Discover; a failed open offers History", async () => {
+    render(<SysApp id="appframe" params={{ id: "habits", part: "gate", gate: "gone" }} />);
+    await settle();
+    expect(screen.getByText("This app's file is missing or damaged")).toBeTruthy();
+    press("Discover");
+    expect(nav.push).toHaveBeenCalledWith("/discover");
+    cleanup();
+    render(<SysApp id="appframe" params={{ id: "habits", part: "gate", gate: "failed" }} />);
+    await settle();
+    press("History");
+    expect(nav.push).toHaveBeenCalledWith("/history?id=habits");
+  });
+});

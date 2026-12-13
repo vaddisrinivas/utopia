@@ -70,26 +70,48 @@ All scripts: [scripts](docs/contributor/scripts.md). Using it in a browser: [wha
 
 ```json
 {
+  "spec": "2",
   "name": "Water",
   "description": "Glasses of water today.",
   "utopia": {
-    "v": 1, "id": "water", "icon": "💧", "color": "#4fc3f7",
-    "actions": { "drink": [{ "inc": "/glasses", "by": 1 }, { "native": "haptic" }] }
-  },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home", "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "glasses": 0 },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "ring", "add"] },
-        { "id": "title", "component": "Text", "text": "# 💧 Water" },
-        { "id": "ring", "component": "Ring", "value": { "@path": "/glasses" }, "max": 8, "label": "of 8 glasses" },
-        { "id": "add", "component": "Button", "child": "add_t", "action": { "event": { "name": "drink" } } },
-        { "id": "add_t", "component": "Text", "text": "Drink one" }
+    "id": "water",
+    "icon": "💧",
+    "color": "#4fc3f7",
+    "actions": {
+      "drink": [
+        {"op": "increment", "path": "/glasses", "by": 1},
+        {"op": "native", "name": "haptic"}
       ]
     }
-  }]
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"glasses": 0},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "ring", "add"]},
+          {"id": "title", "component": "Text", "text": "# 💧 Water"},
+          {
+            "id": "ring",
+            "component": "Ring",
+            "value": {"@path": "/glasses"},
+            "max": 8,
+            "label": "of 8 glasses"
+          },
+          {
+            "id": "add",
+            "component": "Button",
+            "child": "add_t",
+            "action": {"event": {"name": "drink"}}
+          },
+          {"id": "add_t", "component": "Text", "text": "Drink one"}
+        ]
+      }
+    }
+  ]
 }
 ```
 

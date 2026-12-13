@@ -1,161 +1,230 @@
 {
+ "spec": "2",
  "name": "Kid Bank",
  "description": "A family bank for kids: balances, saving goals with a ring, allowance day for everyone, interest that teaches patience, chore points from Chore Quest, confetti at the goal.",
  "utopia": {
-  "v": 1,
   "id": "kid-bank",
   "icon": "🐷",
   "color": "#22c55e",
   "category": "Family",
-  "permissions": [
-   "share",
-   "notify"
-  ],
-  "uses": [
-   "family-chores/log"
-  ],
-  "computed": {
-   "/view/kid": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/kids"
-     },
-     "id": {
-      "@path": "/ui/kid"
+  "permissions": {
+   "grants": [
+    "share",
+    "notifications"
+   ]
+  },
+  "data": {
+   "uses": [
+    "family-chores/log"
+   ],
+   "computed": {
+    "/view/kid": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/kids"
+      },
+      "id": {
+       "@path": "/ui/kid"
+      }
      }
-    }
-   },
-   "/view/tx": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/tx"
-       },
-       "where": {
-        "kid": {
-         "@path": "/view/kid/name"
-        }
-       }
-      }
-     },
-     "by": "date",
-     "desc": true
-    }
-   },
-   "/view/bal": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/view/tx"
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/left": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@path": "/view/kid/goal"
-       },
-       "b": {
-        "@path": "/view/bal"
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/flow": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/view/tx"
-     },
-     "date": "date",
-     "field": "amount",
-     "days": 30
-    }
-   },
-   "/view/total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/tx"
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/spent": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/view/tx"
-     },
-     "below": {
-      "amount": 0
-     }
-    }
-   },
-   "/view/split": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/tx"
-     },
-     "by": "kid",
-     "field": "amount"
-    }
-   },
-   "/view/pts": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/$apps/family-chores/log"
-       },
-       "where": {
-        "who": {
-         "@path": "/view/kid/name"
-        }
-       },
-       "above": {
-        "date": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": -7
+    },
+    "/view/tx": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/tx"
+        },
+        "where": {
+         "kid": {
+          "@path": "/view/kid/name"
          }
         }
        }
+      },
+      "by": "date",
+      "desc": true
+     }
+    },
+    "/view/bal": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/view/tx"
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/left": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sub",
+       "args": {
+        "a": {
+         "@path": "/view/kid/goal"
+        },
+        "b": {
+         "@path": "/view/bal"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/flow": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/view/tx"
+      },
+      "date": "date",
+      "field": "amount",
+      "days": 30
+     }
+    },
+    "/view/total": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/tx"
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/spent": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/tx"
+      },
+      "below": {
+       "amount": 0
+      }
+     }
+    },
+    "/view/split": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/tx"
+      },
+      "by": "kid",
+      "field": "amount"
+     }
+    },
+    "/view/pts": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/$apps/family-chores/log"
+        },
+        "where": {
+         "who": {
+          "@path": "/view/kid/name"
+         }
+        },
+        "above": {
+         "date": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": -7
+          }
+         }
+        }
+       }
+      },
+      "field": "pts"
+     }
+    }
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "kids": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "goal": {
+         "type": "number"
+        },
+        "goalName": {
+         "type": "string"
+        }
+       }
       }
      },
-     "field": "pts"
+     "tx": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "kid": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "note": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     }
     }
-   }
+   },
+   "settings": [
+    {
+     "path": "/cfg/allowance",
+     "schema": {
+      "title": "Weekly allowance",
+      "default": 5,
+      "type": "number",
+      "minimum": 1,
+      "maximum": 20
+     }
+    },
+    {
+     "path": "/cfg/rate",
+     "schema": {
+      "title": "Interest per payout (%)",
+      "default": 2,
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     }
+    }
+   ]
   },
   "widget": [
    {
@@ -175,18 +244,21 @@
   "actions": {
    "pickKid": [
     {
-     "set": "/ui/kid",
-     "to": {
+     "op": "add",
+     "path": "/ui/kid",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "money": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -202,12 +274,14 @@
      },
      "then": [
       {
-       "toast": "Enter an amount"
+       "op": "toast",
+       "message": "Enter an amount"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -236,7 +310,8 @@
        },
        "then": [
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Only ${/view/bal} in the bank"
@@ -246,7 +321,8 @@
        ],
        "else": [
         {
-         "add": "/tx",
+         "op": "append",
+         "path": "/tx",
          "item": {
           "kid": {
            "@path": "/view/kid/name"
@@ -301,13 +377,16 @@
          }
         },
         {
-         "reset": "/draft"
+         "op": "reset",
+         "path": "/draft"
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "and",
           "args": {
            "values": [
@@ -339,10 +418,12 @@
          },
          "then": [
           {
-           "inc": "/ui/party"
+           "op": "increment",
+           "path": "/ui/party"
           },
           {
-           "native": "speak",
+           "op": "native",
+           "name": "speak",
            "args": {
             "@call": "formatString",
             "args": {
@@ -353,7 +434,8 @@
          ],
          "else": [
           {
-           "toast": {
+           "op": "toast",
+           "message": {
             "@call": "formatString",
             "args": {
              "value": "${/view/kid/name}: ${/view/bal} now"
@@ -369,12 +451,14 @@
    ],
    "allowance": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/kids"
      },
      "do": [
       {
-       "add": "/tx",
+       "op": "append",
+       "path": "/tx",
        "item": {
         "kid": {
          "@path": "/$event/item/name"
@@ -392,10 +476,12 @@
      ]
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Paid ${/cfg/allowance} to everyone"
@@ -405,12 +491,14 @@
    ],
    "interest": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/kids"
      },
      "do": [
       {
-       "add": "/tx",
+       "op": "append",
+       "path": "/tx",
        "item": {
         "kid": {
          "@path": "/$event/item/name"
@@ -469,12 +557,14 @@
      ]
     },
     {
-     "toast": "Interest paid — money grows when you leave it!"
+     "op": "toast",
+     "message": "Interest paid — money grows when you leave it!"
     }
    ],
    "goal": [
     {
-     "patch": "/kids",
+     "op": "merge",
+     "path": "/kids",
      "id": {
       "@path": "/ui/kid"
      },
@@ -488,12 +578,14 @@
      }
     },
     {
-     "toast": "New goal set"
+     "op": "toast",
+     "message": "New goal set"
     }
    ],
    "addKid": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -503,12 +595,14 @@
      },
      "then": [
       {
-       "toast": "Type a name"
+       "op": "toast",
+       "message": "Type a name"
       }
      ],
      "else": [
       {
-       "add": "/kids",
+       "op": "append",
+       "path": "/kids",
        "item": {
         "name": {
          "@path": "/draft/kid"
@@ -518,14 +612,16 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       }
      ]
     }
    ],
    "remind": [
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "title": "Kid Bank",
       "body": "It's allowance day 💰",
@@ -538,12 +634,14 @@
      }
     },
     {
-     "toast": "Reminder in a week"
+     "op": "toast",
+     "message": "Reminder in a week"
     }
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "if",
       "args": {
@@ -573,43 +671,14 @@
     }
    ]
   },
-  "lists": {
-   "kids": {
-    "name": "text",
-    "goal": "number",
-    "goalName": "text"
-   },
-   "tx": {
-    "kid": "text",
-    "amount": "number",
-    "note": "text",
-    "date": "date"
+  "triggers": {
+   "accepts": {
+    "tx": {
+     "text": "note",
+     "date": "date"
+    }
    }
-  },
-  "accepts": {
-   "tx": {
-    "text": "note",
-    "date": "date"
-   }
-  },
-  "settings": [
-   {
-    "label": "Weekly allowance",
-    "type": "number",
-    "path": "/cfg/allowance",
-    "min": 1,
-    "max": 20,
-    "default": 5
-   },
-   {
-    "label": "Interest per payout (%)",
-    "type": "number",
-    "path": "/cfg/rate",
-    "min": 0,
-    "max": 10,
-    "default": 2
-   }
-  ]
+  }
  },
  "messages": [
   {

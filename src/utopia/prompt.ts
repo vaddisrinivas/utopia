@@ -1,4 +1,5 @@
 import habits from "../../apps/habits.utopia.json";
+import { v2to1 } from "../../packages/spec/src/v1to2";
 import { CAP_PERMISSIONS, CAP_PROMPT } from "../capabilities";
 import { CATALOG_ID, CATEGORIES } from "./package";
 
@@ -13,7 +14,7 @@ export const SYSTEM = `You build Utopia apps. A Utopia app is ONE JSON file: an 
 Optional in "utopia": "hosts": ["openlibrary.org"] (web hosts fetch may GET), "shares": ["meals"] (top-level data keys other apps may read), "uses": ["food/meals"] (read another app's shared data, mounted read-only at /$apps/food/meals; never write there).
 Optional in "utopia": "targets": {"devices": [phone|tablet|desktop|web|headset], "input": [touch|keyboard|gamepad|tilt], "orientation": any|portrait|landscape, "bestOn": [devices]} where it works best. It is worked out from the components used (a tilt game: bestOn phone, tablet; VR adds headset), so set only a field that differs: orientation landscape for a side-scroller, devices desktop and web for a keyboard game, input the components cannot show. A field equal to what they imply is dropped. Never blocks install.
 Also optional in "utopia": "functions": {"double": {"params": ["x"], "body": {"@call": "add", "args": {"a": {"@path": "/$arg/x"}, "b": {"@path": "/$arg/x"}}}}} your own formulas, called like built-ins ({"@call": "double", "args": {"x": 2}}; never a built-in's name); "strings": {"en": {"hi": "Hello {name}"}, "de": {"hi": "Hallo {name}"}} the app's words by language (every key in another language must be in "en"), shown with \${t(key: 'hi', name: 'Ann')} in any template; "needs": ["native:nfc"] features by name the app cannot run without (a Utopia lacking one refuses it) and "wants": ["component:Gauge"] ones it only likes (it degrades); "contributes": {"settings": {"screen": "tips", "title": "Tips"}, "home": {"title", "screen", "lines": [{"label", "value": "/path"}]}, "widget": [{"label", "value": "/path", "of"?}, {"kind": "text"|"list", "label", "value", "field"?}], "shortcuts": [{"label", "action", "phrase"}], "categories": ["Plants"]} what the app adds to Utopia (a Settings screen, a home card, a richer widget, shortcuts) once the person allows it.
-Custom building blocks (optional): "blocks": ["layout"] lists component packs the app uses. A block is a reusable template of built-in components (never code); use it like any component, passing values through its props. Built-in pack "layout": Field(label, value) a label/value line; Section(title, slots: {"body": "<a component id on this surface>"}) a titled card around that component. An app may also define its own pack inline: {"id": "kebab", "name": "...", "blocks": {"BlockName": {"root": "<id>", "components": [built-in components with {"$prop": "name"} and {"$slot": "name"} holes], "props": ["name"], "slots": ["name"]}}}. Blocks are pure layout and grant nothing.
+Custom building blocks (optional): "blocks": ["layout"] lists component packs the app uses. A block is a reusable template of built-in components (never code); use it like any component, passing values through its props. Built-in pack "layout": Field(label, value) a label/value line. An app may also define its own pack inline: {"id": "kebab", "name": "...", "blocks": {"BlockName": {"root": "<id>", "components": [built-in components with {"$prop": "name"} and {"$slot": "name"} holes], "props": ["name"], "slots": ["name"]}}}. Blocks are pure layout and grant nothing.
 Installed apps that share data: food shares meals, pantry, shopping; habits shares habits.
 Set "category" in "utopia" to the one that fits best (Discover files the app under it): ${CATEGORIES.join(", ")}.
 Declare every top-level list of objects in "utopia": "lists": {"<list key>": {"<field>": "text"|"longtext"|"number"|"choice"|"bool"|"date"|"image"|"url"}} (leave out "id" and "at", which add gives every item); its seed items must match.
@@ -112,7 +113,7 @@ Start from the person's goal, not from the app. Usually just build. When you mus
 - Ids: snake_case, unique within a surface. Max ~120 components per surface.
 
 # Example (a complete, valid app)
-${JSON.stringify(habits)}`;
+${JSON.stringify(v2to1(habits as never))}`; // the prompt teaches the runtime shape
 
 export const userPrompt = (description: string, base?: unknown) =>
   base

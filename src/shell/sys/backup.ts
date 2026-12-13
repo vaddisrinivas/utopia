@@ -9,7 +9,7 @@ import { command } from "../commands";
 import { tell } from "../undo";
 import { t } from "../strings";
 import app from "../../../apps/system/backup.utopia.json";
-import { seeded, type Sys } from "./kit";
+import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { locale } from "../strings";
@@ -39,65 +39,61 @@ const there = async (name?: string) => {
  * Settings › Backup: everything in one file, kept where you choose (a file here, your Storage folder, OneDrive or Dropbox), by hand or
  * daily or weekly. Bring one back from that place or any file, by merging it in or replacing what's here. Keys go in sealed with the sync code, never the code.
  */
-export const backup: Sys = {
-  get app() { return seeded(app, { more: plan().seal }); },
-  reset: () => void ((file = null), (sure = false), (found = null)),
-  state: () => {
-    const p = plan(), c = cloud(), name = c ? CLOUDS[c].name : "";
-    return {
-      targets: TARGETS.map((id) => ({
-        id, on: p.to === id, icon: p.to === id ? "radio-button-checked" : "radio-button-unchecked", sub: sub(id),
-        title: id === "folder" ? targetName("folder") || w("A folder") : id === "file" ? t("backup.file") : CLOUDS[id].name,
-        label: `${t("backup.to")} ${id === "file" ? t("backup.file") : targetName(id) || "a folder"}`,
-      })),
-      connect: one(c && !on(c), { label: t("backup.connect", { name }), ask: one(c && !bakedClient(c), { hint: t("backup.clientId", { name }) }) }),
-      disconnect: one(c && on(c), { label: t("backup.disconnect", { name }) }),
-      every: (["off", "day", "week"] as const).map((id) => ({ id, label: t(id === "off" ? "backup.never" : id === "day" ? "backup.day" : "backup.week"), variant: p.every === id ? "primary" : "borderless", ok: p.to !== "file" || id === "off" })),
-      note: p.to === "file" ? t("backup.autoFile") : t("backup.autoAbout", { keep: p.keep }),
-      seal: p.seal,
-      last: (p.last ? t(p.last.verified ? "backup.verified" : "backup.last", { when: when(p.last.at), to: p.last.to }) : t("backup.none")) + (p.fail ? ` · ${t("backup.failed", { msg: p.fail.msg })}` : ""),
-      ready: on(p.to),
-      find: one(p.to !== "file", { ok: on(p.to) }),
-      found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: w("Restore the backup from {p1}", { p1: dateOf(n) }) })),
-      nothing: one(found && !found.length, {}),
-      file: file ? [{ apps: Object.entries(file.apps).map(([id, a]) => ({ id, label: t("backup.appRow", { name: a.name, items: counts(file!.data[id]).reduce((n, [, k]) => n + k, 0) }) })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
-    };
-  },
-  ops: {
-    removed: () => router.push("/removed"),
-    to: async (a) => (await run("backup_to", a.v), void (found = null)),
-    every: (a) => run("backup_every", a.v),
-    seal: () => setPlan({ seal: !plan().seal }),
-    connect: async (a) => { // returns "" so the typed client id is cleared only once it worked
-      const c = cloud()!;
-      toast(w("{name} connected", { name: await connectCloud(c, bakedClient(c) || String(a.client ?? "")).catch(first) }));
-      return "";
-    },
-    disconnect: () => (forgetCloud(cloud()!), void (found = null)),
-    save: async () => {
-      await run("backup_now");
-      found = null;
-      toast(t("backup.exported", { to: targetName(plan().to) }));
-    },
-    find: () => there().catch(first),
-    read: (a) => there(String(a.name)).catch(first),
-    pick: () => ((sure = false), pickBackup().then((b) => void (b && (file = b)), first)),
-    restore: (a) => {
-      let shut = 0;
-      try { shut = restoreBackup(file!, a.how === "replace" ? "replace" : "merge"); } catch (e) { first(e); }
-      toast(shut ? t("backup.shut", { n: shut }) : a.how === "replace" ? t("backup.replaced") : t("backup.merged"));
-      file = null;
-      sure = false;
-      tell();
-    },
-    sure: (a) => void (sure = !!a.on),
-    drop: () => void (file = null),
-    /** One app as it was when this backup was made (a point in time); History keeps what it replaces. */
-    app: (a) => {
-      const id = String(a.id);
-      try { restoreApp(file!, id); } catch (e) { first(e); }
-      toast(t("backup.appRestored", { name: file!.apps[id].name }));
-      tell();
-    },
-  },
-};
+provide("backup", "The backup plan (where, how often, sealed), the backups found there and the picked one to restore", () => {
+  const p = plan(), c = cloud(), name = c ? CLOUDS[c].name : "";
+  return {
+    targets: TARGETS.map((id) => ({
+      id, on: p.to === id, icon: p.to === id ? "radio-button-checked" : "radio-button-unchecked", sub: sub(id),
+      title: id === "folder" ? targetName("folder") || w("A folder") : id === "file" ? t("backup.file") : CLOUDS[id].name,
+      label: `${t("backup.to")} ${id === "file" ? t("backup.file") : targetName(id) || "a folder"}`,
+    })),
+    connect: one(c && !on(c), { label: t("backup.connect", { name }), ask: one(c && !bakedClient(c), { hint: t("backup.clientId", { name }) }) }),
+    disconnect: one(c && on(c), { label: t("backup.disconnect", { name }) }),
+    every: (["off", "day", "week"] as const).map((id) => ({ id, label: t(id === "off" ? "backup.never" : id === "day" ? "backup.day" : "backup.week"), variant: p.every === id ? "primary" : "borderless", ok: p.to !== "file" || id === "off" })),
+    note: p.to === "file" ? t("backup.autoFile") : t("backup.autoAbout", { keep: p.keep }),
+    seal: p.seal,
+    last: (p.last ? t(p.last.verified ? "backup.verified" : "backup.last", { when: when(p.last.at), to: p.last.to }) : t("backup.none")) + (p.fail ? ` · ${t("backup.failed", { msg: p.fail.msg })}` : ""),
+    ready: on(p.to),
+    find: one(p.to !== "file", { ok: on(p.to) }),
+    found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: w("Restore the backup from {p1}", { p1: dateOf(n) }) })),
+    nothing: one(found && !found.length, {}),
+    file: file ? [{ apps: Object.entries(file.apps).map(([id, a]) => ({ id, label: t("backup.appRow", { name: a.name, items: counts(file!.data[id]).reduce((n, [, k]) => n + k, 0) }) })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
+  };
+}, { reset: () => void ((file = null), (sure = false), (found = null)) });
+ops("backup", {
+  removed: ["Open the removed apps list", "", () => router.push("/removed")],
+  to: ["Choose where backups go: file, folder, onedrive or dropbox", "v:string", async (a) => (await run("backup_to", a.v), void (found = null))],
+  every: ["Choose how often to back up: off, day or week", "v:string", (a) => run("backup_every", a.v)],
+  seal: ["Switch sealing keys with the sync code on or off", "", () => setPlan({ seal: !plan().seal })],
+  connect: ["Sign in to the chosen cloud account; returns an empty string so the typed client id clears", "client?:string", async (a) => {
+    const c = cloud()!;
+    toast(w("{name} connected", { name: await connectCloud(c, bakedClient(c) || String(a.client ?? "")).catch(first) }));
+    return "";
+  }, "string"],
+  disconnect: ["Forget the chosen cloud account", "", () => (forgetCloud(cloud()!), void (found = null))],
+  save: ["Back up now to the chosen place", "", async () => {
+    await run("backup_now");
+    found = null;
+    toast(t("backup.exported", { to: targetName(plan().to) }));
+  }],
+  find: ["List the backups at the chosen place", "", () => there().catch(first)],
+  read: ["Read one backup from the chosen place, to restore", "name:string", (a) => there(String(a.name)).catch(first)],
+  pick: ["Pick a backup file from this device", "", () => ((sure = false), pickBackup().then((b) => void (b && (file = b)), first))],
+  restore: ["Bring the picked backup back by merging it in or replacing what is here", "how:string", (a) => {
+    let shut = 0;
+    try { shut = restoreBackup(file!, a.how === "replace" ? "replace" : "merge"); } catch (e) { first(e); }
+    toast(shut ? t("backup.shut", { n: shut }) : a.how === "replace" ? t("backup.replaced") : t("backup.merged"));
+    file = null;
+    sure = false;
+    tell();
+  }],
+  sure: ["Mark Replace as pressed once", "on?:boolean", (a) => void (sure = !!a.on)],
+  drop: ["Forget the picked backup", "", () => void (file = null)],
+  app: ["Restore one app as it was in the picked backup (History keeps what it replaces)", "id:string", (a) => {
+    const id = String(a.id);
+    try { restoreApp(file!, id); } catch (e) { first(e); }
+    toast(t("backup.appRestored", { name: file!.apps[id].name }));
+    tell();
+  }],
+});
+export const backup = system("backup", app, () => ({ more: plan().seal }));

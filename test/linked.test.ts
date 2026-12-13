@@ -1,4 +1,5 @@
 // Cross-app data: an app reads what another app shares, read-only, and never stores it.
+import { compile } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { linkProblems, linked } from "../src/utopia/home";
@@ -19,7 +20,7 @@ vi.mock("../src/utopia/device", () => ({
     onSave: (f: (id: string) => void) => (dev.saved.add(f), () => void dev.saved.delete(f)),
   },
 }));
-const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
+const load = (id: string) => parsePackage(compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"))));
 
 it("the consent screen says which links would read nothing, and why", () => {
   const food = load("food");
@@ -58,7 +59,7 @@ describe("My Day reads Food and Habits", () => {
   });
 
   it("refuses apps that try to write into another app's data", () => {
-    const pkg = JSON.parse(readFileSync("apps/my-day.utopia.json", "utf8"));
+    const pkg = compile(JSON.parse(readFileSync("apps/my-day.utopia.json", "utf8")));
     pkg.utopia.actions.share = [{ set: "/$apps/food/meals", to: [] }];
     pkg.utopia.uses.push("Food/meals!");
     expect(check(pkg)).toEqual(expect.arrayContaining([expect.stringMatching(/read-only/), expect.stringMatching(/must look like/)]));

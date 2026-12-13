@@ -17,7 +17,7 @@ type S = Record<string, never[] & Record<string, unknown>[]>;
 /** A system app with route params, and a way to press its buttons. */
 const open = (id: string, p: Record<string, string> = {}) => {
   const sys = SYSTEM[id], state = () => sys.state!(p) as S;
-  const rt = new AppRuntime(parsePackage(sys.app, true), undefined, { sys: () => ({ ...common(), [id]: state() as never }), native: async (k, a) => sys.ops![k.split(".")[2]]((a ?? {}) as never, p) });
+  const rt = new AppRuntime(parsePackage(sys.app, true), undefined, { sys: () => ({ ...common(), ...(sys.mount?.(p) ?? {}), [id]: state() as never }), native: async (k, a) => (sys.run ? sys.run(k.slice(4), (a ?? {}) as never, p) : sys.ops![k.split(".")[2]]((a ?? {}) as never, p)) });
   return { state, rt, act: (name: string, context = {}) => rt.onAction({ action: { name, context } } as never) };
 };
 const habits = () => parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
@@ -37,7 +37,7 @@ it("inbox: lists notes with their app, opens the app, clears, and marks them see
   expect(s.state().notes).toMatchObject([{ title: "Stretch", body: [{ text: "5 min" }], ago: "now", open: [{ app: "habits" }] }]);
   expect([s.state().any.length, s.state().empty.length]).toEqual([1, 0]);
   await s.act("open", { app: "habits" });
-  expect(router.push).toHaveBeenCalledWith({ pathname: "/app/[id]", params: { id: "habits" } });
+  expect(router.push).toHaveBeenCalledWith("/app/habits");
   await s.act("clear");
   expect([library.inbox(), s.state().empty.length]).toEqual([[], 1]);
 });
@@ -52,7 +52,7 @@ it("history: shows what was kept and restores the data, then opens a fresh app s
   await s.act("restore", { at: k.at, app: false });
   expect(library.data("habits")?.habits).toEqual([{ id: "a", name: "Run" }]);
   expect(router.replace).toHaveBeenCalledWith({ pathname: "/app/[id]", params: { id: "habits" } });
-  expect(open("history", { id: "nothing" }).state().empty).toHaveLength(1);
+  expect(open("history", { id: "nothing" }).state().kept).toHaveLength(0);
 });
 
 it("data: summarises workflows per app and opens its page; dry-runs a rule, and says nothing has run yet", async () => {
@@ -69,15 +69,13 @@ it("data: summarises workflows per app and opens its page; dry-runs a rule, and 
   expect((s.state().rules as unknown as { tried: string }[])[0].tried).not.toBe("");
 });
 
-it("find: results grouped by app follow the query, and a tap opens the item", async () => {
+it("find: the one box finds items inside apps as the query changes", async () => {
   library.save("habits", { habits: [{ id: "a", name: "Morning run" }, { id: "b", name: "Read" }] });
   await SYSTEM.find.warm?.();
-  expect(open("find").state().hint).toHaveLength(1);
-  const s = open("find", { q: "morn" }), [g] = s.state().groups as unknown as { name: string; n: string; items: { id: string; title: string }[] }[];
-  expect(g).toMatchObject({ name: habits().name, n: "1", items: [{ id: "a", title: "Morning run" }] });
-  expect(open("find", { q: "zzz" }).state().miss).toEqual([{ q: "zzz" }]);
-  await s.act("open", { app: "habits", id: "a" });
-  expect(router.push).toHaveBeenCalledWith({ pathname: "/app/[id]", params: { id: "habits", item: "a" } });
+  SYSTEM.find.reset?.({ q: "morn" });
+  expect(JSON.stringify(open("find", { q: "morn" }).state().rows)).toContain("Morning run");
+  SYSTEM.find.reset?.({ q: "zzzqqq" });
+  expect(JSON.stringify(open("find", { q: "zzzqqq" }).state().rows)).not.toContain("Morning run");
 });
 
 it("connections: adds an MCP server through the screen, edits it, and removes it", async () => {

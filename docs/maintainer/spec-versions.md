@@ -4,7 +4,7 @@ Back to the [maintainer guide](index.md).
 
 ## Where the schema lives
 
-`packages/spec/utopia-v1.schema.json`, versioned by `packages/spec/package.json`. The Pages build (`scripts/pages.mjs`, `scripts/spec-urls.mjs`) publishes three stable URLs per release:
+The spec 2 app schema (`packages/spec/v2/app.schema.json` and its parts, bundled by `packages/spec/bin/bundle.mts`), versioned by `packages/spec/package.json`. The Pages build (`scripts/pages.mjs`, `scripts/spec-urls.mjs`) publishes three stable URLs per release:
 
 | URL | Means |
 | --- | --- |

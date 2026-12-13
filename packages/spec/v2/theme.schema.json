@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.dev/spec/v2/theme.schema.json",
+  "$comment": "TODO(theme lane, ADR 0037): W3C Design Tokens (DTCG) format for colours, sizes, spacing, radii. Stub: accepts anything."
+}

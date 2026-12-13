@@ -18,7 +18,7 @@ export function parseReply(text: string): Parsed {
   }
   if (json === undefined)
     return { errors: [], warnings: [], message: !text.includes("{") ? w("No app found in that reply. Paste the whole reply, including the part in { }.") : w("The code in that reply is cut off or has a typo, so it can't be read. Ask the chatbot to send the whole file again.") };
-  const errors = check(json);
+  const errors = check(json, false, true); // a chatbot writes the runtime's own shape (the prompt teaches it); spec 2 is read too
   if (errors.length) return { errors, warnings: [] };
   const pkg = json as UtopiaPackage;
   return { pkg, errors: [], warnings: lint(pkg) };

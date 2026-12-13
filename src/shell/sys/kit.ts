@@ -17,7 +17,8 @@ export type Args = Record<string, unknown>;
  */
 /** A route's params (`/history?id=…`), passed to `state`, `ops` and `warm` of a system app that is a whole screen. */
 export type Params = Record<string, string>;
-export type Sys = { app: unknown; state?: (p?: Params) => unknown; ops?: Record<string, (a: Args, p?: Params) => unknown>; warm?: (p?: Params) => Promise<void> | undefined | void; reset?: () => void };
+export type Sys = { app: unknown; state?: (p?: Params) => unknown; ops?: Record<string, (a: Args, p?: Params) => unknown>; warm?: (p?: Params) => Promise<void> | undefined | void; reset?: (p?: Params) => void; mount?: (p?: Params) => JsonObject; run?: (name: string, a: Args, p?: Params) => unknown };
+// `mount` and `run`: a system app on the capability registry (../capabilities.ts) reads all of /$sys from its declared providers and runs `sys.<capability>` natives through it.
 
 /** Installed apps, as pickers list them. */
 export const apps = () => library.all().map((a) => ({ id: a.utopia.id, name: nm(a), icon: a.utopia.icon ?? "" }));

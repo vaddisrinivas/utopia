@@ -30,18 +30,17 @@ import { closeShell, onSolo, shellOpen, showAsOne, solo, soloLive, soloRoute, we
 import { openStorage, takeSecretsLost } from "../utopia/storage";
 import { SaveBanner } from "../shell/SaveBanner";
 import { KeepNote } from "../shell/KeepNote";
-import { useAppMenu } from "../shell/AppMenu";
 import { Fold, ranked, shelve } from "../shell/Folders";
 import { Intro } from "../shell/Intro";
 import { installKeys, shortcuts } from "../shell/keys";
 import { installTV } from "../shell/tvKeys";
 import { isTV } from "../utopia/tv";
-import { LangGlobe } from "../shell/LangSwitch";
 import { listen } from "../shell/undo";
 import { startWidget } from "../../packages/native/widget";
 import { startVoice } from "../shell/voice";
 import { startSyncWake } from "../utopia/syncWake";
-import { DrivingLock, useCar } from "../shell/car";
+import { useCar } from "../shell/car";
+import { SysApp } from "../shell/sys";
 import { onHome } from "../utopia/home";
 import { startModes } from "../utopia/modes";
 import type { UtopiaPackage } from "../utopia/package";
@@ -65,6 +64,7 @@ if (!globalThis.crypto.getRandomValues) Object.assign(globalThis.crypto, { getRa
 function start() {
   // Arabic flips the layout, once the saved language is readable: the web page's dir now; phones from the next start (a language change reloads).
   if (Platform.OS === "web") Object.assign(globalThis.document?.documentElement ?? {}, { dir: rtl() ? "rtl" : "ltr", lang: lang() });
+  if (Platform.OS === "web" && globalThis.document) globalThis.document.documentElement.style.colorScheme = theme.mode; // the browser's own scrollbars and fields follow the palette (no white tracks on dark)
   else if (I18nManager.isRTL !== rtl()) (I18nManager.allowRTL(rtl()), I18nManager.forceRTL(rtl()));
   // First run: the starter apps land on the home screen.
   // Every launch: starters you still have get the shipped version (your data is kept; it lives apart from the app).
@@ -99,14 +99,14 @@ void setBackgroundColorAsync(c.bg).catch(() => undefined); // behind the screens
 const OPEN = ["/settings", "/data", "/scan", "/oauth", "/docs"]; // one app only: where Settings can still take you (and any Help page)
 const WIDE = 900; // from here up there's room for a sidebar (desktop browsers, the Mac app, tablets on their side)
 
-/** Wide screens: every app one click away, like a desktop app's sidebar; folders (and Tools) as sections you open and close. Long-press or right-click an app or folder for its menu. */
+/** Wide screens: every app one click away, like a desktop app's sidebar; folders (and Tools) as sections you open and close. Long-press or right-click an app for its menu. */
 function Rail({ path }: { path: string }) {
-  const menu = useAppMenu();
+  const [held, hold] = useState({ id: "", n: 0 }); // long-press or right-click an app: its menu, the appframe system app's
   const s = theme.space, top = useSafeAreaInsets().top;
   const { shelves, loose } = shelve(ranked());
   const to = (href: string) => (path.startsWith("/app/") && href.startsWith("/app/") ? router.replace(href as never) : router.push(href as never)); // app to app swaps, so old ones don't pile up
   const row = (href: string, left: ReactNode, label: string, hold?: () => void) => <Row key={href} on={path === href} onPress={() => path !== href && to(href)} onLongPress={hold} accessibilityLabel={label} left={left} title={label} />;
-  const app = (a: UtopiaPackage) => row(`/app/${a.utopia.id}`, <AppIcon app={a} size={24} />, a.name, () => menu.app(a));
+  const app = (a: UtopiaPackage) => row(`/app/${a.utopia.id}`, <AppIcon app={a} size={24} />, a.name, () => hold((h) => ({ id: a.utopia.id, n: h.n + 1 })));
   return (
     <View role="navigation" style={{ width: 232, paddingTop: top + s(3), paddingHorizontal: s(2), paddingBottom: s(2), borderRightWidth: 1, borderColor: c.border, backgroundColor: c.bg }}>
       <Pressable role="button" accessibilityLabel={`${t("launch.search")} ${shortcuts()[0]?.[0] ?? ""}`.trim()} onPress={() => path !== "/find" && to("/find")} style={{ flexDirection: "row", alignItems: "center", gap: s(2), marginBottom: s(2), paddingHorizontal: s(3), paddingVertical: s(2.5), borderRadius: theme.round.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
@@ -115,15 +115,14 @@ function Rail({ path }: { path: string }) {
       {row("/", <View style={{ width: 24, alignItems: "center" }}>{glyph("home", 20, c.text)}</View>, t("nav.home"))}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: s(2) }}>
         {loose.map(app)}
-        {shelves.map((f) => <Fold key={f.id} nav f={f} here={path} row={app} onHold={() => menu.folder(f)} />)}
+        {shelves.map((f) => <Fold key={f.id} nav f={f} here={path} row={app} />)}
       </ScrollView>
       <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: s(2), borderTopWidth: 1, borderColor: c.border }}>
-        <LangGlobe />
         {([["notifications-none", t("nav.inbox"), "/inbox"], ["apps", t("nav.discover"), "/discover"], ["settings", t("settings.title"), "/settings"]] as const).filter(([, , href]) => !hiddenRoute(href)).map(([icon, label, href]) => (
           <IconBtn key={href} icon={icon} label={label} size={20} on={path === href} onPress={() => path !== href && to(href)} />
         ))}
       </View>
-      {menu.node}
+      {held.id && <SysApp key={held.n} id="appframe" params={{ id: held.id, part: "menu", open: "1" }} />}
     </View>
   );
 }
@@ -133,7 +132,7 @@ export default function RootLayout() {
   useEffect(() => void boot?.then(() => setUp(true)), []);
   useEffect(() => library.onSynced(refreshLang), []); // the language another device chose
   const { restricted } = useCar(); // in a car that says no to this screen: the lock, and no shell under it (src/shell/car.tsx)
-  return <View style={{ flex: 1, backgroundColor: c.bg }}>{up && (restricted ? <DrivingLock /> : <Shell key={v} />)}<SaveBanner key={`b${v}`} />{up && <KeepNote key={`k${v}`} />}</View>;
+  return <View style={{ flex: 1, backgroundColor: c.bg }}>{up && (restricted ? <View style={{ flex: 1, justifyContent: "center" }}><SysApp id="car" /></View> : <Shell key={v} />)}<SaveBanner key={`b${v}`} />{up && <KeepNote key={`k${v}`} />}</View>;
 }
 
 function Shell() {

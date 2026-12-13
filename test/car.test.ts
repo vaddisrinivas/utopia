@@ -50,8 +50,8 @@ describe("the car's word", () => {
     expect(readCar()).toMatchObject({ restricted: false, passenger: true });
   });
   it("the lock is wired above the shell with no way past it", () => {
-    const layout = readFileSync("src/app/_layout.tsx", "utf8"), lock = readFileSync("src/shell/car.tsx", "utf8");
-    expect(layout).toMatch(/restricted \? <DrivingLock \/> : <Shell/);
-    expect(lock).not.toMatch(/Pressable|onPress|Btn/);
+    const layout = readFileSync("src/app/_layout.tsx", "utf8"), lock = readFileSync("apps/system/car.utopia.json", "utf8"); // the lock is a system app of plain text
+    expect(layout).toMatch(/restricted \? <View[^>]*><SysApp id="car" \/><\/View> : <Shell/);
+    expect(lock).not.toMatch(/Button|"action"|TextField/);
   });
 });

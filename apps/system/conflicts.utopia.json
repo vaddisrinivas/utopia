@@ -1,13 +1,14 @@
 {
+  "spec": "2",
   "name": "Conflicts",
   "description": "Things two of your devices changed at the same time. Both versions are kept until you choose.",
   "utopia": {
-    "v": 1,
     "id": "sys-conflicts",
+    "capabilities": ["conflicts", "conflicts.review", "conflicts.undo"],
     "icon": "⚖️",
     "actions": {
-      "review": [{ "native": "sys.conflicts.review", "args": { "id": { "@path": "/$event/id" } } }],
-      "undo": [{ "native": "sys.conflicts.undo", "args": { "id": { "@path": "/$event/id" } }, "into": "/error" }]
+      "review": [{"op": "native", "name": "sys.conflicts.review", "args": {"id": {"@path": "/$event/id"}}}],
+      "undo": [{"op": "native", "name": "sys.conflicts.undo", "args": {"id": {"@path": "/$event/id"}}, "into": "/error"}]
     }
   },
   "messages": [
@@ -16,31 +17,50 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": { "error": [] },
+        "dataModel": {"error": []},
         "components": [
-          { "id": "root", "component": "Column", "children": ["intro", "error", "empty", "open", "doneHead", "done"] },
-          { "id": "intro", "component": "Text", "variant": "caption", "text": "When two devices change the same thing, Utopia keeps the newer one in place and keeps the other version here. Nothing is lost until you choose." },
-          { "id": "error", "component": "Column", "children": { "componentId": "banner", "path": "/error" } },
-          { "id": "banner", "component": "Card", "child": "bannerText", "@accessibility": { "live": "assertive" } },
-          { "id": "bannerText", "component": "Text", "text": { "@path": "msg" } },
-          { "id": "empty", "component": "Column", "children": { "componentId": "emptyBox", "path": "/$sys/conflicts/empty" } },
-          { "id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"] },
-          { "id": "emptyIcon", "component": "Glyph", "name": "check-circle-outline", "size": 44, "color": "muted", "@accessibility": { "hidden": true } },
-          { "id": "emptyText", "component": "Text", "variant": "caption", "align": "center", "text": "Nothing to settle." },
-          { "id": "open", "component": "Column", "children": { "componentId": "card", "path": "/$sys/conflicts/open" } },
-          { "id": "card", "component": "Card", "child": "cardBody" },
-          { "id": "cardBody", "component": "Column", "children": ["title", "sub", "reviewBtn"] },
-          { "id": "title", "component": "Text", "text": { "@path": "title" } },
-          { "id": "sub", "component": "Text", "variant": "caption", "text": { "@path": "sub" } },
-          { "id": "reviewBtn", "component": "Button", "variant": "primary", "child": "reviewText", "@accessibility": { "label": { "@path": "label" } }, "action": { "event": { "name": "review", "context": { "id": { "@path": "id" } } } } },
-          { "id": "reviewText", "component": "Text", "text": "Compare and choose" },
-          { "id": "doneHead", "component": "Column", "children": { "componentId": "doneTitle", "path": "/$sys/conflicts/anyDone" } },
-          { "id": "doneTitle", "component": "Text", "variant": "caption", "text": "Settled recently" },
-          { "id": "done", "component": "Column", "children": { "componentId": "doneRow", "path": "/$sys/conflicts/done" } },
-          { "id": "doneRow", "component": "Row", "align": "center", "children": ["doneText", "undoBtn"] },
-          { "id": "doneText", "component": "Text", "weight": 1, "text": { "@path": "text" } },
-          { "id": "undoBtn", "component": "Button", "variant": "borderless", "child": "undoText", "@accessibility": { "label": { "@path": "label" } }, "action": { "event": { "name": "undo", "context": { "id": { "@path": "id" } } } } },
-          { "id": "undoText", "component": "Text", "text": "Undo" }
+          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "open", "doneHead", "done"]},
+          {
+            "id": "intro",
+            "component": "Text",
+            "variant": "caption",
+            "text": "When two devices change the same thing, Utopia keeps the newer one in place and keeps the other version here. Nothing is lost until you choose."
+          },
+          {"id": "error", "component": "Column", "children": {"componentId": "banner", "path": "/error"}},
+          {"id": "banner", "component": "Card", "child": "bannerText", "@accessibility": {"live": "assertive"}},
+          {"id": "bannerText", "component": "Text", "text": {"@path": "msg"}},
+          {"id": "empty", "component": "Column", "children": {"componentId": "emptyBox", "path": "/$sys/conflicts/empty"}},
+          {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"]},
+          {"id": "emptyIcon", "component": "Glyph", "name": "check-circle-outline", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "emptyText", "component": "Text", "variant": "caption", "align": "center", "text": "Nothing to settle."},
+          {"id": "open", "component": "Column", "children": {"componentId": "card", "path": "/$sys/conflicts/open"}},
+          {"id": "card", "component": "Card", "child": "cardBody"},
+          {"id": "cardBody", "component": "Column", "children": ["title", "sub", "reviewBtn"]},
+          {"id": "title", "component": "Text", "text": {"@path": "title"}},
+          {"id": "sub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {
+            "id": "reviewBtn",
+            "component": "Button",
+            "variant": "primary",
+            "child": "reviewText",
+            "@accessibility": {"label": {"@path": "label"}},
+            "action": {"event": {"name": "review", "context": {"id": {"@path": "id"}}}}
+          },
+          {"id": "reviewText", "component": "Text", "text": "Compare and choose"},
+          {"id": "doneHead", "component": "Column", "children": {"componentId": "doneTitle", "path": "/$sys/conflicts/anyDone"}},
+          {"id": "doneTitle", "component": "Text", "variant": "caption", "text": "Settled recently"},
+          {"id": "done", "component": "Column", "children": {"componentId": "doneRow", "path": "/$sys/conflicts/done"}},
+          {"id": "doneRow", "component": "Row", "align": "center", "children": ["doneText", "undoBtn"]},
+          {"id": "doneText", "component": "Text", "weight": 1, "text": {"@path": "text"}},
+          {
+            "id": "undoBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "undoText",
+            "@accessibility": {"label": {"@path": "label"}},
+            "action": {"event": {"name": "undo", "context": {"id": {"@path": "id"}}}}
+          },
+          {"id": "undoText", "component": "Text", "text": "Undo"}
         ]
       }
     }

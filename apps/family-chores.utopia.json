@@ -1,122 +1,183 @@
 {
+ "spec": "2",
  "name": "Chore Quest",
  "description": "Family chore rota: who does what, points per job, a live leaderboard and a weekly ring. Confetti when every chore is done.",
  "utopia": {
-  "v": 1,
   "id": "family-chores",
   "icon": "🧹",
   "color": "#f59e0b",
   "category": "Home",
-  "permissions": [
-   "share",
-   "notify"
-  ],
-  "shares": [
-   "chores",
-   "log"
-  ],
-  "computed": {
-   "/view/open": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/chores"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/doneN": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/chores"
-     },
-     "where": {
-      "done": true
-     }
-    }
-   },
-   "/view/total": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/chores"
-     }
-    }
-   },
-   "/view/board": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupSum",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "by": "who",
-       "field": "pts"
+  "permissions": {
+   "grants": [
+    "share",
+    "notifications"
+   ]
+  },
+  "data": {
+   "shares": [
+    "chores",
+    "log"
+   ],
+   "computed": {
+    "/view/open": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/chores"
+      },
+      "where": {
+       "done": false
       }
-     },
-     "by": "value",
-     "desc": true
-    }
-   },
-   "/view/leader": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@path": "/view/board"
+     }
+    },
+    "/view/doneN": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/chores"
+      },
+      "where": {
+       "done": true
+      }
+     }
+    },
+    "/view/total": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/chores"
+      }
+     }
+    },
+    "/view/board": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupSum",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "by": "who",
+        "field": "pts"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    },
+    "/view/leader": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@path": "/view/board"
+      }
+     }
+    },
+    "/view/week": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "above": {
+         "date": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": -7
+          }
+         }
+        }
+       }
+      },
+      "field": "pts"
+     }
+    },
+    "/view/daily": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "date": "date",
+      "field": "pts",
+      "days": 14
+     }
+    },
+    "/view/mine": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/chores"
+      },
+      "where": {
+       "who": {
+        "@path": "/ui/me"
+       }
+      }
      }
     }
    },
-   "/view/week": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "above": {
-        "date": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": -7
-         }
+   "schema": {
+    "type": "object",
+    "properties": {
+     "members": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
         }
        }
       }
      },
-     "field": "pts"
-    }
-   },
-   "/view/daily": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/log"
+     "chores": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        },
+        "pts": {
+         "type": "number"
+        },
+        "done": {
+         "type": "boolean"
+        }
+       }
+      }
      },
-     "date": "date",
-     "field": "pts",
-     "days": 14
-    }
-   },
-   "/view/mine": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/chores"
-     },
-     "where": {
-      "who": {
-       "@path": "/ui/me"
+     "log": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "who": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "pts": {
+         "type": "number"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
+       }
       }
      }
     }
@@ -140,24 +201,28 @@
   "actions": {
    "pickWho": [
     {
-     "set": "/draft/who",
-     "to": {
+     "op": "add",
+     "path": "/draft/who",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "pickMe": [
     {
-     "set": "/ui/me",
-     "to": {
+     "op": "add",
+     "path": "/ui/me",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Showing ${/ui/me}'s chores"
@@ -167,7 +232,8 @@
    ],
    "add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -177,12 +243,14 @@
      },
      "then": [
       {
-       "toast": "Name the chore"
+       "op": "toast",
+       "message": "Name the chore"
       }
      ],
      "else": [
       {
-       "add": "/chores",
+       "op": "append",
+       "path": "/chores",
        "item": {
         "title": {
          "@path": "/draft/title"
@@ -197,13 +265,16 @@
        }
       },
       {
-       "reset": "/draft/title"
+       "op": "reset",
+       "path": "/draft/title"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Added for ${/draft/who}"
@@ -215,17 +286,20 @@
    ],
    "done": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/$event/done"
      },
      "then": [
       {
-       "toast": "Already done ✓"
+       "op": "toast",
+       "message": "Already done ✓"
       }
      ],
      "else": [
       {
-       "patch": "/chores",
+       "op": "merge",
+       "path": "/chores",
        "id": {
         "@path": "/$event/id"
        },
@@ -234,7 +308,8 @@
        }
       },
       {
-       "add": "/log",
+       "op": "append",
+       "path": "/log",
        "item": {
         "who": {
          "@path": "/$event/who"
@@ -252,10 +327,12 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "+${/$event/pts} for ${/$event/who}"
@@ -263,7 +340,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -276,10 +354,12 @@
        },
        "then": [
         {
-         "inc": "/ui/party"
+         "op": "increment",
+         "path": "/ui/party"
         },
         {
-         "native": "speak",
+         "op": "native",
+         "name": "speak",
          "args": "Every chore is done. Champions!"
         }
        ]
@@ -289,7 +369,8 @@
    ],
    "remove": [
     {
-     "remove": "/chores",
+     "op": "remove-item",
+     "path": "/chores",
      "id": {
       "@path": "/$event/id"
      }
@@ -297,12 +378,14 @@
    ],
    "week": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/chores"
      },
      "do": [
       {
-       "patch": "/chores",
+       "op": "merge",
+       "path": "/chores",
        "id": {
         "@path": "/$event/item/id"
        },
@@ -313,12 +396,14 @@
      ]
     },
     {
-     "toast": "New week — all chores open"
+     "op": "toast",
+     "message": "New week — all chores open"
     }
    ],
    "remind": [
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "title": "Chore Quest",
       "body": {
@@ -336,12 +421,14 @@
      }
     },
     {
-     "toast": "Reminder in an hour"
+     "op": "toast",
+     "message": "Reminder in an hour"
     }
    ],
    "addMember": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -351,12 +438,14 @@
      },
      "then": [
       {
-       "toast": "Type a name"
+       "op": "toast",
+       "message": "Type a name"
       }
      ],
      "else": [
       {
-       "add": "/members",
+       "op": "append",
+       "path": "/members",
        "item": {
         "name": {
          "@path": "/draft/member"
@@ -364,14 +453,16 @@
        }
       },
       {
-       "reset": "/draft/member"
+       "op": "reset",
+       "path": "/draft/member"
       }
      ]
     }
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -381,26 +472,11 @@
     }
    ]
   },
-  "lists": {
-   "members": {
-    "name": "text"
-   },
-   "chores": {
-    "title": "text",
-    "who": "text",
-    "pts": "number",
-    "done": "bool"
-   },
-   "log": {
-    "who": "text",
-    "title": "text",
-    "pts": "number",
-    "date": "date"
-   }
-  },
-  "accepts": {
-   "chores": {
-    "text": "title"
+  "triggers": {
+   "accepts": {
+    "chores": {
+     "text": "title"
+    }
    }
   }
  },

@@ -1,0 +1,47 @@
+# ADR 0037: Spec v2: small parts, each on the closest open standard
+
+- Status: Accepted
+- Date: 2026-12-12
+
+## Context
+
+An app is one JSON file: A2UI v1.0 messages plus a `utopia` block (ADR 0001). Measured over the 1,027 apps on 2026-12-12: the screens use A2UI's own components, `@path` bindings and `@call` function calls (already the standard); everything else is ours: list field types, 17 action ops, schedule and accepts triggers, uses and shares, permissions, widget, settings. One schema, `packages/spec/utopia-v1.schema.json`. The owner wants each part aligned with its closest standard, a spec that rarely changes, and no reinvented wheels.
+
+No single open standard covers screens, data, actions and workflows together. Low-code configs such as Lowdefy cover similar ground but are a product's format tied to its own server, not a standard.
+
+## Decision
+
+Spec v2 is a folder of small parts, `packages/spec/v2/`, composed by one `app.schema.json`. The file stays one JSON file per app (`"spec": "2"`), with the same shape: `messages` + `utopia`. Each part:
+
+| Part | Covers | Standard |
+| --- | --- | --- |
+| `ui` | components, bindings, function calls | **A2UI v1.0** as is; our components are a catalog extension, as A2UI provides |
+| `functions` | the 133 functions in `@call` | A2UI catalog functions (name, args schema, return type) |
+| `data` | `lists` and settings fields | **JSON Schema 2020-12** (`type`, `format: date/uri`, `enum` for choices); Utopia-only hints as `x-utopia-*` keywords |
+| `actions` | what a button does | data changes as **JSON Patch** (RFC 6902) on **JSON Pointer** paths; side effects (notify, share, open, fetch, native) as named ops listed in the part |
+| `tools` | actions callable from outside (agents, other apps) | **MCP tool definition** (`name`, `description`, `inputSchema`, `outputSchema`) |
+| `triggers` | schedules and incoming events | repeats as **RFC 5545 RRULE**; events named in the part |
+| `permissions` | what an app may reach | **W3C Permissions API** names where one exists, ours otherwise |
+| `capabilities` | what a system app may use from the shell (ADR 0036) | ours, listed like permissions |
+| `theme` | colours, sizes, spacing, radii | **W3C Design Tokens (DTCG) format** |
+
+Versions: a shell reads the majors it was built for. v1 files keep working: a pure converter in `packages/spec` turns v1 into v2 when loaded, and the catalog is republished as v2. The parts are copied to the published catalog (the apps branch) at `/spec/v2/` so anyone can validate an app without our code.
+
+## Why
+
+- Each part is checkable by tools that already exist (JSON Schema validators, MCP clients, RRULE and token libraries) and is learnable without reading our code.
+- Screens, the biggest part, need no change: A2UI's own syntax is what we already write.
+- Small parts change independently and rarely; the composed schema is what `utopia-check` and editors use.
+
+## Alternatives considered
+
+- **Lowdefy's config format.** Closest in spirit (pages, blocks, actions, operators, requests), but it is one framework's YAML tied to its Node server and request types: swapping one owner's format for another's.
+- **JSON Logic or CEL for expressions.** A2UI already defines function calls; a second expression language would split the spec.
+- **CNCF Serverless Workflow for triggers.** Built for server orchestration; far more than schedules and events need. Revisit if apps need multi-step durable flows.
+- **Adaptive Cards for screens.** Mature, but narrower components and actions than A2UI, and we are already on A2UI.
+
+## Consequences
+
+- One migration over 1,027 files, done by the converter; the golden and parity tests must stay identical.
+- `utopia-check`, the docs reference and the LSP read the v2 parts; `language.yaml` becomes the source of the `actions` part.
+- New fields need a part and a standard mapping before they are added (ADR 0036's boundary lint covers the shell side).

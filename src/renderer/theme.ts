@@ -1,48 +1,15 @@
 import { Appearance, Platform } from "react-native";
+import tokenFile from "../../packages/spec/v2/theme.tokens.json";
 import { fromDtcg } from "./dtcg";
 import { settleTrial } from "./trialStore";
 import { isTV } from "../utopia/tv";
 
-/** Design tokens. Branding lives here, not in A2UI messages (v1.0 removed `theme`). The shell uses only these (test/style.test.ts). */
-const dark = {
-  bg: "#0b0f17",
-  surface: "#141a26",
-  raised: "#1b2332",
-  border: "#2a3445",
-  text: "#e8edf5",
-  muted: "#8b97ab",
-  accent: "#7c9cff",
-  accentText: "#0b0f17",
-  danger: "#ff6b81",
-  good: "#5fd4a0",
-  warn: "#f7c948",
-  /** Marks on a coloured fill (badges, switch knobs) and the paper behind QR codes: white in every palette. */
-  white: "#ffffff",
-  /** Behind video: black in every palette. */
-  black: "#000000",
-  /** Dims the screen behind a sheet, a QR code or a camera caption. */
-  scrim: "rgba(0,0,0,0.8)",
-  /** Chart lines, avatars, carousel cards: one per series, in order. Six-digit hex (apps add alpha to them). */
-  series: ["#7c9cff", "#ff9f6b", "#5fd4a0", "#f7c948", "#c08bff", "#ff6b81", "#4fc3f7", "#a3e635"],
-};
-/** A proposal (owner item O4): text and accents at 4.5:1 or more on bg, surface and raised (scripts/contrast.mts checks app icons). */
-const light: typeof dark = {
-  bg: "#f4f6fa",
-  surface: "#ffffff",
-  raised: "#e9edf4",
-  border: "#d4dae4",
-  text: "#141a26",
-  muted: "#5c6678",
-  accent: "#3d5fd6",
-  accentText: "#ffffff",
-  danger: "#c4243f",
-  good: "#127a55",
-  warn: "#925f00",
-  white: "#ffffff",
-  black: "#000000",
-  scrim: "rgba(0,0,0,0.6)",
-  series: ["#3d5fd6", "#c4501a", "#127a55", "#925f00", "#8a4fd8", "#c4243f", "#0a76a8", "#4a820a"],
-};
+/** Design tokens. Branding lives here, not in A2UI messages (v1.0 removed `theme`). The shell uses only these (test/style.test.ts). The values are the W3C Design Tokens file packages/spec/v2/theme.tokens.json. */
+export type Palette = { bg: string; surface: string; raised: string; border: string; text: string; muted: string; accent: string; accentText: string; danger: string; good: string; warn: string; white: string; black: string; scrim: string; series: string[] };
+const tokens = fromDtcg(tokenFile)!; // colours light and dark, radii; sizes and spacing are read below
+// dark: marks on a coloured fill (white), behind video (black), the scrim behind a sheet, six-digit hex series for charts and avatars. light: text and accents at 4.5:1 or more on bg, surface and raised (scripts/contrast.mts checks app icons; owner item O4).
+const dark = tokens.dark as Palette, light = tokens.light as Palette;
+const dim = (group: "size" | "space" | "radius", key: string) => parseFloat((tokenFile as unknown as Record<string, Record<string, { $value: string }>>)[group][key].$value);
 export const palettes = { dark, light };
 export type Mode = keyof typeof palettes;
 
@@ -122,7 +89,7 @@ export const pickDensity = (saved: string | null | undefined): Density => (saved
 /** The saved font id if known, else "system". */
 export const pickFont = (saved: string | null | undefined): string => (saved && saved in FONTS ? saved : "system");
 /** The spacing step a density drives: comfortable keeps 4 (space(3) === 12), compact tightens to 3. */
-export const densityStep = (d: Density): number => (d === "compact" ? 3 : 4);
+export const densityStep = (d: Density): number => (d === "compact" ? 3 : dim("space", "step"));
 
 /** Named text sizes, each a multiplier on the five base sizes; "default" is 1. Spacing is untouched. */
 export const TEXT_SCALES = ["small", "default", "large", "larger", "largest"] as const;
@@ -148,7 +115,7 @@ export const pickTarget = (saved: string | null | undefined): number => TARGET_S
 export const einkColors = { bg: "#ffffff", surface: "#ffffff", raised: "#ffffff", border: "#000000", text: "#000000", muted: "#333333", accent: "#000000", accentText: "#ffffff", danger: "#000000", good: "#000000", warn: "#000000", scrim: "rgba(255,255,255,0.95)" };
 
 /** High contrast: pure text, and muted text and borders pushed to a firm ratio (hue kept). Layered over the palette only when on. */
-export const boostContrast = (p: typeof dark, mode: Mode): { text: string; muted: string; border: string } => ({
+export const boostContrast = (p: Palette, mode: Mode): { text: string; muted: string; border: string } => ({
   text: mode === "dark" ? "#ffffff" : "#000000",
   muted: readable(p.muted, p.bg, 7),
   border: readable(p.border, p.surface, 3),
@@ -169,7 +136,7 @@ const accentOf = (base: string | null, mode: Mode): { accent: string; accentText
  * Palette keys are the ones of `dark`/`light` (colours as #rrggbb; `scrim` any colour; `series` eight #rrggbb). `font.file` is an https URL (or a file the app carries) of a .ttf/.otf, loaded under `font.family`. The built-in accents, fonts and densities
  * (ACCENTS, FONTS, DENSITIES) are the same kind of data: a pack can only choose among, or add to, what they already describe.
  */
-export type ThemePack = { name: string; dark?: Partial<typeof dark>; light?: Partial<typeof dark>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string }; depth?: boolean };
+export type ThemePack = { name: string; dark?: Partial<Palette>; light?: Partial<Palette>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string }; depth?: boolean };
 const readJson = <T,>(key: string): T | undefined => { try { return JSON.parse(globalThis.localStorage?.getItem(key) ?? "") as T; } catch { return undefined; } };
 /** The installed packs by id. */
 export const themePacks = (): Record<string, ThemePack> => readJson<Record<string, ThemePack>>(THEME_PACKS_KEY) ?? {};
@@ -197,7 +164,7 @@ export const themePackProblems = (p: unknown): string[] => {
       if (!(k in dark)) out.push(`${mode}.${k}: not a palette colour (${Object.keys(dark).join(", ")})`);
       else if (k === "series" ? !(Array.isArray(v) && v.length === 8 && v.every(isHex)) : k === "scrim" ? typeof v !== "string" : !isHex(v)) out.push(`${mode}.${k}: ${k === "series" ? "eight #rrggbb colours" : "#rrggbb"}`);
     }
-    const m = { ...palettes[mode], ...c } as typeof dark;
+    const m = { ...palettes[mode], ...c } as Palette;
     for (const bg of [m.bg, m.surface, m.raised]) if (contrast(m.text, bg) < 4.5) { out.push(`${mode}: text is hard to read on ${bg} (needs 4.5:1)`); break; }
     if (contrast(m.accent, m.raised) < 3 && "accent" in c) out.push(`${mode}.accent: too faint on raised (needs 3:1)`);
   }
@@ -252,9 +219,9 @@ const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink ? 48 : 0, isT
 
 /** Five text sizes: icon labels, notes, controls and lists, reading and fields, headings. The home clock is the one exception. Each is scaled by the text-scale choice. */
 const px = (n: number) => Math.round(n * scaleFactor(textScale) * (isTV() ? 1.3 : 1)); // the 10-foot scale on a TV (docs/decisions/0034-tv.md)
-const size = { xs: px(11), sm: px(13), md: px(14), lg: px(16), xl: px(22) };
+const size = { xs: px(dim("size", "xs")), sm: px(dim("size", "sm")), md: px(dim("size", "md")), lg: px(dim("size", "lg")), xl: px(dim("size", "xl")) };
 const step = densityStep(density);
-const round = { sm: 8, md: 12, lg: 20, pill: 999, ...pack?.round };
+const round = { ...(tokens.round as { sm: number; md: number; lg: number; pill: number }), ...pack?.round };
 
 /** Motion: three durations (ms) and the easing, all zero when reduced motion is asked for (renderer/motion.ts reads it live; these are the nominal values). */
 const motion = { fast: 120, base: 220, slow: 400, easing: "ease-out" } as const;
@@ -277,13 +244,15 @@ export const theme = {
   round,
   /** Spacing in steps the density sets: comfortable space(3) is 12, compact is 9. */
   space: (n: number) => n * step,
+  /** A Page: the widest it grows (points) and its side padding in steps. */
+  page: { max: dim("space", "page"), gutter: (tokenFile.space.gutter as { $value: number }).$value },
   // The app renderer's own (basicCatalog, kit): scaled with the shell, so apps follow the text-size choice too.
   radius: round.md,
   motion,
   elevation,
   /** Whether Cards tip toward the pointer or the phone's tilt unless one says otherwise: only when the theme pack opts in. */
   depth: pack?.depth === true,
-  font: { body: size.lg, caption: size.sm, /** the app's own page title */ title: px(32), /** a big figure */ h1: px(28), /** a section heading, and the title of a chart */ h2: px(20), h3: px(17) },
+  font: { body: size.lg, caption: size.sm, /** the app's own page title */ title: px(dim("size", "title")), /** a big figure */ h1: px(dim("size", "h1")), /** a section heading, and the title of a chart */ h2: px(dim("size", "h2")), h3: px(dim("size", "h3")) },
 } as const;
 
 /** An app's colour as drawn on the current surface (icon tiles, widget bars): 3:1 or better, whichever palette is on. */

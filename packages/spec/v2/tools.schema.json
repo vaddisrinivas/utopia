@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.dev/spec/v2/tools.schema.json",
+  "title": "Utopia tools (v2)",
+  "description": "Actions an agent or another app may call from outside, each an MCP tool definition (name, title, description, inputSchema, outputSchema) plus `x-utopia-action`: the app action it runs, the call's arguments arriving there at /$event/<name>. v1 has no such list, so a converted app has none.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["name", "inputSchema", "x-utopia-action"],
+    "properties": {
+      "name": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+      "title": { "type": "string" },
+      "description": { "type": "string" },
+      "inputSchema": { "type": "object", "required": ["type"], "properties": { "type": { "const": "object" } }, "allOf": [{ "$ref": "https://json-schema.org/draft/2020-12/schema" }] },
+      "outputSchema": { "type": "object", "properties": { "type": { "const": "object" } }, "allOf": [{ "$ref": "https://json-schema.org/draft/2020-12/schema" }] },
+      "annotations": { "type": "object" },
+      "x-utopia-action": { "type": "string", "minLength": 1 }
+    }
+  }
+}

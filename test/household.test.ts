@@ -1,13 +1,14 @@
 // Household (id household-os), driven through its own actions: chores that rotate and earn points, rewards, the board,
 // shopping, running-low stock, upkeep, the item form, and data saved by the earlier Household OS opening unchanged.
 // All names, dates and amounts are made up.
+import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "../src/utopia/runtime";
 import { check, lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
 
 type Row = Record<string, unknown>;
-const pkg = () => JSON.parse(readFileSync("apps/household-os.utopia.json", "utf8")) as UtopiaPackage;
+const pkg = () => compile(JSON.parse(readFileSync("apps/household-os.utopia.json", "utf8")));
 const before = () => JSON.parse(readFileSync("test/fixtures/household-os-before.json", "utf8")) as Row;
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const today = ymd(new Date());

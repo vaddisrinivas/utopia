@@ -1,6 +1,3 @@
-import { Docs } from "../../shell/docs/Docs";
+import { SysScreen } from "../../shell/sys";
 
-/** /docs: Help's contents page (src/shell/docs). */
-export default function DocsIndex() {
-  return <Docs slug="" />;
-}
+export default () => <SysScreen id="docs" />;

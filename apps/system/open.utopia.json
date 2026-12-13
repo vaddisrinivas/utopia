@@ -1,0 +1,91 @@
+{
+  "spec": "2",
+  "name": "Open",
+  "description": "A shared app before it is taken in: what it asks for, and whether to replace, keep both or bring its data.",
+  "utopia": {
+    "id": "sys-open",
+    "capabilities": ["open", "open.choose", "open.accept", "open.data", "nav.back"],
+    "icon": "📨",
+    "actions": {
+      "replace": [{"op": "native", "name": "sys.open.choose", "args": {"how": "replace"}}],
+      "both": [{"op": "native", "name": "sys.open.choose", "args": {"how": "both"}}],
+      "accept": [{"op": "native", "name": "sys.open.accept"}],
+      "add": [{"op": "native", "name": "sys.open.data", "args": {"how": "add"}}],
+      "replaceData": [{"op": "native", "name": "sys.open.data", "args": {"how": "replace"}}],
+      "ignore": [{"op": "native", "name": "sys.open.data", "args": {"how": "ignore"}}],
+      "cancel": [{"op": "native", "name": "sys.nav.back"}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["msg", "head", "app", "breaks", "data", "error"]},
+          {"id": "msg", "component": "Column", "children": {"componentId": "text", "path": "/$sys/open/msg"}},
+          {"id": "text", "component": "Text", "text": {"@path": "text"}},
+          {"id": "error", "component": "Column", "children": {"componentId": "text", "path": "/$sys/open/error"}},
+          {"id": "head", "component": "Column", "children": {"componentId": "headRow", "path": "/$sys/open/head"}},
+          {"id": "headRow", "component": "Row", "align": "center", "children": ["tile", "headText"]},
+          {
+            "id": "tile",
+            "component": "Avatar",
+            "icon": {"@path": "icon"},
+            "glyph": {"@path": "glyph"},
+            "color": {"@path": "color"},
+            "url": {"@path": "url"},
+            "size": 56,
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "headText", "component": "Column", "weight": 1, "children": ["name", "description", "wont"]},
+          {"id": "name", "component": "Text", "variant": "h2", "text": {"@path": "name"}},
+          {"id": "description", "component": "Text", "variant": "caption", "text": {"@path": "description"}},
+          {"id": "wont", "component": "Column", "children": {"componentId": "wontText", "path": "wont"}},
+          {"id": "wontText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "app", "component": "Column", "children": {"componentId": "appCol", "path": "/$sys/open/app"}},
+          {"id": "appCol", "component": "Column", "children": ["appWhy", "asksCard", "replaceBox", "bothBtn", "bothNote", "cancel"]},
+          {"id": "appWhy", "component": "Text", "variant": "caption", "text": {"@path": "why"}},
+          {"id": "asksCard", "component": "Card", "child": "asksCol"},
+          {"id": "asksCol", "component": "Column", "children": ["asksHead", "asks"]},
+          {"id": "asksHead", "component": "Text", "variant": "h3", "text": "What it asks for that the one you have didn't:"},
+          {"id": "asks", "component": "Column", "children": {"componentId": "text", "path": "asks"}},
+          {"id": "replaceBox", "component": "Column", "children": {"componentId": "replaceCol", "path": "replace"}},
+          {"id": "replaceCol", "component": "Column", "children": ["replaceBtn", "replaceNote"]},
+          {"id": "replaceBtn", "component": "Button", "variant": "primary", "child": "replaceLabel", "action": {"event": {"name": "replace"}}},
+          {"id": "replaceLabel", "component": "Text", "text": {"@path": "label"}},
+          {"id": "replaceNote", "component": "Text", "variant": "caption", "text": {"@path": "note"}},
+          {"id": "bothBtn", "component": "Button", "variant": {"@path": "bothVariant"}, "child": "bothLabel", "action": {"event": {"name": "both"}}},
+          {"id": "bothLabel", "component": "Text", "text": "Keep both"},
+          {"id": "bothNote", "component": "Text", "variant": "caption", "text": {"@path": "both"}},
+          {"id": "cancel", "component": "Button", "variant": "borderless", "child": "cancelLabel", "action": {"event": {"name": "cancel"}}},
+          {"id": "cancelLabel", "component": "Text", "text": "Cancel"},
+          {"id": "breaks", "component": "Column", "children": {"componentId": "breaksCol", "path": "/$sys/open/breaks"}},
+          {"id": "breaksCol", "component": "Column", "children": ["breaksCard", "accept", "cancel"]},
+          {"id": "breaksCard", "component": "Card", "child": "breaksInner"},
+          {"id": "breaksInner", "component": "Column", "children": ["breaksHead", "breaksLines"]},
+          {"id": "breaksHead", "component": "Text", "variant": "h3", "text": "This update changes data other apps read"},
+          {"id": "breaksLines", "component": "Column", "children": {"componentId": "text", "path": "lines"}},
+          {"id": "accept", "component": "Button", "variant": "primary", "child": "acceptLabel", "action": {"event": {"name": "accept"}}},
+          {"id": "acceptLabel", "component": "Text", "text": "Update anyway"},
+          {"id": "data", "component": "Column", "children": {"componentId": "dataCol", "path": "/$sys/open/data"}},
+          {"id": "dataCol", "component": "Column", "children": ["dataCard", "dataHint", "addBtn", "replaceDataBox", "ignoreBtn", "cancel"]},
+          {"id": "dataCard", "component": "Card", "child": "dataInner"},
+          {"id": "dataInner", "component": "Column", "children": ["dataHead", "dataLines"]},
+          {"id": "dataHead", "component": "Text", "variant": "h3", "text": "This link carries data"},
+          {"id": "dataLines", "component": "Column", "children": {"componentId": "text", "path": "lines"}},
+          {"id": "dataHint", "component": "Text", "variant": "caption", "text": {"@path": "hint"}},
+          {"id": "addBtn", "component": "Button", "variant": "primary", "child": "addLabel", "action": {"event": {"name": "add"}}},
+          {"id": "addLabel", "component": "Text", "text": {"@path": "add"}},
+          {"id": "replaceDataBox", "component": "Column", "children": {"componentId": "replaceDataBtn", "path": "replace"}},
+          {"id": "replaceDataBtn", "component": "Button", "variant": "danger", "child": "replaceDataLabel", "action": {"event": {"name": "replaceData"}}},
+          {"id": "replaceDataLabel", "component": "Text", "text": "Replace mine"},
+          {"id": "ignoreBtn", "component": "Button", "child": "ignoreLabel", "action": {"event": {"name": "ignore"}}},
+          {"id": "ignoreLabel", "component": "Text", "text": "Ignore the data"}
+        ]
+      }
+    }
+  ]
+}

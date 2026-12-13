@@ -3,6 +3,7 @@
 // said, and overwrites apps/<id>.utopia.json only if the result passes check(). Re-run review.mts on them afterwards.
 import { appendFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { client, generate } from "../src/utopia/ai";
+import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
 
 const [dir = "review", max = "18", limit = "500"] = process.argv.slice(2);
 const ai = client(process.env.OPENAI_API_KEY)!;
@@ -26,10 +27,10 @@ await Promise.all(Array.from({ length: 6 }, async () => {
   for (let r; (r = q.shift()); ) {
     const file = `apps/${r.id}.utopia.json`;
     try {
-      const base = JSON.parse(readFileSync(file, "utf8"));
+      const base = v2to1(JSON.parse(readFileSync(file, "utf8"))) as never;
       const pkg = await generate(ai, GOAL.replace("%I", (r.score.issues ?? []).join("\n- ")).replace("%F", (r.score.fixes ?? []).join("\n- ")), base);
       pkg.utopia.id = r.id;
-      writeFileSync(file, JSON.stringify(pkg));
+      writeFileSync(file, JSON.stringify(v1to2(pkg as never)));
       appendFileSync("specs/improved.txt", `${r.id}\n`); // forge leaves these alone
       console.log(`✓ ${r.id}`), ok++;
     } catch (e) {

@@ -1,29 +1,448 @@
 {
+ "spec": "2",
  "name": "Book Notes",
  "description": "Capture searchable quotes and thoughts from what you read, with shelves, page progress, ratings, goals and a daily review.",
  "utopia": {
-  "v": 1,
   "id": "book-notes",
   "icon": "📚",
   "color": "#7a6cf0",
   "category": "Hobbies",
-  "permissions": [
-   "share",
-   "notify",
-   "camera",
-   "web",
-   "ai"
-  ],
-  "hosts": [
-   "openlibrary.org"
-  ],
-  "shares": [
-   "notes",
-   "books"
-  ],
-  "uses": [
-   "reading-log/books"
-  ],
+  "permissions": {
+   "grants": [
+    "share",
+    "notifications",
+    "camera",
+    "web",
+    "ai"
+   ],
+   "hosts": [
+    "openlibrary.org"
+   ]
+  },
+  "data": {
+   "shares": [
+    "notes",
+    "books"
+   ],
+   "uses": [
+    "reading-log/books"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "book": {
+         "type": "string"
+        },
+        "note": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "page": {
+         "type": "number"
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "tags": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "fav": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "books": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "author": {
+         "type": "string"
+        },
+        "shelf": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "pages": {
+         "type": "number"
+        },
+        "page": {
+         "type": "number"
+        },
+        "rating": {
+         "type": "number"
+        },
+        "tags": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "cover": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "review": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "finished": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     }
+    }
+   },
+   "computed": {
+    "/view/list": {
+     "@call": "sort",
+     "args": {
+      "by": "at",
+      "desc": true,
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/notes"
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "kind": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/kind"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/favs": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "where": {
+       "fav": true
+      }
+     }
+    },
+    "/view/reading": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/$apps/reading-log/books"
+      },
+      "where": {
+       "shelf": "Reading"
+      }
+     }
+    },
+    "/view/bnotes": {
+     "@call": "sort",
+     "args": {
+      "by": "page",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/notes"
+        },
+        "where": {
+         "book": {
+          "@path": "/view/b/title"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/book_counts": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupCount",
+       "args": {
+        "list": {
+         "@path": "/notes"
+        },
+        "field": "book"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    },
+    "/view/trend": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "date": "at",
+      "days": 14
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/notes"
+      }
+     }
+    },
+    "/view/s/week": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "above": {
+       "at": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
+       }
+      }
+     }
+    },
+    "/view/s/books": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@call": "groupCount",
+       "args": {
+        "list": {
+         "@path": "/notes"
+        },
+        "field": "book"
+       }
+      }
+     }
+    },
+    "/view/s/streak": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "lt",
+       "args": {
+        "a": {
+         "@call": "daysBetween",
+         "args": {
+          "from": {
+           "@path": "/streak/last"
+          },
+          "to": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        },
+        "b": 2
+       }
+      },
+      "then": {
+       "@path": "/streak/n"
+      },
+      "else": 0
+     }
+    },
+    "/view/shelf": {
+     "@call": "sort",
+     "args": {
+      "by": "title",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/books"
+          },
+          "search": {
+           "@path": "/ui/bq"
+          },
+          "where": {
+           "shelf": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/shelf"
+             }
+            }
+           }
+          }
+         }
+        },
+        "search": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/btag"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/b": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/books"
+      },
+      "id": {
+       "@path": "/ui/book"
+      }
+     }
+    },
+    "/view/y0": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@call": "today",
+            "args": {}
+           },
+           "format": "yyyy"
+          }
+         },
+         "-01-01"
+        ]
+       }
+      },
+      "days": -1
+     }
+    },
+    "/view/yearBooks": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/books"
+      },
+      "where": {
+       "shelf": "Read"
+      },
+      "above": {
+       "finished": {
+        "@path": "/view/y0"
+       }
+      }
+     }
+    },
+    "/view/liked": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/books"
+        },
+        "above": {
+         "rating": 3
+        }
+       }
+      },
+      "field": "title"
+     }
+    },
+    "/view/byShelf": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/books"
+      },
+      "field": "shelf"
+     }
+    },
+    "/view/s/reading": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/books"
+      },
+      "where": {
+       "shelf": "Reading"
+      }
+     }
+    },
+    "/view/s/yearBooks": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/yearBooks"
+      }
+     }
+    },
+    "/view/s/avgRating": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "avg",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/books"
+          },
+          "above": {
+           "rating": 0
+          }
+         }
+        },
+        "field": "rating"
+       }
+      },
+      "digits": 1
+     }
+    },
+    "/view/s/yearNotes": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/notes"
+      },
+      "above": {
+       "at": {
+        "@path": "/view/y0"
+       }
+      }
+     }
+    }
+   }
+  },
   "widget": [
    {
     "label": "Notes this week",
@@ -41,430 +460,84 @@
     "of": "/goal/books"
    }
   ],
-  "lists": {
-   "notes": {
-    "book": "text",
-    "note": "longtext",
-    "page": "number",
-    "kind": "choice",
-    "tags": "choice",
-    "fav": "bool"
-   },
-   "books": {
-    "title": "text",
-    "author": "text",
-    "shelf": "choice",
-    "pages": "number",
-    "page": "number",
-    "rating": "number",
-    "tags": "choice",
-    "cover": "image",
-    "review": "longtext",
-    "finished": "date"
-   }
-  },
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "at",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/notes"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/kind"
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/favs": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "where": {
-      "fav": true
-     }
-    }
-   },
-   "/view/reading": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/$apps/reading-log/books"
-     },
-     "where": {
-      "shelf": "Reading"
-     }
-    }
-   },
-   "/view/bnotes": {
-    "@call": "sort",
-    "args": {
-     "by": "page",
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/notes"
-       },
-       "where": {
-        "book": {
-         "@path": "/view/b/title"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/book_counts": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupCount",
-      "args": {
-       "list": {
-        "@path": "/notes"
-       },
-       "field": "book"
-      }
-     },
-     "by": "value",
-     "desc": true
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "date": "at",
-     "days": 14
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/notes"
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "above": {
-      "at": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -7
-       }
-      }
-     }
-    }
-   },
-   "/view/s/books": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@call": "groupCount",
-      "args": {
-       "list": {
-        "@path": "/notes"
-       },
-       "field": "book"
-      }
-     }
-    }
-   },
-   "/view/s/streak": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "lt",
-      "args": {
-       "a": {
-        "@call": "daysBetween",
-        "args": {
-         "from": {
-          "@path": "/streak/last"
-         },
-         "to": {
-          "@call": "today",
-          "args": {}
-         }
-        }
-       },
-       "b": 2
-      }
-     },
-     "then": {
-      "@path": "/streak/n"
-     },
-     "else": 0
-    }
-   },
-   "/view/shelf": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/books"
-         },
-         "search": {
-          "@path": "/ui/bq"
-         },
-         "where": {
-          "shelf": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/shelf"
-            }
-           }
-          }
-         }
-        }
-       },
-       "search": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/ui/btag"
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/b": {
-    "@call": "find",
-    "args": {
-     "list": {
-      "@path": "/books"
-     },
-     "id": {
-      "@path": "/ui/book"
-     }
-    }
-   },
-   "/view/y0": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@call": "formatDate",
-         "args": {
-          "value": {
-           "@call": "today",
-           "args": {}
-          },
-          "format": "yyyy"
-         }
-        },
-        "-01-01"
-       ]
-      }
-     },
-     "days": -1
-    }
-   },
-   "/view/yearBooks": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/books"
-     },
-     "where": {
-      "shelf": "Read"
-     },
-     "above": {
-      "finished": {
-       "@path": "/view/y0"
-      }
-     }
-    }
-   },
-   "/view/liked": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/books"
-       },
-       "above": {
-        "rating": 3
-       }
-      }
-     },
-     "field": "title"
-    }
-   },
-   "/view/byShelf": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/books"
-     },
-     "field": "shelf"
-    }
-   },
-   "/view/s/reading": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/books"
-     },
-     "where": {
-      "shelf": "Reading"
-     }
-    }
-   },
-   "/view/s/yearBooks": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/yearBooks"
-     }
-    }
-   },
-   "/view/s/avgRating": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "avg",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/books"
-         },
-         "above": {
-          "rating": 0
-         }
-        }
-       },
-       "field": "rating"
-      }
-     },
-     "digits": 1
-    }
-   },
-   "/view/s/yearNotes": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/notes"
-     },
-     "above": {
-      "at": {
-       "@path": "/view/y0"
-      }
-     }
-    }
-   }
-  },
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "note_for": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/book",
-     "to": {
+     "op": "add",
+     "path": "/draft/book",
+     "value": {
       "@path": "/view/b/title"
      }
     },
     {
-     "set": "/draft/page",
-     "to": {
+     "op": "add",
+     "path": "/draft/page",
+     "value": {
       "@path": "/view/b/page"
      }
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "note_reading": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/book",
-     "to": {
+     "op": "add",
+     "path": "/draft/book",
+     "value": {
       "@path": "/$event/title"
      }
     },
     {
-     "set": "/draft/page",
-     "to": {
+     "op": "add",
+     "path": "/draft/page",
+     "value": {
       "@path": "/$event/page"
      }
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -474,12 +547,14 @@
      },
      "then": [
       {
-       "toast": "Add the book title first"
+       "op": "toast",
+       "message": "Add the book title first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -496,12 +571,14 @@
        },
        "then": [
         {
-         "toast": "Add a meaningful quote or thought"
+         "op": "toast",
+         "message": "Add a meaningful quote or thought"
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "not",
           "args": {
            "value": {
@@ -518,12 +595,14 @@
          },
          "then": [
           {
-           "toast": "Enter a real page number"
+           "op": "toast",
+           "message": "Enter a real page number"
           }
          ],
          "else": [
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "isEmpty",
             "args": {
              "value": {
@@ -533,7 +612,8 @@
            },
            "then": [
             {
-             "add": "/notes",
+             "op": "append",
+             "path": "/notes",
              "top": true,
              "item": {
               "book": {
@@ -562,7 +642,8 @@
              }
             },
             {
-             "if": {
+             "op": "if",
+             "when": {
               "@call": "eq",
               "args": {
                "a": {
@@ -582,13 +663,15 @@
              },
              "then": [
               {
-               "inc": "/streak/n",
+               "op": "increment",
+               "path": "/streak/n",
                "by": 1
               }
              ],
              "else": [
               {
-               "if": {
+               "op": "if",
+               "when": {
                 "@call": "eq",
                 "args": {
                  "a": {
@@ -603,16 +686,18 @@
                "then": [],
                "else": [
                 {
-                 "set": "/streak/n",
-                 "to": 1
+                 "op": "add",
+                 "path": "/streak/n",
+                 "value": 1
                 }
                ]
               }
              ]
             },
             {
-             "set": "/streak/last",
-             "to": {
+             "op": "add",
+             "path": "/streak/last",
+             "value": {
               "@call": "today",
               "args": {}
              }
@@ -620,7 +705,8 @@
            ],
            "else": [
             {
-             "patch": "/notes",
+             "op": "merge",
+             "path": "/notes",
              "id": {
               "@path": "/ui/editing"
              },
@@ -653,17 +739,21 @@
            ]
           },
           {
-           "reset": "/draft"
+           "op": "reset",
+           "path": "/draft"
           },
           {
-           "set": "/ui/editing",
-           "to": ""
+           "op": "add",
+           "path": "/ui/editing",
+           "value": ""
           },
           {
-           "back": true
+           "op": "back",
+           "value": true
           },
           {
-           "toast": "Saved to your library"
+           "op": "toast",
+           "message": "Saved to your library"
           }
          ]
         }
@@ -674,14 +764,16 @@
    ],
    "edit": [
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -694,56 +786,68 @@
      }
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "delete_note": [
     {
-     "remove": "/notes",
+     "op": "remove-item",
+     "path": "/notes",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "toast": "Note deleted"
+     "op": "toast",
+     "message": "Note deleted"
     }
    ],
    "delete_current": [
     {
-     "remove": "/notes",
+     "op": "remove-item",
+     "path": "/notes",
      "id": {
       "@path": "/ui/editing"
      }
     },
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Note deleted"
+     "op": "toast",
+     "message": "Note deleted"
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "fav": [
     {
-     "patch": "/notes",
+     "op": "merge",
+     "path": "/notes",
      "id": {
       "@path": "/$event/id"
      },
@@ -759,13 +863,15 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "shuffle": [
     {
-     "set": "/ui/rev",
-     "to": {
+     "op": "add",
+     "path": "/ui/rev",
+     "value": {
       "@call": "pick",
       "args": {
        "list": {
@@ -777,7 +883,8 @@
    ],
    "share_note": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -788,7 +895,8 @@
    ],
    "remind": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -798,12 +906,14 @@
      },
      "then": [
       {
-       "toast": "Pick a day and time first"
+       "op": "toast",
+       "message": "Pick a day and time first"
       }
      ],
      "else": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": "📚 Revisit a highlight",
         "body": "One old note, two minutes",
@@ -814,7 +924,8 @@
        "into": "/ui/set"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -836,53 +947,63 @@
    ],
    "book_new": [
     {
-     "reset": "/bd"
+     "op": "reset",
+     "path": "/bd"
     },
     {
-     "set": "/ui/bedit",
-     "to": ""
+     "op": "add",
+     "path": "/ui/bedit",
+     "value": ""
     },
     {
-     "go": "book_edit"
+     "op": "go",
+     "screen": "book_edit"
     }
    ],
    "book_open": [
     {
-     "set": "/ui/book",
-     "to": {
+     "op": "add",
+     "path": "/ui/book",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/ui/page",
-     "to": {
+     "op": "add",
+     "path": "/ui/page",
+     "value": {
       "@path": "/view/b/page"
      }
     },
     {
-     "go": "book"
+     "op": "go",
+     "screen": "book"
     }
    ],
    "book_edit": [
     {
-     "set": "/bd",
-     "to": {
+     "op": "add",
+     "path": "/bd",
+     "value": {
       "@path": "/view/b"
      }
     },
     {
-     "set": "/ui/bedit",
-     "to": {
+     "op": "add",
+     "path": "/ui/bedit",
+     "value": {
       "@path": "/ui/book"
      }
     },
     {
-     "go": "book_edit"
+     "op": "go",
+     "screen": "book_edit"
     }
    ],
    "book_save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -892,12 +1013,14 @@
      },
      "then": [
       {
-       "toast": "Add the book's title"
+       "op": "toast",
+       "message": "Add the book's title"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -907,7 +1030,8 @@
        },
        "then": [
         {
-         "add": "/books",
+         "op": "append",
+         "path": "/books",
          "top": true,
          "item": {
           "title": {
@@ -950,7 +1074,8 @@
        ],
        "else": [
         {
-         "patch": "/books",
+         "op": "merge",
+         "path": "/books",
          "id": {
           "@path": "/ui/bedit"
          },
@@ -995,57 +1120,70 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "reset": "/bd"
+       "op": "reset",
+       "path": "/bd"
       },
       {
-       "set": "/ui/bedit",
-       "to": ""
+       "op": "add",
+       "path": "/ui/bedit",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved to your shelves"
+       "op": "toast",
+       "message": "Saved to your shelves"
       }
      ]
     }
    ],
    "book_cancel": [
     {
-     "reset": "/bd"
+     "op": "reset",
+     "path": "/bd"
     },
     {
-     "set": "/ui/bedit",
-     "to": ""
+     "op": "add",
+     "path": "/ui/bedit",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "book_remove": [
     {
-     "remove": "/books",
+     "op": "remove-item",
+     "path": "/books",
      "id": {
       "@path": "/ui/book"
      }
     },
     {
-     "set": "/ui/book",
-     "to": ""
+     "op": "add",
+     "path": "/ui/book",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Book removed"
+     "op": "toast",
+     "message": "Book removed"
     }
    ],
    "shelf": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -1056,7 +1194,8 @@
      },
      "then": [
       {
-       "patch": "/books",
+       "op": "merge",
+       "path": "/books",
        "id": {
         "@path": "/ui/book"
        },
@@ -1072,12 +1211,14 @@
        }
       },
       {
-       "toast": "Finished! 🎉"
+       "op": "toast",
+       "message": "Finished! 🎉"
       }
      ],
      "else": [
       {
-       "patch": "/books",
+       "op": "merge",
+       "path": "/books",
        "id": {
         "@path": "/ui/book"
        },
@@ -1088,7 +1229,8 @@
        }
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Moved to ${/$event/s}"
@@ -1100,7 +1242,8 @@
    ],
    "rate": [
     {
-     "patch": "/books",
+     "op": "merge",
+     "path": "/books",
      "id": {
       "@path": "/ui/book"
      },
@@ -1111,12 +1254,14 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "set_page": [
     {
-     "patch": "/books",
+     "op": "merge",
+     "path": "/books",
      "id": {
       "@path": "/ui/book"
      },
@@ -1127,7 +1272,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -1161,7 +1307,8 @@
      },
      "then": [
       {
-       "patch": "/books",
+       "op": "merge",
+       "path": "/books",
        "id": {
         "@path": "/ui/book"
        },
@@ -1174,12 +1321,14 @@
        }
       },
       {
-       "toast": "Finished! 🎉"
+       "op": "toast",
+       "message": "Finished! 🎉"
       }
      ],
      "else": [
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "On page ${/ui/page}"
@@ -1191,11 +1340,13 @@
    ],
    "scan_isbn": [
     {
-     "native": "scan",
+     "op": "native",
+     "name": "scan",
      "into": "/ui/code"
     },
     {
-     "native": "fetch",
+     "op": "native",
+     "name": "fetch",
      "args": {
       "url": {
        "@call": "formatString",
@@ -1207,20 +1358,23 @@
      "into": "/ui/isbn"
     },
     {
-     "set": "/bd/title",
-     "to": {
+     "op": "add",
+     "path": "/bd/title",
+     "value": {
       "@path": "/ui/isbn/title"
      }
     },
     {
-     "set": "/bd/pages",
-     "to": {
+     "op": "add",
+     "path": "/bd/pages",
+     "value": {
       "@path": "/ui/isbn/number_of_pages"
      }
     },
     {
-     "set": "/bd/cover",
-     "to": {
+     "op": "add",
+     "path": "/bd/cover",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "https://covers.openlibrary.org/b/isbn/${/ui/code}-M.jpg"
@@ -1228,7 +1382,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "if",
       "args": {
        "condition": {
@@ -1247,7 +1402,8 @@
    ],
    "cover_photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -1256,7 +1412,8 @@
    ],
    "find": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1266,12 +1423,14 @@
      },
      "then": [
       {
-       "toast": "Type a title or an author"
+       "op": "toast",
+       "message": "Type a title or an author"
       }
      ],
      "else": [
       {
-       "native": "fetch",
+       "op": "native",
+       "name": "fetch",
        "args": {
         "url": {
          "@call": "formatString",
@@ -1287,7 +1446,8 @@
    ],
    "add_found": [
     {
-     "add": "/books",
+     "op": "append",
+     "path": "/books",
      "top": true,
      "item": {
       "title": {
@@ -1311,7 +1471,8 @@
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "${/$event/title}: added to Want to read"
@@ -1321,11 +1482,13 @@
    ],
    "recs": [
     {
-     "set": "/ui/recs",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ui/recs",
+     "value": "Thinking…"
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "I loved these books: ${join(list: ${/view/liked}, sep: '; ')}. Recommend 3 books I haven't listed. One line each: title, author, and why, starting with an emoji. No intro."
@@ -1336,7 +1499,8 @@
    ],
    "book_share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {

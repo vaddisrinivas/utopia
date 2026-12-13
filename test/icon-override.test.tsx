@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 // U2 per-app icon overrides: storage (glyph/emoji/image + colour), the fallback to the app's own icon, how resolveIcon
-// picks, and the picker sheet — a changed icon shows, Save stores it, Reset clears it.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+// picks, and that a changed icon shows (the app menu's Icon sets it: test/appframe.test.tsx).
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { useEffect } from "react";
 import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
@@ -16,7 +15,7 @@ const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear() } });
 
 const home = await import("../src/utopia/home");
-const { AppIcon, useIconPicker } = await import("../src/shell/AppIcon");
+const { AppIcon } = await import("../src/shell/AppIcon");
 const { iconOverride, iconOverrides, setIconOverride, clearIconOverride, resolveIcon, onHome } = home;
 
 const notes: UtopiaPackage = parsePackage(JSON.parse(readFileSync("apps/notes.utopia.json", "utf8")));
@@ -72,27 +71,11 @@ describe("icon override storage", () => {
   });
 });
 
-describe("the picker and AppIcon", () => {
+describe("AppIcon", () => {
   it("AppIcon shows the app's emoji, then the override live after it changes", () => {
     render(<AppIcon app={notes} size={40} />);
     expect(screen.getByText(notes.utopia.icon!)).toBeTruthy();
     act(() => setIconOverride(ID, { emoji: "🎧" }));
     expect(screen.getByText("🎧")).toBeTruthy();
-  });
-
-  it("Save stores the chosen glyph; Reset clears the override", () => {
-    const Harness = ({ app }: { app: UtopiaPackage }) => {
-      const picker = useIconPicker();
-      useEffect(() => picker.open(app), [app]); // eslint-disable-line react-hooks/exhaustive-deps
-      return <>{picker.node}</>;
-    };
-    const { rerender } = render(<Harness app={notes} />);
-    act(() => fireEvent.click(screen.getByRole("button", { name: "Save" }))); // default mode is glyph, "star"
-    expect(iconOverride(ID)).toMatchObject({ glyph: "star" });
-
-    rerender(<></>);
-    render(<Harness app={notes} />);
-    act(() => fireEvent.click(screen.getByRole("button", { name: "Reset" })));
-    expect(iconOverride(ID)).toBeUndefined();
   });
 });

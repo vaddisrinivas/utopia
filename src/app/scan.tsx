@@ -1,54 +1,45 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Stack, router } from "expo-router";
-import { useRef, useState } from "react";
-import { Linking, Text, View } from "react-native";
-import { theme } from "../renderer/theme";
-import { Btn, Muted, page, useToast } from "../renderer/ui";
+import { useEffect, useRef } from "react";
+import { Linking, View } from "react-native";
+import { toast } from "../renderer/ui";
 import { howToFix } from "../shell/failure";
 import { codeKind, openCode } from "../shell/incoming";
+import { SysApp } from "../shell/sys";
+import { camera, lookAt } from "../shell/sys/scan";
+import { w } from "../shell/strings/localize";
+import { tell } from "../shell/undo";
 import { qrCollector } from "../utopia/qr";
 
-import { w } from "../shell/strings/localize";
-/** One scanner for everything Utopia puts in a QR: an app, an app with its data (many codes in a loop), a sync pairing, or a shared app to join. */
+/** The camera bridge: only the frame and what it reads. The hint line and the ask for the camera are the `scan` system app drawn over it. */
 export default function Scan() {
   const [perm, ask] = useCameraPermissions();
-  const [note, setNote] = useState("Point at a Utopia code: an app, shared data, or a sync pairing.");
-  const [toast, say] = useToast();
   const collect = useRef(qrCollector()).current, busy = useRef(false);
+  useEffect(() => { Object.assign(camera, { granted: perm ? perm.granted : null, ask: () => void ask() }); tell(); }, [perm, ask]); // the screen over the frame reads it
 
   const onScan = ({ data }: { data: string }) => {
     if (busy.current) return;
     const r = collect(data);
-    if (!r.done) return setNote(w("Got {have} of {of} codes. Keep it in view…", { have: r.have, of: r.of }));
+    if (!r.done) return lookAt(w("Got {have} of {of} codes. Keep it in view…", { have: r.have, of: r.of }));
     busy.current = true;
     try {
       if (codeKind(r.done)) {
-        void openCode(r.done, "replace").catch((e: Error) => (say(howToFix(e)), (busy.current = false)));
+        void openCode(r.done, "replace").catch((e: Error) => (toast(howToFix(e)), (busy.current = false)));
         return;
       }
       if (/^https?:\/\//.test(r.done)) return void Linking.openURL(r.done).then(() => router.back());
-      setNote(r.done.slice(0, 400));
+      lookAt(r.done.slice(0, 400));
     } catch (e) {
-      say(howToFix(e));
+      toast(howToFix(e));
     }
     busy.current = false;
   };
 
-  if (!perm) return null;
-  if (!perm.granted)
-    return (
-      <View style={[page, { flex: 1, justifyContent: "center" }]}>
-        <Stack.Screen options={{ title: w("Scan") }} />
-        <Muted>{w("Scanning needs the camera. Nothing leaves this device.")}</Muted>
-        <Btn icon="photo-camera" label={w("Allow camera")} kind="primary" onPress={() => void ask()} />
-      </View>
-    );
   return (
-    <View style={{ flex: 1, backgroundColor: theme.color.bg }}>
+    <View style={{ flex: 1, justifyContent: "flex-end" }}>
       <Stack.Screen options={{ title: w("Scan") }} />
-      <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={onScan} />
-      <Text style={{ position: "absolute", bottom: 40, left: 20, right: 20, color: theme.color.white, fontSize: theme.size.md, textAlign: "center", backgroundColor: theme.color.scrim, padding: 12, borderRadius: theme.round.md, overflow: "hidden" }}>{note}</Text>
-      {toast}
+      {perm?.granted ? <CameraView style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={onScan} /> : null}
+      <SysApp id="scan" />
     </View>
   );
 }

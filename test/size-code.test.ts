@@ -13,6 +13,6 @@ describe("size:code", () => {
   it("counts non-blank lines, and tests never reach the total", () => {
     expect(lines("a\n\n  \nb\n")).toBe(2);
     const files: Record<string, string> = { "src/a.ts": "x\ny\n", "test/a.test.ts": "t\n".repeat(50), "src/b.gen.ts": "g\n".repeat(99), "apps/a.utopia.json": "{\n}\n" };
-    expect(measure(Object.keys(files), (f: string) => files[f])).toEqual({ code: { src: 2, apps: 2 }, tests: 50, total: 4 });
+    expect(measure(Object.keys(files), (f: string) => files[f])).toEqual({ code: { src: 2 }, tests: 50, apps: 2, total: 2 });
   });
 });

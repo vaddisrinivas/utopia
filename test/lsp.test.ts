@@ -9,7 +9,7 @@ const at = (text: string, needle: string, k = 1) => { const i = text.indexOf(nee
 describe("app-file language server (U071)", () => {
   it("a valid app has no errors", async () => expect((await diagnostics(open(jobs))).filter((d) => d.severity === 1)).toEqual([]));
   it("check() errors land on the thing they name", async () => {
-    const bad = JSON.stringify({ ...JSON.parse(jobs), utopia: { ...JSON.parse(jobs).utopia, actions: { ...JSON.parse(jobs).utopia.actions, broken: [{ set: "/nowhere", to: 1 }] } } }, null, 1);
+    const bad = JSON.stringify({ ...JSON.parse(jobs), utopia: { ...JSON.parse(jobs).utopia, actions: { ...JSON.parse(jobs).utopia.actions, broken: [{ op: "add", path: "/nowhere", value: 1 }] } } }, null, 1);
     const d = (await diagnostics(open(bad))).filter((x) => x.severity === 1 && /nowhere/.test(x.message as string));
     expect(d).toHaveLength(1);
     expect(d[0].range.start.line).toBe(bad.slice(0, bad.indexOf('"broken"')).split("\n").length - 1);
@@ -20,7 +20,7 @@ describe("app-file language server (U071)", () => {
     expect((await diagnostics(open("{ nope")))[0].message).toMatch(/not JSON/);
   });
   it("completes keys and values from the schema, and explains them on hover", async () => {
-    const text = '{"utopia": {"v": 1, "id": "x", "perm": 1}}', pos = at(text, '"perm', 5);
+    const text = '{"utopia": {"id": "x", "perm": 1}}', pos = at(text, '"perm', 5);
     const items = (await complete(open(text), pos))?.items.map((i) => i.label) ?? [];
     expect(items).toContain("permissions");
     expect(await hover(open(jobs), at(jobs, '"utopia": {', 4))).toBeTruthy();

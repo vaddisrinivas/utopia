@@ -54,8 +54,27 @@ const Progress: ComponentRenderer = ({ def, node }) => {
   );
 };
 
+/** The app's content as a page: one column no wider than the theme's page width, centred, with the theme's padding. */
+const Page: ComponentRenderer = ({ def, node }) => (
+  <View style={[{ width: "100%", maxWidth: theme.page.max, alignSelf: "center", padding: theme.space(theme.page.gutter), gap: theme.space(4) }, node.style]} {...node.a11y}>{node.children(def.children)}</View>
+);
+
+/** A titled part of a page. With an `action`, a "See all" button on the title line runs it (put the section's id in the action's `context`). */
+const Section: ComponentRenderer = ({ def, node }) => {
+  const { accent } = useAccent(), title = node.string(def.title);
+  return (
+    <View style={[{ gap: theme.space(3) }, node.style]} {...node.a11y}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: theme.space(2) }}>
+        <Text role="heading" aria-level={2} style={{ flex: 1, color: c.text, fontSize: theme.font.h3, fontWeight: "700" }}>{title}</Text>
+        {def.action ? <Pressable role="button" aria-label={`${tw("See all")} ${title}`} onPress={() => node.dispatch(def.action)} style={{ minHeight: theme.minTarget, justifyContent: "center", paddingHorizontal: theme.space(2) }}><Text style={{ color: accent, fontSize: theme.size.md, fontWeight: "700" }}>{tw("See all")}</Text></Pressable> : null}
+      </View>
+      {node.children(def.children)}
+    </View>
+  );
+};
+
 /** Basic catalog + Utopia components, under the Utopia catalog id. */
 export const utopiaRendererCatalog: RendererCatalog = {
   id: CATALOG_ID,
-  components: Object.fromEntries(Object.entries({ ...basicRendererCatalog.components, Stat, Chart, Progress, Board, ...KIT, ...DRAW, ...CAP_RENDERERS, RichText, Sketch }).map(([k, r]) => [k, withMotion(r)])),
+  components: Object.fromEntries(Object.entries({ ...basicRendererCatalog.components, Stat, Chart, Progress, Board, Page, Section, ...KIT, ...DRAW, ...CAP_RENDERERS, RichText, Sketch }).map(([k, r]) => [k, withMotion(r)])),
 };

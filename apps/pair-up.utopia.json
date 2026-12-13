@@ -1,109 +1,155 @@
 {
+ "spec": "2",
  "name": "Pair Up",
  "description": "Memory pairs on a 4×4 board: fewest moves wins, shuffled every game.",
  "utopia": {
-  "v": 1,
   "id": "pair-up",
   "icon": "🃏",
   "color": "#f472b6",
   "category": "Fun",
-  "permissions": [],
-  "computed": {
-   "/view/r0": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/board"
-     },
-     "where": {
-      "row": 0
+  "permissions": {
+   "grants": []
+  },
+  "data": {
+   "computed": {
+    "/view/r0": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/board"
+      },
+      "where": {
+       "row": 0
+      }
+     }
+    },
+    "/view/r1": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/board"
+      },
+      "where": {
+       "row": 1
+      }
+     }
+    },
+    "/view/r2": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/board"
+      },
+      "where": {
+       "row": 2
+      }
+     }
+    },
+    "/view/r3": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/board"
+      },
+      "where": {
+       "row": 3
+      }
+     }
+    },
+    "/view/best": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/best"
+        },
+        "b": 0
+       }
+      },
+      "then": "—",
+      "else": {
+       "@path": "/ui/best"
+      }
+     }
+    },
+    "/view/games": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/games"
+      }
+     }
+    },
+    "/view/avg": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "avg",
+       "args": {
+        "list": {
+         "@path": "/games"
+        },
+        "field": "moves"
+       }
+      },
+      "digits": 1
      }
     }
    },
-   "/view/r1": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/board"
-     },
-     "where": {
-      "row": 1
-     }
-    }
-   },
-   "/view/r2": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/board"
-     },
-     "where": {
-      "row": 2
-     }
-    }
-   },
-   "/view/r3": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/board"
-     },
-     "where": {
-      "row": 3
-     }
-    }
-   },
-   "/view/best": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/best"
-       },
-       "b": 0
+   "schema": {
+    "type": "object",
+    "properties": {
+     "board": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "s": {
+         "type": "string"
+        },
+        "row": {
+         "type": "number"
+        },
+        "up": {
+         "type": "boolean"
+        },
+        "done": {
+         "type": "boolean"
+        }
+       }
       }
      },
-     "then": "—",
-     "else": {
-      "@path": "/ui/best"
-     }
-    }
-   },
-   "/view/games": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/games"
-     }
-    }
-   },
-   "/view/avg": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "avg",
-      "args": {
-       "list": {
-        "@path": "/games"
-       },
-       "field": "moves"
+     "games": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "moves": {
+         "type": "number"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
+       }
       }
-     },
-     "digits": 1
+     }
     }
    }
   },
   "actions": {
    "flip": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/ui/wait"
      },
      "then": [
       {
-       "patch": "/board",
+       "op": "merge",
+       "path": "/board",
        "id": {
         "@path": "/ui/first"
        },
@@ -112,7 +158,8 @@
        }
       },
       {
-       "patch": "/board",
+       "op": "merge",
+       "path": "/board",
        "id": {
         "@path": "/ui/second"
        },
@@ -121,21 +168,25 @@
        }
       },
       {
-       "set": "/ui/first",
-       "to": ""
+       "op": "add",
+       "path": "/ui/first",
+       "value": ""
       },
       {
-       "set": "/ui/second",
-       "to": ""
+       "op": "add",
+       "path": "/ui/second",
+       "value": ""
       },
       {
-       "set": "/ui/wait",
-       "to": false
+       "op": "add",
+       "path": "/ui/wait",
+       "value": false
       }
      ]
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -171,7 +222,8 @@
      },
      "then": [
       {
-       "patch": "/board",
+       "op": "merge",
+       "path": "/board",
        "id": {
         "@path": "/$event/id"
        },
@@ -180,10 +232,12 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -193,30 +247,35 @@
        },
        "then": [
         {
-         "set": "/ui/first",
-         "to": {
+         "op": "add",
+         "path": "/ui/first",
+         "value": {
           "@path": "/$event/id"
          }
         },
         {
-         "set": "/ui/firstS",
-         "to": {
+         "op": "add",
+         "path": "/ui/firstS",
+         "value": {
           "@path": "/$event/s"
          }
         }
        ],
        "else": [
         {
-         "inc": "/ui/moves"
+         "op": "increment",
+         "path": "/ui/moves"
         },
         {
-         "set": "/ui/second",
-         "to": {
+         "op": "add",
+         "path": "/ui/second",
+         "value": {
           "@path": "/$event/id"
          }
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -229,7 +288,8 @@
          },
          "then": [
           {
-           "patch": "/board",
+           "op": "merge",
+           "path": "/board",
            "id": {
             "@path": "/ui/first"
            },
@@ -238,7 +298,8 @@
            }
           },
           {
-           "patch": "/board",
+           "op": "merge",
+           "path": "/board",
            "id": {
             "@path": "/$event/id"
            },
@@ -247,18 +308,22 @@
            }
           },
           {
-           "set": "/ui/first",
-           "to": ""
+           "op": "add",
+           "path": "/ui/first",
+           "value": ""
           },
           {
-           "set": "/ui/second",
-           "to": ""
+           "op": "add",
+           "path": "/ui/second",
+           "value": ""
           },
           {
-           "inc": "/ui/pairs"
+           "op": "increment",
+           "path": "/ui/pairs"
           },
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "eq",
             "args": {
              "a": {
@@ -269,11 +334,13 @@
            },
            "then": [
             {
-             "inc": "/ui/party"
+             "op": "increment",
+             "path": "/ui/party"
             },
             {
-             "set": "/ui/best",
-             "to": {
+             "op": "add",
+             "path": "/ui/best",
+             "value": {
               "@call": "if",
               "args": {
                "condition": {
@@ -313,7 +380,8 @@
              }
             },
             {
-             "add": "/games",
+             "op": "append",
+             "path": "/games",
              "item": {
               "moves": {
                "@path": "/ui/moves"
@@ -325,7 +393,8 @@
              }
             },
             {
-             "native": "speak",
+             "op": "native",
+             "name": "speak",
              "args": {
               "@call": "formatString",
               "args": {
@@ -336,15 +405,17 @@
            ],
            "else": [
             {
-             "toast": "Match!"
+             "op": "toast",
+             "message": "Match!"
             }
            ]
           }
          ],
          "else": [
           {
-           "set": "/ui/wait",
-           "to": true
+           "op": "add",
+           "path": "/ui/wait",
+           "value": true
           }
          ]
         }
@@ -355,8 +426,9 @@
    ],
    "new": [
     {
-     "set": "/ui/pick",
-     "to": {
+     "op": "add",
+     "path": "/ui/pick",
+     "value": {
       "@call": "pick",
       "args": {
        "list": {
@@ -366,47 +438,42 @@
      }
     },
     {
-     "set": "/board",
-     "to": {
+     "op": "add",
+     "path": "/board",
+     "value": {
       "@path": "/ui/pick/cards"
      }
     },
     {
-     "set": "/ui/first",
-     "to": ""
+     "op": "add",
+     "path": "/ui/first",
+     "value": ""
     },
     {
-     "set": "/ui/second",
-     "to": ""
+     "op": "add",
+     "path": "/ui/second",
+     "value": ""
     },
     {
-     "set": "/ui/wait",
-     "to": false
+     "op": "add",
+     "path": "/ui/wait",
+     "value": false
     },
     {
-     "set": "/ui/moves",
-     "to": 0
+     "op": "add",
+     "path": "/ui/moves",
+     "value": 0
     },
     {
-     "set": "/ui/pairs",
-     "to": 0
+     "op": "add",
+     "path": "/ui/pairs",
+     "value": 0
     },
     {
-     "toast": "Shuffled — find the pairs"
+     "op": "toast",
+     "message": "Shuffled — find the pairs"
     }
    ]
-  },
-  "lists": {
-   "board": {
-    "s": "text",
-    "row": "number",
-    "up": "bool",
-    "done": "bool"
-   },
-   "games": {
-    "moves": "number",
-    "date": "date"
-   }
   }
  },
  "messages": [

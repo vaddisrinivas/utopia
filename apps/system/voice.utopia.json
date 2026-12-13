@@ -1,0 +1,42 @@
+{
+  "spec": "2",
+  "name": "From your assistant",
+  "description": "Your assistant or a link asked Utopia to do something: say yes to a change.",
+  "utopia": {
+    "id": "sys-voice",
+    "capabilities": ["voice", "voice.go", "nav.home"],
+    "icon": "🎙️",
+    "actions": {"yes": [{"op": "native", "name": "sys.voice.go"}], "no": [{"op": "native", "name": "sys.nav.home"}]}
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["wait", "ask"]},
+          {"id": "wait", "component": "Column", "children": {"componentId": "waitText", "path": "/$sys/voice/wait"}},
+          {"id": "waitText", "component": "Text", "variant": "caption", "text": "One moment…"},
+          {"id": "ask", "component": "Column", "children": {"componentId": "askCol", "path": "/$sys/voice/ask"}},
+          {"id": "askCol", "component": "Column", "children": ["card", "buttons"]},
+          {"id": "card", "component": "Card", "child": "cardCol"},
+          {"id": "cardCol", "component": "Column", "children": ["title", "with", "args", "destructive", "why"]},
+          {"id": "title", "component": "Text", "variant": "h2", "text": {"@path": "title"}},
+          {"id": "with", "component": "Column", "children": {"componentId": "caption", "path": "text"}},
+          {"id": "args", "component": "Column", "children": {"componentId": "caption", "path": "args"}},
+          {"id": "caption", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "destructive", "component": "Column", "children": {"componentId": "destructiveText", "path": "destructive"}},
+          {"id": "destructiveText", "component": "Text", "variant": "caption", "text": "This takes something away; Undo or History may bring it back."},
+          {"id": "why", "component": "Text", "variant": "caption", "text": "Your assistant or a link asked for this."},
+          {"id": "buttons", "component": "Row", "children": ["yes", "no"]},
+          {"id": "yes", "component": "Button", "variant": "primary", "child": "yesText", "action": {"event": {"name": "yes"}}},
+          {"id": "yesText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "no", "component": "Button", "variant": "borderless", "child": "noText", "action": {"event": {"name": "no"}}},
+          {"id": "noText", "component": "Text", "text": "Not now"}
+        ]
+      }
+    }
+  ]
+}

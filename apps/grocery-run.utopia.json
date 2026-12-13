@@ -1,24 +1,560 @@
 {
+ "spec": "2",
  "name": "Grocery Run",
  "description": "Aisle-sorted grocery list with auto aisles, suggestions, voice and barcode add, and a weekly meal planner that fills the list.",
  "utopia": {
-  "v": 1,
   "id": "grocery-run",
   "icon": "🛒",
   "color": "#43a047",
   "category": "Food",
-  "permissions": [
-   "share",
-   "camera",
-   "microphone",
-   "web"
-  ],
-  "hosts": [
-   "openfoodfacts.org"
-  ],
-  "shares": [
-   "items"
-  ],
+  "permissions": {
+   "grants": [
+    "share",
+    "camera",
+    "microphone",
+    "web"
+   ],
+   "hosts": [
+    "openfoodfacts.org"
+   ]
+  },
+  "data": {
+   "shares": [
+    "items"
+   ],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "aisle": {
+         "type": "string"
+        },
+        "store": {
+         "type": "string"
+        },
+        "note": {
+         "type": "string"
+        },
+        "got": {
+         "type": "boolean"
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "code": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "staples": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "aisle": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "meals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "ings": {
+         "type": "string",
+         "x-utopia-choice": true
+        }
+       }
+      }
+     }
+    }
+   },
+   "computed": {
+    "/view/guess": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/name"
+        }
+       }
+      },
+      "then": "",
+      "else": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@call": "pluck",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/staples"
+                  },
+                  "where": {
+                   "name": {
+                    "@path": "/draft/name"
+                   }
+                  }
+                 }
+                },
+                "field": "aisle"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "then": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/staples"
+              },
+              "where": {
+               "name": {
+                "@path": "/draft/name"
+               }
+              }
+             }
+            },
+            "field": "aisle"
+           }
+          }
+         }
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@call": "pluck",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/staples"
+                    },
+                    "search": {
+                     "@path": "/draft/name"
+                    }
+                   }
+                  },
+                  "field": "aisle"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "then": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@call": "pluck",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/staples"
+                },
+                "search": {
+                 "@path": "/draft/name"
+                }
+               }
+              },
+              "field": "aisle"
+             }
+            }
+           }
+          },
+          "else": "Other"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/sugg": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/name"
+        }
+       }
+      },
+      "then": {
+       "@call": "take",
+       "args": {
+        "list": {
+         "@path": "/staples"
+        },
+        "n": 0
+       }
+      },
+      "else": {
+       "@call": "take",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/staples"
+          },
+          "search": {
+           "@path": "/draft/name"
+          }
+         }
+        },
+        "n": 5
+       }
+      }
+     }
+    },
+    "/view/todo": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/items"
+          },
+          "where": {
+           "got": false,
+           "aisle": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/f"
+             }
+            }
+           },
+           "store": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/st"
+             }
+            }
+           }
+          }
+         }
+        },
+        "by": "name",
+        "desc": false
+       }
+      },
+      "by": "aisle",
+      "desc": false
+     }
+    },
+    "/view/got": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "where": {
+         "got": true,
+         "store": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/st"
+           }
+          }
+         }
+        }
+       }
+      },
+      "by": "aisle",
+      "desc": false
+     }
+    },
+    "/view/byaisle": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "where": {
+         "got": false
+        }
+       }
+      },
+      "field": "aisle"
+     }
+    },
+    "/view/staples": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/staples"
+          },
+          "search": {
+           "@path": "/ui/sq"
+          }
+         }
+        },
+        "by": "name",
+        "desc": false
+       }
+      },
+      "by": "aisle",
+      "desc": false
+     }
+    },
+    "/view/week": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/day"
+        }
+       }
+      },
+      "then": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/meals"
+          },
+          "above": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -1
+            }
+           }
+          },
+          "below": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": 7
+            }
+           }
+          }
+         }
+        },
+        "by": "date",
+        "desc": false
+       }
+      },
+      "else": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/meals"
+        },
+        "where": {
+         "date": {
+          "@path": "/ui/day"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/items"
+      }
+     }
+    },
+    "/view/s/done": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/items"
+      },
+      "where": {
+       "got": true
+      }
+     }
+    },
+    "/view/s/left": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/items"
+        }
+       }
+      },
+      "b": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/items"
+        },
+        "where": {
+         "got": true
+        }
+       }
+      }
+     }
+    },
+    "/view/s/aisles": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@call": "groupCount",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/items"
+          },
+          "where": {
+           "got": false
+          }
+         }
+        },
+        "field": "aisle"
+       }
+      }
+     }
+    },
+    "/view/s/week": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/meals"
+          },
+          "above": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -1
+            }
+           }
+          },
+          "below": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": 7
+            }
+           }
+          }
+         }
+        },
+        "by": "date",
+        "desc": false
+       }
+      }
+     }
+    }
+   }
+  },
   "widget": [
    {
     "label": "Left to get",
@@ -34,498 +570,19 @@
     "value": "/view/s/week"
    }
   ],
-  "lists": {
-   "items": {
-    "name": "text",
-    "qty": "number",
-    "aisle": "text",
-    "store": "text",
-    "note": "text",
-    "got": "bool",
-    "photo": "image",
-    "code": "text"
-   },
-   "staples": {
-    "name": "text",
-    "aisle": "text"
-   },
-   "meals": {
-    "name": "text",
-    "date": "date",
-    "ings": "choice"
-   }
-  },
-  "accepts": {
-   "items": {
-    "text": "name",
-    "file": "photo"
-   }
-  },
-  "computed": {
-   "/view/guess": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": "",
-     "else": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "not",
-        "args": {
-         "value": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@call": "first",
-            "args": {
-             "value": {
-              "@call": "pluck",
-              "args": {
-               "list": {
-                "@call": "filter",
-                "args": {
-                 "list": {
-                  "@path": "/staples"
-                 },
-                 "where": {
-                  "name": {
-                   "@path": "/draft/name"
-                  }
-                 }
-                }
-               },
-               "field": "aisle"
-              }
-             }
-            }
-           }
-          }
-         }
-        }
-       },
-       "then": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@call": "pluck",
-          "args": {
-           "list": {
-            "@call": "filter",
-            "args": {
-             "list": {
-              "@path": "/staples"
-             },
-             "where": {
-              "name": {
-               "@path": "/draft/name"
-              }
-             }
-            }
-           },
-           "field": "aisle"
-          }
-         }
-        }
-       },
-       "else": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@call": "not",
-          "args": {
-           "value": {
-            "@call": "isEmpty",
-            "args": {
-             "value": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@call": "pluck",
-                "args": {
-                 "list": {
-                  "@call": "filter",
-                  "args": {
-                   "list": {
-                    "@path": "/staples"
-                   },
-                   "search": {
-                    "@path": "/draft/name"
-                   }
-                  }
-                 },
-                 "field": "aisle"
-                }
-               }
-              }
-             }
-            }
-           }
-          }
-         },
-         "then": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@call": "pluck",
-            "args": {
-             "list": {
-              "@call": "filter",
-              "args": {
-               "list": {
-                "@path": "/staples"
-               },
-               "search": {
-                "@path": "/draft/name"
-               }
-              }
-             },
-             "field": "aisle"
-            }
-           }
-          }
-         },
-         "else": "Other"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/sugg": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": {
-      "@call": "take",
-      "args": {
-       "list": {
-        "@path": "/staples"
-       },
-       "n": 0
-      }
-     },
-     "else": {
-      "@call": "take",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/staples"
-         },
-         "search": {
-          "@path": "/draft/name"
-         }
-        }
-       },
-       "n": 5
-      }
-     }
-    }
-   },
-   "/view/todo": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/items"
-         },
-         "where": {
-          "got": false,
-          "aisle": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/f"
-            }
-           }
-          },
-          "store": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/st"
-            }
-           }
-          }
-         }
-        }
-       },
-       "by": "name",
-       "desc": false
-      }
-     },
-     "by": "aisle",
-     "desc": false
-    }
-   },
-   "/view/got": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "where": {
-        "got": true,
-        "store": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/st"
-          }
-         }
-        }
-       }
-      }
-     },
-     "by": "aisle",
-     "desc": false
-    }
-   },
-   "/view/byaisle": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "where": {
-        "got": false
-       }
-      }
-     },
-     "field": "aisle"
-    }
-   },
-   "/view/staples": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/staples"
-         },
-         "search": {
-          "@path": "/ui/sq"
-         }
-        }
-       },
-       "by": "name",
-       "desc": false
-      }
-     },
-     "by": "aisle",
-     "desc": false
-    }
-   },
-   "/view/week": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/day"
-       }
-      }
-     },
-     "then": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/meals"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -1
-           }
-          }
-         },
-         "below": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": 7
-           }
-          }
-         }
-        }
-       },
-       "by": "date",
-       "desc": false
-      }
-     },
-     "else": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meals"
-       },
-       "where": {
-        "date": {
-         "@path": "/ui/day"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/items"
-     }
-    }
-   },
-   "/view/s/done": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "where": {
-      "got": true
-     }
-    }
-   },
-   "/view/s/left": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/items"
-       }
-      }
-     },
-     "b": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "where": {
-        "got": true
-       }
-      }
-     }
-    }
-   },
-   "/view/s/aisles": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@call": "groupCount",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/items"
-         },
-         "where": {
-          "got": false
-         }
-        }
-       },
-       "field": "aisle"
-      }
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/meals"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -1
-           }
-          }
-         },
-         "below": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": 7
-           }
-          }
-         }
-        }
-       },
-       "by": "date",
-       "desc": false
-      }
-     }
+  "triggers": {
+   "accepts": {
+    "items": {
+     "text": "name",
+     "file": "photo"
     }
    }
   },
   "actions": {
    "quick": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -535,13 +592,15 @@
      },
      "then": [
       {
-       "toast": "Type an item first"
+       "op": "toast",
+       "message": "Type an item first"
       }
      ],
      "else": [
       {
-       "set": "/ui/a",
-       "to": {
+       "op": "add",
+       "path": "/ui/a",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -572,8 +631,9 @@
        }
       },
       {
-       "set": "/ui/s",
-       "to": {
+       "op": "add",
+       "path": "/ui/s",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -628,7 +688,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -665,7 +726,8 @@
        },
        "then": [
         {
-         "patch": "/items",
+         "op": "merge",
+         "path": "/items",
          "id": {
           "@call": "first",
           "args": {
@@ -749,7 +811,8 @@
          }
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "concat",
           "args": {
            "values": [
@@ -764,7 +827,8 @@
        ],
        "else": [
         {
-         "add": "/items",
+         "op": "append",
+         "path": "/items",
          "top": true,
          "item": {
           "name": {
@@ -821,7 +885,8 @@
          }
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "concat",
           "args": {
            "values": [
@@ -840,7 +905,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "count",
         "args": {
          "list": {
@@ -855,7 +921,8 @@
        },
        "then": [
         {
-         "patch": "/staples",
+         "op": "merge",
+         "path": "/staples",
          "id": {
           "@call": "first",
           "args": {
@@ -889,7 +956,8 @@
        ],
        "else": [
         {
-         "add": "/staples",
+         "op": "append",
+         "path": "/staples",
          "item": {
           "name": {
            "@path": "/draft/name"
@@ -902,62 +970,74 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       }
      ]
     }
    ],
    "pick": [
     {
-     "set": "/draft/name",
-     "to": {
+     "op": "add",
+     "path": "/draft/name",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "set": "/draft/aisle",
-     "to": [
+     "op": "add",
+     "path": "/draft/aisle",
+     "value": [
       {
        "@path": "/$event/aisle"
       }
      ]
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     }
    ],
    "dictate": [
     {
-     "native": "dictate",
+     "op": "native",
+     "name": "dictate",
      "into": "/draft/name"
     },
     {
-     "set": "/draft/aisle",
-     "to": []
+     "op": "add",
+     "path": "/draft/aisle",
+     "value": []
     }
    ],
    "scan": [
     {
-     "set": "/draft/code",
-     "to": ""
+     "op": "add",
+     "path": "/draft/code",
+     "value": ""
     },
     {
-     "set": "/ui/found",
-     "to": {}
+     "op": "add",
+     "path": "/ui/found",
+     "value": {}
     },
     {
-     "native": "scan",
+     "op": "native",
+     "name": "scan",
      "into": "/draft/code"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -967,15 +1047,18 @@
      },
      "then": [
       {
-       "toast": "No code scanned"
+       "op": "toast",
+       "message": "No code scanned"
       }
      ],
      "else": [
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "native": "fetch",
+       "op": "native",
+       "name": "fetch",
        "args": {
         "url": {
          "@call": "formatString",
@@ -987,7 +1070,8 @@
        "into": "/ui/found"
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -997,22 +1081,26 @@
        },
        "then": [
         {
-         "toast": "Code saved — no product name found, type it in"
+         "op": "toast",
+         "message": "Code saved — no product name found, type it in"
         }
        ],
        "else": [
         {
-         "set": "/draft/name",
-         "to": {
+         "op": "add",
+         "path": "/draft/name",
+         "value": {
           "@path": "/ui/found/product/product_name"
          }
         },
         {
-         "set": "/draft/aisle",
-         "to": []
+         "op": "add",
+         "path": "/draft/aisle",
+         "value": []
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "concat",
           "args": {
            "values": [
@@ -1031,7 +1119,8 @@
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -1040,35 +1129,42 @@
    ],
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "item"
+     "op": "go",
+     "screen": "item"
     }
    ],
    "more": [
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "item"
+     "op": "go",
+     "screen": "item"
     }
    ],
    "edit": [
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -1081,28 +1177,32 @@
      }
     },
     {
-     "set": "/draft/aisle",
-     "to": [
+     "op": "add",
+     "path": "/draft/aisle",
+     "value": [
       {
        "@path": "/$event/aisle"
       }
      ]
     },
     {
-     "set": "/draft/store",
-     "to": [
+     "op": "add",
+     "path": "/draft/store",
+     "value": [
       {
        "@path": "/$event/store"
       }
      ]
     },
     {
-     "go": "item"
+     "op": "go",
+     "screen": "item"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1112,13 +1212,15 @@
      },
      "then": [
       {
-       "toast": "Item is required"
+       "op": "toast",
+       "message": "Item is required"
       }
      ],
      "else": [
       {
-       "set": "/ui/a",
-       "to": {
+       "op": "add",
+       "path": "/ui/a",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -1149,8 +1251,9 @@
        }
       },
       {
-       "set": "/ui/s",
-       "to": {
+       "op": "add",
+       "path": "/ui/s",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -1205,7 +1308,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1215,7 +1319,8 @@
        },
        "then": [
         {
-         "add": "/items",
+         "op": "append",
+         "path": "/items",
          "top": true,
          "item": {
           "name": {
@@ -1277,7 +1382,8 @@
        ],
        "else": [
         {
-         "patch": "/items",
+         "op": "merge",
+         "path": "/items",
          "id": {
           "@path": "/ui/editing"
          },
@@ -1341,7 +1447,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "count",
         "args": {
          "list": {
@@ -1356,7 +1463,8 @@
        },
        "then": [
         {
-         "patch": "/staples",
+         "op": "merge",
+         "path": "/staples",
          "id": {
           "@call": "first",
           "args": {
@@ -1390,7 +1498,8 @@
        ],
        "else": [
         {
-         "add": "/staples",
+         "op": "append",
+         "path": "/staples",
          "item": {
           "name": {
            "@path": "/draft/name"
@@ -1403,10 +1512,12 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "concat",
         "args": {
          "values": [
@@ -1419,21 +1530,25 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "remove": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1443,47 +1558,57 @@
      },
      "then": [
       {
-       "toast": "Nothing to delete yet"
+       "op": "toast",
+       "message": "Nothing to delete yet"
       }
      ],
      "else": [
       {
-       "remove": "/items",
+       "op": "remove-item",
+       "path": "/items",
        "id": {
         "@path": "/ui/editing"
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Item deleted"
+       "op": "toast",
+       "message": "Item deleted"
       }
      ]
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "toggle": [
     {
-     "patch": "/items",
+     "op": "merge",
+     "path": "/items",
      "id": {
       "@path": "/$event/id"
      },
@@ -1499,10 +1624,12 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -1542,14 +1669,16 @@
      },
      "then": [
       {
-       "toast": "Everything's in the trolley 🎉"
+       "op": "toast",
+       "message": "Everything's in the trolley 🎉"
       }
      ]
     }
    ],
    "clear": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1559,12 +1688,14 @@
      },
      "then": [
       {
-       "toast": "Nothing ticked off yet"
+       "op": "toast",
+       "message": "Nothing ticked off yet"
       }
      ],
      "else": [
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "concat",
         "args": {
          "values": [
@@ -1583,12 +1714,14 @@
        }
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/view/got"
        },
        "do": [
         {
-         "remove": "/items",
+         "op": "remove-item",
+         "path": "/items",
          "id": {
           "@path": "/$event/item/id"
          }
@@ -1600,7 +1733,8 @@
    ],
    "share": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1618,12 +1752,14 @@
      },
      "then": [
       {
-       "toast": "Nothing left to get"
+       "op": "toast",
+       "message": "Nothing left to get"
       }
      ],
      "else": [
       {
-       "native": "share",
+       "op": "native",
+       "name": "share",
        "args": {
         "@call": "concat",
         "args": {
@@ -1679,7 +1815,8 @@
    ],
    "stock": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "count",
       "args": {
        "list": {
@@ -1695,7 +1832,8 @@
      },
      "then": [
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "concat",
         "args": {
          "values": [
@@ -1710,7 +1848,8 @@
      ],
      "else": [
       {
-       "add": "/items",
+       "op": "append",
+       "path": "/items",
        "top": true,
        "item": {
         "name": {
@@ -1754,10 +1893,12 @@
        }
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "concat",
         "args": {
          "values": [
@@ -1774,7 +1915,8 @@
    ],
    "staple_save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1784,12 +1926,14 @@
      },
      "then": [
       {
-       "toast": "Name the staple first"
+       "op": "toast",
+       "message": "Name the staple first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "count",
         "args": {
          "list": {
@@ -1804,7 +1948,8 @@
        },
        "then": [
         {
-         "patch": "/staples",
+         "op": "merge",
+         "path": "/staples",
          "id": {
           "@call": "first",
           "args": {
@@ -1862,7 +2007,8 @@
        ],
        "else": [
         {
-         "add": "/staples",
+         "op": "append",
+         "path": "/staples",
          "item": {
           "name": {
            "@path": "/sdraft/name"
@@ -1899,7 +2045,8 @@
        ]
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "concat",
         "args": {
          "values": [
@@ -1912,20 +2059,23 @@
        }
       },
       {
-       "reset": "/sdraft"
+       "op": "reset",
+       "path": "/sdraft"
       }
      ]
     }
    ],
    "staple_del": [
     {
-     "remove": "/staples",
+     "op": "remove-item",
+     "path": "/staples",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "concat",
       "args": {
        "values": [
@@ -1941,15 +2091,18 @@
    ],
    "meal_new": [
     {
-     "reset": "/mdraft"
+     "op": "reset",
+     "path": "/mdraft"
     },
     {
-     "set": "/ui/medit",
-     "to": ""
+     "op": "add",
+     "path": "/ui/medit",
+     "value": ""
     },
     {
-     "set": "/mdraft/date",
-     "to": {
+     "op": "add",
+     "path": "/mdraft/date",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -1971,19 +2124,22 @@
      }
     },
     {
-     "go": "meal"
+     "op": "go",
+     "screen": "meal"
     }
    ],
    "meal_edit": [
     {
-     "set": "/ui/medit",
-     "to": {
+     "op": "add",
+     "path": "/ui/medit",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/mdraft",
-     "to": {
+     "op": "add",
+     "path": "/mdraft",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -1996,20 +2152,24 @@
      }
     },
     {
-     "set": "/mdraft/ing",
-     "to": ""
+     "op": "add",
+     "path": "/mdraft/ing",
+     "value": ""
     },
     {
-     "set": "/mdraft/opts",
-     "to": []
+     "op": "add",
+     "path": "/mdraft/opts",
+     "value": []
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/mdraft/ings"
      },
      "do": [
       {
-       "add": "/mdraft/opts",
+       "op": "append",
+       "path": "/mdraft/opts",
        "item": {
         "label": {
          "@path": "/$event/item"
@@ -2022,12 +2182,14 @@
      ]
     },
     {
-     "go": "meal"
+     "op": "go",
+     "screen": "meal"
     }
    ],
    "ing_add": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2037,12 +2199,14 @@
      },
      "then": [
       {
-       "toast": "Type an ingredient first"
+       "op": "toast",
+       "message": "Type an ingredient first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "count",
         "args": {
          "list": {
@@ -2057,18 +2221,21 @@
        },
        "then": [
         {
-         "toast": "Already in this meal"
+         "op": "toast",
+         "message": "Already in this meal"
         }
        ],
        "else": [
         {
-         "add": "/mdraft/ings",
+         "op": "append",
+         "path": "/mdraft/ings",
          "item": {
           "@path": "/mdraft/ing"
          }
         },
         {
-         "add": "/mdraft/opts",
+         "op": "append",
+         "path": "/mdraft/opts",
          "item": {
           "label": {
            "@path": "/mdraft/ing"
@@ -2081,15 +2248,17 @@
        ]
       },
       {
-       "set": "/mdraft/ing",
-       "to": ""
+       "op": "add",
+       "path": "/mdraft/ing",
+       "value": ""
       }
      ]
     }
    ],
    "meal_save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2099,12 +2268,14 @@
      },
      "then": [
       {
-       "toast": "Name the meal first"
+       "op": "toast",
+       "message": "Name the meal first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -2114,7 +2285,8 @@
        },
        "then": [
         {
-         "add": "/meals",
+         "op": "append",
+         "path": "/meals",
          "item": {
           "name": {
            "@path": "/mdraft/name"
@@ -2147,7 +2319,8 @@
        ],
        "else": [
         {
-         "patch": "/meals",
+         "op": "merge",
+         "path": "/meals",
          "id": {
           "@path": "/ui/medit"
          },
@@ -2183,10 +2356,12 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "concat",
         "args": {
          "values": [
@@ -2199,21 +2374,25 @@
        }
       },
       {
-       "reset": "/mdraft"
+       "op": "reset",
+       "path": "/mdraft"
       },
       {
-       "set": "/ui/medit",
-       "to": ""
+       "op": "add",
+       "path": "/ui/medit",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "meal_del": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2223,47 +2402,57 @@
      },
      "then": [
       {
-       "toast": "Nothing to delete yet"
+       "op": "toast",
+       "message": "Nothing to delete yet"
       }
      ],
      "else": [
       {
-       "remove": "/meals",
+       "op": "remove-item",
+       "path": "/meals",
        "id": {
         "@path": "/ui/medit"
        }
       },
       {
-       "reset": "/mdraft"
+       "op": "reset",
+       "path": "/mdraft"
       },
       {
-       "set": "/ui/medit",
-       "to": ""
+       "op": "add",
+       "path": "/ui/medit",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Meal deleted"
+       "op": "toast",
+       "message": "Meal deleted"
       }
      ]
     }
    ],
    "meal_cancel": [
     {
-     "reset": "/mdraft"
+     "op": "reset",
+     "path": "/mdraft"
     },
     {
-     "set": "/ui/medit",
-     "to": ""
+     "op": "add",
+     "path": "/ui/medit",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "cook": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2273,27 +2462,32 @@
      },
      "then": [
       {
-       "toast": "No ingredients on this meal yet"
+       "op": "toast",
+       "message": "No ingredients on this meal yet"
       }
      ],
      "else": [
       {
-       "set": "/ui/n",
-       "to": 0
+       "op": "add",
+       "path": "/ui/n",
+       "value": 0
       },
       {
-       "set": "/ui/meal",
-       "to": {
+       "op": "add",
+       "path": "/ui/meal",
+       "value": {
         "@path": "/$event/name"
        }
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/$event/ings"
        },
        "do": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -2314,7 +2508,8 @@
          },
          "then": [
           {
-           "add": "/items",
+           "op": "append",
+           "path": "/items",
            "item": {
             "name": {
              "@path": "/$event/item"
@@ -2487,17 +2682,20 @@
            }
           },
           {
-           "inc": "/ui/n"
+           "op": "increment",
+           "path": "/ui/n"
           }
          ]
         }
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -2518,7 +2716,8 @@
    ],
    "cook_week": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2528,32 +2727,38 @@
      },
      "then": [
       {
-       "toast": "No meals planned for these days"
+       "op": "toast",
+       "message": "No meals planned for these days"
       }
      ],
      "else": [
       {
-       "set": "/ui/n",
-       "to": 0
+       "op": "add",
+       "path": "/ui/n",
+       "value": 0
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/view/week"
        },
        "do": [
         {
-         "set": "/ui/meal",
-         "to": {
+         "op": "add",
+         "path": "/ui/meal",
+         "value": {
           "@path": "/$event/item/name"
          }
         },
         {
-         "each": {
+         "op": "each",
+         "in": {
           "@path": "/$event/item/ings"
          },
          "do": [
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "eq",
             "args": {
              "a": {
@@ -2574,7 +2779,8 @@
            },
            "then": [
             {
-             "add": "/items",
+             "op": "append",
+             "path": "/items",
              "item": {
               "name": {
                "@path": "/$event/item"
@@ -2747,7 +2953,8 @@
              }
             },
             {
-             "inc": "/ui/n"
+             "op": "increment",
+             "path": "/ui/n"
             }
            ]
           }
@@ -2756,10 +2963,12 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "if",
         "args": {
          "condition": {
@@ -2780,8 +2989,9 @@
    ],
    "show_week": [
     {
-     "set": "/ui/day",
-     "to": ""
+     "op": "add",
+     "path": "/ui/day",
+     "value": ""
     }
    ]
   }

@@ -48,6 +48,8 @@ export type UtopiaMeta = {
   permissions?: Permission[];
   /** where the app works best: devices it runs on, input it uses, orientation, and where it is best. Left out, Utopia works it out from the building blocks the app uses (src/utopia/targets.ts); what is set here wins. Never blocks install. */
   targets?: Targets;
+  /** System apps only (ADR 0036): the shell capabilities it uses; see src/shell/capabilities.ts. */
+  capabilities?: string[];
   /** event name → ops run by the local agent */
   actions?: Record<string, Op[]>;
   /** web hosts the app may GET from with {"native":"fetch"} (subdomains included), shown at install */

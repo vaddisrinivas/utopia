@@ -1,34 +1,54 @@
 {
+ "spec": "2",
  "name": "Model Shelf",
  "description": "A shelf of 3D models as small pictures; tap one to look at it.",
  "utopia": {
-  "v": 1,
   "id": "model-shelf",
   "icon": "🗂️",
   "color": "#7c3aed",
   "category": "3D & AR",
-  "permissions": [
-   "web"
-  ],
-  "hosts": [
-   "modelviewer.dev"
-  ],
-  "lists": {
-   "models": {
-    "name": "text",
-    "src": "url"
+  "permissions": {
+   "grants": [
+    "web"
+   ],
+   "hosts": [
+    "modelviewer.dev"
+   ]
+  },
+  "data": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "models": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "src": {
+         "type": "string",
+         "format": "uri"
+        }
+       }
+      }
+     }
+    }
    }
   },
   "actions": {
    "open": [
     {
-     "set": "/shown",
-     "to": {
+     "op": "add",
+     "path": "/shown",
+     "value": {
       "@path": "/$event/src"
      }
     },
     {
-     "go": "view"
+     "op": "go",
+     "screen": "view"
     }
    ]
   }

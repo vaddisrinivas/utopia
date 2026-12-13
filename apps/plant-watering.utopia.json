@@ -1,58 +1,62 @@
 {
+ "spec": "2",
  "name": "Plant Watering",
  "description": "Watering and feeding schedules per plant: overdue first, reminders when due, a care history and weather hints.",
  "utopia": {
-  "v": 1,
   "id": "plant-watering",
   "icon": "🪴",
   "color": "#2f9e44",
   "category": "Home",
-  "permissions": [
-   "ai",
-   "camera",
-   "location",
-   "notify",
-   "share",
-   "web"
-  ],
-  "hosts": [
-   "api.open-meteo.com"
-  ],
-  "shares": [
-   "plants"
-  ],
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "nextWatered",
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/plants"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "room": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/room"
+  "permissions": {
+   "grants": [
+    "ai",
+    "camera",
+    "geolocation",
+    "notifications",
+    "share",
+    "web"
+   ],
+   "hosts": [
+    "api.open-meteo.com"
+   ]
+  },
+  "data": {
+   "shares": [
+    "plants"
+   ],
+   "computed": {
+    "/view/list": {
+     "@call": "sort",
+     "args": {
+      "by": "nextWatered",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/plants"
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "room": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/room"
+             }
             }
-           }
-          },
-          "then": "",
-          "else": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/room"
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/room"
+             }
             }
            }
           }
@@ -61,286 +65,393 @@
        }
       }
      }
-    }
-   },
-   "/view/overdue": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/plants"
-     },
-     "below": {
-      "nextWatered": {
-       "@call": "today",
-       "args": {}
-      }
-     },
-     "above": {
-      "nextWatered": ""
-     }
-    }
-   },
-   "/view/today": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/plants"
-     },
-     "where": {
-      "nextWatered": {
-       "@call": "today",
-       "args": {}
+    },
+    "/view/overdue": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/plants"
+      },
+      "below": {
+       "nextWatered": {
+        "@call": "today",
+        "args": {}
+       }
+      },
+      "above": {
+       "nextWatered": ""
       }
      }
-    }
-   },
-   "/view/due": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/plants"
-     },
-     "below": {
-      "nextWatered": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": 1
+    },
+    "/view/today": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/plants"
+      },
+      "where": {
+       "nextWatered": {
+        "@call": "today",
+        "args": {}
        }
       }
-     },
-     "above": {
-      "nextWatered": ""
      }
+    },
+    "/view/due": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/plants"
+      },
+      "below": {
+       "nextWatered": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": 1
+        }
+       }
+      },
+      "above": {
+       "nextWatered": ""
+      }
+     }
+    },
+    "/view/upcoming": {
+     "@call": "sort",
+     "args": {
+      "by": "nextWatered",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/plants"
+        },
+        "above": {
+         "nextWatered": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/feed": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/plants"
+      },
+      "below": {
+       "nextFed": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": 3
+        }
+       }
+      },
+      "above": {
+       "nextFed": ""
+      }
+     }
+    },
+    "/view/plantLog": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "where": {
+       "plant": {
+        "@path": "/ui/editing"
+       }
+      }
+     }
+    },
+    "/view/photos": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "where": {
+       "kind": "Photo"
+      }
+     }
+    },
+    "/view/s/count": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/plants"
+      }
+     }
+    },
+    "/view/s/due": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/due"
+      }
+     }
+    },
+    "/view/s/overdue": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/overdue"
+      }
+     }
+    },
+    "/view/s/week": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "where": {
+       "kind": "Water"
+      },
+      "above": {
+       "date": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
+       }
+      }
+     }
+    },
+    "/view/chart/rooms": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/plants"
+      },
+      "field": "room"
+     }
+    },
+    "/view/chart/care": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "date": "date",
+      "days": 30
+     }
+    },
+    "/view/wx": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/wx/daily"
+        }
+       }
+      },
+      "then": "Tap ☁️ for today's rain and heat near you.",
+      "else": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "formatString",
+          "args": {
+           "value": "Today: ${/ui/wx/daily/temperature_2m_max/0}°C, ${/ui/wx/daily/precipitation_sum/0} mm rain. "
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/ui/wx/daily/precipitation_sum/0"
+             },
+             "b": 2
+            }
+           },
+           "then": "Rain: balcony plants can skip a watering. ",
+           "else": ""
+          }
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/ui/wx/daily/temperature_2m_max/0"
+             },
+             "b": 27
+            }
+           },
+           "then": "Hot: check thirsty plants early.",
+           "else": ""
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "/view/now": {
+     "@call": "today",
+     "args": {}
     }
    },
-   "/view/upcoming": {
-    "@call": "sort",
-    "args": {
-     "by": "nextWatered",
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/plants"
-       },
-       "above": {
+   "schema": {
+    "type": "object",
+    "properties": {
+     "plants": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "room": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "intervalDays": {
+         "type": "number"
+        },
+        "lastWatered": {
+         "type": "string",
+         "format": "date"
+        },
         "nextWatered": {
-         "@call": "today",
-         "args": {}
+         "type": "string",
+         "format": "date"
+        },
+        "feedEvery": {
+         "type": "number"
+        },
+        "lastFed": {
+         "type": "string",
+         "format": "date"
+        },
+        "nextFed": {
+         "type": "string",
+         "format": "date"
+        },
+        "remind": {
+         "type": "boolean"
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "notes": {
+         "type": "string",
+         "x-utopia-multiline": true
+        }
+       }
+      }
+     },
+     "log": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "plant": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "note": {
+         "type": "string"
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
         }
        }
       }
      }
     }
    },
-   "/view/feed": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/plants"
-     },
-     "below": {
-      "nextFed": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": 3
+   "settings": [
+    {
+     "path": "/settings/season",
+     "schema": {
+      "title": "season",
+      "description": "Plants drink less in autumn and winter. Resting stretches every interval by half from the next watering.",
+      "default": "growing",
+      "oneOf": [
+       {
+        "const": "growing",
+        "title": "Growing (spring, summer)"
+       },
+       {
+        "const": "resting",
+        "title": "Resting (autumn, winter)"
        }
-      }
-     },
-     "above": {
-      "nextFed": ""
+      ]
      }
     }
-   },
-   "/view/plantLog": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/log"
-     },
-     "where": {
-      "plant": {
-       "@path": "/ui/editing"
-      }
-     }
-    }
-   },
-   "/view/photos": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/log"
-     },
-     "where": {
-      "kind": "Photo"
-     }
-    }
-   },
-   "/view/s/count": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/plants"
-     }
-    }
-   },
-   "/view/s/due": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/due"
-     }
-    }
-   },
-   "/view/s/overdue": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/overdue"
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/log"
-     },
-     "where": {
-      "kind": "Water"
-     },
-     "above": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -7
-       }
-      }
-     }
-    }
-   },
-   "/view/chart/rooms": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/plants"
-     },
-     "field": "room"
-    }
-   },
-   "/view/chart/care": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/log"
-     },
-     "date": "date",
-     "days": 30
-    }
-   },
-   "/view/wx": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/wx/daily"
-       }
-      }
-     },
-     "then": "Tap ☁️ for today's rain and heat near you.",
-     "else": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@call": "formatString",
-         "args": {
-          "value": "Today: ${/ui/wx/daily/temperature_2m_max/0}°C, ${/ui/wx/daily/precipitation_sum/0} mm rain. "
-         }
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@path": "/ui/wx/daily/precipitation_sum/0"
-            },
-            "b": 2
-           }
-          },
-          "then": "Rain: balcony plants can skip a watering. ",
-          "else": ""
-         }
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@path": "/ui/wx/daily/temperature_2m_max/0"
-            },
-            "b": 27
-           }
-          },
-          "then": "Hot: check thirsty plants early.",
-          "else": ""
-         }
-        }
-       ]
-      }
-     }
-    }
-   },
-   "/view/now": {
-    "@call": "today",
-    "args": {}
-   }
+   ]
   },
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "set": "/draft/lastWatered",
-     "to": {
+     "op": "add",
+     "path": "/draft/lastWatered",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "set": "/ui/tips",
-     "to": ""
+     "op": "add",
+     "path": "/ui/tips",
+     "value": ""
     },
     {
-     "go": "add"
+     "op": "go",
+     "screen": "add"
     }
    ],
    "save": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -350,12 +461,14 @@
      },
      "then": [
       {
-       "toast": "Name the plant"
+       "op": "toast",
+       "message": "Name the plant"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -365,14 +478,16 @@
        },
        "then": [
         {
-         "set": "/draft/nextWatered",
-         "to": ""
+         "op": "add",
+         "path": "/draft/nextWatered",
+         "value": ""
         }
        ],
        "else": [
         {
-         "set": "/draft/nextWatered",
-         "to": {
+         "op": "add",
+         "path": "/draft/nextWatered",
+         "value": {
           "@call": "addDays",
           "args": {
            "date": {
@@ -419,7 +534,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "or",
         "args": {
          "values": [
@@ -450,14 +566,16 @@
        },
        "then": [
         {
-         "set": "/draft/nextFed",
-         "to": ""
+         "op": "add",
+         "path": "/draft/nextFed",
+         "value": ""
         }
        ],
        "else": [
         {
-         "set": "/draft/nextFed",
-         "to": {
+         "op": "add",
+         "path": "/draft/nextFed",
+         "value": {
           "@call": "addDays",
           "args": {
            "date": {
@@ -504,7 +622,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -514,8 +633,9 @@
        },
        "then": [
         {
-         "set": "/ui/editing",
-         "to": {
+         "op": "add",
+         "path": "/ui/editing",
+         "value": {
           "@call": "concat",
           "args": {
            "values": [
@@ -529,7 +649,8 @@
          }
         },
         {
-         "add": "/plants",
+         "op": "append",
+         "path": "/plants",
          "top": true,
          "item": {
           "id": {
@@ -578,7 +699,8 @@
        ],
        "else": [
         {
-         "patch": "/plants",
+         "op": "merge",
+         "path": "/plants",
          "id": {
           "@path": "/ui/editing"
          },
@@ -626,7 +748,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -651,7 +774,8 @@
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "id": {
            "@call": "formatString",
@@ -679,7 +803,8 @@
        ],
        "else": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "cancel": {
            "@call": "formatString",
@@ -692,7 +817,8 @@
        ]
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -717,7 +843,8 @@
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "id": {
            "@call": "formatString",
@@ -740,7 +867,8 @@
        ],
        "else": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "cancel": {
            "@call": "formatString",
@@ -753,34 +881,41 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Plant saved"
+       "op": "toast",
+       "message": "Plant saved"
       }
      ]
     }
    ],
    "edit": [
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft",
-     "to": {
+     "op": "add",
+     "path": "/draft",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -793,20 +928,23 @@
      }
     },
     {
-     "set": "/draft/room",
-     "to": [
+     "op": "add",
+     "path": "/draft/room",
+     "value": [
       {
        "@path": "/draft/room"
       }
      ]
     },
     {
-     "set": "/ui/tips",
-     "to": ""
+     "op": "add",
+     "path": "/ui/tips",
+     "value": ""
     },
     {
-     "set": "/ui/entry",
-     "to": {
+     "op": "add",
+     "path": "/ui/entry",
+     "value": {
       "kind": [
        "Water"
       ],
@@ -815,12 +953,14 @@
      }
     },
     {
-     "go": "edit"
+     "op": "go",
+     "screen": "edit"
     }
    ],
    "remove": [
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "cancel": {
        "@call": "formatString",
@@ -831,7 +971,8 @@
      }
     },
     {
-     "native": "notify",
+     "op": "native",
+     "name": "notify",
      "args": {
       "cancel": {
        "@call": "formatString",
@@ -842,40 +983,49 @@
      }
     },
     {
-     "remove": "/plants",
+     "op": "remove-item",
+     "path": "/plants",
      "id": {
       "@path": "/ui/editing"
      }
     },
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Plant deleted"
+     "op": "toast",
+     "message": "Plant deleted"
     }
    ],
    "cancel": [
     {
-     "reset": "/draft"
+     "op": "reset",
+     "path": "/draft"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "photo_photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -884,7 +1034,8 @@
    ],
    "water": [
     {
-     "patch": "/plants",
+     "op": "merge",
+     "path": "/plants",
      "id": {
       "@path": "/$event/id"
      },
@@ -940,7 +1091,8 @@
      }
     },
     {
-     "add": "/log",
+     "op": "append",
+     "path": "/log",
      "top": true,
      "item": {
       "plant": {
@@ -959,12 +1111,14 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/$event/remind"
      },
      "then": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "id": {
          "@call": "formatString",
@@ -1033,10 +1187,12 @@
      ]
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "💧 Watered ${/$event/name}"
@@ -1046,7 +1202,8 @@
    ],
    "feed": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -1057,7 +1214,8 @@
      },
      "then": [
       {
-       "patch": "/plants",
+       "op": "merge",
+       "path": "/plants",
        "id": {
         "@path": "/$event/id"
        },
@@ -1113,7 +1271,8 @@
        }
       },
       {
-       "add": "/log",
+       "op": "append",
+       "path": "/log",
        "top": true,
        "item": {
         "plant": {
@@ -1132,12 +1291,14 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/$event/remind"
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "id": {
            "@call": "formatString",
@@ -1201,10 +1362,12 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "🌱 Fed ${/$event/name}"
@@ -1214,7 +1377,8 @@
      ],
      "else": [
       {
-       "patch": "/plants",
+       "op": "merge",
+       "path": "/plants",
        "id": {
         "@path": "/$event/id"
        },
@@ -1227,7 +1391,8 @@
        }
       },
       {
-       "add": "/log",
+       "op": "append",
+       "path": "/log",
        "top": true,
        "item": {
         "plant": {
@@ -1246,12 +1411,14 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@path": "/$event/remind"
        },
        "then": [
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "cancel": {
            "@call": "formatString",
@@ -1264,10 +1431,12 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "🌱 Fed ${/$event/name}"
@@ -1279,7 +1448,8 @@
    ],
    "log_care": [
     {
-     "add": "/log",
+     "op": "append",
+     "path": "/log",
      "top": true,
      "item": {
       "plant": {
@@ -1309,8 +1479,9 @@
      }
     },
     {
-     "set": "/ui/entry",
-     "to": {
+     "op": "add",
+     "path": "/ui/entry",
+     "value": {
       "kind": [
        "Water"
       ],
@@ -1319,15 +1490,18 @@
      }
     },
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": "Added to the timeline"
+     "op": "toast",
+     "message": "Added to the timeline"
     }
    ],
    "entry_photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -1336,7 +1510,8 @@
    ],
    "tips": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1346,16 +1521,19 @@
      },
      "then": [
       {
-       "toast": "Name the plant first"
+       "op": "toast",
+       "message": "Name the plant first"
       }
      ],
      "else": [
       {
-       "set": "/ui/tips",
-       "to": "Asking…"
+       "op": "add",
+       "path": "/ui/tips",
+       "value": "Asking…"
       },
       {
-       "ask": {
+       "op": "ask",
+       "prompt": {
         "@call": "formatString",
         "args": {
          "value": "Care guide for a ${/draft/name} kept indoors (${/draft/room}): light, watering, feeding, humidity and the commonest problems. Plain bullet points, under 120 words."
@@ -1368,11 +1546,13 @@
    ],
    "weather": [
     {
-     "native": "location",
+     "op": "native",
+     "name": "location",
      "into": "/ui/loc"
     },
     {
-     "native": "fetch",
+     "op": "native",
+     "name": "fetch",
      "args": {
       "url": {
        "@call": "formatString",
@@ -1386,7 +1566,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "concat",
       "args": {
@@ -1419,8 +1600,9 @@
    ],
    "all_rooms": [
     {
-     "set": "/ui/room",
-     "to": []
+     "op": "add",
+     "path": "/ui/room",
+     "value": []
     }
    ]
   },
@@ -1438,54 +1620,14 @@
     "value": "/view/s/count"
    }
   ],
-  "lists": {
-   "plants": {
-    "name": "text",
-    "room": "choice",
-    "intervalDays": "number",
-    "lastWatered": "date",
-    "nextWatered": "date",
-    "feedEvery": "number",
-    "lastFed": "date",
-    "nextFed": "date",
-    "remind": "bool",
-    "photo": "image",
-    "notes": "longtext"
-   },
-   "log": {
-    "plant": "text",
-    "name": "text",
-    "kind": "text",
-    "date": "date",
-    "note": "text",
-    "photo": "image"
+  "triggers": {
+   "accepts": {
+    "plants": {
+     "text": "name",
+     "file": "photo"
+    }
    }
-  },
-  "accepts": {
-   "plants": {
-    "text": "name",
-    "file": "photo"
-   }
-  },
-  "settings": [
-   {
-    "label": "season",
-    "type": "choice",
-    "path": "/settings/season",
-    "options": [
-     {
-      "label": "Growing (spring, summer)",
-      "value": "growing"
-     },
-     {
-      "label": "Resting (autumn, winter)",
-      "value": "resting"
-     }
-    ],
-    "default": "growing",
-    "hint": "Plants drink less in autumn and winter. Resting stretches every interval by half from the next watering."
-   }
-  ]
+  }
  },
  "messages": [
   {

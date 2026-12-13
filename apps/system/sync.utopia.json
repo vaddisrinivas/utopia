@@ -1,15 +1,16 @@
 {
+  "spec": "2",
   "name": "Sync",
   "description": "Where your data is: saved on this device, uploaded, waiting or in conflict. What to check when sync stops.",
   "utopia": {
-    "v": 1,
     "id": "sys-sync",
+    "capabilities": ["sync", "nav.go", "sync.check", "sync.copy", "sync.now"],
     "icon": "🔄",
     "actions": {
-      "now": [{"native": "sys.sync.now", "into": "/msg"}],
-      "check": [{"native": "sys.sync.check", "into": "/msg"}],
-      "copy": [{"native": "sys.sync.copy", "into": "/msg"}],
-      "conflicts": [{"native": "sys.sync.conflicts"}]
+      "now": [{"op": "native", "name": "sys.sync.now", "into": "/msg"}],
+      "check": [{"op": "native", "name": "sys.sync.check", "into": "/msg"}],
+      "copy": [{"op": "native", "name": "sys.sync.copy", "into": "/msg"}],
+      "conflicts": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/conflicts"}}]
     }
   },
   "messages": [

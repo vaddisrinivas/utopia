@@ -1,0 +1,67 @@
+{
+  "spec": "2",
+  "name": "Save to…",
+  "description": "What another app shared with Utopia: pick which app keeps it.",
+  "utopia": {
+    "id": "sys-share",
+    "capabilities": ["share", "share.save"],
+    "icon": "📥",
+    "data": {"computed": {"/shown": {"@call": "filter", "args": {"list": {"@path": "/$sys/share/targets"}, "search": {"@path": "/q"}}}}},
+    "actions": {"save": [{"op": "native", "name": "sys.share.save", "args": {"app": {"@path": "/$event/app"}, "key": {"@path": "/$event/key"}}}]}
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"q": ""},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["what", "note", "q", "rows", "none"]},
+          {"id": "what", "component": "Card", "child": "whatCol"},
+          {"id": "whatCol", "component": "Column", "children": ["name", "text", "url", "file"]},
+          {"id": "name", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/share/what/name"}},
+          {"id": "text", "component": "Text", "text": {"@path": "/$sys/share/what/text"}},
+          {"id": "url", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/share/what/url"}},
+          {"id": "file", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/share/what/file"}},
+          {"id": "note", "component": "Column", "children": {"componentId": "noteText", "path": "/$sys/share/note"}},
+          {"id": "noteText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {
+            "id": "q",
+            "component": "TextField",
+            "variant": "shortText",
+            "placeholder": "Which app?",
+            "value": {"@path": "/q"},
+            "@accessibility": {"label": "Which app?"}
+          },
+          {"id": "rows", "component": "Column", "children": {"componentId": "row", "path": "/shown"}},
+          {
+            "id": "row",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "line",
+            "@accessibility": {"label": {"@path": "label"}},
+            "action": {"event": {"name": "save", "context": {"app": {"@path": "app"}, "key": {"@path": "key"}}}}
+          },
+          {"id": "line", "component": "Row", "align": "center", "children": ["tile", "body", "add"]},
+          {
+            "id": "tile",
+            "component": "Avatar",
+            "icon": {"@path": "icon"},
+            "glyph": {"@path": "glyph"},
+            "color": {"@path": "color"},
+            "url": {"@path": "url"},
+            "size": 42,
+            "@accessibility": {"hidden": true}
+          },
+          {"id": "body", "component": "Column", "weight": 1, "children": ["title", "sub"]},
+          {"id": "title", "component": "Text", "text": {"@path": "title"}},
+          {"id": "sub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "add", "component": "Glyph", "name": "add-circle-outline", "size": 24, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "/$sys/share/none"}},
+          {"id": "noneText", "component": "Text", "variant": "caption", "text": "No app has a list to keep this in yet."}
+        ]
+      }
+    }
+  ]
+}

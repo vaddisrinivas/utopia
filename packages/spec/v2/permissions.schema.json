@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.dev/spec/v2/permissions.schema.json",
+  "title": "Utopia permissions (v2)",
+  "description": "What an app may reach. `grants` are W3C Permissions API names where one exists (geolocation, notifications, camera, microphone, accelerometer, bluetooth, nfc, serial, background-sync), Utopia's own otherwise (ai, share, web, contacts, calendar, biometrics, files, flows, sms, health, ...). The rest is what the person is asked at install.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "grants": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "ai",
+          "share",
+          "camera",
+          "geolocation",
+          "notifications",
+          "web",
+          "accelerometer",
+          "microphone",
+          "contacts",
+          "calendar",
+          "biometrics",
+          "files",
+          "nfc",
+          "flows",
+          "sms",
+          "health",
+          "bluetooth",
+          "serial",
+          "background-sync",
+          "ar"
+        ]
+      }
+    },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$"
+      }
+    },
+    "connectors": {
+      "description": "Outside services the app calls with {\"native\":\"connector\"}: one of the person's MCP servers by key (mcp-<name>), or the app's own connector.",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/id"
+          },
+          {
+            "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/connector"
+          }
+        ]
+      }
+    },
+    "reads": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$"
+      }
+    },
+    "writes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$"
+      }
+    }
+  }
+}

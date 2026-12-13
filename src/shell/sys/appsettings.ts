@@ -1,0 +1,105 @@
+// An app's settings page, /app/<id>/settings (ADR 0029): everything about one app in one place, for the route's app (`?id`). The screen is apps/system/appsettings.utopia.json;
+// this is what it reads (its options, permissions, background runs, data, about) and the few ops it runs. It never changes a shell setting.
+import { runHeadless } from "../../../packages/runner/headless";
+import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
+import { sendFile } from "../../../packages/native/files";
+import { toast } from "../../renderer/ui";
+import { isShut, unlock } from "../../utopia/applock";
+import { hidden } from "../../utopia/bundle";
+import { optionValue, setOption, choices } from "../../utopia/appsettings";
+import { allowApp, appPrivacy, appsFor, connCalls, forgetCalls, myRelay } from "../../utopia/connectors";
+import { csvLists, csvName, exportCsv } from "../../utopia/csv";
+import { library } from "../../utopia/device";
+import { failuresOf, unhealthy } from "../../utopia/log";
+import { callable, linksOn, setLinks } from "../../utopia/runlink";
+import { links, nameOf, perms, switchable, usedThisWeek } from "../../utopia/perms";
+import { optionsOf, schedules } from "../../utopia/package";
+import app from "../../../apps/system/appsettings.utopia.json";
+import { asked, publisher } from "../Consent";
+import { ops, provide, system } from "../capabilities";
+import { lang, t } from "../strings";
+import { forget, localize, nm, translateApp, translations, w } from "../strings/localize";
+import { tell } from "../undo";
+import { tile } from "./kit";
+import { STATE } from "./sync";
+import "./collection";
+import "./ways";
+import "./people";
+import "./shared";
+
+const one = <T>(on: unknown, x: T) => (on ? [x] : []);
+const time = (at: number) => new Date(at).toLocaleString();
+const sw = (what: string, key: string, title: string, on: boolean, sub?: string) => ({ what, key, title, sub: sub ?? "", on });
+
+provide("appsettings", "The route's app (`?id`) as one settings page: its own options, permissions and who may use it, background runs, data, about", (p = {}) => {
+  const id = p.id ?? "", pkg = library.get(id);
+  if (!pkg) return { missing: [{}], locked: [], page: [] };
+  if (isShut(id)) return { missing: [], locked: [{ name: nm(pkg), ...tile(pkg) }], page: [] };
+  const name = nm(pkg), mine = localize(pkg), u = pkg.utopia, ask = asked(pkg), granted = library.granted(id), week = perms.week(id);
+  const calls = appPrivacy(id, week, connCalls(), null).calls.slice(0, 8), accounts = [...new Set(calls.map((x) => x.account))], used = usedThisWeek(id), opens = library.opensIn(id, 7);
+  const fields = optionsOf(mine).map((f) => {
+    const now = optionValue(mine, id, f), hint = [f.hint, f.type === "number" && f.min !== undefined && f.max !== undefined ? `${f.min}–${f.max}${f.unit ? ` ${f.unit}` : ""}` : f.unit].filter(Boolean).join(" · ");
+    return { path: f.path, label: f.label, sub: hint, type: f.type === "switch" || f.type === "choice" ? f.type : "text", on: now === true, value: String(now ?? ""), choices: choices(f).map((o) => ({ ...o, path: f.path, variant: now === o.value ? "primary" : "default" })) };
+  });
+  const timed = schedules(pkg), st = library.dataState(id), open = library.conflicts().filter((x) => !x.done && x.app === id).length, by = publisher(pkg);
+  const readers = library.all().filter((a) => a.utopia.id !== id && (u.shares ?? []).some((k) => (a.utopia.uses ?? []).includes(`${id}/${k}`)));
+  return {
+    missing: [], locked: [],
+    page: [{
+      id, name, description: pkg.description ? w(pkg.description) : "", ...tile(pkg),
+      switchOpts: fields.filter((f) => f.type === "switch"), choiceOpts: fields.filter((f) => f.type === "choice"), textOpts: fields.filter((f) => f.type === "text"), options: one(fields.length, {}),
+      switches: [
+        ...one(ask.length, sw("grant", "", granted ? w("Allowed to use everything it asks for") : w("Not allowed yet"), granted, ask.map((l) => `• ${l}`).join("\n") + (granted ? "" : `\n${w("It asks when you open it.")}`))),
+        ...switchable(u.permissions ?? []).map((p) => sw("perm", p, w("{name} can use {p2}", { name, p2: nameOf(p) }), !perms.isDenied(id, p), week[p] ? w("Used {n} times this week", { n: week[p] }) : "")),
+        ...(u.uses ?? []).map((x) => { const [src, key] = x.split("/"); return sw("read", x, w("Reads {app} › {key}", { app: nm(library.get(src), src), key }), !links.isOff(id, x), w("another app's data")); }),
+        sw("flows", "", w("Workflows can use {name}", { name }), library.flows(id), w("Rules in Workflows may read its new items and add items to it")),
+        ...one(callable([pkg]).length, sw("links", "", w("Links can run {name}'s actions", { name }), linksOn(id), w("A link may run its actions without opening it"))),
+        ...accounts.map((key) => sw("acct", key, w("{name} can use {key}", { name, key }), appsFor(key).includes(id), w("An outside account it called this week"))),
+      ],
+      readers: readers.map((a) => ({ to: `/app/${a.utopia.id}/settings`, title: w("{name} may read this app's data", { name: nm(a) }), sub: w("Change it in {name}'s settings", { name: nm(a) }) })),
+      calls: calls.map((x) => ({ title: `${x.account} · ${x.op}`, sub: `${x.ok ? "ok" : "failed"} · ${time(x.at)}` })),
+      clearCalls: one(calls.length, {}),
+      week: one(used || opens.opens, { title: w("This week"), sub: [used, opens.opens ? w("Opened {n} times on {d} days", { n: opens.opens, d: opens.days }) : ""].filter(Boolean).join(" · ") }),
+      bg: one(timed.length || (u.permissions ?? []).includes("notify"), { runs: [...timed.map((s) => ({ text: scheduleText(s) })), ...one(timed.length, { text: whileOpen() })], reminders: one((u.permissions ?? []).includes("notify"), {}) }),
+      sync: `${STATE[st.state].label()}${st.pending ? ` · ${st.pending}` : ""}${st.state === "device" ? ` · ${w("Sync is a setting for your whole library: Settings → Sync")}` : ""}`,
+      conflicts: one(open, { title: w("Conflicts ({n})", { n: open }), to: `/conflicts?app=${id}` }),
+      exports: csvLists(pkg, library.data(id)).map((l) => ({ list: l, label: `${w("Export a list as CSV")}: ${l}`, importLabel: `${w("Import CSV")}: ${l}` })),
+      publisher: by.text, verified: by.ok ? "verified-user" : "gpp-maybe",
+      translate: one(lang() !== "en", {}), original: one(Object.keys(translations(id)).length, {}),
+      remix: one(!hidden("create"), { to: `/create?base=${id}` }),
+      repair: one(unhealthy(id), { to: `/create?base=${id}&fix=${encodeURIComponent([...new Set(failuresOf(id).map((e) => e.msg))].join("\n"))}` }),
+      about: [["Why: {text}", u.about?.purpose], ["Done when: {text}", u.about?.doneWhen], ["Not for: {text}", u.about?.nonGoals?.join("; ")], ["It assumes: {text}", u.about?.assumptions?.join("; ")]].flatMap(([s, text]) => (text ? [{ text: w(s as string, { text }) }] : [])),
+    }],
+  };
+});
+const idOf = (p?: Record<string, string>) => p?.id ?? "";
+ops("appsettings", {
+  toggle: ["Switch one thing for the route's app: what is grant, perm, read, flows, links or acct (an outside account), `key` says which", "what:string key?:string on:boolean", (a, p) => {
+    const id = idOf(p), key = String(a.key ?? ""), on = !!a.on;
+    ({ grant: () => (on ? library.grant(id) : library.revoke(id)), perm: () => perms.allow(id, key, on), read: () => links.set(id, key, on), flows: () => library.setFlows(id, on), links: () => setLinks(id, on), acct: () => allowApp(key, id, on) } as Record<string, () => unknown>)[String(a.what)]?.();
+  }],
+  option: ["Set one of the app's own options (a switch, a choice or a typed value)", "path:string v:any", (a, p) => {
+    const id = idOf(p), mine = localize(library.get(id)!), f = optionsOf(mine).find((x) => x.path === a.path);
+    if (!f) return;
+    if (!setOption(mine, id, f, a.v)) throw new Error(w("That isn't a value this option takes."));
+    tell();
+    if (f.run) void runHeadless(id, f.run).then((r) => r.ok || toast(r.text));
+  }],
+  clearCalls: ["Clear the route's app's call log", "", (_a, p) => (forgetCalls(idOf(p)), tell())],
+  unlock: ["Unlock the route's app, which is locked", "", async (_a, p) => { if (!(await unlock(idOf(p), library.get(idOf(p))?.name ?? ""))) throw new Error(w("It didn't open: try again.")); }],
+  translate: ["Translate the route's app into Utopia's language with your AI", "", async (_a, p) => {
+    const pkg = library.get(idOf(p))!, ai = library.ai(), name = nm(pkg);
+    if (!ai) return toast(t("translate.noAI"));
+    toast(t("translate.busy", { app: name }));
+    try { toast(t("translate.done", { app: name, n: await translateApp(ai, pkg) })); tell(); } catch (e) { toast(t("translate.failed", { app: name, msg: (e as Error).message })); }
+  }],
+  original: ["Show the route's app in its original language again", "", (_a, p) => (forget(idOf(p)), tell())],
+});
+ops("library", {
+  export: ["Export one of an app's lists as a CSV file", "id:string list:string", async (a) => {
+    const pkg = library.get(String(a.id))!;
+    await sendFile(csvName(pkg, String(a.list)), exportCsv(pkg, library.data(pkg.utopia.id), String(a.list)), "text/csv");
+    toast(w("Exported {l}", { l: String(a.list) }));
+  }],
+});
+export const appsettings = system("appsettings", app, () => ({ relay: myRelay() })); // the relay field starts on yours

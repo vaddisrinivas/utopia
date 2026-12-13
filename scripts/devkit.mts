@@ -11,6 +11,7 @@ import { getAt, parsePointer } from "../src/a2ui/pointer";
 import { A2UI_VERSION, type JsonObject } from "../src/a2ui/types";
 import { CAPABILITIES, check, LEVEL, lacking, lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
 import { parseText } from "../src/utopia/yaml";
+import { majorOf, v2to1 } from "../packages/spec/src/v1to2";
 import { AppRuntime } from "../src/utopia/runtime";
 
 export type RunStep = string | { action: string; event?: Record<string, unknown> };
@@ -21,6 +22,8 @@ export type WithCases = { examples?: AppExample[]; tests?: AppTest[] };
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const stable = (v: unknown): string => JSON.stringify(v, (_k, x) => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
 const equal = (a: unknown, b: unknown) => stable(a) === stable(b);
+/** An app file (spec 2) as the runtime holds it; what is already compiled passes through. */
+const compiled = <T,>(x: T): T => (isObj(x) && majorOf(x) === "2" ? (v2to1(x) as T) : x);
 
 /** Parse an app file (JSON, or YAML for `.utopia.yaml`); throws with a readable message if it isn't either. */
 export function loadApp(file: string): unknown {
@@ -35,8 +38,8 @@ export function loadApp(file: string): unknown {
 export function validate(input: unknown, appsDir = "apps"): { errors: string[]; warnings: string[] } {
   const errors = check(input);
   if (errors.length) return { errors, warnings: [] };
-  const p = input as UtopiaPackage;
-  const provider = (id: string) => { const f = [appsDir, "games"].map((d) => `${d}/${id}.utopia.json`).find((x) => existsSync(x)); return f ? (JSON.parse(readFileSync(f, "utf8")) as UtopiaPackage) : undefined; }; // an app may read a game's list too
+  const p = compiled(input as UtopiaPackage);
+  const provider = (id: string) => { const f = [appsDir, "games"].map((d) => `${d}/${id}.utopia.json`).find((x) => existsSync(x)); return f ? compiled(JSON.parse(readFileSync(f, "utf8")) as UtopiaPackage) : undefined; }; // an app may read a game's list too
   return { errors, warnings: lint(p, provider) };
 }
 
@@ -49,7 +52,8 @@ const dispatch = (rt: AppRuntime, step: RunStep) => {
 };
 
 /** Open each example and run each test against a headless AppRuntime. Never evaluates app data as code. */
-export async function runCases(pkg: UtopiaPackage & WithCases): Promise<{ results: CaseResult[]; failed: boolean }> {
+export async function runCases(file: UtopiaPackage & WithCases): Promise<{ results: CaseResult[]; failed: boolean }> {
+  const pkg = compiled(file);
   const results: CaseResult[] = [];
   const examples = Array.isArray(pkg.examples) ? pkg.examples : [];
   const tests = Array.isArray(pkg.tests) ? pkg.tests : [];
@@ -75,7 +79,7 @@ export async function runCases(pkg: UtopiaPackage & WithCases): Promise<{ result
 
 /** The app file format stamp: the level this Utopia speaks (LEVEL) and what the app itself asks for. */
 export function formatVersion(input: unknown) {
-  const p = isObj(input) && isObj((input as UtopiaPackage).utopia) ? (input as UtopiaPackage) : undefined;
+  const p = isObj(input) && isObj((input as UtopiaPackage).utopia) ? compiled(input as UtopiaPackage) : undefined;
   return {
     format: "utopia-v1", // packages/spec/utopia-v1.schema.json ($id https://utopia.dev/spec/utopia-v1.schema.json)
     level: LEVEL, // the format level this Utopia speaks; an app's utopia.needs must be ≤ this to install

@@ -1,0 +1,52 @@
+{
+  "spec": "2",
+  "name": "Game",
+  "description": "A game's permission screen: who made it, whether it is reviewed, and what it would like to do. The game itself runs in a sealed frame.",
+  "utopia": {
+    "id": "sys-game",
+    "capabilities": ["game", "game.go", "game.remove"],
+    "icon": "🎮",
+    "actions": {"start": [{"op": "native", "name": "sys.game.go"}], "remove": [{"op": "native", "name": "sys.game.remove"}]}
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Page", "children": ["wait", "entry"]},
+          {"id": "wait", "component": "Column", "children": {"componentId": "waitText", "path": "/$sys/game/wait"}},
+          {"id": "waitText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "entry", "component": "Column", "children": {"componentId": "body", "path": "/$sys/game/entry"}},
+          {"id": "body", "component": "Column", "children": ["about", "needs", "bad", "go", "remove"]},
+          {"id": "about", "component": "Card", "child": "aboutBody"},
+          {"id": "aboutBody", "component": "Column", "children": ["name", "reviewed", "unreviewed", "description", "by", "repo"]},
+          {"id": "name", "component": "Text", "variant": "h3", "text": {"@path": "name"}},
+          {"id": "reviewed", "component": "Column", "children": {"componentId": "ok", "path": "reviewed"}},
+          {"id": "ok", "component": "Text", "text": {"@path": "text"}},
+          {"id": "unreviewed", "component": "Column", "children": {"componentId": "no", "path": "unreviewed"}},
+          {"id": "no", "component": "Text", "text": {"@path": "text"}},
+          {"id": "description", "component": "Text", "variant": "caption", "text": {"@path": "description"}},
+          {"id": "by", "component": "Text", "variant": "caption", "text": {"@path": "by"}},
+          {"id": "repo", "component": "Text", "variant": "caption", "text": {"@path": "repo"}},
+          {"id": "needs", "component": "Card", "child": "needsBody"},
+          {"id": "needsBody", "component": "Column", "children": ["needsHead", "asks", "warn"]},
+          {"id": "needsHead", "component": "Text", "text": "It would like to"},
+          {"id": "asks", "component": "Column", "children": {"componentId": "ask", "path": "asks"}},
+          {"id": "ask", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "warn", "component": "Column", "children": {"componentId": "warnText", "path": "warn"}},
+          {"id": "warnText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "bad", "component": "Column", "children": {"componentId": "badText", "path": "/$sys/game/bad"}},
+          {"id": "badText", "component": "Text", "color": "bad", "text": {"@path": "text"}},
+          {"id": "go", "component": "Button", "variant": "primary", "child": "goText", "action": {"event": {"name": "start"}}},
+          {"id": "goText", "component": "Text", "text": {"@path": "play"}},
+          {"id": "remove", "component": "Column", "children": {"componentId": "removeBtn", "path": "remove"}},
+          {"id": "removeBtn", "component": "Button", "variant": "danger", "child": "removeText", "action": {"event": {"name": "remove"}}},
+          {"id": "removeText", "component": "Text", "text": "Remove (keeps your saves and scores)"}
+        ]
+      }
+    }
+  ]
+}

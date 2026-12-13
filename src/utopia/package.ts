@@ -11,6 +11,7 @@ import { missing, modelOf, modelProblems, problems, flat } from "./model";
 import { knownType, TYPE_IDS, typeAccepts, typeShape } from "./types";
 import { contributesProblems, pointersOf } from "./contributes";
 import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM, SETTING_TYPES, type SettingField } from "../../packages/spec/src/format";
+import { majorOf, v2to1 } from "../../packages/spec/src/v1to2";
 import "../../packages/native/catalog";
 import { NATIVE as NATIVES } from "../../packages/native/registry";
 export { type Op, type UtopiaMeta, CATEGORIES, type Category, categoryOf, EXTRA_CATEGORIES, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY,  CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, type Repeat, repeatOf, SCREEN, needsScreen, scheduleOf, schedules, connectorAsks, type SettingField } from "../../packages/spec/src/format";
@@ -135,24 +136,37 @@ export function acceptsOf(p: UtopiaPackage | null | undefined, key: string): Acc
 
 /** Parse + statically check a package. Throws with every problem found, so the AI can repair in one go. */
 /** `system`: one of Utopia's own apps (apps/system), the only packages that may use `sys.*` natives and read /$sys. */
-export function parsePackage(input: unknown, system = false): UtopiaPackage {
-  const problems = check(input, system);
+export function parsePackage(input: unknown, system = false, v1 = false): UtopiaPackage {
+  const problems = check(input, system, v1);
   if (problems.length) throw new Error(problems.slice(0, 20).join("\n"));
-  return input as UtopiaPackage;
+  return upgrade(input) as UtopiaPackage;
 }
+/** Spec 2 is the only source format (ADR 0037). The runtime compiles it to its internal v1 shape; a v2 file is converted when loaded (packages/spec/src/v1to2.ts). */
+export const upgrade = (input: unknown): unknown => (isObj(input) && majorOf(input) === "2" ? v2to1(input) : input);
 
 const DEPTH = 64;
 const deeper = (v: unknown, n = 0): boolean => n > DEPTH || (!!v && typeof v === "object" && Object.values(v).some((x) => deeper(x, n + 1)));
 
 /** The `wants` of the package being checked (check runs to the end without awaiting, so one shared list is safe). */
 let wantedNow: unknown[] = [];
-export function check(input: unknown, system = false): string[] {
-  try { return checkAll(input, system); } catch (e) { return [`the file is malformed (${e instanceof Error ? e.message : "unreadable"}): a crafted file must be refused, not crash`]; } // fuzzed: a value of the wrong type in a place no rule names (permissions as an object, a key called toString) used to throw out of check()
+export function check(input: unknown, system = false, v1 = false): string[] {
+  try { return checkAll(input, system, v1); } catch (e) { return [`the file is malformed (${e instanceof Error ? e.message : "unreadable"}): a crafted file must be refused, not crash`]; } // fuzzed: a value of the wrong type in a place no rule names (permissions as an object, a key called toString) used to throw out of check()
 }
-function checkAll(input: unknown, system: boolean): string[] {
+/** `utopia.capabilities` (ADR 0036): system apps only; every `sys.<name>` native and `/$sys/<name>` read must be listed. Which names exist is the shell registry's to say (src/shell/capabilities.ts). */
+function capabilityProblems(c: unknown, p: UtopiaPackage, system: boolean): string[] {
+  if (!system) return ["capabilities is only for Utopia's own apps"];
+  if (!Array.isArray(c) || !c.every((x) => typeof x === "string")) return ["capabilities: a list of capability names"];
+  const text = JSON.stringify(p.messages) + JSON.stringify(p.utopia.actions ?? {}) + JSON.stringify(p.utopia.computed ?? {});
+  const used = new Set([...text.matchAll(/"native":\s*"sys\.([^"]+)"/g), ...text.matchAll(/\/\$sys\/([A-Za-z.]+)/g)].map((m) => m[1]));
+  return [...used].filter((n) => !c.includes(n)).map((n) => `capabilities: "${n}" is used but not listed`);
+}
+/** `v1`: internal only, for code that builds an app in the runtime's own (v1) shape in memory; no file or import ever passes it. */
+function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   const out: string[] = [];
-  if (!isObj(input)) return ["package must be a JSON object"];
-  const p = input as UtopiaPackage;
+  if (!isObj(file)) return ["package must be a JSON object"];
+  if (majorOf(file) === "1" && !v1) return ["This app is an old format (spec 1): get it again from Discover"];
+  if (!["1", "2"].includes(majorOf(file))) return [`This app is spec ${JSON.stringify(file.spec)}: update Utopia to open it (this one reads spec 2)`];
+  const p = upgrade(file) as UtopiaPackage;
   if (typeof p.name !== "string" || !p.name) out.push("name is required");
   if (typeof p.description !== "string") out.push("description is required");
   if (isObj(p.utopia) && typeof p.utopia.needs === "number" && Number.isInteger(p.utopia.needs) && p.utopia.needs > LEVEL) return ["This app needs a newer Utopia"];
@@ -162,6 +176,7 @@ function checkAll(input: unknown, system: boolean): string[] {
     out.push('utopia must be {"v":1,"id":"kebab-id",...}');
   else if (p.utopia.id === "utopia") out.push('id "utopia" is Utopia\'s own (its system apps run as it); pick another'); // reserved: never installed, imported, synced or restored
   if (isObj(p.utopia) && p.utopia.about !== undefined) out.push(...aboutProblems(p.utopia.about));
+  if (isObj(p.utopia) && p.utopia.capabilities !== undefined) out.push(...capabilityProblems(p.utopia.capabilities, p, system));
   if (!Array.isArray(p.messages) || !p.messages.length) return [...out, "messages must be a non-empty A2UI message list"];
   if (out.length) return out;
   if (deeper(p)) return [`the file is nested more than ${DEPTH} levels deep`]; // fuzzed: 5,000 levels passed check() and then overflowed the stack in rev() and signing
@@ -424,7 +439,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
   (Array.isArray(p.utopia.schedule) ? p.utopia.schedule : []).forEach((s: unknown) => isObj(s) && events.add(s.run)); // a schedule triggers its run
   (Array.isArray(p.utopia.settings) ? p.utopia.settings : []).forEach((f: unknown) => isObj(f) && events.add(f.run)); // so does a changed option
   JSON.stringify(p.utopia.actions, (_, v) => (isObj(v) && typeof v.call === "string" && events.add(v.call), v)); // an action another calls is triggered
-  Object.keys(p.utopia).forEach((k) => KEYS.utopia.includes(k) || isExtensionKey(k) || out.push(`utopia: unknown key "${k}"; ${suggest(k, KEYS.utopia)}${nearest(k, KEYS.utopia) ? "" : `; a key of your own is named x-<you>-${k} or com.example.${k}`}`));
+  Object.keys(p.utopia).forEach((k) => KEYS.utopia.includes(k) || k === "capabilities" || isExtensionKey(k) || out.push(`utopia: unknown key "${k}"; ${suggest(k, KEYS.utopia)}${nearest(k, KEYS.utopia) ? "" : `; a key of your own is named x-<you>-${k} or com.example.${k}`}`));
   const walk = (ops: Op[], at: string, migration = false): void => ops.forEach((op, i) => {
     if (!isObj(op)) return; // check() names it (a migration's: below)
     const kind = OPS.find((k) => k in op);

@@ -1,5 +1,6 @@
 // The flagship Notes app (ADR 0027 row 1), driven through its own actions: capture, templates, search and filters, the Trash, the checklist,
 // books and highlights, and the data it absorbs from the older Notes, Quick Pad and Book Notes. All data is made up.
+import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "../src/utopia/runtime";
@@ -7,7 +8,7 @@ import { lint, type UtopiaPackage } from "../src/utopia/package";
 import type { JsonObject } from "../src/a2ui/types";
 
 type Row = Record<string, unknown>;
-const load = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")) as UtopiaPackage;
+const load = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const notes = load("notes");
 
 function open(saved?: JsonObject, linked?: JsonObject) {

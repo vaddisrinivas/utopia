@@ -6,6 +6,7 @@ import { library } from "./device";
 import { initialData, shapeOf, type UtopiaPackage } from "./package";
 import { TYPES, typeOfList } from "./types";
 import { link } from "../brand";
+import { nearby } from "./embed";
 import MiniSearch from "minisearch";
 import { isGameApp } from "../games/entry";
 
@@ -139,5 +140,6 @@ const appsFor = (apps: UtopiaPackage[]) => {
 /** Apps found by what they say about themselves: name, description, purpose, "done when", category (so "reimbursements" finds the expense app). Partial words and small typos too; best first. */
 export function searchApps(apps: UtopiaPackage[], q: string, max = 8): UtopiaPackage[] {
   if (!q.trim()) return [];
-  return appsFor(apps).search(q).slice(0, max).map((r) => apps[r.id as number]);
+  const hits = appsFor(apps).search(q).slice(0, max).map((r) => apps[r.id as number]);
+  return [...new Set([...hits, ...nearby(q, apps, (a) => `${a.name}. ${a.description ?? ""}`, max)])].slice(0, max); // by meaning too, once the embed tool is there
 }

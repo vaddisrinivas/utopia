@@ -1,0 +1,27 @@
+{
+  "spec": "2",
+  "name": "Driving",
+  "description": "What stands where Utopia was while the car says no (ADR 0035): plain words, no button.",
+  "utopia": {"id": "sys-car", "capabilities": ["car"], "icon": "🚗"},
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "align": "center", "justify": "center", "@accessibility": {"live": "assertive"}, "children": ["title", "note"]},
+          {"id": "title", "component": "Text", "variant": "h3", "align": "center", "text": "Locked while the car is moving"},
+          {
+            "id": "note",
+            "component": "Text",
+            "variant": "caption",
+            "align": "center",
+            "text": "Park to play games and use your apps. Music and messages still work through the car's own screens."
+          }
+        ]
+      }
+    }
+  ]
+}

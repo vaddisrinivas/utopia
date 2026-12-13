@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { flowRuns, heldFlows, revokeFlow, testFlow, type Flow } from "../../../packages/runner/flows";
 import { approve, held, reviewLines, standing } from "../../../packages/runner/guard";
 import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
@@ -8,7 +7,8 @@ import { schedules } from "../../utopia/package";
 import { links } from "../../utopia/perms";
 import { callable, linksOn } from "../../utopia/runlink";
 import app from "../../../apps/system/flows.utopia.json";
-import { tile, type Sys } from "./kit";
+import { tile } from "./kit";
+import { ops, provide, system } from "../capabilities";
 
 import { w, nm } from "../strings/localize";
 import { locale } from "../strings";
@@ -17,9 +17,7 @@ const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const rules = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter((f) => f && typeof f === "object");
 
 /** `/data`: where your data flows (what each app shares, reads from others, and whether workflows and links may use it), your workflow rules with a dry-run Test each, your apps' schedules, and the last runs. */
-export const flows: Sys = {
-  app,
-  state: () => {
+provide("flows", "What each app shares and reads, your workflow rules with their dry runs, apps' schedules and the last runs", () => {
     const runs = flowRuns().slice(0, 20), timed = library.all().flatMap((a) => schedules(a).map((s) => ({ id: a.utopia.id, name: nm(a), sub: scheduleText(s) })));
     return {
       apps: library.all().map((a) => { // a summary; each row opens the app's page, where workflows, reads and links are switched (ADR 0029)
@@ -37,18 +35,16 @@ export const flows: Sys = {
       runs: runs.map((r) => ({ title: `${r.ok ? "" : "Failed · "}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: [`${r.text} · ${new Date(r.at).toLocaleString(locale())}${r.by ? ` · ${w("started by: {by}", { by: r.by })}` : ""}`, summary(r.trace)].filter(Boolean).join("\n"), failed: one(!r.ok, {}) })),
       noRuns: one(!runs.length, {}), anyRuns: one(runs.length, {}),
     };
-  },
-  ops: {
-    publish: () => router.push("/publish"),
-    open: (a) => router.push(`/app/${String(a.id)}/settings?section=${String(a.section || "permissions")}` as never),
-    test: (a) => {
+});
+ops("flows", {
+  test: ["Dry-run a workflow rule; the result shows under it", "id:string", (a) => {
       const f = rules().find((r) => r.id === a.id);
       if (!f) return;
       const r = testFlow(f);
       tried[f.id] = r.ok ? r.text : `Would fail: ${r.text}`;
-    },
-    approve: (a) => { const f = heldFlows().find((r) => r.id === a.id); if (f) approve(f as never, true); },
-    revoke: (a) => revokeFlow(String(a.id)),
-    refresh: () => undefined, // every op reads /$sys again
-  },
-};
+  }],
+  approve: ["Approve a held workflow", "id:string", (a) => { const f = heldFlows().find((r) => r.id === a.id); if (f) approve(f as never, true); }],
+  revoke: ["Revoke a workflow", "id:string", (a) => revokeFlow(String(a.id))],
+  refresh: ["Read everything again", "", () => undefined],
+});
+export const flows = system("flows", app);

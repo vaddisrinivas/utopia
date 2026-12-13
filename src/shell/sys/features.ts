@@ -4,7 +4,7 @@ import { GEOFENCE_TASK } from "../../../packages/native/geofence";
 import { library, native, registerPush } from "../../utopia/device";
 import { link } from "../../brand";
 import app from "../../../apps/system/features.utopia.json";
-import type { Sys } from "./kit";
+import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 const web = Platform.OS === "web", ios = Platform.OS === "ios";
@@ -56,28 +56,25 @@ const english = (shown: unknown) => GROUPS.flatMap((g) => g.rows).find((r) => w(
 const one = (text?: string) => (text ? [{ text, tone: text.startsWith("✗") ? "bad" : "" }] : []); // a failure reads red, as before
 
 /** Settings › Phone features: every phone capability apps can use, grouped, each tried for real with Test; a ✗ says what to change. */
-export const features: Sys = {
-  app,
-  warm: () => void (Object.keys(res).forEach((k) => delete res[k]), (play = "")),
-  state: () => ({
-    groups: GROUPS.map((g) => ({
-      title: w(g.title),
-      rows: g.rows.map((x) => ({ label: w(x.label), icon: x.icon, note: one(((ios && x.noteIos) || x.note) && w((ios && x.noteIos) || x.note || "")), result: one(res[x.label]), play: x.kind === "record" && play ? [{}] : [] })),
-    })),
-  }),
-  ops: {
-    busy: (a) => void (res[english(a.label)] = "…"),
-    test: async (a) => {
-      const x = GROUPS.flatMap((g) => g.rows).find((r) => r.label === english(a.label));
-      if (!x) return;
-      try {
-        const v = RUN[x.label] ? await RUN[x.label]() : await native(x.kind!, x.kind === "addEvent" ? { ...(x.args as object), at: new Date(Date.now() + 36e5).toISOString() } : x.args);
-        res[x.label] = v === undefined && /^(pick|scan|addEvent|smsCode)/.test(x.kind ?? "") ? "Cancelled" : `✓ ${show(v)}`;
-        if (x.kind === "record" && typeof v === "string" && v !== "recording") play = v;
-      } catch (e) {
-        res[x.label] = `✗ ${(e as Error).message}`;
-      }
-    },
-    play: () => native("play", play),
-  },
-};
+provide("features", "Phone capabilities grouped, each with its note and the result of its last test", () => ({
+  groups: GROUPS.map((g) => ({
+    title: w(g.title),
+    rows: g.rows.map((x) => ({ label: w(x.label), icon: x.icon, note: one(((ios && x.noteIos) || x.note) && w((ios && x.noteIos) || x.note || "")), result: one(res[x.label]), play: x.kind === "record" && play ? [{}] : [] })),
+  })),
+}), { warm: () => void (Object.keys(res).forEach((k) => delete res[k]), (play = "")) });
+ops("features", {
+  busy: ["Mark a row as running", "label:string", (a) => void (res[english(a.label)] = "…")],
+  test: ["Try one phone feature for real; the result shows on its row", "label:string", async (a) => {
+    const x = GROUPS.flatMap((g) => g.rows).find((r) => r.label === english(a.label));
+    if (!x) return;
+    try {
+      const v = RUN[x.label] ? await RUN[x.label]() : await native(x.kind!, x.kind === "addEvent" ? { ...(x.args as object), at: new Date(Date.now() + 36e5).toISOString() } : x.args);
+      res[x.label] = v === undefined && /^(pick|scan|addEvent|smsCode)/.test(x.kind ?? "") ? "Cancelled" : `✓ ${show(v)}`;
+      if (x.kind === "record" && typeof v === "string" && v !== "recording") play = v;
+    } catch (e) {
+      res[x.label] = `✗ ${(e as Error).message}`;
+    }
+  }],
+  play: ["Play the last recorded voice note", "", () => native("play", play)],
+});
+export const features = system("features", app);

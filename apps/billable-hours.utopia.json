@@ -1,20 +1,1090 @@
 {
+ "spec": "2",
  "name": "Billable Hours",
  "description": "Timer and time log per client and project, with rates and budgets; turn unbilled hours and expenses into invoices.",
  "utopia": {
-  "v": 1,
   "id": "billable-hours",
   "icon": "⏱️",
   "color": "#1f7a8c",
   "category": "Work",
-  "permissions": [
-   "share",
-   "notify",
-   "camera"
-  ],
-  "shares": [
-   "entries"
-  ],
+  "permissions": {
+   "grants": [
+    "share",
+    "notifications",
+    "camera"
+   ]
+  },
+  "data": {
+   "shares": [
+    "entries"
+   ],
+   "computed": {
+    "/view/s/owed": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/invoices"
+          },
+          "where": {
+           "kind": "Invoice",
+           "currency": {
+            "@path": "/view/def"
+           },
+           "status": "Unpaid"
+          }
+         }
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/paid": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/invoices"
+          },
+          "where": {
+           "kind": "Invoice",
+           "currency": {
+            "@path": "/view/def"
+           },
+           "status": "Paid"
+          }
+         }
+        },
+        "field": "amount"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/billed": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/view/s/owed"
+        },
+        "b": {
+         "@path": "/view/s/paid"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/overdue": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/invoices"
+      },
+      "where": {
+       "kind": "Invoice",
+       "status": "Unpaid"
+      },
+      "below": {
+       "due": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     }
+    },
+    "/view/s/week": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/entries"
+          },
+          "above": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -7
+            }
+           }
+          }
+         }
+        },
+        "field": "hours"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/s/unbilled": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/entries"
+          },
+          "where": {
+           "invoiced": false
+          }
+         }
+        },
+        "field": "hours"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/invoices"
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "kind": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/f"
+               }
+              }
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/f"
+                 }
+                }
+               },
+               "b": "Estimate"
+              }
+             },
+             "then": "Estimate",
+             "else": "Invoice"
+            }
+           }
+          }
+         },
+         "status": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/f"
+               }
+              }
+             },
+             "b": "Paid"
+            }
+           },
+           "then": "Paid",
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/f"
+                 }
+                }
+               }
+              }
+             },
+             "then": "",
+             "else": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@call": "first",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/f"
+                   }
+                  }
+                 },
+                 "b": "Estimate"
+                }
+               },
+               "then": "",
+               "else": "Unpaid"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "below": {
+         "due": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/f"
+               }
+              }
+             },
+             "b": "Overdue"
+            }
+           },
+           "then": {
+            "@call": "today",
+            "args": {}
+           },
+           "else": null
+          }
+         }
+        }
+       }
+      },
+      "by": "num",
+      "desc": true
+     }
+    },
+    "/view/time": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/entries"
+        },
+        "search": {
+         "@path": "/ui/tq"
+        },
+        "where": {
+         "invoiced": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/tf"
+               }
+              }
+             },
+             "b": "u"
+            }
+           },
+           "then": false,
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/tf"
+                 }
+                }
+               },
+               "b": "i"
+              }
+             },
+             "then": true,
+             "else": ""
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "by": "date",
+      "desc": true
+     }
+    },
+    "/view/costs": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/expenses"
+      },
+      "by": "date",
+      "desc": true
+     }
+    },
+    "/view/run": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "/timer/on"
+      },
+      "then": [
+       {
+        "id": "t"
+       }
+      ],
+      "else": []
+     }
+    },
+    "/view/def": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/settings/currency"
+          }
+         }
+        }
+       }
+      },
+      "then": "USD",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/settings/currency"
+        }
+       }
+      }
+     }
+    },
+    "/view/inv/cur": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/inv/currency"
+          }
+         }
+        }
+       }
+      },
+      "then": {
+       "@path": "/view/def"
+      },
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/inv/currency"
+        }
+       }
+      }
+     }
+    },
+    "/view/inv/kind": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/inv/kind"
+          }
+         }
+        }
+       }
+      },
+      "then": "Invoice",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/inv/kind"
+        }
+       }
+      }
+     }
+    },
+    "/view/inv/status": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/inv/kind"
+          }
+         }
+        },
+        "b": "Estimate"
+       }
+      },
+      "then": "Estimate",
+      "else": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/inv/status"
+          },
+          "b": "Paid"
+         }
+        },
+        "then": "Paid",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "and",
+           "args": {
+            "values": [
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/inv/kind"
+                 }
+                }
+               },
+               "b": "Invoice"
+              }
+             },
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/inv/status"
+               },
+               "b": "Unpaid"
+              }
+             },
+             {
+              "@call": "gt",
+              "args": {
+               "a": {
+                "@call": "daysBetween",
+                "args": {
+                 "from": {
+                  "@path": "/inv/due"
+                 },
+                 "to": {
+                  "@call": "today",
+                  "args": {}
+                 }
+                }
+               },
+               "b": 0
+              }
+             }
+            ]
+           }
+          },
+          "then": "Overdue",
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/inv/sent"
+            },
+            "then": "Sent",
+            "else": "Draft"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/inv/tone": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/inv/kind"
+          }
+         }
+        },
+        "b": "Estimate"
+       }
+      },
+      "then": "muted",
+      "else": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/inv/status"
+          },
+          "b": "Paid"
+         }
+        },
+        "then": "good",
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "and",
+           "args": {
+            "values": [
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/inv/kind"
+                 }
+                }
+               },
+               "b": "Invoice"
+              }
+             },
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/inv/status"
+               },
+               "b": "Unpaid"
+              }
+             },
+             {
+              "@call": "gt",
+              "args": {
+               "a": {
+                "@call": "daysBetween",
+                "args": {
+                 "from": {
+                  "@path": "/inv/due"
+                 },
+                 "to": {
+                  "@call": "today",
+                  "args": {}
+                 }
+                }
+               },
+               "b": 0
+              }
+             }
+            ]
+           }
+          },
+          "then": "bad",
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/inv/sent"
+            },
+            "then": "accent",
+            "else": "warn"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/inv/lines": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/inv/id"
+        }
+       }
+      },
+      "then": [],
+      "else": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/lines"
+        },
+        "where": {
+         "inv": {
+          "@path": "/inv/id"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/inv/sub": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/view/inv/lines"
+        },
+        "field": "total"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/inv/tax": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "mul",
+       "args": {
+        "a": {
+         "@path": "/view/inv/sub"
+        },
+        "b": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@path": "/inv/tax"
+          },
+          "b": 100
+         }
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/inv/total": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/view/inv/sub"
+        },
+        "b": {
+         "@path": "/view/inv/tax"
+        }
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/inv/time": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/inv/client"
+        }
+       }
+      },
+      "then": [],
+      "else": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/entries"
+        },
+        "where": {
+         "invoiced": false,
+         "client": {
+          "@path": "/inv/client"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/inv/hours": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/view/inv/time"
+        },
+        "field": "hours"
+       }
+      },
+      "digits": 2
+     }
+    },
+    "/view/inv/costs": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/inv/client"
+        }
+       }
+      },
+      "then": [],
+      "else": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/expenses"
+        },
+        "where": {
+         "billable": true,
+         "invoiced": false,
+         "client": {
+          "@path": "/inv/client"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/r/bvp": [
+     {
+      "label": "Paid",
+      "value": {
+       "@path": "/view/s/paid"
+      }
+     },
+     {
+      "label": "Outstanding",
+      "value": {
+       "@path": "/view/s/owed"
+      }
+     }
+    ],
+    "/view/r/byClient": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupSum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/invoices"
+          },
+          "where": {
+           "kind": "Invoice",
+           "currency": {
+            "@path": "/view/def"
+           }
+          }
+         }
+        },
+        "by": "client",
+        "field": "amount"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    },
+    "/view/r/daily": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/entries"
+      },
+      "date": "date",
+      "field": "hours",
+      "days": 14
+     }
+    },
+    "/view/r/hbc": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupSum",
+       "args": {
+        "list": {
+         "@path": "/entries"
+        },
+        "by": "client",
+        "field": "hours"
+       }
+      },
+      "by": "value",
+      "desc": true
+     }
+    }
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "entries": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "task": {
+         "type": "string"
+        },
+        "client": {
+         "type": "string"
+        },
+        "project": {
+         "type": "string"
+        },
+        "hours": {
+         "type": "number"
+        },
+        "rate": {
+         "type": "number"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "invoiced": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "invoices": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "num": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string"
+        },
+        "client": {
+         "type": "string"
+        },
+        "email": {
+         "type": "string"
+        },
+        "currency": {
+         "type": "string"
+        },
+        "issued": {
+         "type": "string",
+         "format": "date"
+        },
+        "due": {
+         "type": "string",
+         "format": "date"
+        },
+        "status": {
+         "type": "string"
+        },
+        "sent": {
+         "type": "boolean"
+        },
+        "tax": {
+         "type": "number"
+        },
+        "subtotal": {
+         "type": "number"
+        },
+        "taxAmt": {
+         "type": "number"
+        },
+        "amount": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "lines": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "inv": {
+         "type": "string"
+        },
+        "what": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "price": {
+         "type": "number"
+        },
+        "total": {
+         "type": "number"
+        },
+        "src": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "clients": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "email": {
+         "type": "string"
+        },
+        "currency": {
+         "type": "string"
+        },
+        "rate": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "projects": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "client": {
+         "type": "string"
+        },
+        "rate": {
+         "type": "number"
+        },
+        "budget": {
+         "type": "number"
+        },
+        "by": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "expenses": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "what": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "client": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "billable": {
+         "type": "boolean"
+        },
+        "invoiced": {
+         "type": "boolean"
+        },
+        "photo": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "widget": [
    {
     "label": "Last 7 days",
@@ -31,893 +1101,12 @@
     "value": "/view/s/owed"
    }
   ],
-  "computed": {
-   "/view/s/owed": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/invoices"
-         },
-         "where": {
-          "kind": "Invoice",
-          "currency": {
-           "@path": "/view/def"
-          },
-          "status": "Unpaid"
-         }
-        }
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/paid": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/invoices"
-         },
-         "where": {
-          "kind": "Invoice",
-          "currency": {
-           "@path": "/view/def"
-          },
-          "status": "Paid"
-         }
-        }
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/billed": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "add",
-      "args": {
-       "a": {
-        "@path": "/view/s/owed"
-       },
-       "b": {
-        "@path": "/view/s/paid"
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/overdue": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/invoices"
-     },
-     "where": {
-      "kind": "Invoice",
-      "status": "Unpaid"
-     },
-     "below": {
-      "due": {
-       "@call": "today",
-       "args": {}
-      }
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/entries"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
-       },
-       "field": "hours"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/s/unbilled": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/entries"
-         },
-         "where": {
-          "invoiced": false
-         }
-        }
-       },
-       "field": "hours"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/invoices"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@call": "first",
-             "args": {
-              "value": {
-               "@path": "/ui/f"
-              }
-             }
-            }
-           }
-          },
-          "then": "",
-          "else": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "eq",
-             "args": {
-              "a": {
-               "@call": "first",
-               "args": {
-                "value": {
-                 "@path": "/ui/f"
-                }
-               }
-              },
-              "b": "Estimate"
-             }
-            },
-            "then": "Estimate",
-            "else": "Invoice"
-           }
-          }
-         }
-        },
-        "status": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "eq",
-           "args": {
-            "a": {
-             "@call": "first",
-             "args": {
-              "value": {
-               "@path": "/ui/f"
-              }
-             }
-            },
-            "b": "Paid"
-           }
-          },
-          "then": "Paid",
-          "else": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@call": "first",
-               "args": {
-                "value": {
-                 "@path": "/ui/f"
-                }
-               }
-              }
-             }
-            },
-            "then": "",
-            "else": {
-             "@call": "if",
-             "args": {
-              "condition": {
-               "@call": "eq",
-               "args": {
-                "a": {
-                 "@call": "first",
-                 "args": {
-                  "value": {
-                   "@path": "/ui/f"
-                  }
-                 }
-                },
-                "b": "Estimate"
-               }
-              },
-              "then": "",
-              "else": "Unpaid"
-             }
-            }
-           }
-          }
-         }
-        }
-       },
-       "below": {
-        "due": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "eq",
-           "args": {
-            "a": {
-             "@call": "first",
-             "args": {
-              "value": {
-               "@path": "/ui/f"
-              }
-             }
-            },
-            "b": "Overdue"
-           }
-          },
-          "then": {
-           "@call": "today",
-           "args": {}
-          },
-          "else": null
-         }
-        }
-       }
-      }
-     },
-     "by": "num",
-     "desc": true
-    }
-   },
-   "/view/time": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/entries"
-       },
-       "search": {
-        "@path": "/ui/tq"
-       },
-       "where": {
-        "invoiced": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "eq",
-           "args": {
-            "a": {
-             "@call": "first",
-             "args": {
-              "value": {
-               "@path": "/ui/tf"
-              }
-             }
-            },
-            "b": "u"
-           }
-          },
-          "then": false,
-          "else": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "eq",
-             "args": {
-              "a": {
-               "@call": "first",
-               "args": {
-                "value": {
-                 "@path": "/ui/tf"
-                }
-               }
-              },
-              "b": "i"
-             }
-            },
-            "then": true,
-            "else": ""
-           }
-          }
-         }
-        }
-       }
-      }
-     },
-     "by": "date",
-     "desc": true
-    }
-   },
-   "/view/costs": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/expenses"
-     },
-     "by": "date",
-     "desc": true
-    }
-   },
-   "/view/run": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@path": "/timer/on"
-     },
-     "then": [
-      {
-       "id": "t"
-      }
-     ],
-     "else": []
-    }
-   },
-   "/view/def": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/settings/currency"
-         }
-        }
-       }
-      }
-     },
-     "then": "USD",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/settings/currency"
-       }
-      }
-     }
-    }
-   },
-   "/view/inv/cur": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/inv/currency"
-         }
-        }
-       }
-      }
-     },
-     "then": {
-      "@path": "/view/def"
-     },
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/inv/currency"
-       }
-      }
-     }
-    }
-   },
-   "/view/inv/kind": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/inv/kind"
-         }
-        }
-       }
-      }
-     },
-     "then": "Invoice",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/inv/kind"
-       }
-      }
-     }
-    }
-   },
-   "/view/inv/status": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/inv/kind"
-         }
-        }
-       },
-       "b": "Estimate"
-      }
-     },
-     "then": "Estimate",
-     "else": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@path": "/inv/status"
-         },
-         "b": "Paid"
-        }
-       },
-       "then": "Paid",
-       "else": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@call": "and",
-          "args": {
-           "values": [
-            {
-             "@call": "eq",
-             "args": {
-              "a": {
-               "@call": "first",
-               "args": {
-                "value": {
-                 "@path": "/inv/kind"
-                }
-               }
-              },
-              "b": "Invoice"
-             }
-            },
-            {
-             "@call": "eq",
-             "args": {
-              "a": {
-               "@path": "/inv/status"
-              },
-              "b": "Unpaid"
-             }
-            },
-            {
-             "@call": "gt",
-             "args": {
-              "a": {
-               "@call": "daysBetween",
-               "args": {
-                "from": {
-                 "@path": "/inv/due"
-                },
-                "to": {
-                 "@call": "today",
-                 "args": {}
-                }
-               }
-              },
-              "b": 0
-             }
-            }
-           ]
-          }
-         },
-         "then": "Overdue",
-         "else": {
-          "@call": "if",
-          "args": {
-           "condition": {
-            "@path": "/inv/sent"
-           },
-           "then": "Sent",
-           "else": "Draft"
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/inv/tone": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@path": "/inv/kind"
-         }
-        }
-       },
-       "b": "Estimate"
-      }
-     },
-     "then": "muted",
-     "else": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@path": "/inv/status"
-         },
-         "b": "Paid"
-        }
-       },
-       "then": "good",
-       "else": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@call": "and",
-          "args": {
-           "values": [
-            {
-             "@call": "eq",
-             "args": {
-              "a": {
-               "@call": "first",
-               "args": {
-                "value": {
-                 "@path": "/inv/kind"
-                }
-               }
-              },
-              "b": "Invoice"
-             }
-            },
-            {
-             "@call": "eq",
-             "args": {
-              "a": {
-               "@path": "/inv/status"
-              },
-              "b": "Unpaid"
-             }
-            },
-            {
-             "@call": "gt",
-             "args": {
-              "a": {
-               "@call": "daysBetween",
-               "args": {
-                "from": {
-                 "@path": "/inv/due"
-                },
-                "to": {
-                 "@call": "today",
-                 "args": {}
-                }
-               }
-              },
-              "b": 0
-             }
-            }
-           ]
-          }
-         },
-         "then": "bad",
-         "else": {
-          "@call": "if",
-          "args": {
-           "condition": {
-            "@path": "/inv/sent"
-           },
-           "then": "accent",
-           "else": "warn"
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/inv/lines": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/inv/id"
-       }
-      }
-     },
-     "then": [],
-     "else": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/lines"
-       },
-       "where": {
-        "inv": {
-         "@path": "/inv/id"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/inv/sub": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/view/inv/lines"
-       },
-       "field": "total"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/inv/tax": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "mul",
-      "args": {
-       "a": {
-        "@path": "/view/inv/sub"
-       },
-       "b": {
-        "@call": "div",
-        "args": {
-         "a": {
-          "@path": "/inv/tax"
-         },
-         "b": 100
-        }
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/inv/total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "add",
-      "args": {
-       "a": {
-        "@path": "/view/inv/sub"
-       },
-       "b": {
-        "@path": "/view/inv/tax"
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/inv/time": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/inv/client"
-       }
-      }
-     },
-     "then": [],
-     "else": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/entries"
-       },
-       "where": {
-        "invoiced": false,
-        "client": {
-         "@path": "/inv/client"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/inv/hours": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/view/inv/time"
-       },
-       "field": "hours"
-      }
-     },
-     "digits": 2
-    }
-   },
-   "/view/inv/costs": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/inv/client"
-       }
-      }
-     },
-     "then": [],
-     "else": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/expenses"
-       },
-       "where": {
-        "billable": true,
-        "invoiced": false,
-        "client": {
-         "@path": "/inv/client"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/r/bvp": [
-    {
-     "label": "Paid",
-     "value": {
-      "@path": "/view/s/paid"
-     }
-    },
-    {
-     "label": "Outstanding",
-     "value": {
-      "@path": "/view/s/owed"
-     }
-    }
-   ],
-   "/view/r/byClient": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupSum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/invoices"
-         },
-         "where": {
-          "kind": "Invoice",
-          "currency": {
-           "@path": "/view/def"
-          }
-         }
-        }
-       },
-       "by": "client",
-       "field": "amount"
-      }
-     },
-     "by": "value",
-     "desc": true
-    }
-   },
-   "/view/r/daily": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/entries"
-     },
-     "date": "date",
-     "field": "hours",
-     "days": 14
-    }
-   },
-   "/view/r/hbc": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "groupSum",
-      "args": {
-       "list": {
-        "@path": "/entries"
-       },
-       "by": "client",
-       "field": "hours"
-      }
-     },
-     "by": "value",
-     "desc": true
-    }
-   }
-  },
   "actions": {
    "share": [
     {
-     "set": "/ui/md",
-     "to": {
+     "op": "add",
+     "path": "/ui/md",
+     "value": {
       "@call": "formatString",
       "args": {
        "value": "⏱️ Last 7 days: ${/view/s/week} h · unbilled ${/view/s/unbilled} h\n"
@@ -925,7 +1114,8 @@
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@call": "sort",
       "args": {
        "list": {
@@ -954,8 +1144,9 @@
      },
      "do": [
       {
-       "set": "/ui/md",
-       "to": {
+       "op": "add",
+       "path": "/ui/md",
+       "value": {
         "@call": "formatString",
         "args": {
          "value": "${/ui/md}• ${formatDate(value: ${/$event/item/date}, format: 'EEE MMM d')} · ${if(condition: ${isEmpty(value: ${/$event/item/client})}, then: 'No client', else: ${/$event/item/client})} · ${/$event/item/task} — ${/$event/item/hours} h\n"
@@ -965,7 +1156,8 @@
      ]
     },
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@path": "/ui/md"
      }
@@ -973,7 +1165,8 @@
    ],
    "newInvoice": [
     {
-     "add": "/invoices",
+     "op": "append",
+     "path": "/invoices",
      "top": true,
      "item": {
       "num": {
@@ -1027,25 +1220,30 @@
      }
     },
     {
-     "inc": "/settings/next"
+     "op": "increment",
+     "path": "/settings/next"
     },
     {
-     "set": "/inv",
-     "to": {
+     "op": "add",
+     "path": "/inv",
+     "value": {
       "@path": "/invoices/0"
      }
     },
     {
-     "reset": "/ui/line"
+     "op": "reset",
+     "path": "/ui/line"
     },
     {
-     "go": "invoice"
+     "op": "go",
+     "screen": "invoice"
     }
    ],
    "openInv": [
     {
-     "set": "/inv",
-     "to": {
+     "op": "add",
+     "path": "/inv",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -1058,15 +1256,18 @@
      }
     },
     {
-     "reset": "/ui/line"
+     "op": "reset",
+     "path": "/ui/line"
     },
     {
-     "go": "invoice"
+     "op": "go",
+     "screen": "invoice"
     }
    ],
    "invSave": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1076,12 +1277,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1091,13 +1294,15 @@
        },
        "then": [
         {
-         "toast": "Add a client first"
+         "op": "toast",
+         "message": "Add a client first"
         }
        ],
        "else": [
         {
-         "set": "/ui/sub",
-         "to": {
+         "op": "add",
+         "path": "/ui/sub",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -1124,8 +1329,9 @@
          }
         },
         {
-         "set": "/ui/tax",
-         "to": {
+         "op": "add",
+         "path": "/ui/tax",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -1150,8 +1356,9 @@
          }
         },
         {
-         "set": "/ui/tot",
-         "to": {
+         "op": "add",
+         "path": "/ui/tot",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -1170,7 +1377,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -1246,10 +1454,12 @@
          }
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "${/view/inv/kind} #${/inv/num} saved"
@@ -1263,7 +1473,8 @@
    ],
    "invCancel": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -1312,7 +1523,8 @@
      },
      "then": [
       {
-       "remove": "/invoices",
+       "op": "remove-item",
+       "path": "/invoices",
        "id": {
         "@path": "/inv/id"
        }
@@ -1320,12 +1532,14 @@
      ]
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "invDelete": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1335,12 +1549,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@call": "filter",
         "args": {
          "list": {
@@ -1355,13 +1571,15 @@
        },
        "do": [
         {
-         "remove": "/lines",
+         "op": "remove-item",
+         "path": "/lines",
          "id": {
           "@path": "/$event/item/id"
          }
         },
         {
-         "patch": "/entries",
+         "op": "merge",
+         "path": "/entries",
          "id": {
           "@path": "/$event/item/src"
          },
@@ -1370,7 +1588,8 @@
          }
         },
         {
-         "patch": "/expenses",
+         "op": "merge",
+         "path": "/expenses",
          "id": {
           "@path": "/$event/item/src"
          },
@@ -1381,39 +1600,46 @@
        ]
       },
       {
-       "remove": "/invoices",
+       "op": "remove-item",
+       "path": "/invoices",
        "id": {
         "@path": "/inv/id"
        }
       },
       {
-       "reset": "/inv"
+       "op": "reset",
+       "path": "/inv"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Deleted; its time and expenses are unbilled again"
+       "op": "toast",
+       "message": "Deleted; its time and expenses are unbilled again"
       }
      ]
     }
    ],
    "pickInvClient": [
     {
-     "set": "/inv/client",
-     "to": {
+     "op": "add",
+     "path": "/inv/client",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "set": "/inv/email",
-     "to": {
+     "op": "add",
+     "path": "/inv/email",
+     "value": {
       "@path": "/$event/email"
      }
     },
     {
-     "set": "/inv/currency",
-     "to": {
+     "op": "add",
+     "path": "/inv/currency",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -1434,7 +1660,8 @@
    ],
    "addLine": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1444,12 +1671,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1459,12 +1688,14 @@
        },
        "then": [
         {
-         "toast": "Describe the item first"
+         "op": "toast",
+         "message": "Describe the item first"
         }
        ],
        "else": [
         {
-         "add": "/lines",
+         "op": "append",
+         "path": "/lines",
          "item": {
           "inv": {
            "@path": "/inv/id"
@@ -1511,11 +1742,13 @@
          }
         },
         {
-         "reset": "/ui/line"
+         "op": "reset",
+         "path": "/ui/line"
         },
         {
-         "set": "/ui/sub",
-         "to": {
+         "op": "add",
+         "path": "/ui/sub",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -1542,8 +1775,9 @@
          }
         },
         {
-         "set": "/ui/tax",
-         "to": {
+         "op": "add",
+         "path": "/ui/tax",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -1568,8 +1802,9 @@
          }
         },
         {
-         "set": "/ui/tot",
-         "to": {
+         "op": "add",
+         "path": "/ui/tot",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -1588,7 +1823,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -1670,7 +1906,8 @@
    ],
    "delLine": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1680,18 +1917,21 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "remove": "/lines",
+       "op": "remove-item",
+       "path": "/lines",
        "id": {
         "@path": "/$event/id"
        }
       },
       {
-       "patch": "/entries",
+       "op": "merge",
+       "path": "/entries",
        "id": {
         "@path": "/$event/src"
        },
@@ -1700,7 +1940,8 @@
        }
       },
       {
-       "patch": "/expenses",
+       "op": "merge",
+       "path": "/expenses",
        "id": {
         "@path": "/$event/src"
        },
@@ -1709,8 +1950,9 @@
        }
       },
       {
-       "set": "/ui/sub",
-       "to": {
+       "op": "add",
+       "path": "/ui/sub",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -1737,8 +1979,9 @@
        }
       },
       {
-       "set": "/ui/tax",
-       "to": {
+       "op": "add",
+       "path": "/ui/tax",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -1763,8 +2006,9 @@
        }
       },
       {
-       "set": "/ui/tot",
-       "to": {
+       "op": "add",
+       "path": "/ui/tot",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -1783,7 +2027,8 @@
        }
       },
       {
-       "patch": "/invoices",
+       "op": "merge",
+       "path": "/invoices",
        "id": {
         "@path": "/inv/id"
        },
@@ -1863,7 +2108,8 @@
    ],
    "billAll": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -1873,12 +2119,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -1888,12 +2136,14 @@
        },
        "then": [
         {
-         "toast": "Pick a client first"
+         "op": "toast",
+         "message": "Pick a client first"
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -1915,7 +2165,8 @@
          },
          "then": [
           {
-           "toast": {
+           "op": "toast",
+           "message": {
             "@call": "formatString",
             "args": {
              "value": "No unbilled time for ${/inv/client}"
@@ -1925,8 +2176,9 @@
          ],
          "else": [
           {
-           "set": "/ui/n",
-           "to": {
+           "op": "add",
+           "path": "/ui/n",
+           "value": {
             "@call": "round",
             "args": {
              "value": {
@@ -1961,7 +2213,8 @@
            }
           },
           {
-           "each": {
+           "op": "each",
+           "in": {
             "@call": "sort",
             "args": {
              "list": {
@@ -1984,7 +2237,8 @@
            },
            "do": [
             {
-             "add": "/lines",
+             "op": "append",
+             "path": "/lines",
              "item": {
               "inv": {
                "@path": "/inv/id"
@@ -2036,7 +2290,8 @@
              }
             },
             {
-             "patch": "/entries",
+             "op": "merge",
+             "path": "/entries",
              "id": {
               "@path": "/$event/item/id"
              },
@@ -2047,8 +2302,9 @@
            ]
           },
           {
-           "set": "/ui/sub",
-           "to": {
+           "op": "add",
+           "path": "/ui/sub",
+           "value": {
             "@call": "round",
             "args": {
              "value": {
@@ -2075,8 +2331,9 @@
            }
           },
           {
-           "set": "/ui/tax",
-           "to": {
+           "op": "add",
+           "path": "/ui/tax",
+           "value": {
             "@call": "round",
             "args": {
              "value": {
@@ -2101,8 +2358,9 @@
            }
           },
           {
-           "set": "/ui/tot",
-           "to": {
+           "op": "add",
+           "path": "/ui/tot",
+           "value": {
             "@call": "round",
             "args": {
              "value": {
@@ -2121,7 +2379,8 @@
            }
           },
           {
-           "patch": "/invoices",
+           "op": "merge",
+           "path": "/invoices",
            "id": {
             "@path": "/inv/id"
            },
@@ -2197,10 +2456,12 @@
            }
           },
           {
-           "native": "haptic"
+           "op": "native",
+           "name": "haptic"
           },
           {
-           "toast": {
+           "op": "toast",
+           "message": {
             "@call": "formatString",
             "args": {
              "value": "Added ${/ui/n} h of tracked time"
@@ -2216,7 +2477,8 @@
    ],
    "billEntry": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2226,12 +2488,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "gt",
         "args": {
          "a": {
@@ -2252,12 +2516,14 @@
        },
        "then": [
         {
-         "toast": "That time is already on an invoice"
+         "op": "toast",
+         "message": "That time is already on an invoice"
         }
        ],
        "else": [
         {
-         "add": "/lines",
+         "op": "append",
+         "path": "/lines",
          "item": {
           "inv": {
            "@path": "/inv/id"
@@ -2309,7 +2575,8 @@
          }
         },
         {
-         "patch": "/entries",
+         "op": "merge",
+         "path": "/entries",
          "id": {
           "@path": "/$event/id"
          },
@@ -2318,8 +2585,9 @@
          }
         },
         {
-         "set": "/ui/sub",
-         "to": {
+         "op": "add",
+         "path": "/ui/sub",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2346,8 +2614,9 @@
          }
         },
         {
-         "set": "/ui/tax",
-         "to": {
+         "op": "add",
+         "path": "/ui/tax",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2372,8 +2641,9 @@
          }
         },
         {
-         "set": "/ui/tot",
-         "to": {
+         "op": "add",
+         "path": "/ui/tot",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2392,7 +2662,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -2474,7 +2745,8 @@
    ],
    "billCost": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2484,12 +2756,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "gt",
         "args": {
          "a": {
@@ -2510,12 +2784,14 @@
        },
        "then": [
         {
-         "toast": "That expense is already on an invoice"
+         "op": "toast",
+         "message": "That expense is already on an invoice"
         }
        ],
        "else": [
         {
-         "add": "/lines",
+         "op": "append",
+         "path": "/lines",
          "item": {
           "inv": {
            "@path": "/inv/id"
@@ -2563,7 +2839,8 @@
          }
         },
         {
-         "patch": "/expenses",
+         "op": "merge",
+         "path": "/expenses",
          "id": {
           "@path": "/$event/id"
          },
@@ -2572,8 +2849,9 @@
          }
         },
         {
-         "set": "/ui/sub",
-         "to": {
+         "op": "add",
+         "path": "/ui/sub",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2600,8 +2878,9 @@
          }
         },
         {
-         "set": "/ui/tax",
-         "to": {
+         "op": "add",
+         "path": "/ui/tax",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2626,8 +2905,9 @@
          }
         },
         {
-         "set": "/ui/tot",
-         "to": {
+         "op": "add",
+         "path": "/ui/tot",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2646,7 +2926,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -2728,7 +3009,8 @@
    ],
    "pdf": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -2738,12 +3020,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -2764,13 +3048,15 @@
        },
        "then": [
         {
-         "toast": "Add an item first"
+         "op": "toast",
+         "message": "Add an item first"
         }
        ],
        "else": [
         {
-         "set": "/ui/sub",
-         "to": {
+         "op": "add",
+         "path": "/ui/sub",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2797,8 +3083,9 @@
          }
         },
         {
-         "set": "/ui/tax",
-         "to": {
+         "op": "add",
+         "path": "/ui/tax",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2823,8 +3110,9 @@
          }
         },
         {
-         "set": "/ui/tot",
-         "to": {
+         "op": "add",
+         "path": "/ui/tot",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -2843,7 +3131,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -2919,8 +3208,9 @@
          }
         },
         {
-         "set": "/ui/md",
-         "to": {
+         "op": "add",
+         "path": "/ui/md",
+         "value": {
           "@call": "formatString",
           "args": {
            "value": "**From:** ${/settings/from}  \n**Bill to:** ${/inv/client}${if(condition: ${isEmpty(value: ${/inv/email})}, then: '', else: ${formatString(value: ' · ${/inv/email}')})}  \n**${/view/inv/kind} #${/inv/num}** · Issued ${formatDate(value: ${/inv/issued}, format: 'MMM d, yyyy')} · Due ${formatDate(value: ${/inv/due}, format: 'MMM d, yyyy')}\n\n| Item | Qty | Price | Amount |\n|---|---:|---:|---:|\n"
@@ -2928,7 +3218,8 @@
          }
         },
         {
-         "each": {
+         "op": "each",
+         "in": {
           "@call": "filter",
           "args": {
            "list": {
@@ -2943,8 +3234,9 @@
          },
          "do": [
           {
-           "set": "/ui/md",
-           "to": {
+           "op": "add",
+           "path": "/ui/md",
+           "value": {
             "@call": "formatString",
             "args": {
              "value": "${/ui/md}| ${/$event/item/what} | ${/$event/item/qty} | ${formatCurrency(value: ${/$event/item/price}, currency: ${/view/inv/cur})} | ${formatCurrency(value: ${/$event/item/total}, currency: ${/view/inv/cur})} |\n"
@@ -2954,8 +3246,9 @@
          ]
         },
         {
-         "set": "/ui/md",
-         "to": {
+         "op": "add",
+         "path": "/ui/md",
+         "value": {
           "@call": "formatString",
           "args": {
            "value": "${/ui/md}\n**Subtotal:** ${formatCurrency(value: ${/ui/sub}, currency: ${/view/inv/cur})}  \n**Tax (${round(value: ${/inv/tax}, digits: 2)}%):** ${formatCurrency(value: ${/ui/tax}, currency: ${/view/inv/cur})}  \n**Total due:** ${formatCurrency(value: ${/ui/tot}, currency: ${/view/inv/cur})}${if(condition: ${eq(a: ${/view/inv/kind}, b: 'Estimate')}, then: '\n\nThis is an estimate, not a bill.', else: '\n\nThank you for your business.')}"
@@ -2963,7 +3256,8 @@
          }
         },
         {
-         "native": "pdf",
+         "op": "native",
+         "name": "pdf",
          "args": {
           "title": {
            "@call": "formatString",
@@ -2977,11 +3271,13 @@
          }
         },
         {
-         "set": "/inv/sent",
-         "to": true
+         "op": "add",
+         "path": "/inv/sent",
+         "value": true
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -2990,7 +3286,8 @@
          }
         },
         {
-         "toast": "PDF ready. Pick where to send it"
+         "op": "toast",
+         "message": "PDF ready. Pick where to send it"
         }
        ]
       }
@@ -2999,7 +3296,8 @@
    ],
    "shareInv": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3009,13 +3307,15 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "set": "/ui/sub",
-       "to": {
+       "op": "add",
+       "path": "/ui/sub",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -3042,8 +3342,9 @@
        }
       },
       {
-       "set": "/ui/tax",
-       "to": {
+       "op": "add",
+       "path": "/ui/tax",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -3068,8 +3369,9 @@
        }
       },
       {
-       "set": "/ui/tot",
-       "to": {
+       "op": "add",
+       "path": "/ui/tot",
+       "value": {
         "@call": "round",
         "args": {
          "value": {
@@ -3088,7 +3390,8 @@
        }
       },
       {
-       "patch": "/invoices",
+       "op": "merge",
+       "path": "/invoices",
        "id": {
         "@path": "/inv/id"
        },
@@ -3164,7 +3467,8 @@
        }
       },
       {
-       "native": "share",
+       "op": "native",
+       "name": "share",
        "args": {
         "@call": "concat",
         "args": {
@@ -3211,11 +3515,13 @@
        }
       },
       {
-       "set": "/inv/sent",
-       "to": true
+       "op": "add",
+       "path": "/inv/sent",
+       "value": true
       },
       {
-       "patch": "/invoices",
+       "op": "merge",
+       "path": "/invoices",
        "id": {
         "@path": "/inv/id"
        },
@@ -3228,7 +3534,8 @@
    ],
    "remind": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3238,12 +3545,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3253,12 +3562,14 @@
        },
        "then": [
         {
-         "toast": "Add the client's email first"
+         "op": "toast",
+         "message": "Add the client's email first"
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -3269,13 +3580,15 @@
          },
          "then": [
           {
-           "toast": "This one is paid already"
+           "op": "toast",
+           "message": "This one is paid already"
           }
          ],
          "else": [
           {
-           "set": "/ui/sub",
-           "to": {
+           "op": "add",
+           "path": "/ui/sub",
+           "value": {
             "@call": "round",
             "args": {
              "value": {
@@ -3302,8 +3615,9 @@
            }
           },
           {
-           "set": "/ui/tax",
-           "to": {
+           "op": "add",
+           "path": "/ui/tax",
+           "value": {
             "@call": "round",
             "args": {
              "value": {
@@ -3328,8 +3642,9 @@
            }
           },
           {
-           "set": "/ui/tot",
-           "to": {
+           "op": "add",
+           "path": "/ui/tot",
+           "value": {
             "@call": "round",
             "args": {
              "value": {
@@ -3348,7 +3663,8 @@
            }
           },
           {
-           "patch": "/invoices",
+           "op": "merge",
+           "path": "/invoices",
            "id": {
             "@path": "/inv/id"
            },
@@ -3424,7 +3740,8 @@
            }
           },
           {
-           "native": "email",
+           "op": "native",
+           "name": "email",
            "args": {
             "to": {
              "@path": "/inv/email"
@@ -3452,7 +3769,8 @@
    ],
    "remindMe": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3462,12 +3780,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3477,13 +3797,15 @@
        },
        "then": [
         {
-         "toast": "Set a due date first"
+         "op": "toast",
+         "message": "Set a due date first"
         }
        ],
        "else": [
         {
-         "set": "/ui/sub",
-         "to": {
+         "op": "add",
+         "path": "/ui/sub",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -3510,8 +3832,9 @@
          }
         },
         {
-         "set": "/ui/tax",
-         "to": {
+         "op": "add",
+         "path": "/ui/tax",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -3536,8 +3859,9 @@
          }
         },
         {
-         "set": "/ui/tot",
-         "to": {
+         "op": "add",
+         "path": "/ui/tot",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -3556,7 +3880,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -3632,7 +3957,8 @@
          }
         },
         {
-         "native": "notify",
+         "op": "native",
+         "name": "notify",
          "args": {
           "title": {
            "@call": "formatString",
@@ -3653,7 +3979,8 @@
          "into": "/ui/rem"
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -3664,12 +3991,14 @@
          },
          "then": [
           {
-           "toast": "That due date has passed"
+           "op": "toast",
+           "message": "That due date has passed"
           }
          ],
          "else": [
           {
-           "toast": {
+           "op": "toast",
+           "message": {
             "@call": "formatString",
             "args": {
              "value": "🔔 Reminder set for ${formatDate(value: ${/inv/due}, format: 'MMM d')}"
@@ -3685,7 +4014,8 @@
    ],
    "togglePaid": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3695,12 +4025,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3711,13 +4043,15 @@
        },
        "then": [
         {
-         "toast": "Convert the estimate to an invoice first"
+         "op": "toast",
+         "message": "Convert the estimate to an invoice first"
         }
        ],
        "else": [
         {
-         "set": "/inv/status",
-         "to": {
+         "op": "add",
+         "path": "/inv/status",
+         "value": {
           "@call": "if",
           "args": {
            "condition": {
@@ -3735,8 +4069,9 @@
          }
         },
         {
-         "set": "/ui/sub",
-         "to": {
+         "op": "add",
+         "path": "/ui/sub",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -3763,8 +4098,9 @@
          }
         },
         {
-         "set": "/ui/tax",
-         "to": {
+         "op": "add",
+         "path": "/ui/tax",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -3789,8 +4125,9 @@
          }
         },
         {
-         "set": "/ui/tot",
-         "to": {
+         "op": "add",
+         "path": "/ui/tot",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -3809,7 +4146,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -3885,10 +4223,12 @@
          }
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "if",
           "args": {
            "condition": {
@@ -3912,7 +4252,8 @@
    ],
    "convert": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3922,12 +4263,14 @@
      },
      "then": [
       {
-       "toast": "Open an invoice first"
+       "op": "toast",
+       "message": "Open an invoice first"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3938,12 +4281,14 @@
        },
        "then": [
         {
-         "set": "/inv/kind",
-         "to": "Invoice"
+         "op": "add",
+         "path": "/inv/kind",
+         "value": "Invoice"
         },
         {
-         "set": "/inv/num",
-         "to": {
+         "op": "add",
+         "path": "/inv/num",
+         "value": {
           "@call": "formatString",
           "args": {
            "value": "${/settings/next}"
@@ -3951,18 +4296,21 @@
          }
         },
         {
-         "inc": "/settings/next"
+         "op": "increment",
+         "path": "/settings/next"
         },
         {
-         "set": "/inv/issued",
-         "to": {
+         "op": "add",
+         "path": "/inv/issued",
+         "value": {
           "@call": "today",
           "args": {}
          }
         },
         {
-         "set": "/inv/due",
-         "to": {
+         "op": "add",
+         "path": "/inv/due",
+         "value": {
           "@call": "addDays",
           "args": {
            "date": {
@@ -3974,16 +4322,19 @@
          }
         },
         {
-         "set": "/inv/status",
-         "to": "Unpaid"
+         "op": "add",
+         "path": "/inv/status",
+         "value": "Unpaid"
         },
         {
-         "set": "/inv/sent",
-         "to": false
+         "op": "add",
+         "path": "/inv/sent",
+         "value": false
         },
         {
-         "set": "/ui/sub",
-         "to": {
+         "op": "add",
+         "path": "/ui/sub",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -4010,8 +4361,9 @@
          }
         },
         {
-         "set": "/ui/tax",
-         "to": {
+         "op": "add",
+         "path": "/ui/tax",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -4036,8 +4388,9 @@
          }
         },
         {
-         "set": "/ui/tot",
-         "to": {
+         "op": "add",
+         "path": "/ui/tot",
+         "value": {
           "@call": "round",
           "args": {
            "value": {
@@ -4056,7 +4409,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -4132,7 +4486,8 @@
          }
         },
         {
-         "patch": "/invoices",
+         "op": "merge",
+         "path": "/invoices",
          "id": {
           "@path": "/inv/id"
          },
@@ -4141,7 +4496,8 @@
          }
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Now invoice #${/inv/num}"
@@ -4151,7 +4507,8 @@
        ],
        "else": [
         {
-         "toast": "This is already an invoice"
+         "op": "toast",
+         "message": "This is already an invoice"
         }
        ]
       }
@@ -4160,23 +4517,27 @@
    ],
    "newEntry": [
     {
-     "reset": "/ed"
+     "op": "reset",
+     "path": "/ed"
     },
     {
-     "set": "/ed/date",
-     "to": {
+     "op": "add",
+     "path": "/ed/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "go": "entry"
+     "op": "go",
+     "screen": "entry"
     }
    ],
    "editEntry": [
     {
-     "set": "/ed",
-     "to": {
+     "op": "add",
+     "path": "/ed",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4189,12 +4550,14 @@
      }
     },
     {
-     "go": "entry"
+     "op": "go",
+     "screen": "entry"
     }
    ],
    "saveEntry": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -4204,12 +4567,14 @@
      },
      "then": [
       {
-       "toast": "Add a task"
+       "op": "toast",
+       "message": "Add a task"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -4225,12 +4590,14 @@
        },
        "then": [
         {
-         "toast": "Enter the hours"
+         "op": "toast",
+         "message": "Enter the hours"
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "isEmpty",
           "args": {
            "value": {
@@ -4240,7 +4607,8 @@
          },
          "then": [
           {
-           "add": "/entries",
+           "op": "append",
+           "path": "/entries",
            "top": true,
            "item": {
             "task": {
@@ -4308,7 +4676,8 @@
          ],
          "else": [
           {
-           "patch": "/entries",
+           "op": "merge",
+           "path": "/entries",
            "id": {
             "@path": "/ed/id"
            },
@@ -4378,10 +4747,12 @@
          ]
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "toast": "Time saved"
+         "op": "toast",
+         "message": "Time saved"
         }
        ]
       }
@@ -4390,7 +4761,8 @@
    ],
    "delEntry": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -4400,34 +4772,40 @@
      },
      "then": [
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "remove": "/entries",
+       "op": "remove-item",
+       "path": "/entries",
        "id": {
         "@path": "/ed/id"
        }
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Entry deleted"
+       "op": "toast",
+       "message": "Entry deleted"
       }
      ]
     }
    ],
    "pickEdClient": [
     {
-     "set": "/ed/client",
-     "to": {
+     "op": "add",
+     "path": "/ed/client",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -4438,8 +4816,9 @@
      },
      "then": [
       {
-       "set": "/ed/rate",
-       "to": {
+       "op": "add",
+       "path": "/ed/rate",
+       "value": {
         "@path": "/$event/rate"
        }
       }
@@ -4448,20 +4827,23 @@
    ],
    "pickEdProject": [
     {
-     "set": "/ed/project",
-     "to": {
+     "op": "add",
+     "path": "/ed/project",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "set": "/ed/client",
-     "to": {
+     "op": "add",
+     "path": "/ed/client",
+     "value": {
       "@path": "/$event/client"
      }
     },
     {
-     "set": "/ed/rate",
-     "to": {
+     "op": "add",
+     "path": "/ed/rate",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -4520,13 +4902,15 @@
    ],
    "timer": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@path": "/timer/on"
      },
      "then": [
       {
-       "set": "/ui/mins",
-       "to": {
+       "op": "add",
+       "path": "/ui/mins",
+       "value": {
         "@call": "add",
         "args": {
          "a": {
@@ -4622,7 +5006,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "lt",
         "args": {
          "a": {
@@ -4633,21 +5018,25 @@
        },
        "then": [
         {
-         "set": "/timer/on",
-         "to": false
+         "op": "add",
+         "path": "/timer/on",
+         "value": false
         },
         {
-         "set": "/timer/start",
-         "to": ""
+         "op": "add",
+         "path": "/timer/start",
+         "value": ""
         },
         {
-         "toast": "Under a minute, so nothing was logged"
+         "op": "toast",
+         "message": "Under a minute, so nothing was logged"
         }
        ],
        "else": [
         {
-         "set": "/ui/hrs",
-         "to": {
+         "op": "add",
+         "path": "/ui/hrs",
+         "value": {
           "@call": "max",
           "args": {
            "list": [
@@ -4678,7 +5067,8 @@
          }
         },
         {
-         "add": "/entries",
+         "op": "append",
+         "path": "/entries",
          "top": true,
          "item": {
           "task": {
@@ -4724,22 +5114,27 @@
          }
         },
         {
-         "set": "/timer/on",
-         "to": false
+         "op": "add",
+         "path": "/timer/on",
+         "value": false
         },
         {
-         "set": "/timer/start",
-         "to": ""
+         "op": "add",
+         "path": "/timer/start",
+         "value": ""
         },
         {
-         "set": "/timer/task",
-         "to": ""
+         "op": "add",
+         "path": "/timer/task",
+         "value": ""
         },
         {
-         "native": "haptic"
+         "op": "native",
+         "name": "haptic"
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "Logged ${/ui/hrs} h${if(condition: ${isEmpty(value: ${/timer/client})}, then: '', else: ${formatString(value: ' for ${/timer/client}')})}"
@@ -4751,41 +5146,48 @@
      ],
      "else": [
       {
-       "set": "/timer/start",
-       "to": {
+       "op": "add",
+       "path": "/timer/start",
+       "value": {
         "@call": "now",
         "args": {}
        }
       },
       {
-       "set": "/timer/on",
-       "to": true
+       "op": "add",
+       "path": "/timer/on",
+       "value": true
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       },
       {
-       "toast": "Timer started. It keeps running if you close the app"
+       "op": "toast",
+       "message": "Timer started. It keeps running if you close the app"
       }
      ]
     }
    ],
    "pickTmProject": [
     {
-     "set": "/timer/project",
-     "to": {
+     "op": "add",
+     "path": "/timer/project",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "set": "/timer/client",
-     "to": {
+     "op": "add",
+     "path": "/timer/client",
+     "value": {
       "@path": "/$event/client"
      }
     },
     {
-     "set": "/timer/rate",
-     "to": {
+     "op": "add",
+     "path": "/timer/rate",
+     "value": {
       "@call": "if",
       "args": {
        "condition": {
@@ -4844,34 +5246,40 @@
    ],
    "pickTmClient": [
     {
-     "set": "/timer/client",
-     "to": {
+     "op": "add",
+     "path": "/timer/client",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "set": "/timer/project",
-     "to": ""
+     "op": "add",
+     "path": "/timer/project",
+     "value": ""
     },
     {
-     "set": "/timer/rate",
-     "to": {
+     "op": "add",
+     "path": "/timer/rate",
+     "value": {
       "@path": "/$event/rate"
      }
     }
    ],
    "newClient": [
     {
-     "reset": "/cd"
+     "op": "reset",
+     "path": "/cd"
     },
     {
-     "go": "client"
+     "op": "go",
+     "screen": "client"
     }
    ],
    "editClient": [
     {
-     "set": "/cd",
-     "to": {
+     "op": "add",
+     "path": "/cd",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4884,12 +5292,14 @@
      }
     },
     {
-     "go": "client"
+     "op": "go",
+     "screen": "client"
     }
    ],
    "saveClient": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -4899,12 +5309,14 @@
      },
      "then": [
       {
-       "toast": "Add the client's name"
+       "op": "toast",
+       "message": "Add the client's name"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -4914,7 +5326,8 @@
        },
        "then": [
         {
-         "add": "/clients",
+         "op": "append",
+         "path": "/clients",
          "top": true,
          "item": {
           "name": {
@@ -4964,7 +5377,8 @@
        ],
        "else": [
         {
-         "patch": "/clients",
+         "op": "merge",
+         "path": "/clients",
          "id": {
           "@path": "/cd/id"
          },
@@ -5016,17 +5430,20 @@
        ]
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Client saved"
+       "op": "toast",
+       "message": "Client saved"
       }
      ]
     }
    ],
    "delClient": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -5036,37 +5453,44 @@
      },
      "then": [
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "remove": "/clients",
+       "op": "remove-item",
+       "path": "/clients",
        "id": {
         "@path": "/cd/id"
        }
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Client deleted"
+       "op": "toast",
+       "message": "Client deleted"
       }
      ]
     }
    ],
    "newProject": [
     {
-     "reset": "/pd"
+     "op": "reset",
+     "path": "/pd"
     },
     {
-     "go": "project"
+     "op": "go",
+     "screen": "project"
     }
    ],
    "editProject": [
     {
-     "set": "/pd",
-     "to": {
+     "op": "add",
+     "path": "/pd",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -5079,12 +5503,14 @@
      }
     },
     {
-     "go": "project"
+     "op": "go",
+     "screen": "project"
     }
    ],
    "saveProject": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -5094,12 +5520,14 @@
      },
      "then": [
       {
-       "toast": "Name the project"
+       "op": "toast",
+       "message": "Name the project"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -5109,7 +5537,8 @@
        },
        "then": [
         {
-         "add": "/projects",
+         "op": "append",
+         "path": "/projects",
          "top": true,
          "item": {
           "name": {
@@ -5168,7 +5597,8 @@
        ],
        "else": [
         {
-         "patch": "/projects",
+         "op": "merge",
+         "path": "/projects",
          "id": {
           "@path": "/pd/id"
          },
@@ -5229,17 +5659,20 @@
        ]
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Project saved"
+       "op": "toast",
+       "message": "Project saved"
       }
      ]
     }
    ],
    "delProject": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -5249,34 +5682,40 @@
      },
      "then": [
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "remove": "/projects",
+       "op": "remove-item",
+       "path": "/projects",
        "id": {
         "@path": "/pd/id"
        }
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Project deleted"
+       "op": "toast",
+       "message": "Project deleted"
       }
      ]
     }
    ],
    "pickPdClient": [
     {
-     "set": "/pd/client",
-     "to": {
+     "op": "add",
+     "path": "/pd/client",
+     "value": {
       "@path": "/$event/name"
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -5292,8 +5731,9 @@
      },
      "then": [
       {
-       "set": "/pd/rate",
-       "to": {
+       "op": "add",
+       "path": "/pd/rate",
+       "value": {
         "@path": "/$event/rate"
        }
       }
@@ -5302,23 +5742,27 @@
    ],
    "newExpense": [
     {
-     "reset": "/xd"
+     "op": "reset",
+     "path": "/xd"
     },
     {
-     "set": "/xd/date",
-     "to": {
+     "op": "add",
+     "path": "/xd/date",
+     "value": {
       "@call": "today",
       "args": {}
      }
     },
     {
-     "go": "expense"
+     "op": "go",
+     "screen": "expense"
     }
    ],
    "editExpense": [
     {
-     "set": "/xd",
-     "to": {
+     "op": "add",
+     "path": "/xd",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -5331,12 +5775,14 @@
      }
     },
     {
-     "go": "expense"
+     "op": "go",
+     "screen": "expense"
     }
    ],
    "saveExpense": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -5346,12 +5792,14 @@
      },
      "then": [
       {
-       "toast": "Say what it was for"
+       "op": "toast",
+       "message": "Say what it was for"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -5367,12 +5815,14 @@
        },
        "then": [
         {
-         "toast": "Enter the amount"
+         "op": "toast",
+         "message": "Enter the amount"
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "isEmpty",
           "args": {
            "value": {
@@ -5382,7 +5832,8 @@
          },
          "then": [
           {
-           "add": "/expenses",
+           "op": "append",
+           "path": "/expenses",
            "top": true,
            "item": {
             "what": {
@@ -5468,7 +5919,8 @@
          ],
          "else": [
           {
-           "patch": "/expenses",
+           "op": "merge",
+           "path": "/expenses",
            "id": {
             "@path": "/xd/id"
            },
@@ -5556,10 +6008,12 @@
          ]
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "toast": "Expense saved"
+         "op": "toast",
+         "message": "Expense saved"
         }
        ]
       }
@@ -5568,7 +6022,8 @@
    ],
    "delExpense": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -5578,43 +6033,50 @@
      },
      "then": [
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "remove": "/expenses",
+       "op": "remove-item",
+       "path": "/expenses",
        "id": {
         "@path": "/xd/id"
        }
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Expense deleted"
+       "op": "toast",
+       "message": "Expense deleted"
       }
      ]
     }
    ],
    "pickXdClient": [
     {
-     "set": "/xd/client",
-     "to": {
+     "op": "add",
+     "path": "/xd/client",
+     "value": {
       "@path": "/$event/name"
      }
     }
    ],
    "photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
      "into": "/xd/photo"
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -5624,77 +6086,25 @@
      },
      "else": [
       {
-       "toast": "Receipt attached"
+       "op": "toast",
+       "message": "Receipt attached"
       }
      ]
     }
    ],
    "cancel": [
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ]
   },
-  "lists": {
-   "entries": {
-    "task": "text",
-    "client": "text",
-    "project": "text",
-    "hours": "number",
-    "rate": "number",
-    "date": "date",
-    "invoiced": "bool"
-   },
-   "invoices": {
-    "num": "text",
-    "kind": "text",
-    "client": "text",
-    "email": "text",
-    "currency": "text",
-    "issued": "date",
-    "due": "date",
-    "status": "text",
-    "sent": "bool",
-    "tax": "number",
-    "subtotal": "number",
-    "taxAmt": "number",
-    "amount": "number"
-   },
-   "lines": {
-    "inv": "text",
-    "what": "text",
-    "qty": "number",
-    "price": "number",
-    "total": "number",
-    "src": "text"
-   },
-   "clients": {
-    "name": "text",
-    "email": "text",
-    "currency": "text",
-    "rate": "number"
-   },
-   "projects": {
-    "name": "text",
-    "client": "text",
-    "rate": "number",
-    "budget": "number",
-    "by": "text"
-   },
-   "expenses": {
-    "what": "text",
-    "amount": "number",
-    "client": "text",
-    "date": "date",
-    "billable": "bool",
-    "invoiced": "bool",
-    "photo": "image"
-   }
-  },
-  "accepts": {
-   "entries": {
-    "text": "task",
-    "date": "date"
+  "triggers": {
+   "accepts": {
+    "entries": {
+     "text": "task",
+     "date": "date"
+    }
    }
   }
  },

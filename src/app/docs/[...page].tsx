@@ -1,8 +1,3 @@
-import { useLocalSearchParams } from "expo-router";
-import { Docs } from "../../shell/docs/Docs";
+import { SysScreen } from "../../shell/sys";
 
-/** /docs/<slug> and /docs/reference/<slug>: one Help page (src/shell/docs). */
-export default function DocsPage() {
-  const { page } = useLocalSearchParams<{ page: string | string[] }>();
-  return <Docs slug={(Array.isArray(page) ? page : [page ?? ""]).join("/")} />;
-}
+export default () => <SysScreen id="docs" />;

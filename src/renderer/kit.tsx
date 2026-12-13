@@ -171,7 +171,8 @@ const MdView = ({ text, b, onLink }: { text: string; b: TextStyle; onLink?: (url
 };
 /** `onLink` sees each tapped link first; true means it handled it (an in-app link), else web, mail and phone links open as usual. */
 export const md = (text: string, b: TextStyle = { color: c.text, fontSize: theme.size.lg, lineHeight: lh(23) }, onLink?: (url: string) => boolean) => <MdView text={text} b={b} onLink={onLink} />;
-const Markdown: ComponentRenderer = ({ def, node }) => <View style={node.style} {...node.a11y}>{md(node.string(def.text))}</View>;
+/** `linkAction`: a tapped link that isn't a web, mail or phone one (a relative page link) writes itself to `link` and runs it; those three open as usual. */
+const Markdown: ComponentRenderer = ({ def, node }) => <View style={node.style} {...node.a11y}>{md(node.string(def.text), undefined, def.linkAction ? (u) => !/^(https?|mailto|tel):/i.test(u) && (def.link !== undefined && node.write(def.link, u), node.dispatch(def.linkAction), true) : undefined)}</View>;
 
 /** Lottie animation from a declared host (lottie-react-native on phones, lottie-web light on the web). */
 const Lottie: ComponentRenderer = ({ def, node }) => {

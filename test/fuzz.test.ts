@@ -2,6 +2,7 @@
 // SECURITY.md counts a crafted file that hangs or crashes Utopia as a vulnerability, so every property here has a time cap:
 // a case that takes longer than CAP fails, as does a throw that isn't the documented Error. More runs: FC_RUNS=20000 npx vitest run test/fuzz.test.ts
 // A failure prints fast-check's seed and the shrunk input: turn it into a fixed case in test/fuzz-regressions.test.ts, then fix the source.
+import { compile } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import fc from "fast-check";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -28,7 +29,7 @@ export function capped<T>(f: () => T, ms = CAP): T {
 const must = (f: () => unknown) => { try { capped(f); } catch (e) { if (e instanceof OverCap || !(e instanceof Error)) throw e; } };
 
 // -- inputs ------------------------------------------------------------------------------------------------------------------------------
-const apps = ["notes", "action-items", "habit-tracker", "budget", "recipes"].flatMap((id) => { try { return [JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")) as Record<string, unknown>]; } catch { return []; } });
+const apps = ["notes", "action-items", "habit-tracker", "budget", "recipes"].flatMap((id) => { try { return [compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"))) as Record<string, unknown>]; } catch { return []; } });
 const hostile = fc.oneof(
   fc.jsonValue(), fc.string({ maxLength: 20 }), fc.constantFrom(null, true, 0, -1, 1e308, "__proto__", "constructor", "${", "/", "~", "", "a".repeat(10_000)),
   fc.record({ "@path": fc.jsonValue() }), fc.record({ "@call": fc.string(), args: fc.jsonValue() }),

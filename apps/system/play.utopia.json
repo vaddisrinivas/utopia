@@ -1,0 +1,20 @@
+{
+  "spec": "2",
+  "name": "Join the game",
+  "description": "Why a live-game link could not be joined; the controller itself is a frame.",
+  "utopia": {"id": "sys-play", "capabilities": ["live.join"], "icon": "🎮"},
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": {"componentId": "bad", "path": "/$sys/live.join/bad"}},
+          {"id": "bad", "component": "Text", "variant": "caption", "text": {"@path": "text"}}
+        ]
+      }
+    }
+  ]
+}

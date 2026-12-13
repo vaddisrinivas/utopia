@@ -1,8 +1,8 @@
 {
+ "spec": "2",
  "name": "Quiet Room VR",
  "description": "A small room with a lamp and a rug to look around in: on a headset (WebXR) or in a phone cardboard viewer.",
  "utopia": {
-  "v": 1,
   "id": "quiet-room-vr",
   "icon": "🥽",
   "color": "#0d9488",

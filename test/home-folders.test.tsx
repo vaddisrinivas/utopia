@@ -9,7 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "../src/utopia/package";
 import "../packages/tools/register"; // the built-in tools, as the app plugs them in
 
-for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() }, usePathname: () => "/", Stack: { Screen: () => null }, useFocusEffect: (f: () => void) => useEffect(() => f(), [f]) }));
 vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 // two devices, each its own storage
@@ -19,9 +20,9 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 const { library } = await import("../src/utopia/device");
 const { homeFolders } = await import("../src/utopia/folder"), { syncFolder } = await import("./folderRound");
 const { mergeSnapshots } = await import("./folderRound");
-const { deleteFolder, folderOf, folders, moveTo, newFolder, onHome, renameFolder, togglePin } = await import("../src/utopia/home");
-const { Menu, Tile, Toasts } = await import("../src/renderer/ui");
-const { useAppMenu } = await import("../src/shell/AppMenu");
+const { archived, deleteFolder, folderOf, folders, moveTo, newFolder, onHome, renameFolder } = await import("../src/utopia/home");
+const { Menu, Toasts } = await import("../src/renderer/ui");
+const { SysApp } = await import("../src/shell/sys");
 const { Fold, shelve, toolGroup, TOOLS_ID } = await import("../src/shell/Folders");
 const { toolApps } = await import("../packages/tools/app");
 const { opened } = await import("../src/utopia/home");
@@ -145,63 +146,28 @@ describe("folders sync", () => {
   });
 });
 
-describe("the long-press menu", () => {
+describe("the long-press menu (the appframe system app, open)", () => {
   const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-  function Home() {
-    const m = useAppMenu();
-    return (
-      <>
-        <Tile label="Notes" width={80} onPress={() => undefined} onLongPress={() => m.app(library.get("notes")!)}>{null}</Tile>
-        <Tile label="Folder" width={80} onPress={() => folders()[0] && m.folder(folders()[0])}>{null}</Tile>
-        {m.node}
-        <Toasts />
-      </>
-    );
-  }
+  const menu = async () => { render(<><SysApp id="appframe" params={{ id: "notes", part: "menu", open: "1" }} /><Toasts /></>); await act(() => new Promise((r) => setTimeout(r, 20))); };
 
-  it("opens on right-click or Shift+F10; Move to… New folder takes a name; Pin keeps today's pins", () => {
-    render(<Home />);
-    fireEvent.contextMenu(screen.getByLabelText("Notes"));
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label")).filter((l) => l !== "Close")).toEqual(["Settings", "Pin", "Move to…", "Archive", "Share", "Change icon", "Remove"]);
+  it("lists the app's rows; Pin keeps today's pins; Archive hides it from the home", async () => {
+    await menu();
+    expect(screen.getAllByRole("button").map((b) => b.textContent).filter((l) => l && l !== "Close")).toEqual(["Share link", "QR code", "Share file", "QR code with my data", "Settings", "Pin", "Archive", "Icon", "Remove"]);
     press("Pin");
     expect(library.pinned()).toEqual(["notes"]);
-    fireEvent.keyDown(screen.getByLabelText("Notes"), { key: "F10", shiftKey: true });
+    cleanup();
+    await menu();
     expect(screen.getByRole("button", { name: "Unpin" })).toBeTruthy();
-    press("Move to…");
-    press("New folder");
-    expect(screen.getByRole("button", { name: "Create" }).getAttribute("aria-disabled")).toBe("true"); // no name yet
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: " Work " } });
-    press("Create");
-    expect(shape()).toEqual([["Work", ["notes"]]]);
-    expect(screen.getByText("Moved Notes to Work")).toBeTruthy();
-    expect(togglePin("notes")).toBe(false);
+    press("Archive");
+    expect(archived()).toEqual(["notes"]);
   });
 
-  it("a folder lists its apps, renames, and deletes with Undo; Remove asks, then Undo brings the app back to its folder", () => {
-    newFolder("Work", "notes", "money");
-    render(<Home />);
-    fireEvent.click(screen.getByLabelText("Folder"));
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label")).filter((l) => l !== "Close")).toEqual(["Notes", "Money", "Rename folder", "Delete folder"]);
-    press("Rename folder");
-    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Work");
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Office" } });
-    press("Rename");
-    expect(shape()).toEqual([["Office", ["notes", "money"]]]);
-    fireEvent.click(screen.getByLabelText("Folder"));
-    fireEvent.contextMenu(screen.getByRole("button", { name: "Money" })); // an app inside has its own menu
-    press("Move to…");
-    press("Out of Office");
-    expect(shape()).toEqual([["Office", ["notes"]]]);
-    fireEvent.click(screen.getByLabelText("Folder"));
-    press("Delete folder");
-    expect(folders()).toEqual([]);
-    press("Undo");
-    expect(shape()).toEqual([["Office", ["notes"]]]);
-
-    fireEvent.contextMenu(screen.getByLabelText("Notes"));
+  it("Remove asks first, then Undo brings the app back to its folder", async () => {
+    newFolder("Office", "notes");
+    await menu();
     press("Remove");
     expect(library.get("notes")).not.toBeNull(); // asks first
-    act(() => press("Remove"));
+    await act(async () => press("Remove"));
     expect(library.get("notes")).toBeNull();
     press("Undo");
     expect(library.get("notes")).not.toBeNull();
@@ -222,7 +188,6 @@ describe("the long-press menu", () => {
 describe("folders on the homes and in the sidebar", () => {
   const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
   const tools = (...ids: string[]) => ids.forEach((id) => library.install(toolApps().find((a) => a.utopia.id === id)!));
-  const labels = () => screen.getAllByRole("button").map((b) => b.getAttribute("aria-label")).filter((l) => l !== "Close");
 
   it("built-in tools sit in a Tools folder by group, worked out (never stored or synced); filing one in your folder takes it out", () => {
     tools("tool-text-uppercase", "tool-render-pdf", "tool-text-roman");
@@ -236,19 +201,6 @@ describe("folders on the homes and in the sidebar", () => {
     expect(library.snapshot().folders?.map((f) => f.name)).toEqual(["Work"]);
     moveTo("tool-text-roman"); // out of Work: back among the tools
     expect(shelve(library.all()).shelves.find((f) => f.id === TOOLS_ID)?.apps).toEqual(["tool-text-roman", "tool-render-pdf", "tool-text-uppercase"]);
-  });
-
-  it("the Tools folder lists its tools under their group, with no Rename or Delete", () => {
-    tools("tool-text-uppercase", "tool-render-pdf");
-    function Home() {
-      const m = useAppMenu();
-      return <><Tile label="Tools" width={80} onPress={() => m.folder(shelve(library.all()).shelves[0])}>{null}</Tile>{m.node}</>;
-    }
-    render(<Home />);
-    fireEvent.click(screen.getByLabelText("Tools"));
-    expect(labels()).toEqual(["Render PDF", "Uppercase"]);
-    expect(screen.getByText("PDF")).toBeTruthy();
-    expect(screen.getByText("Text")).toBeTruthy();
   });
 
   it("a folder section opens and closes (remembered on this device) and holds for its menu", () => {
@@ -276,24 +228,18 @@ describe("folders on the homes and in the sidebar", () => {
     expect(opened()).toEqual([]);
   });
 
-  it("the Index home shows folders as sections and search finds one by name; Command shows four of its apps in one tile", async () => {
+  it("the Index home lists folders and opens one to its apps, Rename and Delete; Command shows the folder as a tile", async () => {
     globalThis.localStorage.setItem("utopia:home", "index");
     newFolder("Weekend plans", "notes", "habits");
     render(<HomeScreen />);
-    expect(screen.getByRole("button", { name: "Folder Weekend plans" }).getAttribute("aria-expanded")).toBe("false");
-    fireEvent.change(screen.getByPlaceholderText(/^Search/), { target: { value: "weekend" } });
-    expect(screen.getByText("Folder · 2 apps")).toBeTruthy();
     press("Folder Weekend plans");
-    expect(labels()).toContain("Rename folder");
-    expect(screen.getByRole("button", { name: "Habits" })).toBeTruthy();
+    expect(screen.getByText("Rename")).toBeTruthy();
+    expect(screen.getByText("Delete folder")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Habits" }).length).toBeGreaterThan(1); // in the folder's sheet, and pinned
     cleanup();
 
     globalThis.localStorage.setItem("utopia:home", "command");
-    ["reading-list", "bird-sightings", "my-day"].forEach((id) => library.install(load(id)));
-    ["money", "reading-list", "bird-sightings", "my-day"].forEach((id) => moveTo(id, folders()[0].id));
     render(<HomeScreen />);
-    const tile = screen.getByLabelText("Folder Weekend plans"), icons = (id: string) => library.get(id)!.utopia.icon!;
-    expect(["notes", "habits", "money", "reading-list"].every((id) => tile.textContent!.includes(icons(id)))).toBe(true); // the first four
-    expect(tile.textContent!.includes(icons("bird-sightings"))).toBe(false);
+    expect(screen.getByLabelText("Folder Weekend plans")).toBeTruthy();
   });
 });

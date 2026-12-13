@@ -15,7 +15,7 @@ const known = utopiaCatalogSpec.components;
 const cards = {
   id: "cards", name: "Card blocks",
   blocks: {
-    Section: { root: "c", props: ["title"], slots: ["body"], components: [
+    Panel: { root: "c", props: ["title"], slots: ["body"], components: [
       { id: "c", component: "Card", child: "col" },
       { id: "col", component: "Column", children: ["h", "b"] },
       { id: "h", component: "Text", text: { $prop: "title" } },
@@ -27,7 +27,7 @@ const cards = {
 describe("blockMap", () => {
   it("resolves a built-in pack by id and an inline pack", () => {
     const map = blockMap(["layout", cards]);
-    expect(Object.keys(map).sort()).toEqual(["Field", "Section"]);
+    expect(Object.keys(map).sort()).toEqual(["Field", "Panel"]);
     expect(map.Field).toBe(BUILTIN_PACKS.layout.blocks.Field);
     expect(blockMap(undefined)).toEqual({});
     expect(blockMap(["nope", { id: "x" }])).toEqual({}); // unknown id and a pack with no blocks are left out
@@ -37,7 +37,7 @@ describe("blockMap", () => {
 describe("expandComponents", () => {
   const blocks = blockMap([cards, "layout"]);
   it("expands a block instance into built-in components, the root taking the instance id", () => {
-    const out = expandComponents([{ id: "root", component: "Section", title: "Today", slots: { body: "list" } }], blocks) as Record<string, unknown>[];
+    const out = expandComponents([{ id: "root", component: "Panel", title: "Today", slots: { body: "list" } }], blocks) as Record<string, unknown>[];
     expect(out.map((d) => [d.id, d.component])).toEqual([
       ["root", "Card"], ["root__col", "Column"], ["root__h", "Text"], ["root__b", "Column"],
     ]);
@@ -95,14 +95,14 @@ const app = (blocks: unknown, comp: object[]): UtopiaPackage => ({
 describe("check() with blocks", () => {
   it("passes an app that uses a block, and the block's references resolve after expansion", () => {
     const p = app([cards], [
-      { id: "root", component: "Section", title: "Today", slots: { body: "label" } },
+      { id: "root", component: "Panel", title: "Today", slots: { body: "label" } },
       { id: "label", component: "Text", text: { "@path": "/n" } },
     ]);
     expect(check(p)).toEqual([]);
   });
   it("reports a malformed pack and an unknown block component", () => {
     expect(check(app([{ id: "Bad", blocks: {} }], [{ id: "root", component: "Text", text: "x" }])).some((e) => /id must be lowercase/.test(e))).toBe(true);
-    expect(check(app([], [{ id: "root", component: "Section", title: "x" }])).some((e) => /Section/.test(e))).toBe(true); // used but not declared
+    expect(check(app([], [{ id: "root", component: "Panel", title: "x" }])).some((e) => /Panel/.test(e))).toBe(true); // used but not declared
   });
 });
 
@@ -110,7 +110,7 @@ describe("rendering", () => {
   it("renders the expanded built-in components", () => {
     const msgs = expandMessages([
       { version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, dataModel: { n: "World" }, components: [
-        { id: "root", component: "Section", title: "Hello", slots: { body: "echo" } },
+        { id: "root", component: "Panel", title: "Hello", slots: { body: "echo" } },
         { id: "echo", component: "Text", text: { "@path": "/n" } },
       ] } },
     ], blockMap([cards]));

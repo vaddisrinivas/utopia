@@ -1,5 +1,6 @@
 // Fitness, the flagship that absorbs strength, HIIT, running, steps and yoga: its key flows driven through its own actions, and every absorbed
 // app's data carried into it through the merge plan (consolidate.ts) with nothing dropped. All data is made up.
+import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "../src/utopia/runtime";
@@ -7,7 +8,7 @@ import { initialData, lint, parsePackage, type UtopiaPackage } from "../src/utop
 import { mergeData, planMerge } from "../src/utopia/consolidate";
 
 type Row = Record<string, unknown>;
-const load = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")) as UtopiaPackage;
+const load = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const today = ymd(new Date());
 

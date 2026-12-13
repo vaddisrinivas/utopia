@@ -1,195 +1,200 @@
 {
+ "spec": "2",
  "name": "Habits",
  "description": "Daily habits with streaks, days of the week, goals you count up to, notes, skip and pause, a history heatmap and levels.",
  "utopia": {
-  "v": 1,
   "id": "habits",
   "icon": "🔥",
   "color": "#e8590c",
   "category": "Health",
-  "permissions": [
-   "share"
-  ],
-  "shares": [
-   "habits"
-  ],
-  "computed": {
-   "/stats/done": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/habits"
-     },
-     "where": {
-      "done": true
+  "permissions": {
+   "grants": [
+    "share"
+   ]
+  },
+  "data": {
+   "shares": [
+    "habits"
+   ],
+   "computed": {
+    "/stats/done": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/habits"
+      },
+      "where": {
+       "done": true
+      }
      }
-    }
-   },
-   "/stats/total": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/habits"
+    },
+    "/stats/total": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/habits"
+      }
      }
-    }
-   },
-   "/view/now": {
-    "@call": "today",
-    "args": {}
-   },
-   "/view/best": {
-    "@call": "max",
-    "args": {
-     "list": {
-      "@path": "/habits"
-     },
-     "field": "streak"
-    }
-   },
-   "/view/doneLog": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/log"
-     },
-     "where": {
-      "kind": "done"
+    },
+    "/view/now": {
+     "@call": "today",
+     "args": {}
+    },
+    "/view/best": {
+     "@call": "max",
+     "args": {
+      "list": {
+       "@path": "/habits"
+      },
+      "field": "streak"
      }
-    }
-   },
-   "/view/xp": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "mul",
-      "args": {
-       "a": {
-        "@call": "length",
+    },
+    "/view/doneLog": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/log"
+      },
+      "where": {
+       "kind": "done"
+      }
+     }
+    },
+    "/view/xp": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "mul",
+       "args": {
+        "a": {
+         "@call": "length",
+         "args": {
+          "value": {
+           "@path": "/view/doneLog"
+          }
+         }
+        },
+        "b": 10
+       }
+      },
+      "b": {
+       "@call": "mul",
+       "args": {
+        "a": {
+         "@call": "sum",
+         "args": {
+          "list": {
+           "@path": "/habits"
+          },
+          "field": "streak"
+         }
+        },
+        "b": 5
+       }
+      }
+     }
+    },
+    "/view/level": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "sub",
+         "args": {
+          "a": {
+           "@call": "div",
+           "args": {
+            "a": {
+             "@path": "/view/xp"
+            },
+            "b": 100
+           }
+          },
+          "b": 0.4999
+         }
+        },
+        "digits": 0
+       }
+      },
+      "b": 1
+     }
+    },
+    "/view/toNext": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@call": "mul",
+       "args": {
+        "a": {
+         "@path": "/view/level"
+        },
+        "b": 100
+       }
+      },
+      "b": {
+       "@path": "/view/xp"
+      }
+     }
+    },
+    "/view/week": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/doneLog"
+      },
+      "above": {
+       "date": {
+        "@call": "addDays",
         "args": {
-         "value": {
-          "@path": "/view/doneLog"
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
+       }
+      }
+     }
+    },
+    "/view/dayLog": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/log"
+        },
+        "where": {
+         "date": {
+          "@path": "/ui/day"
          }
         }
-       },
-       "b": 10
-      }
-     },
-     "b": {
-      "@call": "mul",
-      "args": {
-       "a": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@path": "/habits"
-         },
-         "field": "streak"
-        }
-       },
-       "b": 5
-      }
-     }
-    }
-   },
-   "/view/level": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "round",
-      "args": {
-       "value": {
-        "@call": "sub",
-        "args": {
-         "a": {
-          "@call": "div",
-          "args": {
-           "a": {
-            "@path": "/view/xp"
-           },
-           "b": 100
-          }
-         },
-         "b": 0.4999
-        }
-       },
-       "digits": 0
-      }
-     },
-     "b": 1
-    }
-   },
-   "/view/toNext": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@call": "mul",
-      "args": {
-       "a": {
-        "@path": "/view/level"
-       },
-       "b": 100
-      }
-     },
-     "b": {
-      "@path": "/view/xp"
-     }
-    }
-   },
-   "/view/week": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/doneLog"
-     },
-     "above": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -7
        }
-      }
+      },
+      "by": "date",
+      "desc": true
      }
-    }
-   },
-   "/view/dayLog": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/log"
-       },
-       "where": {
-        "date": {
-         "@path": "/ui/day"
-        }
-       }
-      }
-     },
-     "by": "date",
-     "desc": true
-    }
-   },
-   "/view/daily": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/view/doneLog"
-     },
-     "date": "date",
-     "days": 14
+    },
+    "/view/daily": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/view/doneLog"
+      },
+      "date": "date",
+      "days": 14
+     }
     }
    }
   },
   "actions": {
    "add_habit": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -199,12 +204,14 @@
      },
      "then": [
       {
-       "toast": "Name your habit first"
+       "op": "toast",
+       "message": "Name your habit first"
       }
      ],
      "else": [
       {
-       "add": "/habits",
+       "op": "append",
+       "path": "/habits",
        "item": {
         "name": {
          "@path": "/draft/name"
@@ -227,23 +234,28 @@
        }
       },
       {
-       "reset": "/draft"
+       "op": "reset",
+       "path": "/draft"
       },
       {
-       "reset": "/new"
+       "op": "reset",
+       "path": "/new"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Habit added"
+       "op": "toast",
+       "message": "Habit added"
       }
      ]
     }
    ],
    "check": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -254,7 +266,8 @@
      },
      "then": [
       {
-       "patch": "/habits",
+       "op": "merge",
+       "path": "/habits",
        "id": {
         "@path": "/$event/id"
        },
@@ -271,7 +284,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -319,7 +333,8 @@
        },
        "then": [
         {
-         "patch": "/habits",
+         "op": "merge",
+         "path": "/habits",
          "id": {
           "@path": "/$event/id"
          },
@@ -337,7 +352,8 @@
          }
         },
         {
-         "remove": "/log",
+         "op": "remove-item",
+         "path": "/log",
          "id": {
           "@call": "concat",
           "args": {
@@ -355,7 +371,8 @@
          }
         },
         {
-         "add": "/log",
+         "op": "append",
+         "path": "/log",
          "item": {
           "id": {
            "@call": "concat",
@@ -403,7 +420,8 @@
          }
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "formatString",
           "args": {
            "value": "🎯 Goal reached: ${/$event/name}"
@@ -413,12 +431,14 @@
        ]
       },
       {
-       "native": "haptic"
+       "op": "native",
+       "name": "haptic"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -429,7 +449,8 @@
        },
        "then": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "or",
           "args": {
            "values": [
@@ -453,12 +474,14 @@
          },
          "then": [
           {
-           "toast": "Already ticked or skipped today"
+           "op": "toast",
+           "message": "Already ticked or skipped today"
           }
          ],
          "else": [
           {
-           "patch": "/habits",
+           "op": "merge",
+           "path": "/habits",
            "id": {
             "@path": "/$event/id"
            },
@@ -470,7 +493,8 @@
            }
           },
           {
-           "add": "/log",
+           "op": "append",
+           "path": "/log",
            "item": {
             "id": {
              "@call": "concat",
@@ -518,14 +542,16 @@
            }
           },
           {
-           "toast": "Skipped today. The streak is kept."
+           "op": "toast",
+           "message": "Skipped today. The streak is kept."
           }
          ]
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -536,7 +562,8 @@
          },
          "then": [
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@call": "eq",
             "args": {
              "a": {
@@ -550,17 +577,20 @@
            },
            "then": [
             {
-             "toast": "Today has already started. Tick habits as you go."
+             "op": "toast",
+             "message": "Today has already started. Tick habits as you go."
             }
            ],
            "else": [
             {
-             "each": {
+             "op": "each",
+             "in": {
               "@path": "/habits"
              },
              "do": [
               {
-               "patch": "/habits",
+               "op": "merge",
+               "path": "/habits",
                "id": {
                 "@path": "/$event/item/id"
                },
@@ -624,21 +654,24 @@
              ]
             },
             {
-             "set": "/ui/lastDay",
-             "to": {
+             "op": "add",
+             "path": "/ui/lastDay",
+             "value": {
               "@call": "today",
               "args": {}
              }
             },
             {
-             "toast": "New day: ticks cleared. Missed habits start their streak again."
+             "op": "toast",
+             "message": "New day: ticks cleared. Missed habits start their streak again."
             }
            ]
           }
          ],
          "else": [
           {
-           "patch": "/habits",
+           "op": "merge",
+           "path": "/habits",
            "id": {
             "@path": "/$event/id"
            },
@@ -680,12 +713,14 @@
            }
           },
           {
-           "if": {
+           "op": "if",
+           "when": {
             "@path": "/$event/done"
            },
            "then": [
             {
-             "remove": "/log",
+             "op": "remove-item",
+             "path": "/log",
              "id": {
               "@call": "concat",
               "args": {
@@ -705,7 +740,8 @@
            ],
            "else": [
             {
-             "remove": "/log",
+             "op": "remove-item",
+             "path": "/log",
              "id": {
               "@call": "concat",
               "args": {
@@ -723,7 +759,8 @@
              }
             },
             {
-             "add": "/log",
+             "op": "append",
+             "path": "/log",
              "item": {
               "id": {
                "@call": "concat",
@@ -773,7 +810,8 @@
            ]
           },
           {
-           "native": "haptic"
+           "op": "native",
+           "name": "haptic"
           }
          ]
         }
@@ -784,13 +822,15 @@
    ],
    "delete": [
     {
-     "remove": "/habits",
+     "op": "remove-item",
+     "path": "/habits",
      "id": {
       "@path": "/$event/id"
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@call": "filter",
       "args": {
        "list": {
@@ -805,7 +845,8 @@
      },
      "do": [
       {
-       "remove": "/log",
+       "op": "remove-item",
+       "path": "/log",
        "id": {
         "@path": "/$event/item/id"
        }
@@ -815,7 +856,8 @@
    ],
    "share": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {

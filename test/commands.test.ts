@@ -29,6 +29,7 @@ const VERB = /^(set|install|remove|reset|clear|forget|lock|unlock|show|stop|star
 const MANUAL: Record<string, string> = {
   removeMany: "Settings → Apps' bulk remove: each app goes the way the remove-app command already takes it, with one Undo for all",
   resetMany: "Settings → Apps' bulk reset: each app empties the way the clear-data command already does, with one Undo for all",
+  settingsOf: "reads the rows installed apps add to Settings; it changes nothing",
   setMyName: "your name is what you type at Settings → You; an assistant has nothing to set it from",
   startSyncWake: "runs once at start-up, not something a person does",
   "library.settle": "settling a conflict needs the two versions in front of you (the Compare screen); an assistant command would choose blind",

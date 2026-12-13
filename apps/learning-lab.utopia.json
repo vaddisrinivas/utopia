@@ -1,30 +1,2757 @@
 {
+ "spec": "2",
  "name": "Learning Lab",
  "description": "Flashcards with real spaced repetition, learn, test and match modes, quizzes, lessons, languages, class mode and an optional AI deck maker. Replaces Flashcards, Quizzard, vocabulary and study-log apps.",
  "utopia": {
-  "v": 1,
   "id": "learning-lab",
   "icon": "🎓",
   "color": "#7c3aed",
   "category": "Study",
-  "permissions": [
-   "notify",
-   "ai",
-   "share",
-   "camera"
-  ],
-  "shares": [
-   "courses",
-   "lessons",
-   "cards",
-   "quizzes",
-   "questions",
-   "assignments",
-   "attempts",
-   "reviews",
-   "progress",
-   "students"
-  ],
+  "permissions": {
+   "grants": [
+    "notifications",
+    "ai",
+    "share",
+    "camera"
+   ]
+  },
+  "data": {
+   "shares": [
+    "courses",
+    "lessons",
+    "cards",
+    "quizzes",
+    "questions",
+    "assignments",
+    "attempts",
+    "reviews",
+    "progress",
+    "students"
+   ],
+   "version": 1,
+   "migrations": {
+    "1": [
+     {
+      "op": "each",
+      "in": {
+       "@path": "/cards"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/cards",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "kind": "basic",
+         "pre": "",
+         "post": "",
+         "image": "",
+         "tags": "",
+         "star": false,
+         "sus": false,
+         "seen": {
+          "@call": "add",
+          "args": {
+           "a": {
+            "@path": "/$event/item/reps"
+           },
+           "b": {
+            "@path": "/$event/item/lapses"
+           }
+          }
+         },
+         "ord": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@call": "add",
+              "args": {
+               "a": {
+                "@path": "/$event/item/reps"
+               },
+               "b": {
+                "@path": "/$event/item/lapses"
+               }
+              }
+             },
+             "b": 0
+            }
+           },
+           "then": {
+            "@path": "/$event/item/due"
+           },
+           "else": "z"
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "op": "each",
+      "in": {
+       "@path": "/reviews"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/reviews",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "mode": "srs",
+         "course": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/cards"
+               },
+               "where": {
+                "id": {
+                 "@path": "/$event/item/card"
+                }
+               }
+              }
+             },
+             "field": "course"
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "op": "each",
+      "in": {
+       "@path": "/assignments"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/assignments",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "quiz": ""
+        }
+       }
+      ]
+     },
+     {
+      "op": "each",
+      "in": {
+       "@path": "/courses"
+      },
+      "do": [
+       {
+        "op": "merge",
+        "path": "/courses",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "emoji": ""
+        }
+       }
+      ]
+     },
+     {
+      "op": "add",
+      "path": "/nav",
+      "value": []
+     }
+    ]
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "courses": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "emoji": {
+         "type": "string"
+        },
+        "subject": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "lang": {
+         "type": "string"
+        },
+        "about": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "teacher": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "lessons": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "course": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "title": {
+         "type": "string"
+        },
+        "order": {
+         "type": "number"
+        },
+        "minutes": {
+         "type": "number"
+        },
+        "body": {
+         "type": "string",
+         "x-utopia-multiline": true
+        }
+       }
+      }
+     },
+     "progress": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "lesson": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "course": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "student": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     },
+     "cards": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "course": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "front": {
+         "type": "string"
+        },
+        "back": {
+         "type": "string"
+        },
+        "hint": {
+         "type": "string"
+        },
+        "pre": {
+         "type": "string"
+        },
+        "post": {
+         "type": "string"
+        },
+        "image": {
+         "type": "string",
+         "contentMediaType": "image/*"
+        },
+        "tags": {
+         "type": "string"
+        },
+        "star": {
+         "type": "boolean"
+        },
+        "sus": {
+         "type": "boolean"
+        },
+        "ef": {
+         "type": "number"
+        },
+        "reps": {
+         "type": "number"
+        },
+        "interval": {
+         "type": "number"
+        },
+        "due": {
+         "type": "string",
+         "format": "date"
+        },
+        "lapses": {
+         "type": "number"
+        },
+        "seen": {
+         "type": "number"
+        },
+        "ord": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "reviews": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "card": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "course": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "student": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "q": {
+         "type": "number"
+        },
+        "mode": {
+         "type": "string",
+         "x-utopia-choice": true
+        }
+       }
+      }
+     },
+     "quizzes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "course": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "title": {
+         "type": "string"
+        },
+        "pass": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "questions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "quiz": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "prompt": {
+         "type": "string"
+        },
+        "a": {
+         "type": "string"
+        },
+        "b": {
+         "type": "string"
+        },
+        "c": {
+         "type": "string"
+        },
+        "d": {
+         "type": "string"
+        },
+        "answer": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "points": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "attempts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "quiz": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "qtitle": {
+         "type": "string"
+        },
+        "student": {
+         "type": "string"
+        },
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "score": {
+         "type": "number"
+        },
+        "max": {
+         "type": "number"
+        },
+        "pct": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "assignments": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "course": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "quiz": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "title": {
+         "type": "string"
+        },
+        "due": {
+         "type": "string",
+         "format": "date"
+        },
+        "note": {
+         "type": "string",
+         "x-utopia-multiline": true
+        }
+       }
+      }
+     },
+     "students": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "picks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "quiz": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "q": {
+         "type": "string",
+         "x-utopia-id": true
+        },
+        "prompt": {
+         "type": "string"
+        },
+        "a": {
+         "type": "string"
+        },
+        "b": {
+         "type": "string"
+        },
+        "c": {
+         "type": "string"
+        },
+        "d": {
+         "type": "string"
+        },
+        "answer": {
+         "type": "string"
+        },
+        "points": {
+         "type": "number"
+        },
+        "choice": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "right": {
+         "type": "boolean"
+        },
+        "mine": {
+         "type": "string"
+        },
+        "correct": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "sessions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "topic": {
+         "type": "string"
+        },
+        "minutes": {
+         "type": "number"
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "goals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "topic": {
+         "type": "string"
+        },
+        "exam": {
+         "type": "string",
+         "format": "date"
+        },
+        "confidence": {
+         "type": "number"
+        },
+        "revised": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "external": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "course": {
+         "type": "string"
+        },
+        "platform": {
+         "type": "string"
+        },
+        "progress": {
+         "type": "number"
+        },
+        "due": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     }
+    }
+   },
+   "model": {
+    "courses": {
+     "required": [
+      "title"
+     ]
+    },
+    "lessons": {
+     "required": [
+      "title",
+      "course"
+     ],
+     "relations": {
+      "course": {
+       "to": "courses",
+       "kind": "one-to-many",
+       "onDelete": "cascade"
+      }
+     }
+    },
+    "cards": {
+     "required": [
+      "front",
+      "back"
+     ],
+     "relations": {
+      "course": {
+       "to": "courses",
+       "kind": "one-to-many",
+       "onDelete": "cascade"
+      }
+     },
+     "checks": [
+      {
+       "fields": [
+        "ef"
+       ],
+       "rule": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/$row/ef"
+         },
+         "b": 1.29
+        }
+       },
+       "message": "Ease can't go below 1.3"
+      }
+     ]
+    },
+    "quizzes": {
+     "required": [
+      "title"
+     ],
+     "relations": {
+      "course": {
+       "to": "courses",
+       "kind": "one-to-many",
+       "onDelete": "detach"
+      }
+     },
+     "checks": [
+      {
+       "fields": [
+        "pass"
+       ],
+       "rule": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/$row/pass"
+            },
+            "b": -1
+           }
+          },
+          {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "/$row/pass"
+            },
+            "b": 101
+           }
+          }
+         ]
+        }
+       },
+       "message": "Pass mark is 0 to 100"
+      }
+     ]
+    },
+    "questions": {
+     "required": [
+      "prompt",
+      "quiz",
+      "answer"
+     ],
+     "relations": {
+      "quiz": {
+       "to": "quizzes",
+       "kind": "one-to-many",
+       "onDelete": "cascade"
+      }
+     }
+    },
+    "students": {
+     "required": [
+      "name"
+     ],
+     "unique": [
+      {
+       "fields": [
+        "name"
+       ]
+      }
+     ]
+    }
+   },
+   "computed": {
+    "/courseOpts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/courses"
+        },
+        "by": "title"
+       }
+      },
+      "label": "title",
+      "value": "id"
+     }
+    },
+    "/quizOpts": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/quizzes"
+      },
+      "label": "title",
+      "value": "id"
+     }
+    },
+    "/view/me": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/$apps/$share/members"
+              },
+              "where": {
+               "me": true
+              }
+             }
+            },
+            "field": "name"
+           }
+          }
+         }
+        }
+       }
+      },
+      "then": {
+       "@path": "/settings/student"
+      },
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/$apps/$share/members"
+            },
+            "where": {
+             "me": true
+            }
+           }
+          },
+          "field": "name"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/teacher": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/settings/mode"
+        }
+       }
+      },
+      "b": "Teacher"
+     }
+    },
+    "/view/today": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/reviews"
+      },
+      "where": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "student": {
+        "@path": "/view/me"
+       }
+      }
+     }
+    },
+    "/view/goalMax": {
+     "@call": "max",
+     "args": {
+      "list": [
+       {
+        "@path": "/settings/dailyGoal"
+       },
+       1
+      ]
+     }
+    },
+    "/view/streak": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "or",
+       "args": {
+        "values": [
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/stats/last"
+           },
+           "b": {
+            "@call": "today",
+            "args": {}
+           }
+          }
+         },
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/stats/last"
+           },
+           "b": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -1
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      "then": {
+       "@path": "/stats/streak"
+      },
+      "else": 0
+     }
+    },
+    "/view/newToday": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/stats/newDay"
+        },
+        "b": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      },
+      "then": {
+       "@path": "/stats/newDone"
+      },
+      "else": 0
+     }
+    },
+    "/view/newAllowed": {
+     "@call": "max",
+     "args": {
+      "list": [
+       0,
+       {
+        "@call": "sub",
+        "args": {
+         "a": {
+          "@path": "/settings/newPerDay"
+         },
+         "b": {
+          "@path": "/view/newToday"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "/view/cut": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": {
+       "@call": "add",
+       "args": {
+        "a": 1,
+        "b": {
+         "@path": "/ui/ahead"
+        }
+       }
+      }
+     }
+    },
+    "/view/g/cards": {
+     "@call": "exclude",
+     "args": {
+      "list": {
+       "@path": "/cards"
+      },
+      "where": {
+       "sus": true
+      }
+     }
+    },
+    "/view/d/all": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/course"
+        }
+       }
+      },
+      "then": {
+       "@path": "/view/g/cards"
+      },
+      "else": {
+       "@call": "exclude",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/cards"
+          },
+          "where": {
+           "course": {
+            "@path": "/ui/course"
+           }
+          }
+         }
+        },
+        "where": {
+         "sus": true
+        }
+       }
+      }
+     }
+    },
+    "/view/g/dueRev": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/g/cards"
+      },
+      "below": {
+       "due": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": 1
+        }
+       },
+       "ord": "z"
+      }
+     }
+    },
+    "/view/g/newAvail": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/g/cards"
+      },
+      "where": {
+       "ord": "z"
+      }
+     }
+    },
+    "/view/g/newDue": {
+     "@call": "min",
+     "args": {
+      "list": [
+       {
+        "@path": "/view/g/newAvail"
+       },
+       {
+        "@path": "/view/newAllowed"
+       }
+      ]
+     }
+    },
+    "/view/g/todo": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/view/g/dueRev"
+      },
+      "b": {
+       "@path": "/view/g/newDue"
+      }
+     }
+    },
+    "/view/g/total": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/g/cards"
+      }
+     }
+    },
+    "/view/g/mature": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/g/cards"
+      },
+      "above": {
+       "interval": 20
+      }
+     }
+    },
+    "/view/g/retention": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/reviews"
+          },
+          "where": {
+           "mode": "srs"
+          },
+          "above": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -31
+            }
+           }
+          }
+         }
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "percent",
+       "args": {
+        "value": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/reviews"
+          },
+          "where": {
+           "mode": "srs"
+          },
+          "above": {
+           "q": 2,
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -31
+            }
+           }
+          }
+         }
+        },
+        "total": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/reviews"
+          },
+          "where": {
+           "mode": "srs"
+          },
+          "above": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -31
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "else": 0
+     }
+    },
+    "/view/g/minutes": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/g/todo"
+        },
+        "b": 0
+       }
+      },
+      "then": 0,
+      "else": {
+       "@call": "max",
+       "args": {
+        "list": [
+         1,
+         {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "div",
+            "args": {
+             "a": {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@path": "/view/g/todo"
+               },
+               "b": 8
+              }
+             },
+             "b": 60
+            }
+           },
+           "digits": 0
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "/view/d/dueRev": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/d/all"
+      },
+      "below": {
+       "due": {
+        "@path": "/view/cut"
+       },
+       "ord": "z"
+      }
+     }
+    },
+    "/view/d/newAvail": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/d/all"
+      },
+      "where": {
+       "ord": "z"
+      }
+     }
+    },
+    "/view/d/newDue": {
+     "@call": "min",
+     "args": {
+      "list": [
+       {
+        "@path": "/view/d/newAvail"
+       },
+       {
+        "@path": "/view/newAllowed"
+       }
+      ]
+     }
+    },
+    "/view/d/todo": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/view/d/dueRev"
+      },
+      "b": {
+       "@path": "/view/d/newDue"
+      }
+     }
+    },
+    "/view/q": {
+     "@call": "take",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/d/all"
+          },
+          "below": {
+           "due": {
+            "@path": "/view/cut"
+           }
+          }
+         }
+        },
+        "by": "ord"
+       }
+      },
+      "n": {
+       "@path": "/view/d/todo"
+      }
+     }
+    },
+    "/view/cur": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@path": "/view/q"
+      }
+     }
+    },
+    "/view/left": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/q"
+      }
+     }
+    },
+    "/view/curFull": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/cur/kind"
+        },
+        "b": "cloze"
+       }
+      },
+      "then": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/view/cur/pre"
+         },
+         " **",
+         {
+          "@path": "/view/cur/back"
+         },
+         "** ",
+         {
+          "@path": "/view/cur/post"
+         }
+        ]
+       }
+      },
+      "else": {
+       "@path": "/view/cur/back"
+      }
+     }
+    },
+    "/view/d/title": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/course"
+        }
+       }
+      },
+      "then": "All decks",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/courses"
+            },
+            "where": {
+             "id": {
+              "@path": "/ui/course"
+             }
+            }
+           }
+          },
+          "field": "title"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/d/emoji": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/courses"
+              },
+              "where": {
+               "id": {
+                "@path": "/ui/course"
+               }
+              }
+             }
+            },
+            "field": "emoji"
+           }
+          }
+         }
+        }
+       }
+      },
+      "then": "📚",
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/courses"
+            },
+            "where": {
+             "id": {
+              "@path": "/ui/course"
+             }
+            }
+           }
+          },
+          "field": "emoji"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/d/about": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/courses"
+          },
+          "where": {
+           "id": {
+            "@path": "/ui/course"
+           }
+          }
+         }
+        },
+        "field": "about"
+       }
+      }
+     }
+    },
+    "/view/d/subject": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/courses"
+          },
+          "where": {
+           "id": {
+            "@path": "/ui/course"
+           }
+          }
+         }
+        },
+        "field": "subject"
+       }
+      }
+     }
+    },
+    "/view/d/n": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/d/all"
+      }
+     }
+    },
+    "/view/d/mature": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/d/all"
+      },
+      "above": {
+       "interval": 20
+      }
+     }
+    },
+    "/view/d/pct": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/d/n"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "percent",
+       "args": {
+        "value": {
+         "@path": "/view/d/mature"
+        },
+        "total": {
+         "@path": "/view/d/n"
+        }
+       }
+      },
+      "else": 0
+     }
+    },
+    "/view/d/list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/cards"
+          },
+          "where": {
+           "course": {
+            "@path": "/ui/course"
+           }
+          }
+         }
+        },
+        "search": {
+         "@path": "/ui/cq"
+        }
+       }
+      },
+      "by": "front"
+     }
+    },
+    "/view/d/lessons": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/lessons"
+        },
+        "where": {
+         "course": {
+          "@path": "/ui/course"
+         }
+        }
+       }
+      },
+      "by": "order"
+     }
+    },
+    "/view/d/quizzes": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/quizzes"
+      },
+      "where": {
+       "course": {
+        "@path": "/ui/course"
+       }
+      }
+     }
+    },
+    "/view/d/ldone": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/progress"
+      },
+      "where": {
+       "course": {
+        "@path": "/ui/course"
+       },
+       "student": {
+        "@path": "/view/me"
+       }
+      }
+     }
+    },
+    "/view/d/lall": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/lessons"
+      },
+      "where": {
+       "course": {
+        "@path": "/ui/course"
+       }
+      }
+     }
+    },
+    "/view/decks": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/courses"
+        },
+        "search": {
+         "@path": "/ui/q"
+        }
+       }
+      },
+      "by": "title"
+     }
+    },
+    "/view/nextDue": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@call": "sort",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/view/g/cards"
+            },
+            "above": {
+             "due": {
+              "@call": "today",
+              "args": {}
+             }
+            }
+           }
+          },
+          "by": "due"
+         }
+        },
+        "field": "due"
+       }
+      }
+     }
+    },
+    "/view/nextIn": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/nextDue"
+        }
+       }
+      },
+      "then": 0,
+      "else": {
+       "@call": "daysBetween",
+       "args": {
+        "from": {
+         "@call": "today",
+         "args": {}
+        },
+        "to": {
+         "@path": "/view/nextDue"
+        }
+       }
+      }
+     }
+    },
+    "/view/sessGoodPct": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/ui/done"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "percent",
+       "args": {
+        "value": {
+         "@path": "/ui/good"
+        },
+        "total": {
+         "@path": "/ui/done"
+        }
+       }
+      },
+      "else": 0
+     }
+    },
+    "/view/forecast": [
+     {
+      "label": "Today",
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/g/cards"
+        },
+        "below": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "label": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 1
+         }
+        },
+        "format": "EEE"
+       }
+      },
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/g/cards"
+        },
+        "where": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "label": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 2
+         }
+        },
+        "format": "EEE"
+       }
+      },
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/g/cards"
+        },
+        "where": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 2
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "label": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 3
+         }
+        },
+        "format": "EEE"
+       }
+      },
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/g/cards"
+        },
+        "where": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 3
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "label": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 4
+         }
+        },
+        "format": "EEE"
+       }
+      },
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/g/cards"
+        },
+        "where": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 4
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "label": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 5
+         }
+        },
+        "format": "EEE"
+       }
+      },
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/g/cards"
+        },
+        "where": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 5
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "label": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 6
+         }
+        },
+        "format": "EEE"
+       }
+      },
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/g/cards"
+        },
+        "where": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 6
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "label": {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 7
+         }
+        },
+        "format": "EEE"
+       }
+      },
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/view/g/cards"
+        },
+        "where": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 7
+          }
+         }
+        }
+       }
+      }
+     }
+    ],
+    "/view/mix": [
+     {
+      "label": "New",
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/cards"
+        },
+        "where": {
+         "ord": "z"
+        }
+       }
+      }
+     },
+     {
+      "label": "Learning",
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/cards"
+        },
+        "where": {
+         "reps": 0
+        },
+        "above": {
+         "seen": 0
+        }
+       }
+      }
+     },
+     {
+      "label": "Young",
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/cards"
+        },
+        "below": {
+         "interval": 21
+        },
+        "above": {
+         "reps": 0
+        }
+       }
+      }
+     },
+     {
+      "label": "Mature",
+      "value": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/cards"
+        },
+        "above": {
+         "interval": 20
+        }
+       }
+      }
+     }
+    ],
+    "/view/reviewsDaily": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/reviews"
+      },
+      "date": "date",
+      "days": 14
+     }
+    },
+    "/view/minDaily": {
+     "@call": "daily",
+     "args": {
+      "list": {
+       "@path": "/sessions"
+      },
+      "date": "date",
+      "field": "minutes",
+      "days": 14
+     }
+    },
+    "/view/myReviews": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/reviews"
+      },
+      "where": {
+       "student": {
+        "@path": "/view/me"
+       }
+      }
+     }
+    },
+    "/view/attemptsMine": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/attempts"
+        },
+        "where": {
+         "student": {
+          "@path": "/view/me"
+         }
+        }
+       }
+      },
+      "by": "date"
+     }
+    },
+    "/view/attemptsAll": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/attempts"
+      },
+      "by": "date",
+      "desc": true
+     }
+    },
+    "/view/avgQuiz": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/attempts"
+          },
+          "where": {
+           "student": {
+            "@path": "/view/me"
+           }
+          }
+         }
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "avg",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/attempts"
+            },
+            "where": {
+             "student": {
+              "@path": "/view/me"
+             }
+            }
+           }
+          },
+          "field": "pct"
+         }
+        },
+        "digits": 0
+       }
+      },
+      "else": 0
+     }
+    },
+    "/view/lessonsDone": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/progress"
+      },
+      "where": {
+       "student": {
+        "@path": "/view/me"
+       }
+      }
+     }
+    },
+    "/view/lessonsAll": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/lessons"
+      }
+     }
+    },
+    "/view/ls/title": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/lessons"
+          },
+          "where": {
+           "id": {
+            "@path": "/ui/lesson"
+           }
+          }
+         }
+        },
+        "field": "title"
+       }
+      }
+     }
+    },
+    "/view/ls/body": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/lessons"
+          },
+          "where": {
+           "id": {
+            "@path": "/ui/lesson"
+           }
+          }
+         }
+        },
+        "field": "body"
+       }
+      }
+     }
+    },
+    "/view/ls/course": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/lessons"
+          },
+          "where": {
+           "id": {
+            "@path": "/ui/lesson"
+           }
+          }
+         }
+        },
+        "field": "course"
+       }
+      }
+     }
+    },
+    "/view/ls/done": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/progress"
+        },
+        "where": {
+         "lesson": {
+          "@path": "/ui/lesson"
+         },
+         "student": {
+          "@path": "/view/me"
+         }
+        }
+       }
+      },
+      "b": 0
+     }
+    },
+    "/view/qz/title": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/quiz"
+        },
+        "b": "test"
+       }
+      },
+      "then": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "Test: ",
+         {
+          "@path": "/view/d/title"
+         }
+        ]
+       }
+      },
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/quizzes"
+            },
+            "where": {
+             "id": {
+              "@path": "/ui/quiz"
+             }
+            }
+           }
+          },
+          "field": "title"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/qz/pass": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/quiz"
+        },
+        "b": "test"
+       }
+      },
+      "then": 70,
+      "else": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/quizzes"
+            },
+            "where": {
+             "id": {
+              "@path": "/ui/quiz"
+             }
+            }
+           }
+          },
+          "field": "pass"
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/qz/n": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/questions"
+      },
+      "where": {
+       "quiz": {
+        "@path": "/ui/quiz"
+       }
+      }
+     }
+    },
+    "/view/qz/questions": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/questions"
+      },
+      "where": {
+       "quiz": {
+        "@path": "/ui/quiz"
+       }
+      }
+     }
+    },
+    "/view/qz/pct": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/ui/max"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "mul",
+         "args": {
+          "a": {
+           "@call": "div",
+           "args": {
+            "a": {
+             "@path": "/ui/score"
+            },
+            "b": {
+             "@path": "/ui/max"
+            }
+           }
+          },
+          "b": 100
+         }
+        },
+        "digits": 0
+       }
+      },
+      "else": 0
+     }
+    },
+    "/view/qz/ok": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "lt",
+       "args": {
+        "a": {
+         "@path": "/view/qz/pct"
+        },
+        "b": {
+         "@path": "/view/qz/pass"
+        }
+       }
+      }
+     }
+    },
+    "/view/qz/answered": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/picks"
+      },
+      "above": {
+       "nchosen": 0
+      }
+     }
+    },
+    "/view/qz/total": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/picks"
+      }
+     }
+    },
+    "/view/qz/wrong": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/picks"
+      },
+      "where": {
+       "right": false
+      }
+     }
+    },
+    "/view/qz/best": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/attempts"
+          },
+          "where": {
+           "student": {
+            "@path": "/view/me"
+           },
+           "quiz": {
+            "@path": "/ui/quiz"
+           }
+          }
+         }
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/attempts"
+            },
+            "where": {
+             "student": {
+              "@path": "/view/me"
+             },
+             "quiz": {
+              "@path": "/ui/quiz"
+             }
+            }
+           }
+          },
+          "field": "pct"
+         }
+        }
+       }
+      },
+      "else": 0
+     }
+    },
+    "/view/learn/cur": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@path": "/learn/q"
+      }
+     }
+    },
+    "/view/learn/left": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/learn/q"
+      }
+     }
+    },
+    "/view/learn/done": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@path": "/learn/total"
+      },
+      "b": {
+       "@path": "/view/learn/left"
+      }
+     }
+    },
+    "/view/match/open": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@path": "/match/pairs"
+      },
+      "b": {
+       "@path": "/match/solved"
+      }
+     }
+    },
+    "/view/assign": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/assignments"
+      },
+      "by": "due"
+     }
+    },
+    "/view/myAssign": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/assignments"
+        },
+        "below": {
+         "due": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 15
+          }
+         }
+        }
+       }
+      },
+      "by": "due"
+     }
+    },
+    "/view/weekByStudent": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/reviews"
+        },
+        "above": {
+         "date": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": -7
+          }
+         }
+        }
+       }
+      },
+      "field": "student"
+     }
+    },
+    "/view/classAttempts": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/attempts"
+      }
+     }
+    },
+    "/view/classAvg": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/attempts"
+          }
+         }
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "avg",
+         "args": {
+          "list": {
+           "@path": "/attempts"
+          },
+          "field": "pct"
+         }
+        },
+        "digits": 0
+       }
+      },
+      "else": 0
+     }
+    },
+    "/view/roster": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/students"
+      },
+      "by": "name"
+     }
+    },
+    "/view/plan/exams": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/goals"
+      },
+      "by": "exam"
+     }
+    },
+    "/view/plan/log": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/sessions"
+      },
+      "by": "date",
+      "desc": true
+     }
+    },
+    "/view/plan/week": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/sessions"
+        },
+        "above": {
+         "date": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": -7
+          }
+         }
+        }
+       }
+      },
+      "field": "minutes"
+     }
+    },
+    "/view/plan/ext": {
+     "@path": "/external"
+    },
+    "/view/imp/rows": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/paste"
+        }
+       }
+      },
+      "then": 0,
+      "else": {
+       "@path": "/ui/paste/count"
+      }
+     }
+    }
+   }
+  },
   "blocks": [
    {
     "id": "lab",
@@ -261,391 +2988,15 @@
     "of": "/view/goalMax"
    }
   ],
-  "dataVersion": 1,
-  "migrations": {
-   "1": [
-    {
-     "each": {
-      "@path": "/cards"
-     },
-     "do": [
-      {
-       "patch": "/cards",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "kind": "basic",
-        "pre": "",
-        "post": "",
-        "image": "",
-        "tags": "",
-        "star": false,
-        "sus": false,
-        "seen": {
-         "@call": "add",
-         "args": {
-          "a": {
-           "@path": "/$event/item/reps"
-          },
-          "b": {
-           "@path": "/$event/item/lapses"
-          }
-         }
-        },
-        "ord": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "add",
-             "args": {
-              "a": {
-               "@path": "/$event/item/reps"
-              },
-              "b": {
-               "@path": "/$event/item/lapses"
-              }
-             }
-            },
-            "b": 0
-           }
-          },
-          "then": {
-           "@path": "/$event/item/due"
-          },
-          "else": "z"
-         }
-        }
-       }
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/reviews"
-     },
-     "do": [
-      {
-       "patch": "/reviews",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "mode": "srs",
-        "course": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@call": "filter",
-             "args": {
-              "list": {
-               "@path": "/cards"
-              },
-              "where": {
-               "id": {
-                "@path": "/$event/item/card"
-               }
-              }
-             }
-            },
-            "field": "course"
-           }
-          }
-         }
-        }
-       }
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/assignments"
-     },
-     "do": [
-      {
-       "patch": "/assignments",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "quiz": ""
-       }
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/courses"
-     },
-     "do": [
-      {
-       "patch": "/courses",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "emoji": ""
-       }
-      }
-     ]
-    },
-    {
-     "set": "/nav",
-     "to": []
-    }
-   ]
-  },
-  "lists": {
-   "courses": {
-    "title": "text",
-    "emoji": "text",
-    "subject": "choice",
-    "lang": "text",
-    "about": "longtext",
-    "teacher": "text"
-   },
-   "lessons": {
-    "course": "id",
-    "title": "text",
-    "order": "number",
-    "minutes": "number",
-    "body": "longtext"
-   },
-   "progress": {
-    "lesson": "id",
-    "course": "id",
-    "student": "text",
-    "date": "date"
-   },
-   "cards": {
-    "course": "id",
-    "kind": "choice",
-    "front": "text",
-    "back": "text",
-    "hint": "text",
-    "pre": "text",
-    "post": "text",
-    "image": "image",
-    "tags": "text",
-    "star": "bool",
-    "sus": "bool",
-    "ef": "number",
-    "reps": "number",
-    "interval": "number",
-    "due": "date",
-    "lapses": "number",
-    "seen": "number",
-    "ord": "text"
-   },
-   "reviews": {
-    "card": "id",
-    "course": "id",
-    "student": "text",
-    "date": "date",
-    "q": "number",
-    "mode": "choice"
-   },
-   "quizzes": {
-    "course": "id",
-    "title": "text",
-    "pass": "number"
-   },
-   "questions": {
-    "quiz": "id",
-    "prompt": "text",
-    "a": "text",
-    "b": "text",
-    "c": "text",
-    "d": "text",
-    "answer": "choice",
-    "points": "number"
-   },
-   "attempts": {
-    "quiz": "id",
-    "qtitle": "text",
-    "student": "text",
-    "date": "date",
-    "score": "number",
-    "max": "number",
-    "pct": "number"
-   },
-   "assignments": {
-    "course": "id",
-    "quiz": "id",
-    "title": "text",
-    "due": "date",
-    "note": "longtext"
-   },
-   "students": {
-    "name": "text"
-   },
-   "picks": {
-    "quiz": "id",
-    "q": "id",
-    "prompt": "text",
-    "a": "text",
-    "b": "text",
-    "c": "text",
-    "d": "text",
-    "answer": "text",
-    "points": "number",
-    "choice": "choice",
-    "right": "bool",
-    "mine": "text",
-    "correct": "text"
-   },
-   "sessions": {
-    "date": "date",
-    "topic": "text",
-    "minutes": "number",
-    "note": "text"
-   },
-   "goals": {
-    "topic": "text",
-    "exam": "date",
-    "confidence": "number",
-    "revised": "bool"
-   },
-   "external": {
-    "course": "text",
-    "platform": "text",
-    "progress": "number",
-    "due": "date"
-   }
-  },
-  "model": {
-   "courses": {
-    "required": [
-     "title"
-    ]
-   },
-   "lessons": {
-    "required": [
-     "title",
-     "course"
-    ],
-    "relations": {
-     "course": {
-      "to": "courses",
-      "kind": "one-to-many",
-      "onDelete": "cascade"
-     }
-    }
-   },
-   "cards": {
-    "required": [
-     "front",
-     "back"
-    ],
-    "relations": {
-     "course": {
-      "to": "courses",
-      "kind": "one-to-many",
-      "onDelete": "cascade"
-     }
-    },
-    "checks": [
-     {
-      "fields": [
-       "ef"
-      ],
-      "rule": {
-       "@call": "gt",
-       "args": {
-        "a": {
-         "@path": "/$row/ef"
-        },
-        "b": 1.29
-       }
-      },
-      "message": "Ease can't go below 1.3"
-     }
-    ]
-   },
-   "quizzes": {
-    "required": [
-     "title"
-    ],
-    "relations": {
-     "course": {
-      "to": "courses",
-      "kind": "one-to-many",
-      "onDelete": "detach"
-     }
-    },
-    "checks": [
-     {
-      "fields": [
-       "pass"
-      ],
-      "rule": {
-       "@call": "and",
-       "args": {
-        "values": [
-         {
-          "@call": "gt",
-          "args": {
-           "a": {
-            "@path": "/$row/pass"
-           },
-           "b": -1
-          }
-         },
-         {
-          "@call": "lt",
-          "args": {
-           "a": {
-            "@path": "/$row/pass"
-           },
-           "b": 101
-          }
-         }
-        ]
-       }
-      },
-      "message": "Pass mark is 0 to 100"
-     }
-    ]
-   },
-   "questions": {
-    "required": [
-     "prompt",
-     "quiz",
-     "answer"
-    ],
-    "relations": {
-     "quiz": {
-      "to": "quizzes",
-      "kind": "one-to-many",
-      "onDelete": "cascade"
-     }
-    }
-   },
-   "students": {
-    "required": [
-     "name"
-    ],
-    "unique": [
-     {
-      "fields": [
-       "name"
-      ]
-     }
-    ]
-   }
-  },
   "functions": {
    "sm_ef": {
-    "params": [
-     "ef",
-     "q"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "ef": {},
+      "q": {}
+     }
+    },
     "body": {
      "@call": "max",
      "args": {
@@ -710,12 +3061,15 @@
     }
    },
    "sm_int": {
-    "params": [
-     "reps",
-     "interval",
-     "ef",
-     "q"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "reps": {},
+      "interval": {},
+      "ef": {},
+      "q": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -961,10 +3315,13 @@
     }
    },
    "sm_reps": {
-    "params": [
-     "reps",
-     "q"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "reps": {},
+      "q": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -991,12 +3348,15 @@
     }
    },
    "sm_txt": {
-    "params": [
-     "reps",
-     "interval",
-     "ef",
-     "q"
-    ],
+    "args": {
+     "type": "object",
+     "properties": {
+      "reps": {},
+      "interval": {},
+      "ef": {},
+      "q": {}
+     }
+    },
     "body": {
      "@call": "if",
      "args": {
@@ -1169,2052 +3529,11 @@
     }
    }
   },
-  "computed": {
-   "/courseOpts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@path": "/courses"
-       },
-       "by": "title"
-      }
-     },
-     "label": "title",
-     "value": "id"
-    }
-   },
-   "/quizOpts": {
-    "@call": "options",
-    "args": {
-     "list": {
-      "@path": "/quizzes"
-     },
-     "label": "title",
-     "value": "id"
-    }
-   },
-   "/view/me": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@call": "pluck",
-          "args": {
-           "list": {
-            "@call": "filter",
-            "args": {
-             "list": {
-              "@path": "/$apps/$share/members"
-             },
-             "where": {
-              "me": true
-             }
-            }
-           },
-           "field": "name"
-          }
-         }
-        }
-       }
-      }
-     },
-     "then": {
-      "@path": "/settings/student"
-     },
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/$apps/$share/members"
-           },
-           "where": {
-            "me": true
-           }
-          }
-         },
-         "field": "name"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/teacher": {
-    "@call": "eq",
-    "args": {
-     "a": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@path": "/settings/mode"
-       }
-      }
-     },
-     "b": "Teacher"
-    }
-   },
-   "/view/today": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/reviews"
-     },
-     "where": {
-      "date": {
-       "@call": "today",
-       "args": {}
-      },
-      "student": {
-       "@path": "/view/me"
-      }
-     }
-    }
-   },
-   "/view/goalMax": {
-    "@call": "max",
-    "args": {
-     "list": [
-      {
-       "@path": "/settings/dailyGoal"
-      },
-      1
-     ]
-    }
-   },
-   "/view/streak": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "or",
-      "args": {
-       "values": [
-        {
-         "@call": "eq",
-         "args": {
-          "a": {
-           "@path": "/stats/last"
-          },
-          "b": {
-           "@call": "today",
-           "args": {}
-          }
-         }
-        },
-        {
-         "@call": "eq",
-         "args": {
-          "a": {
-           "@path": "/stats/last"
-          },
-          "b": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -1
-           }
-          }
-         }
-        }
-       ]
-      }
-     },
-     "then": {
-      "@path": "/stats/streak"
-     },
-     "else": 0
-    }
-   },
-   "/view/newToday": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/stats/newDay"
-       },
-       "b": {
-        "@call": "today",
-        "args": {}
-       }
-      }
-     },
-     "then": {
-      "@path": "/stats/newDone"
-     },
-     "else": 0
-    }
-   },
-   "/view/newAllowed": {
-    "@call": "max",
-    "args": {
-     "list": [
-      0,
-      {
-       "@call": "sub",
-       "args": {
-        "a": {
-         "@path": "/settings/newPerDay"
-        },
-        "b": {
-         "@path": "/view/newToday"
-        }
-       }
-      }
-     ]
-    }
-   },
-   "/view/cut": {
-    "@call": "addDays",
-    "args": {
-     "date": {
-      "@call": "today",
-      "args": {}
-     },
-     "days": {
-      "@call": "add",
-      "args": {
-       "a": 1,
-       "b": {
-        "@path": "/ui/ahead"
-       }
-      }
-     }
-    }
-   },
-   "/view/g/cards": {
-    "@call": "exclude",
-    "args": {
-     "list": {
-      "@path": "/cards"
-     },
-     "where": {
-      "sus": true
-     }
-    }
-   },
-   "/view/d/all": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/course"
-       }
-      }
-     },
-     "then": {
-      "@path": "/view/g/cards"
-     },
-     "else": {
-      "@call": "exclude",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/cards"
-         },
-         "where": {
-          "course": {
-           "@path": "/ui/course"
-          }
-         }
-        }
-       },
-       "where": {
-        "sus": true
-       }
-      }
-     }
-    }
-   },
-   "/view/g/dueRev": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/g/cards"
-     },
-     "below": {
-      "due": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": 1
-       }
-      },
-      "ord": "z"
-     }
-    }
-   },
-   "/view/g/newAvail": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/g/cards"
-     },
-     "where": {
-      "ord": "z"
-     }
-    }
-   },
-   "/view/g/newDue": {
-    "@call": "min",
-    "args": {
-     "list": [
-      {
-       "@path": "/view/g/newAvail"
-      },
-      {
-       "@path": "/view/newAllowed"
-      }
-     ]
-    }
-   },
-   "/view/g/todo": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@path": "/view/g/dueRev"
-     },
-     "b": {
-      "@path": "/view/g/newDue"
-     }
-    }
-   },
-   "/view/g/total": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/g/cards"
-     }
-    }
-   },
-   "/view/g/mature": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/g/cards"
-     },
-     "above": {
-      "interval": 20
-     }
-    }
-   },
-   "/view/g/retention": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@call": "count",
-        "args": {
-         "list": {
-          "@path": "/reviews"
-         },
-         "where": {
-          "mode": "srs"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -31
-           }
-          }
-         }
-        }
-       },
-       "b": 0
-      }
-     },
-     "then": {
-      "@call": "percent",
-      "args": {
-       "value": {
-        "@call": "count",
-        "args": {
-         "list": {
-          "@path": "/reviews"
-         },
-         "where": {
-          "mode": "srs"
-         },
-         "above": {
-          "q": 2,
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -31
-           }
-          }
-         }
-        }
-       },
-       "total": {
-        "@call": "count",
-        "args": {
-         "list": {
-          "@path": "/reviews"
-         },
-         "where": {
-          "mode": "srs"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -31
-           }
-          }
-         }
-        }
-       }
-      }
-     },
-     "else": 0
-    }
-   },
-   "/view/g/minutes": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/view/g/todo"
-       },
-       "b": 0
-      }
-     },
-     "then": 0,
-     "else": {
-      "@call": "max",
-      "args": {
-       "list": [
-        1,
-        {
-         "@call": "round",
-         "args": {
-          "value": {
-           "@call": "div",
-           "args": {
-            "a": {
-             "@call": "mul",
-             "args": {
-              "a": {
-               "@path": "/view/g/todo"
-              },
-              "b": 8
-             }
-            },
-            "b": 60
-           }
-          },
-          "digits": 0
-         }
-        }
-       ]
-      }
-     }
-    }
-   },
-   "/view/d/dueRev": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/d/all"
-     },
-     "below": {
-      "due": {
-       "@path": "/view/cut"
-      },
-      "ord": "z"
-     }
-    }
-   },
-   "/view/d/newAvail": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/d/all"
-     },
-     "where": {
-      "ord": "z"
-     }
-    }
-   },
-   "/view/d/newDue": {
-    "@call": "min",
-    "args": {
-     "list": [
-      {
-       "@path": "/view/d/newAvail"
-      },
-      {
-       "@path": "/view/newAllowed"
-      }
-     ]
-    }
-   },
-   "/view/d/todo": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@path": "/view/d/dueRev"
-     },
-     "b": {
-      "@path": "/view/d/newDue"
-     }
-    }
-   },
-   "/view/q": {
-    "@call": "take",
-    "args": {
-     "list": {
-      "@call": "sort",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/view/d/all"
-         },
-         "below": {
-          "due": {
-           "@path": "/view/cut"
-          }
-         }
-        }
-       },
-       "by": "ord"
-      }
-     },
-     "n": {
-      "@path": "/view/d/todo"
-     }
-    }
-   },
-   "/view/cur": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@path": "/view/q"
-     }
-    }
-   },
-   "/view/left": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/q"
-     }
-    }
-   },
-   "/view/curFull": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/view/cur/kind"
-       },
-       "b": "cloze"
-      }
-     },
-     "then": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/view/cur/pre"
-        },
-        " **",
-        {
-         "@path": "/view/cur/back"
-        },
-        "** ",
-        {
-         "@path": "/view/cur/post"
-        }
-       ]
-      }
-     },
-     "else": {
-      "@path": "/view/cur/back"
-     }
-    }
-   },
-   "/view/d/title": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/course"
-       }
-      }
-     },
-     "then": "All decks",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/courses"
-           },
-           "where": {
-            "id": {
-             "@path": "/ui/course"
-            }
-           }
-          }
-         },
-         "field": "title"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/d/emoji": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@call": "first",
-        "args": {
-         "value": {
-          "@call": "pluck",
-          "args": {
-           "list": {
-            "@call": "filter",
-            "args": {
-             "list": {
-              "@path": "/courses"
-             },
-             "where": {
-              "id": {
-               "@path": "/ui/course"
-              }
-             }
-            }
-           },
-           "field": "emoji"
-          }
-         }
-        }
-       }
-      }
-     },
-     "then": "📚",
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/courses"
-           },
-           "where": {
-            "id": {
-             "@path": "/ui/course"
-            }
-           }
-          }
-         },
-         "field": "emoji"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/d/about": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/courses"
-         },
-         "where": {
-          "id": {
-           "@path": "/ui/course"
-          }
-         }
-        }
-       },
-       "field": "about"
-      }
-     }
-    }
-   },
-   "/view/d/subject": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/courses"
-         },
-         "where": {
-          "id": {
-           "@path": "/ui/course"
-          }
-         }
-        }
-       },
-       "field": "subject"
-      }
-     }
-    }
-   },
-   "/view/d/n": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/d/all"
-     }
-    }
-   },
-   "/view/d/mature": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/view/d/all"
-     },
-     "above": {
-      "interval": 20
-     }
-    }
-   },
-   "/view/d/pct": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/view/d/n"
-       },
-       "b": 0
-      }
-     },
-     "then": {
-      "@call": "percent",
-      "args": {
-       "value": {
-        "@path": "/view/d/mature"
-       },
-       "total": {
-        "@path": "/view/d/n"
-       }
-      }
-     },
-     "else": 0
-    }
-   },
-   "/view/d/list": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/cards"
-         },
-         "where": {
-          "course": {
-           "@path": "/ui/course"
-          }
-         }
-        }
-       },
-       "search": {
-        "@path": "/ui/cq"
-       }
-      }
-     },
-     "by": "front"
-    }
-   },
-   "/view/d/lessons": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/lessons"
-       },
-       "where": {
-        "course": {
-         "@path": "/ui/course"
-        }
-       }
-      }
-     },
-     "by": "order"
-    }
-   },
-   "/view/d/quizzes": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/quizzes"
-     },
-     "where": {
-      "course": {
-       "@path": "/ui/course"
-      }
-     }
-    }
-   },
-   "/view/d/ldone": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/progress"
-     },
-     "where": {
-      "course": {
-       "@path": "/ui/course"
-      },
-      "student": {
-       "@path": "/view/me"
-      }
-     }
-    }
-   },
-   "/view/d/lall": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/lessons"
-     },
-     "where": {
-      "course": {
-       "@path": "/ui/course"
-      }
-     }
-    }
-   },
-   "/view/decks": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/courses"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     },
-     "by": "title"
-    }
-   },
-   "/view/nextDue": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@call": "sort",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/view/g/cards"
-           },
-           "above": {
-            "due": {
-             "@call": "today",
-             "args": {}
-            }
-           }
-          }
-         },
-         "by": "due"
-        }
-       },
-       "field": "due"
-      }
-     }
-    }
-   },
-   "/view/nextIn": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/nextDue"
-       }
-      }
-     },
-     "then": 0,
-     "else": {
-      "@call": "daysBetween",
-      "args": {
-       "from": {
-        "@call": "today",
-        "args": {}
-       },
-       "to": {
-        "@path": "/view/nextDue"
-       }
-      }
-     }
-    }
-   },
-   "/view/sessGoodPct": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/ui/done"
-       },
-       "b": 0
-      }
-     },
-     "then": {
-      "@call": "percent",
-      "args": {
-       "value": {
-        "@path": "/ui/good"
-       },
-       "total": {
-        "@path": "/ui/done"
-       }
-      }
-     },
-     "else": 0
-    }
-   },
-   "/view/forecast": [
-    {
-     "label": "Today",
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/g/cards"
-       },
-       "below": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 1
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "label": {
-      "@call": "formatDate",
-      "args": {
-       "value": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "today",
-          "args": {}
-         },
-         "days": 1
-        }
-       },
-       "format": "EEE"
-      }
-     },
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/g/cards"
-       },
-       "where": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 1
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "label": {
-      "@call": "formatDate",
-      "args": {
-       "value": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "today",
-          "args": {}
-         },
-         "days": 2
-        }
-       },
-       "format": "EEE"
-      }
-     },
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/g/cards"
-       },
-       "where": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 2
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "label": {
-      "@call": "formatDate",
-      "args": {
-       "value": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "today",
-          "args": {}
-         },
-         "days": 3
-        }
-       },
-       "format": "EEE"
-      }
-     },
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/g/cards"
-       },
-       "where": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 3
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "label": {
-      "@call": "formatDate",
-      "args": {
-       "value": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "today",
-          "args": {}
-         },
-         "days": 4
-        }
-       },
-       "format": "EEE"
-      }
-     },
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/g/cards"
-       },
-       "where": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 4
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "label": {
-      "@call": "formatDate",
-      "args": {
-       "value": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "today",
-          "args": {}
-         },
-         "days": 5
-        }
-       },
-       "format": "EEE"
-      }
-     },
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/g/cards"
-       },
-       "where": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 5
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "label": {
-      "@call": "formatDate",
-      "args": {
-       "value": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "today",
-          "args": {}
-         },
-         "days": 6
-        }
-       },
-       "format": "EEE"
-      }
-     },
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/g/cards"
-       },
-       "where": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 6
-         }
-        }
-       }
-      }
-     }
-    },
-    {
-     "label": {
-      "@call": "formatDate",
-      "args": {
-       "value": {
-        "@call": "addDays",
-        "args": {
-         "date": {
-          "@call": "today",
-          "args": {}
-         },
-         "days": 7
-        }
-       },
-       "format": "EEE"
-      }
-     },
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/view/g/cards"
-       },
-       "where": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 7
-         }
-        }
-       }
-      }
-     }
-    }
-   ],
-   "/view/mix": [
-    {
-     "label": "New",
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/cards"
-       },
-       "where": {
-        "ord": "z"
-       }
-      }
-     }
-    },
-    {
-     "label": "Learning",
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/cards"
-       },
-       "where": {
-        "reps": 0
-       },
-       "above": {
-        "seen": 0
-       }
-      }
-     }
-    },
-    {
-     "label": "Young",
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/cards"
-       },
-       "below": {
-        "interval": 21
-       },
-       "above": {
-        "reps": 0
-       }
-      }
-     }
-    },
-    {
-     "label": "Mature",
-     "value": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/cards"
-       },
-       "above": {
-        "interval": 20
-       }
-      }
-     }
-    }
-   ],
-   "/view/reviewsDaily": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/reviews"
-     },
-     "date": "date",
-     "days": 14
-    }
-   },
-   "/view/minDaily": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/sessions"
-     },
-     "date": "date",
-     "field": "minutes",
-     "days": 14
-    }
-   },
-   "/view/myReviews": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/reviews"
-     },
-     "where": {
-      "student": {
-       "@path": "/view/me"
-      }
-     }
-    }
-   },
-   "/view/attemptsMine": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/attempts"
-       },
-       "where": {
-        "student": {
-         "@path": "/view/me"
-        }
-       }
-      }
-     },
-     "by": "date"
-    }
-   },
-   "/view/attemptsAll": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/attempts"
-     },
-     "by": "date",
-     "desc": true
-    }
-   },
-   "/view/avgQuiz": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@call": "count",
-        "args": {
-         "list": {
-          "@path": "/attempts"
-         },
-         "where": {
-          "student": {
-           "@path": "/view/me"
-          }
-         }
-        }
-       },
-       "b": 0
-      }
-     },
-     "then": {
-      "@call": "round",
-      "args": {
-       "value": {
-        "@call": "avg",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/attempts"
-           },
-           "where": {
-            "student": {
-             "@path": "/view/me"
-            }
-           }
-          }
-         },
-         "field": "pct"
-        }
-       },
-       "digits": 0
-      }
-     },
-     "else": 0
-    }
-   },
-   "/view/lessonsDone": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/progress"
-     },
-     "where": {
-      "student": {
-       "@path": "/view/me"
-      }
-     }
-    }
-   },
-   "/view/lessonsAll": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/lessons"
-     }
-    }
-   },
-   "/view/ls/title": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/lessons"
-         },
-         "where": {
-          "id": {
-           "@path": "/ui/lesson"
-          }
-         }
-        }
-       },
-       "field": "title"
-      }
-     }
-    }
-   },
-   "/view/ls/body": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/lessons"
-         },
-         "where": {
-          "id": {
-           "@path": "/ui/lesson"
-          }
-         }
-        }
-       },
-       "field": "body"
-      }
-     }
-    }
-   },
-   "/view/ls/course": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@call": "pluck",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/lessons"
-         },
-         "where": {
-          "id": {
-           "@path": "/ui/lesson"
-          }
-         }
-        }
-       },
-       "field": "course"
-      }
-     }
-    }
-   },
-   "/view/ls/done": {
-    "@call": "gt",
-    "args": {
-     "a": {
-      "@call": "count",
-      "args": {
-       "list": {
-        "@path": "/progress"
-       },
-       "where": {
-        "lesson": {
-         "@path": "/ui/lesson"
-        },
-        "student": {
-         "@path": "/view/me"
-        }
-       }
-      }
-     },
-     "b": 0
-    }
-   },
-   "/view/qz/title": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/quiz"
-       },
-       "b": "test"
-      }
-     },
-     "then": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "Test: ",
-        {
-         "@path": "/view/d/title"
-        }
-       ]
-      }
-     },
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/quizzes"
-           },
-           "where": {
-            "id": {
-             "@path": "/ui/quiz"
-            }
-           }
-          }
-         },
-         "field": "title"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/qz/pass": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "eq",
-      "args": {
-       "a": {
-        "@path": "/ui/quiz"
-       },
-       "b": "test"
-      }
-     },
-     "then": 70,
-     "else": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/quizzes"
-           },
-           "where": {
-            "id": {
-             "@path": "/ui/quiz"
-            }
-           }
-          }
-         },
-         "field": "pass"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/qz/n": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/questions"
-     },
-     "where": {
-      "quiz": {
-       "@path": "/ui/quiz"
-      }
-     }
-    }
-   },
-   "/view/qz/questions": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/questions"
-     },
-     "where": {
-      "quiz": {
-       "@path": "/ui/quiz"
-      }
-     }
-    }
-   },
-   "/view/qz/pct": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@path": "/ui/max"
-       },
-       "b": 0
-      }
-     },
-     "then": {
-      "@call": "round",
-      "args": {
-       "value": {
-        "@call": "mul",
-        "args": {
-         "a": {
-          "@call": "div",
-          "args": {
-           "a": {
-            "@path": "/ui/score"
-           },
-           "b": {
-            "@path": "/ui/max"
-           }
-          }
-         },
-         "b": 100
-        }
-       },
-       "digits": 0
-      }
-     },
-     "else": 0
-    }
-   },
-   "/view/qz/ok": {
-    "@call": "not",
-    "args": {
-     "value": {
-      "@call": "lt",
-      "args": {
-       "a": {
-        "@path": "/view/qz/pct"
-       },
-       "b": {
-        "@path": "/view/qz/pass"
-       }
-      }
-     }
-    }
-   },
-   "/view/qz/answered": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/picks"
-     },
-     "above": {
-      "nchosen": 0
-     }
-    }
-   },
-   "/view/qz/total": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/picks"
-     }
-    }
-   },
-   "/view/qz/wrong": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/picks"
-     },
-     "where": {
-      "right": false
-     }
-    }
-   },
-   "/view/qz/best": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@call": "count",
-        "args": {
-         "list": {
-          "@path": "/attempts"
-         },
-         "where": {
-          "student": {
-           "@path": "/view/me"
-          },
-          "quiz": {
-           "@path": "/ui/quiz"
-          }
-         }
-        }
-       },
-       "b": 0
-      }
-     },
-     "then": {
-      "@call": "max",
-      "args": {
-       "list": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/attempts"
-           },
-           "where": {
-            "student": {
-             "@path": "/view/me"
-            },
-            "quiz": {
-             "@path": "/ui/quiz"
-            }
-           }
-          }
-         },
-         "field": "pct"
-        }
-       }
-      }
-     },
-     "else": 0
-    }
-   },
-   "/view/learn/cur": {
-    "@call": "first",
-    "args": {
-     "value": {
-      "@path": "/learn/q"
-     }
-    }
-   },
-   "/view/learn/left": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/learn/q"
-     }
-    }
-   },
-   "/view/learn/done": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@path": "/learn/total"
-     },
-     "b": {
-      "@path": "/view/learn/left"
-     }
-    }
-   },
-   "/view/match/open": {
-    "@call": "sub",
-    "args": {
-     "a": {
-      "@path": "/match/pairs"
-     },
-     "b": {
-      "@path": "/match/solved"
-     }
-    }
-   },
-   "/view/assign": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/assignments"
-     },
-     "by": "due"
-    }
-   },
-   "/view/myAssign": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/assignments"
-       },
-       "below": {
-        "due": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": 15
-         }
-        }
-       }
-      }
-     },
-     "by": "due"
-    }
-   },
-   "/view/weekByStudent": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/reviews"
-       },
-       "above": {
-        "date": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": -7
-         }
-        }
-       }
-      }
-     },
-     "field": "student"
-    }
-   },
-   "/view/classAttempts": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/attempts"
-     }
-    }
-   },
-   "/view/classAvg": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "gt",
-      "args": {
-       "a": {
-        "@call": "count",
-        "args": {
-         "list": {
-          "@path": "/attempts"
-         }
-        }
-       },
-       "b": 0
-      }
-     },
-     "then": {
-      "@call": "round",
-      "args": {
-       "value": {
-        "@call": "avg",
-        "args": {
-         "list": {
-          "@path": "/attempts"
-         },
-         "field": "pct"
-        }
-       },
-       "digits": 0
-      }
-     },
-     "else": 0
-    }
-   },
-   "/view/roster": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/students"
-     },
-     "by": "name"
-    }
-   },
-   "/view/plan/exams": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/goals"
-     },
-     "by": "exam"
-    }
-   },
-   "/view/plan/log": {
-    "@call": "sort",
-    "args": {
-     "list": {
-      "@path": "/sessions"
-     },
-     "by": "date",
-     "desc": true
-    }
-   },
-   "/view/plan/week": {
-    "@call": "sum",
-    "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sessions"
-       },
-       "above": {
-        "date": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today",
-           "args": {}
-          },
-          "days": -7
-         }
-        }
-       }
-      }
-     },
-     "field": "minutes"
-    }
-   },
-   "/view/plan/ext": {
-    "@path": "/external"
-   },
-   "/view/imp/rows": {
-    "@call": "if",
-    "args": {
-     "condition": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/paste"
-       }
-      }
-     },
-     "then": 0,
-     "else": {
-      "@path": "/ui/paste/count"
-     }
-    }
-   }
-  },
   "actions": {
    "touch": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "neq",
       "args": {
        "a": {
@@ -3228,8 +3547,9 @@
      },
      "then": [
       {
-       "set": "/stats/streak",
-       "to": {
+       "op": "add",
+       "path": "/stats/streak",
+       "value": {
         "@call": "if",
         "args": {
          "condition": {
@@ -3264,8 +3584,9 @@
        }
       },
       {
-       "set": "/stats/best",
-       "to": {
+       "op": "add",
+       "path": "/stats/best",
+       "value": {
         "@call": "max",
         "args": {
          "list": [
@@ -3280,8 +3601,9 @@
        }
       },
       {
-       "set": "/stats/last",
-       "to": {
+       "op": "add",
+       "path": "/stats/last",
+       "value": {
         "@call": "today",
         "args": {}
        }
@@ -3292,46 +3614,56 @@
    ],
    "deck_review": [
     {
-     "set": "/ui/course",
-     "to": {
+     "op": "add",
+     "path": "/ui/course",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/ui/show",
-     "to": false
+     "op": "add",
+     "path": "/ui/show",
+     "value": false
     },
     {
-     "set": "/ui/hint",
-     "to": false
+     "op": "add",
+     "path": "/ui/hint",
+     "value": false
     },
     {
-     "set": "/ui/typed",
-     "to": ""
+     "op": "add",
+     "path": "/ui/typed",
+     "value": ""
     },
     {
-     "set": "/ui/explain",
-     "to": ""
+     "op": "add",
+     "path": "/ui/explain",
+     "value": ""
     },
     {
-     "set": "/ui/done",
-     "to": 0
+     "op": "add",
+     "path": "/ui/done",
+     "value": 0
     },
     {
-     "set": "/ui/good",
-     "to": 0
+     "op": "add",
+     "path": "/ui/good",
+     "value": 0
     },
     {
-     "set": "/ui/ahead",
-     "to": 0
+     "op": "add",
+     "path": "/ui/ahead",
+     "value": 0
     },
     {
-     "go": "study"
+     "op": "go",
+     "screen": "study"
     }
    ],
    "study_all": [
     {
-     "call": "deck_review",
+     "op": "call",
+     "action": "deck_review",
      "args": {
       "id": ""
      }
@@ -3339,7 +3671,8 @@
    ],
    "go_learn_all": [
     {
-     "call": "learn_start",
+     "op": "call",
+     "action": "learn_start",
      "args": {
       "id": ""
      }
@@ -3347,34 +3680,40 @@
    ],
    "study_ahead": [
     {
-     "set": "/ui/ahead",
-     "to": 7
+     "op": "add",
+     "path": "/ui/ahead",
+     "value": 7
     }
    ],
    "close_study": [
     {
-     "set": "/ui/ahead",
-     "to": 0
+     "op": "add",
+     "path": "/ui/ahead",
+     "value": 0
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "reveal": [
     {
-     "set": "/ui/show",
-     "to": true
+     "op": "add",
+     "path": "/ui/show",
+     "value": true
     }
    ],
    "toggle_hint": [
     {
-     "set": "/ui/hint",
-     "to": true
+     "op": "add",
+     "path": "/ui/hint",
+     "value": true
     }
    ],
    "rate": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -3384,13 +3723,15 @@
      },
      "then": [
       {
-       "toast": "Nothing to review"
+       "op": "toast",
+       "message": "Nothing to review"
       }
      ],
      "else": [
       {
-       "set": "/ui/cand",
-       "to": {
+       "op": "add",
+       "path": "/ui/cand",
+       "value": {
         "@call": "find",
         "args": {
          "list": {
@@ -3403,7 +3744,8 @@
        }
       },
       {
-       "patch": "/cards",
+       "op": "merge",
+       "path": "/cards",
        "id": {
         "@path": "/$event/id"
        },
@@ -3528,7 +3870,8 @@
        }
       },
       {
-       "add": "/reviews",
+       "op": "append",
+       "path": "/reviews",
        "item": {
         "card": {
          "@path": "/$event/id"
@@ -3550,7 +3893,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -3561,7 +3905,8 @@
        },
        "then": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "neq",
           "args": {
            "a": {
@@ -3575,52 +3920,62 @@
          },
          "then": [
           {
-           "set": "/stats/newDay",
-           "to": {
+           "op": "add",
+           "path": "/stats/newDay",
+           "value": {
             "@call": "today",
             "args": {}
            }
           },
           {
-           "set": "/stats/newDone",
-           "to": 0
+           "op": "add",
+           "path": "/stats/newDone",
+           "value": 0
           }
          ],
          "else": []
         },
         {
-         "inc": "/stats/newDone",
+         "op": "increment",
+         "path": "/stats/newDone",
          "by": 1
         }
        ],
        "else": []
       },
       {
-       "call": "touch",
+       "op": "call",
+       "action": "touch",
        "args": {}
       },
       {
-       "set": "/ui/show",
-       "to": false
+       "op": "add",
+       "path": "/ui/show",
+       "value": false
       },
       {
-       "set": "/ui/hint",
-       "to": false
+       "op": "add",
+       "path": "/ui/hint",
+       "value": false
       },
       {
-       "set": "/ui/typed",
-       "to": ""
+       "op": "add",
+       "path": "/ui/typed",
+       "value": ""
       },
       {
-       "set": "/ui/explain",
-       "to": ""
+       "op": "add",
+       "path": "/ui/explain",
+       "value": ""
       },
       {
-       "inc": "/ui/done",
+       "op": "increment",
+       "path": "/ui/done",
        "by": 1
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -3636,7 +3991,8 @@
        },
        "then": [
         {
-         "inc": "/ui/good",
+         "op": "increment",
+         "path": "/ui/good",
          "by": 1
         }
        ],
@@ -3647,7 +4003,8 @@
    ],
    "speak_card": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -3662,7 +4019,8 @@
      },
      "then": [
       {
-       "native": "speak",
+       "op": "native",
+       "name": "speak",
        "args": {
         "@call": "if",
         "args": {
@@ -3684,7 +4042,8 @@
    ],
    "star_card": [
     {
-     "patch": "/cards",
+     "op": "merge",
+     "path": "/cards",
      "id": {
       "@path": "/$event/id"
      },
@@ -3723,7 +4082,8 @@
    ],
    "pause_card": [
     {
-     "patch": "/cards",
+     "op": "merge",
+     "path": "/cards",
      "id": {
       "@path": "/$event/id"
      },
@@ -3732,16 +4092,19 @@
      }
     },
     {
-     "set": "/ui/show",
-     "to": false
+     "op": "add",
+     "path": "/ui/show",
+     "value": false
     },
     {
-     "toast": "Paused. Resume it from Edit card."
+     "op": "toast",
+     "message": "Paused. Resume it from Edit card."
     }
    ],
    "explain_card": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -3756,11 +4119,13 @@
      },
      "then": [
       {
-       "set": "/ui/explain",
-       "to": "Thinking…"
+       "op": "add",
+       "path": "/ui/explain",
+       "value": "Thinking…"
       },
       {
-       "ask": {
+       "op": "ask",
+       "prompt": {
         "@call": "concat",
         "args": {
          "values": [
@@ -3784,39 +4149,47 @@
    ],
    "open_deck": [
     {
-     "set": "/ui/course",
-     "to": {
+     "op": "add",
+     "path": "/ui/course",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/ui/cq",
-     "to": ""
+     "op": "add",
+     "path": "/ui/cq",
+     "value": ""
     },
     {
-     "set": "/ui/confirmDel",
-     "to": false
+     "op": "add",
+     "path": "/ui/confirmDel",
+     "value": false
     },
     {
-     "go": "deck"
+     "op": "go",
+     "screen": "deck"
     }
    ],
    "new_course": [
     {
-     "reset": "/draft/course"
+     "op": "reset",
+     "path": "/draft/course"
     },
     {
-     "set": "/ui/editing/course",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/course",
+     "value": ""
     },
     {
-     "go": "course_edit"
+     "op": "go",
+     "screen": "course_edit"
     }
    ],
    "edit_course": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -3829,14 +4202,16 @@
      }
     },
     {
-     "set": "/ui/editing/course",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/course",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/course",
-     "to": {
+     "op": "add",
+     "path": "/draft/course",
+     "value": {
       "emoji": {
        "@path": "/ui/cand/emoji"
       },
@@ -3860,13 +4235,15 @@
      }
     },
     {
-     "go": "course_edit"
+     "op": "go",
+     "screen": "course_edit"
     }
    ],
    "save_course": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "emoji": {
        "@path": "/draft/course/emoji"
       },
@@ -3893,7 +4270,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "courses",
@@ -3904,7 +4282,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -3914,8 +4293,9 @@
        },
        "then": [
         {
-         "set": "/ui/nid",
-         "to": {
+         "op": "add",
+         "path": "/ui/nid",
+         "value": {
           "@call": "concat",
           "args": {
            "values": [
@@ -3929,7 +4309,8 @@
          }
         },
         {
-         "add": "/courses",
+         "op": "append",
+         "path": "/courses",
          "item": {
           "id": {
            "@path": "/ui/nid"
@@ -3956,28 +4337,34 @@
          "submit": true
         },
         {
-         "set": "/ui/course",
-         "to": {
+         "op": "add",
+         "path": "/ui/course",
+         "value": {
           "@path": "/ui/nid"
          }
         },
         {
-         "reset": "/draft/course"
+         "op": "reset",
+         "path": "/draft/course"
         },
         {
-         "set": "/ui/cq",
-         "to": ""
+         "op": "add",
+         "path": "/ui/cq",
+         "value": ""
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         },
         {
-         "go": "deck"
+         "op": "go",
+         "screen": "deck"
         }
        ],
        "else": [
         {
-         "patch": "/courses",
+         "op": "merge",
+         "path": "/courses",
          "id": {
           "@path": "/ui/editing/course"
          },
@@ -3987,66 +4374,79 @@
          "submit": true
         },
         {
-         "reset": "/draft/course"
+         "op": "reset",
+         "path": "/draft/course"
         },
         {
-         "set": "/ui/editing/course",
-         "to": ""
+         "op": "add",
+         "path": "/ui/editing/course",
+         "value": ""
         },
         {
-         "back": true
+         "op": "back",
+         "value": true
         }
        ]
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Give the deck a title"
+       "op": "toast",
+       "message": "Give the deck a title"
       }
      ]
     }
    ],
    "ask_delete": [
     {
-     "set": "/ui/confirmDel",
-     "to": true
+     "op": "add",
+     "path": "/ui/confirmDel",
+     "value": true
     }
    ],
    "cancel_delete": [
     {
-     "set": "/ui/confirmDel",
-     "to": false
+     "op": "add",
+     "path": "/ui/confirmDel",
+     "value": false
     }
    ],
    "del_course": [
     {
-     "remove": "/courses",
+     "op": "remove-item",
+     "path": "/courses",
      "id": {
       "@path": "/ui/course"
      }
     },
     {
-     "set": "/ui/confirmDel",
-     "to": false
+     "op": "add",
+     "path": "/ui/confirmDel",
+     "value": false
     },
     {
-     "set": "/ui/course",
-     "to": ""
+     "op": "add",
+     "path": "/ui/course",
+     "value": ""
     },
     {
-     "go": "library"
+     "op": "go",
+     "screen": "library"
     },
     {
-     "toast": "Deck deleted. History keeps a copy."
+     "op": "toast",
+     "message": "Deck deleted. History keeps a copy."
     }
    ],
    "use_template": [
     {
-     "set": "/ui/tpl",
-     "to": {
+     "op": "add",
+     "path": "/ui/tpl",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4059,8 +4459,9 @@
      }
     },
     {
-     "set": "/ui/nid",
-     "to": {
+     "op": "add",
+     "path": "/ui/nid",
+     "value": {
       "@call": "concat",
       "args": {
        "values": [
@@ -4074,7 +4475,8 @@
      }
     },
     {
-     "add": "/courses",
+     "op": "append",
+     "path": "/courses",
      "item": {
       "id": {
        "@path": "/ui/nid"
@@ -4098,12 +4500,14 @@
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/ui/tpl/cards"
      },
      "do": [
       {
-       "add": "/cards",
+       "op": "append",
+       "path": "/cards",
        "item": {
         "course": {
          "@path": "/ui/nid"
@@ -4139,13 +4543,15 @@
      ]
     },
     {
-     "set": "/ui/course",
-     "to": {
+     "op": "add",
+     "path": "/ui/course",
+     "value": {
       "@path": "/ui/nid"
      }
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "concat",
       "args": {
        "values": [
@@ -4158,16 +4564,19 @@
      }
     },
     {
-     "go": "deck"
+     "op": "go",
+     "screen": "deck"
     }
    ],
    "share_deck": [
     {
-     "call": "deck_text",
+     "op": "call",
+     "action": "deck_text",
      "args": {}
     },
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@path": "/ui/out"
      }
@@ -4175,26 +4584,31 @@
    ],
    "copy_deck": [
     {
-     "call": "deck_text",
+     "op": "call",
+     "action": "deck_text",
      "args": {}
     },
     {
-     "native": "clipboard",
+     "op": "native",
+     "name": "clipboard",
      "args": {
       "@path": "/ui/out"
      }
     },
     {
-     "toast": "Copied. Paste it into any deck's Paste a list."
+     "op": "toast",
+     "message": "Copied. Paste it into any deck's Paste a list."
     }
    ],
    "deck_text": [
     {
-     "set": "/ui/out",
-     "to": ""
+     "op": "add",
+     "path": "/ui/out",
+     "value": ""
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@call": "filter",
       "args": {
        "list": {
@@ -4209,8 +4623,9 @@
      },
      "do": [
       {
-       "set": "/ui/out",
-       "to": {
+       "op": "add",
+       "path": "/ui/out",
+       "value": {
         "@call": "concat",
         "args": {
          "values": [
@@ -4259,28 +4674,33 @@
    ],
    "new_card": [
     {
-     "reset": "/draft/card"
+     "op": "reset",
+     "path": "/draft/card"
     },
     {
-     "set": "/ui/editing/card",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/card",
+     "value": ""
     },
     {
-     "set": "/draft/card/course",
-     "to": [
+     "op": "add",
+     "path": "/draft/card/course",
+     "value": [
       {
        "@path": "/ui/course"
       }
      ]
     },
     {
-     "go": "card"
+     "op": "go",
+     "screen": "card"
     }
    ],
    "edit_card": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4293,14 +4713,16 @@
      }
     },
     {
-     "set": "/ui/editing/card",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/card",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/card",
-     "to": {
+     "op": "add",
+     "path": "/draft/card",
+     "value": {
       "kind": [
        {
         "@path": "/ui/cand/kind"
@@ -4356,13 +4778,15 @@
      }
     },
     {
-     "go": "card"
+     "op": "go",
+     "screen": "card"
     }
    ],
    "save_card": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "course": {
        "@call": "first",
        "args": {
@@ -4461,7 +4885,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "cards",
@@ -4472,7 +4897,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -4482,7 +4908,8 @@
        },
        "then": [
         {
-         "add": "/cards",
+         "op": "append",
+         "path": "/cards",
          "item": {
           "course": {
            "@path": "/ui/cand/course"
@@ -4531,7 +4958,8 @@
        ],
        "else": [
         {
-         "patch": "/cards",
+         "op": "merge",
+         "path": "/cards",
          "id": {
           "@path": "/ui/editing/card"
          },
@@ -4543,47 +4971,57 @@
        ]
       },
       {
-       "reset": "/draft/card"
+       "op": "reset",
+       "path": "/draft/card"
       },
       {
-       "set": "/ui/editing/card",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/card",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Fill in the front and the back first"
+       "op": "toast",
+       "message": "Fill in the front and the back first"
       }
      ]
     }
    ],
    "del_card": [
     {
-     "remove": "/cards",
+     "op": "remove-item",
+     "path": "/cards",
      "id": {
       "@path": "/ui/editing/card"
      }
     },
     {
-     "set": "/ui/editing/card",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/card",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "toast": "Card deleted"
+     "op": "toast",
+     "message": "Card deleted"
     }
    ],
    "quick_card": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "or",
       "args": {
        "values": [
@@ -4608,12 +5046,14 @@
      },
      "then": [
       {
-       "toast": "Type a front and a back first"
+       "op": "toast",
+       "message": "Type a front and a back first"
       }
      ],
      "else": [
       {
-       "add": "/cards",
+       "op": "append",
+       "path": "/cards",
        "item": {
         "course": {
          "@path": "/ui/course"
@@ -4647,54 +5087,64 @@
        "submit": true
       },
       {
-       "set": "/ui/qf",
-       "to": ""
+       "op": "add",
+       "path": "/ui/qf",
+       "value": ""
       },
       {
-       "set": "/ui/qb",
-       "to": ""
+       "op": "add",
+       "path": "/ui/qb",
+       "value": ""
       },
       {
-       "toast": "Card added"
+       "op": "toast",
+       "message": "Card added"
       }
      ]
     }
    ],
    "pick_card_image": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {},
      "into": "/draft/card/image"
     }
    ],
    "clear_card_image": [
     {
-     "set": "/draft/card/image",
-     "to": ""
+     "op": "add",
+     "path": "/draft/card/image",
+     "value": ""
     }
    ],
    "open_lesson": [
     {
-     "set": "/ui/lesson",
-     "to": {
+     "op": "add",
+     "path": "/ui/lesson",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "go": "lesson"
+     "op": "go",
+     "screen": "lesson"
     }
    ],
    "new_lesson": [
     {
-     "reset": "/draft/lesson"
+     "op": "reset",
+     "path": "/draft/lesson"
     },
     {
-     "set": "/ui/editing/lesson",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/lesson",
+     "value": ""
     },
     {
-     "set": "/draft/lesson/order",
-     "to": {
+     "op": "add",
+     "path": "/draft/lesson/order",
+     "value": {
       "@call": "add",
       "args": {
        "a": {
@@ -4705,13 +5155,15 @@
      }
     },
     {
-     "go": "lesson_edit"
+     "op": "go",
+     "screen": "lesson_edit"
     }
    ],
    "edit_lesson": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4724,14 +5176,16 @@
      }
     },
     {
-     "set": "/ui/editing/lesson",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/lesson",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/lesson",
-     "to": {
+     "op": "add",
+     "path": "/draft/lesson",
+     "value": {
       "title": {
        "@path": "/ui/cand/title"
       },
@@ -4747,13 +5201,15 @@
      }
     },
     {
-     "go": "lesson_edit"
+     "op": "go",
+     "screen": "lesson_edit"
     }
    ],
    "save_lesson": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "course": {
        "@path": "/ui/course"
       },
@@ -4772,7 +5228,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "lessons",
@@ -4783,7 +5240,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -4793,7 +5251,8 @@
        },
        "then": [
         {
-         "add": "/lessons",
+         "op": "append",
+         "path": "/lessons",
          "item": {
           "@path": "/ui/cand"
          },
@@ -4802,7 +5261,8 @@
        ],
        "else": [
         {
-         "patch": "/lessons",
+         "op": "merge",
+         "path": "/lessons",
          "id": {
           "@path": "/ui/editing/lesson"
          },
@@ -4814,47 +5274,57 @@
        ]
       },
       {
-       "reset": "/draft/lesson"
+       "op": "reset",
+       "path": "/draft/lesson"
       },
       {
-       "set": "/ui/editing/lesson",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/lesson",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ],
      "else": [
       {
-       "toast": "Give the lesson a title"
+       "op": "toast",
+       "message": "Give the lesson a title"
       }
      ]
     }
    ],
    "del_lesson": [
     {
-     "remove": "/lessons",
+     "op": "remove-item",
+     "path": "/lessons",
      "id": {
       "@path": "/ui/editing/lesson"
      }
     },
     {
-     "set": "/ui/editing/lesson",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/lesson",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "complete_lesson": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -4878,7 +5348,8 @@
      },
      "then": [
       {
-       "add": "/progress",
+       "op": "append",
+       "path": "/progress",
        "item": {
         "lesson": {
          "@path": "/ui/lesson"
@@ -4899,37 +5370,44 @@
      "else": []
     },
     {
-     "call": "touch",
+     "op": "call",
+     "action": "touch",
      "args": {}
     },
     {
-     "toast": "Lesson done"
+     "op": "toast",
+     "message": "Lesson done"
     }
    ],
    "new_quiz": [
     {
-     "reset": "/draft/quiz"
+     "op": "reset",
+     "path": "/draft/quiz"
     },
     {
-     "set": "/ui/editing/quiz",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/quiz",
+     "value": ""
     },
     {
-     "set": "/draft/quiz/course",
-     "to": [
+     "op": "add",
+     "path": "/draft/quiz/course",
+     "value": [
       {
        "@path": "/ui/course"
       }
      ]
     },
     {
-     "go": "quiz_edit"
+     "op": "go",
+     "screen": "quiz_edit"
     }
    ],
    "edit_quiz": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -4942,20 +5420,23 @@
      }
     },
     {
-     "set": "/ui/editing/quiz",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/quiz",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/ui/quiz",
-     "to": {
+     "op": "add",
+     "path": "/ui/quiz",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/quiz",
-     "to": {
+     "op": "add",
+     "path": "/draft/quiz",
+     "value": {
       "title": {
        "@path": "/ui/cand/title"
       },
@@ -4970,13 +5451,15 @@
      }
     },
     {
-     "go": "quiz_edit"
+     "op": "go",
+     "screen": "quiz_edit"
     }
    ],
    "save_quiz": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "title": {
        "@path": "/draft/quiz/title"
       },
@@ -4994,7 +5477,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "quizzes",
@@ -5005,7 +5489,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -5015,8 +5500,9 @@
        },
        "then": [
         {
-         "set": "/ui/nid",
-         "to": {
+         "op": "add",
+         "path": "/ui/nid",
+         "value": {
           "@call": "concat",
           "args": {
            "values": [
@@ -5030,7 +5516,8 @@
          }
         },
         {
-         "add": "/quizzes",
+         "op": "append",
+         "path": "/quizzes",
          "item": {
           "id": {
            "@path": "/ui/nid"
@@ -5048,21 +5535,24 @@
          "submit": true
         },
         {
-         "set": "/ui/editing/quiz",
-         "to": {
+         "op": "add",
+         "path": "/ui/editing/quiz",
+         "value": {
           "@path": "/ui/nid"
          }
         },
         {
-         "set": "/ui/quiz",
-         "to": {
+         "op": "add",
+         "path": "/ui/quiz",
+         "value": {
           "@path": "/ui/nid"
          }
         }
        ],
        "else": [
         {
-         "patch": "/quizzes",
+         "op": "merge",
+         "path": "/quizzes",
          "id": {
           "@path": "/ui/editing/quiz"
          },
@@ -5074,47 +5564,56 @@
        ]
       },
       {
-       "toast": "Saved. Now add questions."
+       "op": "toast",
+       "message": "Saved. Now add questions."
       }
      ],
      "else": [
       {
-       "toast": "Give the quiz a title and a pass mark from 0 to 100"
+       "op": "toast",
+       "message": "Give the quiz a title and a pass mark from 0 to 100"
       }
      ]
     }
    ],
    "del_quiz": [
     {
-     "remove": "/quizzes",
+     "op": "remove-item",
+     "path": "/quizzes",
      "id": {
       "@path": "/ui/editing/quiz"
      }
     },
     {
-     "set": "/ui/editing/quiz",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/quiz",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "new_question": [
     {
-     "reset": "/draft/question"
+     "op": "reset",
+     "path": "/draft/question"
     },
     {
-     "set": "/ui/editing/question",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/question",
+     "value": ""
     },
     {
-     "go": "question"
+     "op": "go",
+     "screen": "question"
     }
    ],
    "edit_question": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -5127,14 +5626,16 @@
      }
     },
     {
-     "set": "/ui/editing/question",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/question",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/question",
-     "to": {
+     "op": "add",
+     "path": "/draft/question",
+     "value": {
       "prompt": {
        "@path": "/ui/cand/prompt"
       },
@@ -5161,13 +5662,15 @@
      }
     },
     {
-     "go": "question"
+     "op": "go",
+     "screen": "question"
     }
    ],
    "save_question": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "quiz": {
        "@path": "/ui/quiz"
       },
@@ -5200,7 +5703,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "questions",
@@ -5211,7 +5715,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -5221,7 +5726,8 @@
        },
        "then": [
         {
-         "add": "/questions",
+         "op": "append",
+         "path": "/questions",
          "item": {
           "@path": "/ui/cand"
          },
@@ -5230,7 +5736,8 @@
        ],
        "else": [
         {
-         "patch": "/questions",
+         "op": "merge",
+         "path": "/questions",
          "id": {
           "@path": "/ui/editing/question"
          },
@@ -5242,41 +5749,49 @@
        ]
       },
       {
-       "reset": "/draft/question"
+       "op": "reset",
+       "path": "/draft/question"
       },
       {
-       "set": "/ui/editing/question",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/question",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "toast": "Write the question and mark the correct answer"
+       "op": "toast",
+       "message": "Write the question and mark the correct answer"
       }
      ]
     }
    ],
    "del_question": [
     {
-     "remove": "/questions",
+     "op": "remove-item",
+     "path": "/questions",
      "id": {
       "@path": "/ui/editing/question"
      }
     },
     {
-     "set": "/ui/editing/question",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/question",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "mk_pick": [
     {
-     "add": "/picks",
+     "op": "append",
+     "path": "/picks",
      "item": {
       "quiz": {
        "@path": "/ui/quiz"
@@ -5406,25 +5921,30 @@
    ],
    "start_quiz": [
     {
-     "set": "/ui/quiz",
-     "to": {
+     "op": "add",
+     "path": "/ui/quiz",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/ui/score",
-     "to": 0
+     "op": "add",
+     "path": "/ui/score",
+     "value": 0
     },
     {
-     "set": "/ui/max",
-     "to": 0
+     "op": "add",
+     "path": "/ui/max",
+     "value": 0
     },
     {
-     "remove": "/picks",
+     "op": "remove-item",
+     "path": "/picks",
      "all": true
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@call": "filter",
       "args": {
        "list": {
@@ -5439,7 +5959,8 @@
      },
      "do": [
       {
-       "call": "mk_pick",
+       "op": "call",
+       "action": "mk_pick",
        "args": {
         "q": {
          "@path": "/$event/item/id"
@@ -5470,35 +5991,42 @@
      ]
     },
     {
-     "go": "quiz"
+     "op": "go",
+     "screen": "quiz"
     }
    ],
    "test_start": [
     {
-     "set": "/ui/course",
-     "to": {
+     "op": "add",
+     "path": "/ui/course",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/ui/quiz",
-     "to": "test"
+     "op": "add",
+     "path": "/ui/quiz",
+     "value": "test"
     },
     {
-     "set": "/ui/score",
-     "to": 0
+     "op": "add",
+     "path": "/ui/score",
+     "value": 0
     },
     {
-     "set": "/ui/max",
-     "to": 0
+     "op": "add",
+     "path": "/ui/max",
+     "value": 0
     },
     {
-     "remove": "/picks",
+     "op": "remove-item",
+     "path": "/picks",
      "all": true
     },
     {
-     "set": "/ui/pool",
-     "to": {
+     "op": "add",
+     "path": "/ui/pool",
+     "value": {
       "@call": "take",
       "args": {
        "list": {
@@ -5558,7 +6086,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "lt",
       "args": {
        "a": {
@@ -5608,18 +6137,21 @@
      },
      "then": [
       {
-       "toast": "Add at least two cards to make a test"
+       "op": "toast",
+       "message": "Add at least two cards to make a test"
       }
      ],
      "else": [
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/ui/pool"
        },
        "do": [
         {
-         "set": "/ui/o",
-         "to": {
+         "op": "add",
+         "path": "/ui/o",
+         "value": {
           "@call": "take",
           "args": {
            "list": {
@@ -5679,8 +6211,9 @@
          }
         },
         {
-         "set": "/ui/r",
-         "to": {
+         "op": "add",
+         "path": "/ui/r",
+         "value": {
           "@call": "first",
           "args": {
            "value": {
@@ -5753,7 +6286,8 @@
          }
         },
         {
-         "call": "mk_pick",
+         "op": "call",
+         "action": "mk_pick",
          "args": {
           "q": {
            "@path": "/$event/item/id"
@@ -5927,34 +6461,40 @@
        ]
       },
       {
-       "go": "quiz"
+       "op": "go",
+       "screen": "quiz"
       }
      ]
     }
    ],
    "submit_quiz": [
     {
-     "set": "/ui/score",
-     "to": 0
+     "op": "add",
+     "path": "/ui/score",
+     "value": 0
     },
     {
-     "set": "/ui/max",
-     "to": 0
+     "op": "add",
+     "path": "/ui/max",
+     "value": 0
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/picks"
      },
      "do": [
       {
-       "inc": "/ui/max",
+       "op": "increment",
+       "path": "/ui/max",
        "by": {
         "@path": "/$event/item/points"
        }
       },
       {
-       "set": "/ui/ok",
-       "to": {
+       "op": "add",
+       "path": "/ui/ok",
+       "value": {
         "@call": "eq",
         "args": {
          "a": {
@@ -5972,7 +6512,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -5983,7 +6524,8 @@
        },
        "then": [
         {
-         "inc": "/ui/score",
+         "op": "increment",
+         "path": "/ui/score",
          "by": {
           "@path": "/$event/item/points"
          }
@@ -5992,7 +6534,8 @@
        "else": []
       },
       {
-       "patch": "/picks",
+       "op": "merge",
+       "path": "/picks",
        "id": {
         "@path": "/$event/item/id"
        },
@@ -6163,7 +6706,8 @@
      ]
     },
     {
-     "add": "/attempts",
+     "op": "append",
+     "path": "/attempts",
      "item": {
       "quiz": {
        "@path": "/ui/quiz"
@@ -6191,16 +6735,19 @@
      "top": true
     },
     {
-     "call": "touch",
+     "op": "call",
+     "action": "touch",
      "args": {}
     },
     {
-     "go": "result"
+     "op": "go",
+     "screen": "result"
     }
    ],
    "retake_quiz": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "eq",
       "args": {
        "a": {
@@ -6211,7 +6758,8 @@
      },
      "then": [
       {
-       "call": "test_start",
+       "op": "call",
+       "action": "test_start",
        "args": {
         "id": {
          "@path": "/ui/course"
@@ -6221,7 +6769,8 @@
      ],
      "else": [
       {
-       "call": "start_quiz",
+       "op": "call",
+       "action": "start_quiz",
        "args": {
         "id": {
          "@path": "/ui/quiz"
@@ -6233,12 +6782,14 @@
    ],
    "fix_missed": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/qz/wrong"
      },
      "do": [
       {
-       "patch": "/cards",
+       "op": "merge",
+       "path": "/cards",
        "id": {
         "@path": "/$event/item/q"
        },
@@ -6252,13 +6803,15 @@
      ]
     },
     {
-     "toast": "Added to today's review"
+     "op": "toast",
+     "message": "Added to today's review"
     }
    ],
    "learn_opts": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -6268,19 +6821,23 @@
      }
     },
     {
-     "set": "/learn/picked",
-     "to": ""
+     "op": "add",
+     "path": "/learn/picked",
+     "value": ""
     },
     {
-     "set": "/learn/right",
-     "to": false
+     "op": "add",
+     "path": "/learn/right",
+     "value": false
     },
     {
-     "set": "/learn/opts",
-     "to": []
+     "op": "add",
+     "path": "/learn/opts",
+     "value": []
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -6295,7 +6852,8 @@
      },
      "then": [
       {
-       "add": "/learn/opts",
+       "op": "append",
+       "path": "/learn/opts",
        "item": {
         "text": {
          "@path": "/ui/cand/back"
@@ -6304,7 +6862,8 @@
        }
       },
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@call": "take",
         "args": {
          "list": {
@@ -6364,7 +6923,8 @@
        },
        "do": [
         {
-         "add": "/learn/opts",
+         "op": "append",
+         "path": "/learn/opts",
          "item": {
           "text": {
            "@path": "/$event/item/back"
@@ -6375,8 +6935,9 @@
        ]
       },
       {
-       "set": "/learn/opts",
-       "to": {
+       "op": "add",
+       "path": "/learn/opts",
+       "value": {
         "@call": "shuffle",
         "args": {
          "list": {
@@ -6391,14 +6952,16 @@
    ],
    "learn_start": [
     {
-     "set": "/ui/course",
-     "to": {
+     "op": "add",
+     "path": "/ui/course",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/learn",
-     "to": {
+     "op": "add",
+     "path": "/learn",
+     "value": {
       "q": [],
       "opts": [],
       "total": 0,
@@ -6408,8 +6971,9 @@
      }
     },
     {
-     "set": "/learn/q",
-     "to": {
+     "op": "add",
+     "path": "/learn/q",
+     "value": {
       "@call": "take",
       "args": {
        "list": {
@@ -6459,7 +7023,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "lt",
       "args": {
        "a": {
@@ -6475,15 +7040,17 @@
      },
      "then": [
       {
-       "set": "/learn/q",
-       "to": []
+       "op": "add",
+       "path": "/learn/q",
+       "value": []
       }
      ],
      "else": []
     },
     {
-     "set": "/learn/total",
-     "to": {
+     "op": "add",
+     "path": "/learn/total",
+     "value": {
       "@call": "length",
       "args": {
        "value": {
@@ -6493,16 +7060,19 @@
      }
     },
     {
-     "call": "learn_opts",
+     "op": "call",
+     "action": "learn_opts",
      "args": {}
     },
     {
-     "go": "learn"
+     "op": "go",
+     "screen": "learn"
     }
    ],
    "learn_pick": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -6512,14 +7082,16 @@
      },
      "then": [
       {
-       "set": "/learn/picked",
-       "to": {
+       "op": "add",
+       "path": "/learn/picked",
+       "value": {
         "@path": "/$event/text"
        }
       },
       {
-       "set": "/learn/right",
-       "to": {
+       "op": "add",
+       "path": "/learn/right",
+       "value": {
         "@call": "eq",
         "args": {
          "a": {
@@ -6530,7 +7102,8 @@
        }
       },
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "not",
         "args": {
          "value": {
@@ -6546,14 +7119,16 @@
        },
        "then": [
         {
-         "inc": "/learn/miss",
+         "op": "increment",
+         "path": "/learn/miss",
          "by": 1
         }
        ],
        "else": []
       },
       {
-       "add": "/reviews",
+       "op": "append",
+       "path": "/reviews",
        "item": {
         "card": {
          "@path": "/view/learn/cur/id"
@@ -6588,7 +7163,8 @@
        }
       },
       {
-       "call": "touch",
+       "op": "call",
+       "action": "touch",
        "args": {}
       }
      ],
@@ -6597,8 +7173,9 @@
    ],
    "learn_next": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "first",
       "args": {
        "value": {
@@ -6608,13 +7185,15 @@
      }
     },
     {
-     "remove": "/learn/q",
+     "op": "remove-item",
+     "path": "/learn/q",
      "id": {
       "@path": "/ui/cand/id"
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "not",
       "args": {
        "value": {
@@ -6630,7 +7209,8 @@
      },
      "then": [
       {
-       "add": "/learn/q",
+       "op": "append",
+       "path": "/learn/q",
        "item": {
         "@path": "/ui/cand"
        }
@@ -6639,18 +7219,21 @@
      "else": []
     },
     {
-     "call": "learn_opts",
+     "op": "call",
+     "action": "learn_opts",
      "args": {}
     }
    ],
    "match_clear": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/match/terms"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -6661,7 +7244,8 @@
        },
        "then": [
         {
-         "patch": "/match/terms",
+         "op": "merge",
+         "path": "/match/terms",
          "id": {
           "@path": "/$event/item/id"
          },
@@ -6675,12 +7259,14 @@
      ]
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/match/defs"
      },
      "do": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -6691,7 +7277,8 @@
        },
        "then": [
         {
-         "patch": "/match/defs",
+         "op": "merge",
+         "path": "/match/defs",
          "id": {
           "@path": "/$event/item/id"
          },
@@ -6705,24 +7292,28 @@
      ]
     },
     {
-     "set": "/match/sel",
-     "to": ""
+     "op": "add",
+     "path": "/match/sel",
+     "value": ""
     },
     {
-     "set": "/match/side",
-     "to": ""
+     "op": "add",
+     "path": "/match/side",
+     "value": ""
     }
    ],
    "match_start": [
     {
-     "set": "/ui/course",
-     "to": {
+     "op": "add",
+     "path": "/ui/course",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/match",
-     "to": {
+     "op": "add",
+     "path": "/match",
+     "value": {
       "terms": [],
       "defs": [],
       "sel": "",
@@ -6734,8 +7325,9 @@
      }
     },
     {
-     "set": "/ui/pool",
-     "to": {
+     "op": "add",
+     "path": "/ui/pool",
+     "value": {
       "@call": "take",
       "args": {
        "list": {
@@ -6785,12 +7377,14 @@
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/ui/pool"
      },
      "do": [
       {
-       "add": "/match/terms",
+       "op": "append",
+       "path": "/match/terms",
        "item": {
         "id": {
          "@path": "/$event/item/id"
@@ -6802,7 +7396,8 @@
        }
       },
       {
-       "add": "/match/defs",
+       "op": "append",
+       "path": "/match/defs",
        "item": {
         "id": {
          "@path": "/$event/item/id"
@@ -6816,7 +7411,8 @@
      ]
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "lt",
       "args": {
        "a": {
@@ -6832,19 +7428,22 @@
      },
      "then": [
       {
-       "set": "/match/terms",
-       "to": []
+       "op": "add",
+       "path": "/match/terms",
+       "value": []
       },
       {
-       "set": "/match/defs",
-       "to": []
+       "op": "add",
+       "path": "/match/defs",
+       "value": []
       }
      ],
      "else": []
     },
     {
-     "set": "/match/defs",
-     "to": {
+     "op": "add",
+     "path": "/match/defs",
+     "value": {
       "@call": "shuffle",
       "args": {
        "list": {
@@ -6854,8 +7453,9 @@
      }
     },
     {
-     "set": "/match/pairs",
-     "to": {
+     "op": "add",
+     "path": "/match/pairs",
+     "value": {
       "@call": "length",
       "args": {
        "value": {
@@ -6865,19 +7465,22 @@
      }
     },
     {
-     "set": "/match/start",
-     "to": {
+     "op": "add",
+     "path": "/match/start",
+     "value": {
       "@call": "now",
       "args": {}
      }
     },
     {
-     "go": "match"
+     "op": "go",
+     "screen": "match"
     }
    ],
    "match_tap": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -6887,7 +7490,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -6898,7 +7502,8 @@
        },
        "then": [
         {
-         "patch": "/match/terms",
+         "op": "merge",
+         "path": "/match/terms",
          "id": {
           "@path": "/$event/id"
          },
@@ -6909,7 +7514,8 @@
        ],
        "else": [
         {
-         "patch": "/match/defs",
+         "op": "merge",
+         "path": "/match/defs",
          "id": {
           "@path": "/$event/id"
          },
@@ -6920,21 +7526,24 @@
        ]
       },
       {
-       "set": "/match/sel",
-       "to": {
+       "op": "add",
+       "path": "/match/sel",
+       "value": {
         "@path": "/$event/id"
        }
       },
       {
-       "set": "/match/side",
-       "to": {
+       "op": "add",
+       "path": "/match/side",
+       "value": {
         "@path": "/$event/side"
        }
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "eq",
         "args": {
          "a": {
@@ -6947,11 +7556,13 @@
        },
        "then": [
         {
-         "call": "match_clear",
+         "op": "call",
+         "action": "match_clear",
          "args": {}
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -6962,7 +7573,8 @@
          },
          "then": [
           {
-           "patch": "/match/terms",
+           "op": "merge",
+           "path": "/match/terms",
            "id": {
             "@path": "/$event/id"
            },
@@ -6973,7 +7585,8 @@
          ],
          "else": [
           {
-           "patch": "/match/defs",
+           "op": "merge",
+           "path": "/match/defs",
            "id": {
             "@path": "/$event/id"
            },
@@ -6984,21 +7597,24 @@
          ]
         },
         {
-         "set": "/match/sel",
-         "to": {
+         "op": "add",
+         "path": "/match/sel",
+         "value": {
           "@path": "/$event/id"
          }
         },
         {
-         "set": "/match/side",
-         "to": {
+         "op": "add",
+         "path": "/match/side",
+         "value": {
           "@path": "/$event/side"
          }
         }
        ],
        "else": [
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "eq",
           "args": {
            "a": {
@@ -7011,7 +7627,8 @@
          },
          "then": [
           {
-           "patch": "/match/terms",
+           "op": "merge",
+           "path": "/match/terms",
            "id": {
             "@path": "/$event/id"
            },
@@ -7020,7 +7637,8 @@
            }
           },
           {
-           "patch": "/match/defs",
+           "op": "merge",
+           "path": "/match/defs",
            "id": {
             "@path": "/$event/id"
            },
@@ -7029,11 +7647,13 @@
            }
           },
           {
-           "inc": "/match/solved",
+           "op": "increment",
+           "path": "/match/solved",
            "by": 1
           },
           {
-           "add": "/reviews",
+           "op": "append",
+           "path": "/reviews",
            "item": {
             "card": {
              "@path": "/$event/id"
@@ -7074,28 +7694,34 @@
            }
           },
           {
-           "call": "touch",
+           "op": "call",
+           "action": "touch",
            "args": {}
           },
           {
-           "set": "/match/sel",
-           "to": ""
+           "op": "add",
+           "path": "/match/sel",
+           "value": ""
           },
           {
-           "set": "/match/side",
-           "to": ""
+           "op": "add",
+           "path": "/match/side",
+           "value": ""
           }
          ],
          "else": [
           {
-           "inc": "/match/tries",
+           "op": "increment",
+           "path": "/match/tries",
            "by": 1
           },
           {
-           "toast": "Not a match"
+           "op": "toast",
+           "message": "Not a match"
           },
           {
-           "call": "match_clear",
+           "op": "call",
+           "action": "match_clear",
            "args": {}
           }
          ]
@@ -7107,39 +7733,46 @@
    ],
    "become_teacher": [
     {
-     "set": "/settings/mode",
-     "to": [
+     "op": "add",
+     "path": "/settings/mode",
+     "value": [
       "Teacher"
      ]
     },
     {
-     "toast": "Teacher tools on. Share the app from the ⋯ menu to bring students in."
+     "op": "toast",
+     "message": "Teacher tools on. Share the app from the ⋯ menu to bring students in."
     }
    ],
    "become_student": [
     {
-     "set": "/settings/mode",
-     "to": [
+     "op": "add",
+     "path": "/settings/mode",
+     "value": [
       "Student"
      ]
     }
    ],
    "new_assignment": [
     {
-     "reset": "/draft/assignment"
+     "op": "reset",
+     "path": "/draft/assignment"
     },
     {
-     "set": "/ui/editing/assignment",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/assignment",
+     "value": ""
     },
     {
-     "go": "assignment"
+     "op": "go",
+     "screen": "assignment"
     }
    ],
    "edit_assignment": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -7152,14 +7785,16 @@
      }
     },
     {
-     "set": "/ui/editing/assignment",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/assignment",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/assignment",
-     "to": {
+     "op": "add",
+     "path": "/draft/assignment",
+     "value": {
       "title": {
        "@path": "/ui/cand/title"
       },
@@ -7182,13 +7817,15 @@
      }
     },
     {
-     "go": "assignment"
+     "op": "go",
+     "screen": "assignment"
     }
    ],
    "save_assignment": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "title": {
        "@path": "/draft/assignment/title"
       },
@@ -7217,7 +7854,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -7227,12 +7865,14 @@
      },
      "then": [
       {
-       "toast": "Give the assignment a title"
+       "op": "toast",
+       "message": "Give the assignment a title"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -7242,7 +7882,8 @@
        },
        "then": [
         {
-         "add": "/assignments",
+         "op": "append",
+         "path": "/assignments",
          "item": {
           "@path": "/ui/cand"
          }
@@ -7250,7 +7891,8 @@
        ],
        "else": [
         {
-         "patch": "/assignments",
+         "op": "merge",
+         "path": "/assignments",
          "id": {
           "@path": "/ui/editing/assignment"
          },
@@ -7261,40 +7903,48 @@
        ]
       },
       {
-       "reset": "/draft/assignment"
+       "op": "reset",
+       "path": "/draft/assignment"
       },
       {
-       "set": "/ui/editing/assignment",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/assignment",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       },
       {
-       "toast": "Saved"
+       "op": "toast",
+       "message": "Saved"
       }
      ]
     }
    ],
    "del_assignment": [
     {
-     "remove": "/assignments",
+     "op": "remove-item",
+     "path": "/assignments",
      "id": {
       "@path": "/ui/editing/assignment"
      }
     },
     {
-     "set": "/ui/editing/assignment",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/assignment",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "start_assignment": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -7307,7 +7957,8 @@
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -7317,7 +7968,8 @@
      },
      "then": [
       {
-       "call": "deck_review",
+       "op": "call",
+       "action": "deck_review",
        "args": {
         "id": {
          "@path": "/ui/cand/course"
@@ -7327,7 +7979,8 @@
      ],
      "else": [
       {
-       "call": "start_quiz",
+       "op": "call",
+       "action": "start_quiz",
        "args": {
         "id": {
          "@path": "/ui/cand/quiz"
@@ -7339,20 +7992,24 @@
    ],
    "new_student": [
     {
-     "reset": "/draft/student"
+     "op": "reset",
+     "path": "/draft/student"
     },
     {
-     "set": "/ui/editing/student",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/student",
+     "value": ""
     },
     {
-     "go": "student"
+     "op": "go",
+     "screen": "student"
     }
    ],
    "edit_student": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -7365,32 +8022,37 @@
      }
     },
     {
-     "set": "/ui/editing/student",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing/student",
+     "value": {
       "@path": "/$event/id"
      }
     },
     {
-     "set": "/draft/student/name",
-     "to": {
+     "op": "add",
+     "path": "/draft/student/name",
+     "value": {
       "@path": "/ui/cand/name"
      }
     },
     {
-     "go": "student"
+     "op": "go",
+     "screen": "student"
     }
    ],
    "save_student": [
     {
-     "set": "/ui/cand",
-     "to": {
+     "op": "add",
+     "path": "/ui/cand",
+     "value": {
       "name": {
        "@path": "/draft/student/name"
       }
      }
     },
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isValid",
       "args": {
        "of": "students",
@@ -7401,7 +8063,8 @@
      },
      "then": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -7411,7 +8074,8 @@
        },
        "then": [
         {
-         "add": "/students",
+         "op": "append",
+         "path": "/students",
          "item": {
           "@path": "/ui/cand"
          },
@@ -7420,7 +8084,8 @@
        ],
        "else": [
         {
-         "patch": "/students",
+         "op": "merge",
+         "path": "/students",
          "id": {
           "@path": "/ui/editing/student"
          },
@@ -7432,41 +8097,49 @@
        ]
       },
       {
-       "reset": "/draft/student"
+       "op": "reset",
+       "path": "/draft/student"
       },
       {
-       "set": "/ui/editing/student",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing/student",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ],
      "else": [
       {
-       "toast": "Enter a name that isn't already on the roster"
+       "op": "toast",
+       "message": "Enter a name that isn't already on the roster"
       }
      ]
     }
    ],
    "del_student": [
     {
-     "remove": "/students",
+     "op": "remove-item",
+     "path": "/students",
      "id": {
       "@path": "/ui/editing/student"
      }
     },
     {
-     "set": "/ui/editing/student",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing/student",
+     "value": ""
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "add_goal": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "or",
       "args": {
        "values": [
@@ -7491,12 +8164,14 @@
      },
      "then": [
       {
-       "toast": "Add a topic and an exam date"
+       "op": "toast",
+       "message": "Add a topic and an exam date"
       }
      ],
      "else": [
       {
-       "add": "/goals",
+       "op": "append",
+       "path": "/goals",
        "item": {
         "topic": {
          "@path": "/draft/goal/topic"
@@ -7516,14 +8191,16 @@
        }
       },
       {
-       "reset": "/draft/goal"
+       "op": "reset",
+       "path": "/draft/goal"
       }
      ]
     }
    ],
    "toggle_goal": [
     {
-     "patch": "/goals",
+     "op": "merge",
+     "path": "/goals",
      "id": {
       "@path": "/$event/id"
      },
@@ -7562,7 +8239,8 @@
    ],
    "del_goal": [
     {
-     "remove": "/goals",
+     "op": "remove-item",
+     "path": "/goals",
      "id": {
       "@path": "/$event/id"
      }
@@ -7570,7 +8248,8 @@
    ],
    "add_ext": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -7580,12 +8259,14 @@
      },
      "then": [
       {
-       "toast": "Name the course"
+       "op": "toast",
+       "message": "Name the course"
       }
      ],
      "else": [
       {
-       "add": "/external",
+       "op": "append",
+       "path": "/external",
        "item": {
         "course": {
          "@path": "/draft/ext/course"
@@ -7600,14 +8281,16 @@
        }
       },
       {
-       "reset": "/draft/ext"
+       "op": "reset",
+       "path": "/draft/ext"
       }
      ]
     }
    ],
    "del_ext": [
     {
-     "remove": "/external",
+     "op": "remove-item",
+     "path": "/external",
      "id": {
       "@path": "/$event/id"
      }
@@ -7615,7 +8298,8 @@
    ],
    "add_session": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "or",
       "args": {
        "values": [
@@ -7646,12 +8330,14 @@
      },
      "then": [
       {
-       "toast": "Add a topic and the minutes you studied"
+       "op": "toast",
+       "message": "Add a topic and the minutes you studied"
       }
      ],
      "else": [
       {
-       "add": "/sessions",
+       "op": "append",
+       "path": "/sessions",
        "item": {
         "date": {
          "@call": "today",
@@ -7668,10 +8354,12 @@
        "top": true
       },
       {
-       "reset": "/draft/sess"
+       "op": "reset",
+       "path": "/draft/sess"
       },
       {
-       "call": "touch",
+       "op": "call",
+       "action": "touch",
        "args": {}
       }
      ]
@@ -7679,7 +8367,8 @@
    ],
    "del_session": [
     {
-     "remove": "/sessions",
+     "op": "remove-item",
+     "path": "/sessions",
      "id": {
       "@path": "/$event/id"
      }
@@ -7687,11 +8376,13 @@
    ],
    "pasted": [
     {
-     "set": "/ui/pasteBox",
-     "to": ""
+     "op": "add",
+     "path": "/ui/pasteBox",
+     "value": ""
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "concat",
       "args": {
        "values": [
@@ -7706,21 +8397,25 @@
    ],
    "clear_paste": [
     {
-     "set": "/ui/paste",
-     "to": ""
+     "op": "add",
+     "path": "/ui/paste",
+     "value": ""
     },
     {
-     "set": "/ui/pasteBox",
-     "to": ""
+     "op": "add",
+     "path": "/ui/pasteBox",
+     "value": ""
     },
     {
-     "set": "/ui/newDeck",
-     "to": ""
+     "op": "add",
+     "path": "/ui/newDeck",
+     "value": ""
     }
    ],
    "import_cards": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "neq",
       "args": {
        "a": {
@@ -7731,12 +8426,14 @@
      },
      "then": [
       {
-       "toast": "Paste two columns separated by a tab: front, then back"
+       "op": "toast",
+       "message": "Paste two columns separated by a tab: front, then back"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "and",
         "args": {
          "values": [
@@ -7766,13 +8463,15 @@
        },
        "then": [
         {
-         "toast": "Choose a deck, or name a new one"
+         "op": "toast",
+         "message": "Choose a deck, or name a new one"
         }
        ],
        "else": [
         {
-         "set": "/ui/nid",
-         "to": {
+         "op": "add",
+         "path": "/ui/nid",
+         "value": {
           "@call": "if",
           "args": {
            "condition": {
@@ -7807,7 +8506,8 @@
          }
         },
         {
-         "if": {
+         "op": "if",
+         "when": {
           "@call": "not",
           "args": {
            "value": {
@@ -7822,7 +8522,8 @@
          },
          "then": [
           {
-           "add": "/courses",
+           "op": "append",
+           "path": "/courses",
            "item": {
             "id": {
              "@path": "/ui/nid"
@@ -7841,12 +8542,14 @@
          "else": []
         },
         {
-         "each": {
+         "op": "each",
+         "in": {
           "@path": "/ui/paste/rows"
          },
          "do": [
           {
-           "add": "/cards",
+           "op": "append",
+           "path": "/cards",
            "item": {
             "course": {
              "@path": "/ui/nid"
@@ -7910,7 +8613,8 @@
          ]
         },
         {
-         "toast": {
+         "op": "toast",
+         "message": {
           "@call": "concat",
           "args": {
            "values": [
@@ -7923,21 +8627,25 @@
          }
         },
         {
-         "set": "/ui/course",
-         "to": {
+         "op": "add",
+         "path": "/ui/course",
+         "value": {
           "@path": "/ui/nid"
          }
         },
         {
-         "set": "/ui/paste",
-         "to": ""
+         "op": "add",
+         "path": "/ui/paste",
+         "value": ""
         },
         {
-         "set": "/ui/newDeck",
-         "to": ""
+         "op": "add",
+         "path": "/ui/newDeck",
+         "value": ""
         },
         {
-         "go": "deck"
+         "op": "go",
+         "screen": "deck"
         }
        ]
       }
@@ -7946,7 +8654,8 @@
    ],
    "ai_make": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -7956,20 +8665,24 @@
      },
      "then": [
       {
-       "toast": "Type a topic first"
+       "op": "toast",
+       "message": "Type a topic first"
       }
      ],
      "else": [
       {
-       "set": "/ui/ai/msg",
-       "to": "Thinking…"
+       "op": "add",
+       "path": "/ui/ai/msg",
+       "value": "Thinking…"
       },
       {
-       "set": "/ui/ai/cards",
-       "to": []
+       "op": "add",
+       "path": "/ui/ai/cards",
+       "value": []
       },
       {
-       "ask": {
+       "op": "ask",
+       "prompt": {
         "@call": "concat",
         "args": {
          "values": [
@@ -8003,16 +8716,18 @@
        "into": "/ui/ai/cards"
       },
       {
-       "set": "/ui/ai/msg",
-       "to": "Check the cards, then keep them."
+       "op": "add",
+       "path": "/ui/ai/msg",
+       "value": "Check the cards, then keep them."
       }
      ]
     }
    ],
    "ai_keep_new": [
     {
-     "set": "/ui/nid",
-     "to": {
+     "op": "add",
+     "path": "/ui/nid",
+     "value": {
       "@call": "concat",
       "args": {
        "values": [
@@ -8026,7 +8741,8 @@
      }
     },
     {
-     "add": "/courses",
+     "op": "append",
+     "path": "/courses",
      "item": {
       "id": {
        "@path": "/ui/nid"
@@ -8042,12 +8758,14 @@
      }
     },
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/ui/ai/cards"
      },
      "do": [
       {
-       "add": "/cards",
+       "op": "append",
+       "path": "/cards",
        "item": {
         "course": {
          "@path": "/ui/nid"
@@ -8083,22 +8801,26 @@
      ]
     },
     {
-     "set": "/ui/course",
-     "to": {
+     "op": "add",
+     "path": "/ui/course",
+     "value": {
       "@path": "/ui/nid"
      }
     },
     {
-     "call": "ai_discard",
+     "op": "call",
+     "action": "ai_discard",
      "args": {}
     },
     {
-     "go": "deck"
+     "op": "go",
+     "screen": "deck"
     }
    ],
    "ai_keep": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -8113,17 +8835,20 @@
      },
      "then": [
       {
-       "toast": "Choose a deck first"
+       "op": "toast",
+       "message": "Choose a deck first"
       }
      ],
      "else": [
       {
-       "each": {
+       "op": "each",
+       "in": {
         "@path": "/ui/ai/cards"
        },
        "do": [
         {
-         "add": "/cards",
+         "op": "append",
+         "path": "/cards",
          "item": {
           "course": {
            "@call": "first",
@@ -8164,8 +8889,9 @@
        ]
       },
       {
-       "set": "/ui/course",
-       "to": {
+       "op": "add",
+       "path": "/ui/course",
+       "value": {
         "@call": "first",
         "args": {
          "value": {
@@ -8175,28 +8901,33 @@
        }
       },
       {
-       "call": "ai_discard",
+       "op": "call",
+       "action": "ai_discard",
        "args": {}
       },
       {
-       "go": "deck"
+       "op": "go",
+       "screen": "deck"
       }
      ]
     }
    ],
    "ai_discard": [
     {
-     "set": "/ui/ai/cards",
-     "to": []
+     "op": "add",
+     "path": "/ui/ai/cards",
+     "value": []
     },
     {
-     "set": "/ui/ai/msg",
-     "to": ""
+     "op": "add",
+     "path": "/ui/ai/msg",
+     "value": ""
     }
    ],
    "remind_cards": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "and",
       "args": {
        "values": [
@@ -8223,7 +8954,8 @@
      },
      "then": [
       {
-       "native": "notify",
+       "op": "native",
+       "name": "notify",
        "args": {
         "title": "Cards are waiting",
         "body": {
@@ -8246,16 +8978,17 @@
     }
    ]
   },
-  "schedule": [
-   {
-    "run": "remind_cards",
-    "every": "day",
-    "at": "18:00"
-   }
-  ],
-  "accepts": {
-   "cards": {
-    "text": "front"
+  "triggers": {
+   "schedule": [
+    {
+     "run": "remind_cards",
+     "rrule": "FREQ=DAILY;BYHOUR=18;BYMINUTE=0"
+    }
+   ],
+   "accepts": {
+    "cards": {
+     "text": "front"
+    }
    }
   },
   "strings": {

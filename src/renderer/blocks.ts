@@ -26,13 +26,6 @@ export const BUILTIN_PACKS: Record<string, ComponentPack> = {
         { id: "l", component: "Text", text: { $prop: "label" }, variant: "caption" },
         { id: "v", component: "Text", text: { $prop: "value" } },
       ] },
-      // A titled card wrapping one slot of content.
-      Section: { root: "c", props: ["title"], slots: ["body"], components: [
-        { id: "c", component: "Card", child: "col" },
-        { id: "col", component: "Column", children: ["h", "b"] },
-        { id: "h", component: "Text", text: { $prop: "title" } },
-        { id: "b", component: "Column", children: [{ $slot: "body" }] },
-      ] },
     },
   },
   sharing: {

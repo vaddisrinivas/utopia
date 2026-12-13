@@ -77,6 +77,26 @@ ops:
     target: {type: string, minLength: 1, description: 'JavaScript, a function body that returns a JSON value; it sees only `args`.'}
     required: [into]
     props: {args: {}, into: {$ref: '#/$defs/path'}}
+# Spec v2 (ADR 0037): each op as an `actions` step `{"op": <name>, <target field>: target, ...props}`. `set` is RFC 6902 `add` (an object member is set or created); the rest are named ops.
+# `rename` maps a prop to the step's own name for it. v1to2.ts converts both ways from this table; scripts/language.mts writes packages/spec/v2/actions.schema.json from it.
+v2:
+  set: {op: add, target: path, rename: {to: value}}
+  add: {op: append, target: path}
+  remove: {op: remove-item, target: path}
+  patch: {op: merge, target: path}
+  toggle: {op: toggle, target: path}
+  inc: {op: increment, target: path}
+  move: {op: reorder, target: path}
+  reset: {op: reset, target: path}
+  go: {op: go, target: screen}
+  back: {op: back, target: value}
+  if: {op: if, target: when}
+  each: {op: each, target: in}
+  toast: {op: toast, target: message}
+  ask: {op: ask, target: prompt}
+  native: {op: native, target: name}
+  call: {op: call, target: action}
+  script: {op: script, target: body}
 components:
   Stat:
     group: utopia
@@ -90,6 +110,15 @@ components:
   Board:
     group: utopia
     doc: 'Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move.'
+  Page:
+    group: utopia
+    doc: 'The screen as a page: `children` in one column no wider than the theme''s page width (1200), centred, with the theme''s padding. Make it the root of an app that should read well on a desktop.'
+  Section:
+    group: utopia
+    doc: 'A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section''s `id`. Put a card List inside and "See all" can open the whole collection.'
+  AppPreview:
+    group: utopia
+    doc: 'A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen''s), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed.'
   Glyph:
     group: kit
     doc: Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…); `color` is a colour or a tone (accent, good, warn, bad, muted).
@@ -110,7 +139,7 @@ components:
     doc: A QR code of a value.
   Markdown:
     group: kit
-    doc: Rich text from Markdown.
+    doc: 'Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action.'
   Lottie:
     group: kit
     doc: An animation from a URL (host in `hosts`, permission web). Blank on the web build for now.

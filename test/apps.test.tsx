@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The admission gate for every app in apps/: static check, then render every screen and press every button.
-import { catalogApps } from "../scripts/lib/catalog";
+import { catalogV2, compile } from "../scripts/lib/catalog";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
@@ -9,7 +9,7 @@ import { AppRuntime } from "../src/utopia/runtime";
 import { fakeDevice } from "./fakeDevice";
 
 afterEach(cleanup);
-const catalog = new Map(catalogApps().map((p) => [p.utopia.id, p])); // full files and presets, expanded
+const v2 = new Map(catalogV2().map((p) => [p.utopia.id, p])), catalog = new Map([...v2].map(([id, p]) => [id, compile(p)])); // full files and presets, expanded; the files as written, and as the runtime holds them
 const files = [...catalog.keys()].map((id) => `${id}.utopia.json`);
 const byId = (app: string) => catalog.get(app); // a consumer's provider, among the catalog
 const only = process.env.APPS?.split(",");
@@ -49,11 +49,11 @@ export async function smoke(pkg: ReturnType<typeof parsePackage>) {
 describe.each(files.filter((f) => !only || only.some((o: string) => f.startsWith(o))))("%s", (file) => {
   const pkg = catalog.get(file.replace(/\.utopia\.json$/, ""))!;
   it("passes the format check", () => {
-    expect(check(pkg)).toEqual([]);
+    expect(check(v2.get(pkg.utopia.id))).toEqual([]);
     const warnings = lint(pkg, byId);
     expect(warnings.filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), "no unknown keys or categories in the catalog").toEqual([]);
     expect(pkg.utopia.category, "every catalog app has a category").toBeDefined();
     for (const w of warnings) (warned[w.includes(": ") ? w.slice(w.indexOf(": ") + 2) : w.replace(/ at \S+$/, "")] ??= []).push(`${file}: ${w}`);
   });
-  it("renders every screen and survives every button", async () => expect(await smoke(parsePackage(pkg))).toBeGreaterThan(0), 60_000); // a flagship has a dozen screens: each press re-renders it in jsdom
+  it("renders every screen and survives every button", async () => expect(await smoke(parsePackage(v2.get(pkg.utopia.id)))).toBeGreaterThan(0), 60_000); // a flagship has a dozen screens: each press re-renders it in jsdom
 });

@@ -5,11 +5,11 @@
       "id": "app.file",
       "surface": "app",
       "title": "App file (.utopia.json)",
-      "version": "1.15.0",
+      "version": "2.0.0",
       "owner": "packages/spec/src/format.ts",
       "carries": "apps/*.utopia.json, the catalog, share and install, backups",
-      "schema": "docs/contracts/app.file/1.15.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/app.file/1.15.0.schema.json",
+      "schema": "docs/contracts/app.file/2.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.file/2.0.0.schema.json",
       "published": [
         "1.6.1",
         "1.7.0",
@@ -20,14 +20,20 @@
         "1.12.0",
         "1.13.0",
         "1.14.0",
-        "1.15.0"
+        "1.15.0",
+        "2.0.0"
       ],
       "compat": {
         "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
         "major": "Remove or rename a field, op or component; narrow a type; make an optional field required; change what an existing op means. Needs a migration that keeps every installed app and its data."
       },
       "deprecation": "A deprecated field keeps working for at least 2 minor releases and 6 months, flagged by lint() the whole time; it is removed only with a major version.",
-      "migrations": [],
+      "migrations": [
+        {
+          "from": 1,
+          "test": "test/v1to2.test.ts"
+        }
+      ],
       "goldens": "contracts/goldens/app.file"
     },
     {

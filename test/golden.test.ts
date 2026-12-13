@@ -1,7 +1,8 @@
 // The behaviour gate: every catalog app's screens, actions, data round trip and expressions against its golden in test/golden/apps.
 // A core rewrite step must keep it green. Changed an app, or the core, on purpose?   npm run golden:update
 // One app: APPS=notes npx vitest run test/golden.test.ts · a slice: GOLDEN_SHARD=1/4 · each app twice in one process: GOLDEN_TWICE=1
-import { catalogApps } from "../scripts/lib/catalog";
+import { catalogApps, catalogV2 } from "../scripts/lib/catalog";
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: () => ({ remove() {} }) } }));
@@ -15,7 +16,7 @@ vi.mock("../src/utopia/device", async (orig) => {
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { fnNames, golden } = await import("./golden/harness");
-const { utopiaCatalogSpec } = await import("../src/utopia/package");
+const { parsePackage, utopiaCatalogSpec } = await import("../src/utopia/package");
 const { pinned } = await import("./golden/pin");
 
 const catalog = new Map(catalogApps().map((p) => [p.utopia.id, p]));
@@ -37,6 +38,15 @@ it.each(apps.map((p) => [p.utopia.id, p] as const))("%s", async (id, pkg) => {
   if (process.env.GOLDEN_TWICE) expect(await golden(pkg, (a) => catalog.get(a), { ...counts }), `${id} is the same on a second run`).toBe(text);
   await expect(text).toMatchFileSnapshot(`golden/apps/${id}.txt`);
 }, 60000); // a big app (Fitness: 105 actions over 211 computed values) walks for 15 s here, longer on a CI runner
+
+/** Spec 2 (ADR 0037): each app's file, loaded the way the runtime loads it (parsePackage), behaves exactly as its golden says. */
+const files = new Map(catalogV2().map((p) => [p.utopia.id, p]));
+it.each(apps.map((p) => [p.utopia.id] as const))("%s via spec 2", async (id) => {
+  store.clear();
+  const v2 = files.get(id)!;
+  expect((v2 as { spec?: string }).spec).toBe("2");
+  expect(await golden(parsePackage(v2), (a) => catalog.get(a), { ...counts })).toBe(readFileSync(`test/golden/apps/${id}.txt`, "utf8"));
+}, 60000);
 
 /** The catalog: its components and functions, and how many apps use each (a swap must keep every used one). */
 it.skipIf(only || shard !== 0)("catalog", async () => {

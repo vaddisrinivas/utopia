@@ -20,7 +20,7 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `AudioPlayer` | Plays audio from a URL. |
 | `Row` | Children side by side; `justify`, `align`; a child's `weight` flexes it. Any component can set a fixed `width` in points. |
 | `Column` | Children stacked. |
-| `List` | Repeats a template for each item of a list. `depth: true` tips each row a little toward the pointer or the phone's tilt. |
+| `List` | Repeats a template for each item of a list. `depth: true` tips each row a little toward the pointer or the phone's tilt. A horizontal List whose template is a Button with a `width` is a card collection: with `rows: n` a swipeable shelf on a phone and a wrapping grid of at most n rows on a tablet or desktop; without `rows`, a grid of all the cards at every width. No scrollbar is drawn. A vertical List with `select` bound to a list of ids lets Shift-click (a range), Cmd/Ctrl-click (one) and Esc (clear) choose rows on the web, a plain click acting as usual; `keys: true` moves between the rows with the arrow keys (from a text field too) and Enter takes one. |
 | `Card` | A raised box around one child. `depth: true` tips it a little toward the pointer (web, desktop) or the phone's tilt; a theme pack with `depth: true` does it for every Card, `depth: false` turns one off; never under reduced motion. |
 | `Tabs` | Tabs, each with a title and a child. |
 | `Modal` | A trigger that opens content over the screen. |
@@ -28,7 +28,7 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Button` | Runs an action when tapped. `variant`: `primary`, `borderless`, or `danger` (red, for Remove and the like); it can be bound, e.g. primary when chosen. |
 | `TextField` | Text input; variants shortText, longText, number, obscured, email, phone, url, code. |
 | `CheckBox` | Yes/no input. `variant: "switch"` draws a switch; with an `action` it runs that instead of writing `value`. |
-| `ChoicePicker` | Pick one or several options, as chips or checkboxes; `direction: "horizontal"` puts the chips on one line that scrolls sideways. |
+| `ChoicePicker` | Pick one or several options, as chips or checkboxes; `direction: "horizontal"` puts the chips on one line that swipes on a phone and wraps where there is room. Sort and filter bars are ChoicePickers bound to data: `options` `[{label, value}]`, `value` a path; a computed value then reads it (`sort` with `by` the picked key, `filter` with `where`). |
 | `Slider` | A number between min and max. |
 | `DateTimeInput` | Date and/or time. |
 
@@ -54,6 +54,9 @@ From `apps/tip-and-split.utopia.json`, a text field bound to data:
 | `Chart` | Bar chart of a list. |
 | `Progress` | A progress bar: value of max. |
 | `Board` | Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move. |
+| `Page` | The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop. |
+| `Section` | A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and "See all" can open the whole collection. |
+| `AppPreview` | A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed. |
 
 From `apps/tip-and-split.utopia.json`, a Stat:
 
@@ -84,7 +87,7 @@ From `apps/tip-and-split.utopia.json`, a Stat:
 | `TimeGrid` | Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize. |
 | `Heatmap` | Contribution grid of dated items. |
 | `QR` | A QR code of a value. |
-| `Markdown` | Rich text from Markdown. |
+| `Markdown` | Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action. |
 | `Lottie` | An animation from a URL (host in `hosts`, permission web). Blank on the web build for now. |
 | `Embed` | A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor). |
 | `Media` | Shows any URL as what it is: YouTube, video, audio, image, else a link card. |

@@ -1,240 +1,302 @@
 {
+ "spec": "2",
  "name": "Food",
  "description": "Pantry, shopping, the week's meals and your recipes in one loop, with an AI cook who knows what you have.",
  "utopia": {
-  "v": 1,
   "id": "food",
   "icon": "🥕",
   "color": "#2e8b57",
   "category": "Food",
-  "permissions": [
-   "ai",
-   "share",
-   "camera",
-   "web"
-  ],
-  "shares": [
-   "meals",
-   "pantry",
-   "shopping",
-   "recipes"
-  ],
-  "uses": [
-   "grocery-run/items"
-  ],
-  "computed": {
-   "/view/soon": {
-    "@call": "sort",
-    "args": {
-     "by": "expires",
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/pantry"
-       },
-       "below": {
-        "expires": {
-         "@call": "addDays",
-         "args": {
-          "date": {
-           "@call": "today"
-          },
-          "days": 4
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/pantry": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/pantry"
-       },
-       "where": {
-        "where": {
-         "@path": "/ui/where/0"
-        }
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   },
-   "/view/toBuy": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "where": {
-      "done": false
-     }
-    }
-   },
-   "/view/bought": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/shopping"
-     },
-     "where": {
-      "done": true
-     }
-    }
-   },
-   "/view/byWhere": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/pantry"
-     },
-     "field": "where"
-    }
-   },
-   "/view/names": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/pantry"
-     },
-     "field": "name"
-    }
-   },
-   "/view/buyNames": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/view/toBuy"
-     },
-     "field": "name"
-    }
-   },
-   "/stats/items": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/pantry"
-     }
-    }
-   },
-   "/stats/soon": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/view/soon"
-     }
-    }
-   },
-   "/stats/toBuy": {
-    "@call": "add",
-    "args": {
-     "a": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/view/toBuy"
-       }
-      }
-     },
-     "b": {
-      "@call": "length",
-      "args": {
-       "value": {
-        "@path": "/view/grTodo"
-       }
-      }
-     }
-    }
-   },
-   "/stats/meals": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/meals"
-     }
-    }
-   },
-   "/view/recipes": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/recipes"
-       },
-       "search": {
-        "@path": "/ui/rq"
-       },
-       "where": {
-        "type": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/rtype"
+  "permissions": {
+   "grants": [
+    "ai",
+    "share",
+    "camera",
+    "web"
+   ],
+   "hosts": [
+    "en.wikibooks.org"
+   ]
+  },
+  "data": {
+   "shares": [
+    "meals",
+    "pantry",
+    "shopping",
+    "recipes"
+   ],
+   "uses": [
+    "grocery-run/items"
+   ],
+   "computed": {
+    "/view/soon": {
+     "@call": "sort",
+     "args": {
+      "by": "expires",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/pantry"
+        },
+        "below": {
+         "expires": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today"
+           },
+           "days": 4
           }
          }
         }
        }
       }
      }
-    }
-   },
-   "/view/scale": {
-    "@call": "div",
-    "args": {
-     "a": {
-      "@path": "/ui/serves"
-     },
-     "b": {
-      "@path": "/sel/servings"
+    },
+    "/view/pantry": {
+     "@call": "sort",
+     "args": {
+      "by": "name",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/pantry"
+        },
+        "where": {
+         "where": {
+          "@path": "/ui/where/0"
+         }
+        },
+        "search": {
+         "@path": "/ui/q"
+        }
+       }
+      }
+     }
+    },
+    "/view/toBuy": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "done": false
+      }
+     }
+    },
+    "/view/bought": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "done": true
+      }
+     }
+    },
+    "/view/byWhere": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/pantry"
+      },
+      "field": "where"
+     }
+    },
+    "/view/names": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/pantry"
+      },
+      "field": "name"
+     }
+    },
+    "/view/buyNames": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/view/toBuy"
+      },
+      "field": "name"
+     }
+    },
+    "/stats/items": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/pantry"
+      }
+     }
+    },
+    "/stats/soon": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/soon"
+      }
+     }
+    },
+    "/stats/toBuy": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/toBuy"
+        }
+       }
+      },
+      "b": {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/grTodo"
+        }
+       }
+      }
+     }
+    },
+    "/stats/meals": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/meals"
+      }
+     }
+    },
+    "/view/recipes": {
+     "@call": "sort",
+     "args": {
+      "by": "name",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/recipes"
+        },
+        "search": {
+         "@path": "/ui/rq"
+        },
+        "where": {
+         "type": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/ui/rtype"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "/view/scale": {
+     "@call": "div",
+     "args": {
+      "a": {
+       "@path": "/ui/serves"
+      },
+      "b": {
+       "@path": "/sel/servings"
+      }
+     }
+    },
+    "/stats/recipes": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/recipes"
+      }
+     }
+    },
+    "/view/grTodo": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/$apps/grocery-run/items"
+      },
+      "where": {
+       "got": false
+      }
+     }
+    },
+    "/view/grNames": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/view/grTodo"
+      },
+      "field": "name"
      }
     }
    },
-   "/stats/recipes": {
-    "@call": "length",
-    "args": {
-     "value": {
-      "@path": "/recipes"
-     }
-    }
-   },
-   "/view/grTodo": {
-    "@call": "filter",
-    "args": {
-     "list": {
-      "@path": "/$apps/grocery-run/items"
+   "schema": {
+    "type": "object",
+    "properties": {
+     "pantry": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "qty": {
+         "type": "number"
+        },
+        "where": {
+         "type": "string"
+        },
+        "expires": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
      },
-     "where": {
-      "got": false
-     }
-    }
-   },
-   "/view/grNames": {
-    "@call": "pluck",
-    "args": {
-     "list": {
-      "@path": "/view/grTodo"
+     "shopping": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "done": {
+         "type": "boolean"
+        }
+       }
+      }
      },
-     "field": "name"
+     "meals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "day": {
+         "type": "string"
+        },
+        "meal": {
+         "type": "string"
+        }
+       }
+      }
+     }
     }
    }
   },
   "actions": {
    "add_item": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -244,12 +306,14 @@
      },
      "then": [
       {
-       "toast": "What is it called?"
+       "op": "toast",
+       "message": "What is it called?"
       }
      ],
      "else": [
       {
-       "add": "/pantry",
+       "op": "append",
+       "path": "/pantry",
        "item": {
         "name": {
          "@path": "/draft/item/name"
@@ -266,7 +330,8 @@
        }
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "${/draft/item/name} is in the ${/draft/item/where/0}"
@@ -274,17 +339,20 @@
        }
       },
       {
-       "reset": "/draft/item"
+       "op": "reset",
+       "path": "/draft/item"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "use_item": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "lt",
       "args": {
        "a": {
@@ -295,13 +363,15 @@
      },
      "then": [
       {
-       "remove": "/pantry",
+       "op": "remove-item",
+       "path": "/pantry",
        "id": {
         "@path": "/$event/id"
        }
       },
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "top": true,
        "item": {
         "name": {
@@ -311,7 +381,8 @@
        }
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "Out of ${/$event/name} — added to shopping"
@@ -321,7 +392,8 @@
      ],
      "else": [
       {
-       "patch": "/pantry",
+       "op": "merge",
+       "path": "/pantry",
        "id": {
         "@path": "/$event/id"
        },
@@ -342,7 +414,8 @@
    ],
    "delete_item": [
     {
-     "remove": "/pantry",
+     "op": "remove-item",
+     "path": "/pantry",
      "id": {
       "@path": "/$event/id"
      }
@@ -350,7 +423,8 @@
    ],
    "add_shop": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -361,7 +435,8 @@
      "then": [],
      "else": [
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "top": true,
        "item": {
         "name": {
@@ -371,20 +446,23 @@
        }
       },
       {
-       "set": "/draft/shop",
-       "to": ""
+       "op": "add",
+       "path": "/draft/shop",
+       "value": ""
       }
      ]
     }
    ],
    "stock_bought": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/view/bought"
      },
      "do": [
       {
-       "add": "/pantry",
+       "op": "append",
+       "path": "/pantry",
        "item": {
         "name": {
          "@path": "/$event/item/name"
@@ -405,7 +483,8 @@
      ]
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "Put away ${length(value: ${/view/bought})} items"
@@ -413,15 +492,17 @@
      }
     },
     {
-     "set": "/shopping",
-     "to": {
+     "op": "add",
+     "path": "/shopping",
+     "value": {
       "@path": "/view/toBuy"
      }
     }
    ],
    "share_list": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -432,7 +513,8 @@
    ],
    "add_meal": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -442,12 +524,14 @@
      },
      "then": [
       {
-       "toast": "Name the meal"
+       "op": "toast",
+       "message": "Name the meal"
       }
      ],
      "else": [
       {
-       "add": "/meals",
+       "op": "append",
+       "path": "/meals",
        "item": {
         "day": {
          "@path": "/draft/meal/day/0"
@@ -458,17 +542,20 @@
        }
       },
       {
-       "reset": "/draft/meal"
+       "op": "reset",
+       "path": "/draft/meal"
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "delete_meal": [
     {
-     "remove": "/meals",
+     "op": "remove-item",
+     "path": "/meals",
      "id": {
       "@path": "/$event/id"
      }
@@ -476,8 +563,9 @@
    ],
    "open_recipe": [
     {
-     "set": "/sel",
-     "to": {
+     "op": "add",
+     "path": "/sel",
+     "value": {
       "@call": "find",
       "args": {
        "list": {
@@ -490,27 +578,32 @@
      }
     },
     {
-     "set": "/ui/serves",
-     "to": {
+     "op": "add",
+     "path": "/ui/serves",
+     "value": {
       "@path": "/sel/servings"
      }
     },
     {
-     "set": "/ui/timer",
-     "to": ""
+     "op": "add",
+     "path": "/ui/timer",
+     "value": ""
     },
     {
-     "go": "recipe"
+     "op": "go",
+     "screen": "recipe"
     }
    ],
    "recipe_to_shop": [
     {
-     "each": {
+     "op": "each",
+     "in": {
       "@path": "/sel/ingredients"
      },
      "do": [
       {
-       "add": "/shopping",
+       "op": "append",
+       "path": "/shopping",
        "item": {
         "name": {
          "@path": "/$event/item/name"
@@ -521,12 +614,14 @@
      ]
     },
     {
-     "toast": "Ingredients added to shopping"
+     "op": "toast",
+     "message": "Ingredients added to shopping"
     }
    ],
    "recipe_to_plan": [
     {
-     "add": "/meals",
+     "op": "append",
+     "path": "/meals",
      "item": {
       "day": "Tonight",
       "meal": {
@@ -535,19 +630,23 @@
      }
     },
     {
-     "toast": "Planned for tonight"
+     "op": "toast",
+     "message": "Planned for tonight"
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "suggest": [
     {
-     "set": "/ai/idea",
-     "to": "Thinking…"
+     "op": "add",
+     "path": "/ai/idea",
+     "value": "Thinking…"
     },
     {
-     "ask": {
+     "op": "ask",
+     "prompt": {
       "@call": "formatString",
       "args": {
        "value": "My pantry: ${join(list: ${/view/names}, sep: ', ')}. Use first: ${join(list: ${pluck(list: ${/view/soon}, field: 'name')}, sep: ', ')}. Suggest 3 dinners I can make tonight. One line each, starting with an emoji, no intro."
@@ -558,7 +657,8 @@
    ],
    "serves_less": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "gt",
       "args": {
        "a": {
@@ -569,7 +669,8 @@
      },
      "then": [
       {
-       "inc": "/ui/serves",
+       "op": "increment",
+       "path": "/ui/serves",
        "by": -1
       }
      ]
@@ -577,17 +678,20 @@
    ],
    "serves_more": [
     {
-     "inc": "/ui/serves",
+     "op": "increment",
+     "path": "/ui/serves",
      "by": 1
     }
    ],
    "cook": [
     {
-     "native": "awake"
+     "op": "native",
+     "name": "awake"
     },
     {
-     "set": "/ui/timer",
-     "to": {
+     "op": "add",
+     "path": "/ui/timer",
+     "value": {
       "@call": "addSeconds",
       "args": {
        "seconds": {
@@ -603,25 +707,30 @@
      }
     },
     {
-     "toast": "Cook mode: the screen stays on"
+     "op": "toast",
+     "message": "Cook mode: the screen stays on"
     }
    ],
    "cook_stop": [
     {
-     "native": "awake",
+     "op": "native",
+     "name": "awake",
      "args": false
     },
     {
-     "set": "/ui/timer",
-     "to": ""
+     "op": "add",
+     "path": "/ui/timer",
+     "value": ""
     }
    ],
    "timer_done": [
     {
-     "native": "haptic"
+     "op": "native",
+     "name": "haptic"
     },
     {
-     "toast": {
+     "op": "toast",
+     "message": {
       "@call": "formatString",
       "args": {
        "value": "⏰ ${/sel/name} should be ready"
@@ -631,7 +740,8 @@
    ],
    "share_recipe": [
     {
-     "native": "share",
+     "op": "native",
+     "name": "share",
      "args": {
       "@call": "formatString",
       "args": {
@@ -642,39 +752,47 @@
    ],
    "new_recipe": [
     {
-     "reset": "/draft/recipe"
+     "op": "reset",
+     "path": "/draft/recipe"
     },
     {
-     "reset": "/draft/ing"
+     "op": "reset",
+     "path": "/draft/ing"
     },
     {
-     "set": "/ui/editing",
-     "to": ""
+     "op": "add",
+     "path": "/ui/editing",
+     "value": ""
     },
     {
-     "go": "add_recipe"
+     "op": "go",
+     "screen": "add_recipe"
     }
    ],
    "edit_recipe": [
     {
-     "set": "/draft/recipe",
-     "to": {
+     "op": "add",
+     "path": "/draft/recipe",
+     "value": {
       "@path": "/sel"
      }
     },
     {
-     "set": "/ui/editing",
-     "to": {
+     "op": "add",
+     "path": "/ui/editing",
+     "value": {
       "@path": "/sel/id"
      }
     },
     {
-     "go": "add_recipe"
+     "op": "go",
+     "screen": "add_recipe"
     }
    ],
    "recipe_photo": [
     {
-     "native": "pickImage",
+     "op": "native",
+     "name": "pickImage",
      "args": {
       "camera": true
      },
@@ -683,7 +801,8 @@
    ],
    "add_ing": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -693,12 +812,14 @@
      },
      "then": [
       {
-       "toast": "Name the ingredient"
+       "op": "toast",
+       "message": "Name the ingredient"
       }
      ],
      "else": [
       {
-       "add": "/draft/recipe/ingredients",
+       "op": "append",
+       "path": "/draft/recipe/ingredients",
        "item": {
         "qty": {
          "@path": "/draft/ing/qty"
@@ -712,14 +833,16 @@
        }
       },
       {
-       "reset": "/draft/ing"
+       "op": "reset",
+       "path": "/draft/ing"
       }
      ]
     }
    ],
    "drop_ing": [
     {
-     "remove": "/draft/recipe/ingredients",
+     "op": "remove-item",
+     "path": "/draft/recipe/ingredients",
      "id": {
       "@path": "/$event/id"
      }
@@ -727,7 +850,8 @@
    ],
    "save_recipe": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -737,12 +861,14 @@
      },
      "then": [
       {
-       "toast": "Name the recipe"
+       "op": "toast",
+       "message": "Name the recipe"
       }
      ],
      "else": [
       {
-       "if": {
+       "op": "if",
+       "when": {
         "@call": "isEmpty",
         "args": {
          "value": {
@@ -752,7 +878,8 @@
        },
        "then": [
         {
-         "add": "/recipes",
+         "op": "append",
+         "path": "/recipes",
          "top": true,
          "item": {
           "name": {
@@ -789,7 +916,8 @@
        ],
        "else": [
         {
-         "patch": "/recipes",
+         "op": "merge",
+         "path": "/recipes",
          "id": {
           "@path": "/ui/editing"
          },
@@ -826,8 +954,9 @@
          }
         },
         {
-         "set": "/sel",
-         "to": {
+         "op": "add",
+         "path": "/sel",
+         "value": {
           "@call": "find",
           "args": {
            "list": {
@@ -842,7 +971,8 @@
        ]
       },
       {
-       "toast": {
+       "op": "toast",
+       "message": {
         "@call": "formatString",
         "args": {
          "value": "${/draft/recipe/name} saved"
@@ -850,35 +980,42 @@
        }
       },
       {
-       "reset": "/draft/recipe"
+       "op": "reset",
+       "path": "/draft/recipe"
       },
       {
-       "set": "/ui/editing",
-       "to": ""
+       "op": "add",
+       "path": "/ui/editing",
+       "value": ""
       },
       {
-       "back": true
+       "op": "back",
+       "value": true
       }
      ]
     }
    ],
    "delete_recipe": [
     {
-     "remove": "/recipes",
+     "op": "remove-item",
+     "path": "/recipes",
      "id": {
       "@path": "/sel/id"
      }
     },
     {
-     "toast": "Recipe deleted"
+     "op": "toast",
+     "message": "Recipe deleted"
     },
     {
-     "back": true
+     "op": "back",
+     "value": true
     }
    ],
    "find_recipes": [
     {
-     "if": {
+     "op": "if",
+     "when": {
       "@call": "isEmpty",
       "args": {
        "value": {
@@ -888,12 +1025,14 @@
      },
      "then": [
       {
-       "toast": "Type a dish or an ingredient"
+       "op": "toast",
+       "message": "Type a dish or an ingredient"
       }
      ],
      "else": [
       {
-       "native": "fetch",
+       "op": "native",
+       "name": "fetch",
        "args": {
         "url": {
          "@call": "formatString",
@@ -909,7 +1048,8 @@
    ],
    "open_found": [
     {
-     "native": "openUrl",
+     "op": "native",
+     "name": "openUrl",
      "args": {
       "url": {
        "@call": "formatString",
@@ -922,7 +1062,8 @@
    ],
    "keep_found": [
     {
-     "add": "/recipes",
+     "op": "append",
+     "path": "/recipes",
      "top": true,
      "item": {
       "name": {
@@ -943,7 +1084,8 @@
      }
     },
     {
-     "toast": "Saved to your recipes: add its ingredients when you cook it"
+     "op": "toast",
+     "message": "Saved to your recipes: add its ingredients when you cook it"
     }
    ]
   },
@@ -957,33 +1099,16 @@
     "value": "/stats/toBuy"
    }
   ],
-  "lists": {
-   "pantry": {
-    "name": "text",
-    "qty": "number",
-    "where": "text",
-    "expires": "date"
-   },
-   "shopping": {
-    "name": "text",
-    "done": "bool"
-   },
-   "meals": {
-    "day": "text",
-    "meal": "text"
+  "triggers": {
+   "accepts": {
+    "shopping": {
+     "text": "name"
+    },
+    "pantry": {
+     "text": "name"
+    }
    }
-  },
-  "accepts": {
-   "shopping": {
-    "text": "name"
-   },
-   "pantry": {
-    "text": "name"
-   }
-  },
-  "hosts": [
-   "en.wikibooks.org"
-  ]
+  }
  },
  "messages": [
   {

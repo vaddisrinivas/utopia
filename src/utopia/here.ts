@@ -3,7 +3,7 @@
 // when the person has typed them into a draft.
 import { library } from "./device";
 
-export type Here = { path: string; app?: string; draft?: Record<string, unknown> };
+export type Here = { path: string; app?: string; stack?: string[]; draft?: Record<string, unknown> }; // stack: the screens the app is on (resume.ts)
 const HOME: Here = { path: "/" };
 let here: () => Here = () => HOME;
 /** The screen on top says where it is (read when the assistant asks, so a form typed into since is seen). */
@@ -16,5 +16,7 @@ export function hereText(h: Here = here()): string {
   const name = h.app ? library.get(h.app)?.name ?? h.app : "", draft = filled(h.draft);
   return `The person is on ${h.app ? `the ${name} app (${h.app})` : h.path}.${draft.length ? ` They have started a form there: ${draft.map(([k, v]) => `${k}: ${JSON.stringify(v).slice(0, 80)}`).join("; ")}. Help them finish it (fill what is missing, check it) rather than opening something else; do not submit it unless they ask.` : " Answer for what they are doing there."}`;
 }
+/** The screens the open app `id` is on, innermost last; nothing if another screen is on top. */
+export const stackOf = (id: string) => { const h = here(); return h.app === id ? h.stack : undefined; };
 /** A task screen (an app) is open: nothing suggested, no summary banner, until the person is done (docs/guide/notifications.md). */
 export const working = () => !!here().app;

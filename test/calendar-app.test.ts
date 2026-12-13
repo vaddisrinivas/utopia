@@ -1,6 +1,7 @@
 // The flagship Calendar app (apps/planner-event-calendar.utopia.json), driven through its own actions: quick add in plain words,
 // saving and repeating events, coloured calendars, the .ics file, old Event Calendar data carried into this version, and Day Blocks
 // brought in from the app it replaces. All data is made up.
+import { compile } from "../scripts/lib/catalog";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "fs";
 import { runJs } from "../packages/tools/chef-g-p-jsrun";
@@ -18,7 +19,7 @@ registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (co
 
 type Row = Record<string, unknown>;
 const ID = "planner-event-calendar";
-const load = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")) as UtopiaPackage;
+const load = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const t0 = new Date(), today = ymd(t0), soon = ymd(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + 2));

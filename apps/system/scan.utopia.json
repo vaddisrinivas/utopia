@@ -1,0 +1,27 @@
+{
+  "spec": "2",
+  "name": "Scan",
+  "description": "Point the camera at a Utopia code: an app, shared data, or a sync pairing.",
+  "utopia": {"id": "sys-scan", "capabilities": ["scan", "scan.allow"], "icon": "📷", "actions": {"allow": [{"op": "native", "name": "sys.scan.allow"}]}},
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["note", "needs"]},
+          {"id": "note", "component": "Column", "children": {"componentId": "noteCard", "path": "/$sys/scan/note"}},
+          {"id": "noteCard", "component": "Card", "child": "noteText"},
+          {"id": "noteText", "component": "Text", "align": "center", "text": {"@path": "text"}},
+          {"id": "needs", "component": "Column", "align": "center", "children": {"componentId": "needsCol", "path": "/$sys/scan/needs"}},
+          {"id": "needsCol", "component": "Column", "align": "center", "children": ["needsText", "allow"]},
+          {"id": "needsText", "component": "Text", "variant": "caption", "text": "Scanning needs the camera. Nothing leaves this device."},
+          {"id": "allow", "component": "Button", "variant": "primary", "child": "allowText", "action": {"event": {"name": "allow"}}},
+          {"id": "allowText", "component": "Text", "text": "Allow camera"}
+        ]
+      }
+    }
+  ]
+}
