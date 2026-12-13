@@ -78,12 +78,15 @@ struct UtopiaAppQuery: EntityStringQuery {
   func entities(matching s: String) async throws -> [UtopiaApp] { Voice.apps().filter { $0.name.localizedCaseInsensitiveContains(s) }.map(UtopiaApp.init) }
   func suggestedEntities() async throws -> [UtopiaApp] { Voice.apps().map(UtopiaApp.init) }
 }
-// iOS 27: Spotlight asks the app to index again when it needs to (Apple Intelligence's Siri reads the same index)
+// iOS 27: Spotlight asks the app to index again when it needs to (Apple Intelligence's Siri reads the same index).
+// Only an iOS 27 SDK has the type (Swift 6.4+); an older Xcode builds without it.
+#if compiler(>=6.4)
 @available(iOS 27.0, *)
 extension UtopiaAppQuery: IndexedEntityQuery {
   func reindexEntities(for ids: [String], indexDescription: CSSearchableIndexDescription) async throws { UtopiaVoiceIndexed.changed() }
   func reindexAllEntities(indexDescription: CSSearchableIndexDescription) async throws { UtopiaVoiceIndexed.changed() }
 }
+#endif
 
 /// One action of one app, id `<app>/<action>`; its title names both, so Siri can tell "Add" in two apps apart.
 struct UtopiaAction: AppEntity {

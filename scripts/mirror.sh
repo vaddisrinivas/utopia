@@ -22,6 +22,12 @@ npx -s tsx scripts/brand-check.mts >/dev/null || die "brand check failed (npm ru
 # the message: every local commit since the one the last snapshot was made from (its Mirror-Of trailer)
 LAST=$(git log -1 --format=%B origin/main | sed -n 's/^Mirror-Of: //p')
 RANGE=$BR; [ -n "$LAST" ] && git cat-file -e "$LAST" 2>/dev/null && RANGE="$LAST..$BR"
+# the PR rule (ci.yml "pr"), for commits that skip a PR: a commit whose subject starts with "fix" changes a test, or says no-test-needed and why
+for c in $(git log --no-merges --format=%H "$RANGE"); do
+  case "$(git log -1 --format=%s "$c")" in [Ff]ix*) ;; *) continue ;; esac
+  git log -1 --format=%B "$c" | grep -q "no-test-needed" && continue
+  git diff-tree --no-commit-id --name-only -r "$c" | grep -qE '^test/|\.test\.' || die "$(git log -1 --format='%h %s' "$c"): a fix comes with a test that failed before it (or say no-test-needed and why in its message)"
+done
 MSG=$(mktemp); { echo "Snapshot $(git rev-parse --short "$BR"): $(git log --no-merges --format=%s "$RANGE" | wc -l | tr -d ' ') changes"; echo
   git log --no-merges -n 200 --format='- %s' "$RANGE"; echo; echo "Mirror-Of: $(git rev-parse "$BR")"; } > "$MSG"
 cat "$MSG"

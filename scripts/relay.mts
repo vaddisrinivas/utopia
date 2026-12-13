@@ -49,14 +49,21 @@ const MAX_SPACES = Number(process.env.RELAY_MAX_SPACES ?? 10_000), MAX_BYTES = N
 const sizeOf = (p: string) => { try { const s = statSync(p); return s.isFile() ? s.size : 0; } catch { return 0; } }; // a directory's own size (4096 on Linux) is not stored data
 const stored = (d: string) => { try { return readdirSync(d).filter((f) => f.endsWith(".json")).map((f) => `${d}/${f}`); } catch { return []; } };
 /** Writes a file atomically (a temp file, then a rename: a crash leaves the old file whole), after the quota check. */
+// Running totals, counted once from disk on the first write after start and kept by put/drop, so a write never lists the whole store.
+let usage: { bytes: number; spaces: number } | undefined;
+const counted = () => (usage ??= { bytes: [dir, `${dir}/hooks`, `${dir}/pub`].flatMap(stored).reduce((t, f) => t + sizeOf(f), 0), spaces: stored(dir).length });
 function put(path: string, data: string, space = false) {
-  const was = sizeOf(path), n = Buffer.byteLength(data);
-  if (space && !existsSync(path) && stored(dir).length >= MAX_SPACES) throw new Refuse("this relay has reached its limit of sync spaces", 507);
-  if (n > was && [dir, `${dir}/hooks`, `${dir}/pub`].flatMap(stored).reduce((t, f) => t + sizeOf(f), 0) - was + n > MAX_BYTES) throw new Refuse("this relay's storage is full", 507);
+  const was = sizeOf(path), n = Buffer.byteLength(data), u = counted(), fresh = space && !existsSync(path);
+  if (fresh && u.spaces >= MAX_SPACES) throw new Refuse("this relay has reached its limit of sync spaces", 507);
+  if (n > was && u.bytes - was + n > MAX_BYTES) throw new Refuse("this relay's storage is full", 507);
   const tmp = `${path}.${process.pid}.tmp`;
   writeFileSync(tmp, data);
   renameSync(tmp, path);
+  u.bytes += n - was;
+  if (fresh) u.spaces++;
 }
+/** Removes a stored file and takes it off the running total. */
+const drop = (path: string) => { if (usage) usage.bytes -= sizeOf(path); rmSync(path, { force: true }); };
 const HEX64 = /^[0-9a-f]{64}$/;
 
 // --- Connectors (docs/design/connectors.md), apart from sync ---
@@ -179,7 +186,7 @@ async function publishRoute(c: Context, id: string, ext: string) {
     const had = loadPub(id);
     if (!had) return reply(c, 404, { error: "no such page" });
     if (lockOf(String(req.headers.get("x-pub-key") ?? "")) !== had.lock) return reply(c, 403, { error: "key" });
-    rmSync(pubFile(id), { force: true });
+    drop(pubFile(id));
     return reply(c, 200, { ok: true });
   }
   if (req.method !== "GET") return reply(c, 405, { error: "method" });

@@ -16,7 +16,7 @@ import { parseText } from "../src/utopia/yaml";
 const runs = Number(process.env.FC_RUNS) || 300;
 const slow = Math.max(20, Math.round(runs / 5)); // ed25519 and AES-GCM cost real time per case
 vi.setConfig({ testTimeout: 300_000 }); // a property over many cases
-const CAP = Number(process.env.FUZZ_CAP_MS) || 1500; // one case, on a loaded laptop: real work is a few ms; a hang is forever
+const CAP = Number(process.env.FUZZ_CAP_MS) || 2500; // one case, on a loaded runner: real work is a few ms; a hang is forever. 2500: spec 2 adds one compile pass, and the 250 MB case took 1.9 s on CI
 
 /** Runs `f`, fails if it used more than the cap in CPU time (not wall time: a loaded machine must not fail it). A true infinite loop can't be interrupted here, so CI's job timeout is the backstop. */
 class OverCap extends Error {}

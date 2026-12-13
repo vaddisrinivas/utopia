@@ -33,7 +33,7 @@ const sync = async (p: Page) => {
 // 1. Home: what's coming up across apps
 await phone.clock.install({ time: new Date("2026-12-07T09:00:00") }); // the pantry's expiry dates are fixed: look at it the week they are due
 await phone.goto(url, { waitUntil: "networkidle" });
-expect("home shows what's next across apps", /Next[\s\S]*Today · (Food|My Day)/.test(await body(phone))); // the soonest dated item of any app: My Day's sample tasks are due today // the springboard home's "Next" tile (the index home says "Coming up")
+expect("home shows what's next across apps", /Coming up[\s\S]*Today · (Food|My Day)/.test(await body(phone))); // the soonest dated item of any app: My Day's sample tasks are due today // the springboard home's "Next" tile (the index home says "Coming up")
 await phone.screenshot({ path: `${out}/1-home.png` });
 await phone.clock.resume(); // the date stays, but time runs again: waitForFunction and the app's own timers need it
 

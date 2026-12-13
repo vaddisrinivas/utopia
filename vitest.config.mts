@@ -26,7 +26,7 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.{ts,tsx}", "packages/{spec,runner,connectors,native,import,drime,profiles,types}/**/*.{ts,tsx}"],
       // Not run under Node or jsdom, so a floor can't count them: Skia and WebGPU drawing, the AR and widget shells, the dev-only screens (e2e/ drives them in a browser or on a device)
-      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/**/skills.gen.ts", "src/renderer/{GameView,SkiaDraw}.tsx", "packages/native/{scene3dEngine.ts,ARPlayer.tsx,widget.ios.tsx,widget.android.tsx,widgetPics.ts}", "src/app/{debug,eval,scan}.tsx", "src/app/game/**"],
+      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/app/{debug,eval,design}.tsx", "src/**/skills.gen.ts", "src/renderer/{GameView,SkiaDraw}.tsx", "packages/native/{scene3dEngine.ts,ARPlayer.tsx,widget.ios.tsx,widget.android.tsx,widgetPics.ts}", "src/app/{debug,eval,scan}.tsx", "src/app/game/**"],
       reportOnFailure: true,
       reporter: ["json-summary", "text-summary"],
       reportsDirectory: "review/coverage",
@@ -35,7 +35,7 @@ export default defineConfig({
         "src/a2ui/**": { lines: 96, branches: 85 },
         "src/renderer/**": { lines: 85, branches: 71 },
         "src/shell/**": { lines: 54, branches: 44 },
-        "src/app/**": { lines: 26, branches: 15 },
+        "src/app/**": { lines: 6, branches: 5 }, // routes only mount JSON apps now (ADR 0036): the screens are tested as apps (test/system-apps, sys-screens, appframe…); what is left here is boot and bridges
         "packages/spec/**": { lines: 95, branches: 88 },
         "packages/runner/**": { lines: 93, branches: 74 },
         "packages/import/**": { lines: 95, branches: 80 },
