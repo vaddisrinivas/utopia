@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The generic layout parts: Page, Section with "See all", and a card collection (a horizontal List of width Buttons): a swipeable shelf on a phone, a wrapping grid on a tablet or desktop, no scrollbar.
+// The generic layout parts: Page, Section with "See all", and a card collection (a horizontal List of width Buttons): a wrapping grid at every width, never a sideways scrollbar.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -40,13 +40,12 @@ describe("card columns", () => {
 });
 
 describe("a card collection", () => {
-  it("is a shelf on a phone with `rows`: every card, in a row you swipe, no scrollbar", async () => {
-    const { view, errors } = await mount({ rows: 2 }, 400);
+  it("is a wrapping grid on a phone too, cut to `rows` lines: nothing scrolls sideways", async () => {
+    const { view, errors } = await mount({ rows: 1 }, 400); // no layout in jsdom: a line holds one card
     expect(errors).toEqual([]);
-    expect(shown()).toEqual(APPS.map((a) => a.name));
-    expect(scrolls(view.container)).toBe(true);
-    expect(wraps(view.container)).toBe(false);
-    expect(view.container.innerHTML).toMatch(/r-scrollbarWidth/); // react-native-web's class for scrollbar-width: none
+    expect(scrolls(view.container)).toBe(false);
+    expect(wraps(view.container) || view.container.innerHTML.includes("flex-wrap")).toBe(true);
+    expect(shown()).toEqual(["Alpha"]);
   });
   it("is a wrapping grid on a desktop, cut to `rows` lines", async () => {
     const { view } = await mount({ rows: 1 }, 1440); // no layout in jsdom: a line holds one card

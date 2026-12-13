@@ -23,18 +23,16 @@ newer data kept: 2
       Stat#st_count label="Beds" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spring","value":…#997d80b5dd
     TextField#search label="Search" placeholder="Find beds…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Bed A"
-            Column#r_info weight=1
-              Text#r_title text="**Bed A**"
-              Text#r_meta text="Tomatoes · Summer · Full" variant="caption"
-            Badge#r_tag text="Summer" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit bed"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0e869680a0
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Bed A"
+          Column#r_info weight=1
+            Text#r_title text="**Bed A**"
+            Text#r_meta text="Tomatoes · Summer · Full" variant="caption"
+          Badge#r_tag text="Summer" tone="accent"
+        … 2 more rows #a8ad08fe54
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Season" data=[{"label":"Summer","value":1},{"label":"Spring","value…#955d12a4a1
 

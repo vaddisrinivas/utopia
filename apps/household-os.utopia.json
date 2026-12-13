@@ -7513,107 +7513,9 @@
       "align": "start"
      },
      {
-      "id": "bt30",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b31",
-      "component": "Button",
-      "child": "bt30",
-      "action": {
-       "event": {
-        "name": "edit_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt32",
-      "component": "Text",
-      "text": "Skip"
-     },
-     {
-      "id": "b33",
-      "component": "Button",
-      "child": "bt32",
-      "action": {
-       "event": {
-        "name": "skip_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Pass ${title} to the next person"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt34",
-      "component": "Text",
-      "text": "Done"
-     },
-     {
-      "id": "b35",
-      "component": "Button",
-      "child": "bt34",
-      "action": {
-       "event": {
-        "name": "complete_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Mark ${title} done"
-        }
-       }
-      }
-     },
-     {
-      "id": "sp36",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
       "id": "r37",
       "component": "Row",
-      "children": [
-       "sp36",
-       "b31",
-       "b33",
-       "b35"
-      ],
+      "children": [],
       "align": "center"
      },
      {
@@ -7625,11 +7527,6 @@
       ]
      },
      {
-      "id": "k39",
-      "component": "Card",
-      "child": "c38"
-     },
-     {
       "id": "t40",
       "component": "Text",
       "text": "### To do today"
@@ -7638,9 +7535,52 @@
       "id": "l41",
       "component": "List",
       "children": {
-       "componentId": "k39",
        "path": "/view/due"
-      }
+      },
+      "item": {
+       "view": "c38"
+      },
+      "primary": {
+       "label": "Done",
+       "action": {
+        "event": {
+         "name": "complete_chore",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_chore",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Skip",
+        "action": {
+         "event": {
+          "name": "skip_chore",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t42",
@@ -7662,16 +7602,13 @@
       ]
      },
      {
-      "id": "k45",
-      "component": "Card",
-      "child": "c44"
-     },
-     {
       "id": "l46",
       "component": "List",
       "children": {
-       "componentId": "k45",
        "path": "/view/todayEmpty"
+      },
+      "item": {
+       "view": "c44"
       }
      },
      {
@@ -7702,41 +7639,29 @@
       "variant": "caption"
      },
      {
-      "id": "bt51",
-      "component": "Text",
-      "text": "Add starter chores"
-     },
-     {
-      "id": "b52",
-      "component": "Button",
-      "child": "bt51",
-      "action": {
-       "event": {
-        "name": "seed_chores"
-       }
-      },
-      "variant": "primary"
-     },
-     {
       "id": "c53",
       "component": "Column",
       "children": [
        "t49",
-       "t50",
-       "b52"
+       "t50"
       ]
-     },
-     {
-      "id": "k54",
-      "component": "Card",
-      "child": "c53"
      },
      {
       "id": "l55",
       "component": "List",
       "children": {
-       "componentId": "k54",
        "path": "/view/choresEmpty"
+      },
+      "item": {
+       "view": "c53"
+      },
+      "primary": {
+       "label": "Add starter chores",
+       "action": {
+        "event": {
+         "name": "seed_chores"
+        }
+       }
       }
      },
      {
@@ -7836,47 +7761,12 @@
       "weight": 1
      },
      {
-      "id": "bt62",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b63",
-      "component": "Button",
-      "child": "bt62",
-      "action": {
-       "event": {
-        "name": "edit_event",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
       "id": "r64",
       "component": "Row",
       "children": [
-       "c61",
-       "b63"
+       "c61"
       ],
       "align": "center"
-     },
-     {
-      "id": "k65",
-      "component": "Card",
-      "child": "r64"
      },
      {
       "id": "t66",
@@ -7887,9 +7777,26 @@
       "id": "l67",
       "component": "List",
       "children": {
-       "componentId": "k65",
        "path": "/view/evNext"
-      }
+      },
+      "item": {
+       "view": "r64"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_event",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t68",
@@ -7903,42 +7810,32 @@
       "variant": "caption"
      },
      {
-      "id": "bt70",
-      "component": "Text",
-      "text": "Add an event"
-     },
-     {
-      "id": "b71",
-      "component": "Button",
-      "child": "bt70",
-      "action": {
-       "event": {
-        "name": "new_event"
-       }
-      },
-      "variant": "borderless"
-     },
-     {
       "id": "c72",
       "component": "Column",
       "children": [
        "t68",
-       "t69",
-       "b71"
+       "t69"
       ]
-     },
-     {
-      "id": "k73",
-      "component": "Card",
-      "child": "c72"
      },
      {
       "id": "l74",
       "component": "List",
       "children": {
-       "componentId": "k73",
        "path": "/view/evEmpty"
-      }
+      },
+      "item": {
+       "view": "c72"
+      },
+      "actions": [
+       {
+        "label": "Add an event",
+        "action": {
+         "event": {
+          "name": "new_event"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t75",
@@ -8065,48 +7962,11 @@
       }
      },
      {
-      "id": "bt83",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b84",
-      "component": "Button",
-      "child": "bt83",
-      "action": {
-       "event": {
-        "name": "edit_note",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "sp85",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
       "id": "r86",
       "component": "Row",
       "children": [
        "t80",
-       "sp85",
-       "b82",
-       "b84"
+       "b82"
       ],
       "align": "center"
      },
@@ -8120,17 +7980,30 @@
       ]
      },
      {
-      "id": "k88",
-      "component": "Card",
-      "child": "c87"
-     },
-     {
       "id": "l89",
       "component": "List",
       "children": {
-       "componentId": "k88",
        "path": "/view/pinned"
-      }
+      },
+      "item": {
+       "view": "c87"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_note",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "c90",
@@ -8560,107 +8433,9 @@
       "align": "start"
      },
      {
-      "id": "bt28",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b29",
-      "component": "Button",
-      "child": "bt28",
-      "action": {
-       "event": {
-        "name": "edit_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt30",
-      "component": "Text",
-      "text": "Skip"
-     },
-     {
-      "id": "b31",
-      "component": "Button",
-      "child": "bt30",
-      "action": {
-       "event": {
-        "name": "skip_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Pass ${title} to the next person"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt32",
-      "component": "Text",
-      "text": "Done"
-     },
-     {
-      "id": "b33",
-      "component": "Button",
-      "child": "bt32",
-      "action": {
-       "event": {
-        "name": "complete_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Mark ${title} done"
-        }
-       }
-      }
-     },
-     {
-      "id": "sp34",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
       "id": "r35",
       "component": "Row",
-      "children": [
-       "sp34",
-       "b29",
-       "b31",
-       "b33"
-      ],
+      "children": [],
       "align": "center"
      },
      {
@@ -8672,11 +8447,6 @@
       ]
      },
      {
-      "id": "k37",
-      "component": "Card",
-      "child": "c36"
-     },
-     {
       "id": "t38",
       "component": "Text",
       "text": "### Due now"
@@ -8685,9 +8455,52 @@
       "id": "l39",
       "component": "List",
       "children": {
-       "componentId": "k37",
        "path": "/view/cDue"
-      }
+      },
+      "item": {
+       "view": "c36"
+      },
+      "primary": {
+       "label": "Done",
+       "action": {
+        "event": {
+         "name": "complete_chore",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_chore",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Skip",
+        "action": {
+         "event": {
+          "name": "skip_chore",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t40",
@@ -8709,16 +8522,13 @@
       ]
      },
      {
-      "id": "k43",
-      "component": "Card",
-      "child": "c42"
-     },
-     {
       "id": "l44",
       "component": "List",
       "children": {
-       "componentId": "k43",
        "path": "/view/dueEmpty"
+      },
+      "item": {
+       "view": "c42"
       }
      },
      {
@@ -8928,107 +8738,9 @@
       "align": "start"
      },
      {
-      "id": "bt55",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b56",
-      "component": "Button",
-      "child": "bt55",
-      "action": {
-       "event": {
-        "name": "edit_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt57",
-      "component": "Text",
-      "text": "Skip"
-     },
-     {
-      "id": "b58",
-      "component": "Button",
-      "child": "bt57",
-      "action": {
-       "event": {
-        "name": "skip_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Pass ${title} to the next person"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt59",
-      "component": "Text",
-      "text": "Done"
-     },
-     {
-      "id": "b60",
-      "component": "Button",
-      "child": "bt59",
-      "action": {
-       "event": {
-        "name": "complete_chore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Mark ${title} done"
-        }
-       }
-      }
-     },
-     {
-      "id": "sp61",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
       "id": "r62",
       "component": "Row",
-      "children": [
-       "sp61",
-       "b56",
-       "b58",
-       "b60"
-      ],
+      "children": [],
       "align": "center"
      },
      {
@@ -9040,17 +8752,55 @@
       ]
      },
      {
-      "id": "k64",
-      "component": "Card",
-      "child": "c63"
-     },
-     {
       "id": "l65",
       "component": "List",
       "children": {
-       "componentId": "k64",
        "path": "/view/cSoon"
-      }
+      },
+      "item": {
+       "view": "c63"
+      },
+      "primary": {
+       "label": "Done",
+       "action": {
+        "event": {
+         "name": "complete_chore",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_chore",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Skip",
+        "action": {
+         "event": {
+          "name": "skip_chore",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t66",
@@ -9064,41 +8814,29 @@
       "variant": "caption"
      },
      {
-      "id": "bt68",
-      "component": "Text",
-      "text": "Add starter chores"
-     },
-     {
-      "id": "b69",
-      "component": "Button",
-      "child": "bt68",
-      "action": {
-       "event": {
-        "name": "seed_chores"
-       }
-      },
-      "variant": "primary"
-     },
-     {
       "id": "c70",
       "component": "Column",
       "children": [
        "t66",
-       "t67",
-       "b69"
+       "t67"
       ]
-     },
-     {
-      "id": "k71",
-      "component": "Card",
-      "child": "c70"
      },
      {
       "id": "l72",
       "component": "List",
       "children": {
-       "componentId": "k71",
        "path": "/view/choresEmpty"
+      },
+      "item": {
+       "view": "c70"
+      },
+      "primary": {
+       "label": "Add starter chores",
+       "action": {
+        "event": {
+         "name": "seed_chores"
+        }
+       }
       }
      },
      {
@@ -9423,55 +9161,37 @@
       "weight": 1
      },
      {
-      "id": "bt15",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b16",
-      "component": "Button",
-      "child": "bt15",
-      "action": {
-       "event": {
-        "name": "edit_event",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
       "id": "r17",
       "component": "Row",
       "children": [
-       "c14",
-       "b16"
+       "c14"
       ],
       "align": "center"
-     },
-     {
-      "id": "k18",
-      "component": "Card",
-      "child": "r17"
      },
      {
       "id": "l19",
       "component": "List",
       "children": {
-       "componentId": "k18",
        "path": "/view/day"
-      }
+      },
+      "item": {
+       "view": "r17"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_event",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t20",
@@ -9485,42 +9205,32 @@
       "variant": "caption"
      },
      {
-      "id": "bt22",
-      "component": "Text",
-      "text": "Show today"
-     },
-     {
-      "id": "b23",
-      "component": "Button",
-      "child": "bt22",
-      "action": {
-       "event": {
-        "name": "show_all_events"
-       }
-      },
-      "variant": "borderless"
-     },
-     {
       "id": "c24",
       "component": "Column",
       "children": [
        "t20",
-       "t21",
-       "b23"
+       "t21"
       ]
-     },
-     {
-      "id": "k25",
-      "component": "Card",
-      "child": "c24"
      },
      {
       "id": "l26",
       "component": "List",
       "children": {
-       "componentId": "k25",
        "path": "/view/dayEmpty"
-      }
+      },
+      "item": {
+       "view": "c24"
+      },
+      "actions": [
+       {
+        "label": "Show today",
+        "action": {
+         "event": {
+          "name": "show_all_events"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t27",
@@ -9597,55 +9307,37 @@
       "weight": 1
      },
      {
-      "id": "bt31",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b32",
-      "component": "Button",
-      "child": "bt31",
-      "action": {
-       "event": {
-        "name": "edit_event",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
       "id": "r33",
       "component": "Row",
       "children": [
-       "c30",
-       "b32"
+       "c30"
       ],
       "align": "center"
-     },
-     {
-      "id": "k34",
-      "component": "Card",
-      "child": "r33"
      },
      {
       "id": "l35",
       "component": "List",
       "children": {
-       "componentId": "k34",
        "path": "/view/evNext"
-      }
+      },
+      "item": {
+       "view": "r33"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_event",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "c36",
@@ -9813,48 +9505,11 @@
       }
      },
      {
-      "id": "bt48",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b49",
-      "component": "Button",
-      "child": "bt48",
-      "action": {
-       "event": {
-        "name": "edit_note",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "sp50",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
       "id": "r51",
       "component": "Row",
       "children": [
        "t45",
-       "sp50",
-       "b47",
-       "b49"
+       "b47"
       ],
       "align": "center"
      },
@@ -9868,11 +9523,6 @@
       ]
      },
      {
-      "id": "k53",
-      "component": "Card",
-      "child": "c52"
-     },
-     {
       "id": "t54",
       "component": "Text",
       "text": "### Pinned"
@@ -9881,9 +9531,27 @@
       "id": "l55",
       "component": "List",
       "children": {
-       "componentId": "k53",
        "path": "/view/pinned"
-      }
+      },
+      "item": {
+       "view": "c52"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_note",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "t56",
@@ -10005,48 +9673,11 @@
       }
      },
      {
-      "id": "bt63",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b64",
-      "component": "Button",
-      "child": "bt63",
-      "action": {
-       "event": {
-        "name": "edit_note",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "sp65",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
       "id": "r66",
       "component": "Row",
       "children": [
        "t60",
-       "sp65",
-       "b62",
-       "b64"
+       "b62"
       ],
       "align": "center"
      },
@@ -10060,11 +9691,6 @@
       ]
      },
      {
-      "id": "k68",
-      "component": "Card",
-      "child": "c67"
-     },
-     {
       "id": "t69",
       "component": "Text",
       "text": "### Notes"
@@ -10073,9 +9699,27 @@
       "id": "l70",
       "component": "List",
       "children": {
-       "componentId": "k68",
        "path": "/view/others"
-      }
+      },
+      "item": {
+       "view": "c67"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_note",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "t71",
@@ -10097,16 +9741,13 @@
       ]
      },
      {
-      "id": "k74",
-      "component": "Card",
-      "child": "c73"
-     },
-     {
       "id": "l75",
       "component": "List",
       "children": {
-       "componentId": "k74",
        "path": "/view/notesEmpty"
+      },
+      "item": {
+       "view": "c73"
       }
      },
      {
@@ -10413,35 +10054,6 @@
       "variant": "caption"
      },
      {
-      "id": "bt18",
-      "component": "Text",
-      "text": "✕"
-     },
-     {
-      "id": "b19",
-      "component": "Button",
-      "child": "bt18",
-      "action": {
-       "event": {
-        "name": "del_shop",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Remove ${name}"
-        }
-       }
-      }
-     },
-     {
       "id": "c20",
       "component": "Column",
       "children": [
@@ -10454,23 +10066,35 @@
       "id": "r21",
       "component": "Row",
       "children": [
-       "c20",
-       "b19"
+       "c20"
       ],
       "align": "center"
-     },
-     {
-      "id": "k22",
-      "component": "Card",
-      "child": "r21"
      },
      {
       "id": "l23",
       "component": "List",
       "children": {
-       "componentId": "k22",
        "path": "/view/shop"
-      }
+      },
+      "item": {
+       "view": "r21"
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "del_shop",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "t24",
@@ -10492,16 +10116,13 @@
       ]
      },
      {
-      "id": "k27",
-      "component": "Card",
-      "child": "c26"
-     },
-     {
       "id": "l28",
       "component": "List",
       "children": {
-       "componentId": "k27",
        "path": "/view/shopEmpty"
+      },
+      "item": {
+       "view": "c26"
       }
      },
      {
@@ -10515,62 +10136,38 @@
       }
      },
      {
-      "id": "sp30",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
-      "id": "bt31",
-      "component": "Text",
-      "text": "✕"
-     },
-     {
-      "id": "b32",
-      "component": "Button",
-      "child": "bt31",
-      "action": {
-       "event": {
-        "name": "del_shop",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Remove ${name}"
-        }
-       }
-      }
-     },
-     {
       "id": "r33",
       "component": "Row",
       "children": [
-       "cb29",
-       "sp30",
-       "b32"
+       "cb29"
       ],
       "align": "center"
-     },
-     {
-      "id": "k34",
-      "component": "Card",
-      "child": "r33"
      },
      {
       "id": "l35",
       "component": "List",
       "children": {
-       "componentId": "k34",
        "path": "/view/shopDone"
-      }
+      },
+      "item": {
+       "view": "r33"
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "del_shop",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "t36",
@@ -10579,27 +10176,10 @@
       "weight": 1
      },
      {
-      "id": "bt37",
-      "component": "Text",
-      "text": "Clear got items"
-     },
-     {
-      "id": "b38",
-      "component": "Button",
-      "child": "bt37",
-      "action": {
-       "event": {
-        "name": "clear_done"
-       }
-      },
-      "variant": "danger"
-     },
-     {
       "id": "r39",
       "component": "Row",
       "children": [
-       "t36",
-       "b38"
+       "t36"
       ],
       "align": "center"
      },
@@ -10607,8 +10187,19 @@
       "id": "l40",
       "component": "List",
       "children": {
-       "componentId": "r39",
        "path": "/view/shopDoneOn"
+      },
+      "item": {
+       "view": "r39"
+      },
+      "primary": {
+       "label": "Clear got items",
+       "action": {
+        "event": {
+         "name": "clear_done"
+        }
+       },
+       "danger": true
       }
      },
      {
@@ -10618,27 +10209,10 @@
       "weight": 1
      },
      {
-      "id": "bt42",
-      "component": "Text",
-      "text": "Add all"
-     },
-     {
-      "id": "b43",
-      "component": "Button",
-      "child": "bt42",
-      "action": {
-       "event": {
-        "name": "restock_all"
-       }
-      },
-      "variant": "borderless"
-     },
-     {
       "id": "r44",
       "component": "Row",
       "children": [
-       "t41",
-       "b43"
+       "t41"
       ],
       "align": "center"
      },
@@ -10646,9 +10220,21 @@
       "id": "l45",
       "component": "List",
       "children": {
-       "componentId": "r44",
        "path": "/view/lowOn"
-      }
+      },
+      "item": {
+       "view": "r44"
+      },
+      "actions": [
+       {
+        "label": "Add all",
+        "action": {
+         "event": {
+          "name": "restock_all"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t46",
@@ -10673,35 +10259,6 @@
       "variant": "caption"
      },
      {
-      "id": "bt48",
-      "component": "Text",
-      "text": "Add to list"
-     },
-     {
-      "id": "b49",
-      "component": "Button",
-      "child": "bt48",
-      "action": {
-       "event": {
-        "name": "restock_item",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Add ${name} to the shopping list"
-        }
-       }
-      }
-     },
-     {
       "id": "c50",
       "component": "Column",
       "children": [
@@ -10714,23 +10271,34 @@
       "id": "r51",
       "component": "Row",
       "children": [
-       "c50",
-       "b49"
+       "c50"
       ],
       "align": "center"
-     },
-     {
-      "id": "k52",
-      "component": "Card",
-      "child": "r51"
      },
      {
       "id": "l53",
       "component": "List",
       "children": {
-       "componentId": "k52",
        "path": "/view/low"
-      }
+      },
+      "item": {
+       "view": "r51"
+      },
+      "actions": [
+       {
+        "label": "Add to list",
+        "action": {
+         "event": {
+          "name": "restock_item",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "c54",
@@ -11185,35 +10753,6 @@
       "variant": "caption"
      },
      {
-      "id": "bt33",
-      "component": "Text",
-      "text": "Open"
-     },
-     {
-      "id": "b34",
-      "component": "Button",
-      "child": "bt33",
-      "action": {
-       "event": {
-        "name": "open_item",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Open ${name}"
-        }
-       }
-      }
-     },
-     {
       "id": "r35",
       "component": "Row",
       "children": [
@@ -11236,23 +10775,34 @@
       "id": "r37",
       "component": "Row",
       "children": [
-       "c36",
-       "b34"
+       "c36"
       ],
       "align": "center"
-     },
-     {
-      "id": "k38",
-      "component": "Card",
-      "child": "r37"
      },
      {
       "id": "l39",
       "component": "List",
       "children": {
-       "componentId": "k38",
        "path": "/view/items"
-      }
+      },
+      "item": {
+       "view": "r37"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open_item",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t40",
@@ -11266,41 +10816,29 @@
       "variant": "caption"
      },
      {
-      "id": "bt42",
-      "component": "Text",
-      "text": "Add your first item"
-     },
-     {
-      "id": "b43",
-      "component": "Button",
-      "child": "bt42",
-      "action": {
-       "event": {
-        "name": "new_item"
-       }
-      },
-      "variant": "primary"
-     },
-     {
       "id": "c44",
       "component": "Column",
       "children": [
        "t40",
-       "t41",
-       "b43"
+       "t41"
       ]
-     },
-     {
-      "id": "k45",
-      "component": "Card",
-      "child": "c44"
      },
      {
       "id": "l46",
       "component": "List",
       "children": {
-       "componentId": "k45",
        "path": "/view/itemsEmpty"
+      },
+      "item": {
+       "view": "c44"
+      },
+      "primary": {
+       "label": "Add your first item",
+       "action": {
+        "event": {
+         "name": "new_item"
+        }
+       }
       }
      },
      {
@@ -11369,16 +10907,13 @@
       "align": "center"
      },
      {
-      "id": "k53",
-      "component": "Card",
-      "child": "r52"
-     },
-     {
       "id": "l54",
       "component": "List",
       "children": {
-       "componentId": "k53",
        "path": "/view/warn"
+      },
+      "item": {
+       "view": "r52"
       }
      },
      {
@@ -11702,64 +11237,6 @@
       }
      },
      {
-      "id": "bt17",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b18",
-      "component": "Button",
-      "child": "bt17",
-      "action": {
-       "event": {
-        "name": "edit_task",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt19",
-      "component": "Text",
-      "text": "Done"
-     },
-     {
-      "id": "b20",
-      "component": "Button",
-      "child": "bt19",
-      "action": {
-       "event": {
-        "name": "done_task",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Mark ${title} done"
-        }
-       }
-      }
-     },
-     {
       "id": "c21",
       "component": "Column",
       "children": [
@@ -11778,19 +11255,9 @@
       "align": "center"
      },
      {
-      "id": "sp23",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
       "id": "r24",
       "component": "Row",
-      "children": [
-       "sp23",
-       "b18",
-       "b20"
-      ],
+      "children": [],
       "align": "center"
      },
      {
@@ -11802,17 +11269,42 @@
       ]
      },
      {
-      "id": "k26",
-      "component": "Card",
-      "child": "c25"
-     },
-     {
       "id": "l27",
       "component": "List",
       "children": {
-       "componentId": "k26",
        "path": "/view/upDue"
-      }
+      },
+      "item": {
+       "view": "c25"
+      },
+      "primary": {
+       "label": "Done",
+       "action": {
+        "event": {
+         "name": "done_task",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_task",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t28",
@@ -11834,16 +11326,13 @@
       ]
      },
      {
-      "id": "k31",
-      "component": "Card",
-      "child": "c30"
-     },
-     {
       "id": "l32",
       "component": "List",
       "children": {
-       "componentId": "k31",
        "path": "/view/upDueEmpty"
+      },
+      "item": {
+       "view": "c30"
       }
      },
      {
@@ -11966,64 +11455,6 @@
       }
      },
      {
-      "id": "bt37",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b38",
-      "component": "Button",
-      "child": "bt37",
-      "action": {
-       "event": {
-        "name": "edit_task",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt39",
-      "component": "Text",
-      "text": "Done"
-     },
-     {
-      "id": "b40",
-      "component": "Button",
-      "child": "bt39",
-      "action": {
-       "event": {
-        "name": "done_task",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Mark ${title} done"
-        }
-       }
-      }
-     },
-     {
       "id": "c41",
       "component": "Column",
       "children": [
@@ -12042,19 +11473,9 @@
       "align": "center"
      },
      {
-      "id": "sp43",
-      "component": "Row",
-      "children": [],
-      "weight": 1
-     },
-     {
       "id": "r44",
       "component": "Row",
-      "children": [
-       "sp43",
-       "b38",
-       "b40"
-      ],
+      "children": [],
       "align": "center"
      },
      {
@@ -12066,17 +11487,42 @@
       ]
      },
      {
-      "id": "k46",
-      "component": "Card",
-      "child": "c45"
-     },
-     {
       "id": "l47",
       "component": "List",
       "children": {
-       "componentId": "k46",
        "path": "/view/upLater"
-      }
+      },
+      "item": {
+       "view": "c45"
+      },
+      "primary": {
+       "label": "Done",
+       "action": {
+        "event": {
+         "name": "done_task",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_task",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t48",
@@ -12090,41 +11536,29 @@
       "variant": "caption"
      },
      {
-      "id": "bt50",
-      "component": "Text",
-      "text": "Add common tasks"
-     },
-     {
-      "id": "b51",
-      "component": "Button",
-      "child": "bt50",
-      "action": {
-       "event": {
-        "name": "seed_upkeep"
-       }
-      },
-      "variant": "primary"
-     },
-     {
       "id": "c52",
       "component": "Column",
       "children": [
        "t48",
-       "t49",
-       "b51"
+       "t49"
       ]
-     },
-     {
-      "id": "k53",
-      "component": "Card",
-      "child": "c52"
      },
      {
       "id": "l54",
       "component": "List",
       "children": {
-       "componentId": "k53",
        "path": "/view/upEmpty"
+      },
+      "item": {
+       "view": "c52"
+      },
+      "primary": {
+       "label": "Add common tasks",
+       "action": {
+        "event": {
+         "name": "seed_upkeep"
+        }
+       }
       }
      },
      {
@@ -12387,35 +11821,6 @@
       "tone": "muted"
      },
      {
-      "id": "bt12",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b13",
-      "component": "Button",
-      "child": "bt12",
-      "action": {
-       "event": {
-        "name": "edit_member",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit ${name}"
-        }
-       }
-      }
-     },
-     {
       "id": "c14",
       "component": "Column",
       "children": [
@@ -12430,24 +11835,35 @@
       "children": [
        "av8",
        "c14",
-       "g11",
-       "b13"
+       "g11"
       ],
       "align": "center"
-     },
-     {
-      "id": "k16",
-      "component": "Card",
-      "child": "r15"
      },
      {
       "id": "l17",
       "component": "List",
       "children": {
-       "componentId": "k16",
        "path": "/view/board"
       },
-      "score": true
+      "score": true,
+      "item": {
+       "view": "r15"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_member",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t18",
@@ -12528,86 +11944,51 @@
       "tone": "accent"
      },
      {
-      "id": "bt23",
-      "component": "Text",
-      "text": "Claim"
-     },
-     {
-      "id": "b24",
-      "component": "Button",
-      "child": "bt23",
-      "action": {
-       "event": {
-        "name": "claim",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Claim ${title}"
-        }
-       }
-      }
-     },
-     {
-      "id": "bt25",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b26",
-      "component": "Button",
-      "child": "bt25",
-      "action": {
-       "event": {
-        "name": "edit_reward",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Edit reward ${title}"
-        }
-       }
-      }
-     },
-     {
       "id": "r27",
       "component": "Row",
       "children": [
        "t21",
-       "g22",
-       "b26",
-       "b24"
+       "g22"
       ],
       "align": "center"
-     },
-     {
-      "id": "k28",
-      "component": "Card",
-      "child": "r27"
      },
      {
       "id": "l29",
       "component": "List",
       "children": {
-       "componentId": "k28",
        "path": "/rewards"
-      }
+      },
+      "item": {
+       "view": "r27"
+      },
+      "primary": {
+       "label": "Claim",
+       "action": {
+        "event": {
+         "name": "claim",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_reward",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "bt30",
@@ -12686,16 +12067,13 @@
       ]
      },
      {
-      "id": "k39",
-      "component": "Card",
-      "child": "c38"
-     },
-     {
       "id": "l40",
       "component": "List",
       "children": {
-       "componentId": "k39",
        "path": "/view/legacyOn"
+      },
+      "item": {
+       "view": "c38"
       }
      },
      {
@@ -12880,16 +12258,13 @@
       "align": "center"
      },
      {
-      "id": "k9",
-      "component": "Card",
-      "child": "r8"
-     },
-     {
       "id": "l10",
       "component": "List",
       "children": {
-       "componentId": "k9",
        "path": "/view/due"
+      },
+      "item": {
+       "view": "r8"
       }
      },
      {
@@ -12898,16 +12273,13 @@
       "text": "## All chores done 🎉"
      },
      {
-      "id": "k12",
-      "component": "Card",
-      "child": "t11"
-     },
-     {
       "id": "l13",
       "component": "List",
       "children": {
-       "componentId": "k12",
        "path": "/view/todayEmpty"
+      },
+      "item": {
+       "view": "t11"
       }
      },
      {
@@ -12921,16 +12293,13 @@
       }
      },
      {
-      "id": "k15",
-      "component": "Card",
-      "child": "t14"
-     },
-     {
       "id": "l16",
       "component": "List",
       "children": {
-       "componentId": "k15",
        "path": "/view/evNext"
+      },
+      "item": {
+       "view": "t14"
       }
      },
      {
@@ -12944,16 +12313,13 @@
       }
      },
      {
-      "id": "k18",
-      "component": "Card",
-      "child": "t17"
-     },
-     {
       "id": "l19",
       "component": "List",
       "children": {
-       "componentId": "k18",
        "path": "/view/pinned"
+      },
+      "item": {
+       "view": "t17"
       }
      },
      {
@@ -14805,8 +14171,10 @@
       "id": "l11",
       "component": "List",
       "children": {
-       "componentId": "c10",
        "path": "/view/itHasReceipt"
+      },
+      "item": {
+       "view": "c10"
       }
      },
      {

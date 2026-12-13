@@ -30,19 +30,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=1 max=3 size=92 label="1 of 3 confirmed"
     TextField#search label="Search" placeholder="Find lifts…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Kim"
-            Column#r_info weight=1
-              Text#r_title text="**Kim**"
-              Text#r_meta text="Dec 19 · 2" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit lift"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6cfbebc36e
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Kim"
+          Column#r_info weight=1
+            Text#r_title text="**Kim**"
+            Text#r_meta text="Dec 19 · 2" variant="caption"
+        … 2 more rows #5b668a3e99
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Lifts by day" data=[{"confirmed":true,"driver":"Dana","id":"s1","match":"…#93a9a2163b dateKey="match" weeks=12
     Confetti#yay when=false

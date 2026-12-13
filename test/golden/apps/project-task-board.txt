@@ -111,7 +111,7 @@ newer data kept: 2
     Card#checks
       Column#ck_col
         Text#ck_t text="### Checklist · 1/3"
-        List#ck_list
+        List#ck_list item={"view":"ck_row"} tap=false
           rows /view/checks ×3
             Row#ck_row align="center"
               Button#ck_tick action=check_toggle{"id":"k1","v":true} variant="borderless" @accessibility={"label":"Mark not done"}

@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_week label="This week" value=24
     Chart#trend variant="columns" title="Rating · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find experiments…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Brownies"
-            Column#r_info weight=1
-              Text#r_title text="**Brownies**"
-              Text#r_meta text="7 · Nov 21" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit experiment"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3ea62768cb
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Brownies"
+          Column#r_info weight=1
+            Text#r_title text="**Brownies**"
+            Text#r_meta text="7 · Nov 21" variant="caption"
+        … 2 more rows #8a16fdf6b8
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

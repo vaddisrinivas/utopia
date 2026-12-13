@@ -27,18 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Made" value=13.7 caption="makes"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Line","value":"L…#416a0ad3f1
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Pressure set**"
-              Text#r_meta text="Line · 14 makes" variant="caption"
-            Button#r_inc action=bump{"id":"s2","v":14}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #7497417b18
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Pressure set**"
+            Text#r_meta text="Line · 14 makes" variant="caption"
+        … 2 more rows #91ac0aae35
+      primary "+1" action=bump{"id":"s2","v":14}
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Made by Spot" data=[{"label":"Line","value":32},{"label":"Three","value":9}]
 

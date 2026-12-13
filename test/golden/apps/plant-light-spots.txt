@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 thriving"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#be4fed014b
     TextField#search label="Search" placeholder="Find plants…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Cactus"
-            Column#r_info weight=1
-              Text#r_title text="**Cactus**"
-              Text#r_meta text="Direct sun · Kitchen" variant="caption"
-            Badge#r_tag text="Direct sun" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit plant"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #42775f4808
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Cactus"
+          Column#r_info weight=1
+            Text#r_title text="**Cactus**"
+            Text#r_meta text="Direct sun · Kitchen" variant="caption"
+          Badge#r_tag text="Direct sun" tone="accent"
+        … 2 more rows #239683a5c6
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Light" data=[{"label":"Low","value":1},{"label":"Direct sun","valu…#0dd3700ba6
     Confetti#yay when=false

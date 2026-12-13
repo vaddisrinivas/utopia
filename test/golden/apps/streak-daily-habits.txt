@@ -25,18 +25,15 @@ newer data kept: 2
       Stat#st_total label="Total Streak" value=20 caption="days"
       Stat#st_avg label="Avg Streak" value=6.7 caption="days"
     TextField#search label="Search" placeholder="Find habits…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**No sugar**"
-              Text#r_meta text="3 days · 14 days" variant="caption"
-            Button#r_inc action=bump{"id":"s3","v":3}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit habit"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c3b191ffb1
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**No sugar**"
+            Text#r_meta text="3 days · 14 days" variant="caption"
+        … 2 more rows #89bd8581dc
+      primary "+1" action=bump{"id":"s3","v":3}
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

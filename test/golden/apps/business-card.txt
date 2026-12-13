@@ -57,7 +57,7 @@ newer data kept: 2
     Card#due_card
       Column#due_col
         Text#due_t text="### Follow up"
-        List#due_list
+        List#due_list item={"view":"d_row"}
           rows /view/due ×0
         Text#due_empty text="Nobody to follow up with today." variant="caption"
     Row#cards_h align="center"
@@ -68,18 +68,16 @@ newer data kept: 2
         Text#b_new_t text="+ Add"
     ChoicePicker#tagf displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Conference","val…#edad685dda
     TextField#search label="Search" variant="shortText" value="" placeholder="Name, company, note…"
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#r
-          Row#r_body align="center"
-            Avatar#r_av name="Grace Hopper" size=40
-            Column#r_info weight=1
-              Text#r_name text="**Grace Hopper**"
-              Text#r_meta text="Compiler lead · Navy Labs · met Dec 3" variant="caption"
-            Badge#r_tag text="Conference" tone="accent"
-            Button#r_open action=open{"id":"c1"} variant="borderless" @accessibility={"label":"Open card"}
-              Text#r_open_t text="Open"
-        … 3 more rows #2b74b5af42
+        Row#r_body align="center"
+          Avatar#r_av name="Grace Hopper" size=40
+          Column#r_info weight=1
+            Text#r_name text="**Grace Hopper**"
+            Text#r_meta text="Compiler lead · Navy Labs · met Dec 3" variant="caption"
+          Badge#r_tag text="Conference" tone="accent"
+        … 3 more rows #e9d55c244c
+      action "Open" action=open{"id":"c1"}
     Text#empty text="" variant="caption"
 
 ## screen me
@@ -161,7 +159,7 @@ newer data kept: 2
     Card#hist_card
       Column#hist_col
         Text#hist_t text="### History"
-        List#hist
+        List#hist item={"view":"h_row"} tap=false
           rows /view/log ×3
             Row#h_row align="center"
               Column#h_info weight=1
@@ -247,7 +245,7 @@ share button={} native=[["share","Ada Lovelace — Founder & CEO, Analytical Eng
 snooze args={} toast=["Follow-up moved a week out"]
   headless ok "Follow-up moved a week out" #67e19d7b69
 
-## expressions ×52
+## expressions ×51
 {"@call":"add","args":{"a":{"@call":"first…#ddb4333a8c → 0
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"and","args":{"values":[{"@path":…#9296c5f732 → false
@@ -273,7 +271,6 @@ snooze args={} toast=["Follow-up moved a week out"]
 {"@call":"formatString","args":{"value":"D…#9eefce896e → "Due  · last talked "
 {"@call":"formatString","args":{"value":"H…#66f86873e0 → "Hi ,\n\nGreat meeting you! Here's my card:\nA…#6efdf7921f
 {"@call":"formatString","args":{"value":"M…#dd128874e1 → "Met  · "
-{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
 {"@call":"formatString","args":{"value":"🪪…#2a3860595a → "🪪 Follow up with "
 {"@call":"if","args":{"condition":{"@call"…#cf963deee5 → ["#2563eb40","#7c3aed40"]
 {"@call":"if","args":{"condition":{"@call"…#4633ff5c10 → "Logged"

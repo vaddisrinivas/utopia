@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 start"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"QB","value":"QB"…#74f3995293
     TextField#search label="Search" placeholder="Find picks…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Dom Hale**"
-              Text#r_meta text="RB · 14" variant="caption"
-            Badge#r_tag text="RB" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit pick"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #e1614b9b42
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Dom Hale**"
+            Text#r_meta text="RB · 14" variant="caption"
+          Badge#r_tag text="RB" tone="accent"
+        … 2 more rows #59a8aca032
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Week by Position" data=[{"label":"QB","value":14},{"label":"RB","value":14},{…#242468a4b9
     Confetti#yay when=false

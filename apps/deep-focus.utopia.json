@@ -2056,23 +2056,61 @@
       "id": "task_list",
       "component": "List",
       "children": {
-       "componentId": "task",
        "path": "/view/tasks"
-      }
-     },
-     {
-      "id": "task",
-      "component": "Card",
-      "child": "task_row"
+      },
+      "item": {
+       "view": "task_row"
+      },
+      "actions": [
+       {
+        "label": "Pick",
+        "action": {
+         "event": {
+          "name": "pick",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "✓",
+        "action": {
+         "event": {
+          "name": "taskDone",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "done": {
+            "@path": "done"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "taskDel",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "task_row",
       "component": "Row",
       "children": [
-       "task_info",
-       "task_pick",
-       "task_done",
-       "task_del"
+       "task_info"
       ],
       "align": "center"
      },
@@ -2157,78 +2195,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "task_pick",
-      "component": "Button",
-      "child": "task_pick_t",
-      "action": {
-       "event": {
-        "name": "pick",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "task_pick_t",
-      "component": "Text",
-      "text": "Pick"
-     },
-     {
-      "id": "task_done",
-      "component": "Button",
-      "child": "task_done_t",
-      "action": {
-       "event": {
-        "name": "taskDone",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "done": {
-          "@path": "done"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Toggle done"
-      }
-     },
-     {
-      "id": "task_done_t",
-      "component": "Text",
-      "text": "✓"
-     },
-     {
-      "id": "task_del",
-      "component": "Button",
-      "child": "task_del_t",
-      "action": {
-       "event": {
-        "name": "taskDel",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Delete task"
-      }
-     },
-     {
-      "id": "task_del_t",
-      "component": "Text",
-      "text": "✕"
      },
      {
       "id": "task_empty",
@@ -2632,22 +2598,33 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "h",
        "path": "/view/hist"
-      }
-     },
-     {
-      "id": "h",
-      "component": "Card",
-      "child": "h_row"
+      },
+      "item": {
+       "view": "h_row"
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "sessionDel",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "h_row",
       "component": "Row",
       "children": [
        "h_b",
-       "h_t",
-       "h_del"
+       "h_t"
       ],
       "align": "center"
      },
@@ -2721,30 +2698,6 @@
        }
       },
       "weight": 1
-     },
-     {
-      "id": "h_del",
-      "component": "Button",
-      "child": "h_del_t",
-      "action": {
-       "event": {
-        "name": "sessionDel",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove session"
-      }
-     },
-     {
-      "id": "h_del_t",
-      "component": "Text",
-      "text": "✕"
      },
      {
       "id": "empty",

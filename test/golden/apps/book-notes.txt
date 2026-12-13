@@ -49,21 +49,20 @@ newer data kept: 2
         Progress#weekly value=5 max=5 label="5 of 5 notes this week"
         ChoicePicker#kinds displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Quote","value":"…#597f889527
         TextField#search label="Search quotes and thoughts" value="" placeholder="Try “fear”, “attention”, or a book title…"
-        List#n_list
+        List#n_list item={"view":"n_body"} tap=false
           rows /view/list ×5
-            Card#n_row
-              Column#n_body
-                Row#n_head align="center"
-                  Text#n_book text="**Dune** · p. 8" weight=1
-                  Button#n_fav action=fav{"fav":true,"id":"s1"} variant="borderless" @accessibility={"label":"Favourite"}
-                    Text#n_fav_t text="★"
-                  Button#n_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit note"}
-                    Icon#n_edit_i name="edit"
-                  Button#n_del variant="borderless" action=delete_note{"id":"s1"} @accessibility={"label":"Delete note"}
-                    Icon#n_del_i name="delete"
-                Text#n_note text="“Fear is the mind-killer. I want to remember this as …#d46f33a718
-                Text#n_date text="Quote · Dec 5" variant="caption"
-            … 4 more rows #a1b828e62b
+            Column#n_body
+              Row#n_head align="center"
+                Text#n_book text="**Dune** · p. 8" weight=1
+                Button#n_fav action=fav{"fav":true,"id":"s1"} variant="borderless" @accessibility={"label":"Favourite"}
+                  Text#n_fav_t text="★"
+                Button#n_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit note"}
+                  Icon#n_edit_i name="edit"
+                Button#n_del variant="borderless" action=delete_note{"id":"s1"} @accessibility={"label":"Delete note"}
+                  Icon#n_del_i name="delete"
+              Text#n_note text="“Fear is the mind-killer. I want to remember this as …#d46f33a718
+              Text#n_date text="Quote · Dec 5" variant="caption"
+            … 4 more rows #ddac243936
         Text#empty text="" variant="caption"
     tab 1:
       Column#t_books
@@ -76,17 +75,15 @@ newer data kept: 2
         ChoicePicker#b_shelves displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Want to read","v…#da72951a89
         ChoicePicker#b_tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"Any","value":""},{"label":"Fiction","value"…#aa7bd9a23f
         TextField#b_search label="Search books" value="" placeholder="Title or author…"
-        List#b_list
+        List#b_list item={"view":"bk_body"}
           rows /view/shelf ×6
-            Card#bk_row
-              Row#bk_body align="center"
-                Avatar#bk_av name="A Gentleman in Moscow" url="" size=44
-                Column#bk_info weight=1
-                  Text#bk_title text="**A Gentleman in Moscow**"
-                  Text#bk_meta text="Amor Towles · Did not finish · 19%" variant="caption"
-                Button#bk_open action=book_open{"id":"b6"} variant="borderless" @accessibility={"label":"Open book"}
-                  Text#bk_open_t text="Open"
-            … 5 more rows #c06e63540a
+            Row#bk_body align="center"
+              Avatar#bk_av name="A Gentleman in Moscow" url="" size=44
+              Column#bk_info weight=1
+                Text#bk_title text="**A Gentleman in Moscow**"
+                Text#bk_meta text="Amor Towles · Did not finish · 19%" variant="caption"
+            … 5 more rows #02618e8d8d
+          action "Open" action=book_open{"id":"b6"}
         Text#b_empty text="" variant="caption"
     tab 2:
       Column#t_rev
@@ -98,16 +95,14 @@ newer data kept: 2
         Button#rv_btn action=shuffle{} variant="primary"
           Text#rv_btn_t text="🔀 Shuffle"
         Text#fav_h text="### ★ Favourites"
-        List#f_list
+        List#f_list item={"view":"fv_col"}
           rows /view/favs ×2
-            Card#fv
-              Column#fv_col
-                Text#fv_note text="“Fear is the mind-killer. I want to remember this as …#d46f33a718
-                Row#fv_row align="center"
-                  Text#fv_meta text="Dune · p. 8" variant="caption" weight=1
-                  Button#fv_share action=share_note{"book":"Dune","note":"Fear is the mind-killer…#bed2b1f3ed variant="borderless"
-                    Text#fv_share_t text="Share"
-            … 1 more rows #2570af36eb
+            Column#fv_col
+              Text#fv_note text="“Fear is the mind-killer. I want to remember this as …#d46f33a718
+              Row#fv_row align="center"
+                Text#fv_meta text="Dune · p. 8" variant="caption" weight=1
+            … 1 more rows #dee878c3c6
+          action "Share" action=share_note{"book":"Dune","note":"Fear is the mind-killer…#bed2b1f3ed
         Text#fav_empty text="" variant="caption"
         Card#remind_card
           Column#rm_col
@@ -255,7 +250,7 @@ newer data kept: 2
       TextField#q label="Title or author" value="" placeholder="e.g. Ursula Le Guin" weight=1
       Button#q_go action=find{} variant="primary"
         Text#q_go_t text="Search"
-    List#found
+    List#found item={"view":"f_body"}
       rows /ui/found/docs ×0
     Text#f_empty text="Results show here." variant="caption"
     Button#back action=back{} variant="borderless"

@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Rating · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"IPA","value":"IP…#43cedd0c0a
     TextField#search label="Search" placeholder="Find beers…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Pilsner"
-            Column#r_info weight=1
-              Text#r_title text="**Pilsner**"
-              Text#r_meta text="Dec 4 · Lager · 3" variant="caption"
-            Badge#r_tag text="Lager" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit beer"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ba9c0349d9
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Pilsner"
+          Column#r_info weight=1
+            Text#r_title text="**Pilsner**"
+            Text#r_meta text="Dec 4 · Lager · 3" variant="caption"
+          Badge#r_tag text="Lager" tone="accent"
+        … 2 more rows #039049a62c
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Rating by Style" data=[{"label":"IPA","value":4},{"label":"Stout","value":5}…#e77b5289a2
     Heatmap#heat title="Beers by day" data=[{"date":"2026-12-01","id":"s1","name":"Hazy IPA","rat…#b7c25330a8 dateKey="date" weeks=12

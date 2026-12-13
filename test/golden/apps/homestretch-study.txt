@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Maths","value":"…#97319564a4
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Cells**"
-              Text#r_meta text="Dec 5 · 25 min · Science" variant="caption"
-            Badge#r_tag text="Science" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #443ecc29a7
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Cells**"
+            Text#r_meta text="Dec 5 · 25 min · Science" variant="caption"
+          Badge#r_tag text="Science" tone="accent"
+        … 2 more rows #d802132c68
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Subject" data=[{"label":"Maths","value":30},{"label":"English","valu…#d8fc0d7dba
     Heatmap#heat title="Sessions by day" data=[{"day":"2026-12-02","id":"s1","mins":30,"subject":"Ma…#e7da03e08f dateKey="day" weeks=12

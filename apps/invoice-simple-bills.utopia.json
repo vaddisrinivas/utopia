@@ -7273,14 +7273,26 @@
       "id": "i_list",
       "component": "List",
       "children": {
-       "componentId": "i_row",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "i_row",
-      "component": "Card",
-      "child": "i_body"
+      },
+      "item": {
+       "view": "i_body"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "openInv",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "i_body",
@@ -7288,8 +7300,7 @@
       "align": "center",
       "children": [
        "i_info",
-       "i_badge",
-       "i_open"
+       "i_badge"
       ]
      },
      {
@@ -7505,30 +7516,6 @@
       }
      },
      {
-      "id": "i_open",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "i_open_t",
-      "action": {
-       "event": {
-        "name": "openInv",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Open invoice"
-      }
-     },
-     {
-      "id": "i_open_t",
-      "component": "Text",
-      "text": "Open"
-     },
-     {
       "id": "i_empty",
       "component": "Text",
       "text": {
@@ -7643,14 +7630,26 @@
       "id": "t_list",
       "component": "List",
       "children": {
-       "componentId": "t_row",
        "path": "/view/time"
-      }
-     },
-     {
-      "id": "t_row",
-      "component": "Card",
-      "child": "t_body"
+      },
+      "item": {
+       "view": "t_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "editEntry",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t_body",
@@ -7658,8 +7657,7 @@
       "align": "center",
       "children": [
        "t_info",
-       "t_hrs",
-       "t_edit"
+       "t_hrs"
       ]
      },
      {
@@ -7701,30 +7699,6 @@
         "value": "**${hours} h**"
        }
       }
-     },
-     {
-      "id": "t_edit",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "t_edit_t",
-      "action": {
-       "event": {
-        "name": "editEntry",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Edit entry"
-      }
-     },
-     {
-      "id": "t_edit_t",
-      "component": "Text",
-      "text": "Edit"
      },
      {
       "id": "t_empty",
@@ -7795,14 +7769,26 @@
       "id": "x_list",
       "component": "List",
       "children": {
-       "componentId": "x_row",
        "path": "/view/costs"
-      }
-     },
-     {
-      "id": "x_row",
-      "component": "Card",
-      "child": "x_body"
+      },
+      "item": {
+       "view": "x_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "editExpense",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "x_body",
@@ -7810,8 +7796,7 @@
       "align": "center",
       "children": [
        "x_info",
-       "x_amt",
-       "x_edit"
+       "x_amt"
       ]
      },
      {
@@ -7853,30 +7838,6 @@
         "value": "**${formatCurrency(value: ${amount}, currency: ${/view/def})}**"
        }
       }
-     },
-     {
-      "id": "x_edit",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "x_edit_t",
-      "action": {
-       "event": {
-        "name": "editExpense",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Edit expense"
-      }
-     },
-     {
-      "id": "x_edit_t",
-      "component": "Text",
-      "text": "Edit"
      },
      {
       "id": "x_empty",
@@ -7945,22 +7906,33 @@
       "id": "c_list",
       "component": "List",
       "children": {
-       "componentId": "c_row",
        "path": "/clients"
-      }
-     },
-     {
-      "id": "c_row",
-      "component": "Card",
-      "child": "c_body"
+      },
+      "item": {
+       "view": "c_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "editClient",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "c_body",
       "component": "Row",
       "align": "center",
       "children": [
-       "c_info",
-       "c_edit"
+       "c_info"
       ]
      },
      {
@@ -8079,30 +8051,6 @@
       "variant": "caption"
      },
      {
-      "id": "c_edit",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "c_edit_t",
-      "action": {
-       "event": {
-        "name": "editClient",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Edit client"
-      }
-     },
-     {
-      "id": "c_edit_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
       "id": "c_empty",
       "component": "Text",
       "text": {
@@ -8157,14 +8105,26 @@
       "id": "p_list",
       "component": "List",
       "children": {
-       "componentId": "p_row",
        "path": "/projects"
-      }
-     },
-     {
-      "id": "p_row",
-      "component": "Card",
-      "child": "p_col"
+      },
+      "item": {
+       "view": "p_col"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "editProject",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "p_col",
@@ -8179,8 +8139,7 @@
       "component": "Row",
       "align": "center",
       "children": [
-       "p_info",
-       "p_edit"
+       "p_info"
       ]
      },
      {
@@ -8409,30 +8368,6 @@
         ]
        }
       }
-     },
-     {
-      "id": "p_edit",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "p_edit_t",
-      "action": {
-       "event": {
-        "name": "editProject",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Edit project"
-      }
-     },
-     {
-      "id": "p_edit_t",
-      "component": "Text",
-      "text": "Edit"
      },
      {
       "id": "p_empty",
@@ -8938,14 +8873,12 @@
       "id": "v_lines",
       "component": "List",
       "children": {
-       "componentId": "v_ln",
        "path": "/view/inv/lines"
-      }
-     },
-     {
-      "id": "v_ln",
-      "component": "Card",
-      "child": "v_ln_row"
+      },
+      "item": {
+       "view": "v_ln_row"
+      },
+      "tap": false
      },
      {
       "id": "v_ln_row",
@@ -9235,17 +9168,45 @@
       "id": "v_tlist",
       "component": "List",
       "children": {
-       "componentId": "v_te",
        "path": "/view/inv/time"
-      }
+      },
+      "item": {
+       "view": "v_te"
+      },
+      "actions": [
+       {
+        "label": "Add",
+        "action": {
+         "event": {
+          "name": "billEntry",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "task": {
+            "@path": "task"
+           },
+           "hours": {
+            "@path": "hours"
+           },
+           "rate": {
+            "@path": "rate"
+           },
+           "date": {
+            "@path": "date"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "v_te",
       "component": "Row",
       "align": "center",
       "children": [
-       "v_te_info",
-       "v_te_add"
+       "v_te_info"
       ]
      },
      {
@@ -9279,42 +9240,6 @@
       "variant": "caption"
      },
      {
-      "id": "v_te_add",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "v_te_add_t",
-      "action": {
-       "event": {
-        "name": "billEntry",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "task": {
-          "@path": "task"
-         },
-         "hours": {
-          "@path": "hours"
-         },
-         "rate": {
-          "@path": "rate"
-         },
-         "date": {
-          "@path": "date"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Add this time to the invoice"
-      }
-     },
-     {
-      "id": "v_te_add_t",
-      "component": "Text",
-      "text": "Add"
-     },
-     {
       "id": "v_cost_txt",
       "component": "Text",
       "text": {
@@ -9338,17 +9263,39 @@
       "id": "v_clist",
       "component": "List",
       "children": {
-       "componentId": "v_ce",
        "path": "/view/inv/costs"
-      }
+      },
+      "item": {
+       "view": "v_ce"
+      },
+      "actions": [
+       {
+        "label": "Add",
+        "action": {
+         "event": {
+          "name": "billCost",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "what": {
+            "@path": "what"
+           },
+           "amount": {
+            "@path": "amount"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "v_ce",
       "component": "Row",
       "align": "center",
       "children": [
-       "v_ce_info",
-       "v_ce_add"
+       "v_ce_info"
       ]
      },
      {
@@ -9380,36 +9327,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "v_ce_add",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "v_ce_add_t",
-      "action": {
-       "event": {
-        "name": "billCost",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "what": {
-          "@path": "what"
-         },
-         "amount": {
-          "@path": "amount"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Add this expense to the invoice"
-      }
-     },
-     {
-      "id": "v_ce_add_t",
-      "component": "Text",
-      "text": "Add"
      },
      {
       "id": "v_bh_card",
@@ -9468,9 +9385,12 @@
       "id": "v_bh_list",
       "component": "List",
       "children": {
-       "componentId": "v_bh_row",
        "path": "/view/bh"
-      }
+      },
+      "item": {
+       "view": "v_bh_row"
+      },
+      "tap": false
      },
      {
       "id": "v_bh_row",

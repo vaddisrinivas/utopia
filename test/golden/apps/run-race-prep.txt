@@ -28,19 +28,17 @@ newer data kept: 2
     Ring#progress value=1 max=4 size=92 label="1 of 4 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Training","value…#26ba7e51e5
     TextField#search label="Search" placeholder="Find tasks…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Book hotel**"
-              Text#r_meta text="Dec 3 · Travel" variant="caption"
-            Badge#r_tag text="Travel" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit task"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #d8826f5388
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Book hotel**"
+            Text#r_meta text="Dec 3 · Travel" variant="caption"
+          Badge#r_tag text="Travel" tone="accent"
+        … 3 more rows #407a964633
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Training","value":1},{"label":"Gear","value…#e0c98c38f5
     Calendar#cal data=[{"date":"2026-12-10","done":false,"id":"s1","kind":"T…#4323632e51 dateKey="date" value=""

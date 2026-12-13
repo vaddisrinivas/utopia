@@ -22,7 +22,7 @@ newer data kept: 2
   Column#root
     Text#head text="# 🎓 Training Scenarios"
     Text#tip text="There is no single right answer: read the feedback at…#6fac658faa variant="caption"
-    List#list
+    List#list item={"view":"srow_b"}
       rows /sessions ×0
     Text#empty text="No stories yet — start one below." variant="caption"
     Text#new text="## Start a new one"
@@ -55,7 +55,7 @@ newer data kept: 2
         … 1 more rows #8546a4e818
     Text#end text=""
     Text#h_h text="## History — every step is kept"
-    List#hist
+    List#hist item={"view":"hrow"}
       rows /view/s/accepted ×0
     Text#rej text="" variant="caption"
     Row#tools align="center"
@@ -70,18 +70,15 @@ newer data kept: 2
       Text#a_back_t text="‹ Back"
     Text#a_h text="## Write the story"
     Text#a_tip text="Scenes hold the text; choices lead from one scene to …#760665a53f variant="caption"
-    List#scenes
+    List#scenes item={"view":"sc_b"}
       rows /scenes ×5
-        Card#sc
-          Row#sc_b align="center"
-            Column#sc_i weight=1
-              Text#sc_n text="**t1** A customer is upset"
-              Text#sc_t text="A customer says their order is two weeks late and rai…#397c9a13a9 variant="caption"
-            Button#sc_edit action=editScene{"id":"t1"} variant="borderless"
-              Text#sc_edit_t text="Edit"
-            Button#sc_del action=delScene{"id":"t1"} variant="danger"
-              Text#sc_del_t text="Remove"
-        … 4 more rows #15036f4c46
+        Row#sc_b align="center"
+          Column#sc_i weight=1
+            Text#sc_n text="**t1** A customer is upset"
+            Text#sc_t text="A customer says their order is two weeks late and rai…#397c9a13a9 variant="caption"
+        … 4 more rows #2e55a7df9d
+      primary "Remove" action=delScene{"id":"t1"}
+      action "Edit" action=editScene{"id":"t1"}
     Text#sc_h text="### Scene"
     TextField#sc_title label="Title" value=∅
     TextField#sc_text label="What happens" value=∅ variant="longText"
@@ -97,13 +94,12 @@ newer data kept: 2
     TextField#ch_needs label="Only if the reader holds flag(s) (optional, comma between)" value=∅
     Button#ch_save action=saveChoice{} variant="primary"
       Text#ch_save_t text="Add choice"
-    List#chs
+    List#chs item={"view":"chr"}
       rows /choices ×6
         Row#chr align="center"
           Text#chr_t text="t1 → t2: Apologise and ask for the order number" variant="caption" weight=1
-          Button#chr_del action=delChoice{"id":"t1-1"} variant="danger"
-            Text#chr_del_t text="Remove"
-        … 5 more rows #0fbfc6f813
+        … 5 more rows #bcc920ed42
+      primary "Remove" action=delChoice{"id":"t1-1"}
 
 ## actions
 branch button={} toast=["Branched: the first session is untouched"]

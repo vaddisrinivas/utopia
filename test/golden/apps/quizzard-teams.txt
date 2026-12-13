@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 coming"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Science","value"…#7e5b6eef21
     TextField#search label="Search" placeholder="Find members…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Anya"
-            Column#r_info weight=1
-              Text#r_title text="**Anya**"
-              Text#r_meta text="Know-It-Owls · Science" variant="caption"
-            Badge#r_tag text="Science" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit member"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #91e5d60c28
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Anya"
+          Column#r_info weight=1
+            Text#r_title text="**Anya**"
+            Text#r_meta text="Know-It-Owls · Science" variant="caption"
+          Badge#r_tag text="Science" tone="accent"
+        … 2 more rows #02625c821e
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Speciality" data=[{"label":"Science","value":1},{"label":"Sport","value…#ae96c33f97
     Confetti#yay when=false

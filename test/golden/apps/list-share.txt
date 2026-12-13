@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 bought"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mom","value":"Mo…#67c02f694d
     TextField#search label="Search" placeholder="Find requests…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Cereal**"
-              Text#r_meta text="Kid · 2" variant="caption"
-            Badge#r_tag text="Kid" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit request"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #5817ce305b
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Cereal**"
+            Text#r_meta text="Kid · 2" variant="caption"
+          Badge#r_tag text="Kid" tone="accent"
+        … 2 more rows #0a44e012da
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Qty by Requested by" data=[{"label":"Kid","value":2},{"label":"Dad","value":1},{…#a97750d5a6
     Confetti#yay when=false

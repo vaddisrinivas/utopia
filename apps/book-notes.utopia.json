@@ -1959,14 +1959,12 @@
       "id": "n_list",
       "component": "List",
       "children": {
-       "componentId": "n_row",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "n_row",
-      "component": "Card",
-      "child": "n_body"
+      },
+      "item": {
+       "view": "n_body"
+      },
+      "tap": false
      },
      {
       "id": "n_body",
@@ -2295,22 +2293,33 @@
       "id": "b_list",
       "component": "List",
       "children": {
-       "componentId": "bk_row",
        "path": "/view/shelf"
-      }
-     },
-     {
-      "id": "bk_row",
-      "component": "Card",
-      "child": "bk_body"
+      },
+      "item": {
+       "view": "bk_body"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "book_open",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "bk_body",
       "component": "Row",
       "children": [
        "bk_av",
-       "bk_info",
-       "bk_open"
+       "bk_info"
       ],
       "align": "center"
      },
@@ -2354,30 +2363,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "bk_open",
-      "component": "Button",
-      "child": "bk_open_t",
-      "action": {
-       "event": {
-        "name": "book_open",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Open book"
-      }
-     },
-     {
-      "id": "bk_open_t",
-      "component": "Text",
-      "text": "Open"
      },
      {
       "id": "b_empty",
@@ -2518,14 +2503,32 @@
       "id": "f_list",
       "component": "List",
       "children": {
-       "componentId": "fv",
        "path": "/view/favs"
-      }
-     },
-     {
-      "id": "fv",
-      "component": "Card",
-      "child": "fv_col"
+      },
+      "item": {
+       "view": "fv_col"
+      },
+      "actions": [
+       {
+        "label": "Share",
+        "action": {
+         "event": {
+          "name": "share_note",
+          "context": {
+           "note": {
+            "@path": "note"
+           },
+           "book": {
+            "@path": "book"
+           },
+           "page": {
+            "@path": "page"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "fv_col",
@@ -2549,8 +2552,7 @@
       "id": "fv_row",
       "component": "Row",
       "children": [
-       "fv_meta",
-       "fv_share"
+       "fv_meta"
       ],
       "align": "center"
      },
@@ -2565,33 +2567,6 @@
       },
       "variant": "caption",
       "weight": 1
-     },
-     {
-      "id": "fv_share",
-      "component": "Button",
-      "child": "fv_share_t",
-      "action": {
-       "event": {
-        "name": "share_note",
-        "context": {
-         "note": {
-          "@path": "note"
-         },
-         "book": {
-          "@path": "book"
-         },
-         "page": {
-          "@path": "page"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "fv_share_t",
-      "component": "Text",
-      "text": "Share"
      },
      {
       "id": "fav_empty",
@@ -4336,22 +4311,49 @@
       "id": "found",
       "component": "List",
       "children": {
-       "componentId": "f_row",
        "path": "/ui/found/docs"
+      },
+      "item": {
+       "view": "f_body"
+      },
+      "primary": {
+       "label": "Add",
+       "action": {
+        "event": {
+         "name": "add_found",
+         "context": {
+          "title": {
+           "@path": "title"
+          },
+          "author": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "author_name"
+            },
+            "sep": ", "
+           }
+          },
+          "pages": {
+           "@path": "number_of_pages_median"
+          },
+          "cover": {
+           "@call": "formatString",
+           "args": {
+            "value": "https://covers.openlibrary.org/b/id/${cover_i}-M.jpg"
+           }
+          }
+         }
+        }
+       }
       }
-     },
-     {
-      "id": "f_row",
-      "component": "Card",
-      "child": "f_body"
      },
      {
       "id": "f_body",
       "component": "Row",
       "children": [
        "f_cover",
-       "f_info",
-       "f_add"
+       "f_info"
       ],
       "align": "center"
      },
@@ -4401,44 +4403,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "f_add",
-      "component": "Button",
-      "child": "f_add_t",
-      "action": {
-       "event": {
-        "name": "add_found",
-        "context": {
-         "title": {
-          "@path": "title"
-         },
-         "author": {
-          "@call": "join",
-          "args": {
-           "list": {
-            "@path": "author_name"
-           },
-           "sep": ", "
-          }
-         },
-         "pages": {
-          "@path": "number_of_pages_median"
-         },
-         "cover": {
-          "@call": "formatString",
-          "args": {
-           "value": "https://covers.openlibrary.org/b/id/${cover_i}-M.jpg"
-          }
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "f_add_t",
-      "component": "Text",
-      "text": "Add"
      },
      {
       "id": "f_empty",

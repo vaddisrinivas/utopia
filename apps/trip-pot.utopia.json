@@ -723,8 +723,10 @@
       "id": "bal",
       "component": "List",
       "children": {
-       "componentId": "bl",
        "path": "/people"
+      },
+      "item": {
+       "view": "bl"
       }
      },
      {
@@ -1156,9 +1158,26 @@
       "id": "costs",
       "component": "List",
       "children": {
-       "componentId": "co",
        "path": "/costs"
-      }
+      },
+      "item": {
+       "view": "co"
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "removeCost",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "co",
@@ -1166,8 +1185,7 @@
       "children": [
        "co_av",
        "co_txt",
-       "co_amt",
-       "co_x"
+       "co_amt"
       ],
       "align": "center"
      },
@@ -1233,30 +1251,6 @@
         ]
        }
       }
-     },
-     {
-      "id": "co_x",
-      "component": "Button",
-      "child": "co_x_t",
-      "action": {
-       "event": {
-        "name": "removeCost",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove cost"
-      }
-     },
-     {
-      "id": "co_x_t",
-      "component": "Text",
-      "text": "✕"
      },
      {
       "id": "cat",
@@ -1432,9 +1426,12 @@
       "id": "p_mine",
       "component": "List",
       "children": {
-       "componentId": "pk",
        "path": "/view/myPack"
-      }
+      },
+      "item": {
+       "view": "pk"
+      },
+      "tap": false
      },
      {
       "id": "p_all_h",
@@ -1445,9 +1442,12 @@
       "id": "p_all",
       "component": "List",
       "children": {
-       "componentId": "pk",
        "path": "/packing"
-      }
+      },
+      "item": {
+       "view": "pk"
+      },
+      "tap": false
      },
      {
       "id": "pk",

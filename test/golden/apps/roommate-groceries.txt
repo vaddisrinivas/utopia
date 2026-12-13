@@ -29,18 +29,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 split"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Alex","value":"A…#89a554d7d7
     TextField#search label="Search" placeholder="Find purchases…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Oat milk**"
-              Text#r_meta text="Kim · 4 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit purchase"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #492ec7d797
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Oat milk**"
+            Text#r_meta text="Kim · 4 $" variant="caption"
+        … 2 more rows #e9d5f64c09
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Cost by Bought by" data=[{"label":"Jo","value":3},{"label":"Alex","value":14},…#f6637b657d
 

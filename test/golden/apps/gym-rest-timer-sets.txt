@@ -25,18 +25,15 @@ newer data kept: 2
       Stat#st_total label="Total Reps" value=40 caption="reps"
       Stat#st_avg label="Avg Reps" value=10 caption="reps"
     TextField#search label="Search" placeholder="Find sets…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Curl**"
-              Text#r_meta text="12 reps · 60 s" variant="caption"
-            Button#r_inc action=bump{"id":"s4","v":12}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit set"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #260aeabbf4
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Curl**"
+            Text#r_meta text="12 reps · 60 s" variant="caption"
+        … 3 more rows #1e7ebd799e
+      primary "+1" action=bump{"id":"s4","v":12}
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
 
 ## screen add

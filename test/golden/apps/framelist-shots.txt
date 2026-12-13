@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 captured"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Portrait","value…#3228647c9e
     TextField#search label="Search" placeholder="Find shots…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Bride and dad**"
-              Text#r_meta text="Portrait · Garden" variant="caption"
-            Badge#r_tag text="Portrait" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit shot"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d848fdb6e4
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Bride and dad**"
+            Text#r_meta text="Portrait · Garden" variant="caption"
+          Badge#r_tag text="Portrait" tone="accent"
+        … 2 more rows #007e3f7edb
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Portrait","value":1},{"label":"Detail","val…#c947466ee5
     Confetti#yay when=false

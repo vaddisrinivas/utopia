@@ -27,17 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Lead time" value=3 caption="days"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Great","value":"…#fc8fb4102b
     TextField#search label="Search" placeholder="Find suppliers…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Bean Brothers"
-            Column#r_info weight=1
-              Text#r_title text="**Bean Brothers**"
-              Text#r_meta text="5 days · Risky" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit supplier"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0496ee937e
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Bean Brothers"
+          Column#r_info weight=1
+            Text#r_title text="**Bean Brothers**"
+            Text#r_meta text="5 days · Risky" variant="caption"
+        … 2 more rows #8f022a276b
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Lead time by Reliability" data=[{"label":"Great","value":1},{"label":"OK","value":3},…#354afccf1b
 

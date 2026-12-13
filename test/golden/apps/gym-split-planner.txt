@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Push","value":"P…#c6064222ea
     TextField#search label="Search" placeholder="Find days…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Squat day**"
-              Text#r_meta text="Dec 4 · Legs · 70 min" variant="caption"
-            Badge#r_tag text="Legs" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit day"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #f7512f76f3
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Squat day**"
+            Text#r_meta text="Dec 4 · Legs · 70 min" variant="caption"
+          Badge#r_tag text="Legs" tone="accent"
+        … 3 more rows #52938a2fe8
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Focus" data=[{"label":"Push","value":60},{"label":"Pull","value":6…#1a6b82881b
     Heatmap#heat title="Days by day" data=[{"date":"2026-12-01","focus":"Push","id":"s1","mins":…#f1b07eafcd dateKey="date" weeks=12

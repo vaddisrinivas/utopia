@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Budget" value=3425 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Venue","value":"…#f7e7cf7ed3
     TextField#search label="Search" placeholder="Find expenses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Catering"
-            Column#r_info weight=1
-              Text#r_title text="**Catering**"
-              Text#r_meta text="Food · 5000 $ · 0 $" variant="caption"
-            Badge#r_tag text="Food" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit expense"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #e43d1515f7
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Catering"
+          Column#r_info weight=1
+            Text#r_title text="**Catering**"
+            Text#r_meta text="Food · 5000 $ · 0 $" variant="caption"
+          Badge#r_tag text="Food" tone="accent"
+        … 3 more rows #dc0bcc332c
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Budget by Category" data=[{"label":"Venue","value":6000},{"label":"Food","value…#fb22724942
 

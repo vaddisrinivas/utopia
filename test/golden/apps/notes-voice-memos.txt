@@ -26,16 +26,14 @@ newer data kept: 2
       Stat#st_total label="Total Length" value=185 caption="s"
       Stat#st_soon label="Next 7 days" value=0
     TextField#search label="Search" placeholder="Find memos…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Shower thought**"
-              Text#r_meta text="Dec 2 · 40 s" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit memo"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c813f7732f
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Shower thought**"
+            Text#r_meta text="Dec 2 · 40 s" variant="caption"
+        … 2 more rows #5bf308f38f
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"id":"s1","secs":40,"text":"Weekly review email","ti…#8695099df1 dateKey="when" value=""
 

@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Price" value=453.3 caption="$"
     Progress#progress value=1 max=3 label="1 of 3 chosen"
     TextField#search label="Search" placeholder="Find quotes…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Premium Press**"
-              Text#r_meta text="560 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit quote"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #eff1349371
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Premium Press**"
+            Text#r_meta text="560 $" variant="caption"
+        … 2 more rows #aea6be596f
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

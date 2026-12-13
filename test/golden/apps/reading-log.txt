@@ -44,17 +44,15 @@ newer data kept: 2
         ChoicePicker#b_shelves displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Want to read","v…#da72951a89
         ChoicePicker#b_tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"Any","value":""},{"label":"Fiction","value"…#aa7bd9a23f
         TextField#b_search label="Search books" value="" placeholder="Title or author…"
-        List#b_list
+        List#b_list item={"view":"bk_body"}
           rows /view/shelf ×6
-            Card#bk_row
-              Row#bk_body align="center"
-                Avatar#bk_av name="A Gentleman in Moscow" url="" size=44
-                Column#bk_info weight=1
-                  Text#bk_title text="**A Gentleman in Moscow**"
-                  Text#bk_meta text="Amor Towles · Did not finish · 19%" variant="caption"
-                Button#bk_open action=book_open{"id":"b6"} variant="borderless" @accessibility={"label":"Open book"}
-                  Text#bk_open_t text="Open"
-            … 5 more rows #c06e63540a
+            Row#bk_body align="center"
+              Avatar#bk_av name="A Gentleman in Moscow" url="" size=44
+              Column#bk_info weight=1
+                Text#bk_title text="**A Gentleman in Moscow**"
+                Text#bk_meta text="Amor Towles · Did not finish · 19%" variant="caption"
+            … 5 more rows #02618e8d8d
+          action "Open" action=book_open{"id":"b6"}
         Text#b_empty text="" variant="caption"
     tab 1:
       Column#t_log
@@ -66,14 +64,13 @@ newer data kept: 2
         Chart#l_trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
         Heatmap#l_heat title="Reading days" data=[{"book":"Dune","date":"2026-12-06","id":"s1","minutes…#b812b705f1 dateKey="date" weeks=12
         Text#l_h text="### Sessions"
-        List#l_list
+        List#l_list item={"view":"ls_body"} tap=false
           rows /view/sessions ×7
-            Card#ls_row
-              Row#ls_body align="center"
-                Text#ls_info text="**Dune** · 30 min · 24 pages\nSun, Dec 6" weight=1
-                Button#ls_del variant="borderless" action=log_del{"id":"s1"} @accessibility={"label":"Delete session"}
-                  Icon#ls_del_i name="delete"
-            … 6 more rows #ffaa86053e
+            Row#ls_body align="center"
+              Text#ls_info text="**Dune** · 30 min · 24 pages\nSun, Dec 6" weight=1
+              Button#ls_del variant="borderless" action=log_del{"id":"s1"} @accessibility={"label":"Delete session"}
+                Icon#ls_del_i name="delete"
+            … 6 more rows #4689257626
         Text#l_empty text="" variant="caption"
         Card#remind_card
           Column#rm_col
@@ -214,7 +211,7 @@ newer data kept: 2
       TextField#q label="Title or author" value="" placeholder="e.g. Ursula Le Guin" weight=1
       Button#q_go action=find{} variant="primary"
         Text#q_go_t text="Search"
-    List#found
+    List#found item={"view":"f_body"}
       rows /ui/found/docs ×0
     Text#f_empty text="Results show here." variant="caption"
     Button#back action=back{} variant="borderless"

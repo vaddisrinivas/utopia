@@ -24,16 +24,14 @@ newer data kept: 2
       Stat#st_count label="Garages" value=3
       Stat#st_avg label="Avg Per hour" value=4.3 caption="$"
     TextField#search label="Search" placeholder="Find garages…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**City Park**"
-              Text#r_meta text="Mall · 4 $ · 25 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit garage"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3da54a0804
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**City Park**"
+            Text#r_meta text="Mall · 4 $ · 25 $" variant="caption"
+        … 2 more rows #31316a6e5d
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

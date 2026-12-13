@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 vegetarian"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Main","value":"M…#7ced2fd0a4
     TextField#search label="Search" placeholder="Find dishes…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Brownies"
-            Column#r_info weight=1
-              Text#r_title text="**Brownies**"
-              Text#r_meta text="Priya · Dessert" variant="caption"
-            Badge#r_tag text="Dessert" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit dish"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #4a52332547
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Brownies"
+          Column#r_info weight=1
+            Text#r_title text="**Brownies**"
+            Text#r_meta text="Priya · Dessert" variant="caption"
+          Badge#r_tag text="Dessert" tone="accent"
+        … 2 more rows #a6fce31167
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Main","value":1},{"label":"Side","value":1}…#d5d4831115
     Confetti#yay when=false

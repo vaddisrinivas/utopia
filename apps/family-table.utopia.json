@@ -834,9 +834,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "it",
        "path": "/items"
-      }
+      },
+      "item": {
+       "view": "it"
+      },
+      "tap": false
      },
      {
       "id": "it",
@@ -984,22 +987,59 @@
       "id": "meals",
       "component": "List",
       "children": {
-       "componentId": "ml",
        "path": "/meals"
-      }
-     },
-     {
-      "id": "ml",
-      "component": "Card",
-      "child": "ml_r"
+      },
+      "item": {
+       "view": "ml_r"
+      },
+      "actions": [
+       {
+        "label": "I'll cook",
+        "action": {
+         "event": {
+          "name": "cook",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "＋ Ingredients",
+        "action": {
+         "event": {
+          "name": "ingredients",
+          "context": {
+           "dish": {
+            "@path": "dish"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Set dish",
+        "action": {
+         "event": {
+          "name": "dish",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "ml_r",
       "component": "Row",
       "children": [
        "ml_day",
-       "ml_txt",
-       "ml_btns"
+       "ml_txt"
       ],
       "align": "center"
      },
@@ -1092,84 +1132,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "ml_btns",
-      "component": "Column",
-      "children": [
-       "ml_me",
-       "ml_ing",
-       "ml_set"
-      ]
-     },
-     {
-      "id": "ml_me",
-      "component": "Button",
-      "child": "ml_me_t",
-      "action": {
-       "event": {
-        "name": "cook",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "ml_me_t",
-      "component": "Text",
-      "text": "I'll cook"
-     },
-     {
-      "id": "ml_ing",
-      "component": "Button",
-      "child": "ml_ing_t",
-      "action": {
-       "event": {
-        "name": "ingredients",
-        "context": {
-         "dish": {
-          "@path": "dish"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Add ingredients with AI"
-      }
-     },
-     {
-      "id": "ml_ing_t",
-      "component": "Text",
-      "text": "＋ Ingredients"
-     },
-     {
-      "id": "ml_set",
-      "component": "Button",
-      "child": "ml_set_t",
-      "action": {
-       "event": {
-        "name": "dish",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Set dish to the text below"
-      }
-     },
-     {
-      "id": "ml_set_t",
-      "component": "Text",
-      "text": "Set dish"
      },
      {
       "id": "cooks",

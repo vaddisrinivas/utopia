@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Quick","value":"…#05c6f6ebd8
     TextField#search label="Search" placeholder="Find meals…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Pizza night"
-            Column#r_info weight=1
-              Text#r_title text="**Pizza night**"
-              Text#r_meta text="Dec 5 · Takeout · 0 min" variant="caption"
-            Badge#r_tag text="Takeout" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit meal"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #130c901130
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Pizza night"
+          Column#r_info weight=1
+            Text#r_title text="**Pizza night**"
+            Text#r_meta text="Dec 5 · Takeout · 0 min" variant="caption"
+          Badge#r_tag text="Takeout" tone="accent"
+        … 2 more rows #a175a28677
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Type" data=[{"label":"Quick","value":20},{"label":"Slow","value":…#d95c2a7dbb
     Heatmap#heat title="Meals by day" data=[{"day":"2026-12-01","id":"s1","kind":"Quick","mins":2…#b81e138bc2 dateKey="day" weeks=12

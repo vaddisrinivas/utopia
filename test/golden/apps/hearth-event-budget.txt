@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Cost" value=59.3 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#e0d00236b3
     TextField#search label="Search" placeholder="Find expenses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Banner"
-            Column#r_info weight=1
-              Text#r_title text="**Banner**"
-              Text#r_meta text="Decor · 18 $" variant="caption"
-            Badge#r_tag text="Decor" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit expense"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #22e814ab3e
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Banner"
+          Column#r_info weight=1
+            Text#r_title text="**Banner**"
+            Text#r_meta text="Decor · 18 $" variant="caption"
+          Badge#r_tag text="Decor" tone="accent"
+        … 2 more rows #75d8b135cd
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Cost by Category" data=[{"label":"Food","value":120},{"label":"Drinks","value…#fc908a1987
 

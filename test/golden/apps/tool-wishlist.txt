@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 bought"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Need","value":"N…#aa0b9a576a
     TextField#search label="Search" placeholder="Find tools…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Bandsaw"
-            Column#r_info weight=1
-              Text#r_title text="**Bandsaw**"
-              Text#r_meta text="Someday · 650 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit tool"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #bbd4c4b6ab
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Bandsaw"
+          Column#r_info weight=1
+            Text#r_title text="**Bandsaw**"
+            Text#r_meta text="Someday · 650 $" variant="caption"
+        … 2 more rows #5f51af98ca
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Price by Priority" data=[{"label":"Need","value":120},{"label":"Want","value":…#855c3ffeb5
 

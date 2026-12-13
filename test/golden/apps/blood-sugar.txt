@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Glucose · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fasting","value"…#09ec13399e
     TextField#search label="Search" placeholder="Find readings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Before bed**"
-              Text#r_meta text="Nov 4 · 105 mg/dL · Bedtime" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d843ace41c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Before bed**"
+            Text#r_meta text="Nov 4 · 105 mg/dL · Bedtime" variant="caption"
+        … 2 more rows #ee1007508e
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Glucose by State" data=[{"label":"Fasting","value":92},{"label":"After meal",…#9cdc33edf8
 

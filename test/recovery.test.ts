@@ -80,6 +80,7 @@ function expectAll() {
 const join = async (relay: string, code: string) => (library.setSync({ relay, code }), relay ? library.syncRelay(true) : library.syncFolder(true));
 
 beforeEach(() => {
+  vi.spyOn(library, "syncSoon").mockImplementation(() => 0 as never); // the 1.5 s debounced sync is device A's: slow runs let it fire mid-test, and its round on the wiped disk (a deletion of A's apps to the cloud) beats B's join. Every sync here is called by the test
   cloud.google.files.clear();
   cloud.folder.files.clear();
   cloud.relay.clear();

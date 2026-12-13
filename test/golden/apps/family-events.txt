@@ -27,16 +27,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Everyone","value…#2dcc2c5f05
     TextField#search label="Search" placeholder="Find events…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**School concert**"
-              Text#r_meta text="Everyone · Dec 10 · 6pm hall" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit event"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d00fa70be8
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**School concert**"
+            Text#r_meta text="Everyone · Dec 10 · 6pm hall" variant="caption"
+        … 2 more rows #b2a642d63d
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Who" data=[{"label":"Everyone","value":1},{"label":"Parents","va…#3ed73722c0
 

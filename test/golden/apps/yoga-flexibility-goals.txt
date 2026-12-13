@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Starting","value…#dff0730786
     TextField#search label="Search" placeholder="Find goals…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Front split**"
-              Text#r_meta text="Nearly · 12 cm · Dec 25" variant="caption"
-            Badge#r_tag text="Nearly" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit goal"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #910698a7dc
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Front split**"
+            Text#r_meta text="Nearly · 12 cm · Dec 25" variant="caption"
+          Badge#r_tag text="Nearly" tone="accent"
+        … 2 more rows #edf8c7b86b
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Gap by Status" data=[{"label":"Progress","value":8},{"label":"Starting","v…#c7d159100d
     Heatmap#heat title="Goals by day" data=[{"cm":8,"date":"2026-12-15","id":"s1","name":"Touch t…#55bf480805 dateKey="date" weeks=12

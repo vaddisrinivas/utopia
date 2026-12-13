@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Yardage" value=2 caption="yd"
     Progress#progress value=1 max=3 label="1 of 3 sewn"
     TextField#search label="Search" placeholder="Find makes…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Linen shirt**"
-              Text#r_meta text="Natural linen · 3 yd" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit make"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b6d72c428b
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Linen shirt**"
+            Text#r_meta text="Natural linen · 3 yd" variant="caption"
+        … 2 more rows #2577f524f7
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

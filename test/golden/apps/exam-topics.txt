@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Progress#progress value=1 max=3 label="1 of 3 revised"
     TextField#search label="Search" placeholder="Find topics…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Thermodynamics**"
-              Text#r_meta text="2 · Dec 15" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit topic"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6a2dcaba20
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Thermodynamics**"
+            Text#r_meta text="2 · Dec 15" variant="caption"
+        … 2 more rows #7d807a94f7
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

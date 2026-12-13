@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spanish","value"…#b462981b87
     TextField#search label="Search" placeholder="Find lessons…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Hiragana**"
-              Text#r_meta text="Dec 3 · 20 min · Japanese" variant="caption"
-            Badge#r_tag text="Japanese" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit lesson"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #61ba74d2ba
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Hiragana**"
+            Text#r_meta text="Dec 3 · 20 min · Japanese" variant="caption"
+          Badge#r_tag text="Japanese" tone="accent"
+        … 2 more rows #a1695b82d4
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Language" data=[{"label":"Spanish","value":15},{"label":"French","val…#e6ee1f47c9
     Heatmap#heat title="Lessons by day" data=[{"date":"2026-12-01","id":"s1","lang":"Spanish","mins…#b602ea1c9d dateKey="date" weeks=12

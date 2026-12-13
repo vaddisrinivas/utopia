@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=239.8 caption="kg"
     Chart#trend variant="columns" title="Weight · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find weigh-ins…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Morning**"
-              Text#r_meta text="Dec 15 · 79.5 kg · 17 %" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit weigh-in"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #30b1ca15aa
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Morning**"
+            Text#r_meta text="Dec 15 · 79.5 kg · 17 %" variant="caption"
+        … 2 more rows #c81a45349e
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Weigh-ins by day" data=[{"date":"2026-12-01","fat":18,"id":"s1","kg":80.4,"na…#0fa54ed2a6 dateKey="date" weeks=12
 

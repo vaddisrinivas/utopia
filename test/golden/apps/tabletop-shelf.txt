@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Players min" value=1.3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Light","value":"…#3fa8ef0397
     TextField#search label="Search" placeholder="Find games…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Codenames**"
-              Text#r_meta text="2 · 8 · Light" variant="caption"
-            Badge#r_tag text="Light" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit game"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9f9104f8b6
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Codenames**"
+            Text#r_meta text="2 · 8 · Light" variant="caption"
+          Badge#r_tag text="Light" tone="accent"
+        … 2 more rows #15e677d99f
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Players min by Weight" data=[{"label":"Medium","value":1},{"label":"Light","value"…#47bfb67d68
 

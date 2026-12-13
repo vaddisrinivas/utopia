@@ -28,18 +28,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=1 max=3 size=92 label="1 of 3 ticket bought"
     TextField#search label="Search" placeholder="Find concerts…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**The Night Owls**"
-              Text#r_meta text="Mar 12 · Bristol" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit concert"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f29d740a7a
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**The Night Owls**"
+            Text#r_meta text="Mar 12 · Bristol" variant="caption"
+        … 2 more rows #d724f2895f
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Concerts by day" data=[{"band":"Velvet Static","city":"Leeds","day":"2026-12…#ecc841b26f dateKey="day" weeks=12
     Confetti#yay when=false

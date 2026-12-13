@@ -26,19 +26,17 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 spun lately"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mint","value":"M…#d4e96d1c82
     TextField#search label="Search" placeholder="Find records…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Blue Train"
-            Column#r_info weight=1
-              Text#r_title text="**Blue Train**"
-              Text#r_meta text="John Coltrane · Mint" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit record"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a8feb37f65
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Blue Train"
+          Column#r_info weight=1
+            Text#r_title text="**Blue Train**"
+            Text#r_meta text="John Coltrane · Mint" variant="caption"
+        … 2 more rows #675a9f3d82
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Condition" data=[{"label":"VG+","value":1},{"label":"VG","value":1},{"…#881c1cdbcc
 

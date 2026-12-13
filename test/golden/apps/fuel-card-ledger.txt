@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#fbbbb12192
     TextField#search label="Search" placeholder="Find charges…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Highway"
-            Column#r_info weight=1
-              Text#r_title text="**Highway**"
-              Text#r_meta text="Dec 6 · 60 $ · Work" variant="caption"
-            Badge#r_tag text="Work" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit charge"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c5735b762f
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Highway"
+          Column#r_info weight=1
+            Text#r_title text="**Highway**"
+            Text#r_meta text="Dec 6 · 60 $ · Work" variant="caption"
+          Badge#r_tag text="Work" tone="accent"
+        … 2 more rows #7cf4c27627
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Amount by Card" data=[{"label":"Work","value":115},{"label":"Personal","value":40}]
     Heatmap#heat title="Charges by day" data=[{"amt":55,"card":"Work","date":"2026-12-01","id":"s1"…#dbf3db9c67 dateKey="date" weeks=12

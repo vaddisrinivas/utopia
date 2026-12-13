@@ -50,42 +50,14 @@
           {"id": "noneIcon", "component": "Glyph", "name": "sports-esports", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "noneTitle", "component": "Text", "text": "No games match"},
           {"id": "noneNote", "component": "Text", "variant": "caption", "text": "Try fewer filters."},
-          {"id": "list", "component": "Column", "children": {"componentId": "card", "path": "/shown"}},
-          {"id": "card", "component": "Card", "child": "cardBody"},
-          {"id": "cardBody", "component": "Column", "children": ["top", "buttons"]},
-          {"id": "top", "component": "Row", "children": ["icon", "text"]},
-          {"id": "icon", "component": "Avatar", "icon": "🎮", "color": {"@path": "accent"}, "size": 40, "@accessibility": {"hidden": true}},
-          {"id": "text", "component": "Column", "weight": 1, "children": ["name", "tagline", "meta", "played"]},
-          {"id": "name", "component": "Text", "text": {"@path": "name"}},
-          {"id": "tagline", "component": "Text", "variant": "caption", "text": {"@path": "tagline"}},
-          {"id": "meta", "component": "Text", "variant": "caption", "text": {"@path": "meta"}},
-          {"id": "played", "component": "Text", "variant": "caption", "text": {"@path": "played"}},
-          {"id": "buttons", "component": "Row", "children": ["resume", "play", "pin"]},
-          {"id": "resume", "component": "Column", "children": {"componentId": "resumeBtn", "path": "resume"}},
           {
-            "id": "resumeBtn",
-            "component": "Button",
-            "variant": "primary",
-            "child": "resumeText",
-            "action": {"event": {"name": "open", "context": {"key": {"@path": "key"}}}}
-          },
-          {"id": "resumeText", "component": "Text", "text": "Continue"},
-          {
-            "id": "play",
-            "component": "Button",
-            "variant": {"@path": "playKind"},
-            "child": "playText",
-            "action": {"event": {"name": "open", "context": {"key": {"@path": "key"}}}}
-          },
-          {"id": "playText", "component": "Text", "text": "Play"},
-          {
-            "id": "pin",
-            "component": "Button",
-            "variant": "borderless",
-            "child": "pinText",
-            "action": {"event": {"name": "pin", "context": {"key": {"@path": "key"}}}}
-          },
-          {"id": "pinText", "component": "Text", "text": {"@path": "pin"}}
+            "id": "list",
+            "component": "List",
+            "children": {"path": "/shown"},
+            "item": {"title": "name", "sub": "tagline", "color": "accent", "meta": ["meta", "played"]},
+            "primary": {"label": "Play", "action": {"event": {"name": "open", "context": {"key": {"@path": "key"}}}}},
+            "actions": [{"label": {"@path": "pin"}, "action": {"event": {"name": "pin", "context": {"key": {"@path": "key"}}}}}]
+          }
         ]
       }
     }

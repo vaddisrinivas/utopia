@@ -26,18 +26,16 @@ newer data kept: 2
     Progress#progress value=1 max=4 label="1 of 4 updated"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Bank","value":"B…#e376c502c7
     TextField#search label="Search" placeholder="Find accounts…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Bank**"
-              Text#r_meta text="Bank · Online form" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit account"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #783240235e
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Bank**"
+            Text#r_meta text="Bank · Online form" variant="caption"
+        … 3 more rows #a77bfb9a88
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Type" data=[{"label":"Bank","value":1},{"label":"Utility","value"…#1da2445b31
 

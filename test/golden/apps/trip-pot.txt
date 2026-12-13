@@ -29,7 +29,7 @@ newer data kept: 2
       tab 0:
         Column#t_money
           Text#bal_h text="### Who owes who"
-          List#bal
+          List#bal item={"view":"bl"}
             rows /people ×4
               Row#bl align="center"
                 Avatar#bl_av name="Ana" size=36
@@ -57,7 +57,7 @@ newer data kept: 2
                 Button#b_rec action=receipt{} variant="borderless"
                   Text#b_rec_t text="📷 Receipt"
           Text#cost_h text="### Costs"
-          List#costs
+          List#costs item={"view":"co"}
             rows /costs ×6
               Row#co align="center"
                 Avatar#co_av name="Ana" size=28
@@ -65,9 +65,8 @@ newer data kept: 2
                   Text#co_w text="Apartment (3 nights)"
                   Text#co_c text="Stay · Ana paid" variant="caption"
                 Text#co_amt text="**€420**"
-                Button#co_x action=removeCost{"id":"x0"} variant="borderless" @accessibility={"label":"Remove cost"}
-                  Text#co_x_t text="✕"
-              … 5 more rows #45092e4df8
+              … 5 more rows #349b15b9f6
+            action "✕" action=removeCost{"id":"x0"}
           Plot#cat variant="donut" title="By category" data=[{"label":"Stay","value":420},{"label":"Travel","value…#414f1c7725 labelKey="label" valueKey="value"
           Plot#who_pie variant="bar" title="Paid so far" data=[{"label":"Ana","value":474.6},{"label":"Ben","value":…#e597a4bfca labelKey="label" valueKey="value"
           Row#m_acts
@@ -86,14 +85,14 @@ newer data kept: 2
                   Avatar#p_who_av name="Ana" size=44
                   Text#p_who_nm text="Ana" variant="caption"
               … 3 more rows #d5bdd51b1c
-          List#p_mine
+          List#p_mine item={"view":"pk"} tap=false
             rows /view/myPack ×7
               Row#pk align="center"
                 CheckBox#pk_cb label="Passport" value=true weight=1
                 Avatar#pk_av name="Ana" size=24
               … 6 more rows #db8ba5d7ff
           Text#p_all_h text="### Everything"
-          List#p_all
+          List#p_all item={"view":"pk"} tap=false
             rows /packing ×7
               Row#pk align="center"
                 CheckBox#pk_cb label="Passport" value=true weight=1

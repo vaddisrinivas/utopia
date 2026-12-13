@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Great","value":"…#dc8f7c37ce
     TextField#search label="Search" placeholder="Find meals…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Big pasta"
-            Column#r_info weight=1
-              Text#r_title text="**Big pasta**"
-              Text#r_meta text="Dec 5 · 900 kcal · Heavy" variant="caption"
-            Badge#r_tag text="Heavy" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit meal"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a3fb187793
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Big pasta"
+          Column#r_info weight=1
+            Text#r_title text="**Big pasta**"
+            Text#r_meta text="Dec 5 · 900 kcal · Heavy" variant="caption"
+          Badge#r_tag text="Heavy" tone="accent"
+        … 2 more rows #f54c6af4ed
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Calories by Felt" data=[{"label":"Great","value":420},{"label":"Fine","value"…#e094922318
     Heatmap#heat title="Meals by day" data=[{"date":"2026-12-01","felt":"Great","id":"s1","kcal":…#8528feb662 dateKey="date" weeks=12

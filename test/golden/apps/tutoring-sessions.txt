@@ -32,18 +32,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 paid"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Math","value":"M…#c116f3fbe9
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Maya**"
-              Text#r_meta text="Reading · Dec 4 · 35 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #997190b1e9
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Maya**"
+            Text#r_meta text="Reading · Dec 4 · 35 $" variant="caption"
+        … 2 more rows #c0b96911ed
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Fee by Subject" data=[{"label":"Math","value":40},{"label":"Test prep","val…#faa09a8bb9
 

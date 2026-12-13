@@ -43,7 +43,7 @@ newer data kept: 2
     Tabs#tabs tabs=["Today","All","Calendar","Done"]
       tab 0:
         Column#t_today
-          List#today
+          List#today item={"view":"r_body"} tap=false
             rows /view/today ×0
           Text#today_e text="Nothing due today. 🎉" variant="caption"
       tab 1:
@@ -55,52 +55,49 @@ newer data kept: 2
             Button#g_all action=all_groups{} variant="borderless"
               Text#g_all_t text="All"
           TextField#search label="Search" placeholder="Search names, tags, notes…" value=""
-          List#open
+          List#open item={"view":"r_body"} tap=false
             rows /view/open ×5
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"done":false,"due":"2026-12-07","id":"s4","na…#453cc46897 variant="borderless" @accessibility={"label":"Done"}
-                    Text#r_check_t text="⬜️"
-                  Column#r_info weight=1
-                    Text#r_title text="**Spelling practice** ↻"
-                    Text#r_meta text="English · due 2026-12-07 17:00 " variant="caption"
-                  Badge#r_pri text="Low" tone="muted"
-                  Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Open assignment"}
-                    Icon#r_edit_i name="edit"
-              … 4 more rows #758b76876c
+              Row#r_body align="center"
+                Button#r_check action=toggle{"done":false,"due":"2026-12-07","id":"s4","na…#453cc46897 variant="borderless" @accessibility={"label":"Done"}
+                  Text#r_check_t text="⬜️"
+                Column#r_info weight=1
+                  Text#r_title text="**Spelling practice** ↻"
+                  Text#r_meta text="English · due 2026-12-07 17:00 " variant="caption"
+                Badge#r_pri text="Low" tone="muted"
+                Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Open assignment"}
+                  Icon#r_edit_i name="edit"
+              … 4 more rows #6a7b33d9cc
           Text#open_e text="" variant="caption"
           Plot#chart variant="donut" title="Open by subject" data=[{"label":"Maths","value":1},{"label":"English","value…#b35fe94b79
       tab 2:
         Column#t_cal
           Calendar#cal data=[{"done":false,"due":"2026-12-08","id":"s1","notes":""…#d3ffde86aa dateKey="due" value=""
-          List#day
+          List#day item={"view":"r_body"} tap=false
             rows /view/day ×6
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"done":false,"due":"2026-12-08","id":"s1","na…#54e3e59eed variant="borderless" @accessibility={"label":"Done"}
-                    Text#r_check_t text="⬜️"
-                  Column#r_info weight=1
-                    Text#r_title text="**Fractions worksheet**"
-                    Text#r_meta text="Maths · due 2026-12-08 08:00 #worksheet" variant="caption"
-                  Badge#r_pri text="High" tone="bad"
-                  Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Open assignment"}
-                    Icon#r_edit_i name="edit"
-              … 5 more rows #01db2ed555
+              Row#r_body align="center"
+                Button#r_check action=toggle{"done":false,"due":"2026-12-08","id":"s1","na…#54e3e59eed variant="borderless" @accessibility={"label":"Done"}
+                  Text#r_check_t text="⬜️"
+                Column#r_info weight=1
+                  Text#r_title text="**Fractions worksheet**"
+                  Text#r_meta text="Maths · due 2026-12-08 08:00 #worksheet" variant="caption"
+                Badge#r_pri text="High" tone="bad"
+                Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Open assignment"}
+                  Icon#r_edit_i name="edit"
+              … 5 more rows #f3ba6cf431
           Text#day_e text="" variant="caption"
       tab 3:
         Column#t_done
-          List#done
+          List#done item={"view":"r_body"} tap=false
             rows /view/doneList ×1
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"done":true,"due":"2026-12-07","id":"s3","nam…#72458ef1d6 variant="borderless" @accessibility={"label":"Done"}
-                    Text#r_check_t text="✅"
-                  Column#r_info weight=1
-                    Text#r_title text="~~Plant diagram~~"
-                    Text#r_meta text="Science · due 2026-12-07  #drawing" variant="caption"
-                  Badge#r_pri text="Medium" tone="warn"
-                  Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Open assignment"}
-                    Icon#r_edit_i name="edit"
+              Row#r_body align="center"
+                Button#r_check action=toggle{"done":true,"due":"2026-12-07","id":"s3","nam…#72458ef1d6 variant="borderless" @accessibility={"label":"Done"}
+                  Text#r_check_t text="✅"
+                Column#r_info weight=1
+                  Text#r_title text="~~Plant diagram~~"
+                  Text#r_meta text="Science · due 2026-12-07  #drawing" variant="caption"
+                Badge#r_pri text="Medium" tone="warn"
+                Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Open assignment"}
+                  Icon#r_edit_i name="edit"
           Text#done_e text="" variant="caption"
     Confetti#yay when=false
 
@@ -144,7 +141,7 @@ newer data kept: 2
     Card#st_card
       Column#st_body
         Text#st_t text="### Steps (2/5)"
-        List#st_list
+        List#st_list item={"view":"st_r"} tap=false
           rows /view/steps ×5
             Row#st_r align="center"
               Button#st_chk action=step_toggle{"done":true,"id":"p1"} variant="borderless" @accessibility={"label":"Step done"}

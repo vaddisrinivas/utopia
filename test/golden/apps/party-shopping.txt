@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=1 max=4 label="1 of 4 bought"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#aa768f871f
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Balloons"
-            Column#r_info weight=1
-              Text#r_title text="**Balloons**"
-              Text#r_meta text="Decor · 8 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit item"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #fc794ccb2a
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Balloons"
+          Column#r_info weight=1
+            Text#r_title text="**Balloons**"
+            Text#r_meta text="Decor · 8 $" variant="caption"
+        … 3 more rows #818bfeb980
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Cost by Type" data=[{"label":"Decor","value":8},{"label":"Food","value":5…#a6ff4849de
 

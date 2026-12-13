@@ -30,20 +30,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 sent"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Clients","value"…#83feb4b8e2
     TextField#search label="Search" placeholder="Find emails…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Avatar#r_av name="Year recap" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Year recap**"
-              Text#r_meta text="Clients · Dec 14" variant="caption"
-            Badge#r_tag text="Clients" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit email"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #7ddcd39b1c
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Avatar#r_av name="Year recap" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Year recap**"
+            Text#r_meta text="Clients · Dec 14" variant="caption"
+          Badge#r_tag text="Clients" tone="accent"
+        … 2 more rows #79439e1fdf
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Audience" data=[{"label":"Clients","value":1},{"label":"Leads","value…#63e6cbdb41
     Heatmap#heat title="Emails by day" data=[{"id":"s1","list":"Clients","send":"2026-12-14","sent…#2f18892c30 dateKey="send" weeks=12

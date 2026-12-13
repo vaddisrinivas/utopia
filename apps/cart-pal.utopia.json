@@ -4545,9 +4545,12 @@
       "id": "todo",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/todo"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "empty",
@@ -4632,9 +4635,12 @@
       "id": "got",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/got"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "usuals_tab",
@@ -4672,9 +4678,31 @@
       "id": "usuals",
       "component": "List",
       "children": {
-       "componentId": "ur",
        "path": "/view/usuals"
-      }
+      },
+      "item": {
+       "view": "ur_body"
+      },
+      "primary": {
+       "label": "+ List",
+       "action": {
+        "event": {
+         "name": "usual",
+         "context": {
+          "name": {
+           "@path": "name"
+          },
+          "aisle": {
+           "@path": "aisle"
+          },
+          "store": {
+           "@path": "store"
+          }
+         }
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "u_empty",
@@ -4697,17 +4725,11 @@
       "variant": "caption"
      },
      {
-      "id": "ur",
-      "component": "Card",
-      "child": "ur_body"
-     },
-     {
       "id": "ur_body",
       "component": "Row",
       "align": "center",
       "children": [
        "ur_info",
-       "ur_add",
        "ur_del"
       ]
      },
@@ -4740,40 +4762,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "ur_add",
-      "component": "Button",
-      "child": "ur_add_t",
-      "action": {
-       "event": {
-        "name": "usual",
-        "context": {
-         "name": {
-          "@path": "name"
-         },
-         "aisle": {
-          "@path": "aisle"
-         },
-         "store": {
-          "@path": "store"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Add ${name} to the list"
-        }
-       }
-      }
-     },
-     {
-      "id": "ur_add_t",
-      "component": "Text",
-      "text": "+ List"
      },
      {
       "id": "ur_del",
@@ -4869,9 +4857,30 @@
       "id": "week",
       "component": "List",
       "children": {
-       "componentId": "mw",
        "path": "/view/week"
-      }
+      },
+      "item": {
+       "view": "mw_col"
+      },
+      "actions": [
+       {
+        "label": "🛒 Add ingredients",
+        "action": {
+         "event": {
+          "name": "cook",
+          "context": {
+           "ings": {
+            "@path": "ings"
+           },
+           "name": {
+            "@path": "name"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "m_empty",
@@ -4930,22 +4939,37 @@
       "id": "later",
       "component": "List",
       "children": {
-       "componentId": "ml",
        "path": "/view/later"
-      }
-     },
-     {
-      "id": "mw",
-      "component": "Card",
-      "child": "mw_col"
+      },
+      "item": {
+       "view": "ml_col"
+      },
+      "actions": [
+       {
+        "label": "🛒 Add ingredients",
+        "action": {
+         "event": {
+          "name": "cook",
+          "context": {
+           "ings": {
+            "@path": "ings"
+           },
+           "name": {
+            "@path": "name"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "mw_col",
       "component": "Column",
       "children": [
        "mw_top",
-       "mw_ings",
-       "mw_cook"
+       "mw_ings"
       ]
      },
      {
@@ -5022,41 +5046,11 @@
       "variant": "caption"
      },
      {
-      "id": "mw_cook",
-      "component": "Button",
-      "child": "mw_cook_t",
-      "action": {
-       "event": {
-        "name": "cook",
-        "context": {
-         "ings": {
-          "@path": "ings"
-         },
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "mw_cook_t",
-      "component": "Text",
-      "text": "🛒 Add ingredients"
-     },
-     {
-      "id": "ml",
-      "component": "Card",
-      "child": "ml_col"
-     },
-     {
       "id": "ml_col",
       "component": "Column",
       "children": [
        "ml_top",
-       "ml_ings",
-       "ml_cook"
+       "ml_ings"
       ]
      },
      {
@@ -5131,35 +5125,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "ml_cook",
-      "component": "Button",
-      "child": "ml_cook_t",
-      "action": {
-       "event": {
-        "name": "cook",
-        "context": {
-         "ings": {
-          "@path": "ings"
-         },
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "ml_cook_t",
-      "component": "Text",
-      "text": "🛒 Add ingredients"
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "r_body"
      },
      {
       "id": "r_body",

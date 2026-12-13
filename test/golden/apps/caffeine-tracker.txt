@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Caffeine · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#a389c8b3f6
     TextField#search label="Search" placeholder="Find cups…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Cold brew**"
-              Text#r_meta text="Nov 4 · 200 mg · Afternoon" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit cup"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #98de8c9940
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Cold brew**"
+            Text#r_meta text="Nov 4 · 200 mg · Afternoon" variant="caption"
+        … 2 more rows #b0e6d9ed56
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Caffeine by Time" data=[{"label":"Morning","value":120},{"label":"Midday","va…#c1654d318b
 

@@ -43,31 +43,27 @@ newer data kept: 2
           Stat#st_avg label="Avg mood" value=6.8 caption="of 10"
         ChoicePicker#tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#8dc959a303
         TextField#search label="Search" value="" placeholder="Find entries…"
-        List#list
+        List#list item={"view":"r_col"}
           rows /view/list ×6
-            Card#row
-              Column#r_col
-                Row#r_head align="center"
-                  Text#r_title text="**Quiet Sunday**" weight=1
-                  Button#r_open action=open{"id":"s1","locked":false} variant="borderless" @accessibility={"label":"Read entry"}
-                    Text#r_open_t text="Read"
-                Text#r_meta text="Sun, Dec 6 · mood 7/10 · ⛅ 8°C" variant="caption"
-            … 5 more rows #88cb090f30
+            Column#r_col
+              Row#r_head align="center"
+                Text#r_title text="**Quiet Sunday**" weight=1
+              Text#r_meta text="Sun, Dec 6 · mood 7/10 · ⛅ 8°C" variant="caption"
+            … 5 more rows #26d2a980da
+          action "Read" action=open{"id":"s1","locked":false}
         Text#empty text="" variant="caption"
     tab 1:
       Column#t_cal
         Calendar#cal data=[{"body":"Long walk by the river, **read for an hour**…#ef52694d4e dateKey="date" value=""
         Text#day_h text="Tap a day to see what you wrote."
-        List#day_list
+        List#day_list item={"view":"r_col"}
           rows /view/day ×6
-            Card#row
-              Column#r_col
-                Row#r_head align="center"
-                  Text#r_title text="**Quiet Sunday**" weight=1
-                  Button#r_open action=open{"id":"s1","locked":false} variant="borderless" @accessibility={"label":"Read entry"}
-                    Text#r_open_t text="Read"
-                Text#r_meta text="Sun, Dec 6 · mood 7/10 · ⛅ 8°C" variant="caption"
-            … 5 more rows #88cb090f30
+            Column#r_col
+              Row#r_head align="center"
+                Text#r_title text="**Quiet Sunday**" weight=1
+              Text#r_meta text="Sun, Dec 6 · mood 7/10 · ⛅ 8°C" variant="caption"
+            … 5 more rows #26d2a980da
+          action "Read" action=open{"id":"s1","locked":false}
         Text#day_empty text="" variant="caption"
     tab 2:
       Column#t_ins
@@ -76,7 +72,7 @@ newer data kept: 2
         Card#ago_card
           Column#ago_col
             Text#ago_h text="### 🕰 On this day last year"
-            List#ago_list
+            List#ago_list item={"view":"r_col"}
               rows /view/yearAgo ×0
             Text#ago_empty text="Nothing from this day last year yet. Keep writing: it'll be here." variant="caption"
         Card#mj_card

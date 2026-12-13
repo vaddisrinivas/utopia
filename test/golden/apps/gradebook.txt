@@ -42,17 +42,15 @@ newer data kept: 2
         Text#now_text text="Grade 31 remaining submission(s), soonest due first."
         Text#now_meta variant="caption" text="31 ungraded submissions · 0 batch(es) due soon"
     Text#task_title text="## Grading queue"
-    List#task_list
+    List#task_list item={"view":"task_body"}
       rows /view/tasks/next ×3
-        Card#task_row
-          Row#task_body align="center"
-            Column#task_info weight=1
-              Text#task_name text="**Lab Reflection**"
-              Text#task_due variant="caption" text="Due Dec 4"
-              Text#task_count variant="caption" text="4 of 26 left"
-            Button#task_done variant="borderless" action=task_done{"id":"t1"}
-              Text#task_done_t text="Done"
-        … 2 more rows #199eacbc45
+        Row#task_body align="center"
+          Column#task_info weight=1
+            Text#task_name text="**Lab Reflection**"
+            Text#task_due variant="caption" text="Due Dec 4"
+            Text#task_count variant="caption" text="4 of 26 left"
+        … 2 more rows #bf999a5ccf
+      action "Done" action=task_done{"id":"t1"}
     Text#task_empty variant="caption" text=""
     Row#stats
       Stat#st_avg label="Class avg" value=83.6 caption="%"
@@ -60,27 +58,24 @@ newer data kept: 2
       Stat#st_low label="Below 70" value=1 caption="need review"
     Progress#progress label="Open submissions remaining" value=31 max=50
     TextField#search label="Search grades" placeholder="Try “Quiz” or “Maya”" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×5
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Quiz 4**"
-              Text#r_meta text="Ava Johnson · 78%" variant="caption"
-              Text#r_date text="Graded Dec 5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"g5"} @accessibility={"label":"Edit grade"}
-              Text#r_edit_t text="Edit"
-        … 4 more rows #3b5573262f
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Quiz 4**"
+            Text#r_meta text="Ava Johnson · 78%" variant="caption"
+            Text#r_date text="Graded Dec 5" variant="caption"
+        … 4 more rows #aa6f05b582
+      action "Edit" action=edit{"id":"g5"}
     Text#empty text="" variant="caption"
     Text#low_title text="## Needs review"
-    List#low_list
+    List#low_list item={"view":"low_body"}
       rows /view/low/list ×1
-        Card#low_row
-          Row#low_body align="center"
-            Column#low_info weight=1
-              Text#low_assignment text="Lab Reflection"
-              Text#low_student variant="caption" text="Eli Rivera"
-            Text#low_score text="**68%**"
+        Row#low_body align="center"
+          Column#low_info weight=1
+            Text#low_assignment text="Lab Reflection"
+            Text#low_student variant="caption" text="Eli Rivera"
+          Text#low_score text="**68%**"
     Chart#chart title="Grades by assignment" data=[{"label":"Argument Essay","value":2},{"label":"Quiz 4…#55891e678b labelKey="label" valueKey="value"
 
 ## screen add

@@ -90,15 +90,14 @@ newer data kept: 2
         Text#wk_l_t text="Mar 9 – Mar 15"
       Button#wk_n action=wk_next{} @accessibility={"label":"Next week"}
         Text#wk_n_t text="▶"
-    List#strip
+    List#strip item={"view":"st"}
       rows /view/days7 ×7
         Row#st align="center"
           Column#st_i weight=1
             Text#st_d text="**Mon 9 Mar**"
             Text#st_m text="0 meals · 0 kcal planned · 0 eaten" variant="caption"
-          Button#st_b action=pick_day{"date":"2026-03-09"} variant="borderless"
-            Text#st_b_t text="Open"
-        … 6 more rows #624ecb11f8
+        … 6 more rows #9e8df26756
+      action "Open" action=pick_day{"date":"2026-03-09"}
     Calendar#cal data=[{"carbs":52,"date":"2026-12-07","eaten":true,"fat":9,…#cdb7825bd3 dateKey="date" value=""
     Text#day_h text="## Saturday, Mar 14"
     Gradient#hero colors=["#15803d","#0e7490"]
@@ -116,25 +115,25 @@ newer data kept: 2
       Text#ht_Breakfast text="### 🍳 Breakfast · 0 kcal" weight=1
       Button#hb_Breakfast variant="borderless" action=plan_new{"slot":"Breakfast"} @accessibility={"label":"Plan Breakfast"}
         Icon#hb_Breakfast_i name="add"
-    List#l_Breakfast
+    List#l_Breakfast item={"view":"mr_Breakfast_b"} tap=false
       rows /view/sl/Breakfast ×0
     Row#h_Lunch align="center"
       Text#ht_Lunch text="### 🥗 Lunch · 0 kcal" weight=1
       Button#hb_Lunch variant="borderless" action=plan_new{"slot":"Lunch"} @accessibility={"label":"Plan Lunch"}
         Icon#hb_Lunch_i name="add"
-    List#l_Lunch
+    List#l_Lunch item={"view":"mr_Lunch_b"} tap=false
       rows /view/sl/Lunch ×0
     Row#h_Dinner align="center"
       Text#ht_Dinner text="### 🍝 Dinner · 0 kcal" weight=1
       Button#hb_Dinner variant="borderless" action=plan_new{"slot":"Dinner"} @accessibility={"label":"Plan Dinner"}
         Icon#hb_Dinner_i name="add"
-    List#l_Dinner
+    List#l_Dinner item={"view":"mr_Dinner_b"} tap=false
       rows /view/sl/Dinner ×0
     Row#h_Snack align="center"
       Text#ht_Snack text="### 🍎 Snack · 0 kcal" weight=1
       Button#hb_Snack variant="borderless" action=plan_new{"slot":"Snack"} @accessibility={"label":"Plan Snack"}
         Icon#hb_Snack_i name="add"
-    List#l_Snack
+    List#l_Snack item={"view":"mr_Snack_b"} tap=false
       rows /view/sl/Snack ×0
     Text#empty text="Nothing planned for this day. Tap + on a meal or plan a recipe." variant="caption"
     Button#tip_b action=coach{}
@@ -153,7 +152,7 @@ newer data kept: 2
           Text#pf_s_t text="Search"
         Button#pf_scan action=scan{}
           Text#pf_scan_t text="Scan barcode"
-      List#pf_list
+      List#pf_list item={"view":"pf_r"}
         rows /ui/found/products ×0
       Text#pf_empty text="No results yet. Search a food or brand; values are pe…#ec70932820 variant="caption"
       Text#pf_sc text="Nothing scanned yet (phone camera needed)." variant="caption"
@@ -204,18 +203,16 @@ newer data kept: 2
     Text#day_l text="Planning onto **Sat, Mar 14**. Change the day on the Week screen." variant="caption"
     ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
     TextField#search label="Search" variant="shortText" value="" placeholder="Find a recipe…"
-    List#list
+    List#list item={"view":"r_b"} tap=false
       rows /view/rl ×12
-        Card#r
-          Row#r_b align="center"
-            Column#r_i weight=1
-              Text#r_n text="**Apple and almonds**"
-              Text#r_m text="Snack · 210 kcal · P5 C26 F11 · 1 min" variant="caption"
-            Button#r_plan action=plan_recipe{"carbs":26,"fat":11,"kcal":210,"name":"Apple …#fb02903cfc
-              Text#r_plan_t text="Plan"
-            Button#r_e variant="borderless" action=rcp_edit{"id":"r11","slot":"Snack"} @accessibility={"label":"Edit recipe"}
-              Icon#r_e_i name="edit"
-        … 11 more rows #b3bea116f5
+        Row#r_b align="center"
+          Column#r_i weight=1
+            Text#r_n text="**Apple and almonds**"
+            Text#r_m text="Snack · 210 kcal · P5 C26 F11 · 1 min" variant="caption"
+          Button#r_e variant="borderless" action=rcp_edit{"id":"r11","slot":"Snack"} @accessibility={"label":"Edit recipe"}
+            Icon#r_e_i name="edit"
+        … 11 more rows #7fe6d9ba6b
+      primary "Plan" action=plan_recipe{"carbs":26,"fat":11,"kcal":210,"name":"Apple …#fb02903cfc
     Text#empty text="" variant="caption"
     Text#ai_h text="### ✨ Week ideas"
     TextField#prefs label="Preferences" variant="shortText" value="high protein, mostly vegetarian" placeholder="e.g. high protein, vegetarian"
@@ -235,7 +232,7 @@ newer data kept: 2
           Text#rf_s_t text="Search"
         Button#rf_scan action=scan{}
           Text#rf_scan_t text="Scan barcode"
-      List#rf_list
+      List#rf_list item={"view":"rf_r"}
         rows /ui/found/products ×0
       Text#rf_empty text="No results yet. Search a food or brand; values are pe…#ec70932820 variant="caption"
       Text#rf_sc text="Nothing scanned yet (phone camera needed)." variant="caption"
@@ -261,7 +258,7 @@ newer data kept: 2
     Button#save action=rcp_save{} variant="primary"
       Text#save_t text="Save recipe"
     Text#ing_h text="### Ingredients"
-    List#ing_list
+    List#ing_list item={"view":"ing"} tap=false
       rows /view/ings ×43
         Row#ing align="center"
           Text#ing_t text="Rolled oats · 50 g" weight=1
@@ -298,7 +295,7 @@ newer data kept: 2
     TextField#ing_qty label="Amount" variant="shortText" value=""
     Button#ing_add action=shop_add{}
       Text#ing_add_t text="+ Add to list"
-    List#list
+    List#list item={"view":"r"} tap=false
       rows /view/shop ×24
         Row#r align="center"
           CheckBox#r_c label="Carrots 2" value=false weight=1
@@ -350,7 +347,7 @@ newer data kept: 2
       Column#fast_col
         Text#fast_t text="### ⏳ Fasting"
         Text#fast_idle text="Not fasting. Pick a goal and start; you will get an a…#c3ebf2f02b variant="caption"
-        List#fast_list
+        List#fast_list item={"view":"fast_item"}
           rows /fastcur ×0
         ChoicePicker#fast_goal displayStyle="chips" variant="mutuallyExclusive" value=["16"] options=[{"label":"12","value":"12"},{"label":"14","value":"14…#563b2476f0 label="Goal hours"
         Button#fast_btn action=fast_toggle{} variant="primary"
@@ -371,7 +368,7 @@ newer data kept: 2
     TextField#ex_kcal label="Calories burned" variant="number" value=0
     Button#ex_save action=ex_save{} variant="primary"
       Text#ex_save_t text="Add exercise"
-    List#ex_list
+    List#ex_list item={"view":"er"} tap=false
       rows /view/exlist ×6
         Row#er align="center"
           Text#er_i text="**Walk** · Dec 7 · 30 min · 120 kcal" weight=1
@@ -411,7 +408,7 @@ newer data kept: 2
       Stat#ws1 label="Now" value=82.6 caption="kg"
       Stat#ws2 label="Change" value=-1.6 caption="kg"
     Plot#w_plot variant="line" title="Weight (kg)" data=[{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#d8dec94cde labelKey="date" valueKey="kg"
-    List#w_list
+    List#w_list item={"view":"wr"} tap=false
       rows /view/wdesc ×8
         Row#wr align="center"
           Text#wr_i text="**82.6 kg** · Mon, Dec 7" weight=1

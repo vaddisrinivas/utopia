@@ -29,18 +29,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Core","value":"C…#2b57fc67fd
     TextField#search label="Search" placeholder="Find moves…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Roll up**"
-              Text#r_meta text="Core · 8 reps" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit move"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0dda056ecc
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Roll up**"
+            Text#r_meta text="Core · 8 reps" variant="caption"
+        … 2 more rows #ccbd1c93a6
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Reps by Focus" data=[{"label":"Core","value":30}]
 

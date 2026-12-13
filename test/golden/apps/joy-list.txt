@@ -29,18 +29,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 done lately"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Outdoors","value…#6cdd0352be
     TextField#search label="Search" placeholder="Find joys…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Board game night**"
-              Text#r_meta text="Social · 10 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit joy"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3d811e8445
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Board game night**"
+            Text#r_meta text="Social · 10 $" variant="caption"
+        … 2 more rows #fb5f5335cb
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Cost by Type" data=[{"label":"Cozy","value":0},{"label":"Creative","value…#d73da8f3a3
 

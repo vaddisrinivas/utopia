@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=1 max=4 size=92 label="1 of 4 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Bank","value":"B…#7f484e8d34
     TextField#search label="Search" placeholder="Find contacts…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Bank"
-            Column#r_info weight=1
-              Text#r_title text="**Bank**"
-              Text#r_meta text="Bank" variant="caption"
-            Badge#r_tag text="Bank" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit contact"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #cf8bef1857
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Bank"
+          Column#r_info weight=1
+            Text#r_title text="**Bank**"
+            Text#r_meta text="Bank" variant="caption"
+          Badge#r_tag text="Bank" tone="accent"
+        … 3 more rows #d2bfa32138
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Kind" data=[{"label":"Bank","value":1},{"label":"Work","value":1}…#17e5340fc7
     Confetti#yay when=false

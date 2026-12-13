@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 practised"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Watching","value…#a1570cbca5
     TextField#search label="Search" placeholder="Find skills…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Crack an egg**"
-              Text#r_meta text="Doing alone · Mia" variant="caption"
-            Badge#r_tag text="Doing alone" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit skill"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b3c1e9919d
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Crack an egg**"
+            Text#r_meta text="Doing alone · Mia" variant="caption"
+          Badge#r_tag text="Doing alone" tone="accent"
+        … 2 more rows #31624030bd
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Level" data=[{"label":"Doing alone","value":2},{"label":"Helping","value":1}]
     Confetti#yay when=false

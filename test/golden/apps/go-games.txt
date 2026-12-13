@@ -27,16 +27,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Moves" value=187.3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Win","value":"Wi…#837aaf701f
     TextField#search label="Search" placeholder="Find games…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Club**"
-              Text#r_meta text="Win · 190" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit game"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9234cd33b3
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Club**"
+            Text#r_meta text="Win · 190" variant="caption"
+        … 2 more rows #91379f749e
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Moves by Result" data=[{"label":"Win","value":402},{"label":"Loss","value":160}]
 

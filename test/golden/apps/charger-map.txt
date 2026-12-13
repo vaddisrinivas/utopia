@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 reliable"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"AC","value":"AC"…#ca34ff23f6
     TextField#search label="Search" placeholder="Find stations…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Highway hub**"
-              Text#r_meta text="DC fast · 150 kW" variant="caption"
-            Badge#r_tag text="DC fast" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit station"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #16af8f77b3
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Highway hub**"
+            Text#r_meta text="DC fast · 150 kW" variant="caption"
+          Badge#r_tag text="DC fast" tone="accent"
+        … 2 more rows #b7bffa1c80
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Power by Type" data=[{"label":"AC","value":29},{"label":"DC fast","value":150}]
     Confetti#yay when=false

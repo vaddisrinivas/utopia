@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=1 max=4 size=92 label="1 of 4 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Alex","value":"A…#e2d2750143
     TextField#search label="Search" placeholder="Find chores…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s4","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Bathrooms"
-            Column#r_info weight=1
-              Text#r_title text="**Bathrooms**"
-              Text#r_meta text="Kai" variant="caption"
-            Badge#r_tag text="Kai" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit chore"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #0638017256
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s4","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Bathrooms"
+          Column#r_info weight=1
+            Text#r_title text="**Bathrooms**"
+            Text#r_meta text="Kai" variant="caption"
+          Badge#r_tag text="Kai" tone="accent"
+        … 3 more rows #96afd7bec1
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Who" data=[{"label":"Alex","value":1},{"label":"Sam","value":1},…#0622bba170
     Confetti#yay when=false

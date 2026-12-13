@@ -29,20 +29,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 packed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"All","value":"Al…#aec89339c7
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Cuddly toy"
-            Column#r_info weight=1
-              Text#r_title text="**Cuddly toy**"
-              Text#r_meta text="Younger · 1" variant="caption"
-            Badge#r_tag text="Younger" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit item"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #5a30522b94
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Cuddly toy"
+          Column#r_info weight=1
+            Text#r_title text="**Cuddly toy**"
+            Text#r_meta text="Younger · 1" variant="caption"
+          Badge#r_tag text="Younger" tone="accent"
+        … 2 more rows #573448cf88
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Qty by Kid" data=[{"label":"All","value":6},{"label":"Older","value":1}…#07cc8d3db8
     Confetti#yay when=false

@@ -52,7 +52,7 @@ newer data kept: 2
         Button#b_goal action=goal{} variant="borderless"
           Text#b_goal_t text="Set goal"
     Text#hist_h text="### History"
-    List#hist
+    List#hist item={"view":"h"}
       rows /view/tx ×4
         Row#h align="center"
           Glyph#h_ic name="mdi:shopping" size=22

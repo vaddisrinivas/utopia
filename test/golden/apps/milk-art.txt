@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Heart","value":"…#381812ce58
     TextField#search label="Search" placeholder="Find pours…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Rosetta"
-            Column#r_info weight=1
-              Text#r_title text="**Rosetta**"
-              Text#r_meta text="Dec 5 · 5" variant="caption"
-            Badge#r_tag text="Rosetta" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pour"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b5df29f3d4
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Rosetta"
+          Column#r_info weight=1
+            Text#r_title text="**Rosetta**"
+            Text#r_meta text="Dec 5 · 5" variant="caption"
+          Badge#r_tag text="Rosetta" tone="accent"
+        … 2 more rows #5d7ecf3031
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Score by Pattern" data=[{"label":"Heart","value":6},{"label":"Tulip","value":…#3399b2d424
     Heatmap#heat title="Pours by day" data=[{"date":"2026-12-01","id":"s1","notes":"Wobbly","patt…#34a766b384 dateKey="date" weeks=12

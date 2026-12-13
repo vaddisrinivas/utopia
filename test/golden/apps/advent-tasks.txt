@@ -30,18 +30,16 @@ newer data kept: 2
     Progress#progress value=0 max=3 label="0 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Craft","value":"…#41c0e57bba
     TextField#search label="Search" placeholder="Find activities…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Hot chocolate walk**"
-              Text#r_meta text="Dec 3 · Outing" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit activity"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ff4b44604e
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Hot chocolate walk**"
+            Text#r_meta text="Dec 3 · Outing" variant="caption"
+        … 2 more rows #e231626bf8
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Type" data=[{"label":"Craft","value":1},{"label":"Kindness","valu…#5402eb295f
 

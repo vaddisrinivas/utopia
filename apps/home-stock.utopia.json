@@ -818,14 +818,48 @@
       "id": "all",
       "component": "List",
       "children": {
-       "componentId": "all_r",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "all_r",
-      "component": "Card",
-      "child": "all_row"
+      },
+      "item": {
+       "view": "all_row"
+      },
+      "actions": [
+       {
+        "label": "−",
+        "action": {
+         "event": {
+          "name": "use",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "qty": {
+            "@path": "qty"
+           },
+           "name": {
+            "@path": "name"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "+",
+        "action": {
+         "event": {
+          "name": "more",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "qty": {
+            "@path": "qty"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "all_row",
@@ -833,9 +867,7 @@
       "children": [
        "all_img",
        "all_txt",
-       "all_q",
-       "all_u",
-       "all_p"
+       "all_q"
       ],
       "align": "center"
      },
@@ -988,63 +1020,6 @@
       }
      },
      {
-      "id": "all_u",
-      "component": "Button",
-      "child": "all_u_t",
-      "action": {
-       "event": {
-        "name": "use",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "qty": {
-          "@path": "qty"
-         },
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Use one"
-      }
-     },
-     {
-      "id": "all_u_t",
-      "component": "Text",
-      "text": "−"
-     },
-     {
-      "id": "all_p",
-      "component": "Button",
-      "child": "all_p_t",
-      "action": {
-       "event": {
-        "name": "more",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "qty": {
-          "@path": "qty"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Add one"
-      }
-     },
-     {
-      "id": "all_p_t",
-      "component": "Text",
-      "text": "+"
-     },
-     {
       "id": "rooms",
       "component": "Plot",
       "variant": "donut",
@@ -1064,47 +1039,26 @@
       "id": "shop",
       "component": "List",
       "children": {
-       "componentId": "sh",
        "path": "/shop"
-      }
-     },
-     {
-      "id": "sh",
-      "component": "Row",
-      "children": [
-       "sh_t",
-       "sh_b"
-      ],
-      "align": "center"
-     },
-     {
-      "id": "sh_t",
-      "component": "Text",
-      "text": {
-       "@path": "name"
       },
-      "weight": 1
-     },
-     {
-      "id": "sh_b",
-      "component": "Button",
-      "child": "sh_b_t",
-      "action": {
-       "event": {
-        "name": "bought",
-        "context": {
-         "id": {
-          "@path": "id"
+      "item": {
+       "title": "name"
+      },
+      "actions": [
+       {
+        "label": "Bought",
+        "action": {
+         "event": {
+          "name": "bought",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
          }
         }
        }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "sh_b_t",
-      "component": "Text",
-      "text": "Bought"
+      ]
      },
      {
       "id": "shop_acts",

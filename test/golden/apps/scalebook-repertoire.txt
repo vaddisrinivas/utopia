@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Target tempo" value=79.3 caption="bpm"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Learning","value…#37db4d762d
     TextField#search label="Search" placeholder="Find pieces…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Clair de Lune"
-            Column#r_info weight=1
-              Text#r_title text="**Clair de Lune**"
-              Text#r_meta text="Debussy · Polishing · 66 bpm" variant="caption"
-            Badge#r_tag text="Polishing" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit piece"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3c53313649
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Clair de Lune"
+          Column#r_info weight=1
+            Text#r_title text="**Clair de Lune**"
+            Text#r_meta text="Debussy · Polishing · 66 bpm" variant="caption"
+          Badge#r_tag text="Polishing" tone="accent"
+        … 2 more rows #bc1fe13aae
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Target tempo by Stage" data=[{"label":"Polishing","value":66},{"label":"Performanc…#91ab96f351
 

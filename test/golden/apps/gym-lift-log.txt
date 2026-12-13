@@ -103,16 +103,14 @@ newer data kept: 2
             Text#routines_t text="### Push Pull Legs" weight=1
             Button#routines_all action=programs{} variant="borderless"
               Text#routines_all_t text="Change"
-          List#routines
+          List#routines item={"view":"rt_row"}
             rows /view/routines ×3
-              Card#rt
-                Row#rt_row align="center"
-                  Column#rt_info weight=1
-                    Text#rt_name text="**Push**"
-                    Text#rt_note text="Chest, shoulders, triceps" variant="caption"
-                  Button#rt_go action=start_routine{"name":"Push","order":1,"tag":"#push"}
-                    Text#rt_go_t text="Start"
-              … 2 more rows #759fac04ff
+              Row#rt_row align="center"
+                Column#rt_info weight=1
+                  Text#rt_name text="**Push**"
+                  Text#rt_note text="Chest, shoulders, triceps" variant="caption"
+              … 2 more rows #eede8b4c9a
+            primary "Start" action=start_routine{"name":"Push","order":1,"tag":"#push"}
           Text#routines_empty text="" variant="caption"
           Card#coach_card
             Column#coach_col
@@ -123,39 +121,35 @@ newer data kept: 2
           Card#other_card
             Column#other_col
               Text#other_h text="### Interval training (HIIT Circuits)"
-              List#other_list
+              List#other_list item={"view":"ot_t"}
                 rows /view/other ×4
-                  Card#ot
-                    Text#ot_t text="**EMOM 10 · Swing and squat** · Sun, Dec 6 · 13 min"
-                  … 3 more rows #b899248a65
+                  Text#ot_t text="**EMOM 10 · Swing and squat** · Sun, Dec 6 · 13 min"
+                  … 3 more rows #bb06916b9a
               Text#other_empty text="" variant="caption"
       tab 1:
         Column#t_hist
           Calendar#cal data=[{"date":"2026-11-17","e1rm":43.8,"id":"l1","kg":37.5,…#7310244933 dateKey="date" value=""
           Text#day_h text="### Recent sets"
-          List#day_list
+          List#day_list item={"view":"dl_row"}
             rows /view/dayl ×30
-              Card#dl
-                Row#dl_row align="center"
-                  Column#dl_info weight=1
-                    Text#dl_name text="Back squat · warm-up"
-                    Text#dl_meta text="Dec 5 · 52.5 kg × 5 × 1 · RPE 5 (RIR 5) · 1RM 61.3" variant="caption"
-                  Button#dl_b action=edit_log{"id":"l131","muscle":"Legs"} variant="borderless" @accessibility={"label":"Edit set"}
-                    Text#dl_b_t text="Edit"
-              … 29 more rows #88dab235b1
+              Row#dl_row align="center"
+                Column#dl_info weight=1
+                  Text#dl_name text="Back squat · warm-up"
+                  Text#dl_meta text="Dec 5 · 52.5 kg × 5 × 1 · RPE 5 (RIR 5) · 1RM 61.3" variant="caption"
+              … 29 more rows #c4b40b9f9c
+            action "Edit" action=edit_log{"id":"l131","muscle":"Legs"}
           Text#day_empty text="" variant="caption"
           Heatmap#heat title="Lifting days" data=[{"date":"2026-11-17","id":"s1","kind":"Lifting","mins…#991f95223d dateKey="date" weeks=12
           Heatmap#heat2 title="HIIT days (HIIT Circuits)" data=[{"date":"2026-11-18","id":"s1","kind":"HIIT","mins":8…#afb83a474e dateKey="date" weeks=12
           Text#hist_h text="### Workouts"
-          List#hist_list
+          List#hist_list item={"view":"hs_row"}
             rows /view/hist ×8
-              Card#hs
-                Row#hs_row align="center"
-                  Column#hs_info weight=1
-                    Text#hs_name text="**Legs**"
-                    Text#hs_meta text="Sat, Dec 5 · 68 min · 15 sets · 11618 kg" variant="caption"
-                  Badge#hs_badge text="RPE 8" tone="accent"
-              … 7 more rows #027399c18d
+              Row#hs_row align="center"
+                Column#hs_info weight=1
+                  Text#hs_name text="**Legs**"
+                  Text#hs_meta text="Sat, Dec 5 · 68 min · 15 sets · 11618 kg" variant="caption"
+                Badge#hs_badge text="RPE 8" tone="accent"
+              … 7 more rows #8484b3abf4
           Text#hist_empty text="" variant="caption"
       tab 2:
         Column#t_chart
@@ -170,16 +164,14 @@ newer data kept: 2
           Card#trend_card
             Plot#trend variant="bar" title="Daily volume · last 2 weeks (kg)" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
           Text#pr_h text="### Personal records · estimated 1RM"
-          List#pr_list
+          List#pr_list item={"view":"pr_row"}
             rows /view/prs ×15
-              Card#pr
-                Row#pr_row align="center"
-                  Column#pr_info weight=1
-                    Text#pr_name text="**Leg press** · Legs"
-                    Text#pr_meta text="Best set 155 kg · est. 1RM 206.7 kg · Dec 5" variant="caption"
-                  Button#pr_b action=ex_chart{"name":"Leg press"} variant="borderless"
-                    Text#pr_b_t text="Chart"
-              … 14 more rows #e0e931bd84
+              Row#pr_row align="center"
+                Column#pr_info weight=1
+                  Text#pr_name text="**Leg press** · Legs"
+                  Text#pr_meta text="Best set 155 kg · est. 1RM 206.7 kg · Dec 5" variant="caption"
+              … 14 more rows #eeea5b640d
+            action "Chart" action=ex_chart{"name":"Leg press"}
           Text#pr_empty text="" variant="caption"
       tab 3:
         Column#t_lib
@@ -189,22 +181,17 @@ newer data kept: 2
               Text#lib_new_t text="+ Custom"
           TextField#lib_q label="Search" variant="shortText" value="" placeholder="Find an exercise…"
           ChoicePicker#lib_f displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Chest","value":"…#0caf9f8520
-          List#lib_list
+          List#lib_list item={"view":"lb_col"}
             rows /view/exlist ×24
-              Card#lb
-                Column#lb_col
-                  Row#lb_top align="center"
-                    Text#lb_name text="**Back squat**" weight=1
-                    Badge#lb_badge text="Legs" tone="accent"
-                  Text#lb_meta text="Target 105 kg × 5 × 5 · step +2.5 kg · PR 102.5 kg · est. 1RM 119.6 kg" variant="caption"
-                  Row#lb_btns align="center" justify="spaceBetween"
-                    Button#lb_log action=log_ex{"id":"x1"}
-                      Text#lb_log_t text="Log"
-                    Button#lb_chart action=ex_chart{"name":"Back squat"}
-                      Text#lb_chart_t text="Chart"
-                    Button#lb_edit action=lib_edit{"id":"x1","muscle":"Legs"}
-                      Text#lb_edit_t text="Edit"
-              … 23 more rows #847a483dff
+              Column#lb_col
+                Row#lb_top align="center"
+                  Text#lb_name text="**Back squat**" weight=1
+                  Badge#lb_badge text="Legs" tone="accent"
+                Text#lb_meta text="Target 105 kg × 5 × 5 · step +2.5 kg · PR 102.5 kg · est. 1RM 119.6 kg" variant="caption"
+              … 23 more rows #fd368c58c5
+            primary "Log" action=log_ex{"id":"x1"}
+            action "Chart" action=ex_chart{"name":"Back squat"}
+            action "Edit" action=lib_edit{"id":"x1","muscle":"Legs"}
           Text#lib_empty text="" variant="caption"
       tab 4:
         Column#t_body
@@ -220,16 +207,14 @@ newer data kept: 2
             Plot#w_plot variant="line" title="Body weight (kg)" data=[{"arm":37.2,"chest":104,"date":"2026-11-17","id":"b1"…#9f74100260 labelKey="date" valueKey="weight"
           Card#m_card
             Plot#m_plot variant="line" title="Waist (cm)" data=[{"arm":37.2,"chest":104,"date":"2026-11-17","id":"b1"…#9f74100260 labelKey="date" valueKey="waist"
-          List#body_list
+          List#body_list item={"view":"bl_row"}
             rows /view/bodyl ×8
-              Card#bl
-                Row#bl_row align="center"
-                  Column#bl_info weight=1
-                    Text#bl_a text="**81.6 kg** · Sun, Dec 6"
-                    Text#bl_c text="Waist 85.2 · chest 105.5 · arm 37.8 cm" variant="caption"
-                  Button#bl_b action=body_edit{"id":"b8"} variant="borderless" @accessibility={"label":"Edit entry"}
-                    Text#bl_b_t text="Edit"
-              … 7 more rows #df3a43ad5f
+              Row#bl_row align="center"
+                Column#bl_info weight=1
+                  Text#bl_a text="**81.6 kg** · Sun, Dec 6"
+                  Text#bl_c text="Waist 85.2 · chest 105.5 · arm 37.8 cm" variant="caption"
+              … 7 more rows #b0277f1e61
+            action "Edit" action=body_edit{"id":"b8"}
           Text#body_empty text="" variant="caption"
 
 ## screen workout
@@ -254,26 +239,20 @@ newer data kept: 2
           CheckBox#r_auto label="Start rest after each set" value=true
           CheckBox#r_voice label="Voice cue when rest ends" value=true
     Slider#rpe label="RPE of the next sets (RIR = 10 − RPE)" min=5 max=10 steps=5 value=8
-    List#list
+    List#list item={"view":"x_col"}
       rows /view/wk ×5
-        Card#x
-          Column#x_col
-            Row#x_top align="center"
-              Text#x_name text="**Bench press**" weight=1
-              Badge#x_badge text="Chest" tone="accent"
-            Text#x_target text="Next target **82.5 kg × 5 × 5** · +2.5 kg once every rep is hit"
-            Text#x_prog text="0 / 5 sets today · PR 80 kg · est. 1RM 93.3 kg" variant="caption"
-            Text#x_warm text="Warm-up ramp: 32.5 × 5 · 50 × 3 · 65 × 2 kg" variant="caption"
-            Row#x_btns align="center" justify="spaceBetween"
-              Button#x_set action=log_set{"id":"x2"} variant="primary"
-                Text#x_set_t text="✓ Set"
-              Button#x_warm_b action=warm_up{"id":"x2"}
-                Text#x_warm_b_t text="Warm-up"
-              Button#x_pl action=plates_for{"kg":82.5}
-                Text#x_pl_t text="Plates"
-              Button#x_other action=log_ex{"id":"x2"}
-                Text#x_other_t text="Other"
-        … 4 more rows #f5ee839a81
+        Column#x_col
+          Row#x_top align="center"
+            Text#x_name text="**Bench press**" weight=1
+            Badge#x_badge text="Chest" tone="accent"
+          Text#x_target text="Next target **82.5 kg × 5 × 5** · +2.5 kg once every rep is hit"
+          Text#x_prog text="0 / 5 sets today · PR 80 kg · est. 1RM 93.3 kg" variant="caption"
+          Text#x_warm text="Warm-up ramp: 32.5 × 5 · 50 × 3 · 65 × 2 kg" variant="caption"
+        … 4 more rows #98347cf738
+      primary "✓ Set" action=log_set{"id":"x2"}
+      action "Warm-up" action=warm_up{"id":"x2"}
+      action "Plates" action=plates_for{"kg":82.5}
+      action "Other" action=log_ex{"id":"x2"}
     Text#empty text="" variant="caption"
     Column#fin
       TextField#mins label="Workout length (min)" variant="number" value=60
@@ -284,7 +263,7 @@ newer data kept: 2
   Column#root
     Text#t text="## Log a set"
     TextField#f_name label="Exercise" variant="shortText" value="" placeholder="Type to search the library"
-    List#sugg
+    List#sugg item={"view":"sg_b"} tap=false
       rows /view/sug ×0
     Text#sugg_empty text="" variant="caption"
     DateTimeInput#f_date label="Date" enableDate=true value=""
@@ -362,17 +341,16 @@ newer data kept: 2
         Icon#b_back_i name="close"
       Text#title text="# Programs" weight=1
     Text#sub text="Start one and Train shows the next routine; each fini…#1fd3459f68 variant="caption"
-    List#list
+    List#list item={"view":"p_col"} tap=false
       rows /programs ×4
-        Card#p
-          Column#p_col
-            Row#p_top align="center"
-              Text#p_name text="**Push Pull Legs**" weight=1
-              Badge#p_badge text="Intermediate · 3 days" tone="accent"
-            Text#p_note text="Three days, rotate push, pull, legs. Add weight when every rep is hit." variant="caption"
-            Button#p_go action=start_program{"name":"Push Pull Legs"} variant="primary"
-              Text#p_go_t text="Active · restart"
-        … 3 more rows #3938701ed1
+        Column#p_col
+          Row#p_top align="center"
+            Text#p_name text="**Push Pull Legs**" weight=1
+            Badge#p_badge text="Intermediate · 3 days" tone="accent"
+          Text#p_note text="Three days, rotate push, pull, legs. Add weight when every rep is hit." variant="caption"
+          Button#p_go action=start_program{"name":"Push Pull Legs"} variant="primary"
+            Text#p_go_t text="Active · restart"
+        … 3 more rows #8cb0ef5707
     Text#empty text="" variant="caption"
 
 ## screen body_add

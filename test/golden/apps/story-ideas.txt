@@ -26,18 +26,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 started"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fantasy","value"…#f3e1afa38a
     TextField#search label="Search" placeholder="Find ideas…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**A lighthouse that moves**"
-              Text#r_meta text="Fantasy" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit idea"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0227f96eba
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**A lighthouse that moves**"
+            Text#r_meta text="Fantasy" variant="caption"
+        … 2 more rows #ac6d5938a4
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Genre" data=[{"label":"Fantasy","value":1},{"label":"Mystery","val…#694e26cd15
 

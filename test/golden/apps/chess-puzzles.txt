@@ -27,18 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Solved" value=73
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#bee2f39b36
     TextField#search label="Search" placeholder="Find sets…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Back-rank mates**"
-              Text#r_meta text="85 · Medium" variant="caption"
-            Button#r_inc action=bump{"id":"s2","v":85}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit set"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #952208d95c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Back-rank mates**"
+            Text#r_meta text="85 · Medium" variant="caption"
+        … 2 more rows #53735f0ad7
+      primary "+1" action=bump{"id":"s2","v":85}
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Solved by Difficulty" data=[{"label":"Easy","value":120},{"label":"Medium","value…#04661285a9
 

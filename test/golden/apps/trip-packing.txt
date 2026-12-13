@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=1 max=4 label="1 of 4 packed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Clothes","value"…#fa61219eb9
     TextField#search label="Search" placeholder="Find things…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Passports"
-            Column#r_info weight=1
-              Text#r_title text="**Passports**"
-              Text#r_meta text="Documents · 4" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit thing"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #29a6174f04
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Passports"
+          Column#r_info weight=1
+            Text#r_title text="**Passports**"
+            Text#r_meta text="Documents · 4" variant="caption"
+        … 3 more rows #3ff93ec76e
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Qty by Category" data=[{"label":"Documents","value":4},{"label":"Tech","valu…#48a4dec618
 

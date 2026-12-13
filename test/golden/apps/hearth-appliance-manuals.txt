@@ -25,17 +25,15 @@ newer data kept: 2
       Stat#st_week label="This week" value=0
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find appliances…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Dishwasher"
-            Column#r_info weight=1
-              Text#r_title text="**Dishwasher**"
-              Text#r_meta text="DW-220 · May 3" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit appliance"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #90623a16c2
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Dishwasher"
+          Column#r_info weight=1
+            Text#r_title text="**Dishwasher**"
+            Text#r_meta text="DW-220 · May 3" variant="caption"
+        … 2 more rows #7730f416b3
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Appliances by day" data=[{"appliance":"Dishwasher","bought":"2024-05-03","id":…#9e6dba1d6a dateKey="bought" weeks=12
 

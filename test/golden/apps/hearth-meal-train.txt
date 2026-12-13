@@ -28,19 +28,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=0 max=3 size=92 label="0 of 3 delivered"
     TextField#search label="Search" placeholder="Find meals…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Maya"
-            Column#r_info weight=1
-              Text#r_title text="**Maya**"
-              Text#r_meta text="Dec 10 · Pasta" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit meal"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #08c941ee0c
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Maya"
+          Column#r_info weight=1
+            Text#r_title text="**Maya**"
+            Text#r_meta text="Dec 10 · Pasta" variant="caption"
+        … 2 more rows #209690ec8b
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Meals by day" data=[{"cook":"Ruth","date":"2026-12-08","delivered":false,…#407d7bb032 dateKey="date" weeks=12
     Confetti#yay when=false

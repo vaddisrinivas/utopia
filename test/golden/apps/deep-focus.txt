@@ -66,20 +66,16 @@ newer data kept: 2
       TextField#tname label="New task" variant="shortText" value="" placeholder="e.g. Outline talk" weight=1
       Button#tadd action=taskAdd{} variant="primary"
         Text#tadd_t text="Add"
-    List#task_list
+    List#task_list item={"view":"task_row"}
       rows /view/tasks ×4
-        Card#task
-          Row#task_row align="center"
-            Column#task_info weight=1
-              Text#task_name text="**Draft chapter 3**"
-              Text#task_meta text="Writing · 6 rounds" variant="caption"
-            Button#task_pick action=pick{"id":"t1"} variant="borderless"
-              Text#task_pick_t text="Pick"
-            Button#task_done action=taskDone{"done":false,"id":"t1"} variant="borderless" @accessibility={"label":"Toggle done"}
-              Text#task_done_t text="✓"
-            Button#task_del action=taskDel{"id":"t1"} variant="borderless" @accessibility={"label":"Delete task"}
-              Text#task_del_t text="✕"
-        … 3 more rows #c2e3408c4b
+        Row#task_row align="center"
+          Column#task_info weight=1
+            Text#task_name text="**Draft chapter 3**"
+            Text#task_meta text="Writing · 6 rounds" variant="caption"
+        … 3 more rows #ef7644f95b
+      action "Pick" action=pick{"id":"t1"}
+      action "✓" action=taskDone{"done":false,"id":"t1"}
+      action "✕" action=taskDel{"id":"t1"}
     Text#task_empty text="" variant="caption"
     Row#nav align="center" justify="spaceBetween"
       Button#n_hist action=go{"to":"history"} variant="borderless"
@@ -119,15 +115,13 @@ newer data kept: 2
         Text#all_t text="All days"
     ChoicePicker#tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Writing","value"…#f0a7ce069e
     TextField#search label="Search" placeholder="Find a note or task…" variant="shortText" value=""
-    List#list
+    List#list item={"view":"h_row"}
       rows /view/hist ×15
-        Card#h
-          Row#h_row align="center"
-            Badge#h_b text="50 min" tone="accent"
-            Text#h_t text="**Draft chapter 3** · Writing · Mon 7 Dec · Revise intro" weight=1
-            Button#h_del action=sessionDel{"id":"f14"} variant="borderless" @accessibility={"label":"Remove session"}
-              Text#h_del_t text="✕"
-        … 14 more rows #645d23bc15
+        Row#h_row align="center"
+          Badge#h_b text="50 min" tone="accent"
+          Text#h_t text="**Draft chapter 3** · Writing · Mon 7 Dec · Revise intro" weight=1
+        … 14 more rows #5c2fe63a06
+      action "✕" action=sessionDel{"id":"f14"}
     Text#empty text="" variant="caption"
 
 ## actions

@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Sets" value=3.5 caption="sets"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Chest","value":"…#0caf9f8520
     TextField#search label="Search" placeholder="Find exercises…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Face pull**"
-              Text#r_meta text="3 sets · 15 reps · Shoulders" variant="caption"
-            Badge#r_tag text="Shoulders" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit exercise"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #cd1b604639
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Face pull**"
+            Text#r_meta text="3 sets · 15 reps · Shoulders" variant="caption"
+          Badge#r_tag text="Shoulders" tone="accent"
+        … 3 more rows #794a36833c
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Sets by Muscle" data=[{"label":"Chest","value":4},{"label":"Back","value":4…#c756ad71f8
 

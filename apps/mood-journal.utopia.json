@@ -1811,14 +1811,29 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "r_col"
+      },
+      "item": {
+       "view": "r_col"
+      },
+      "actions": [
+       {
+        "label": "Read",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "locked": {
+            "@path": "locked"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "r_col",
@@ -1832,8 +1847,7 @@
       "id": "r_head",
       "component": "Row",
       "children": [
-       "r_title",
-       "r_open"
+       "r_title"
       ],
       "align": "center"
      },
@@ -1847,33 +1861,6 @@
        }
       },
       "weight": 1
-     },
-     {
-      "id": "r_open",
-      "component": "Button",
-      "child": "r_open_t",
-      "action": {
-       "event": {
-        "name": "open",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "locked": {
-          "@path": "locked"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Read entry"
-      }
-     },
-     {
-      "id": "r_open_t",
-      "component": "Text",
-      "text": "Read"
      },
      {
       "id": "r_meta",
@@ -1969,9 +1956,29 @@
       "id": "day_list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/day"
-      }
+      },
+      "item": {
+       "view": "r_col"
+      },
+      "actions": [
+       {
+        "label": "Read",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "locked": {
+            "@path": "locked"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "day_empty",
@@ -2081,9 +2088,29 @@
       "id": "ago_list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/yearAgo"
-      }
+      },
+      "item": {
+       "view": "r_col"
+      },
+      "actions": [
+       {
+        "label": "Read",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "locked": {
+            "@path": "locked"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "ago_empty",

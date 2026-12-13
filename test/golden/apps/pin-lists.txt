@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 visited"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Date night","val…#f165a20661
     TextField#search label="Search" placeholder="Find pins…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Pancake house**"
-              Text#r_meta text="Brunch · Austin" variant="caption"
-            Badge#r_tag text="Brunch" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit pin"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b2186f8f25
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Pancake house**"
+            Text#r_meta text="Brunch · Austin" variant="caption"
+          Badge#r_tag text="Brunch" tone="accent"
+        … 2 more rows #95c12494f6
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By List" data=[{"label":"Date night","value":1},{"label":"Brunch","v…#6901c67ff4
     Confetti#yay when=false

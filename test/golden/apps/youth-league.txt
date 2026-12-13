@@ -29,18 +29,16 @@ newer data kept: 2
     Progress#progress value=2 max=4 label="2 of 4 forms in"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Red","value":"Re…#c2c525caf2
     TextField#search label="Search" placeholder="Find players…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Ollie**"
-              Text#r_meta text="8 · Red" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit player"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #c86808910f
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Ollie**"
+            Text#r_meta text="8 · Red" variant="caption"
+        … 3 more rows #f4cb3b8493
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Age by Team" data=[{"label":"Red","value":8},{"label":"Blue","value":9},…#d1ff90a775
 

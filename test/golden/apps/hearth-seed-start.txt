@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Count · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sown","value":"S…#e7bc64114b
     TextField#search label="Search" placeholder="Find trays…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Pepper"
-            Column#r_info weight=1
-              Text#r_title text="**Pepper**"
-              Text#r_meta text="Dec 2 · 8 seeds · Sown" variant="caption"
-            Badge#r_tag text="Sown" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit tray"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b3e6d6b599
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Pepper"
+          Column#r_info weight=1
+            Text#r_title text="**Pepper**"
+            Text#r_meta text="Dec 2 · 8 seeds · Sown" variant="caption"
+          Badge#r_tag text="Sown" tone="accent"
+        … 2 more rows #33e622eaf5
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Count by Stage" data=[{"label":"Sprouted","value":32},{"label":"Sown","value":8}]
     Heatmap#heat title="Trays by day" data=[{"count":12,"crop":"Tomato","id":"s1","sown":"2026-12…#a996a77e96 dateKey="sown" weeks=12

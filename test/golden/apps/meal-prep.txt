@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=2 max=3 label="2 of 3 packed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mon","value":"Mo…#e05664e5a4
     TextField#search label="Search" placeholder="Find meals…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Chicken quinoa bowl"
-            Column#r_info weight=1
-              Text#r_title text="**Chicken quinoa bowl**"
-              Text#r_meta text="Mon · 520 kcal" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit meal"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3c3d62ae79
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Chicken quinoa bowl"
+          Column#r_info weight=1
+            Text#r_title text="**Chicken quinoa bowl**"
+            Text#r_meta text="Mon · 520 kcal" variant="caption"
+        … 2 more rows #5abd8bf0c2
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Calories by Day" data=[{"label":"Mon","value":520},{"label":"Tue","value":48…#fed5d9d5a9
 

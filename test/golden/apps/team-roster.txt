@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=2 max=4 label="2 of 4 fees paid"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Guard","value":"…#4f924117d7
     TextField#search label="Search" placeholder="Find players…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Ana Ruiz"
-            Column#r_info weight=1
-              Text#r_title text="**Ana Ruiz**"
-              Text#r_meta text="Center · 12" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit player"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #51f3f40fdd
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Ana Ruiz"
+          Column#r_info weight=1
+            Text#r_title text="**Ana Ruiz**"
+            Text#r_meta text="Center · 12" variant="caption"
+        … 3 more rows #1835db5d8a
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Jersey # by Position" data=[{"label":"Guard","value":7},{"label":"Forward","value…#299e98030e
 

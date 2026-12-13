@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Squat","value":"…#5280168ac6
     TextField#search label="Search" placeholder="Find records…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Press"
-            Column#r_info weight=1
-              Text#r_title text="**Press**"
-              Text#r_meta text="65 kg · Dec 5 · Press" variant="caption"
-            Badge#r_tag text="Press" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit record"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #ac61c20156
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Press"
+          Column#r_info weight=1
+            Text#r_title text="**Press**"
+            Text#r_meta text="65 kg · Dec 5 · Press" variant="caption"
+          Badge#r_tag text="Press" tone="accent"
+        … 3 more rows #30e8607ebe
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Best weight by Type" data=[{"label":"Squat","value":140},{"label":"Bench","value…#28dec09e45
     Heatmap#heat title="Records by day" data=[{"date":"2026-12-02","id":"s1","kg":140,"name":"Squat…#843b425611 dateKey="date" weeks=12

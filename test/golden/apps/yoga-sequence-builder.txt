@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Length" value=21.7 caption="min"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Energy","value":…#e9f83ae931
     TextField#search label="Search" placeholder="Find sequences…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Hip opener**"
-              Text#r_meta text="30 min · Flexibility" variant="caption"
-            Badge#r_tag text="Flexibility" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit sequence"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #475de8ac41
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Hip opener**"
+            Text#r_meta text="30 min · Flexibility" variant="caption"
+          Badge#r_tag text="Flexibility" tone="accent"
+        … 2 more rows #a6df6129b9
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Length by Focus" data=[{"label":"Energy","value":20},{"label":"Flexibility",…#96c32eb704
 

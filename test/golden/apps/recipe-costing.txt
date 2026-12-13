@@ -27,17 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Cost per serving" value=1.2 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Drinks","value":…#7601e4783f
     TextField#search label="Search" placeholder="Find recipes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Cinnamon bun"
-            Column#r_info weight=1
-              Text#r_title text="**Cinnamon bun**"
-              Text#r_meta text="0.9 $ · Bakes" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit recipe"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3c2118e158
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Cinnamon bun"
+          Column#r_info weight=1
+            Text#r_title text="**Cinnamon bun**"
+            Text#r_meta text="0.9 $ · Bakes" variant="caption"
+        … 2 more rows #8a369a9ae0
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Cost per serving by Menu section" data=[{"label":"Drinks","value":1.1},{"label":"Bakes","valu…#360ed3d4f4
 

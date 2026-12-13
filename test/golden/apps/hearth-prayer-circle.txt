@@ -28,19 +28,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=1 max=3 size=92 label="1 of 3 answered"
     TextField#search label="Search" placeholder="Find requests…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Travel safely"
-            Column#r_info weight=1
-              Text#r_title text="**Travel safely**"
-              Text#r_meta text="Ruth · Dec 4" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit request"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #418b17fc2d
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Travel safely"
+          Column#r_info weight=1
+            Text#r_title text="**Travel safely**"
+            Text#r_meta text="Ruth · Dec 4" variant="caption"
+        … 2 more rows #ec06d4398f
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Requests by day" data=[{"answered":false,"date":"2026-12-01","for":"Sam","id…#26ac60515c dateKey="date" weeks=12
     Confetti#yay when=false

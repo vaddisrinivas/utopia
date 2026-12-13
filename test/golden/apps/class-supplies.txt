@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Needed" value=17.3
     Progress#progress value=1 max=3 label="1 of 3 received"
     TextField#search label="Search" placeholder="Find supplies…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Glue sticks**"
-              Text#r_meta text="30 · Parents" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit supply"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d5e2088245
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Glue sticks**"
+            Text#r_meta text="30 · Parents" variant="caption"
+        … 2 more rows #15e5e44374
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

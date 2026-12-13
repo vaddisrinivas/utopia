@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 read"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mint","value":"M…#e545842abf
     TextField#search label="Search" placeholder="Find issues…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Night Fox**"
-              Text#r_meta text="1 · Worn" variant="caption"
-            Badge#r_tag text="Worn" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit issue"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #65fd16b598
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Night Fox**"
+            Text#r_meta text="1 · Worn" variant="caption"
+          Badge#r_tag text="Worn" tone="accent"
+        … 2 more rows #7458c7e089
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Issue by Condition" data=[{"label":"Mint","value":12},{"label":"Good","value":1…#9be75670aa
     Confetti#yay when=false

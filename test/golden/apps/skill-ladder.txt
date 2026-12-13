@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Level · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Craft","value":"…#08d16e0e0a
     TextField#search label="Search" placeholder="Find skills…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Pricing strategy**"
-              Text#r_meta text="1 · Business · Mar 31" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit skill"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6007895afb
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Pricing strategy**"
+            Text#r_meta text="1 · Business · Mar 31" variant="caption"
+        … 2 more rows #f7a83e4b5a
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Level by Path" data=[{"label":"Tech","value":2},{"label":"Leadership","val…#a3884a4cd4
 

@@ -23,18 +23,16 @@ newer data kept: 2
       Stat#st_count label="Guests" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Bride","value":"…#e0aec4c19f
     TextField#search label="Search" placeholder="Find guests…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Aunt May"
-            Column#r_info weight=1
-              Text#r_title text="**Aunt May**"
-              Text#r_meta text="Bride · Yes · Fish" variant="caption"
-            Badge#r_tag text="Bride" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit guest"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #771fd6081d
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Aunt May"
+          Column#r_info weight=1
+            Text#r_title text="**Aunt May**"
+            Text#r_meta text="Bride · Yes · Fish" variant="caption"
+          Badge#r_tag text="Bride" tone="accent"
+        … 2 more rows #1b8808c8c8
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Side" data=[{"label":"Bride","value":1},{"label":"Groom","value":…#d4a64bfc88
 

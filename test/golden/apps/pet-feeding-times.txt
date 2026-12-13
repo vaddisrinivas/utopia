@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=2 max=4 size=92 label="2 of 4 fed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dog","value":"Do…#42aebb1512
     TextField#search label="Search" placeholder="Find meals…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Kibble"
-            Column#r_info weight=1
-              Text#r_title text="**Kibble**"
-              Text#r_meta text="Dog · Morning" variant="caption"
-            Badge#r_tag text="Dog" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit meal"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #448be9a0c1
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Kibble"
+          Column#r_info weight=1
+            Text#r_title text="**Kibble**"
+            Text#r_meta text="Dog · Morning" variant="caption"
+          Badge#r_tag text="Dog" tone="accent"
+        … 3 more rows #974d51d087
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Pet" data=[{"label":"Dog","value":1},{"label":"Cat","value":1},{…#3c58c8c321
     Confetti#yay when=false

@@ -27,19 +27,17 @@ newer data kept: 2
       Stat#st_avg label="Avg Needed" value=16
     Ring#progress value=1 max=3 size=92 label="1 of 3 stocked"
     TextField#search label="Search" placeholder="Find drinks…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Beer"
-            Column#r_info weight=1
-              Text#r_title text="**Beer**"
-              Text#r_meta text="24 · 10" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit drink"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #dc671eb900
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Beer"
+          Column#r_info weight=1
+            Text#r_title text="**Beer**"
+            Text#r_meta text="24 · 10" variant="caption"
+        … 2 more rows #5395017ae1
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Confetti#yay when=false
 

@@ -23,7 +23,7 @@ newer data kept: 2
   Column#root
     Text#head text="# 💬 Caption Battle"
     Text#tip text="Pick who you are, write your caption, then pass the d…#570856f9d5 variant="caption"
-    List#list
+    List#list item={"view":"srow_b"}
       rows /sessions ×0
     Text#empty text="No games yet — start one below." variant="caption"
     Text#new text="## Start a new one"
@@ -53,7 +53,7 @@ newer data kept: 2
     TextField#p_cap label="Your caption (secret until the reveal)" value=""
     Button#p_send action=caption{} variant="primary"
       Text#p_send_t text="Submit caption"
-    List#p_ballot
+    List#p_ballot item={"title":"data"}
       rows /view/ballot ×0
     List#p_res
       rows /view/shown ×0
@@ -62,7 +62,7 @@ newer data kept: 2
     Chart#p_tally variant="columns" title="Votes this round" data=[]
     Chart#p_score variant="columns" title="Votes in all rounds" data=[]
     Text#h_h text="## History — every step is kept"
-    List#hist
+    List#hist item={"view":"hrow"}
       rows /view/s/accepted ×0
     Text#rej text="" variant="caption"
     Row#tools align="center"
@@ -77,13 +77,11 @@ newer data kept: 2
       Text#a_back_t text="‹ Back"
     Text#a_h text="## Write the prompts"
     Text#a_tip text="Each round draws one prompt from the seed, so a repla…#107ae65e74 variant="caption"
-    List#pl
+    List#pl item={"title":"text"}
       rows /prompts ×8
-        Row#prr align="center"
-          Text#prr_t text="Caption this: a cat in a boardroom, looking at the budget." weight=1
-          Button#prr_del action=delPrompt{"id":"1"} variant="danger"
-            Text#prr_del_t text="Remove"
-        … 7 more rows #c08573dcaf
+        item title=["Caption this: a cat in a boardroom, looking at the budget."]
+        … 7 more rows #51f0419b68
+      primary "Remove" action=delPrompt{"id":"1"}
     TextField#pr_text label="New prompt" value=""
     Button#pr_save action=savePrompt{} variant="primary"
       Text#pr_save_t text="Add prompt"

@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#bee2f39b36
     TextField#search label="Search" placeholder="Find jobs…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Brake pads**"
-              Text#r_meta text="Hard · 80 $" variant="caption"
-            Badge#r_tag text="Hard" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit job"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2ece7e7410
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Brake pads**"
+            Text#r_meta text="Hard · 80 $" variant="caption"
+          Badge#r_tag text="Hard" tone="accent"
+        … 2 more rows #43badc6e77
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Parts cost by Difficulty" data=[{"label":"Easy","value":20},{"label":"Medium","value"…#02dedb098a
     Confetti#yay when=false

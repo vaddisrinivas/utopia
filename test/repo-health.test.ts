@@ -125,7 +125,7 @@ describe("CI and release split", () => {
   const rel = read(".github/workflows/release.yml"), ci = read(".github/workflows/ci.yml");
   it("a release accepts a tag only for a commit whose CI run passed, and does not test again", () => {
     expect(rel).toMatch(/gh run list[^\n]*--workflow ci\.yml --commit "\$SHA"/);
-    expect(rel).not.toMatch(/npm (run )?(test|typecheck|lint|knip)|vitest|playwright|devices\.yml/);
+    expect(rel).not.toMatch(/npm (run )?(test|typecheck|lint|knip)|vitest|playwright|uses: \.\/\.github\/workflows\/devices\.yml/); // it checks the device run, never runs it
   });
   it("every release job builds the gated commit", () => {
     const jobs = (parse(rel) as { jobs: Record<string, { needs?: unknown; steps?: { uses?: string; with?: { ref?: string; path?: string } }[] }> }).jobs;
@@ -135,11 +135,13 @@ describe("CI and release split", () => {
     for (const kind of ["apk", "aab", "dmg", "site"]) expect(rel).toContain(`smoke-release.sh ${kind}`);
     expect(spawnSync("bash", ["scripts/smoke-release.sh"], { encoding: "utf8" }).status).toBe(2);
   });
-  it("CI shards the unit tests, runs the device matrix on pushes, and ends in one `ci` job that needs them all", () => {
+  it("CI shards the unit tests and ends in one `ci` job that needs them all; the device matrix runs nightly, and a release needs it green on the tagged commit", () => {
     expect(ci).toMatch(/vitest run --shard=/);
     const doc = parse(ci) as { jobs: Record<string, { needs?: string[]; if?: string }> };
-    expect(doc.jobs.devices.if).toContain("push");
-    expect(doc.jobs.ci.needs).toEqual(expect.arrayContaining(["static", "test", "web", "e2e", "devices", "pr"]));
+    expect(doc.jobs.devices).toBeUndefined();
+    expect(read(".github/workflows/devices.yml")).toMatch(/schedule:[\s\S]*workflow_dispatch:/);
+    expect(read(".github/workflows/release.yml")).toMatch(/--workflow devices\.yml --commit "\$SHA" --status success/);
+    expect(doc.jobs.ci.needs).toEqual(expect.arrayContaining(["static", "test", "web", "e2e", "pr"]));
     expect(doc.jobs.ci.if).toContain("always()");
   });
   it("the web app is built once per run and shared by artifact", () => {

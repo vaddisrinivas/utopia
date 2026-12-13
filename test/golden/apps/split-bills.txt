@@ -94,26 +94,25 @@ newer data kept: 2
     Row#stats align="center"
       Stat#st_total currency="EUR" label="Group spent" value=547.3
       Stat#st_mine currency="EUR" label="Your share" value=166.32
-    List#emptyL
+    List#emptyL item={"view":"empty_col"}
       rows /view/emptyOn ×0
-    List#dueL
+    List#dueL item={"view":"due_row"}
       rows /view/dueOn ×0
-    List#tripL
+    List#tripL item={"view":"trip_col"}
       rows /view/isTrip ×1
-        Card#trip_card
-          Column#trip_col
-            Text#trip_h text="✈️ Lisbon trip · Dec 8 to Dec 12"
-            Text#trip_s text="€547.30 spent in total · about €109.46 a day" variant="caption"
-            List#bud_l
-              rows /view/hasBudget ×1
-                Column#bud_col
-                  Progress#bud_p label="Trip budget" max=1200 value=547.3
-                  Text#bud_t text="€652.70 left of €1,200.00" variant="caption"
+        Column#trip_col
+          Text#trip_h text="✈️ Lisbon trip · Dec 8 to Dec 12"
+          Text#trip_s text="€547.30 spent in total · about €109.46 a day" variant="caption"
+          List#bud_l item={"view":"bud_col"}
+            rows /view/hasBudget ×1
+              Column#bud_col
+                Progress#bud_p label="Trip budget" max=1200 value=547.3
+                Text#bud_t text="€652.70 left of €1,200.00" variant="caption"
     Tabs#tabs tabs=["Balances","Expenses","Activity","Stats","Quick split"]
       tab 0:
         Column#t_bal
           Text#bal_h text="### Who owes whom"
-          List#bal_list
+          List#bal_list item={"view":"m_row"} tap=false
             rows /view/members ×4
               Row#m_row align="center"
                 Avatar#m_av name="Me" size=36
@@ -128,7 +127,7 @@ newer data kept: 2
           Button#b_settle2 action=settle_up{} variant="primary"
             Text#b_settle2_t text="⚖️ Settle up"
           Text#pay_h text="### Payments"
-          List#pay_list
+          List#pay_list item={"view":"pay_row"} tap=false
             rows /view/payments ×1
               Row#pay_row align="center"
                 Column#pay_col weight=1
@@ -142,24 +141,23 @@ newer data kept: 2
         Column#t_exp
           TextField#x_search label="Search" placeholder="Find an expense…" value=0 variant="shortText"
           ChoicePicker#x_cats @accessibility={"label":"Category"} direction="horizontal" displayStyle="chips" options=[{"label":"All","value":""},{"label":"🍽️ Food","value"…#975deac774 value="" variant="mutuallyExclusive"
-          List#x_list
+          List#x_list item={"view":"x_body"} tap=false
             rows /view/list ×7
-              Card#x_row
-                Row#x_body align="center"
-                  Text#x_ico text=∅
-                  Column#x_info weight=1
-                    Text#x_what text="**Surf lesson**"
-                    Text#x_meta text=∅ variant="caption"
-                    Text#x_you color=∅ text=∅ variant="caption"
-                  Text#x_amt text="**€90.00**"
-                  Button#x_open @accessibility={"label":"Open this expense"} action=open_x{"id":"e7"} variant="borderless"
-                    Icon#x_open_i name="chevron-right"
-              … 6 more rows #822d66a5b3
+              Row#x_body align="center"
+                Text#x_ico text=∅
+                Column#x_info weight=1
+                  Text#x_what text="**Surf lesson**"
+                  Text#x_meta text=∅ variant="caption"
+                  Text#x_you color=∅ text=∅ variant="caption"
+                Text#x_amt text="**€90.00**"
+                Button#x_open @accessibility={"label":"Open this expense"} action=open_x{"id":"e7"} variant="borderless"
+                  Icon#x_open_i name="chevron-right"
+              … 6 more rows #b90c66b63e
           Text#x_empty text="" variant="caption"
       tab 2:
         Column#t_act
           Text#a_h text="### Activity"
-          List#a_list
+          List#a_list item={"view":"a_row"}
             rows /view/feed ×2
               Row#a_row align="center"
                 Text#a_ico text="🧾"
@@ -228,7 +226,7 @@ newer data kept: 2
       TextField#amt label="Amount (USD)" value=0 variant="number" weight=1
     Text#cur_h text="**Currency**"
     ChoicePicker#cur @accessibility={"label":"Currency"} direction="horizontal" displayStyle="chips" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#2c2bf3f8dc value="USD" variant="mutuallyExclusive"
-    List#rateL
+    List#rateL item={"view":"rate_col"} tap=false
       rows /view/rateOn ×1
         Column#rate_col
           TextField#rate_f label="Rate: 1 USD = ? EUR" value=0 variant="number"
@@ -248,21 +246,18 @@ newer data kept: 2
         Text#mt_percent_t text="Percent"
       Button#mt_exact action=method{"m":"exact"} variant="borderless"
         Text#mt_exact_t text="Exact"
-    List#eqL
+    List#eqL item={"view":"eq_col"} tap=false
       rows /view/eqOn ×1
         Column#eq_col
           List#eq_list
             rows /draft/rows ×0
-          Row#eq_row align="center"
-            Button#eq_all action=rows_all{} variant="borderless"
-              Text#eq_all_t text="Everyone"
-            Button#eq_none action=rows_none{} variant="borderless"
-              Text#eq_none_t text="No one"
-    List#wL
+      action "Everyone" action=rows_all{}
+      action "No one" action=rows_none{}
+    List#wL item={"view":"w_col"} tap=false
       rows /view/wOn ×0
     Text#hint text="" variant="caption"
     TextField#note label="Note (optional)" value="" variant="longText"
-    List#photoL
+    List#photoL item={"view":"photo_col"}
       rows /view/photoOn ×0
     Button#b_photo action=photo{} variant="borderless"
       Text#b_photo_t text="🧾 Add or change the receipt photo"
@@ -290,7 +285,7 @@ newer data kept: 2
     List#photoL
       rows /view/xPhoto ×0
     Text#split_h text="### Who pays what"
-    List#sp_list
+    List#sp_list item={"view":"sp_row"}
       rows /view/xSplits ×51
         Row#sp_row align="center"
           Avatar#sp_av name="Me" size=28
@@ -298,7 +293,7 @@ newer data kept: 2
           Text#sp_amt text="**€60.00**"
         … 50 more rows #734c30bea7
     Text#com_h text="### Comments"
-    List#com_list
+    List#com_list item={"view":"com_row"} tap=false
       rows /view/xComments ×2
         Row#com_row align="center"
           Column#com_col weight=1
@@ -316,7 +311,7 @@ newer data kept: 2
         Text#b_edit_t text="Edit"
       Button#b_ask action=ask_delete{} variant="borderless"
         Text#b_ask_t text="Delete…"
-    List#confirm
+    List#confirm item={"view":"confirm_row"}
       rows /view/confirmOn ×0
 
 ## screen settle
@@ -328,7 +323,7 @@ newer data kept: 2
     Text#sub text="Lisbon trip · fewest payments" variant="caption"
     Card#hero
       Text#hero_t text="✅ Everyone is square. Nothing to pay."
-    List#plan_list
+    List#plan_list item={"view":"p_body"} tap=false
       rows /ui/plan ×0
     Text#plan_empty text="" variant="caption"
     Confetti#conf when=true
@@ -365,23 +360,21 @@ newer data kept: 2
       Button#b_done action=done{} variant="borderless"
         Text#b_done_t text="Done"
     Text#sub text="A group is a trip, a flat, a night out. Each has its …#506fd29bde variant="caption"
-    List#list
+    List#list item={"view":"g_body"} tap=false
       rows /view/groupChips ×3
-        Card#g_row
-          Row#g_body align="center"
-            Text#g_ico text="✈️"
-            Column#g_col weight=1
-              Text#g_name text="**Lisbon trip**"
-              Text#g_meta text="Trip · EUR · 4 people" variant="caption"
-            Button#g_open action=group_open{"v":"Lisbon trip"} variant="primary"
-              Text#g_open_t text="Open"
-            Button#g_edit @accessibility={"label":"Edit this group"} action=group_edit{"id":"g1"} variant="borderless"
-              Icon#g_edit_i name="edit"
-        … 2 more rows #608ad015d9
+        Row#g_body align="center"
+          Text#g_ico text="✈️"
+          Column#g_col weight=1
+            Text#g_name text="**Lisbon trip**"
+            Text#g_meta text="Trip · EUR · 4 people" variant="caption"
+          Button#g_edit @accessibility={"label":"Edit this group"} action=group_edit{"id":"g1"} variant="borderless"
+            Icon#g_edit_i name="edit"
+        … 2 more rows #9604485d44
+      primary "Open" action=group_open{"v":"Lisbon trip"}
     Button#b_new action=group_new{} variant="primary"
       Text#b_new_t text="+ New group"
     Text#arch_h text="" variant="caption"
-    List#arch_list
+    List#arch_list item={"view":"ar_row"}
       rows /view/archived ×0
 
 ## screen group
@@ -401,10 +394,10 @@ newer data kept: 2
     ChoicePicker#kind @accessibility={"label":"Kind"} direction="horizontal" displayStyle="chips" options=[{"label":"Friends","value":"Friends"},{"label":"Home"…#f83c0e76a0 value="Friends" variant="mutuallyExclusive"
     Text#cur_h text="**Currency of the group**"
     ChoicePicker#cur @accessibility={"label":"Currency"} direction="horizontal" displayStyle="chips" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#2c2bf3f8dc value="USD" variant="mutuallyExclusive"
-    List#tripL
+    List#tripL item={"view":"trip_col"} tap=false
       rows /view/gTrip ×0
     Text#mem_h text="### People"
-    List#mem_list
+    List#mem_list item={"view":"mem_item"} tap=false
       rows /gdraft/members ×0
     Row#mem_row align="center"
       TextField#mem_f label="Add a person" placeholder="Name" value="" variant="shortText" weight=1
@@ -414,7 +407,7 @@ newer data kept: 2
     Row#row align="center"
       Button#b_save action=group_save{} variant="primary"
         Text#b_save_t text="Save group"
-    List#danger
+    List#danger item={"view":"danger_col"}
       rows /view/gEditOn ×0
 
 ## actions

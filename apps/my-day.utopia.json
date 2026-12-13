@@ -7016,11 +7016,6 @@
       "align": "center"
      },
      {
-      "id": "car33",
-      "component": "Card",
-      "child": "row32"
-     },
-     {
       "id": "tex34",
       "component": "Text",
       "text": "Move all to today"
@@ -7063,9 +7058,12 @@
       "id": "lis38",
       "component": "List",
       "children": {
-       "componentId": "car33",
        "path": "/view/overdue"
-      }
+      },
+      "item": {
+       "view": "row32"
+      },
+      "tap": false
      },
      {
       "id": "tex39",
@@ -7090,10 +7088,13 @@
       "id": "lis41",
       "component": "List",
       "children": {
-       "componentId": "car33",
        "path": "/view/focus"
       },
-      "empty": "Star up to three tasks to keep them here, all day."
+      "empty": "Star up to three tasks to keep them here, all day.",
+      "item": {
+       "view": "row32"
+      },
+      "tap": false
      },
      {
       "id": "tex42",
@@ -7144,10 +7145,13 @@
       "id": "lis46",
       "component": "List",
       "children": {
-       "componentId": "car33",
        "path": "/view/today"
       },
-      "empty": "A clear day. Add a task above, or pick one from Inbox or Upcoming."
+      "empty": "A clear day. Add a task above, or pick one from Inbox or Upcoming.",
+      "item": {
+       "view": "row32"
+      },
+      "tap": false
      },
      {
       "id": "gly47",
@@ -7223,10 +7227,13 @@
       "id": "lis53",
       "component": "List",
       "children": {
-       "componentId": "row50",
        "path": "/view/doneToday"
       },
-      "empty": "Tick a task and it lands here."
+      "empty": "Tick a task and it lands here.",
+      "item": {
+       "view": "row50"
+      },
+      "tap": false
      },
      {
       "id": "tex54",
@@ -7405,41 +7412,29 @@
       "weight": 1
      },
      {
-      "id": "tex75",
-      "component": "Text",
-      "text": "Undo"
-     },
-     {
-      "id": "but76",
-      "component": "Button",
-      "child": "tex75",
-      "action": {
-       "event": {
-        "name": "undo"
-       }
-      },
-      "variant": "primary"
-     },
-     {
       "id": "row77",
       "component": "Row",
       "children": [
-       "tex74",
-       "but76"
+       "tex74"
       ],
       "align": "center"
-     },
-     {
-      "id": "car78",
-      "component": "Card",
-      "child": "row77"
      },
      {
       "id": "lis79",
       "component": "List",
       "children": {
-       "componentId": "car78",
        "path": "/view/ifLast"
+      },
+      "item": {
+       "view": "row77"
+      },
+      "primary": {
+       "label": "Undo",
+       "action": {
+        "event": {
+         "name": "undo"
+        }
+       }
       }
      },
      {
@@ -9191,131 +9186,11 @@
       "align": "center"
      },
      {
-      "id": "tex25",
-      "component": "Text",
-      "text": "Today"
-     },
-     {
-      "id": "but26",
-      "component": "Button",
-      "child": "tex25",
-      "action": {
-       "event": {
-        "name": "triage",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "due": {
-          "@call": "today",
-          "args": {}
-         },
-         "someday": false
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Move ${title} to today"
-        }
-       }
-      }
-     },
-     {
-      "id": "tex27",
-      "component": "Text",
-      "text": "Tomorrow"
-     },
-     {
-      "id": "but28",
-      "component": "Button",
-      "child": "tex27",
-      "action": {
-       "event": {
-        "name": "triage",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "due": {
-          "@call": "addDays",
-          "args": {
-           "date": {
-            "@call": "today",
-            "args": {}
-           },
-           "days": 1
-          }
-         },
-         "someday": false
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Move ${title} to tomorrow"
-        }
-       }
-      }
-     },
-     {
-      "id": "tex29",
-      "component": "Text",
-      "text": "Someday"
-     },
-     {
-      "id": "but30",
-      "component": "Button",
-      "child": "tex29",
-      "action": {
-       "event": {
-        "name": "triage",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "due": "",
-         "someday": true
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Move ${title} to someday"
-        }
-       }
-      }
-     },
-     {
-      "id": "row31",
-      "component": "Row",
-      "children": [
-       "but26",
-       "but28",
-       "but30"
-      ]
-     },
-     {
       "id": "col32",
       "component": "Column",
       "children": [
-       "row24",
-       "row31"
+       "row24"
       ]
-     },
-     {
-      "id": "car33",
-      "component": "Card",
-      "child": "col32"
      },
      {
       "id": "gly34",
@@ -9673,11 +9548,6 @@
       "align": "center"
      },
      {
-      "id": "car44",
-      "component": "Card",
-      "child": "row43"
-     },
-     {
       "id": "tex45",
       "component": "Text",
       "text": {
@@ -9700,10 +9570,72 @@
       "id": "lis47",
       "component": "List",
       "children": {
-       "componentId": "car33",
        "path": "/view/inbox"
       },
-      "empty": "Inbox zero. New ideas land here until you give them a day."
+      "empty": "Inbox zero. New ideas land here until you give them a day.",
+      "item": {
+       "view": "col32"
+      },
+      "actions": [
+       {
+        "label": "Today",
+        "action": {
+         "event": {
+          "name": "triage",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "due": {
+            "@call": "today",
+            "args": {}
+           },
+           "someday": false
+          }
+         }
+        }
+       },
+       {
+        "label": "Tomorrow",
+        "action": {
+         "event": {
+          "name": "triage",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "due": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": 1
+            }
+           },
+           "someday": false
+          }
+         }
+        }
+       },
+       {
+        "label": "Someday",
+        "action": {
+         "event": {
+          "name": "triage",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "due": "",
+           "someday": true
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "tex48",
@@ -9728,10 +9660,13 @@
       "id": "lis50",
       "component": "List",
       "children": {
-       "componentId": "car44",
        "path": "/view/someday"
       },
-      "empty": "Park ideas you might do later. Review them each month."
+      "empty": "Park ideas you might do later. Review them each month.",
+      "item": {
+       "view": "row43"
+      },
+      "tap": false
      },
      {
       "id": "root",
@@ -10208,11 +10143,6 @@
       "align": "center"
      },
      {
-      "id": "car19",
-      "component": "Card",
-      "child": "row18"
-     },
-     {
       "id": "tex20",
       "component": "Text",
       "text": {
@@ -10226,9 +10156,12 @@
       "id": "lis21",
       "component": "List",
       "children": {
-       "componentId": "car19",
        "path": "tasks"
-      }
+      },
+      "item": {
+       "view": "row18"
+      },
+      "tap": false
      },
      {
       "id": "col22",
@@ -10242,10 +10175,12 @@
       "id": "lis23",
       "component": "List",
       "children": {
-       "componentId": "col22",
        "path": "/view/weekShown"
       },
-      "empty": "Nothing planned for the next seven days. Tap + Task to add one."
+      "empty": "Nothing planned for the next seven days. Tap + Task to add one.",
+      "item": {
+       "view": "col22"
+      }
      },
      {
       "id": "tex24",
@@ -10270,10 +10205,13 @@
       "id": "lis26",
       "component": "List",
       "children": {
-       "componentId": "car19",
        "path": "/view/later"
       },
-      "empty": "Nothing beyond next week yet."
+      "empty": "Nothing beyond next week yet.",
+      "item": {
+       "view": "row18"
+      },
+      "tap": false
      },
      {
       "id": "cal27",
@@ -10645,18 +10583,16 @@
       "align": "center"
      },
      {
-      "id": "car38",
-      "component": "Card",
-      "child": "row37"
-     },
-     {
       "id": "lis39",
       "component": "List",
       "children": {
-       "componentId": "car38",
        "path": "/view/day"
       },
-      "empty": "Pick a day to see what is due."
+      "empty": "Pick a day to see what is due.",
+      "item": {
+       "view": "row37"
+      },
+      "tap": false
      },
      {
       "id": "tex40",
@@ -11002,35 +10938,6 @@
       "variant": "caption"
      },
      {
-      "id": "tex19",
-      "component": "Text",
-      "text": "⏱ Schedule"
-     },
-     {
-      "id": "but20",
-      "component": "Button",
-      "child": "tex19",
-      "action": {
-       "event": {
-        "name": "auto",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Schedule ${title} in the first free slot"
-        }
-       }
-      }
-     },
-     {
       "id": "tex21",
       "component": "Text",
       "text": "Open"
@@ -11072,24 +10979,35 @@
       "id": "row24",
       "component": "Row",
       "children": [
-       "col23",
-       "but20"
+       "col23"
       ],
       "align": "center"
-     },
-     {
-      "id": "car25",
-      "component": "Card",
-      "child": "row24"
      },
      {
       "id": "lis26",
       "component": "List",
       "children": {
-       "componentId": "car25",
        "path": "/view/backlog"
       },
-      "empty": "Nothing waiting. Everything due today has a time."
+      "empty": "Nothing waiting. Everything due today has a time.",
+      "item": {
+       "view": "row24"
+      },
+      "actions": [
+       {
+        "label": "⏱ Schedule",
+        "action": {
+         "event": {
+          "name": "auto",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "tex27",
@@ -11815,18 +11733,16 @@
       "align": "center"
      },
      {
-      "id": "car36",
-      "component": "Card",
-      "child": "row35"
-     },
-     {
       "id": "lis37",
       "component": "List",
       "children": {
-       "componentId": "car36",
        "path": "/view/list"
       },
-      "empty": "Nothing matches. Clear the filters, or add a task."
+      "empty": "Nothing matches. Clear the filters, or add a task.",
+      "item": {
+       "view": "row35"
+      },
+      "tap": false
      },
      {
       "id": "tex38",
@@ -11924,40 +11840,28 @@
       }
      },
      {
-      "id": "tex50",
-      "component": "Text",
-      "text": "Bring them in"
-     },
-     {
-      "id": "but51",
-      "component": "Button",
-      "child": "tex50",
-      "action": {
-       "event": {
-        "name": "import_old"
-       }
-      },
-      "variant": "primary"
-     },
-     {
       "id": "col52",
       "component": "Column",
       "children": [
-       "tex49",
-       "but51"
+       "tex49"
       ]
-     },
-     {
-      "id": "car53",
-      "component": "Card",
-      "child": "col52"
      },
      {
       "id": "lis54",
       "component": "List",
       "children": {
-       "componentId": "car53",
        "path": "/view/ifOld"
+      },
+      "item": {
+       "view": "col52"
+      },
+      "primary": {
+       "label": "Bring them in",
+       "action": {
+        "event": {
+         "name": "import_old"
+        }
+       }
       }
      },
      {
@@ -12286,10 +12190,13 @@
       "id": "lis19",
       "component": "List",
       "children": {
-       "componentId": "row18",
        "path": "/view/doneList"
       },
-      "empty": "Finished tasks collect here."
+      "empty": "Finished tasks collect here.",
+      "item": {
+       "view": "row18"
+      },
+      "tap": false
      },
      {
       "id": "tex20",
@@ -12856,10 +12763,13 @@
       "id": "lis36",
       "component": "List",
       "children": {
-       "componentId": "row35",
        "path": "/view/steps"
       },
-      "empty": "Break it into small steps."
+      "empty": "Break it into small steps.",
+      "item": {
+       "view": "row35"
+      },
+      "tap": false
      },
      {
       "id": "tex37",
@@ -12872,26 +12782,10 @@
       "weight": 1
      },
      {
-      "id": "tex38",
-      "component": "Text",
-      "text": "Add"
-     },
-     {
-      "id": "but39",
-      "component": "Button",
-      "child": "tex38",
-      "action": {
-       "event": {
-        "name": "step_add"
-       }
-      }
-     },
-     {
       "id": "row40",
       "component": "Row",
       "children": [
-       "tex37",
-       "but39"
+       "tex37"
       ],
       "align": "end"
      },
@@ -12905,17 +12799,23 @@
       ]
      },
      {
-      "id": "car42",
-      "component": "Card",
-      "child": "col41"
-     },
-     {
       "id": "lis43",
       "component": "List",
       "children": {
-       "componentId": "car42",
        "path": "/view/ifEditing"
-      }
+      },
+      "item": {
+       "view": "col41"
+      },
+      "primary": {
+       "label": "Add",
+       "action": {
+        "event": {
+         "name": "step_add"
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "tex44",

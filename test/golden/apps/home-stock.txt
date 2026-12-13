@@ -33,28 +33,23 @@ newer data kept: 2
     TextField#q label="Search" variant="shortText" value="" placeholder="batteries"
     ChoicePicker#room label="Room" displayStyle="chips" variant="mutuallyExclusive" value="" options=[{"label":"All","value":""},{"label":"Kitchen","value"…#644ae5c13a
     Text#all_h text="### Everything"
-    List#all
+    List#all item={"view":"all_row"}
       rows /view/list ×8
-        Card#all_r
-          Row#all_row align="center"
-            Avatar#all_img name="AA batteries" url="" size=40
-            Column#all_txt weight=1
-              Text#all_n text="**AA batteries**"
-              Badge#all_m text="Garage" tone="muted"
-            Text#all_q text="### ×12"
-            Button#all_u action=use{"id":"s4","name":"AA batteries","qty":12} variant="borderless" @accessibility={"label":"Use one"}
-              Text#all_u_t text="−"
-            Button#all_p action=more{"id":"s4","qty":12} variant="borderless" @accessibility={"label":"Add one"}
-              Text#all_p_t text="+"
-        … 7 more rows #171caf869e
+        Row#all_row align="center"
+          Avatar#all_img name="AA batteries" url="" size=40
+          Column#all_txt weight=1
+            Text#all_n text="**AA batteries**"
+            Badge#all_m text="Garage" tone="muted"
+          Text#all_q text="### ×12"
+        … 7 more rows #2e2059764e
+      action "−" action=use{"id":"s4","name":"AA batteries","qty":12}
+      action "+" action=more{"id":"s4","qty":12}
     Plot#rooms variant="donut" title="Units by room" data=[{"label":"Pantry","value":10},{"label":"Kitchen","val…#fb1d2414bc labelKey="label" valueKey="value"
     Text#shop_h text="### Used up → buy again"
-    List#shop
+    List#shop item={"title":"name"}
       rows /shop ×1
-        Row#sh align="center"
-          Text#sh_t text="Coffee beans" weight=1
-          Button#sh_b action=bought{"id":"b0"} variant="borderless"
-            Text#sh_b_t text="Bought"
+        item title=["Coffee beans"]
+      action "Bought" action=bought{"id":"b0"}
     Row#shop_acts
       Button#b_share action=share{}
         Text#b_share_t text="Share shopping list"

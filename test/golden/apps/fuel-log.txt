@@ -75,20 +75,19 @@ newer data kept: 2
             CheckBox#full_only label="Full tanks only" value=false weight=1
             Button#clear action=clear_filters{} variant="borderless"
               Text#clear_t text="Clear"
-          List#list
+          List#list item={"view":"f_body"} tap=false
             rows /view/list ×4
-              Card#frow
-                Row#f_body align="center"
-                  Column#f_info weight=1
-                    Text#f_title text="**Sainsbury's** · partial"
-                    Text#f_meta text="2026-12-05 · 65210 km · Family car" variant="caption"
-                    Text#f_notes text="Top-up only." variant="caption"
-                  Column#f_nums
-                    Text#f_litres text="12 L · 19.32"
-                    Text#f_eco text="7.06 L/100km" variant="caption"
-                  Button#f_edit variant="borderless" action=edit{"id":"f5"} @accessibility={"label":"Edit fill-up"}
-                    Icon#f_edit_i name="edit"
-              … 3 more rows #03c164f59c
+              Row#f_body align="center"
+                Column#f_info weight=1
+                  Text#f_title text="**Sainsbury's** · partial"
+                  Text#f_meta text="2026-12-05 · 65210 km · Family car" variant="caption"
+                  Text#f_notes text="Top-up only." variant="caption"
+                Column#f_nums
+                  Text#f_litres text="12 L · 19.32"
+                  Text#f_eco text="7.06 L/100km" variant="caption"
+                Button#f_edit variant="borderless" action=edit{"id":"f5"} @accessibility={"label":"Edit fill-up"}
+                  Icon#f_edit_i name="edit"
+              … 3 more rows #33524f579b
           Text#empty text="" variant="caption"
       tab 1:
         Column#t_svc
@@ -105,18 +104,17 @@ newer data kept: 2
                 rows /view/dueKm ×1
                   Text#krow text="🛣 Tyre rotation at 65500 km · Family car" variant="caption"
               Text#due_none text="" variant="caption"
-          List#slist
+          List#slist item={"view":"s_body"} tap=false
             rows /view/services ×2
-              Card#srow
-                Row#s_body align="center"
-                  Column#s_info weight=1
-                    Text#s_title text="**Tyre rotation**"
-                    Text#s_meta text="2026-11-02 · 64000 km · Family car" variant="caption"
-                    Text#s_next text="Next:  65500 km" variant="caption"
-                  Text#s_cost text="35"
-                  Button#s_edit variant="borderless" action=sedit{"id":"sv2"} @accessibility={"label":"Edit service"}
-                    Icon#s_edit_i name="edit"
-              … 1 more rows #9e1031d647
+              Row#s_body align="center"
+                Column#s_info weight=1
+                  Text#s_title text="**Tyre rotation**"
+                  Text#s_meta text="2026-11-02 · 64000 km · Family car" variant="caption"
+                  Text#s_next text="Next:  65500 km" variant="caption"
+                Text#s_cost text="35"
+                Button#s_edit variant="borderless" action=sedit{"id":"sv2"} @accessibility={"label":"Edit service"}
+                  Icon#s_edit_i name="edit"
+              … 1 more rows #f050117bc9
           Text#sempty text="" variant="caption"
           Button#simport action=import_services{} variant="borderless"
             Text#simport_t text="Import services from Car Care"
@@ -234,14 +232,13 @@ newer data kept: 2
   Column#root
     Text#title text="## Garage"
     Text#tip text="Vehicles you log for, and how economy is shown." variant="caption"
-    List#vlist
+    List#vlist item={"view":"v_body"} tap=false
       rows /vehicles ×2
-        Card#vrow
-          Row#v_body align="center"
-            Text#v_name text="Family car" weight=1
-            Button#v_del variant="borderless" action=vdel{"id":"v1"} @accessibility={"label":"Remove vehicle"}
-              Icon#v_del_i name="delete"
-        … 1 more rows #bc7639ee5c
+        Row#v_body align="center"
+          Text#v_name text="Family car" weight=1
+          Button#v_del variant="borderless" action=vdel{"id":"v1"} @accessibility={"label":"Remove vehicle"}
+            Icon#v_del_i name="delete"
+        … 1 more rows #f4fd0e9714
     Text#vempty text="" variant="caption"
     TextField#vnew label="New vehicle" placeholder="e.g. Family car" value=""
     Button#vadd action=vadd{}

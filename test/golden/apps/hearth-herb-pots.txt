@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 watered"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sun","value":"Su…#72784d0484
     TextField#search label="Search" placeholder="Find herbs…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Basil"
-            Column#r_info weight=1
-              Text#r_title text="**Basil**"
-              Text#r_meta text="Sun" variant="caption"
-            Badge#r_tag text="Sun" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit herb"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6a13ec8dc9
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Basil"
+          Column#r_info weight=1
+            Text#r_title text="**Basil**"
+            Text#r_meta text="Sun" variant="caption"
+          Badge#r_tag text="Sun" tone="accent"
+        … 2 more rows #25587461ac
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Light" data=[{"label":"Sun","value":2},{"label":"Bright","value":1}]
     Confetti#yay when=false

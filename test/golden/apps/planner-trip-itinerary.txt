@@ -57,20 +57,19 @@ newer data kept: 2
         Text#day_note text="Showing every day. Tap a day to see just that one." variant="caption"
     ChoicePicker#kind displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Flight","value":…#3206a98283
     TextField#search label="Search" placeholder="Find stops, bookings…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×7
-        Card#row
-          Row#r_body align="center"
-            Glyph#r_icon name="mdi:airplane" size=22 @accessibility={"label":"Flight"}
-            Column#r_info weight=1
-              Text#r_title text="**Flight to Lisbon**"
-              Text#r_meta text="Sun Dec 20 · 08:30 · $320" variant="caption"
-              Text#r_ref text="AB123 · seat 14C" variant="caption"
-            Button#r_book action=book{"id":"s1","v":true} variant="borderless" @accessibility={"label":"Booked; tap to mark not booked"}
-              Text#r_book_t text="✓ Booked"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit stop"}
-              Glyph#r_edit_i name="mdi:pencil-outline" size=20
-        … 6 more rows #2667ea9059
+        Row#r_body align="center"
+          Glyph#r_icon name="mdi:airplane" size=22 @accessibility={"label":"Flight"}
+          Column#r_info weight=1
+            Text#r_title text="**Flight to Lisbon**"
+            Text#r_meta text="Sun Dec 20 · 08:30 · $320" variant="caption"
+            Text#r_ref text="AB123 · seat 14C" variant="caption"
+          Button#r_book action=book{"id":"s1","v":true} variant="borderless" @accessibility={"label":"Booked; tap to mark not booked"}
+            Text#r_book_t text="✓ Booked"
+          Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit stop"}
+            Glyph#r_edit_i name="mdi:pencil-outline" size=20
+        … 6 more rows #80e118a5de
     Text#empty text="" variant="caption"
     Row#ai_row align="center" justify="spaceBetween"
       Button#ai_plan action=plan_ai{}

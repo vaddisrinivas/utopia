@@ -22,7 +22,7 @@ newer data kept: 2
   Column#root
     Text#head text="# 🕵️ Who Took the Cake"
     Text#tip text="Take turns choosing. Clues you collect unlock questions later on." variant="caption"
-    List#list
+    List#list item={"view":"srow_b"}
       rows /sessions ×0
     Text#empty text="No stories yet — start one below." variant="caption"
     Text#new text="## Start a new one"
@@ -55,7 +55,7 @@ newer data kept: 2
         … 2 more rows #5aa9aa7e67
     Text#end text=""
     Text#h_h text="## History — every step is kept"
-    List#hist
+    List#hist item={"view":"hrow"}
       rows /view/s/accepted ×0
     Text#rej text="" variant="caption"
     Row#tools align="center"
@@ -70,18 +70,15 @@ newer data kept: 2
       Text#a_back_t text="‹ Back"
     Text#a_h text="## Write the story"
     Text#a_tip text="Scenes hold the text; choices lead from one scene to …#760665a53f variant="caption"
-    List#scenes
+    List#scenes item={"view":"sc_b"}
       rows /scenes ×7
-        Card#sc
-          Row#sc_b align="center"
-            Column#sc_i weight=1
-              Text#sc_n text="**m1** The empty plate"
-              Text#sc_t text="The birthday cake is gone. Three people were in the k…#64c3f9d324 variant="caption"
-            Button#sc_edit action=editScene{"id":"m1"} variant="borderless"
-              Text#sc_edit_t text="Edit"
-            Button#sc_del action=delScene{"id":"m1"} variant="danger"
-              Text#sc_del_t text="Remove"
-        … 6 more rows #7764698d41
+        Row#sc_b align="center"
+          Column#sc_i weight=1
+            Text#sc_n text="**m1** The empty plate"
+            Text#sc_t text="The birthday cake is gone. Three people were in the k…#64c3f9d324 variant="caption"
+        … 6 more rows #3e5263d897
+      primary "Remove" action=delScene{"id":"m1"}
+      action "Edit" action=editScene{"id":"m1"}
     Text#sc_h text="### Scene"
     TextField#sc_title label="Title" value=∅
     TextField#sc_text label="What happens" value=∅ variant="longText"
@@ -97,13 +94,12 @@ newer data kept: 2
     TextField#ch_needs label="Only if the reader holds flag(s) (optional, comma between)" value=∅
     Button#ch_save action=saveChoice{} variant="primary"
       Text#ch_save_t text="Add choice"
-    List#chs
+    List#chs item={"view":"chr"}
       rows /choices ×12
         Row#chr align="center"
           Text#chr_t text="m1 → m2: Question Dana" variant="caption" weight=1
-          Button#chr_del action=delChoice{"id":"m1-1"} variant="danger"
-            Text#chr_del_t text="Remove"
-        … 11 more rows #3f6bd7f656
+        … 11 more rows #fe1205b4a1
+      primary "Remove" action=delChoice{"id":"m1-1"}
 
 ## actions
 branch button={} toast=["Branched: the first session is untouched"]

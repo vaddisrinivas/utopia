@@ -1577,14 +1577,26 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "r_body",
@@ -1592,8 +1604,7 @@
       "children": [
        "r_av",
        "r_info",
-       "r_tag",
-       "r_open"
+       "r_tag"
       ],
       "align": "center"
      },
@@ -1642,30 +1653,6 @@
        "@path": "tag"
       },
       "tone": "accent"
-     },
-     {
-      "id": "r_open",
-      "component": "Button",
-      "child": "r_open_t",
-      "action": {
-       "event": {
-        "name": "open",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Open card"
-      }
-     },
-     {
-      "id": "r_open_t",
-      "component": "Text",
-      "text": "Open"
      },
      {
       "id": "empty",
@@ -1789,17 +1776,45 @@
       "id": "due_list",
       "component": "List",
       "children": {
-       "componentId": "d_row",
        "path": "/view/due"
-      }
+      },
+      "item": {
+       "view": "d_row"
+      },
+      "actions": [
+       {
+        "label": "+1 wk",
+        "action": {
+         "event": {
+          "name": "snooze",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "d_row",
       "component": "Row",
       "children": [
-       "d_info",
-       "d_snooze",
-       "d_open"
+       "d_info"
       ],
       "align": "center"
      },
@@ -1832,59 +1847,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "d_snooze",
-      "component": "Button",
-      "child": "d_snooze_t",
-      "action": {
-       "event": {
-        "name": "snooze",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Snooze a week"
-      }
-     },
-     {
-      "id": "d_snooze_t",
-      "component": "Text",
-      "text": "+1 wk"
-     },
-     {
-      "id": "d_open",
-      "component": "Button",
-      "child": "d_open_t",
-      "action": {
-       "event": {
-        "name": "open",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Open ${name}"
-        }
-       }
-      }
-     },
-     {
-      "id": "d_open_t",
-      "component": "Text",
-      "text": "Open"
      },
      {
       "id": "due_empty",
@@ -2835,9 +2797,12 @@
       "id": "hist",
       "component": "List",
       "children": {
-       "componentId": "h_row",
        "path": "/view/log"
-      }
+      },
+      "item": {
+       "view": "h_row"
+      },
+      "tap": false
      },
      {
       "id": "h_row",

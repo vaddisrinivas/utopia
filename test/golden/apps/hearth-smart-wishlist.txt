@@ -29,20 +29,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 bought"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#5053ac8e3e
     TextField#search label="Search" placeholder="Find gadgets…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Smart plug"
-            Column#r_info weight=1
-              Text#r_title text="**Smart plug**"
-              Text#r_meta text="15 $ · Med" variant="caption"
-            Badge#r_tag text="Med" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit gadget"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #63a455207b
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Smart plug"
+          Column#r_info weight=1
+            Text#r_title text="**Smart plug**"
+            Text#r_meta text="15 $ · Med" variant="caption"
+          Badge#r_tag text="Med" tone="accent"
+        … 2 more rows #05443cc2bd
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Price by Priority" data=[{"label":"High","value":90},{"label":"Med","value":15…#f0d1af4cef
     Confetti#yay when=false

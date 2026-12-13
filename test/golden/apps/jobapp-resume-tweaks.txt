@@ -27,17 +27,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pending","value"…#039e90d6ba
     TextField#search label="Search" placeholder="Find versions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Engineer**"
-              Text#r_meta text="v4 · Dec 3 · No reply" variant="caption"
-            Badge#r_tag text="No reply" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit version"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #125e83c18a
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Engineer**"
+            Text#r_meta text="v4 · Dec 3 · No reply" variant="caption"
+          Badge#r_tag text="No reply" tone="accent"
+        … 2 more rows #b4661b9ea9
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Result" data=[{"label":"Callback","value":1},{"label":"Pending","va…#2609775d44
     Heatmap#heat title="Versions by day" data=[{"id":"s1","result":"Callback","role":"Designer","sen…#972c941967 dateKey="sent" weeks=12

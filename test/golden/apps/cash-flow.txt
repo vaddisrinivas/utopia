@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"In","value":"In"…#e74ff7465f
     TextField#search label="Search" placeholder="Find entries…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Payroll**"
-              Text#r_meta text="3200 $ · Out · Dec 15" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6b7ee0b22c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Payroll**"
+            Text#r_meta text="3200 $ · Out · Dec 15" variant="caption"
+        … 2 more rows #dd5aade9b3
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Amount by Direction" data=[{"label":"In","value":2400},{"label":"Out","value":4050}]
 

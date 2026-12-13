@@ -25,17 +25,15 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Midwife","value"…#5c13664205
     TextField#search label="Search" placeholder="Find appointments…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**12-week scan**"
-              Text#r_meta text="Dec 9 · Scan" variant="caption"
-            Badge#r_tag text="Scan" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit appointment"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #fed3384368
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**12-week scan**"
+            Text#r_meta text="Dec 9 · Scan" variant="caption"
+          Badge#r_tag text="Scan" tone="accent"
+        … 2 more rows #1247c4252e
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Scan","value":1},{"label":"Midwife","value"…#780c2435b5
     Calendar#cal data=[{"date":"2026-12-09","id":"s1","kind":"Scan","name":"…#b6d1014a47 dateKey="date" value=""

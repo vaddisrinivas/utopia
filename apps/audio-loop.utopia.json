@@ -1586,41 +1586,11 @@
       "weight": 1
      },
      {
-      "id": "s_del_t",
-      "component": "Text",
-      "text": "✕"
-     },
-     {
-      "id": "s_del",
-      "component": "Button",
-      "child": "s_del_t",
-      "action": {
-       "event": {
-        "name": "dropSound",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "on": {
-          "@path": "on"
-         },
-         "times": {
-          "@path": "times"
-         },
-         "uri": {
-          "@path": "uri"
-         }
-        }
-       }
-      }
-     },
-     {
       "id": "s_top",
       "component": "Row",
       "children": [
        "s_sel",
-       "s_name_wrap",
-       "s_del"
+       "s_name_wrap"
       ],
       "align": "center"
      },
@@ -1629,35 +1599,6 @@
       "component": "Text",
       "text": "Plays",
       "variant": "caption"
-     },
-     {
-      "id": "s_less_t",
-      "component": "Text",
-      "text": "−"
-     },
-     {
-      "id": "s_less",
-      "component": "Button",
-      "child": "s_less_t",
-      "action": {
-       "event": {
-        "name": "less",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "on": {
-          "@path": "on"
-         },
-         "times": {
-          "@path": "times"
-         },
-         "uri": {
-          "@path": "uri"
-         }
-        }
-       }
-      }
      },
      {
       "id": "s_times",
@@ -1670,109 +1611,11 @@
       }
      },
      {
-      "id": "s_more_t",
-      "component": "Text",
-      "text": "+"
-     },
-     {
-      "id": "s_more",
-      "component": "Button",
-      "child": "s_more_t",
-      "action": {
-       "event": {
-        "name": "more",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "on": {
-          "@path": "on"
-         },
-         "times": {
-          "@path": "times"
-         },
-         "uri": {
-          "@path": "uri"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "s_gap",
-      "component": "Column",
-      "children": [],
-      "weight": 1
-     },
-     {
-      "id": "s_up_t",
-      "component": "Text",
-      "text": "↑"
-     },
-     {
-      "id": "s_up",
-      "component": "Button",
-      "child": "s_up_t",
-      "action": {
-       "event": {
-        "name": "up",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "on": {
-          "@path": "on"
-         },
-         "times": {
-          "@path": "times"
-         },
-         "uri": {
-          "@path": "uri"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "s_down_t",
-      "component": "Text",
-      "text": "↓"
-     },
-     {
-      "id": "s_down",
-      "component": "Button",
-      "child": "s_down_t",
-      "action": {
-       "event": {
-        "name": "down",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "on": {
-          "@path": "on"
-         },
-         "times": {
-          "@path": "times"
-         },
-         "uri": {
-          "@path": "uri"
-         }
-        }
-       }
-      }
-     },
-     {
       "id": "s_bottom",
       "component": "Row",
       "children": [
        "s_plays",
-       "s_less",
-       "s_times",
-       "s_more",
-       "s_gap",
-       "s_up",
-       "s_down"
+       "s_times"
       ],
       "align": "center"
      },
@@ -1785,17 +1628,127 @@
       ]
      },
      {
-      "id": "s_card",
-      "component": "Card",
-      "child": "s_row"
-     },
-     {
       "id": "s_list",
       "component": "List",
       "children": {
-       "componentId": "s_card",
        "path": "/sounds"
-      }
+      },
+      "item": {
+       "view": "s_row"
+      },
+      "primary": {
+       "label": "✕",
+       "action": {
+        "event": {
+         "name": "dropSound",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "on": {
+           "@path": "on"
+          },
+          "times": {
+           "@path": "times"
+          },
+          "uri": {
+           "@path": "uri"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "−",
+        "action": {
+         "event": {
+          "name": "less",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "on": {
+            "@path": "on"
+           },
+           "times": {
+            "@path": "times"
+           },
+           "uri": {
+            "@path": "uri"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "+",
+        "action": {
+         "event": {
+          "name": "more",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "on": {
+            "@path": "on"
+           },
+           "times": {
+            "@path": "times"
+           },
+           "uri": {
+            "@path": "uri"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "↑",
+        "action": {
+         "event": {
+          "name": "up",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "on": {
+            "@path": "on"
+           },
+           "times": {
+            "@path": "times"
+           },
+           "uri": {
+            "@path": "uri"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "↓",
+        "action": {
+         "event": {
+          "name": "down",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "on": {
+            "@path": "on"
+           },
+           "times": {
+            "@path": "times"
+           },
+           "uri": {
+            "@path": "uri"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "s_note",
@@ -2313,89 +2266,71 @@
       "weight": 1
      },
      {
-      "id": "h_again_t",
-      "component": "Text",
-      "text": "▶ Again"
-     },
-     {
-      "id": "h_again",
-      "component": "Button",
-      "child": "h_again_t",
-      "action": {
-       "event": {
-        "name": "again",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "name": {
-          "@path": "name"
-         },
-         "queue": {
-          "@path": "queue"
-         },
-         "yt": {
-          "@path": "yt"
-         },
-         "rounds": {
-          "@path": "rounds"
-         },
-         "for": {
-          "@path": "for"
-         },
-         "until": {
-          "@path": "until"
-         },
-         "how": {
-          "@path": "how"
-         }
-        }
-       }
-      },
-      "variant": "primary"
-     },
-     {
-      "id": "h_del_t",
-      "component": "Text",
-      "text": "✕"
-     },
-     {
-      "id": "h_del",
-      "component": "Button",
-      "child": "h_del_t",
-      "action": {
-       "event": {
-        "name": "forget",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      }
-     },
-     {
       "id": "h_row",
       "component": "Row",
       "children": [
-       "h_info",
-       "h_again",
-       "h_del"
+       "h_info"
       ],
       "align": "center"
-     },
-     {
-      "id": "h_card",
-      "component": "Card",
-      "child": "h_row"
      },
      {
       "id": "h_list",
       "component": "List",
       "children": {
-       "componentId": "h_card",
        "path": "/history"
-      }
+      },
+      "item": {
+       "view": "h_row"
+      },
+      "primary": {
+       "label": "▶ Again",
+       "action": {
+        "event": {
+         "name": "again",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "queue": {
+           "@path": "queue"
+          },
+          "yt": {
+           "@path": "yt"
+          },
+          "rounds": {
+           "@path": "rounds"
+          },
+          "for": {
+           "@path": "for"
+          },
+          "until": {
+           "@path": "until"
+          },
+          "how": {
+           "@path": "how"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "forget",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "h_note",

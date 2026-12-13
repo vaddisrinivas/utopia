@@ -30,20 +30,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 settled"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"They owe me","va…#c5e667176a
     TextField#search label="Search" placeholder="Find ious…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Jordan"
-            Column#r_info weight=1
-              Text#r_title text="**Jordan**"
-              Text#r_meta text="60 $ · They owe me · Dec 3" variant="caption"
-            Badge#r_tag text="They owe me" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit iou"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #eca0c07317
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Jordan"
+          Column#r_info weight=1
+            Text#r_title text="**Jordan**"
+            Text#r_meta text="60 $ · They owe me · Dec 3" variant="caption"
+          Badge#r_tag text="They owe me" tone="accent"
+        … 2 more rows #e8f7235911
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Amount by Direction" data=[{"label":"They owe me","value":95},{"label":"I owe them","value":18}]
     Calendar#cal data=[{"amt":35,"dir":"They owe me","due":"2026-12-10","id"…#ebb3fbd7f8 dateKey="due" value=""

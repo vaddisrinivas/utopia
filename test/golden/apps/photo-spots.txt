@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 shot"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sunrise","value"…#b2f21d0c58
     TextField#search label="Search" placeholder="Find spots…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Harbor bridge"
-            Column#r_info weight=1
-              Text#r_title text="**Harbor bridge**"
-              Text#r_meta text="Golden hour · Harbor" variant="caption"
-            Badge#r_tag text="Golden hour" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit spot"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ae17f69e23
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Harbor bridge"
+          Column#r_info weight=1
+            Text#r_title text="**Harbor bridge**"
+            Text#r_meta text="Golden hour · Harbor" variant="caption"
+          Badge#r_tag text="Golden hour" tone="accent"
+        … 2 more rows #2552098df9
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Best time" data=[{"label":"Golden hour","value":1},{"label":"Sunrise",…#f17bf02d96
     Confetti#yay when=false

@@ -1,6 +1,6 @@
-# CI: the checks run in parallel (static checks, the unit tests in shards on Node 22 and 24, the web builds and the browser checks), and on a push to main
-# the device matrix runs beside them (devices.yml: Android emulators, iOS simulators, the Mac app, Windows browsers). The `ci` job is green only when all of
-# it is: release.yml accepts a tag only for a commit whose `ci` run on main succeeded, and does not test again.
+# CI: the checks run in parallel (static checks, the unit tests in shards on Node 22 and 24, the web builds and the browser checks). The `ci` job is green
+# only when all of it is. The device matrix (devices.yml: Android emulators, iOS simulators, the Mac app, Windows browsers) runs nightly and on demand:
+# release.yml accepts a tag only for a commit with a green `ci` run on main and a green device run, and does not test again.
 name: CI
 on:
   push:
@@ -187,13 +187,7 @@ jobs:
           if-no-files-found: ignore
 
   # The device matrix on every push to main (not on pull requests): it reuses this run's `web` artifact for the Windows browsers.
-  devices:
-    name: devices
-    if: github.event_name == 'push'
-    needs: web
-    permissions: { contents: read } # checkout
-    uses: ./.github/workflows/devices.yml
-    with: { web_built: true }
+  # The device matrix (devices.yml, ~50 min) runs nightly and on demand, not on every push; a release needs a green run of it on the tagged commit (release.yml).
 
   # Pull requests only: a Conventional Commits title (release-please reads it from the squash commit), and a fix that comes with a test.
   pr:
@@ -224,7 +218,7 @@ jobs:
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [static, test, coverage, dataloss, web, e2e, devices, pr]
+    needs: [static, test, coverage, dataloss, web, e2e, pr]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

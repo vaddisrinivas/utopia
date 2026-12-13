@@ -37,39 +37,38 @@ newer data kept: 2
       Stat#stat_due label="Revisit" value=0 caption="30+ days"
       Stat#stat_week label="This week" value=4 caption="New"
     Progress#week_progress label="Weekly save goal" value=4 max=3
-    List#empty_list
+    List#empty_list item={"view":"empty_body"}
       rows /empty_help ×0
     Text#section_title text="## Places to revisit"
-    List#spot_list
+    List#spot_list item={"view":"spot_body"} tap=false
       rows /spots_by_revisit ×4
-        Card#spot_card
-          Column#spot_body
-            Image#spot_image variant="mediumFeature" url="https://staticmap.openstreetmap.de/staticmap.php?cent…#19a575efec
-            Row#spot_head align="center"
-              Text#spot_name weight=1 text="**Jardim da Estrela Bench**"
-              Button#favorite_button variant="borderless" action=toggle_favorite{"favorite":true,"id":"s3"}
-                Text#favorite_icon text="★"
-            Text#spot_address text="Jardim da Estrela, Lisbon"
-            Text#spot_meta variant="caption" text="Park · Last visit 2026-09-30 · 3 visits"
-            Text#spot_notes variant="caption" text="Shaded bench near the kiosk. Good reading spot."
-            Row#spot_actions
-              Button#map_btn action=open_map{"lat":38.7153,"lng":-9.1604}
-                Row#map_child align="center"
-                  Icon#map_icon name="locationOn"
-                  Text#map_text text="Map"
-              Button#visit_btn action=mark_visit{"id":"s3","visitCount":3}
-                Row#visit_child align="center"
-                  Icon#visit_icon name="check"
-                  Text#visit_text text="Visited"
-              Button#edit_btn action=start_edit{"address":"Jardim da Estrela, Lisbon","catego…#ce1c545f76
-                Row#edit_child align="center"
-                  Icon#edit_icon name="edit"
-                  Text#edit_text text="Edit"
-              Button#delete_btn variant="borderless" action=remove{"id":"s3"}
-                Row#delete_child align="center"
-                  Icon#delete_icon name="delete"
-                  Text#delete_text text="Remove"
-        … 3 more rows #0be26f8011
+        Column#spot_body
+          Image#spot_image variant="mediumFeature" url="https://staticmap.openstreetmap.de/staticmap.php?cent…#19a575efec
+          Row#spot_head align="center"
+            Text#spot_name weight=1 text="**Jardim da Estrela Bench**"
+            Button#favorite_button variant="borderless" action=toggle_favorite{"favorite":true,"id":"s3"}
+              Text#favorite_icon text="★"
+          Text#spot_address text="Jardim da Estrela, Lisbon"
+          Text#spot_meta variant="caption" text="Park · Last visit 2026-09-30 · 3 visits"
+          Text#spot_notes variant="caption" text="Shaded bench near the kiosk. Good reading spot."
+          Row#spot_actions
+            Button#map_btn action=open_map{"lat":38.7153,"lng":-9.1604}
+              Row#map_child align="center"
+                Icon#map_icon name="locationOn"
+                Text#map_text text="Map"
+            Button#visit_btn action=mark_visit{"id":"s3","visitCount":3}
+              Row#visit_child align="center"
+                Icon#visit_icon name="check"
+                Text#visit_text text="Visited"
+            Button#edit_btn action=start_edit{"address":"Jardim da Estrela, Lisbon","catego…#ce1c545f76
+              Row#edit_child align="center"
+                Icon#edit_icon name="edit"
+                Text#edit_text text="Edit"
+            Button#delete_btn variant="borderless" action=remove{"id":"s3"}
+              Row#delete_child align="center"
+                Icon#delete_icon name="delete"
+                Text#delete_text text="Remove"
+        … 3 more rows #7cda46b236
     Text#chart_title text="## Types of places"
     Chart#category_chart title="Saved by type" data=[{"label":"Viewpoint","value":1},{"label":"Cafe","valu…#1ceb9c323a labelKey="label" valueKey="value"
 

@@ -30,18 +30,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 actioned"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Love","value":"L…#be7502812f
     TextField#search label="Search" placeholder="Find comments…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Wait was long**"
-              Text#r_meta text="Complaint · Dec 5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit comment"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #e6870fedf2
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Wait was long**"
+            Text#r_meta text="Complaint · Dec 5" variant="caption"
+        … 2 more rows #6ffbecb6d5
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Mood" data=[{"label":"Complaint","value":2},{"label":"Love","value":1}]
 

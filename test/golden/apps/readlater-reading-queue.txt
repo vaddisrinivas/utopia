@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"low","value":"lo…#f5dc0a3bc4
     TextField#search label="Search" placeholder="Find reads…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Deep dive**"
-              Text#r_meta text="40 min · medium" variant="caption"
-            Badge#r_tag text="medium" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit read"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8b63b2255a
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Deep dive**"
+            Text#r_meta text="40 min · medium" variant="caption"
+          Badge#r_tag text="medium" tone="accent"
+        … 2 more rows #de3b664230
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Priority" data=[{"label":"high","value":15},{"label":"low","value":8}…#f181d1e6a2
     Confetti#yay when=false

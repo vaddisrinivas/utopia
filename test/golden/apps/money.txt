@@ -146,23 +146,22 @@ newer data kept: 2
               Text#bills_t text="### Coming up" weight=1
               Button#b_allbills @accessibility={"label":"Open all bills"} action=go{"to":"bills"} variant="borderless"
                 Text#b_allbills_t text="All bills"
-            List#bills_list empty="Every bill is paid for this month. Add rent, a phone …#af45f02091
+            List#bills_list empty="Every bill is paid for this month. Add rent, a phone …#af45f02091 item={"view":"ub"}
               rows /view/upnext ×3
                 Row#ub align="center"
                   Column#ub_info weight=1
                     Text#ub_name text="**Rent share**"
                     Text#ub_meta text="$220.00 · day 1" variant="caption"
                   Badge#ub_tag text="Late" tone="bad"
-                  Button#ub_pay @accessibility={"label":"Mark this bill paid and log it"} action=pay{"id":"bl1"} variant="borderless"
-                    Text#ub_pay_t text="Pay"
-                … 2 more rows #daa6966338
+                … 2 more rows #d3095967b8
+              action "Pay" action=pay{"id":"bl1"}
         Card#goals_card
           Column#goals_col
             Row#goals_h align="center"
               Text#goals_t text="### Goals" weight=1
               Button#b_allgoals @accessibility={"label":"Open all goals"} action=go{"to":"goals"} variant="borderless"
                 Text#b_allgoals_t text="All goals"
-            List#goals_list empty="Save toward something: add a goal with a target and a…#dac1f6927f
+            List#goals_list empty="Save toward something: add a goal with a target and a…#dac1f6927f item={"view":"gl"}
               rows /view/goals_plan ×3
                 Column#gl
                   Row#gl_top
@@ -173,7 +172,7 @@ newer data kept: 2
         Card#house_card
           Column#house_col
             Text#house_h text="### Household this month"
-            List#house_list empty="Nobody has spent yet this month."
+            List#house_list empty="Nobody has spent yet this month." item={"view":"hw"}
               rows /view/bywho ×2
                 Row#hw align="center"
                   Avatar#hw_av name="Alex" size=32
@@ -181,7 +180,7 @@ newer data kept: 2
                   Text#hw_amt text="**$1,726.75**"
                 … 1 more rows #bdcc5941c7
             Text#house_hint text="Totals for everyone you budget with. Tag each purchase with who paid." variant="caption"
-    List#setup
+    List#setup item={"view":"setup_col"} tap=false
       rows /view/show/setup ×0
     Row#charts stackBelow="medium"
       Card#cat_card weight=1
@@ -191,7 +190,7 @@ newer data kept: 2
     Card#recent_card
       Column#recent_col
         Text#recent_t text="### Latest spending"
-        List#recent empty="Nothing spent yet. Tap + Spend, or open Spend and Imp…#cdcc73080b
+        List#recent empty="Nothing spent yet. Tap + Spend, or open Spend and Imp…#cdcc73080b item={"view":"rr"}
           rows /view/latest ×5
             Row#rr align="center"
               Column#rr_info weight=1
@@ -240,19 +239,18 @@ newer data kept: 2
     Row#grid align="start" columns={"compact":1,"expanded":2}
       Column#list_col
         ChoicePicker#who displayStyle="chips" label="Paid by" options=[{"label":"Alex","value":"Alex"},{"label":"Sam","value":"Sam"}] value=[""] variant="mutuallyExclusive"
-        List#list empty="Nothing here. Tap + Spend to log a purchase, or Impor…#cccf6cf9e9
+        List#list empty="Nothing here. Tap + Spend to log a purchase, or Impor…#cccf6cf9e9 item={"view":"r_body"} tap=false
           rows /view/recent ×8
-            Card#r
-              Row#r_body align="center"
-                Column#r_info weight=1
-                  Text#r_name text="**Coffee**"
-                  Text#r_meta text="Sat, Dec 12 · Alex" variant="caption"
-                Text#r_flag text=∅
-                Badge#r_tag text="Food" tone="accent"
-                Text#r_amt text="**4.75**"
-                Button#r_edit @accessibility={"label":"Edit expense"} action=edit{"cat":"Food","id":"e20"} variant="borderless"
-                  Icon#r_edit_i name="edit"
-            … 7 more rows #37ef6cdeb7
+            Row#r_body align="center"
+              Column#r_info weight=1
+                Text#r_name text="**Coffee**"
+                Text#r_meta text="Sat, Dec 12 · Alex" variant="caption"
+              Text#r_flag text=∅
+              Badge#r_tag text="Food" tone="accent"
+              Text#r_amt text="**4.75**"
+              Button#r_edit @accessibility={"label":"Edit expense"} action=edit{"cat":"Food","id":"e20"} variant="borderless"
+                Icon#r_edit_i name="edit"
+            … 7 more rows #55467ac710
         Button#b_more action=more{} variant="borderless"
           Text#b_more_t text="Show more"
       Column#side_col
@@ -289,16 +287,15 @@ newer data kept: 2
       Stat#st_bud currency="USD" label="Budgeted" value=1000
       Stat#st_left currency="USD" label="Left to spend" value=-2248.43
     Text#msg text="You are over your budget for the month." variant="caption"
-    List#list empty="No categories yet. Pick a starter below, or tap Plan to add your own."
+    List#list empty="No categories yet. Pick a starter below, or tap Plan to add your own." item={"view":"bg_col"}
       rows /view/budgets_roll ×6
-        Card#bg
-          Column#bg_col
-            Row#bg_top align="center"
-              Text#bg_name text="🍜 **Food**" weight=1
-              Text#bg_amt text="0.00 / 260.00" variant="caption"
-            Progress#bg_bar max=260 value=0
-            Text#bg_cap color="muted" text="260.00 available" variant="caption"
-        … 5 more rows #f6411ae80f
+        Column#bg_col
+          Row#bg_top align="center"
+            Text#bg_name text="🍜 **Food**" weight=1
+            Text#bg_amt text="0.00 / 260.00" variant="caption"
+          Progress#bg_bar max=260 value=0
+          Text#bg_cap color="muted" text="260.00 available" variant="caption"
+        … 5 more rows #2967d822a1
     Text#split_h text="### Needs, wants, savings"
     Row#split
       Stat#sp_need caption="41% of income" currency="USD" label="Needs" value=740
@@ -358,19 +355,17 @@ newer data kept: 2
       Stat#st_due currency="USD" label="Still due" value=420.99
     Progress#bar max=420.99 value=0
     Text#sub text="March: 6 still to pay · 3 late" variant="caption"
-    List#list empty="No bills yet. Tap + Bill to add rent, a phone plan or…#725789f7da
+    List#list empty="No bills yet. Tap + Bill to add rent, a phone plan or…#725789f7da item={"view":"r_body"} tap=false
       rows /view/bills ×6
-        Card#r
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_name text="**Rent share**"
-              Text#r_meta text="220.00 · day 1 · Bills · 🔔" variant="caption"
-            Badge#r_tag text="Late" tone="bad"
-            Button#r_pay @accessibility={"label":"Pay this bill"} action=pay{"id":"bl1"} variant="borderless"
-              Text#r_pay_t text="Pay"
-            Button#r_edit @accessibility={"label":"Edit bill"} action=edit_bill{"cat":"Bills","id":"bl1"} variant="borderless"
-              Icon#r_edit_i name="edit"
-        … 5 more rows #a8b2805e4a
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_name text="**Rent share**"
+            Text#r_meta text="220.00 · day 1 · Bills · 🔔" variant="caption"
+          Badge#r_tag text="Late" tone="bad"
+          Button#r_edit @accessibility={"label":"Edit bill"} action=edit_bill{"cat":"Bills","id":"bl1"} variant="borderless"
+            Icon#r_edit_i name="edit"
+        … 5 more rows #b1dcee2ae5
+      action "Pay" action=pay{"id":"bl1"}
     Text#note text="🔔 Reminders: 3 days before a bill is due, if the bill has one." variant="caption"
 
 ## screen goals
@@ -401,21 +396,19 @@ newer data kept: 2
       Stat#st_target currency="USD" label="Target" value=5700
     Progress#all label="All goals" max=5700 value=2030
     TextField#f_topup label="Amount to add with +" value=50 variant="number"
-    List#list empty="No goals yet. Tap + Goal: a name, a target and an opt…#9d9795d5b5
+    List#list empty="No goals yet. Tap + Goal: a name, a target and an opt…#9d9795d5b5 item={"view":"r_col"} tap=false
       rows /view/goals_plan ×3
-        Card#r
-          Column#r_col
-            Row#r_top align="center"
-              Column#r_info weight=1
-                Text#r_name text="**Emergency fund**"
-                Text#r_meta text="1,250.00 of 3,000.00 · 42%" variant="caption"
-                Text#r_need text="" variant="caption"
-              Button#r_add @accessibility={"label":"Add money to this goal"} action=add_money{"id":"g1"} variant="borderless"
-                Text#r_add_t text="+ Add"
-              Button#r_edit @accessibility={"label":"Edit goal"} action=edit_goal{"id":"g1"} variant="borderless"
-                Icon#r_edit_i name="edit"
-            Progress#r_bar max=3000 value=1250
-        … 2 more rows #ac0173e346
+        Column#r_col
+          Row#r_top align="center"
+            Column#r_info weight=1
+              Text#r_name text="**Emergency fund**"
+              Text#r_meta text="1,250.00 of 3,000.00 · 42%" variant="caption"
+              Text#r_need text="" variant="caption"
+            Button#r_edit @accessibility={"label":"Edit goal"} action=edit_goal{"id":"g1"} variant="borderless"
+              Icon#r_edit_i name="edit"
+          Progress#r_bar max=3000 value=1250
+        … 2 more rows #94cac04008
+      action "+ Add" action=add_money{"id":"g1"}
 
 ## screen worth
   Column#root
@@ -454,23 +447,21 @@ newer data kept: 2
       Card#c2 weight=1
         Plot#chart currency="USD" data=[{"label":"Assets","value":11188.5},{"label":"Debts","value":7212.3}] title="Assets vs debts" variant="bar"
     Text#sub text="A snapshot is saved by itself each day, so the month …#8a256bacb1 variant="caption"
-    List#list empty="No accounts yet. Add a bank account, a card or a loan…#c2da21290a
+    List#list empty="No accounts yet. Add a bank account, a card or a loan…#c2da21290a item={"view":"r_col"} tap=false
       rows /view/accounts ×5
-        Card#r
-          Column#r_col
-            Row#r_top align="center"
-              Column#r_info weight=1
-                Text#r_name text="**Checking**"
-                Row#r_meta align="center"
-                  Badge#r_kind text="Asset" tone="good"
-                  Text#r_cur text="USD" variant="caption"
-              Button#r_edit @accessibility={"label":"Edit account"} action=edit_acct{"id":"a1","kind":"Asset"} variant="borderless"
-                Icon#r_edit_i name="edit"
-            Row#r_bot align="center"
-              TextField#r_bal action=recalc{} label="Balance" value=2340.5 variant="number" weight=1
-              Button#r_rec @accessibility={"label":"Reconcile this account"} action=reconcile{"id":"a1"} variant="borderless"
-                Text#r_rec_t text="Reconcile"
-        … 4 more rows #bb4eaf6c36
+        Column#r_col
+          Row#r_top align="center"
+            Column#r_info weight=1
+              Text#r_name text="**Checking**"
+              Row#r_meta align="center"
+                Badge#r_kind text="Asset" tone="good"
+                Text#r_cur text="USD" variant="caption"
+            Button#r_edit @accessibility={"label":"Edit account"} action=edit_acct{"id":"a1","kind":"Asset"} variant="borderless"
+              Icon#r_edit_i name="edit"
+          Row#r_bot align="center"
+            TextField#r_bal action=recalc{} label="Balance" value=2340.5 variant="number" weight=1
+        … 4 more rows #2cafff4b99
+      action "Reconcile" action=reconcile{"id":"a1"}
 
 ## screen report
   Column#root
@@ -514,7 +505,7 @@ newer data kept: 2
       Card#c7 weight=1
         Column#c7_col
           Text#c7_h text="### Biggest payees"
-          List#c7_list empty="No spending in this period."
+          List#c7_list empty="No spending in this period." item={"view":"tp"}
             rows /view/rep/top ×5
               Row#tp align="center"
                 Text#tp_n text="Rent share" weight=1
@@ -546,7 +537,7 @@ newer data kept: 2
       Column#people_col
         Text#people_h text="### Household"
         Text#people_sub text="Who pays. Each purchase can say who paid, and Reports…#625d90ed66 variant="caption"
-        List#people empty="Nobody yet. Add the people you budget with."
+        List#people empty="Nobody yet. Add the people you budget with." item={"view":"pp"} tap=false
           rows /people ×2
             Row#pp align="center"
               Avatar#pp_av name="Alex" size=32
@@ -562,7 +553,7 @@ newer data kept: 2
       Column#cur_col
         Text#cur_h text="### Currencies"
         Text#cur_sub text="Each rate is what 1 of that currency is worth in USD,…#612763333b variant="caption"
-        List#rates empty="No rates yet."
+        List#rates empty="No rates yet." item={"view":"rt"} tap=false
           rows /rates ×6
             Row#rt align="center"
               Text#rt_c text="**USD**" weight=1
@@ -620,7 +611,7 @@ newer data kept: 2
         Text#fresh_sub text="The sample data is made up. Clear it to enter your ow…#f8543e36db variant="caption"
         Button#fresh_b action=fresh_ask{} variant="borderless"
           Text#fresh_b_t text="Clear the sample data"
-        List#fresh_l
+        List#fresh_l item={"view":"fresh_ask"}
           rows /view/show/sure ×0
     Text#about text="Money keeps your data on your devices and never conne…#1fbd82b1a3 variant="caption"
 
@@ -661,15 +652,14 @@ newer data kept: 2
       Stat#total label="Budgeted" value="1,000.00"
       Stat#st_assign label="To assign" value="800.00"
     Text#assign_msg text="**800.00** left to assign: raise a limit or put it toward a goal." variant="caption"
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /budgets ×6
-        Card#r
-          Row#r_body align="center"
-            Text#r_name text="🍜 **Food**" weight=1
-            TextField#r_in label="Limit" value=260 variant="number" weight=1
-            Button#r_del @accessibility={"label":"Remove this category"} action=del_cat{"id":"b1"} variant="borderless"
-              Icon#r_del_i name="delete"
-        … 5 more rows #8306e75ccc
+        Row#r_body align="center"
+          Text#r_name text="🍜 **Food**" weight=1
+          TextField#r_in label="Limit" value=260 variant="number" weight=1
+          Button#r_del @accessibility={"label":"Remove this category"} action=del_cat{"id":"b1"} variant="borderless"
+            Icon#r_del_i name="delete"
+        … 5 more rows #0945a74abd
     Text#empty text="" variant="caption"
     Text#add_h text="### Add a category"
     TextField#f_cname label="Name" placeholder="e.g. Pets" value="" variant="shortText"
@@ -733,7 +723,7 @@ newer data kept: 2
       Text#b_pick_t text="📄 Pick a file"
     Text#file text="No file yet" variant="caption"
     Text#saved_h text=""
-    List#saved
+    List#saved item={"view":"p"} tap=false
       rows /presets ×0
     ChoicePicker#f_preset displayStyle="chips" label="Bank layout (CSV)" options=[{"label":"Guess from the columns","value":"auto"},{"l…#25bdda3c02 value=["auto"] variant="mutuallyExclusive"
     Text#map_h text="Columns, for a CSV. Leave any blank to guess it." variant="caption"
@@ -749,7 +739,7 @@ newer data kept: 2
     Row#stats
       Stat#st_new label="New" value=0
       Stat#st_dup label="Already here" value=0
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/imp/show ×0
     TextField#f_save label="Save these columns as a bank" placeholder="e.g. My bank" value="" variant="shortText"
     Button#go action=imp_go{} variant="primary"
@@ -766,7 +756,7 @@ newer data kept: 2
     TextField#f_rename label="Rename the payee to (optional)" placeholder="e.g. Blue Cup Coffee" value="" variant="shortText"
     Button#add action=add_rule{} variant="primary"
       Text#add_t text="Add rule"
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /rules ×0
     Text#empty text="No rules yet." variant="caption"
     Button#close action=done{} variant="borderless"

@@ -1191,8 +1191,10 @@
       "id": "hist",
       "component": "List",
       "children": {
-       "componentId": "h",
        "path": "/view/tx"
+      },
+      "item": {
+       "view": "h"
       }
      },
      {

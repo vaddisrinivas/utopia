@@ -24,16 +24,14 @@ newer data kept: 2
       Stat#st_count label="Lots" value=3
       Stat#st_avg label="Avg Price" value=4 caption="$"
     TextField#search label="Search" placeholder="Find lots…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**East P+R**"
-              Text#r_meta text="Line 5 · 4 $ · 15 min" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit lot"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c9f919c379
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**East P+R**"
+            Text#r_meta text="Line 5 · 4 $ · 15 min" variant="caption"
+        … 2 more rows #2146c3cdbc
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
 
 ## screen add

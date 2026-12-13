@@ -27,17 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Score" value=87.3 caption="pts"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Red","value":"Re…#02aa7ed9e4
     TextField#search label="Search" placeholder="Find wines…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Albariño"
-            Column#r_info weight=1
-              Text#r_title text="**Albariño**"
-              Text#r_meta text="White · 86 pts" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit wine"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #05841c63d8
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Albariño"
+          Column#r_info weight=1
+            Text#r_title text="**Albariño**"
+            Text#r_meta text="White · 86 pts" variant="caption"
+        … 2 more rows #5a1183e2f5
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Score by Style" data=[{"label":"Red","value":92},{"label":"White","value":8…#2ecc9a8d1d
 

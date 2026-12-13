@@ -27,16 +27,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Salary" value=91666.7 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Remote","value":…#650f99f81f
     TextField#search label="Search" placeholder="Find offers…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Acme**"
-              Text#r_meta text="92000 $ · Hybrid" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit offer"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a6f7b7d400
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Acme**"
+            Text#r_meta text="92000 $ · Hybrid" variant="caption"
+        … 2 more rows #360a5b82db
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Salary by Setup" data=[{"label":"Hybrid","value":92000},{"label":"Remote","v…#9f29f5c1e7
 

@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Cost · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#6a2e0aa1e1
     TextField#search label="Search" placeholder="Find expenses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Flea treatment"
-            Column#r_info weight=1
-              Text#r_title text="**Flea treatment**"
-              Text#r_meta text="Dec 6 · 30 $ · Vet" variant="caption"
-            Badge#r_tag text="Vet" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit expense"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #cc130027a2
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Flea treatment"
+          Column#r_info weight=1
+            Text#r_title text="**Flea treatment**"
+            Text#r_meta text="Dec 6 · 30 $ · Vet" variant="caption"
+          Badge#r_tag text="Vet" tone="accent"
+        … 2 more rows #fc002780d3
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Cost by Type" data=[{"label":"Food","value":48},{"label":"Toys","value":1…#8e723919da
     Heatmap#heat title="Expenses by day" data=[{"cost":48,"date":"2026-12-01","id":"s1","name":"Dog …#38adac77ca dateKey="date" weeks=12

@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Length · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=2 max=3 size=92 label="2 of 3 took medicine"
     TextField#search label="Search" placeholder="Find attacks…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Weather change**"
-              Text#r_meta text="Dec 8 · 10 h · 9 /10" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit attack"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2966f26d88
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Weather change**"
+            Text#r_meta text="Dec 8 · 10 h · 9 /10" variant="caption"
+        … 2 more rows #15625ddd38
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Attacks by day" data=[{"date":"2026-12-02","hours":6,"id":"s1","level":7,"m…#c3242cfa8e dateKey="date" weeks=12
     Confetti#yay when=false

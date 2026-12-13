@@ -36,7 +36,7 @@ newer data kept: 2
               Text#b_pick_t text="🎵 Add a track"
             Button#b_rec action=rec{}
               Text#b_rec_t text="🎙️ Record"
-          List#s_list
+          List#s_list item={"view":"s_row"} tap=false
             rows /sounds ×0
           Text#s_note text="No sounds yet: add a track from your files or record one." variant="caption"
           Row#s_tools
@@ -96,7 +96,7 @@ newer data kept: 2
       tab 2:
         Column#history
           Text#h_note text="Nothing looped yet. Every loop you start shows up her…#187f5031bc variant="caption"
-          List#h_list
+          List#h_list item={"view":"h_row"}
             rows /history ×0
           Button#h_clear action=clearHistory{}
             Text#h_clear_t text="Clear history"

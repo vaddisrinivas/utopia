@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=2 max=4 size=92 label="2 of 4 favorite"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Anxiety","value"…#054659e58f
     TextField#search label="Search" placeholder="Find mantras…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Let the day go**"
-              Text#r_meta text="Sleep" variant="caption"
-            Badge#r_tag text="Sleep" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit mantra"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #faa081c995
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Let the day go**"
+            Text#r_meta text="Sleep" variant="caption"
+          Badge#r_tag text="Sleep" tone="accent"
+        … 3 more rows #678f661d4b
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Use for" data=[{"label":"Anxiety","value":1},{"label":"Focus","value…#9c25a3f88a
     Confetti#yay when=false

@@ -32,7 +32,7 @@ newer data kept: 2
     Text#picks_h text="## Picks"
     Carousel#picks data=[{"caption":"Discovery Park loop, 5 mi","icon":"🏃","id…#3e16400462 titleKey="name" captionKey="caption"
     Card#team_card
-      List#team
+      List#team item={"view":"member"}
         rows /team ×3
           Row#member align="center"
             Avatar#m_av name="Ada Lovelace"

@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=14 caption="★"
     Chart#trend variant="columns" title="Stars · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find shows…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Mira Soto**"
-              Text#r_meta text="Dec 3 · City Theatre · 5 ★" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit show"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b4fe853b19
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Mira Soto**"
+            Text#r_meta text="Dec 3 · City Theatre · 5 ★" variant="caption"
+        … 2 more rows #f030140e5d
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Shows by day" data=[{"band":"The Night Owls","day":"2026-11-20","id":"s1"…#504f15683f dateKey="day" weeks=12
 

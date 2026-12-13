@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Rating" value=4.3
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find gems…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Tiny gallery**"
-              Text#r_meta text="Porto · Dec 16 · 4" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit gem"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c75fd5d55c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Tiny gallery**"
+            Text#r_meta text="Porto · Dec 16 · 4" variant="caption"
+        … 2 more rows #af04ae4ff6
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Gems by day" data=[{"city":"Lisbon","found":"2026-12-15","id":"s1","name…#fcc9377a86 dateKey="found" weeks=12
 

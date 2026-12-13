@@ -120,7 +120,7 @@ newer data kept: 2
           Card#tp
             Column#tp_col
               Text#tp_h text="### Today's plan"
-              List#tp_list
+              List#tp_list item={"view":"tm_row"}
                 rows /view/today ×0
               Text#tp_none text="Nothing planned for today. Pick a recipe, or let Food…#63d7d89208 variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
               Row#tp_b justify="start" align="center"
@@ -132,7 +132,7 @@ newer data kept: 2
           Card#ts animate={"opacity":1} from={"opacity":0} visible=false
             Column#ts_col
               Text#ts_h text="### Use these first"
-              List#ts_list
+              List#ts_list item={"view":"ts_row"}
                 rows /view/soon ×0
           Card#ta
             Column#ta_col
@@ -159,19 +159,17 @@ newer data kept: 2
         ChoicePicker#rc_type displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Favourites","val…#7a5f4f0850 variant="mutuallyExclusive" direction="horizontal"
         ChoicePicker#rc_tag displayStyle="chips" value=[""] options=[{"label":"Any tag","value":""},{"label":"Vegetarian",…#82500bccdc variant="mutuallyExclusive" direction="horizontal"
         Text#rc_n text="8 recipes" variant="caption"
-        List#rc_list
+        List#rc_list item={"view":"rr_row"} tap=false
           rows /view/recipes ×8
-            Card#rr
-              Row#rr_row align="center"
-                Avatar#rr_av name="Banana oat cookies" icon="🍪" size=48 color="#c8451f"
-                Column#rr_in weight=1
-                  Button#rr_open variant="borderless" action=open_recipe{"id":"r8"} @accessibility={"label":"Open Banana oat cookies"}
-                    Text#rr_nm text="Banana oat cookies"
-                  Text#rr_m text="Dessert · 25 min · 110 kcal · serves 12" variant="caption"
-                  Text#rr_t text="Vegan · Kid-friendly · Batch-cook" variant="caption"
-                Button#rr_fav variant="borderless" action=fav{"fav":false,"id":"r8"} @accessibility={"label":"Favourite Banana oat cookies"}
-                  Icon#rr_fav_i name="starOff"
-            … 7 more rows #db1ada5968
+            Row#rr_row align="center"
+              Avatar#rr_av name="Banana oat cookies" icon="🍪" size=48 color="#c8451f"
+              Column#rr_in weight=1
+                Text#rr_m text="Dessert · 25 min · 110 kcal · serves 12" variant="caption"
+                Text#rr_t text="Vegan · Kid-friendly · Batch-cook" variant="caption"
+              Button#rr_fav variant="borderless" action=fav{"fav":false,"id":"r8"} @accessibility={"label":"Favourite Banana oat cookies"}
+                Icon#rr_fav_i name="starOff"
+            … 7 more rows #707fe96280
+          action "Banana oat cookies" action=open_recipe{"id":"r8"}
         Card#re_f animate={"opacity":1} from={"opacity":0} visible=false
           Text#re_f_t text="No recipe matches. Try another word, or clear the filters above." variant="caption"
         Card#re_b animate={"opacity":1} from={"opacity":0} visible=false
@@ -208,7 +206,7 @@ newer data kept: 2
                 Text#pd0_k text="0 kcal" variant="caption"
                 Button#pd0_add variant="borderless" action=plan_open{"date":"2026-03-09"} @accessibility={"label":"Add a meal"}
                   Icon#pd0_add_i name="add"
-              List#pd0_l
+              List#pd0_l item={"view":"pm_row"} tap=false
                 rows /view/day0 ×0
               Text#pd0_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
           Card#pd1
@@ -219,7 +217,7 @@ newer data kept: 2
                 Text#pd1_k text="0 kcal" variant="caption"
                 Button#pd1_add variant="borderless" action=plan_open{"date":"2026-03-10"} @accessibility={"label":"Add a meal"}
                   Icon#pd1_add_i name="add"
-              List#pd1_l
+              List#pd1_l item={"view":"pm_row"} tap=false
                 rows /view/day1 ×0
               Text#pd1_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
           Card#pd2
@@ -230,7 +228,7 @@ newer data kept: 2
                 Text#pd2_k text="0 kcal" variant="caption"
                 Button#pd2_add variant="borderless" action=plan_open{"date":"2026-03-11"} @accessibility={"label":"Add a meal"}
                   Icon#pd2_add_i name="add"
-              List#pd2_l
+              List#pd2_l item={"view":"pm_row"} tap=false
                 rows /view/day2 ×0
               Text#pd2_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
           Card#pd3
@@ -241,7 +239,7 @@ newer data kept: 2
                 Text#pd3_k text="0 kcal" variant="caption"
                 Button#pd3_add variant="borderless" action=plan_open{"date":"2026-03-12"} @accessibility={"label":"Add a meal"}
                   Icon#pd3_add_i name="add"
-              List#pd3_l
+              List#pd3_l item={"view":"pm_row"} tap=false
                 rows /view/day3 ×0
               Text#pd3_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
           Card#pd4
@@ -252,7 +250,7 @@ newer data kept: 2
                 Text#pd4_k text="0 kcal" variant="caption"
                 Button#pd4_add variant="borderless" action=plan_open{"date":"2026-03-13"} @accessibility={"label":"Add a meal"}
                   Icon#pd4_add_i name="add"
-              List#pd4_l
+              List#pd4_l item={"view":"pm_row"} tap=false
                 rows /view/day4 ×0
               Text#pd4_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
           Card#pd5
@@ -263,7 +261,7 @@ newer data kept: 2
                 Text#pd5_k text="0 kcal" variant="caption"
                 Button#pd5_add variant="borderless" action=plan_open{"date":"2026-03-14"} @accessibility={"label":"Add a meal"}
                   Icon#pd5_add_i name="add"
-              List#pd5_l
+              List#pd5_l item={"view":"pm_row"} tap=false
                 rows /view/day5 ×0
               Text#pd5_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
           Card#pd6
@@ -274,7 +272,7 @@ newer data kept: 2
                 Text#pd6_k text="0 kcal" variant="caption"
                 Button#pd6_add variant="borderless" action=plan_open{"date":"2026-03-15"} @accessibility={"label":"Add a meal"}
                   Icon#pd6_add_i name="add"
-              List#pd6_l
+              List#pd6_l item={"view":"pm_row"} tap=false
                 rows /view/day6 ×0
               Text#pd6_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
         Row#pl_act justify="start" columns={"compact":2,"expanded":4,"medium":4} align="center"
@@ -302,7 +300,7 @@ newer data kept: 2
           Button#sh_add variant="primary" action=add_shop{} @accessibility={"label":"Add to shopping"}
             Icon#sh_add_i name="add"
         Progress#sh_p value=1 max=8 label="1 of 8 in the basket"
-        List#sh_list
+        List#sh_list item={"view":"sr_row"} tap=false
           rows /view/shop ×8
             Row#sr_row align="center"
               Column#sr_i weight=1
@@ -326,17 +324,16 @@ newer data kept: 2
             Text#sh_clear_t text="Clear bought"
         Text#sh_g text="This list is shared with Groceries & Pantry, which ca…#a7e8369e79 variant="caption"
         Text#ph_h text="### At home"
-        List#ph_list
+        List#ph_list item={"view":"pr_row"} tap=false
           rows /view/pantry ×7
             Row#pr_row align="center"
               Column#pr_i weight=1
                 Text#pr_n text="**Baby spinach** x1"
                 Text#pr_m text="fridge · until Dec 14" variant="caption"
-              Button#pr_use action=use_item{"id":"p2","name":"Baby spinach","qty":1}
-                Text#pr_use_t text="Use 1"
               Button#pr_x variant="borderless" action=delete_item{"id":"p2"} @accessibility={"label":"Remove Baby spinach from the pantry"}
                 Icon#pr_x_i name="delete"
-            … 6 more rows #c6e882ad42
+            … 6 more rows #88d4f59517
+          primary "Use 1" action=use_item{"id":"p2","name":"Baby spinach","qty":1}
         Button#ph_add action=go{"to":"add_item"}
           Text#ph_add_t text="Add to pantry"
     tab 4:
@@ -361,7 +358,7 @@ newer data kept: 2
         ChoicePicker#lg_slot displayStyle="chips" value=["Breakfast"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500 variant="mutuallyExclusive" label="Add to"
         Button#lg_add action=log_open{} variant="primary"
           Text#lg_add_t text="Log food"
-        List#lg_list
+        List#lg_list item={"view":"le_row"} tap=false
           rows /view/entries ×0
         Card#lg_e animate={"opacity":1} from={"opacity":0} visible=true
           Column#lg_e_c
@@ -371,7 +368,7 @@ newer data kept: 2
           Card#mf
             Column#mf_c
               Text#mf_h text="### My foods"
-              List#mf_list
+              List#mf_list item={"view":"mf_row"} tap=false
                 rows /foods ×6
                   Row#mf_row align="center"
                     Button#mf_b variant="borderless" weight=1 action=log_food{"carbs":27,"fat":0,"kcal":105,"name":"Banana","protein":1} @accessibility={"label":"Log Banana"}
@@ -440,7 +437,7 @@ newer data kept: 2
       Card#nu_card animate={"opacity":1} from={"opacity":0} visible=true
         Column#nu_c2
           Text#nu_h text="### Nutrition"
-          List#nu_l
+          List#nu_l item={"view":"nu_col"}
             rows /view/nut ×8
               Column#nu_col
                 Row#nu_r align="center"
@@ -453,7 +450,7 @@ newer data kept: 2
     Card#sp_card
       Column#sp_c
         Text#sp_h text="### Method"
-        List#sp_l
+        List#sp_l item={"view":"sp_row"}
           rows /sel/steps ×0
     Card#nt_card animate={"opacity":1} from={"opacity":0} visible=false
       Column#nt_c
@@ -483,7 +480,7 @@ newer data kept: 2
     Text#ck_none text="This recipe has no method yet. Edit it to add steps." variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
     Card#ck_card
       Text#ck_t text="# "
-    List#ck_tl
+    List#ck_tl item={"view":"ck_tc"} tap=false
       rows /view/curTimer ×0
     Row#ck_nav justify="spaceBetween" align="center"
       Button#ck_prev action=cook_prev{}
@@ -495,7 +492,7 @@ newer data kept: 2
     Card#tm_card
       Column#tm_c2
         Text#tm_h text="### Timers"
-        List#tm_list
+        List#tm_list item={"view":"tm_col"}
           rows /ui/timers ×0
         Row#tm_q justify="start" align="center"
           Button#q5 action=timer_start{"label":"Timer","mins":5}
@@ -532,7 +529,7 @@ newer data kept: 2
     Text#e_nh text="Nutrition is per serving." variant="caption"
     TextField#e_url label="Source link (optional)" value="" variant="url"
     Text#ei_h text="### Ingredients"
-    List#ei_l
+    List#ei_l item={"view":"ei_row"} tap=false
       rows /draft/recipe/ingredients ×0
     Text#ei_e text="No ingredients yet: add them one at a time below." variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
     Row#ei_new align="end" columns={"compact":1,"expanded":2,"medium":2}
@@ -542,7 +539,7 @@ newer data kept: 2
     Button#ei_add action=add_ing{}
       Text#ei_add_t text="+ Ingredient"
     Text#es_h text="### Method"
-    List#es_l
+    List#es_l item={"view":"es_row"} tap=false
       rows /draft/recipe/steps ×0
     Text#es_e text="No steps yet. Add one at a time: cook mode shows them one by one." variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
     TextField#es_in label="Next step" value="" variant="longText" placeholder="Simmer for 20 minutes..."
@@ -590,7 +587,7 @@ newer data kept: 2
       TextField#c_q label="Dish or ingredient" value="" placeholder="e.g. dal" weight=1
       Button#c_go action=find_recipes{} variant="primary"
         Text#c_go_t text="Search"
-    List#c_l
+    List#c_l item={"view":"f_row"}
       rows /ui/found/query/search ×0
     Text#c_e text="Results show here." variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
 
@@ -607,17 +604,15 @@ newer data kept: 2
       Text#p_n text="**1** servings" align="center"
       Button#p_p variant="borderless" action=psrv_more{} @accessibility={"label":"More servings"}
         Icon#p_p_i name="add"
-    List#pc_l
+    List#pc_l item={"view":"pc_c"}
       rows /view/planned ×0
     TextField#p_q label="Search recipes" value="" placeholder="name, ingredient or tag"
-    List#p_list
+    List#p_list item={"view":"pr_c"}
       rows /view/pickRecipes ×8
-        Card#pr_card
-          Column#pr_c
-            Button#pr_b variant="borderless" action=plan_pick{"id":"r8"} @accessibility={"label":"Choose Banana oat cookies"}
-              Text#pr_t text="Banana oat cookies"
-            Text#pr_m text="110 kcal · 25 min" variant="caption"
-        … 7 more rows #aab6c3d5e8
+        Column#pr_c
+          Text#pr_m text="110 kcal · 25 min" variant="caption"
+        … 7 more rows #409dafceba
+      action "Banana oat cookies" action=plan_pick{"id":"r8"}
     Text#pq_h text="### Or type a meal"
     TextField#pq_t label="Meal" value="" placeholder="Leftovers, takeaway, dinner out"
     TextField#pq_k label="kcal (optional)" value=0 variant="number"
@@ -647,7 +642,7 @@ newer data kept: 2
       Button#g_go action=food_search{} variant="primary"
         Text#g_go_t text="Search"
     TextField#g_gr label="Grams eaten" value=100 variant="number"
-    List#ff_l
+    List#ff_l item={"view":"ff_row"}
       rows /ui/ffound/products ×0
     Row#g_sr justify="start" align="center"
       Button#g_scan action=scan{}
@@ -1106,7 +1101,7 @@ wk_prev button={}
   /view/wk0 = "2026-03-02"
   headless ok "Done" #1ff25f1ae8
 
-## expressions ×334
+## expressions ×331
 {"@call":"add","args":{"a":{"@call":"add",…#0909cb455a → 0
 {"@call":"add","args":{"a":{"@call":"lengt…#29550f8ba7 → 1
 {"@call":"add","args":{"a":{"@call":"lengt…#f623d0fdfb → 14
@@ -1239,7 +1234,6 @@ wk_prev button={}
 {"@call":"formatString","args":{"value":"A…#e2584d1f2b → "Average 0 kcal a day"
 {"@call":"formatString","args":{"value":"C…#6f96f8a1ed → "Carbs 0 of 230 g"
 {"@call":"formatString","args":{"value":"C…#68ffb2b5ba → "Carbs 0 of 230 g"
-{"@call":"formatString","args":{"value":"Choose ${name}"}} → "Choose "
 {"@call":"formatString","args":{"value":"C…#d30bb526cf → "Chosen: ****"
 {"@call":"formatString","args":{"value":"E…#e09115da60 → "Estimate the calories and macros of this meal…#ce05375742
 {"@call":"formatString","args":{"value":"F…#78d0fa8784 → "Fat 0 of 65 g"
@@ -1252,7 +1246,6 @@ wk_prev button={}
 {"@call":"formatString","args":{"value":"L…#19e005dcd5 → "Logged "
 {"@call":"formatString","args":{"value":"L…#d21be646fa → "Logged 2 serving(s) of "
 {"@call":"formatString","args":{"value":"M…#c65b8c2ee9 → "My pantry: Eggs, Baby spinach, Greek yogurt, …#1549e6d65e
-{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
 {"@call":"formatString","args":{"value":"O…#7829df27e9 → "Out of : added to shopping"
 {"@call":"formatString","args":{"value":"P…#e4fecff485 → "Photo of "
 {"@call":"formatString","args":{"value":"P…#c2b4b16566 → "Protein 0 of 120 g"
@@ -1374,7 +1367,6 @@ wk_prev button={}
 {"@call":"not","args":{"value":{"@call":"i…#98742f1abe → true
 {"@call":"not","args":{"value":{"@call":"i…#01b7693947 → false
 {"@call":"not","args":{"value":{"@call":"i…#14b56a6e5c → false
-{"@call":"not","args":{"value":{"@call":"i…#39e19eca72 → false
 {"@call":"not","args":{"value":{"@path":"/$event/fav"}}} → true
 {"@call":"not","args":{"value":{"@path":"/sel/fav"}}} → true
 {"@call":"not","args":{"value":{"@path":"/view/thisWeek"}}} → false

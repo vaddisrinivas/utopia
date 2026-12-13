@@ -30,20 +30,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 packed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Hot","value":"Ho…#4a470c1274
     TextField#search label="Search" placeholder="Find outfits…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Rain jacket"
-            Column#r_info weight=1
-              Text#r_title text="**Rain jacket**"
-              Text#r_meta text="Dec 16 · Rain" variant="caption"
-            Badge#r_tag text="Rain" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit outfit"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3f1ffcf45e
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Rain jacket"
+          Column#r_info weight=1
+            Text#r_title text="**Rain jacket**"
+            Text#r_meta text="Dec 16 · Rain" variant="caption"
+          Badge#r_tag text="Rain" tone="accent"
+        … 2 more rows #935443c793
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Weather" data=[{"label":"Hot","value":1},{"label":"Mild","value":1},…#f0ed57d809
     Heatmap#heat title="Outfits by day" data=[{"day":"2026-12-14","id":"s1","name":"Linen set","pac…#9ecd7e2aed dateKey="day" weeks=12

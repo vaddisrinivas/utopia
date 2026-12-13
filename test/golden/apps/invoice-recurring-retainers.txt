@@ -28,18 +28,16 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     Ring#progress value=2 max=3 size=92 label="2 of 3 active"
     TextField#search label="Search" placeholder="Find retainers…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Lumen**"
-              Text#r_meta text="400 $ · Dec 28" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit retainer"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #1d1d3d73be
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Lumen**"
+            Text#r_meta text="400 $ · Dec 28" variant="caption"
+        … 2 more rows #c5f6f99d12
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"active":true,"amount":900,"client":"Nova","id":"s1"…#58a86a0b58 dateKey="next" value=""
     Confetti#yay when=false

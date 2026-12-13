@@ -25,17 +25,15 @@ newer data kept: 2
       Stat#st_week label="This week" value=3
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find contacts…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Avatar#r_av name="Mei" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Mei**"
-              Text#r_meta text="Orbit · Dec 4 · Dec 12" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit contact"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #55c2faba87
+        Row#r_body align="center"
+          Avatar#r_av name="Mei" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Mei**"
+            Text#r_meta text="Orbit · Dec 4 · Dec 12" variant="caption"
+        … 2 more rows #f988154900
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Contacts by day" data=[{"company":"Nova","id":"s1","met":"2026-12-02","name"…#a32e592d05 dateKey="met" weeks=12
 

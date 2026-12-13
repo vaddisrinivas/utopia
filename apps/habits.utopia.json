@@ -1049,14 +1049,46 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/habits"
-      }
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "row_body"
+      },
+      "item": {
+       "view": "row_body"
+      },
+      "actions": [
+       {
+        "label": "+1",
+        "action": {
+         "event": {
+          "name": "check",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "done": {
+            "@path": "done"
+           },
+           "streak": {
+            "@path": "streak"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "note": {
+            "@path": "note"
+           },
+           "do": "plus",
+           "count": {
+            "@path": "count"
+           },
+           "goal": {
+            "@path": "goal"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "row_body",
@@ -1072,7 +1104,6 @@
       "component": "Row",
       "children": [
        "row_streak",
-       "row_plus",
        "row_skip",
        "row_delete"
       ],
@@ -1238,49 +1269,6 @@
         "value": "🔥 ${streak}"
        }
       }
-     },
-     {
-      "id": "row_plus",
-      "component": "Button",
-      "child": "row_plus_t",
-      "action": {
-       "event": {
-        "name": "check",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "done": {
-          "@path": "done"
-         },
-         "streak": {
-          "@path": "streak"
-         },
-         "name": {
-          "@path": "name"
-         },
-         "note": {
-          "@path": "note"
-         },
-         "do": "plus",
-         "count": {
-          "@path": "count"
-         },
-         "goal": {
-          "@path": "goal"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "+1 towards the goal"
-      }
-     },
-     {
-      "id": "row_plus_t",
-      "component": "Text",
-      "text": "+1"
      },
      {
       "id": "row_skip",
@@ -1526,14 +1514,11 @@
       "id": "days",
       "component": "List",
       "children": {
-       "componentId": "h_row",
        "path": "/view/dayLog"
+      },
+      "item": {
+       "view": "h_body"
       }
-     },
-     {
-      "id": "h_row",
-      "component": "Card",
-      "child": "h_body"
      },
      {
       "id": "h_body",
@@ -1839,14 +1824,12 @@
       "id": "elist",
       "component": "List",
       "children": {
-       "componentId": "ecard",
        "path": "/habits"
-      }
-     },
-     {
-      "id": "ecard",
-      "component": "Card",
-      "child": "ebody"
+      },
+      "item": {
+       "view": "ebody"
+      },
+      "tap": false
      },
      {
       "id": "ebody",

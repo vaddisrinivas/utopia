@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Temp · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Heat","value":"H…#b092d0b6ad
     TextField#search label="Search" placeholder="Find settings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="2026-12-05"
-            Column#r_info weight=1
-              Text#r_title text="**2026-12-05**"
-              Text#r_meta text="69 F · Heat" variant="caption"
-            Badge#r_tag text="Heat" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit setting"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #dbe1962cf9
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="2026-12-05"
+          Column#r_info weight=1
+            Text#r_title text="**2026-12-05**"
+            Text#r_meta text="69 F · Heat" variant="caption"
+          Badge#r_tag text="Heat" tone="accent"
+        … 2 more rows #9819d2d083
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Temp by Mode" data=[{"label":"Heat","value":137},{"label":"Away","value":66}]
     Heatmap#heat title="Settings by day" data=[{"date":"2026-12-01","id":"s1","mode":"Heat","temp":6…#1f67bb0ac2 dateKey="date" weeks=12

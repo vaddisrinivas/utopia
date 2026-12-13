@@ -30,18 +30,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Worksheet","valu…#96005c89de
     TextField#search label="Search" placeholder="Find tasks…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Read ch. 4**"
-              Text#r_meta text="Nov 18 · Reading" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit task"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #7faf054a68
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Read ch. 4**"
+            Text#r_meta text="Nov 18 · Reading" variant="caption"
+        … 2 more rows #a1af8a4fbf
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Type" data=[{"label":"Worksheet","value":1},{"label":"Exercise","…#44756279f0
 

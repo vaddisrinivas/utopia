@@ -47,17 +47,14 @@ newer data kept: 2
         Text#q10_t text="+10 reps"
       Button#q_custom action=new{}
         Text#q_custom_t text="Custom"
-    List#latest_list
+    List#latest_list item={"view":"latest_row"}
       rows /view/latest ×1
-        Card#latest_card
-          Row#latest_row align="center"
-            Column#latest_info weight=1
-              Text#latest_title text="Latest: **12 reps**"
-              Text#latest_meta variant="caption" text="Sun, Dec 6"
-            Button#latest_add5 action=bump_set{"by":5,"id":"s3","reps":12}
-              Text#latest_add5_t text="+5"
-            Button#latest_undo variant="borderless" action=undo_latest{"id":"s3"}
-              Text#latest_undo_t text="Undo"
+        Row#latest_row align="center"
+          Column#latest_info weight=1
+            Text#latest_title text="Latest: **12 reps**"
+            Text#latest_meta variant="caption" text="Sun, Dec 6"
+      primary "+5" action=bump_set{"by":5,"id":"s3","reps":12}
+      action "Undo" action=undo_latest{"id":"s3"}
     Row#stats_primary
       Stat#st_today label="Today" value=0 caption="0 sets"
       Stat#st_remaining label="Left" value=60 caption="goal 60"

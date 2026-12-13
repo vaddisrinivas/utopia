@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Systolic · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#4c035575d7
     TextField#search label="Search" placeholder="Find readings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Stressful day**"
-              Text#r_meta text="Nov 6 · 135 mmHg · Evening" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f88222070c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Stressful day**"
+            Text#r_meta text="Nov 6 · 135 mmHg · Evening" variant="caption"
+        … 2 more rows #9a6ed5da01
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Systolic by Time" data=[{"label":"Morning","value":122},{"label":"Afternoon",…#3e31b33681
 

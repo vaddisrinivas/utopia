@@ -60,18 +60,17 @@ newer data kept: 2
           Button#fall action=all_phases{} variant="borderless"
             Text#fall_t text="All phases"
           TextField#search label="Search" placeholder="Find a symptom or note…" value=""
-          List#elist
+          List#elist item={"view":"e_body"} tap=false
             rows /view/entries ×4
-              Card#erow
-                Row#e_body align="center"
-                  Column#e_info weight=1
-                    Text#e_t text="**Headache** 😐 Okay"
-                    Text#e_m text="2026-12-02 · Menstrual" variant="caption"
-                    Text#e_n text="" variant="caption"
-                  Badge#e_lvl text="4/10" tone="warn"
-                  Button#e_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit symptom"}
-                    Icon#e_edit_i name="edit"
-              … 3 more rows #fff8330be7
+              Row#e_body align="center"
+                Column#e_info weight=1
+                  Text#e_t text="**Headache** 😐 Okay"
+                  Text#e_m text="2026-12-02 · Menstrual" variant="caption"
+                  Text#e_n text="" variant="caption"
+                Badge#e_lvl text="4/10" tone="warn"
+                Button#e_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit symptom"}
+                  Icon#e_edit_i name="edit"
+              … 3 more rows #eec23f0341
           Text#eempty text="" variant="caption"
       tab 1:
         Column#t_p
@@ -79,17 +78,16 @@ newer data kept: 2
             Text#padd_t text="+ Period start"
           Button#pimport action=import{} variant="borderless"
             Text#pimport_t text="Copy periods from Period Tracker"
-          List#plist
+          List#plist item={"view":"p_body"} tap=false
             rows /view/periods ×4
-              Card#prow
-                Row#p_body align="center"
-                  Column#p_info weight=1
-                    Text#p_t text="**2026-12-01** · 5 days"
-                    Text#p_m text="Started at night" variant="caption"
-                  Badge#p_flow text="Medium" tone="accent"
-                  Button#p_edit variant="borderless" action=pedit{"id":"c4"} @accessibility={"label":"Edit period"}
-                    Icon#p_edit_i name="edit"
-              … 3 more rows #56ad7054e0
+              Row#p_body align="center"
+                Column#p_info weight=1
+                  Text#p_t text="**2026-12-01** · 5 days"
+                  Text#p_m text="Started at night" variant="caption"
+                Badge#p_flow text="Medium" tone="accent"
+                Button#p_edit variant="borderless" action=pedit{"id":"c4"} @accessibility={"label":"Edit period"}
+                  Icon#p_edit_i name="edit"
+              … 3 more rows #c9ef38f739
           Text#pempty text="" variant="caption"
       tab 2:
         Column#t_charts

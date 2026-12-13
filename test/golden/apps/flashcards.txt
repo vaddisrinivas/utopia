@@ -46,22 +46,21 @@ newer data kept: 2
       Button#g_all action=all_groups{} variant="borderless" @accessibility={"label":"Show every deck"}
         Text#g_all_t text="All"
     TextField#search label="Search" placeholder="Find cards…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×8
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url="" description="Picture for Capital of Peru?"
-            Column#r_info weight=1
-              Text#r_title text="**Capital of Peru?**"
-              Text#r_meta text="Lima" variant="caption"
-              Row#r_tags align="center"
-                Badge#r_group text="Geography" tone="accent"
-                Badge#r_level text="Level 3 · next Dec 10" tone="muted"
-            Button#r_say variant="borderless" action=say{"text":"Capital of Peru?"} @accessibility={"label":"Read Capital of Peru? aloud"}
-              Glyph#r_say_i name="mdi:volume-high" size=20
-            Button#r_edit variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit card"}
-              Glyph#r_edit_i name="mdi:pencil-outline" size=20
-        … 7 more rows #9570111613
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url="" description="Picture for Capital of Peru?"
+          Column#r_info weight=1
+            Text#r_title text="**Capital of Peru?**"
+            Text#r_meta text="Lima" variant="caption"
+            Row#r_tags align="center"
+              Badge#r_group text="Geography" tone="accent"
+              Badge#r_level text="Level 3 · next Dec 10" tone="muted"
+          Button#r_say variant="borderless" action=say{"text":"Capital of Peru?"} @accessibility={"label":"Read Capital of Peru? aloud"}
+            Glyph#r_say_i name="mdi:volume-high" size=20
+          Button#r_edit variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit card"}
+            Glyph#r_edit_i name="mdi:pencil-outline" size=20
+        … 7 more rows #815eb187f7
     Text#empty text="" variant="caption"
     Column#charts
       Chart#ch_trend variant="columns" title="Reviews · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d

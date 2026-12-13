@@ -30,20 +30,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 card"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Family","value":…#a737e939cd
     TextField#search label="Search" placeholder="Find birthdays…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Priya"
-            Column#r_info weight=1
-              Text#r_title text="**Priya**"
-              Text#r_meta text="Jan 4 · Work" variant="caption"
-            Badge#r_tag text="Work" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit birthday"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f9b3400630
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Priya"
+          Column#r_info weight=1
+            Text#r_title text="**Priya**"
+            Text#r_meta text="Jan 4 · Work" variant="caption"
+          Badge#r_tag text="Work" tone="accent"
+        … 2 more rows #1df679ae60
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Relation" data=[{"label":"Family","value":1},{"label":"Friend","value…#dacd5ecbee
     Heatmap#heat title="Birthdays by day" data=[{"card":false,"date":"2026-12-12","id":"s1","name":"M…#9d55121a41 dateKey="date" weeks=12

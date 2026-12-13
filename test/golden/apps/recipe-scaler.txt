@@ -24,17 +24,15 @@ newer data kept: 2
       Stat#st_count label="Batches" value=3
       Stat#st_avg label="Avg Base servings" value=7.3
     TextField#search label="Search" placeholder="Find batches…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Chili"
-            Column#r_info weight=1
-              Text#r_title text="**Chili**"
-              Text#r_meta text="4 · 12 · Game day" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit batch"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #85ddca073a
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Chili"
+          Column#r_info weight=1
+            Text#r_title text="**Chili**"
+            Text#r_meta text="4 · 12 · Game day" variant="caption"
+        … 2 more rows #e528fbe103
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

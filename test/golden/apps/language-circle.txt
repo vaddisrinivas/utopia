@@ -30,18 +30,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 covered"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spanish","value"…#dfdf5ece4b
     TextField#search label="Search" placeholder="Find topics…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Family words**"
-              Text#r_meta text="Hindi · Dec 17" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit topic"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c3ddf1ddfb
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Family words**"
+            Text#r_meta text="Hindi · Dec 17" variant="caption"
+        … 2 more rows #f1027be771
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Language" data=[{"label":"Spanish","value":1},{"label":"French","valu…#e7c24d899e
 

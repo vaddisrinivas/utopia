@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Rank" value=2
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"On track","value…#4430471ea8
     TextField#search label="Search" placeholder="Find priorities…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Cut costs**"
-              Text#r_meta text="Raj · 2 · At risk" variant="caption"
-            Badge#r_tag text="At risk" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit priority"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2ff3dec39c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Cut costs**"
+            Text#r_meta text="Raj · 2 · At risk" variant="caption"
+          Badge#r_tag text="At risk" tone="accent"
+        … 2 more rows #3ddb9155cb
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Rank by Status" data=[{"label":"On track","value":4},{"label":"At risk","value":2}]
 

@@ -52,27 +52,25 @@ newer data kept: 2
           Button#fall action=all_times{} variant="borderless"
             Text#fall_t text="All times"
           TextField#search label="Search" placeholder="Find a medication…" value=""
-          List#list
+          List#list item={"view":"r_body"} tap=false
             rows /view/list ×4
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=take{"id":"s1","last":"2026-12-07","name":"Blood p…#605a2af00d variant="borderless" @accessibility={"label":"Taken today"}
-                    Text#r_check_t text="⬜️"
-                  Column#r_info weight=1
-                    Text#r_title text="**Blood pressure tablet** · 5 mg"
-                    Text#r_meta text="08:00 · every day · Me · 🔔" variant="caption"
-                    Text#r_stock text="24 left" variant="caption"
-                  Badge#r_tag text="Morning" tone="accent"
-                  Button#r_skip action=skip{"id":"s1","name":"Blood pressure tablet","per…#fb6e1187c9 variant="borderless" @accessibility={"label":"Mark missed"}
-                    Text#r_skip_t text="Skip"
-                  Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit dose"}
-                    Icon#r_edit_i name="edit"
-              … 3 more rows #f4c4d7b87f
+              Row#r_body align="center"
+                Button#r_check action=take{"id":"s1","last":"2026-12-07","name":"Blood p…#605a2af00d variant="borderless" @accessibility={"label":"Taken today"}
+                  Text#r_check_t text="⬜️"
+                Column#r_info weight=1
+                  Text#r_title text="**Blood pressure tablet** · 5 mg"
+                  Text#r_meta text="08:00 · every day · Me · 🔔" variant="caption"
+                  Text#r_stock text="24 left" variant="caption"
+                Badge#r_tag text="Morning" tone="accent"
+                Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit dose"}
+                  Icon#r_edit_i name="edit"
+              … 3 more rows #43201b72ba
+            action "Skip" action=skip{"id":"s1","name":"Blood pressure tablet","per…#fb6e1187c9
           Text#empty text="" variant="caption"
       tab 1:
         Column#t_hist
           Heatmap#heat title="Days with a dose taken" data=[{"date":"2026-12-07","dose":"s1","id":"s1-2026-12-07"…#e69e92ede6 dateKey="date" weeks=17
-          List#hlist
+          List#hlist item={"view":"lrow"}
             rows /view/log ×5
               Row#lrow align="center"
                 Text#l_t text="2026-12-07 · Morning · **Blood pressure tablet** · Me" variant="caption" weight=1
@@ -127,7 +125,7 @@ newer data kept: 2
   Column#root
     Text#title text="## People"
     Text#pp_t text="### People"
-    List#pp_list
+    List#pp_list item={"view":"pp_row"} tap=false
       rows /people ×2
         Row#pp_row align="center"
           Text#pp_name text="Me" weight=1

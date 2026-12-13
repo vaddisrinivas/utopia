@@ -28,19 +28,17 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     Ring#progress value=2 max=3 size=92 label="2 of 3 paid"
     TextField#search label="Search" placeholder="Find tours…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Castle visit"
-            Column#r_info weight=1
-              Text#r_title text="**Castle visit**"
-              Text#r_meta text="Dec 15 · 28 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit tour"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d603018675
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Castle visit"
+          Column#r_info weight=1
+            Text#r_title text="**Castle visit**"
+            Text#r_meta text="Dec 15 · 28 $" variant="caption"
+        … 2 more rows #c139887078
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"id":"s1","name":"Castle visit","paid":true,"price":…#7b846f7a79 dateKey="when" value=""
     Confetti#yay when=false

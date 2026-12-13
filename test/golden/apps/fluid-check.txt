@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Added · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Oil","value":"Oi…#909e417ebc
     TextField#search label="Search" placeholder="Find checks…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Washer**"
-              Text#r_meta text="Dec 3 · Low · 2 L" variant="caption"
-            Badge#r_tag text="Washer" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit check"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #1f9df805ec
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Washer**"
+            Text#r_meta text="Dec 3 · Low · 2 L" variant="caption"
+          Badge#r_tag text="Washer" tone="accent"
+        … 2 more rows #44fb4beab9
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Added by Fluid" data=[{"label":"Oil","value":1},{"label":"Coolant","value":…#b876d7dc0c
     Heatmap#heat title="Checks by day" data=[{"added":1,"date":"2026-12-01","fluid":"Oil","id":"s1…#f6a0e0e0e3 dateKey="date" weeks=12

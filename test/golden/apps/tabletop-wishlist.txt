@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 bought"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"High","value":"H…#7c15cd6f4f
     TextField#search label="Search" placeholder="Find wishs…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Ark Nova**"
-              Text#r_meta text="55 $ · High" variant="caption"
-            Badge#r_tag text="High" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit wish"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ae453da39f
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Ark Nova**"
+            Text#r_meta text="55 $ · High" variant="caption"
+          Badge#r_tag text="High" tone="accent"
+        … 2 more rows #cf83075dbd
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Price by Priority" data=[{"label":"High","value":55},{"label":"Medium","value"…#218ecf678f
     Confetti#yay when=false

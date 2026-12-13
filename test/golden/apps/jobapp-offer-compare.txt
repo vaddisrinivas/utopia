@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Salary" value=91000 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Onsite","value":…#929a070e9b
     TextField#search label="Search" placeholder="Find offers…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Orbit**"
-              Text#r_meta text="85000 $ · Remote · Dec 10" variant="caption"
-            Badge#r_tag text="Remote" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit offer"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #385cfc5508
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Orbit**"
+            Text#r_meta text="85000 $ · Remote · Dec 10" variant="caption"
+          Badge#r_tag text="Remote" tone="accent"
+        … 2 more rows #142769e9b2
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Salary by Remote" data=[{"label":"Hybrid","value":90000},{"label":"Onsite","v…#02fb22a7f1
     Calendar#cal data=[{"company":"Nova","deadline":"2026-12-12","id":"s1","…#8fde0c2f50 dateKey="deadline" value=""

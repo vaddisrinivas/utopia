@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Per serving" value=357.5 caption="kcal"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
     TextField#search label="Search" placeholder="Find recipes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Baked cod"
-            Column#r_info weight=1
-              Text#r_title text="**Baked cod**"
-              Text#r_meta text="410 kcal · 30 min · Dinner" variant="caption"
-            Badge#r_tag text="Dinner" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit recipe"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #4418b71263
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Baked cod"
+          Column#r_info weight=1
+            Text#r_title text="**Baked cod**"
+            Text#r_meta text="410 kcal · 30 min · Dinner" variant="caption"
+          Badge#r_tag text="Dinner" tone="accent"
+        … 3 more rows #b1deb4c064
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Per serving by Type" data=[{"label":"Lunch","value":480},{"label":"Breakfast","v…#57647b2e75
 

@@ -24,18 +24,16 @@ newer data kept: 2
       Stat#st_done label="Asked" value="1/3"
     Ring#progress value=1 max=3 size=92 label="1 of 3 asked"
     TextField#search label="Search" placeholder="Find questions…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Pachinko**"
-              Text#r_meta text="Anna" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit question"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ca14cdb35d
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Pachinko**"
+            Text#r_meta text="Anna" variant="caption"
+        … 2 more rows #a91c8a3f4e
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Confetti#yay when=false
 

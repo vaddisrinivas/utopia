@@ -27,16 +27,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Players" value=8.7
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Passing","value"…#4a00f588b5
     TextField#search label="Search" placeholder="Find drills…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Corner shots**"
-              Text#r_meta text="Shooting · 8" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit drill"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d6e9efbd7e
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Corner shots**"
+            Text#r_meta text="Shooting · 8" variant="caption"
+        … 2 more rows #7e45aaa3ee
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Players by Skill" data=[{"label":"Passing","value":6},{"label":"Shooting","va…#257d03569d
 

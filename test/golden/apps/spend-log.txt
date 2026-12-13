@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#f6f43adfcf
     TextField#search label="Search" placeholder="Find purchases…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Cinema**"
-              Text#r_meta text="18 $ · Fun · Dec 3" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit purchase"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f7053af9b5
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Cinema**"
+            Text#r_meta text="18 $ · Fun · Dec 3" variant="caption"
+        … 2 more rows #9c874a6e22
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Amount by Category" data=[{"label":"Food","value":74},{"label":"Transport","val…#77dadd58f1
 

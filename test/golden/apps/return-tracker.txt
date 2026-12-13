@@ -28,18 +28,16 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     Ring#progress value=1 max=3 size=92 label="1 of 3 returned"
     TextField#search label="Search" placeholder="Find returns…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Blender**"
-              Text#r_meta text="Dec 7 · 60 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit return"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #fdd30a2a77
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Blender**"
+            Text#r_meta text="Dec 7 · 60 $" variant="caption"
+        … 2 more rows #06c65fc9d2
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"by":"2026-12-10","id":"s1","name":"Boots","sent":fa…#1834103c94 dateKey="by" value=""
     Confetti#yay when=false

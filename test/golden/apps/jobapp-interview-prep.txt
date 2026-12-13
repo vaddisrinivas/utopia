@@ -27,17 +27,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Phone","value":"…#fb6154691d
     TextField#search label="Search" placeholder="Find interviews…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Acme**"
-              Text#r_meta text="Dec 14 · Onsite" variant="caption"
-            Badge#r_tag text="Onsite" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit interview"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #db8a37ce79
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Acme**"
+            Text#r_meta text="Dec 14 · Onsite" variant="caption"
+          Badge#r_tag text="Onsite" tone="accent"
+        … 2 more rows #80769a1e64
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Round" data=[{"label":"Phone","value":1},{"label":"Technical","val…#df811bb82e
     Heatmap#heat title="Interviews by day" data=[{"company":"Nova","date":"2026-12-09","id":"s1","note…#9104df18e7 dateKey="date" weeks=12

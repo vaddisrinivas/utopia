@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
     TextField#search label="Search" placeholder="Find devices…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Remote"
-            Column#r_info weight=1
-              Text#r_title text="**Remote**"
-              Text#r_meta text="Living · Nov 20 · 90 %" variant="caption"
-            Badge#r_tag text="Living" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit device"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #df46cd76dc
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Remote"
+          Column#r_info weight=1
+            Text#r_title text="**Remote**"
+            Text#r_meta text="Living · Nov 20 · 90 %" variant="caption"
+          Badge#r_tag text="Living" tone="accent"
+        … 2 more rows #cd72bbda7e
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Level by Room" data=[{"label":"Garage","value":60},{"label":"Bath","value"…#9a85791e99
     Heatmap#heat title="Devices by day" data=[{"changed":"2026-09-01","device":"Door sensor","id":"…#eda5c9beee dateKey="changed" weeks=12

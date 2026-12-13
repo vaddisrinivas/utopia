@@ -3962,9 +3962,12 @@
       "id": "todo",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/todo"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "empty",
@@ -4055,9 +4058,12 @@
       "id": "got",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/got"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "aisle_card",
@@ -4214,9 +4220,28 @@
       "id": "week",
       "component": "List",
       "children": {
-       "componentId": "mr",
        "path": "/view/week"
-      }
+      },
+      "item": {
+       "view": "mr_col"
+      },
+      "primary": {
+       "label": "🛒 Add ingredients",
+       "action": {
+        "event": {
+         "name": "cook",
+         "context": {
+          "ings": {
+           "@path": "ings"
+          },
+          "name": {
+           "@path": "name"
+          }
+         }
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "m_empty",
@@ -4253,17 +4278,11 @@
       "variant": "caption"
      },
      {
-      "id": "mr",
-      "component": "Card",
-      "child": "mr_col"
-     },
-     {
       "id": "mr_col",
       "component": "Column",
       "children": [
        "mr_top",
-       "mr_ings",
-       "mr_cook"
+       "mr_ings"
       ]
      },
      {
@@ -4355,29 +4374,6 @@
       "variant": "caption"
      },
      {
-      "id": "mr_cook",
-      "component": "Button",
-      "child": "mr_cook_t",
-      "action": {
-       "event": {
-        "name": "cook",
-        "context": {
-         "ings": {
-          "@path": "ings"
-         },
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "mr_cook_t",
-      "component": "Text",
-      "text": "🛒 Add ingredients"
-     },
-     {
       "id": "st_tab",
       "component": "Column",
       "children": [
@@ -4408,9 +4404,28 @@
       "id": "st_list",
       "component": "List",
       "children": {
-       "componentId": "sr",
        "path": "/view/staples"
-      }
+      },
+      "item": {
+       "view": "sr"
+      },
+      "primary": {
+       "label": "+ List",
+       "action": {
+        "event": {
+         "name": "stock",
+         "context": {
+          "name": {
+           "@path": "name"
+          },
+          "aisle": {
+           "@path": "aisle"
+          }
+         }
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "st_empty",
@@ -4452,7 +4467,6 @@
       "align": "center",
       "children": [
        "sr_info",
-       "sr_add",
        "sr_del"
       ]
      },
@@ -4482,37 +4496,6 @@
        "@path": "aisle"
       },
       "variant": "caption"
-     },
-     {
-      "id": "sr_add",
-      "component": "Button",
-      "child": "sr_add_t",
-      "action": {
-       "event": {
-        "name": "stock",
-        "context": {
-         "name": {
-          "@path": "name"
-         },
-         "aisle": {
-          "@path": "aisle"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Add ${name} to the list"
-        }
-       }
-      }
-     },
-     {
-      "id": "sr_add_t",
-      "component": "Text",
-      "text": "+ List"
      },
      {
       "id": "sr_del",
@@ -4633,11 +4616,6 @@
       "id": "sn_save_t",
       "component": "Text",
       "text": "Save staple"
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "r_body"
      },
      {
       "id": "r_body",

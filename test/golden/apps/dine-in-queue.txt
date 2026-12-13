@@ -28,18 +28,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Party" value=4
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Waitlist","value…#53b781d503
     TextField#search label="Search" placeholder="Find bookings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Trattoria"
-            Column#r_info weight=1
-              Text#r_title text="**Trattoria**"
-              Text#r_meta text="Dec 5 · 4 · Confirmed" variant="caption"
-            Badge#r_tag text="Confirmed" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit booking"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #82d925561c
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Trattoria"
+          Column#r_info weight=1
+            Text#r_title text="**Trattoria**"
+            Text#r_meta text="Dec 5 · 4 · Confirmed" variant="caption"
+          Badge#r_tag text="Confirmed" tone="accent"
+        … 2 more rows #17bef26b82
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Party by Status" data=[{"label":"Confirmed","value":10},{"label":"Waitlist","value":2}]
     Calendar#cal data=[{"id":"s1","name":"Trattoria","party":4,"status":"Con…#9679afc1a7 dateKey="when" value=""

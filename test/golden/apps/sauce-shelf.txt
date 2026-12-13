@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mild","value":"M…#076648c67b
     TextField#search label="Search" placeholder="Find sauces…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Tomato sauce**"
-              Text#r_meta text="Dec 4 · 7 days · Medium" variant="caption"
-            Badge#r_tag text="Medium" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit sauce"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2bfd1cdff1
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Tomato sauce**"
+            Text#r_meta text="Dec 4 · 7 days · Medium" variant="caption"
+          Badge#r_tag text="Medium" tone="accent"
+        … 2 more rows #d7655bedef
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Keeps for by Heat" data=[{"label":"Hot","value":30},{"label":"Mild","value":5}…#faafd69f8a
     Heatmap#heat title="Sauces by day" data=[{"heat":"Hot","id":"s1","keep":30,"made":"2026-12-01"…#6b8f75e36b dateKey="made" weeks=12

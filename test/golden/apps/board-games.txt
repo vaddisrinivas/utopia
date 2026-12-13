@@ -29,18 +29,16 @@ newer data kept: 2
     Progress#progress value=2 max=3 label="2 of 3 played this year"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Light","value":"…#3fa8ef0397
     TextField#search label="Search" placeholder="Find games…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Codenames**"
-              Text#r_meta text="8 players · Light" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit game"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3c02add7db
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Codenames**"
+            Text#r_meta text="8 players · Light" variant="caption"
+        … 2 more rows #75767c5e38
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Max players by Weight" data=[{"label":"Medium","value":5},{"label":"Heavy","value"…#feb5761e0e
 

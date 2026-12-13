@@ -33,34 +33,22 @@
           {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"]},
           {"id": "emptyIcon", "component": "Glyph", "name": "check-circle-outline", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "emptyText", "component": "Text", "variant": "caption", "align": "center", "text": "Nothing to settle."},
-          {"id": "open", "component": "Column", "children": {"componentId": "card", "path": "/$sys/conflicts/open"}},
-          {"id": "card", "component": "Card", "child": "cardBody"},
-          {"id": "cardBody", "component": "Column", "children": ["title", "sub", "reviewBtn"]},
-          {"id": "title", "component": "Text", "text": {"@path": "title"}},
-          {"id": "sub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
           {
-            "id": "reviewBtn",
-            "component": "Button",
-            "variant": "primary",
-            "child": "reviewText",
-            "@accessibility": {"label": {"@path": "label"}},
-            "action": {"event": {"name": "review", "context": {"id": {"@path": "id"}}}}
+            "id": "open",
+            "component": "List",
+            "children": {"path": "/$sys/conflicts/open"},
+            "item": {"title": "title", "sub": "sub"},
+            "primary": {"label": "Compare and choose", "action": {"event": {"name": "review", "context": {"id": {"@path": "id"}}}}}
           },
-          {"id": "reviewText", "component": "Text", "text": "Compare and choose"},
           {"id": "doneHead", "component": "Column", "children": {"componentId": "doneTitle", "path": "/$sys/conflicts/anyDone"}},
           {"id": "doneTitle", "component": "Text", "variant": "caption", "text": "Settled recently"},
-          {"id": "done", "component": "Column", "children": {"componentId": "doneRow", "path": "/$sys/conflicts/done"}},
-          {"id": "doneRow", "component": "Row", "align": "center", "children": ["doneText", "undoBtn"]},
-          {"id": "doneText", "component": "Text", "weight": 1, "text": {"@path": "text"}},
           {
-            "id": "undoBtn",
-            "component": "Button",
-            "variant": "borderless",
-            "child": "undoText",
-            "@accessibility": {"label": {"@path": "label"}},
-            "action": {"event": {"name": "undo", "context": {"id": {"@path": "id"}}}}
-          },
-          {"id": "undoText", "component": "Text", "text": "Undo"}
+            "id": "done",
+            "component": "List",
+            "children": {"path": "/$sys/conflicts/done"},
+            "item": {"title": "text"},
+            "actions": [{"label": "Undo", "action": {"event": {"name": "undo", "context": {"id": {"@path": "id"}}}}}]
+          }
         ]
       }
     }

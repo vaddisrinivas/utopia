@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Hydration · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dense","value":"…#d3f616fa5d
     TextField#search label="Search" placeholder="Find bakes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Seeded boule"
-            Column#r_info weight=1
-              Text#r_title text="**Seeded boule**"
-              Text#r_meta text="72 % · Dense · Nov 17" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit bake"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #e224f172e5
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Seeded boule"
+          Column#r_info weight=1
+            Text#r_title text="**Seeded boule**"
+            Text#r_meta text="72 % · Dense · Nov 17" variant="caption"
+        … 2 more rows #9f1de6ec9e
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Hydration by Result" data=[{"label":"Great","value":75},{"label":"Okay","value":…#de3a7e035b
 

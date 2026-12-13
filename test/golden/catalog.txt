@@ -9,7 +9,7 @@ Badge 339
 Board 4
 Button 1040
 Calendar 94
-Card 1036
+Card 72
 Carousel 3
 Chart 661
 CheckBox 880

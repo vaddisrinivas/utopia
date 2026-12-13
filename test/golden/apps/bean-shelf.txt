@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Rating" value=4
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Light","value":"…#723481d4bc
     TextField#search label="Search" placeholder="Find beans…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Espresso roast**"
-              Text#r_meta text="Dark · Brazil · 3" variant="caption"
-            Badge#r_tag text="Dark" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit bean"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #bf8752a35c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Espresso roast**"
+            Text#r_meta text="Dark · Brazil · 3" variant="caption"
+          Badge#r_tag text="Dark" tone="accent"
+        … 2 more rows #b2f2334287
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Rating by Roast" data=[{"label":"Medium","value":4},{"label":"Light","value"…#2162dbbbee
 

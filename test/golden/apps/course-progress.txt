@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Coursera","value…#b118e047aa
     TextField#search label="Search" placeholder="Find courses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Figma Basics**"
-              Text#r_meta text="Udemy · 100 % · Nov 10" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit course"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #640401b176
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Figma Basics**"
+            Text#r_meta text="Udemy · 100 % · Nov 10" variant="caption"
+        … 2 more rows #6f9aedb2e3
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Progress by Platform" data=[{"label":"Coursera","value":60},{"label":"Udemy","val…#5f4c6d84de
 

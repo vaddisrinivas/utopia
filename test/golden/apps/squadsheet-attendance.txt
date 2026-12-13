@@ -28,18 +28,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=2 max=3 size=92 label="2 of 3 attended"
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Sam Cole**"
-              Text#r_meta text="Dec 3 · " variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b476a97078
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Sam Cole**"
+            Text#r_meta text="Dec 3 · " variant="caption"
+        … 2 more rows #6dd47c8859
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Sessions by day" data=[{"day":"2026-12-03","here":true,"id":"s1","name":"Sam…#cad3a143c7 dateKey="day" weeks=12
     Confetti#yay when=false

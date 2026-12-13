@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Me","value":"Me"…#56430aa5e3
     TextField#search label="Search" placeholder="Find costs…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Lunch**"
-              Text#r_meta text="Dec 2 · 48 $ · Friend 2" variant="caption"
-            Badge#r_tag text="Friend 2" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit cost"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c86304e120
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Lunch**"
+            Text#r_meta text="Dec 2 · 48 $ · Friend 2" variant="caption"
+          Badge#r_tag text="Friend 2" tone="accent"
+        … 2 more rows #515b31afca
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Amount by Paid by" data=[{"label":"Me","value":60},{"label":"Friend 1","value"…#2c7e06f9e9
     Heatmap#heat title="Costs by day" data=[{"amt":60,"date":"2026-12-01","id":"s1","what":"Fuel"…#e25e5442d7 dateKey="date" weeks=12

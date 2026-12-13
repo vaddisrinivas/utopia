@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Time · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"New","value":"Ne…#dfefe23afc
     TextField#search label="Search" placeholder="Find forms…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Full 24 form**"
-              Text#r_meta text="Nov 10 · 30 min · Learning" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit form"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #03fa8b2af4
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Full 24 form**"
+            Text#r_meta text="Nov 10 · 30 min · Learning" variant="caption"
+        … 2 more rows #d5b734b277
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Time by Confidence" data=[{"label":"Smooth","value":15},{"label":"Learning","value":50}]
 

@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Asset","value":"…#8083f89b08
     TextField#search label="Search" placeholder="Find accounts…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Credit card**"
-              Text#r_meta text="Debt · 900 $ · Dec 2" variant="caption"
-            Badge#r_tag text="Debt" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit account"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #caa5214f0d
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Credit card**"
+            Text#r_meta text="Debt · 900 $ · Dec 2" variant="caption"
+          Badge#r_tag text="Debt" tone="accent"
+        … 3 more rows #f8bcd89d60
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Balance by Type" data=[{"label":"Asset","value":11600},{"label":"Debt","value":12900}]
     Heatmap#heat title="Accounts by day" data=[{"balance":3200,"id":"s1","kind":"Asset","name":"Chec…#a27f914a14 dateKey="updated" weeks=12

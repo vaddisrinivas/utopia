@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 breakfast"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Center","value":…#ebe0347a89
     TextField#search label="Search" placeholder="Find options…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Airport Stay**"
-              Text#r_meta text="85 $ · Airport" variant="caption"
-            Badge#r_tag text="Airport" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit option"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8b11d5b4fe
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Airport Stay**"
+            Text#r_meta text="85 $ · Airport" variant="caption"
+          Badge#r_tag text="Airport" tone="accent"
+        … 2 more rows #7d8138f13a
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Per night by Area" data=[{"label":"Center","value":120},{"label":"Beach","valu…#caca06e215
     Confetti#yay when=false

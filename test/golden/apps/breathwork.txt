@@ -93,20 +93,17 @@ newer data kept: 2
               Text#rd_t text="### 8 rounds"
               Slider#rd_s label="Rounds per session" min=2 max=40 steps=38 value=8
           Text#lib_h text="### Patterns"
-          List#plist
+          List#plist item={"view":"pt_c"}
             rows /patterns ×6
-              Card#pt
-                Column#pt_c
-                  Row#pt_top align="center"
-                    Column#pt_info weight=1
-                      Text#pt_name text="**Box breathing**"
-                      Text#pt_meta text="4-4-4-4 s · Focus" variant="caption"
-                    Button#pt_edit action=editp{"id":"p1"} variant="borderless" @accessibility={"label":"Edit pattern"}
-                      Text#pt_edit_t text="Edit"
-                    Button#pt_go action=start_pat{"a":4,"b":4,"c":4,"d":4,"name":"Box breathing"} variant="primary"
-                      Text#pt_go_t text="Start"
-                  Text#pt_tip text="Equal sides, like tracing a square. Steady the mind b…#a6cf3fab06 variant="caption"
-              … 5 more rows #caeb387bb3
+              Column#pt_c
+                Row#pt_top align="center"
+                  Column#pt_info weight=1
+                    Text#pt_name text="**Box breathing**"
+                    Text#pt_meta text="4-4-4-4 s · Focus" variant="caption"
+                Text#pt_tip text="Equal sides, like tracing a square. Steady the mind b…#a6cf3fab06 variant="caption"
+              … 5 more rows #78f16113d1
+            primary "Start" action=start_pat{"a":4,"b":4,"c":4,"d":4,"name":"Box breathing"}
+            action "Edit" action=editp{"id":"p1"}
           Text#empty_pat text="" variant="caption"
       tab 1:
         Column#t_prog
@@ -119,18 +116,16 @@ newer data kept: 2
               Text#pg_x text="Make the out-breath longer than the in-breath. Let th…#470489fb81 variant="caption"
               Button#pg_go action=start_day{"a":4,"b":0,"c":6,"d":0,"id":"d3","n":3,"name…#7825b08eff variant="primary"
                 Text#pg_go_t text="Start this day"
-          List#pg_list
+          List#pg_list item={"view":"pd_c"}
             rows /program ×7
-              Card#pd
-                Column#pd_c
-                  Row#pd_top align="center"
-                    Column#pd_info weight=1
-                      Text#pd_title text="**Day 1 · Belly breath**"
-                      Text#pd_meta text="✓ Done · Coherent breathing · 6 rounds" variant="caption"
-                    Button#pd_go action=start_day{"a":5,"b":0,"c":5,"d":0,"id":"d1","n":1,"name…#f370798a26 variant="borderless"
-                      Text#pd_go_t text="Start"
-                  Text#pd_text text="Sit or lie down, one hand on your belly. Breathe in f…#468c1e465e variant="caption"
-              … 6 more rows #e0f12e21ae
+              Column#pd_c
+                Row#pd_top align="center"
+                  Column#pd_info weight=1
+                    Text#pd_title text="**Day 1 · Belly breath**"
+                    Text#pd_meta text="✓ Done · Coherent breathing · 6 rounds" variant="caption"
+                Text#pd_text text="Sit or lie down, one hand on your belly. Breathe in f…#468c1e465e variant="caption"
+              … 6 more rows #87cbeb6d76
+            action "Start" action=start_day{"a":5,"b":0,"c":5,"d":0,"id":"d1","n":1,"name…#f370798a26
           Button#pg_re action=restart{} variant="borderless"
             Text#pg_re_t text="Restart the program"
       tab 2:
@@ -172,35 +167,30 @@ newer data kept: 2
       tab 3:
         Column#t_hist
           TextField#search label="Search" placeholder="Find sessions or notes…" value=""
-          List#list
+          List#list item={"view":"r_body"}
             rows /view/list ×11
-              Card#row
-                Row#r_body align="center"
-                  Column#r_info weight=1
-                    Text#r_title text="**Physiological sigh**"
-                    Text#r_meta text="Dec 6 · 6 rounds · 0.9 min" variant="caption"
-                    Text#r_note text="Mood 2 → 3  " variant="caption"
-                  Button#r_edit action=edits{"after":3,"id":"b11","note":""} variant="borderless" @accessibility={"label":"Edit session note"}
-                    Text#r_edit_t text="Edit"
-              … 10 more rows #f3102f1ccc
+              Row#r_body align="center"
+                Column#r_info weight=1
+                  Text#r_title text="**Physiological sigh**"
+                  Text#r_meta text="Dec 6 · 6 rounds · 0.9 min" variant="caption"
+                  Text#r_note text="Mood 2 → 3  " variant="caption"
+              … 10 more rows #df2f59f471
+            action "Edit" action=edits{"after":3,"id":"b11","note":""}
           Text#empty text="" variant="caption"
           Row#tally_h align="center"
             Text#tally_ht text="### Round tally" weight=1
             Button#tally_add action=new{} variant="borderless"
               Text#tally_add_t text="+ Tally"
           Text#tally_t text="Counting rounds you did away from the app: 20 so far." variant="caption"
-          List#tally
+          List#tally item={"view":"tl_body"}
             rows /rounds ×3
-              Card#tl
-                Row#tl_body align="center"
-                  Column#tl_info weight=1
-                    Text#tl_title text="**Box breathing 4-4-4-4**"
-                    Text#tl_meta text="Focus · 6 rounds" variant="caption"
-                  Button#tl_inc action=bump{"id":"r1","v":6}
-                    Text#tl_inc_t text="+1"
-                  Button#tl_edit action=edit{"id":"r1","pattern":"Box breathing 4-4-4-4","…#ba8689885e variant="borderless" @accessibility={"label":"Edit round set"}
-                    Text#tl_edit_t text="Edit"
-              … 2 more rows #7a7e4cacd3
+              Row#tl_body align="center"
+                Column#tl_info weight=1
+                  Text#tl_title text="**Box breathing 4-4-4-4**"
+                  Text#tl_meta text="Focus · 6 rounds" variant="caption"
+              … 2 more rows #b593690a0f
+            primary "+1" action=bump{"id":"r1","v":6}
+            action "Edit" action=edit{"id":"r1","pattern":"Box breathing 4-4-4-4","…#ba8689885e
           Text#tally_empty text="" variant="caption"
 
 ## screen ready

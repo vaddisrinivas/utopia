@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Rested · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Before alarm","v…#4b1d0ffa14
     TextField#search label="Search" placeholder="Find mornings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Weekend**"
-              Text#r_meta text="Dec 5 · 9 /10 · Before alarm" variant="caption"
-            Badge#r_tag text="Before alarm" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit morning"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #92b483e251
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Weekend**"
+            Text#r_meta text="Dec 5 · 9 /10 · Before alarm" variant="caption"
+          Badge#r_tag text="Before alarm" tone="accent"
+        … 2 more rows #235eae044d
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Rested by Wake time" data=[{"label":"Before alarm","value":17},{"label":"Snoozed","value":4}]
     Heatmap#heat title="Mornings by day" data=[{"date":"2026-12-01","id":"s1","name":"Good night","r…#164cf567da dateKey="date" weeks=12

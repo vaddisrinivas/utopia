@@ -27,19 +27,17 @@ newer data kept: 2
       Stat#st_avg label="Avg Max price" value=35 caption="$"
     Progress#progress value=1 max=3 label="1 of 3 found"
     TextField#search label="Search" placeholder="Find records…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Blue"
-            Column#r_info weight=1
-              Text#r_title text="**Blue**"
-              Text#r_meta text="Joni Mitchell · 30 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit record"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ada53f111b
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Blue"
+          Column#r_info weight=1
+            Text#r_title text="**Blue**"
+            Text#r_meta text="Joni Mitchell · 30 $" variant="caption"
+        … 2 more rows #b3aeb337b9
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
 
 ## screen add

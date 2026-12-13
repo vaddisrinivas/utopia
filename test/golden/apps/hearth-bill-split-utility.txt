@@ -28,19 +28,17 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     Ring#progress value=1 max=3 size=92 label="1 of 3 paid"
     TextField#search label="Search" placeholder="Find bills…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Internet"
-            Column#r_info weight=1
-              Text#r_title text="**Internet**"
-              Text#r_meta text="60 $ · Dec 5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit bill"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f08d7e6c79
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Internet"
+          Column#r_info weight=1
+            Text#r_title text="**Internet**"
+            Text#r_meta text="60 $ · Dec 5" variant="caption"
+        … 2 more rows #882a3985a4
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"amount":96,"bill":"Electric","due":"2026-12-10","id…#c24174806e dateKey="due" value=""
     Confetti#yay when=false

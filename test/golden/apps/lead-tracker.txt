@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"New","value":"Ne…#bb90658927
     TextField#search label="Search" placeholder="Find leads…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Pixel Print**"
-              Text#r_meta text="New · 1200 $ · Dec 7" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit lead"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a25162965d
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Pixel Print**"
+            Text#r_meta text="New · 1200 $ · Dec 7" variant="caption"
+        … 2 more rows #e67eb1e5a5
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Deal value by Stage" data=[{"label":"Demo","value":5400},{"label":"New","value":…#d3ecddacb2
 

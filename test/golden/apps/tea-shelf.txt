@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Steep" value=4.3 caption="min"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Black","value":"…#9b1a5c1210
     TextField#search label="Search" placeholder="Find teas…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Chamomile"
-            Column#r_info weight=1
-              Text#r_title text="**Chamomile**"
-              Text#r_meta text="Herbal · 6 min · 4" variant="caption"
-            Badge#r_tag text="Herbal" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit tea"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #cc5cde5a68
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Chamomile"
+          Column#r_info weight=1
+            Text#r_title text="**Chamomile**"
+            Text#r_meta text="Herbal · 6 min · 4" variant="caption"
+          Badge#r_tag text="Herbal" tone="accent"
+        … 2 more rows #0d20d8ee65
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Steep by Type" data=[{"label":"Black","value":4},{"label":"Green","value":…#441be3e0a4
 

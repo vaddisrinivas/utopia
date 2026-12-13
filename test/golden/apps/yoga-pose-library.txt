@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Hold" value=37.5 caption="s"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Beginner","value…#550eea2e33
     TextField#search label="Search" placeholder="Find poses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Crow**"
-              Text#r_meta text="Advanced · 15 s" variant="caption"
-            Badge#r_tag text="Advanced" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pose"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #a91675a2b6
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Crow**"
+            Text#r_meta text="Advanced · 15 s" variant="caption"
+          Badge#r_tag text="Advanced" tone="accent"
+        … 3 more rows #9f9e67b455
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Hold by Level" data=[{"label":"Beginner","value":75},{"label":"Advanced","…#13960c6f55
 

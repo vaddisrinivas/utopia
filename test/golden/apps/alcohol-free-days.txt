@@ -60,37 +60,35 @@ newer data kept: 2
         Column#t_days
           ChoicePicker#filter displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dry","value":"dr…#bd959c1d7c
           TextField#search label="Search" placeholder="Search notes, triggers, moods…" value=""
-          List#list
+          List#list item={"view":"r_body"} tap=false
             rows /view/list ×12
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"drinks":0,"id":"d-2026-12-07","v":true} variant="borderless" @accessibility={"label":"Alcohol-free"}
-                    Text#r_check_t text="✅"
-                  Column#r_info weight=1
-                    Text#r_title text="**Mon 7 Dec** · 🚫 Alcohol-free"
-                    Text#r_meta text="Urge 3/10 · 🙂 OK" variant="caption"
-                    Text#r_note text="Sparkling water with dinner." variant="caption"
-                  Button#r_edit variant="borderless" action=edit{"id":"d-2026-12-07"} @accessibility={"label":"Edit day"}
-                    Icon#r_edit_i name="edit"
-              … 11 more rows #8da8a57af5
+              Row#r_body align="center"
+                Button#r_check action=toggle{"drinks":0,"id":"d-2026-12-07","v":true} variant="borderless" @accessibility={"label":"Alcohol-free"}
+                  Text#r_check_t text="✅"
+                Column#r_info weight=1
+                  Text#r_title text="**Mon 7 Dec** · 🚫 Alcohol-free"
+                  Text#r_meta text="Urge 3/10 · 🙂 OK" variant="caption"
+                  Text#r_note text="Sparkling water with dinner." variant="caption"
+                Button#r_edit variant="borderless" action=edit{"id":"d-2026-12-07"} @accessibility={"label":"Edit day"}
+                  Icon#r_edit_i name="edit"
+              … 11 more rows #6579eb88b1
           Text#empty text="" variant="caption"
       tab 1:
         Column#t_cal
           Heatmap#heat title="Alcohol-free days" data=[{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#e998db7adf dateKey="date" weeks=17
           Calendar#cal data=[{"date":"2026-12-07","drinks":0,"dry":true,"id":"d-20…#fcad4a0b64 dateKey="date" value=""
-          List#day
+          List#day item={"view":"r_body"} tap=false
             rows /view/day ×12
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"drinks":0,"id":"d-2026-12-07","v":true} variant="borderless" @accessibility={"label":"Alcohol-free"}
-                    Text#r_check_t text="✅"
-                  Column#r_info weight=1
-                    Text#r_title text="**Mon 7 Dec** · 🚫 Alcohol-free"
-                    Text#r_meta text="Urge 3/10 · 🙂 OK" variant="caption"
-                    Text#r_note text="Sparkling water with dinner." variant="caption"
-                  Button#r_edit variant="borderless" action=edit{"id":"d-2026-12-07"} @accessibility={"label":"Edit day"}
-                    Icon#r_edit_i name="edit"
-              … 11 more rows #8da8a57af5
+              Row#r_body align="center"
+                Button#r_check action=toggle{"drinks":0,"id":"d-2026-12-07","v":true} variant="borderless" @accessibility={"label":"Alcohol-free"}
+                  Text#r_check_t text="✅"
+                Column#r_info weight=1
+                  Text#r_title text="**Mon 7 Dec** · 🚫 Alcohol-free"
+                  Text#r_meta text="Urge 3/10 · 🙂 OK" variant="caption"
+                  Text#r_note text="Sparkling water with dinner." variant="caption"
+                Button#r_edit variant="borderless" action=edit{"id":"d-2026-12-07"} @accessibility={"label":"Edit day"}
+                  Icon#r_edit_i name="edit"
+              … 11 more rows #6579eb88b1
           Text#day_e text="" variant="caption"
       tab 2:
         Column#t_charts

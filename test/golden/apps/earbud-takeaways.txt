@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Stars" value=4 caption="★"
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find notes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Lost Tapes**"
-              Text#r_meta text="Dec 3 · 3 ★" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b5c0966f69
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Lost Tapes**"
+            Text#r_meta text="Dec 3 · 3 ★" variant="caption"
+        … 2 more rows #a669bc5de7
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Notes by day" data=[{"episode":"The Deep Sea","heard":"2026-12-01","id":"…#c830111c43 dateKey="heard" weeks=12
 

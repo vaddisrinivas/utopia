@@ -23,16 +23,14 @@ newer data kept: 2
       Stat#st_count label="Poems" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Idea","value":"I…#169addb3d1
     TextField#search label="Search" placeholder="Find poems…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Orchard**"
-              Text#r_meta text="Final" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit poem"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ebf8e5b460
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Orchard**"
+            Text#r_meta text="Final" variant="caption"
+        … 2 more rows #18501a4c74
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Stage" data=[{"label":"Draft","value":1},{"label":"Final","value":…#999838a31c
 

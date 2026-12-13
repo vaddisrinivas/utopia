@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 fragile"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
     TextField#search label="Search" placeholder="Find boxes…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Box 1"
-            Column#r_info weight=1
-              Text#r_title text="**Box 1**"
-              Text#r_meta text="Kitchen" variant="caption"
-            Badge#r_tag text="Kitchen" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit box"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #7f7e8bddbe
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Box 1"
+          Column#r_info weight=1
+            Text#r_title text="**Box 1**"
+            Text#r_meta text="Kitchen" variant="caption"
+          Badge#r_tag text="Kitchen" tone="accent"
+        … 2 more rows #2c64e5c212
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Room" data=[{"label":"Kitchen","value":1},{"label":"Bedroom","val…#8e429f439d
     Confetti#yay when=false

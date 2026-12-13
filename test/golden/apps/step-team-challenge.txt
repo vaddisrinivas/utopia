@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Week steps" value=53525 caption="steps"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Red","value":"Re…#9352d61eea
     TextField#search label="Search" placeholder="Find walkers…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Ana"
-            Column#r_info weight=1
-              Text#r_title text="**Ana**"
-              Text#r_meta text="64200 steps · Red · 1" variant="caption"
-            Badge#r_tag text="Red" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit walker"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #a55a766f98
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Ana"
+          Column#r_info weight=1
+            Text#r_title text="**Ana**"
+            Text#r_meta text="64200 steps · Red · 1" variant="caption"
+          Badge#r_tag text="Red" tone="accent"
+        … 3 more rows #6dd3f300d6
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Week steps by Team" data=[{"label":"Red","value":64200},{"label":"Blue","value"…#ff32ab9a8f
 

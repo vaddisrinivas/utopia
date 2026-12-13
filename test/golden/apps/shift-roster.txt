@@ -30,18 +30,16 @@ newer data kept: 2
     Progress#progress value=2 max=3 label="2 of 3 covered"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Open","value":"O…#785d0dfe13
     TextField#search label="Search" placeholder="Find shifts…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Chloe**"
-              Text#r_meta text="Mid · Dec 8" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit shift"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #be5a9efe88
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Chloe**"
+            Text#r_meta text="Mid · Dec 8" variant="caption"
+        … 2 more rows #f077efae49
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Slot" data=[{"label":"Open","value":1},{"label":"Close","value":1…#0e513299c2
 

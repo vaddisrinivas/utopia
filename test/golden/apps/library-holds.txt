@@ -28,18 +28,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 renewed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"On hold","value"…#e7121912f6
     TextField#search label="Search" placeholder="Find holds…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Lincoln in the Bardo**"
-              Text#r_meta text="Nov 20 · Returned" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit hold"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #bc1a093361
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Lincoln in the Bardo**"
+            Text#r_meta text="Nov 20 · Returned" variant="caption"
+        … 2 more rows #55644d19e5
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Status" data=[{"label":"Borrowed","value":1},{"label":"On hold","va…#74eaa082ad
 

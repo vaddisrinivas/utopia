@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_week label="This week" value=55280 caption="kWh"
     Chart#trend variant="columns" title="Reading · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find readings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="2026-12-01"
-            Column#r_info weight=1
-              Text#r_title text="**2026-12-01**"
-              Text#r_meta text="18810 kWh · 102 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit reading"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #09c2ea8fb4
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="2026-12-01"
+          Column#r_info weight=1
+            Text#r_title text="**2026-12-01**"
+            Text#r_meta text="18810 kWh · 102 $" variant="caption"
+        … 2 more rows #4b7d0efcab
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Readings by day" data=[{"cost":95,"date":"2026-11-01","id":"s1","reading":18…#65e498e3d4 dateKey="date" weeks=12
 

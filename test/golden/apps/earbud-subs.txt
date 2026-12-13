@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 following"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"News","value":"N…#163fdc96ab
     TextField#search label="Search" placeholder="Find shows…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Curious Planet**"
-              Text#r_meta text="Science · Weekly" variant="caption"
-            Badge#r_tag text="Science" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit show"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #aec65a524b
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Curious Planet**"
+            Text#r_meta text="Science · Weekly" variant="caption"
+          Badge#r_tag text="Science" tone="accent"
+        … 2 more rows #58f2c5da3d
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Topic" data=[{"label":"Science","value":1},{"label":"Business","va…#1395361ace
     Confetti#yay when=false

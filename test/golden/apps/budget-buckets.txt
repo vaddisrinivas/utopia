@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Planned" value=432.5 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Needs","value":"…#b3935dfc3f
     TextField#search label="Search" placeholder="Find buckets…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Dining out**"
-              Text#r_meta text="Wants · 150 $ · 96 $" variant="caption"
-            Badge#r_tag text="Wants" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit bucket"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #57e61d0bed
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Dining out**"
+            Text#r_meta text="Wants · 150 $ · 96 $" variant="caption"
+          Badge#r_tag text="Wants" tone="accent"
+        … 3 more rows #02aac44539
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Planned by Type" data=[{"label":"Needs","value":1200},{"label":"Wants","valu…#d23e10c82d
 

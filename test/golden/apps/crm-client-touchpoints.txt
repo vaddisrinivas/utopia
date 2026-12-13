@@ -27,18 +27,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Call","value":"C…#8605613d42
     TextField#search label="Search" placeholder="Find touches…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Avatar#r_av name="Orbit" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Orbit**"
-              Text#r_meta text="Dec 4 · Meeting" variant="caption"
-            Badge#r_tag text="Meeting" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit touch"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #07cae03f41
+        Row#r_body align="center"
+          Avatar#r_av name="Orbit" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Orbit**"
+            Text#r_meta text="Dec 4 · Meeting" variant="caption"
+          Badge#r_tag text="Meeting" tone="accent"
+        … 2 more rows #4a11d53243
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Kind" data=[{"label":"Call","value":1},{"label":"Email","value":1…#b8d4b020c7
     Heatmap#heat title="Touches by day" data=[{"client":"Nova","date":"2026-12-01","id":"s1","kind"…#fba09c5515 dateKey="date" weeks=12

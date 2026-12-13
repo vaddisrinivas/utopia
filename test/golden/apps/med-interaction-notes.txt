@@ -23,17 +23,15 @@ newer data kept: 2
       Stat#st_count label="Notes" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#9498ce6413
     TextField#search label="Search" placeholder="Find notes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Antibiotic**"
-              Text#r_meta text="Food" variant="caption"
-            Badge#r_tag text="Food" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit note"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b4cc44271c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Antibiotic**"
+            Text#r_meta text="Food" variant="caption"
+          Badge#r_tag text="Food" tone="accent"
+        … 2 more rows #09f78898f3
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Take with" data=[{"label":"Food","value":2},{"label":"Empty stomach","value":1}]
 

@@ -18,31 +18,25 @@ newer data kept: 2
         Text#add_c_t text="+ Client"
     Text#tip text="Each job belongs to a client. A job moves quote → boo…#39e9d1c810 variant="caption"
     Text#clients_h text="## Clients"
-    List#clients
+    List#clients item={"view":"c_body"}
       rows /clients ×2
-        Card#c_row
-          Row#c_body align="center"
-            Column#c_info weight=1
-              Text#c_name text="**Alder Bakery**"
-              Text#c_meta text="hello@alder.example · ref 00417" variant="caption"
-            Button#c_job action=newJob{"client":"c1"} variant="borderless"
-              Text#c_job_t text="+ Job"
-            Button#c_del action=askDelete{"id":"c1"} variant="borderless"
-              Text#c_del_t text="Delete"
-        … 1 more rows #61102afe99
+        Row#c_body align="center"
+          Column#c_info weight=1
+            Text#c_name text="**Alder Bakery**"
+            Text#c_meta text="hello@alder.example · ref 00417" variant="caption"
+        … 1 more rows #3fb00fc38c
+      action "+ Job" action=newJob{"client":"c1"}
+      action "Delete" action=askDelete{"id":"c1"}
     Text#jobs_h text="## Jobs"
-    List#jobs
+    List#jobs item={"view":"j_body"}
       rows /jobs ×2
-        Card#j_row
-          Row#j_body align="center"
-            Column#j_info weight=1
-              Text#j_title text="**Weekend catering**"
-              Text#j_meta text="booked · 420" variant="caption"
-            Button#j_next action=advance{"id":"j1","status":"booked"} variant="borderless"
-              Text#j_next_t text="Next ›"
-            Button#j_edit action=editJob{"id":"j1"} variant="borderless"
-              Text#j_edit_t text="Edit"
-        … 1 more rows #a1b6c726d8
+        Row#j_body align="center"
+          Column#j_info weight=1
+            Text#j_title text="**Weekend catering**"
+            Text#j_meta text="booked · 420" variant="caption"
+        … 1 more rows #08bbad2647
+      action "Next ›" action=advance{"id":"j1","status":"booked"}
+      action "Edit" action=editJob{"id":"j1"}
     Text#empty text="" variant="caption"
 
 ## screen client

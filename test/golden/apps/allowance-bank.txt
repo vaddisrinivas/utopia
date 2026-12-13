@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Earned","value":…#201d99f9c6
     TextField#search label="Search" placeholder="Find entries…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Lemonade stand**"
-              Text#r_meta text="Dec 6 · 12 $ · Earned" variant="caption"
-            Badge#r_tag text="Earned" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit entry"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #914e2e632c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Lemonade stand**"
+            Text#r_meta text="Dec 6 · 12 $ · Earned" variant="caption"
+          Badge#r_tag text="Earned" tone="accent"
+        … 3 more rows #1720725078
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Amount by Kind" data=[{"label":"Earned","value":17},{"label":"Spent","value…#8403a72714
     Heatmap#heat title="Entries by day" data=[{"amt":5,"date":"2026-12-01","id":"s1","kind":"Earned…#9844987a30 dateKey="date" weeks=12

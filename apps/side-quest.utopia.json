@@ -571,8 +571,10 @@
       "id": "board",
       "component": "List",
       "children": {
-       "componentId": "b_row",
        "path": "/view/board"
+      },
+      "item": {
+       "view": "b_row"
       }
      },
      {
@@ -610,14 +612,11 @@
       "id": "recent",
       "component": "List",
       "children": {
-       "componentId": "r_row",
        "path": "/view/recent"
+      },
+      "item": {
+       "view": "r_body"
       }
-     },
-     {
-      "id": "r_row",
-      "component": "Card",
-      "child": "r_body"
      },
      {
       "id": "r_body",
@@ -752,47 +751,26 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "d_row",
        "path": "/deck"
-      }
-     },
-     {
-      "id": "d_row",
-      "component": "Row",
-      "align": "center",
-      "children": [
-       "d_t",
-       "d_x"
-      ]
-     },
-     {
-      "id": "d_t",
-      "component": "Text",
-      "text": {
-       "@path": "text"
       },
-      "weight": 1
-     },
-     {
-      "id": "d_x",
-      "component": "Button",
-      "child": "d_x_t",
-      "action": {
-       "event": {
-        "name": "removeQuest",
-        "context": {
-         "id": {
-          "@path": "id"
+      "item": {
+       "title": "text"
+      },
+      "actions": [
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "removeQuest",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
          }
         }
        }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "d_x_t",
-      "component": "Text",
-      "text": "Remove"
+      ]
      },
      {
       "id": "q",

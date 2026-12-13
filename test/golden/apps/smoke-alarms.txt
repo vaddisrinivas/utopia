@@ -30,18 +30,16 @@ newer data kept: 2
     Progress#progress value=2 max=3 label="2 of 3 working"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Smoke","value":"…#038323f4e9
     TextField#search label="Search" placeholder="Find alarms…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Hallway upstairs**"
-              Text#r_meta text="Smoke · Nov 1" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit alarm"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0d471af07d
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Hallway upstairs**"
+            Text#r_meta text="Smoke · Nov 1" variant="caption"
+        … 2 more rows #81d8d67182
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Type" data=[{"label":"Smoke","value":1},{"label":"Combo","value":…#f2d3943197
 

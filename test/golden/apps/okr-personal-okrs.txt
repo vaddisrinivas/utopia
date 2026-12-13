@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Progress" value=48.3 caption="%"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Health","value":…#e3dacdb18c
     TextField#search label="Search" placeholder="Find objectives…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Avatar#r_av name="Get fit" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Get fit**"
-              Text#r_meta text="Run 20 km/wk · 50 % · Health" variant="caption"
-            Badge#r_tag text="Health" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit objective"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6f0188590f
+        Row#r_body align="center"
+          Avatar#r_av name="Get fit" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Get fit**"
+            Text#r_meta text="Run 20 km/wk · 50 % · Health" variant="caption"
+          Badge#r_tag text="Health" tone="accent"
+        … 2 more rows #cf0a99d65e
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Progress by Area" data=[{"label":"Health","value":50},{"label":"Career","valu…#a93fa0c0f2
 

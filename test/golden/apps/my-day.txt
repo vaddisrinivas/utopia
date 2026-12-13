@@ -86,7 +86,7 @@ newer data kept: 2
       List#lis5 direction="horizontal"
         rows /$apps/$share/members ×0
     Text#tex8 text="Saturday, March 14, 2026" variant="caption"
-    List#lis79
+    List#lis79 item={"view":"row77"}
       rows /view/ifLast ×0
     Row#row14 align="center"
       Ring#rin9 value=0 max=1 label="0 of 1 done" @accessibility={"label":"0 of 1 tasks done today"}
@@ -108,33 +108,32 @@ newer data kept: 2
           Text#tex36 text="### Overdue · 0" weight=1
           Button#but35 action=to_today{} variant="borderless" @accessibility={"label":"Move all overdue tasks to today"}
             Text#tex34 text="Move all to today"
-        List#lis38
+        List#lis38 item={"view":"row32"} tap=false
           rows /view/overdue ×0
         Row#row40 align="center"
           Text#tex39 text="### ⭐ Focus" weight=1
-        List#lis41 empty="Star up to three tasks to keep them here, all day."
+        List#lis41 empty="Star up to three tasks to keep them here, all day." item={"view":"row32"} tap=false
           rows /view/focus ×2
-            Card#car33
-              Row#row32 align="center"
-                Button#but24 variant="borderless" action=toggle{"id":"t1"} @accessibility={"label":"Mark done: Call the plumber"}
-                  Glyph#gly23 name="mdi:circle-outline" color=∅ size=26
-                Column#col27 weight=1
-                  Text#tex25 text="**Call the plumber**"
-                  Text#tex26 text=∅ variant="caption" color="muted"
-                Button#but29 variant="borderless" action=star{"focus":true,"id":"t1"} @accessibility={"label":"Remove from focus: Call the plumber"}
-                  Glyph#gly28 name="mdi:star" color="warn" size=20
-                Button#but31 variant="borderless" action=edit{"id":"t1"} @accessibility={"label":"Open Call the plumber"}
-                  Glyph#gly30 name="mdi:chevron-right" color="muted" size=22
-            … 1 more rows #459550099c
+            Row#row32 align="center"
+              Button#but24 variant="borderless" action=toggle{"id":"t1"} @accessibility={"label":"Mark done: Call the plumber"}
+                Glyph#gly23 name="mdi:circle-outline" color=∅ size=26
+              Column#col27 weight=1
+                Text#tex25 text="**Call the plumber**"
+                Text#tex26 text=∅ variant="caption" color="muted"
+              Button#but29 variant="borderless" action=star{"focus":true,"id":"t1"} @accessibility={"label":"Remove from focus: Call the plumber"}
+                Glyph#gly28 name="mdi:star" color="warn" size=20
+              Button#but31 variant="borderless" action=edit{"id":"t1"} @accessibility={"label":"Open Call the plumber"}
+                Glyph#gly30 name="mdi:chevron-right" color="muted" size=22
+            … 1 more rows #73e256171d
         Row#row45 align="center"
           Text#tex44 text="### Today" weight=1
           Button#but43 action=new{"due":"2026-03-14"} variant="primary" @accessibility={"label":"New task for today"}
             Text#tex42 text="+ Task"
-        List#lis46 empty="A clear day. Add a task above, or pick one from Inbox or Upcoming."
+        List#lis46 empty="A clear day. Add a task above, or pick one from Inbox or Upcoming." item={"view":"row32"} tap=false
           rows /view/today ×0
         Row#row52 align="center"
           Text#tex51 text="### Done today · 0" weight=1
-        List#lis53 empty="Tick a task and it lands here."
+        List#lis53 empty="Tick a task and it lands here." item={"view":"row50"} tap=false
           rows /view/doneToday ×0
         Row#row70
           Button#but67 action=share{} variant="borderless"
@@ -180,44 +179,38 @@ newer data kept: 2
         Text#tex10 text="Details"
     Row#row46 align="center"
       Text#tex45 text="### Inbox · 2" weight=1
-    List#lis47 empty="Inbox zero. New ideas land here until you give them a day."
+    List#lis47 empty="Inbox zero. New ideas land here until you give them a day." item={"view":"col32"} tap=false
       rows /view/inbox ×2
-        Card#car33
-          Column#col32
-            Row#row24 align="center"
-              Button#but16 variant="borderless" action=toggle{"id":"t16"} @accessibility={"label":"Mark done: Look into a standing desk"}
-                Glyph#gly15 name="mdi:circle-outline" color=∅ size=26
-              Column#col19 weight=1
-                Text#tex17 text="**Look into a standing desk**"
-                Text#tex18 text=∅ variant="caption" color="muted"
-              Button#but21 variant="borderless" action=star{"focus":false,"id":"t16"} @accessibility={"label":"Focus on: Look into a standing desk"}
-                Glyph#gly20 name="mdi:star-outline" color="muted" size=20
-              Button#but23 variant="borderless" action=edit{"id":"t16"} @accessibility={"label":"Open Look into a standing desk"}
-                Glyph#gly22 name="mdi:chevron-right" color="muted" size=22
-            Row#row31
-              Button#but26 action=triage{"due":"2026-03-14","id":"t16","someday":false} variant="borderless" @accessibility={"label":"Move Look into a standing desk to today"}
-                Text#tex25 text="Today"
-              Button#but28 action=triage{"due":"2026-03-15","id":"t16","someday":false} variant="borderless" @accessibility={"label":"Move Look into a standing desk to tomorrow"}
-                Text#tex27 text="Tomorrow"
-              Button#but30 action=triage{"due":"","id":"t16","someday":true} variant="borderless" @accessibility={"label":"Move Look into a standing desk to someday"}
-                Text#tex29 text="Someday"
-        … 1 more rows #251abab2ec
+        Column#col32
+          Row#row24 align="center"
+            Button#but16 variant="borderless" action=toggle{"id":"t16"} @accessibility={"label":"Mark done: Look into a standing desk"}
+              Glyph#gly15 name="mdi:circle-outline" color=∅ size=26
+            Column#col19 weight=1
+              Text#tex17 text="**Look into a standing desk**"
+              Text#tex18 text=∅ variant="caption" color="muted"
+            Button#but21 variant="borderless" action=star{"focus":false,"id":"t16"} @accessibility={"label":"Focus on: Look into a standing desk"}
+              Glyph#gly20 name="mdi:star-outline" color="muted" size=20
+            Button#but23 variant="borderless" action=edit{"id":"t16"} @accessibility={"label":"Open Look into a standing desk"}
+              Glyph#gly22 name="mdi:chevron-right" color="muted" size=22
+        … 1 more rows #bc3cd2ec94
+      action "Today" action=triage{"due":"2026-03-14","id":"t16","someday":false}
+      action "Tomorrow" action=triage{"due":"2026-03-15","id":"t16","someday":false}
+      action "Someday" action=triage{"due":"","id":"t16","someday":true}
     Row#row49 align="center"
       Text#tex48 text="### Someday / maybe" weight=1
-    List#lis50 empty="Park ideas you might do later. Review them each month."
+    List#lis50 empty="Park ideas you might do later. Review them each month." item={"view":"row43"} tap=false
       rows /view/someday ×2
-        Card#car44
-          Row#row43 align="center"
-            Button#but35 variant="borderless" action=toggle{"id":"t18"} @accessibility={"label":"Mark done: Learn pottery"}
-              Glyph#gly34 name="mdi:circle-outline" color=∅ size=26
-            Column#col38 weight=1
-              Text#tex36 text="**Learn pottery**"
-              Text#tex37 text=∅ variant="caption" color="muted"
-            Button#but40 variant="borderless" action=star{"focus":false,"id":"t18"} @accessibility={"label":"Focus on: Learn pottery"}
-              Glyph#gly39 name="mdi:star-outline" color="muted" size=20
-            Button#but42 variant="borderless" action=edit{"id":"t18"} @accessibility={"label":"Open Learn pottery"}
-              Glyph#gly41 name="mdi:chevron-right" color="muted" size=22
-        … 1 more rows #b89e53eb1a
+        Row#row43 align="center"
+          Button#but35 variant="borderless" action=toggle{"id":"t18"} @accessibility={"label":"Mark done: Learn pottery"}
+            Glyph#gly34 name="mdi:circle-outline" color=∅ size=26
+          Column#col38 weight=1
+            Text#tex36 text="**Learn pottery**"
+            Text#tex37 text=∅ variant="caption" color="muted"
+          Button#but40 variant="borderless" action=star{"focus":false,"id":"t18"} @accessibility={"label":"Focus on: Learn pottery"}
+            Glyph#gly39 name="mdi:star-outline" color="muted" size=20
+          Button#but42 variant="borderless" action=edit{"id":"t18"} @accessibility={"label":"Open Learn pottery"}
+            Glyph#gly41 name="mdi:chevron-right" color="muted" size=22
+        … 1 more rows #d5ec8dd1a6
 
 ## screen upcoming
   Column#root
@@ -234,41 +227,39 @@ newer data kept: 2
     Row#row44 stackBelow="medium" align="start"
       Column#col42 weight=3
         Text#tex41 text="### This week"
-        List#lis23 empty="Nothing planned for the next seven days. Tap + Task to add one."
+        List#lis23 empty="Nothing planned for the next seven days. Tap + Task to add one." item={"view":"col22"}
           rows /view/weekShown ×0
         Row#row25 align="center"
           Text#tex24 text="### Later" weight=1
-        List#lis26 empty="Nothing beyond next week yet."
+        List#lis26 empty="Nothing beyond next week yet." item={"view":"row18"} tap=false
           rows /view/later ×15
-            Card#car19
-              Row#row18 align="center"
-                Button#but10 variant="borderless" action=toggle{"id":"t8"} @accessibility={"label":"Mark done: Book dentist check-up"}
-                  Glyph#gly9 name="mdi:circle-outline" color=∅ size=26
-                Column#col13 weight=1
-                  Text#tex11 text="**Book dentist check-up**"
-                  Text#tex12 text=∅ variant="caption" color="muted"
-                Button#but15 variant="borderless" action=star{"focus":false,"id":"t8"} @accessibility={"label":"Focus on: Book dentist check-up"}
-                  Glyph#gly14 name="mdi:star-outline" color="muted" size=20
-                Button#but17 variant="borderless" action=edit{"id":"t8"} @accessibility={"label":"Open Book dentist check-up"}
-                  Glyph#gly16 name="mdi:chevron-right" color="muted" size=22
-            … 14 more rows #367ada2ed2
+            Row#row18 align="center"
+              Button#but10 variant="borderless" action=toggle{"id":"t8"} @accessibility={"label":"Mark done: Book dentist check-up"}
+                Glyph#gly9 name="mdi:circle-outline" color=∅ size=26
+              Column#col13 weight=1
+                Text#tex11 text="**Book dentist check-up**"
+                Text#tex12 text=∅ variant="caption" color="muted"
+              Button#but15 variant="borderless" action=star{"focus":false,"id":"t8"} @accessibility={"label":"Focus on: Book dentist check-up"}
+                Glyph#gly14 name="mdi:star-outline" color="muted" size=20
+              Button#but17 variant="borderless" action=edit{"id":"t8"} @accessibility={"label":"Open Book dentist check-up"}
+                Glyph#gly16 name="mdi:chevron-right" color="muted" size=22
+            … 14 more rows #a7d5744470
       Column#col43 weight=2
         Calendar#cal27 data=[{"done":false,"doneOn":"","due":"2026-12-12","focus":…#8d0877370d dateKey="due" value="" @accessibility={"label":"Month calendar of due dates"}
         Text#tex40 text=∅
-        List#lis39 empty="Pick a day to see what is due."
+        List#lis39 empty="Pick a day to see what is due." item={"view":"row37"} tap=false
           rows /view/day ×39
-            Card#car38
-              Row#row37 align="center"
-                Button#but29 variant="borderless" action=toggle{"id":"t7"} @accessibility={"label":"Mark done: Pick up dry cleaning"}
-                  Glyph#gly28 name="mdi:circle-outline" color=∅ size=26
-                Column#col32 weight=1
-                  Text#tex30 text="**Pick up dry cleaning**"
-                  Text#tex31 text=∅ variant="caption" color="muted"
-                Button#but34 variant="borderless" action=star{"focus":false,"id":"t7"} @accessibility={"label":"Focus on: Pick up dry cleaning"}
-                  Glyph#gly33 name="mdi:star-outline" color="muted" size=20
-                Button#but36 variant="borderless" action=edit{"id":"t7"} @accessibility={"label":"Open Pick up dry cleaning"}
-                  Glyph#gly35 name="mdi:chevron-right" color="muted" size=22
-            … 38 more rows #b01ae65a6e
+            Row#row37 align="center"
+              Button#but29 variant="borderless" action=toggle{"id":"t7"} @accessibility={"label":"Mark done: Pick up dry cleaning"}
+                Glyph#gly28 name="mdi:circle-outline" color=∅ size=26
+              Column#col32 weight=1
+                Text#tex30 text="**Pick up dry cleaning**"
+                Text#tex31 text=∅ variant="caption" color="muted"
+              Button#but34 variant="borderless" action=star{"focus":false,"id":"t7"} @accessibility={"label":"Focus on: Pick up dry cleaning"}
+                Glyph#gly33 name="mdi:star-outline" color="muted" size=20
+              Button#but36 variant="borderless" action=edit{"id":"t7"} @accessibility={"label":"Open Pick up dry cleaning"}
+                Glyph#gly35 name="mdi:chevron-right" color="muted" size=22
+            … 38 more rows #77f29fafd8
 
 ## screen plan
   Column#root
@@ -295,7 +286,7 @@ newer data kept: 2
       Column#col31 weight=1
         Text#tex27 text="### To schedule"
         Text#tex28 text="Due today or earlier, with no time yet." variant="caption"
-        List#lis26 empty="Nothing waiting. Everything due today has a time."
+        List#lis26 empty="Nothing waiting. Everything due today has a time." item={"view":"row24"}
           rows /view/backlog ×0
         Button#but30 action=new_at{} variant="primary" @accessibility={"label":"New time block"}
           Text#tex29 text="+ Block"
@@ -337,20 +328,19 @@ newer data kept: 2
           rows /view/ifShared ×0
         Button#but24 action=all_groups{} variant="borderless"
           Text#tex23 text="Clear filters"
-        List#lis37 empty="Nothing matches. Clear the filters, or add a task."
+        List#lis37 empty="Nothing matches. Clear the filters, or add a task." item={"view":"row35"} tap=false
           rows /view/list ×19
-            Card#car36
-              Row#row35 align="center"
-                Button#but27 variant="borderless" action=toggle{"id":"t16"} @accessibility={"label":"Mark done: Look into a standing desk"}
-                  Glyph#gly26 name="mdi:circle-outline" color=∅ size=26
-                Column#col30 weight=1
-                  Text#tex28 text="**Look into a standing desk**"
-                  Text#tex29 text=∅ variant="caption" color="muted"
-                Button#but32 variant="borderless" action=star{"focus":false,"id":"t16"} @accessibility={"label":"Focus on: Look into a standing desk"}
-                  Glyph#gly31 name="mdi:star-outline" color="muted" size=20
-                Button#but34 variant="borderless" action=edit{"id":"t16"} @accessibility={"label":"Open Look into a standing desk"}
-                  Glyph#gly33 name="mdi:chevron-right" color="muted" size=22
-            … 18 more rows #2c9b5417a3
+            Row#row35 align="center"
+              Button#but27 variant="borderless" action=toggle{"id":"t16"} @accessibility={"label":"Mark done: Look into a standing desk"}
+                Glyph#gly26 name="mdi:circle-outline" color=∅ size=26
+              Column#col30 weight=1
+                Text#tex28 text="**Look into a standing desk**"
+                Text#tex29 text=∅ variant="caption" color="muted"
+              Button#but32 variant="borderless" action=star{"focus":false,"id":"t16"} @accessibility={"label":"Focus on: Look into a standing desk"}
+                Glyph#gly31 name="mdi:star-outline" color="muted" size=20
+              Button#but34 variant="borderless" action=edit{"id":"t16"} @accessibility={"label":"Open Look into a standing desk"}
+                Glyph#gly33 name="mdi:chevron-right" color="muted" size=22
+            … 18 more rows #32cea7ce53
       Column#col60 weight=2
         Text#tex38 text="### Start from a template"
         Text#tex39 text="Each adds a few real tasks, starting from today." variant="caption"
@@ -363,13 +353,11 @@ newer data kept: 2
             Text#tex44 text="🔌 Plug-in reminders"
           Button#but47 action=tpl_focus{} variant="borderless"
             Text#tex46 text="⭐ Daily top 3"
-        List#lis54
+        List#lis54 item={"view":"col52"}
           rows /view/ifOld ×1
-            Card#car53
-              Column#col52
-                Text#tex49 text="**Bring in your older tasks**\nFound 22 items in Task…#ece8040c5a
-                Button#but51 action=import_old{} variant="primary"
-                  Text#tex50 text="Bring them in"
+            Column#col52
+              Text#tex49 text="**Bring in your older tasks**\nFound 22 items in Task…#ece8040c5a
+          primary "Bring them in" action=import_old{}
 
 ## screen stats
   Column#root
@@ -394,7 +382,7 @@ newer data kept: 2
       Column#col25 weight=2
         Plot#plo14 variant="donut" title="Finished by list" data=[{"label":"Work","value":6},{"label":"Home","value":6}…#3adcb5028f @accessibility={"label":"Finished tasks by list"}
         Text#tex24 text="### Recently done"
-        List#lis19 empty="Finished tasks collect here."
+        List#lis19 empty="Finished tasks collect here." item={"view":"row18"} tap=false
           rows /view/doneList ×20
             Row#row18 align="center"
               Button#but16 variant="borderless" action=toggle{"id":"t100"} @accessibility={"label":"Mark not done: Order printer paper"}
@@ -438,7 +426,7 @@ newer data kept: 2
     Button#but27 action=photo{} variant="borderless"
       Text#tex26 text="📷 Photo"
     TextField#tex28 label="Notes" variant="longText" value=∅
-    List#lis43
+    List#lis43 item={"view":"col41"} tap=false
       rows /view/ifEditing ×0
     List#lis60
       rows /view/ifEditing ×0
@@ -1134,7 +1122,7 @@ triage button={"due":"2026-03-14","id":"t16","someday":false} native=[["haptic",
 undo args={}
   headless ok "Done" #681dcd540c
 
-## expressions ×210
+## expressions ×206
 {"@call":"add","args":{"a":{"@call":"add",…#fcc5a64366 → 22
 {"@call":"add","args":{"a":{"@call":"first…#96709ee230 → 0
 {"@call":"add","args":{"a":{"@path":"/view/span"},"b":0}} → 1
@@ -1233,14 +1221,10 @@ undo args={}
 {"@call":"formatString","args":{"value":"E…#5afd2cb8a6 → "Edit list "
 {"@call":"formatString","args":{"value":"Go to ${label}"}} → "Go to "
 {"@call":"formatString","args":{"value":"M…#d3764ab5eb → "Mark not done: "
-{"@call":"formatString","args":{"value":"M…#ea2a8b1cee → "Move  to someday"
-{"@call":"formatString","args":{"value":"M…#8242b44d0c → "Move  to today"
-{"@call":"formatString","args":{"value":"M…#06a17dee5c → "Move  to tomorrow"
 {"@call":"formatString","args":{"value":"M…#3271f08d3c → "Moved to  "
 {"@call":"formatString","args":{"value":"Open ${title}"}} → "Open "
 {"@call":"formatString","args":{"value":"P…#6e442ab161 → "Photo for "
 {"@call":"formatString","args":{"value":"R…#2531a84a2b → "Remove step "
-{"@call":"formatString","args":{"value":"S…#c4798d8bdc → "Schedule  in the first free slot"
 {"@call":"formatString","args":{"value":"S…#3a19f306bf → "Scheduled for "
 {"@call":"formatString","args":{"value":"S…#fd1e097e08 → "Show tasks in "
 {"@call":"formatString","args":{"value":"Step: ${name}"}} → "Step: "

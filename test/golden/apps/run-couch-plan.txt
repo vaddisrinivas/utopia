@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Week" value=2.5
     Ring#progress value=2 max=4 size=92 label="2 of 4 done"
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Run 1 / walk 2 x8**"
-              Text#r_meta text="1 · 20 min" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #7da9211917
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Run 1 / walk 2 x8**"
+            Text#r_meta text="1 · 20 min" variant="caption"
+        … 3 more rows #7ff23b9901
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Confetti#yay when=false
 

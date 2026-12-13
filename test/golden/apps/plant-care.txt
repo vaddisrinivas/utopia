@@ -49,21 +49,18 @@ newer data kept: 2
     Tabs#tabs tabs=["Plants","Calendar","Journal"]
       tab 0:
         Column#t_list
-          List#list
+          List#list item={"view":"r_body"} tap=false
             rows /view/list ×3
-              Card#row
-                Row#r_body align="center"
-                  Image#r_photo url="" description="Photo of Fern" variant="avatar"
-                  Column#r_info weight=1
-                    Text#r_title text="**Fern**"
-                    Text#r_meta text="Bedroom · every 4 d · next 2026-12-05" variant="caption"
-                  Button#r_water action=water{"every":4,"feedEvery":0,"id":"s3","name":"Fer…#93926c780a @accessibility={"label":"Watered today"}
-                    Text#r_water_t text="💧"
-                  Button#r_feed action=feed{"every":4,"feedEvery":0,"id":"s3","name":"Fer…#93926c780a @accessibility={"label":"Fed today"}
-                    Text#r_feed_t text="🌱"
-                  Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Open plant"}
-                    Icon#r_edit_i name="edit"
-              … 2 more rows #ec9b345743
+              Row#r_body align="center"
+                Image#r_photo url="" description="Photo of Fern" variant="avatar"
+                Column#r_info weight=1
+                  Text#r_title text="**Fern**"
+                  Text#r_meta text="Bedroom · every 4 d · next 2026-12-05" variant="caption"
+                Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Open plant"}
+                  Icon#r_edit_i name="edit"
+              … 2 more rows #957d3bc79b
+            primary "💧" action=water{"every":4,"feedEvery":0,"id":"s3","name":"Fer…#93926c780a
+            action "🌱" action=feed{"every":4,"feedEvery":0,"id":"s3","name":"Fer…#93926c780a
           Text#empty text="" variant="caption"
           Button#import action=import{} variant="borderless"
             Text#import_t text="Copy plants from Plant Watering"
@@ -71,21 +68,20 @@ newer data kept: 2
         Column#t_cal
           Calendar#cal data=[{"every":7,"feedEvery":30,"id":"s1","last":"2026-12-0…#c4e69cae9a dateKey="next" value="2026-12-08"
           Text#day_t text="### Due 2026-12-08"
-          List#day_list
+          List#day_list item={"view":"r_body"} tap=false
             rows /view/day ×0
           Text#day_empty text="Pick a day to see what needs water." variant="caption"
       tab 2:
         Column#t_journal
           Carousel#photos data=[{"date":"2026-12-02","id":"j1","kind":"Photo","name":…#8471b326f8 imageKey="photo" titleKey="name" captionKey="note"
-          List#jlist
+          List#jlist item={"view":"j_body"}
             rows /log ×3
-              Card#jrow
-                Row#j_body align="center"
-                  Image#j_img url="" description="Monstera, 2026-12-02" variant="avatar"
-                  Column#j_info weight=1
-                    Text#j_t text="**Monstera** · Photo"
-                    Text#j_n text="2026-12-02 Third split leaf this year." variant="caption"
-              … 2 more rows #a1a6e183d7
+              Row#j_body align="center"
+                Image#j_img url="" description="Monstera, 2026-12-02" variant="avatar"
+                Column#j_info weight=1
+                  Text#j_t text="**Monstera** · Photo"
+                  Text#j_n text="2026-12-02 Third split leaf this year." variant="caption"
+              … 2 more rows #3924f4e47c
           Text#jempty text="" variant="caption"
           Plot#care_chart variant="bar" title="Care logged, last 30 days" data=[{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3
 
@@ -139,14 +135,13 @@ newer data kept: 2
         Button#care_add action=log_care{} variant="primary"
           Text#care_add_t text="Add to timeline"
     Text#tl_t text="### Timeline"
-    List#tl
+    List#tl item={"view":"tl_body"}
       rows /view/plantLog ×3
-        Card#tlrow
-          Column#tl_body
-            Text#tl_title text="**Photo** · 2026-12-02"
-            Text#tl_note text="Third split leaf this year." variant="caption"
-            Image#tl_img url="" description="Photo photo, 2026-12-02"
-        … 2 more rows #679fa2d602
+        Column#tl_body
+          Text#tl_title text="**Photo** · 2026-12-02"
+          Text#tl_note text="Third split leaf this year." variant="caption"
+          Image#tl_img url="" description="Photo photo, 2026-12-02"
+        … 2 more rows #016052321a
     Text#tl_empty text="" variant="caption"
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"

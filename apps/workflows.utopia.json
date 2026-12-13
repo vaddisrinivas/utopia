@@ -1583,14 +1583,27 @@
       "id": "flows",
       "component": "List",
       "children": {
-       "componentId": "fl",
        "path": "/flows"
-      }
-     },
-     {
-      "id": "fl",
-      "component": "Card",
-      "child": "fl_col"
+      },
+      "item": {
+       "view": "fl_col"
+      },
+      "actions": [
+       {
+        "label": "Delete",
+        "action": {
+         "event": {
+          "name": "remove",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "fl_col",
@@ -1798,8 +1811,7 @@
       "id": "fl_row",
       "component": "Row",
       "children": [
-       "fl_on",
-       "fl_del"
+       "fl_on"
       ],
       "align": "center",
       "justify": "spaceBetween"
@@ -1811,30 +1823,6 @@
       "value": {
        "@path": "enabled"
       }
-     },
-     {
-      "id": "fl_del",
-      "component": "Button",
-      "child": "fl_del_t",
-      "action": {
-       "event": {
-        "name": "remove",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Delete workflow"
-      }
-     },
-     {
-      "id": "fl_del_t",
-      "component": "Text",
-      "text": "Delete"
      },
      {
       "id": "b_new",

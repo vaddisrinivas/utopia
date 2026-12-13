@@ -23,18 +23,16 @@ newer data kept: 2
       Stat#st_count label="Snippets" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Email","value":"…#0dc11419e0
     TextField#search label="Search" placeholder="Find snippets…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Home address"
-            Column#r_info weight=1
-              Text#r_title text="**Home address**"
-              Text#r_meta text="Address" variant="caption"
-            Badge#r_tag text="Address" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit snippet"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8dce1cbde1
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Home address"
+          Column#r_info weight=1
+            Text#r_title text="**Home address**"
+            Text#r_meta text="Address" variant="caption"
+          Badge#r_tag text="Address" tone="accent"
+        … 2 more rows #793fd8fd84
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Kind" data=[{"label":"Email","value":1},{"label":"Quote","value":…#2e20f6ffc6
 

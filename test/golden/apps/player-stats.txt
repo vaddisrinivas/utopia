@@ -56,20 +56,16 @@ newer data kept: 2
     Chart#chart_pts title="Points by player" data=[{"label":"Maya Johnson","value":63},{"label":"Leo Mar…#ce356dfaa2 labelKey="label" valueKey="value"
     Chart#chart_games title="Games logged by player" data=[{"label":"Maya Johnson","value":3},{"label":"Leo Mart…#29aed75be4 labelKey="label" valueKey="value"
     Text#recent_title text="## Recent games"
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/recent ×5
-        Card#row
-          Column#r_body
-            Text#r_top text="**Leo Martinez** vs Lakeside"
-            Text#r_date text="Eastside Hawks · 2026 · 2026-12-04" variant="caption"
-            Text#r_line text="16 PTS · 11 REB · 2 AST · 0 STL · 29 MIN"
-            Text#r_notes text="Double-double; boxed out their center consistently." variant="caption"
-            Row#r_actions justify="spaceBetween"
-              Button#r_profile variant="borderless" action=open_player{"player":"Leo Martinez"}
-                Text#r_profile_t text="Player history"
-              Button#r_edit variant="borderless" action=edit{"id":"s5"}
-                Text#r_edit_t text="Edit"
-        … 4 more rows #d20a863b0e
+        Column#r_body
+          Text#r_top text="**Leo Martinez** vs Lakeside"
+          Text#r_date text="Eastside Hawks · 2026 · 2026-12-04" variant="caption"
+          Text#r_line text="16 PTS · 11 REB · 2 AST · 0 STL · 29 MIN"
+          Text#r_notes text="Double-double; boxed out their center consistently." variant="caption"
+        … 4 more rows #fda36e57e8
+      action "Player history" action=open_player{"player":"Leo Martinez"}
+      action "Edit" action=edit{"id":"s5"}
     Text#empty text="" variant="caption"
 
 ## screen add
@@ -137,17 +133,15 @@ newer data kept: 2
       Stat#p_ast label="APG" value=4.7
     Chart#p_chart title="Points by game" data=[{"ast":2,"date":"2026-12-04","id":"s5","min":29,"note…#f4850ebc19 labelKey="date" valueKey="pts"
     Text#history_title text="## Game history"
-    List#history
+    List#history item={"view":"p_body"}
       rows /player/history ×6
-        Card#p_row
-          Column#p_body
-            Text#p_game text="**Eastside Hawks** vs Lakeside"
-            Text#p_date text="2026 · 2026-12-04" variant="caption"
-            Text#p_line text="16 PTS · 11 REB · 2 AST · 0 STL · 29 MIN"
-            Text#p_notes text="Double-double; boxed out their center consistently." variant="caption"
-            Button#p_edit variant="borderless" action=edit{"id":"s5"}
-              Text#p_edit_t text="Edit game"
-        … 5 more rows #60967f71df
+        Column#p_body
+          Text#p_game text="**Eastside Hawks** vs Lakeside"
+          Text#p_date text="2026 · 2026-12-04" variant="caption"
+          Text#p_line text="16 PTS · 11 REB · 2 AST · 0 STL · 29 MIN"
+          Text#p_notes text="Double-double; boxed out their center consistently." variant="caption"
+        … 5 more rows #003c9db5a4
+      action "Edit game" action=edit{"id":"s5"}
     Text#empty text="" variant="caption"
 
 ## actions

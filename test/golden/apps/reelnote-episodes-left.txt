@@ -27,19 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Episodes left" value=8.7 caption="eps"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"StreamA","value"…#8649916e50
     TextField#search label="Search" placeholder="Find seriess…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Andor**"
-              Text#r_meta text="12 eps · StreamB" variant="caption"
-            Badge#r_tag text="StreamB" tone="accent"
-            Button#r_inc action=bump{"id":"s2","v":12}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit series"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a806a963d2
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Andor**"
+            Text#r_meta text="12 eps · StreamB" variant="caption"
+          Badge#r_tag text="StreamB" tone="accent"
+        … 2 more rows #6e39e0be99
+      primary "+1" action=bump{"id":"s2","v":12}
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Episodes left by Service" data=[{"label":"StreamA","value":8},{"label":"StreamB","val…#7d9d164508
 

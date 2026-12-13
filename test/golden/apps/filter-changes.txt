@@ -28,18 +28,16 @@ newer data kept: 2
     Progress#progress value=0 max=3 label="0 of 3 changed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"HVAC","value":"H…#bc04d442a3
     TextField#search label="Search" placeholder="Find filters…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Fridge water filter**"
-              Text#r_meta text="Fridge · Nov 28" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit filter"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #5ee7a4a103
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Fridge water filter**"
+            Text#r_meta text="Fridge · Nov 28" variant="caption"
+        … 2 more rows #f83c4af3f4
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Type" data=[{"label":"HVAC","value":1},{"label":"Fridge","value":…#8bb207c2b5
 

@@ -27,17 +27,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Prospect","value…#0286433521
     TextField#search label="Search" placeholder="Find clients…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Northwind Studio"
-            Column#r_info weight=1
-              Text#r_title text="**Northwind Studio**"
-              Text#r_meta text="Active · Dec 2" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit client"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #262dfc1476
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Northwind Studio"
+          Column#r_info weight=1
+            Text#r_title text="**Northwind Studio**"
+            Text#r_meta text="Active · Dec 2" variant="caption"
+        … 2 more rows #3d6b0ba849
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Status" data=[{"label":"Active","value":1},{"label":"Prospect","val…#6b030d711d
 

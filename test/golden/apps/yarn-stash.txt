@@ -27,18 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Skeins" value=3 caption="skeins"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Lace","value":"L…#3c80c00f75
     TextField#search label="Search" placeholder="Find yarns…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Alpaca cream**"
-              Text#r_meta text="Worsted · 2 skeins" variant="caption"
-            Button#r_inc action=bump{"id":"s2","v":2}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit yarn"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2715ece1cd
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Alpaca cream**"
+            Text#r_meta text="Worsted · 2 skeins" variant="caption"
+        … 2 more rows #dd42588d96
+      primary "+1" action=bump{"id":"s2","v":2}
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Skeins by Weight" data=[{"label":"DK","value":4},{"label":"Worsted","value":2…#eca259cebe
 

@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Paid" value=8 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Short","value":"…#4696076e17
     TextField#search label="Search" placeholder="Find meters…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Elm St**"
-              Text#r_meta text="Dec 1 · 4 $ · Short" variant="caption"
-            Badge#r_tag text="Short" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit meter"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9e69359921
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Elm St**"
+            Text#r_meta text="Dec 1 · 4 $ · Short" variant="caption"
+          Badge#r_tag text="Short" tone="accent"
+        … 2 more rows #af2d13b5c7
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Paid by Zone" data=[{"label":"Short","value":4},{"label":"Standard","valu…#4a5a8cc8e4
     Calendar#cal data=[{"cost":4,"date":"2026-12-01","id":"s1","place":"Elm …#e6a9dc690a dateKey="date" value=""

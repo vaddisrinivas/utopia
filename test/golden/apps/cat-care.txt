@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mittens","value"…#5ecffc4ed8
     TextField#search label="Search" placeholder="Find tasks…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Brush coat"
-            Column#r_info weight=1
-              Text#r_title text="**Brush coat**"
-              Text#r_meta text="Mittens · 3 days" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit task"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #949a2d6216
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Brush coat"
+          Column#r_info weight=1
+            Text#r_title text="**Brush coat**"
+            Text#r_meta text="Mittens · 3 days" variant="caption"
+        … 2 more rows #b681357145
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Every by Cat" data=[{"label":"Both","value":8},{"label":"Mittens","value":3}]
 

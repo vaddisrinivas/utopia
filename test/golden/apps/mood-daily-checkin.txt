@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Mood score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#76d4060fac
     TextField#search label="Search" placeholder="Find checkins…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Weekend trip**"
-              Text#r_meta text="Dec 5 · 9 /10 · Great" variant="caption"
-            Badge#r_tag text="Great" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit checkin"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #547605bc78
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Weekend trip**"
+            Text#r_meta text="Dec 5 · 9 /10 · Great" variant="caption"
+          Badge#r_tag text="Great" tone="accent"
+        … 3 more rows #a087bf197e
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Mood score by Mood" data=[{"label":"Okay","value":5},{"label":"Good","value":7}…#960202a27c
     Heatmap#heat title="Checkins by day" data=[{"date":"2026-12-01","id":"s1","mood":"Okay","name":"…#bb16bfdda3 dateKey="date" weeks=12

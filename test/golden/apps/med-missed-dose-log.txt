@@ -30,19 +30,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 took late"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Forgot","value":…#91e17e883a
     TextField#search label="Search" placeholder="Find misses…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Inhaler**"
-              Text#r_meta text="Dec 6 · Ran out" variant="caption"
-            Badge#r_tag text="Ran out" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit miss"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #971e2d57b7
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Inhaler**"
+            Text#r_meta text="Dec 6 · Ran out" variant="caption"
+          Badge#r_tag text="Ran out" tone="accent"
+        … 2 more rows #445002718c
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Reason" data=[{"label":"Forgot","value":1},{"label":"Travel","value…#12f22d47c7
     Heatmap#heat title="Misses by day" data=[{"date":"2026-12-02","doubled":true,"id":"s1","name":…#49b79adfdf dateKey="date" weeks=12

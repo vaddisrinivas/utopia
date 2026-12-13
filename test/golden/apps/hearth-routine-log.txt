@@ -30,20 +30,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 ok"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Time","value":"T…#4e582e05ae
     TextField#search label="Search" placeholder="Find routines…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Goodnight"
-            Column#r_info weight=1
-              Text#r_title text="**Goodnight**"
-              Text#r_meta text="Dec 5 · Voice" variant="caption"
-            Badge#r_tag text="Voice" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit routine"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d5a532ebbc
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Goodnight"
+          Column#r_info weight=1
+            Text#r_title text="**Goodnight**"
+            Text#r_meta text="Dec 5 · Voice" variant="caption"
+          Badge#r_tag text="Voice" tone="accent"
+        … 2 more rows #ca391f1beb
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Trigger" data=[{"label":"Voice","value":1},{"label":"Sunset","value"…#8b467a887f
     Heatmap#heat title="Routines by day" data=[{"date":"2026-12-05","id":"s1","ok":true,"routine":"G…#97a28c237d dateKey="date" weeks=12

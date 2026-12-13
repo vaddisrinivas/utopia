@@ -44,30 +44,27 @@ newer data kept: 2
       tab 0:
         Column#t_sched
           Text#h_over text="### Overdue (0)"
-          List#over
+          List#over item={"view":"r_body"} tap=false
             rows /view/overdue ×0
           Text#h_today text="### Today"
-          List#today
+          List#today item={"view":"r_body"} tap=false
             rows /view/today ×0
           Text#h_feed text="### Feed this week"
           List#feedl
             rows /view/feed ×0
           Text#h_next text="### Coming up"
-          List#next
+          List#next item={"view":"r_body"} tap=false
             rows /view/upcoming ×5
-              Card#row
-                Row#r_body align="center"
-                  Image#r_photo url="" description="Photo of Monstera Deliciosa" variant="avatar"
-                  Column#r_info weight=1
-                    Text#r_title text="**Monstera Deliciosa**"
-                    Text#r_meta text="Living room · every 7 d · next 2026-12-04" variant="caption"
-                  Button#r_water action=water{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d @accessibility={"label":"Watered today"}
-                    Text#r_water_t text="💧"
-                  Button#r_feed action=feed{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d @accessibility={"label":"Fed today"}
-                    Text#r_feed_t text="🌱"
-                  Button#r_edit variant="borderless" action=edit{"id":"p1"} @accessibility={"label":"Open plant"}
-                    Icon#r_edit_i name="edit"
-              … 4 more rows #087b919bbe
+              Row#r_body align="center"
+                Image#r_photo url="" description="Photo of Monstera Deliciosa" variant="avatar"
+                Column#r_info weight=1
+                  Text#r_title text="**Monstera Deliciosa**"
+                  Text#r_meta text="Living room · every 7 d · next 2026-12-04" variant="caption"
+                Button#r_edit variant="borderless" action=edit{"id":"p1"} @accessibility={"label":"Open plant"}
+                  Icon#r_edit_i name="edit"
+              … 4 more rows #1f77d5b844
+            primary "💧" action=water{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
+            action "🌱" action=feed{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
           Text#empty text="Nothing to water today. 🌿" variant="caption"
       tab 1:
         Column#t_all
@@ -76,21 +73,18 @@ newer data kept: 2
             TextField#search label="Search" placeholder="Find a plant…" value="" weight=1
             Button#all_rooms action=all_rooms{} variant="borderless"
               Text#all_rooms_t text="All rooms"
-          List#list
+          List#list item={"view":"r_body"} tap=false
             rows /view/list ×5
-              Card#row
-                Row#r_body align="center"
-                  Image#r_photo url="" description="Photo of Monstera Deliciosa" variant="avatar"
-                  Column#r_info weight=1
-                    Text#r_title text="**Monstera Deliciosa**"
-                    Text#r_meta text="Living room · every 7 d · next 2026-12-04" variant="caption"
-                  Button#r_water action=water{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d @accessibility={"label":"Watered today"}
-                    Text#r_water_t text="💧"
-                  Button#r_feed action=feed{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d @accessibility={"label":"Fed today"}
-                    Text#r_feed_t text="🌱"
-                  Button#r_edit variant="borderless" action=edit{"id":"p1"} @accessibility={"label":"Open plant"}
-                    Icon#r_edit_i name="edit"
-              … 4 more rows #087b919bbe
+              Row#r_body align="center"
+                Image#r_photo url="" description="Photo of Monstera Deliciosa" variant="avatar"
+                Column#r_info weight=1
+                  Text#r_title text="**Monstera Deliciosa**"
+                  Text#r_meta text="Living room · every 7 d · next 2026-12-04" variant="caption"
+                Button#r_edit variant="borderless" action=edit{"id":"p1"} @accessibility={"label":"Open plant"}
+                  Icon#r_edit_i name="edit"
+              … 4 more rows #1f77d5b844
+            primary "💧" action=water{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
+            action "🌱" action=feed{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
           Text#lempty text="" variant="caption"
           Plot#rooms_chart variant="donut" title="Plants by room" data=[{"label":"Living room","value":1},{"label":"Bathroom"…#1dea454347
       tab 2:
@@ -152,14 +146,13 @@ newer data kept: 2
         Button#care_add action=log_care{} variant="primary"
           Text#care_add_t text="Add to timeline"
     Text#tl_t text="### Timeline"
-    List#tl
+    List#tl item={"view":"tl_body"}
       rows /view/plantLog ×4
-        Card#tlrow
-          Column#tl_body
-            Text#tl_title text="**Water** · 2026-12-06"
-            Text#tl_note text="" variant="caption"
-            Image#tl_img url="" description="Water photo, 2026-12-06"
-        … 3 more rows #c43ba7806b
+        Column#tl_body
+          Text#tl_title text="**Water** · 2026-12-06"
+          Text#tl_note text="" variant="caption"
+          Image#tl_img url="" description="Water photo, 2026-12-06"
+        … 3 more rows #1e617bc2b4
     Text#tl_empty text="" variant="caption"
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"

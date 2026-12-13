@@ -30,19 +30,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Progress#progress value=2 max=3 label="2 of 3 returnable"
     TextField#search label="Search" placeholder="Find receipts…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Boots & Co"
-            Column#r_info weight=1
-              Text#r_title text="**Boots & Co**"
-              Text#r_meta text="120 $ · Dec 2" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit receipt"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8e8ad0cd47
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Boots & Co"
+          Column#r_info weight=1
+            Text#r_title text="**Boots & Co**"
+            Text#r_meta text="120 $ · Dec 2" variant="caption"
+        … 2 more rows #f9853e24bb
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

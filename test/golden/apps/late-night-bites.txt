@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Delivery fee" value=3 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pizza","value":"…#dabd920e1c
     TextField#search label="Search" placeholder="Find places…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Burger Barn**"
-              Text#r_meta text="Burgers · 1am · 4 $" variant="caption"
-            Badge#r_tag text="Burgers" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit place"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a6b0158ce4
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Burger Barn**"
+            Text#r_meta text="Burgers · 1am · 4 $" variant="caption"
+          Badge#r_tag text="Burgers" tone="accent"
+        … 2 more rows #6a82b3d6fc
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Delivery fee by Food" data=[{"label":"Pizza","value":3},{"label":"Burgers","value…#aec6580ea5
 

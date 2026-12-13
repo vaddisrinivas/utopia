@@ -28,18 +28,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Value" value=4900 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Lead","value":"L…#f96aa19e45
     TextField#search label="Search" placeholder="Find deals…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Avatar#r_av name="Orbit retainer" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Orbit retainer**"
-              Text#r_meta text="Won · 1500 $ · Dec 5" variant="caption"
-            Badge#r_tag text="Won" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit deal"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0ffa4aeb79
+        Row#r_body align="center"
+          Avatar#r_av name="Orbit retainer" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Orbit retainer**"
+            Text#r_meta text="Won · 1500 $ · Dec 5" variant="caption"
+          Badge#r_tag text="Won" tone="accent"
+        … 2 more rows #c7cfd5a5a6
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Value by Stage" data=[{"label":"Proposal","value":4200},{"label":"Contacted…#3844102dba
     Calendar#cal data=[{"close":"2026-12-15","deal":"Nova site","id":"s1","s…#f7b29aaaa6 dateKey="close" value=""

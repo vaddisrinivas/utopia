@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=1310 caption="words"
     Chart#trend variant="columns" title="Words · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find pages…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Plans**"
-              Text#r_meta text="Dec 3 · 510 words" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit page"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a34478be76
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Plans**"
+            Text#r_meta text="Dec 3 · 510 words" variant="caption"
+        … 2 more rows #9f5957b502
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Pages by day" data=[{"date":"2026-12-01","id":"s1","text":"Woke early","t…#f9300ba3a2 dateKey="date" weeks=12
 

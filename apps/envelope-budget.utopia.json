@@ -6191,14 +6191,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "r_col"
+      },
+      "item": {
+       "view": "r_col"
+      },
+      "tap": false
      },
      {
       "id": "r_col",
@@ -6524,14 +6522,12 @@
       "id": "tx_list",
       "component": "List",
       "children": {
-       "componentId": "tx",
        "path": "/view/tx"
-      }
-     },
-     {
-      "id": "tx",
-      "component": "Card",
-      "child": "tx_body"
+      },
+      "item": {
+       "view": "tx_body"
+      },
+      "tap": false
      },
      {
       "id": "tx_body",
@@ -7445,14 +7441,27 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/bills"
-      }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Pay",
+        "action": {
+         "event": {
+          "name": "pay",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "r_body",
@@ -7460,7 +7469,6 @@
       "children": [
        "r_info",
        "r_tag",
-       "r_pay",
        "r_edit"
       ],
       "align": "center"
@@ -7596,30 +7604,6 @@
         }
        }
       }
-     },
-     {
-      "id": "r_pay",
-      "component": "Button",
-      "child": "r_pay_t",
-      "action": {
-       "event": {
-        "name": "pay",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Pay this bill"
-      }
-     },
-     {
-      "id": "r_pay_t",
-      "component": "Text",
-      "text": "Pay"
      },
      {
       "id": "r_edit",
@@ -8012,14 +7996,27 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/goals"
-      }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_col"
+      },
+      "item": {
+       "view": "r_col"
+      },
+      "actions": [
+       {
+        "label": "+ Add",
+        "action": {
+         "event": {
+          "name": "add_money",
+          "context": {
+           "name": {
+            "@path": "name"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "r_col",
@@ -8034,7 +8031,6 @@
       "component": "Row",
       "children": [
        "r_info",
-       "r_add",
        "r_edit"
       ],
       "align": "center"
@@ -8128,30 +8124,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "r_add",
-      "component": "Button",
-      "child": "r_add_t",
-      "action": {
-       "event": {
-        "name": "add_money",
-        "context": {
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Add money to this goal"
-      }
-     },
-     {
-      "id": "r_add_t",
-      "component": "Text",
-      "text": "+ Add"
      },
      {
       "id": "r_edit",
@@ -8394,14 +8366,27 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/accounts"
-      }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Reconcile",
+        "action": {
+         "event": {
+          "name": "reconcile",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "r_body",
@@ -8409,7 +8394,6 @@
       "children": [
        "r_info",
        "r_bal",
-       "r_rec",
        "r_edit"
       ],
       "align": "center"
@@ -8541,30 +8525,6 @@
       "id": "b_move_t",
       "component": "Text",
       "text": "↔️ Move"
-     },
-     {
-      "id": "r_rec",
-      "component": "Button",
-      "child": "r_rec_t",
-      "action": {
-       "event": {
-        "name": "reconcile",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Reconcile this account"
-      }
-     },
-     {
-      "id": "r_rec_t",
-      "component": "Text",
-      "text": "Reconcile"
      }
     ]
    }
@@ -8852,9 +8812,12 @@
       "id": "saved",
       "component": "List",
       "children": {
-       "componentId": "p",
        "path": "/presets"
-      }
+      },
+      "item": {
+       "view": "p"
+      },
+      "tap": false
      },
      {
       "id": "p",
@@ -9090,14 +9053,11 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/imp/show"
+      },
+      "item": {
+       "view": "r_body"
       }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
      },
      {
       "id": "r_body",
@@ -9308,14 +9268,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/rules"
-      }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "r_body",

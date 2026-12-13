@@ -26,18 +26,16 @@ newer data kept: 2
     Progress#progress value=2 max=3 label="2 of 3 tried"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Knit","value":"K…#956c65ee04
     TextField#search label="Search" placeholder="Find stitches…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**French knot**"
-              Text#r_meta text="Embroidery" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit stitch"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #60ee30fc0f
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**French knot**"
+            Text#r_meta text="Embroidery" variant="caption"
+        … 2 more rows #f2cad0879a
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Craft" data=[{"label":"Knit","value":1},{"label":"Crochet","value"…#3d6da9ff1f
 

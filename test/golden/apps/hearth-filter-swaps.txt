@@ -28,18 +28,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Cost" value=28.3 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"HVAC","value":"H…#0af15d0c72
     TextField#search label="Search" placeholder="Find filters…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Furnace filter"
-            Column#r_info weight=1
-              Text#r_title text="**Furnace filter**"
-              Text#r_meta text="HVAC · Dec 15 · 18 $" variant="caption"
-            Badge#r_tag text="HVAC" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit filter"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #daff3d0807
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Furnace filter"
+          Column#r_info weight=1
+            Text#r_title text="**Furnace filter**"
+            Text#r_meta text="HVAC · Dec 15 · 18 $" variant="caption"
+          Badge#r_tag text="HVAC" tone="accent"
+        … 2 more rows #db8ef2e5e9
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Cost by Type" data=[{"label":"HVAC","value":18},{"label":"Fridge","value"…#555af0b027
     Calendar#cal data=[{"cost":18,"due":"2026-12-15","filter":"Furnace filte…#0c0c771553 dateKey="due" value=""

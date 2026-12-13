@@ -27,16 +27,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sam","value":"Sa…#6dbb9d35bb
     TextField#search label="Search" placeholder="Find milestones…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Said 'bubble'**"
-              Text#r_meta text="Leo · Dec 1" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit milestone"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ab5111e2ae
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Said 'bubble'**"
+            Text#r_meta text="Leo · Dec 1" variant="caption"
+        … 2 more rows #dcb3e9bc71
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Child" data=[{"label":"Ava","value":1},{"label":"Sam","value":1},{…#47feaa7dab
 

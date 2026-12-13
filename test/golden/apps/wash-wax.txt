@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Cost · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Hand wash","valu…#ab194f0d1b
     TextField#search label="Search" placeholder="Find washes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Wax**"
-              Text#r_meta text="Dec 8 · 40 $" variant="caption"
-            Badge#r_tag text="Wax" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit wash"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d46da5bc04
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Wax**"
+            Text#r_meta text="Dec 8 · 40 $" variant="caption"
+          Badge#r_tag text="Wax" tone="accent"
+        … 2 more rows #2e65f0b3cb
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Cost by Type" data=[{"label":"Hand wash","value":15},{"label":"Interior",…#1f118889a0
     Heatmap#heat title="Washes by day" data=[{"cost":15,"date":"2026-12-01","id":"s1","notes":"Pol…#7443321906 dateKey="date" weeks=12

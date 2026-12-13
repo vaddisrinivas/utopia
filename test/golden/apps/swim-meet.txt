@@ -27,16 +27,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Best time" value=37 caption="s"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Free","value":"F…#463e30559f
     TextField#search label="Search" placeholder="Find entries…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Mia**"
-              Text#r_meta text="Free · 32 s" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit entry"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9dc2066073
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Mia**"
+            Text#r_meta text="Free · 32 s" variant="caption"
+        … 2 more rows #bf73da062c
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Best time by Stroke" data=[{"label":"Free","value":32},{"label":"Back","value":3…#e5912ed087
 

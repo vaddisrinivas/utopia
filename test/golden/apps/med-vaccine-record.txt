@@ -28,19 +28,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=2 max=3 size=92 label="2 of 3 up to date"
     TextField#search label="Search" placeholder="Find vaccines…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Travel typhoid"
-            Column#r_info weight=1
-              Text#r_title text="**Travel typhoid**"
-              Text#r_meta text="Dec 3 · Dec 28" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit vaccine"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #5267b47fd1
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Travel typhoid"
+          Column#r_info weight=1
+            Text#r_title text="**Travel typhoid**"
+            Text#r_meta text="Dec 3 · Dec 28" variant="caption"
+        … 2 more rows #df6540f6af
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Vaccines by day" data=[{"done":true,"given":"2026-12-01","id":"s1","name":"F…#049a4546cb dateKey="given" weeks=12
     Confetti#yay when=false

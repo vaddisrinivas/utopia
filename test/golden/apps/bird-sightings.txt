@@ -30,19 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Forest","value":…#34b1846687
     TextField#search label="Search" placeholder="Find sightings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Dark-eyed junco"
-            Column#r_info weight=1
-              Text#r_title text="**Dark-eyed junco**"
-              Text#r_meta text="12 · Field · Nov 17" variant="caption"
-            Button#r_inc action=bump{"id":"s3","v":12}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit sighting"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f6f1006add
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Dark-eyed junco"
+          Column#r_info weight=1
+            Text#r_title text="**Dark-eyed junco**"
+            Text#r_meta text="12 · Field · Nov 17" variant="caption"
+        … 2 more rows #e238a63733
+      primary "+1" action=bump{"id":"s3","v":12}
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Count by Habitat" data=[{"label":"Backyard","value":3},{"label":"Wetland","va…#99f15dd5b6
 

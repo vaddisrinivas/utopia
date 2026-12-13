@@ -1980,9 +1980,70 @@
       "id": "over",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/overdue"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "primary": {
+       "label": "💧",
+       "action": {
+        "event": {
+         "name": "water",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "room": {
+           "@path": "room"
+          },
+          "every": {
+           "@path": "intervalDays"
+          },
+          "feedEvery": {
+           "@path": "feedEvery"
+          },
+          "remind": {
+           "@path": "remind"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "🌱",
+        "action": {
+         "event": {
+          "name": "feed",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "room": {
+            "@path": "room"
+           },
+           "every": {
+            "@path": "intervalDays"
+           },
+           "feedEvery": {
+            "@path": "feedEvery"
+           },
+           "remind": {
+            "@path": "remind"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "h_today",
@@ -1993,9 +2054,70 @@
       "id": "today",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/today"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "primary": {
+       "label": "💧",
+       "action": {
+        "event": {
+         "name": "water",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "room": {
+           "@path": "room"
+          },
+          "every": {
+           "@path": "intervalDays"
+          },
+          "feedEvery": {
+           "@path": "feedEvery"
+          },
+          "remind": {
+           "@path": "remind"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "🌱",
+        "action": {
+         "event": {
+          "name": "feed",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "room": {
+            "@path": "room"
+           },
+           "every": {
+            "@path": "intervalDays"
+           },
+           "feedEvery": {
+            "@path": "feedEvery"
+           },
+           "remind": {
+            "@path": "remind"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "h_feed",
@@ -2030,9 +2152,70 @@
       "id": "next",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/upcoming"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "primary": {
+       "label": "💧",
+       "action": {
+        "event": {
+         "name": "water",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "room": {
+           "@path": "room"
+          },
+          "every": {
+           "@path": "intervalDays"
+          },
+          "feedEvery": {
+           "@path": "feedEvery"
+          },
+          "remind": {
+           "@path": "remind"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "🌱",
+        "action": {
+         "event": {
+          "name": "feed",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "room": {
+            "@path": "room"
+           },
+           "every": {
+            "@path": "intervalDays"
+           },
+           "feedEvery": {
+            "@path": "feedEvery"
+           },
+           "remind": {
+            "@path": "remind"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "empty",
@@ -2152,9 +2335,70 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/list"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "primary": {
+       "label": "💧",
+       "action": {
+        "event": {
+         "name": "water",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "room": {
+           "@path": "room"
+          },
+          "every": {
+           "@path": "intervalDays"
+          },
+          "feedEvery": {
+           "@path": "feedEvery"
+          },
+          "remind": {
+           "@path": "remind"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "🌱",
+        "action": {
+         "event": {
+          "name": "feed",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "room": {
+            "@path": "room"
+           },
+           "every": {
+            "@path": "intervalDays"
+           },
+           "feedEvery": {
+            "@path": "feedEvery"
+           },
+           "remind": {
+            "@path": "remind"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "lempty",
@@ -2257,18 +2501,11 @@
       "variant": "caption"
      },
      {
-      "id": "row",
-      "component": "Card",
-      "child": "r_body"
-     },
-     {
       "id": "r_body",
       "component": "Row",
       "children": [
        "r_photo",
        "r_info",
-       "r_water",
-       "r_feed",
        "r_edit"
       ],
       "align": "center"
@@ -2316,82 +2553,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "r_water",
-      "component": "Button",
-      "child": "r_water_t",
-      "action": {
-       "event": {
-        "name": "water",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "name": {
-          "@path": "name"
-         },
-         "room": {
-          "@path": "room"
-         },
-         "every": {
-          "@path": "intervalDays"
-         },
-         "feedEvery": {
-          "@path": "feedEvery"
-         },
-         "remind": {
-          "@path": "remind"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Watered today"
-      }
-     },
-     {
-      "id": "r_water_t",
-      "component": "Text",
-      "text": "💧"
-     },
-     {
-      "id": "r_feed",
-      "component": "Button",
-      "child": "r_feed_t",
-      "action": {
-       "event": {
-        "name": "feed",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "name": {
-          "@path": "name"
-         },
-         "room": {
-          "@path": "room"
-         },
-         "every": {
-          "@path": "intervalDays"
-         },
-         "feedEvery": {
-          "@path": "feedEvery"
-         },
-         "remind": {
-          "@path": "remind"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": "Fed today"
-      }
-     },
-     {
-      "id": "r_feed_t",
-      "component": "Text",
-      "text": "🌱"
      },
      {
       "id": "r_edit",
@@ -2961,14 +3122,11 @@
       "id": "tl",
       "component": "List",
       "children": {
-       "componentId": "tlrow",
        "path": "/view/plantLog"
+      },
+      "item": {
+       "view": "tl_body"
       }
-     },
-     {
-      "id": "tlrow",
-      "component": "Card",
-      "child": "tl_body"
      },
      {
       "id": "tl_body",

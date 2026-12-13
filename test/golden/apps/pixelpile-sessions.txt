@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fun","value":"Fu…#0c3a2f519a
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Hollow Depths**"
-              Text#r_meta text="Dec 5 · 120 min · Stuck" variant="caption"
-            Badge#r_tag text="Stuck" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d360fd9f26
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Hollow Depths**"
+            Text#r_meta text="Dec 5 · 120 min · Stuck" variant="caption"
+          Badge#r_tag text="Stuck" tone="accent"
+        … 2 more rows #39553e4982
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Mood" data=[{"label":"Fun","value":90},{"label":"Chill","value":6…#b0cd8c693d
     Heatmap#heat title="Sessions by day" data=[{"day":"2026-12-02","game":"Hollow Depths","id":"s1",…#0cdaa4d9cd dateKey="day" weeks=12

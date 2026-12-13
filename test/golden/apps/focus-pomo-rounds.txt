@@ -60,21 +60,17 @@ newer data kept: 2
       Stat#st_open label="Open tasks" value=4
     ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" options=[{"label":"All","value":""},{"label":"Writing","value"…#4a1d27aa86 value=[""]
     TextField#search label="Search" placeholder="Find tasks…" variant="shortText" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×5
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Write chapter**"
-              Text#r_meta text="Writing · 3 of 6 rounds · ▶ now" variant="caption"
-              Progress#r_bar value=3 max=6
-            Button#r_pick action=pick{"id":"s1"} variant="borderless"
-              Text#r_pick_t text="Pick"
-            Button#r_inc action=bump{"id":"s1","project":"Writing","task":"Write chapter","v":3}
-              Text#r_inc_t text="+1"
-            Button#r_edit action=edit{"id":"s1"} variant="borderless" @accessibility={"label":"Edit task"}
-              Text#r_edit_t text="Edit"
-        … 4 more rows #4a2264e914
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Write chapter**"
+            Text#r_meta text="Writing · 3 of 6 rounds · ▶ now" variant="caption"
+            Progress#r_bar value=3 max=6
+        … 4 more rows #9d4b16ee45
+      primary "+1" action=bump{"id":"s1","project":"Writing","task":"Write chapter","v":3}
+      action "Pick" action=pick{"id":"s1"}
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Row#nav align="center" justify="spaceBetween"
       Button#n_hist action=go{"to":"history"} variant="borderless"
@@ -140,15 +136,13 @@ newer data kept: 2
       Button#all action=allDays{} variant="borderless"
         Text#all_t text="All days"
     ChoicePicker#projects displayStyle="chips" variant="mutuallyExclusive" options=[{"label":"All","value":""},{"label":"Writing","value"…#4a1d27aa86 value=[""]
-    List#list
+    List#list item={"view":"h_row"}
       rows /view/hist ×13
-        Card#h
-          Row#h_row align="center"
-            Badge#h_b text="25 min" tone="accent"
-            Text#h_t text="**Write chapter** · Writing · Mon 7 Dec · Scene two" weight=1
-            Button#h_del action=sessionDel{"id":"p11"} variant="borderless" @accessibility={"label":"Remove session"}
-              Text#h_del_t text="✕"
-        … 12 more rows #7e74638e12
+        Row#h_row align="center"
+          Badge#h_b text="25 min" tone="accent"
+          Text#h_t text="**Write chapter** · Writing · Mon 7 Dec · Scene two" weight=1
+        … 12 more rows #d30359bf23
+      action "✕" action=sessionDel{"id":"p11"}
     Text#empty text="" variant="caption"
 
 ## actions

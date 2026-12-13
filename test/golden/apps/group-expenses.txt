@@ -48,15 +48,14 @@ newer data kept: 2
             Text#bal_t text="### Balances" weight=1
             Button#b_members action=members{} variant="borderless" @accessibility={"label":"Edit members and groups"}
               Text#b_members_t text="Members"
-          List#bal_list
+          List#bal_list item={"view":"m_row"}
             rows /members ×4
               Row#m_row align="center"
                 Avatar#m_av name="Me" size=32
                 Text#m_name text="**Me**" weight=1
                 Badge#m_badge text="-$214.33" tone="bad"
-                Button#m_nudge action=nudge{"name":"Me","net":-214.32999999999998} variant="borderless" @accessibility={"label":"Send a reminder"}
-                  Text#m_nudge_t text="Nudge"
-              … 3 more rows #2183c31fd3
+              … 3 more rows #ecc679ff42
+            action "Nudge" action=nudge{"name":"Me","net":-214.32999999999998}
           Text#bal_note text="Plus: the group owes them. Minus: they owe the group.…#a364434ccf variant="caption"
           Button#b_settle action=settle_up{} variant="primary"
             Text#b_settle_t text="⚖️ Settle up"
@@ -67,20 +66,18 @@ newer data kept: 2
             Button#g_all1 action=all_groups{} variant="borderless"
               Text#g_all1_t text="All"
           TextField#search label="Search" variant="shortText" value="" placeholder="Find an expense…"
-          List#list
+          List#list item={"view":"r_body"}
             rows /view/list ×6
-              Card#row
-                Column#r_body
-                  Row#r_top align="center"
-                    Text#r_title text="**Pizza night**" weight=1
-                    Text#r_amt text="**$45.00**"
-                  Text#r_meta text="Alex paid · Flat · Dec 5" variant="caption"
-                  Row#r_bottom align="center"
-                    Badge#r_cat text="Food" tone="accent"
-                    Text#r_split text="Split 3 ways · my part $15.00" variant="caption" weight=1
-                    Button#r_edit action=edit{"id":"x6"} variant="borderless" @accessibility={"label":"Edit expense"}
-                      Text#r_edit_t text="Edit"
-              … 5 more rows #29e193c3ae
+              Column#r_body
+                Row#r_top align="center"
+                  Text#r_title text="**Pizza night**" weight=1
+                  Text#r_amt text="**$45.00**"
+                Text#r_meta text="Alex paid · Flat · Dec 5" variant="caption"
+                Row#r_bottom align="center"
+                  Badge#r_cat text="Food" tone="accent"
+                  Text#r_split text="Split 3 ways · my part $15.00" variant="caption" weight=1
+              … 5 more rows #2df36de1a6
+            action "Edit" action=edit{"id":"x6"}
           Text#empty text="" variant="caption"
       tab 2:
         Column#tab_ch
@@ -122,7 +119,7 @@ newer data kept: 2
     Card#sh_card
       Column#sh_body
         Text#sh_h text="By shares: not in use. Pick “By shares or amounts” above."
-        List#sh_list
+        List#sh_list item={"view":"sh_row"} tap=false
           rows /draft/shares ×0
         Text#sh_tot text="Shares total 0. Each owes amount × share ÷ total shares." variant="caption"
     Card#photo_card
@@ -141,22 +138,21 @@ newer data kept: 2
   Column#root
     Text#t text="## ⚖️ Settle up"
     Text#sub text="The fewest payments that square the group. Tap Paid w…#ba7871ebfe variant="caption"
-    List#plan_list
+    List#plan_list item={"view":"pl_body"}
       rows /ui/plan ×0
     Text#plan_empty text="Everyone is square. Nothing to pay." variant="caption"
     Button#b_pay action=pay_new{}
       Text#b_pay_t text="+ Record a payment"
     Text#pay_h text="### Payments"
-    List#pay_list
+    List#pay_list item={"view":"py_body"} tap=false
       rows /view/payments ×1
-        Card#py_row
-          Row#py_body align="center"
-            Column#py_info weight=1
-              Text#py_text text="**Chris paid Alex**"
-              Text#py_meta text="Nov 28 · Bank transfer" variant="caption"
-            Text#py_amt text="$50.00"
-            Button#py_del variant="borderless" action=del_payment{"id":"pay1"} @accessibility={"label":"Delete payment"}
-              Icon#py_del_i name="delete"
+        Row#py_body align="center"
+          Column#py_info weight=1
+            Text#py_text text="**Chris paid Alex**"
+            Text#py_meta text="Nov 28 · Bank transfer" variant="caption"
+          Text#py_amt text="$50.00"
+          Button#py_del variant="borderless" action=del_payment{"id":"pay1"} @accessibility={"label":"Delete payment"}
+            Icon#py_del_i name="delete"
     Text#pay_empty text="" variant="caption"
     Button#done action=done{} variant="borderless"
       Text#done_t text="Done"
@@ -181,7 +177,7 @@ newer data kept: 2
     ChoicePicker#in_base label="Balances are kept in" variant="mutuallyExclusive" displayStyle="chips" value=["USD"] options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#9ae5181b94
     Text#base_note text="Expenses in other currencies are converted with the r…#3aab958e7e variant="caption"
     Text#mem_h text="### Members"
-    List#mem_list
+    List#mem_list item={"view":"mm_row"} tap=false
       rows /members ×4
         Row#mm_row align="center"
           Avatar#mm_av name="Me" size=32
@@ -194,7 +190,7 @@ newer data kept: 2
       Button#b_add_m action=add_member{}
         Text#b_add_m_t text="Add"
     Text#grp_h text="### Groups and trips"
-    List#grp_list
+    List#grp_list item={"view":"gr_row"} tap=false
       rows /groups ×2
         Row#gr_row align="center"
           Text#gr_name text="Cabin trip" weight=1

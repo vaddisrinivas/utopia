@@ -25,18 +25,15 @@ newer data kept: 2
       Stat#st_total label="Total Tickets sold" value=52
       Stat#st_avg label="Avg Tickets sold" value=17.3
     TextField#search label="Search" placeholder="Find sellers…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Maya**"
-              Text#r_meta text="18 · Scouts" variant="caption"
-            Button#r_inc action=bump{"id":"s1","v":18}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit seller"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2e40d5d762
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Maya**"
+            Text#r_meta text="18 · Scouts" variant="caption"
+        … 2 more rows #9e1caaf168
+      primary "+1" action=bump{"id":"s1","v":18}
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

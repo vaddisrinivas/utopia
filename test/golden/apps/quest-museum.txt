@@ -24,7 +24,7 @@ newer data kept: 2
   Column#root
     Text#head text="# 🏛️ Museum Hunt"
     Text#tip text="Print each code as a QR and hide it near its exhibit,…#d5d46fba46 variant="caption"
-    List#list
+    List#list item={"view":"srow_b"}
       rows /sessions ×0
     Text#empty text="No hunts yet — start one below." variant="caption"
     Text#new text="## Start a new one"
@@ -51,16 +51,14 @@ newer data kept: 2
     Progress#bar_p value=0 max=4 label="0 of 4 found · 0 points"
     Text#cheer text=""
     Text#q_h text="## Still to find"
-    List#todo
+    List#todo item={"view":"clue_b"}
       rows /view/todo ×2
-        Card#clue
-          Row#clue_b align="center"
-            Column#clue_i weight=1
-              Text#clue_n text="**The oldest thing**"
-              Text#clue_h text="Find the oldest object in the first hall." variant="caption"
-            Button#clue_photo action=photo{"id":"c1"}
-              Text#clue_photo_t text="📷"
-        … 1 more rows #ab65c9671a
+        Row#clue_b align="center"
+          Column#clue_i weight=1
+            Text#clue_n text="**The oldest thing**"
+            Text#clue_h text="Find the oldest object in the first hall." variant="caption"
+        … 1 more rows #3cfc1d52ec
+      primary "📷" action=photo{"id":"c1"}
     Text#q_c text="## Found a code?"
     ChoicePicker#q_me label="I am" displayStyle="chips" value=[] options=[]
     TextField#q_code label="Code on the clue" value=""
@@ -75,7 +73,7 @@ newer data kept: 2
     Text#q_w text="## Who found what"
     Chart#by variant="columns" title="Finds by person" data=[]
     Text#h_h text="## History — every step is kept"
-    List#hist
+    List#hist item={"view":"hrow"}
       rows /view/s/accepted ×0
     Text#rej text="" variant="caption"
     Row#tools align="center"
@@ -90,16 +88,14 @@ newer data kept: 2
       Text#a_back_t text="‹ Back"
     Text#a_h text="## Write the clues"
     Text#a_tip text="Print each clue's code as a QR (Utopia's QR block or …#cfe6fe9d9f variant="caption"
-    List#cl
+    List#cl item={"view":"cr_b"}
       rows /clues ×4
-        Card#cr
-          Row#cr_b align="center"
-            Column#cr_i weight=1
-              Text#cr_n text="**c1** The oldest thing (1)"
-              Text#cr_h text="Find the oldest object in the first hall." variant="caption"
-            Button#cr_del action=delClue{"id":"c1"} variant="danger"
-              Text#cr_del_t text="Remove"
-        … 3 more rows #c21037eaba
+        Row#cr_b align="center"
+          Column#cr_i weight=1
+            Text#cr_n text="**c1** The oldest thing (1)"
+            Text#cr_h text="Find the oldest object in the first hall." variant="caption"
+        … 3 more rows #0ed07a44f3
+      primary "Remove" action=delClue{"id":"c1"}
     Text#c_h text="### New clue"
     TextField#c_title label="Title" value=∅
     TextField#c_hint label="Hint to show" value=∅

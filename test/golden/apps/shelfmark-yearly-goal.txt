@@ -30,20 +30,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fantasy","value"…#83257872f9
     TextField#search label="Search" placeholder="Find finished books…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Educated"
-            Column#r_info weight=1
-              Text#r_title text="**Educated**"
-              Text#r_meta text="Dec 5 · 4 ★ · Memoir" variant="caption"
-            Badge#r_tag text="Memoir" tone="accent"
-            Button#r_inc action=bump{"id":"s3","v":4}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit finished book"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #4b2d6da3a1
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Educated"
+          Column#r_info weight=1
+            Text#r_title text="**Educated**"
+            Text#r_meta text="Dec 5 · 4 ★ · Memoir" variant="caption"
+          Badge#r_tag text="Memoir" tone="accent"
+        … 2 more rows #342d2f8aec
+      primary "+1" action=bump{"id":"s3","v":4}
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Stars by Genre" data=[{"label":"Fantasy","value":5},{"label":"Mystery","val…#91c7e2cd49
     Heatmap#heat title="Finished books by day" data=[{"finished":"2026-12-01","genre":"Fantasy","id":"s1",…#57f6b5f93c dateKey="finished" weeks=12

@@ -774,9 +774,27 @@
       "id": "mine",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/mine"
-      }
+      },
+      "item": {
+       "view": "row_r"
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "remove",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "mine_e",
@@ -807,14 +825,27 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/chores"
-      }
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "row_r"
+      },
+      "item": {
+       "view": "row_r"
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "remove",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "row_r",
@@ -822,8 +853,7 @@
       "children": [
        "row_av",
        "row_txt",
-       "row_done",
-       "row_x"
+       "row_done"
       ],
       "align": "center"
      },
@@ -962,30 +992,6 @@
       }
      },
      {
-      "id": "row_x",
-      "component": "Button",
-      "child": "row_x_t",
-      "action": {
-       "event": {
-        "name": "remove",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Delete chore"
-      }
-     },
-     {
-      "id": "row_x_t",
-      "component": "Text",
-      "text": "✕"
-     },
-     {
       "id": "acts",
       "component": "Row",
       "children": [
@@ -1078,8 +1084,10 @@
       "id": "lb",
       "component": "List",
       "children": {
-       "componentId": "lb_r",
        "path": "/view/board"
+      },
+      "item": {
+       "view": "lb_r"
       }
      },
      {

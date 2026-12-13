@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Strength · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Joy","value":"Jo…#c9fee6a865
     TextField#search label="Search" placeholder="Find emotions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Garden time**"
-              Text#r_meta text="Dec 5 · Calm · 7 /10" variant="caption"
-            Badge#r_tag text="Calm" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit emotion"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #930182c50a
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Garden time**"
+            Text#r_meta text="Dec 5 · Calm · 7 /10" variant="caption"
+          Badge#r_tag text="Calm" tone="accent"
+        … 3 more rows #42c841297e
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Strength by Emotion" data=[{"label":"Joy","value":8},{"label":"Anger","value":6}…#8189bcd7f6
     Heatmap#heat title="Emotions by day" data=[{"date":"2026-12-01","emotion":"Joy","id":"s1","name"…#d9997e4ae6 dateKey="date" weeks=12

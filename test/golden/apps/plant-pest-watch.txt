@@ -30,20 +30,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 treated"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Aphids","value":…#1191345590
     TextField#search label="Search" placeholder="Find sightings…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Fern"
-            Column#r_info weight=1
-              Text#r_title text="**Fern**"
-              Text#r_meta text="Dec 8 · Fungus gnats" variant="caption"
-            Badge#r_tag text="Fungus gnats" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit sighting"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #1aba317dbd
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Fern"
+          Column#r_info weight=1
+            Text#r_title text="**Fern**"
+            Text#r_meta text="Dec 8 · Fungus gnats" variant="caption"
+          Badge#r_tag text="Fungus gnats" tone="accent"
+        … 2 more rows #860ac0d980
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Pest" data=[{"label":"Aphids","value":1},{"label":"Spider mites",…#ed6e6bc4ec
     Heatmap#heat title="Sightings by day" data=[{"date":"2026-12-02","id":"s1","name":"Basil","pest":…#4b2772f6bd dateKey="date" weeks=12

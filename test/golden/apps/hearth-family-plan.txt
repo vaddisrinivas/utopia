@@ -23,18 +23,16 @@ newer data kept: 2
       Stat#st_count label="Contacts" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Meeting spot","v…#749e488dce
     TextField#search label="Search" placeholder="Find contacts…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Aunt Lin"
-            Column#r_info weight=1
-              Text#r_title text="**Aunt Lin**"
-              Text#r_meta text="Out-of-town · 555-0140" variant="caption"
-            Badge#r_tag text="Out-of-town" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit contact"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #1cc3672938
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Aunt Lin"
+          Column#r_info weight=1
+            Text#r_title text="**Aunt Lin**"
+            Text#r_meta text="Out-of-town · 555-0140" variant="caption"
+          Badge#r_tag text="Out-of-town" tone="accent"
+        … 2 more rows #ce45d780f7
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Role" data=[{"label":"Meeting spot","value":1},{"label":"Out-of-t…#fad82619c9
 

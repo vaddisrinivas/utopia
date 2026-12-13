@@ -29,18 +29,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 bought"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"PC","value":"PC"…#9bf0332a6c
     TextField#search label="Search" placeholder="Find games…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Astro Bot**"
-              Text#r_meta text="30 $ · PS5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit game"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a786c21b84
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Astro Bot**"
+            Text#r_meta text="30 $ · PS5" variant="caption"
+        … 2 more rows #39436317f6
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Target price by Platform" data=[{"label":"PC","value":20},{"label":"Switch","value":4…#e0c04b3be6
 

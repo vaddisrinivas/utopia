@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 taken"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#74e4a18ce7
     TextField#search label="Search" placeholder="Find doses…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Antihistamine"
-            Column#r_info weight=1
-              Text#r_title text="**Antihistamine**"
-              Text#r_meta text="Evening · 10 mg" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit dose"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #457f5a87aa
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Antihistamine"
+          Column#r_info weight=1
+            Text#r_title text="**Antihistamine**"
+            Text#r_meta text="Evening · 10 mg" variant="caption"
+        … 2 more rows #0a144806ef
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Dose by When" data=[{"label":"Morning","value":25},{"label":"Evening","va…#2f22935b6a
 

@@ -37,21 +37,13 @@
           {"id": "bannerText", "component": "Text", "text": {"@path": "msg"}},
           {"id": "empty", "component": "Column", "children": {"componentId": "emptyText", "path": "/none"}},
           {"id": "emptyText", "component": "Text", "variant": "caption", "align": "center", "text": "Nothing removed lately."},
-          {"id": "items", "component": "Column", "children": {"componentId": "card", "path": "/$sys/removed/items"}},
-          {"id": "card", "component": "Card", "child": "row"},
-          {"id": "row", "component": "Row", "align": "center", "children": ["info", "restoreBtn"]},
-          {"id": "info", "component": "Column", "weight": 1, "children": ["name", "sub"]},
-          {"id": "name", "component": "Text", "text": {"@path": "name"}},
-          {"id": "sub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
           {
-            "id": "restoreBtn",
-            "component": "Button",
-            "variant": "primary",
-            "child": "restoreText",
-            "@accessibility": {"label": {"@path": "label"}},
-            "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}}}}
+            "id": "items",
+            "component": "List",
+            "children": {"path": "/$sys/removed/items"},
+            "item": {"title": "name", "sub": "sub"},
+            "primary": {"label": "Restore", "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}}}}}
           },
-          {"id": "restoreText", "component": "Text", "text": "Restore"},
           {"id": "emptyRow", "component": "Column", "children": {"componentId": "emptyBtn", "path": "/some"}},
           {"id": "emptyBtn", "component": "Button", "variant": "borderless", "child": "emptyBtnText", "action": {"event": {"name": "empty"}}},
           {"id": "emptyBtnText", "component": "Text", "text": "Delete them all for good"}

@@ -27,18 +27,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Filed","value":"…#7f6a50ed88
     TextField#search label="Search" placeholder="Find claims…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Headphones"
-            Column#r_info weight=1
-              Text#r_title text="**Headphones**"
-              Text#r_meta text="Nov 22 · Filed · CL-5120" variant="caption"
-            Badge#r_tag text="Filed" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit claim"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3f54b21b56
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Headphones"
+          Column#r_info weight=1
+            Text#r_title text="**Headphones**"
+            Text#r_meta text="Nov 22 · Filed · CL-5120" variant="caption"
+          Badge#r_tag text="Filed" tone="accent"
+        … 2 more rows #4d35fd4712
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Status" data=[{"label":"Approved","value":1},{"label":"Filed","valu…#b1d0deef67
     Heatmap#heat title="Claims by day" data=[{"filed":"2026-11-10","id":"s1","product":"Blender","…#56af868cd1 dateKey="filed" weeks=12

@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=2 max=3 label="2 of 3 slabbed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Poor","value":"P…#911b8fae09
     TextField#search label="Search" placeholder="Find coins…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Morgan dollar"
-            Column#r_info weight=1
-              Text#r_title text="**Morgan dollar**"
-              Text#r_meta text="1881 · XF" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit coin"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f850ddc2fe
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Morgan dollar"
+          Column#r_info weight=1
+            Text#r_title text="**Morgan dollar**"
+            Text#r_meta text="1881 · XF" variant="caption"
+        … 2 more rows #08ae9f786a
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Year by Grade" data=[{"label":"XF","value":1881},{"label":"Fine","value":1…#f078b5a671
 

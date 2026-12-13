@@ -61,56 +61,52 @@ newer data kept: 2
                 Button#ac action=aisle{"a":"Produce"} variant="borderless" @accessibility={"label":"Show Produce aisle"}
                   Text#ac_t text="Produce 2"
                 … 3 more rows #d5da409a49
-          List#todo
+          List#todo item={"view":"r_body"} tap=false
             rows /view/todo ×6
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"id":"c7","v":false} variant="borderless" @accessibility={"label":"Put Oat milk in the cart"}
-                    Text#r_check_t text="◯"
-                  Image#r_photo variant="avatar" url="" description="Photo of Oat milk"
-                  Column#r_info weight=1
-                    Text#r_name text="**Oat milk** ×2"
-                    Text#r_meta text="Dairy · Barista" variant="caption"
-                  Badge#r_store text="Corner shop" tone="accent"
-                  Button#r_edit variant="borderless" action=edit{"aisle":"Dairy","id":"c7","store":"Corner shop"} @accessibility={"label":"Edit item"}
-                    Icon#r_edit_i name="edit"
-              … 5 more rows #21ad616201
+              Row#r_body align="center"
+                Button#r_check action=toggle{"id":"c7","v":false} variant="borderless" @accessibility={"label":"Put Oat milk in the cart"}
+                  Text#r_check_t text="◯"
+                Image#r_photo variant="avatar" url="" description="Photo of Oat milk"
+                Column#r_info weight=1
+                  Text#r_name text="**Oat milk** ×2"
+                  Text#r_meta text="Dairy · Barista" variant="caption"
+                Badge#r_store text="Corner shop" tone="accent"
+                Button#r_edit variant="borderless" action=edit{"aisle":"Dairy","id":"c7","store":"Corner shop"} @accessibility={"label":"Edit item"}
+                  Icon#r_edit_i name="edit"
+              … 5 more rows #6b9286d3d7
           Text#empty text="" variant="caption"
           Row#got_h align="center"
             Text#got_t text="### In the cart · 3" weight=1
             Button#b_clear action=clear{} variant="borderless"
               Text#b_clear_t text="Clear cart"
-          List#got
+          List#got item={"view":"r_body"} tap=false
             rows /view/got ×3
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"id":"c9","v":true} variant="borderless" @accessibility={"label":"Put Toilet roll in the cart"}
-                    Text#r_check_t text="✔️"
-                  Image#r_photo variant="avatar" url="" description="Photo of Toilet roll"
-                  Column#r_info weight=1
-                    Text#r_name text="**Toilet roll**"
-                    Text#r_meta text="Household" variant="caption"
-                  Badge#r_store text="Corner shop" tone="accent"
-                  Button#r_edit variant="borderless" action=edit{"aisle":"Household","id":"c9","store":"Corner shop"} @accessibility={"label":"Edit item"}
-                    Icon#r_edit_i name="edit"
-              … 2 more rows #88f436a50e
+              Row#r_body align="center"
+                Button#r_check action=toggle{"id":"c9","v":true} variant="borderless" @accessibility={"label":"Put Toilet roll in the cart"}
+                  Text#r_check_t text="✔️"
+                Image#r_photo variant="avatar" url="" description="Photo of Toilet roll"
+                Column#r_info weight=1
+                  Text#r_name text="**Toilet roll**"
+                  Text#r_meta text="Household" variant="caption"
+                Badge#r_store text="Corner shop" tone="accent"
+                Button#r_edit variant="borderless" action=edit{"aisle":"Household","id":"c9","store":"Corner shop"} @accessibility={"label":"Edit item"}
+                  Icon#r_edit_i name="edit"
+              … 2 more rows #9a11e954c7
       tab 1:
         Column#usuals_tab
           Text#u_tip text="What you buy again and again, learned as you add. Tap…#3e7c5a0422 variant="caption"
           Button#b_restock action=restock{} variant="primary"
             Text#b_restock_t text="🔁 Restock my regulars (3+ times)"
-          List#usuals
+          List#usuals item={"view":"ur_body"} tap=false
             rows /view/usuals ×10
-              Card#ur
-                Row#ur_body align="center"
-                  Column#ur_info weight=1
-                    Text#ur_name text="**Milk**"
-                    Text#ur_meta text="Dairy · Market · added 9×" variant="caption"
-                  Button#ur_add action=usual{"aisle":"Dairy","name":"Milk","store":"Market"} @accessibility={"label":"Add Milk to the list"}
-                    Text#ur_add_t text="+ List"
-                  Button#ur_del variant="borderless" action=usual_del{"id":"u1","name":"Milk"} @accessibility={"label":"Forget this usual"}
-                    Icon#ur_del_i name="delete"
-              … 9 more rows #4fbc863a65
+              Row#ur_body align="center"
+                Column#ur_info weight=1
+                  Text#ur_name text="**Milk**"
+                  Text#ur_meta text="Dairy · Market · added 9×" variant="caption"
+                Button#ur_del variant="borderless" action=usual_del{"id":"u1","name":"Milk"} @accessibility={"label":"Forget this usual"}
+                  Icon#ur_del_i name="delete"
+              … 9 more rows #729fa9cf55
+            primary "+ List" action=usual{"aisle":"Dairy","name":"Milk","store":"Market"}
           Text#u_empty text="" variant="caption"
       tab 2:
         Column#meals_tab
@@ -120,23 +116,21 @@ newer data kept: 2
               Text#b_meal_t text="+ Meal"
           Button#b_cookweek action=cook_week{}
             Text#b_cookweek_t text="🛒 Add the whole week's ingredients"
-          List#week
+          List#week item={"view":"mw_col"} tap=false
             rows /view/week ×0
           Text#m_empty text="Nothing planned for the next 7 days." variant="caption"
           Text#later_t text="### Coming up"
-          List#later
+          List#later item={"view":"ml_col"} tap=false
             rows /view/later ×7
-              Card#ml
-                Column#ml_col
-                  Row#ml_top align="center"
-                    Badge#ml_day text="Mon 30" tone="accent"
-                    Text#ml_name text="**Chili**" weight=1
-                    Button#ml_edit variant="borderless" action=meal_edit{"id":"m0"} @accessibility={"label":"Edit meal"}
-                      Icon#ml_edit_i name="edit"
-                  Text#ml_ings text="Mince · Tinned tomatoes · Peppers · Black beans · Rice" variant="caption"
-                  Button#ml_cook action=cook{"ings":["Mince","Tinned tomatoes","Peppers","…#eb5824a122 variant="borderless"
-                    Text#ml_cook_t text="🛒 Add ingredients"
-              … 6 more rows #9a74aa0aec
+              Column#ml_col
+                Row#ml_top align="center"
+                  Badge#ml_day text="Mon 30" tone="accent"
+                  Text#ml_name text="**Chili**" weight=1
+                  Button#ml_edit variant="borderless" action=meal_edit{"id":"m0"} @accessibility={"label":"Edit meal"}
+                    Icon#ml_edit_i name="edit"
+                Text#ml_ings text="Mince · Tinned tomatoes · Peppers · Black beans · Rice" variant="caption"
+              … 6 more rows #eaea3599c6
+            action "🛒 Add ingredients" action=cook{"ings":["Mince","Tinned tomatoes","Peppers","…#eb5824a122
 
 ## screen add
   Column#root
@@ -345,7 +339,7 @@ usual_del button={"id":"u1","name":"Milk"} toast=["Milk is no longer a usual"]
   /view/usuals = [{"aisle":"Produce","id":"u2","n":7,"name":"Bananas","…#c29515fd8c
   headless ok "Sample is no longer a usual" #67e19d7b69
 
-## expressions ×110
+## expressions ×109
 {"@call":"add","args":{"a":{"@call":"first…#c6cd9e3b1d → 10
 {"@call":"add","args":{"a":{"@call":"first…#4dcfe7f4b9 → 10
 {"@call":"add","args":{"a":{"@call":"first…#557d7b897c → 3
@@ -383,7 +377,6 @@ usual_del button={"id":"u1","name":"Milk"} toast=["Milk is no longer a usual"]
 {"@call":"formatString","args":{"value":"${name}"}} → ""
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"+ ${name}"}} → "+ "
-{"@call":"formatString","args":{"value":"A…#d23d8f09e5 → "Add  to the list"
 {"@call":"formatString","args":{"value":"Add ${name}"}} → "Add "
 {"@call":"formatString","args":{"value":"P…#27b574e06a → "Photo of "
 {"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "

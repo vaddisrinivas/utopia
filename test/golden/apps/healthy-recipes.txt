@@ -40,31 +40,28 @@ newer data kept: 2
         ChoicePicker#types displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All meals","value":""},{"label":"Breakfast"…#1b2a91ea8d
         ChoicePicker#diets displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"Any diet","value":""},{"label":"Vegetarian"…#05ca2e6f1b
         TextField#search label="Search" value="" placeholder="Find recipes or ingredients…"
-        List#list
+        List#list item={"view":"r_body"}
           rows /view/list ×5
-            Card#row
-              Row#r_body align="center"
-                Image#r_photo variant="avatar" url="" description="Chickpea and spinach stew"
-                Column#r_info weight=1
-                  Text#r_title text="**Chickpea and spinach stew** ✓"
-                  Text#r_meta text="Dinner · 35 min · 410 kcal · 18 g protein" variant="caption"
-                Button#r_open action=open{"id":"r2"} variant="borderless" @accessibility={"label":"Open recipe"}
-                  Text#r_open_t text="Open"
-            … 4 more rows #68559a85f5
+            Row#r_body align="center"
+              Image#r_photo variant="avatar" url="" description="Chickpea and spinach stew"
+              Column#r_info weight=1
+                Text#r_title text="**Chickpea and spinach stew** ✓"
+                Text#r_meta text="Dinner · 35 min · 410 kcal · 18 g protein" variant="caption"
+            … 4 more rows #dff4eb2b48
+          action "Open" action=open{"id":"r2"}
         Text#empty text="" variant="caption"
     tab 1:
       Column#t_plan
         Text#plan_h text="## This week"
         Text#plan_kcal text="4 meals · 1760 kcal planned" variant="caption"
-        List#plan_list
+        List#plan_list item={"view":"p_body"} tap=false
           rows /view/plan ×4
-            Card#p_row
-              Row#p_body align="center"
-                Text#p_day text="**Mon**"
-                Text#p_meal text="Overnight oats · 380 kcal" weight=1
-                Button#p_del variant="borderless" action=plan_del{"id":"m1"} @accessibility={"label":"Remove from plan"}
-                  Icon#p_del_i name="close"
-            … 3 more rows #d0a8f43b38
+            Row#p_body align="center"
+              Text#p_day text="**Mon**"
+              Text#p_meal text="Overnight oats · 380 kcal" weight=1
+              Button#p_del variant="borderless" action=plan_del{"id":"m1"} @accessibility={"label":"Remove from plan"}
+                Icon#p_del_i name="close"
+            … 3 more rows #471cc0d0b0
         Text#plan_empty text="" variant="caption"
         Chart#plan_chart variant="columns" title="kcal by day" data=[{"label":"Mon","value":790},{"label":"Tue","value":45…#99d2695710
     tab 2:
@@ -118,7 +115,7 @@ newer data kept: 2
       Button#serves_more variant="borderless" action=serves_more{} @accessibility={"label":"More servings"}
         Icon#serves_more_i name="add"
     Text#ing_h text="### Ingredients"
-    List#ing_list
+    List#ing_list item={"view":"ing_row"} tap=false
       rows /view/ings ×20
         Row#ing_row align="center"
           Text#ing_text text="• 0 g Oats" weight=1
@@ -193,7 +190,7 @@ newer data kept: 2
       TextField#q label="Dish or ingredient" value="" placeholder="e.g. lentil soup" weight=1
       Button#q_go action=find_recipes{} variant="primary"
         Text#q_go_t text="Search"
-    List#found
+    List#found item={"view":"f_body"}
       rows /ui/found/query/search ×0
     Text#f_empty text="Results show here." variant="caption"
     Button#back action=back{} variant="borderless"

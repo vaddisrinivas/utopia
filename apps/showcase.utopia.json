@@ -774,8 +774,10 @@
       "id": "team",
       "component": "List",
       "children": {
-       "componentId": "member",
        "path": "/team"
+      },
+      "item": {
+       "view": "member"
       }
      },
      {

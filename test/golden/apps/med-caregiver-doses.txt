@@ -28,20 +28,18 @@ newer data kept: 2
     Ring#progress value=2 max=4 size=92 label="2 of 4 given"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dad","value":"Da…#76a2bdd6e9
     TextField#search label="Search" placeholder="Find doses…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Blood thinner"
-            Column#r_info weight=1
-              Text#r_title text="**Blood thinner**"
-              Text#r_meta text="Dad · Dec 1" variant="caption"
-            Badge#r_tag text="Dad" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit dose"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #18d163a2c4
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Blood thinner"
+          Column#r_info weight=1
+            Text#r_title text="**Blood thinner**"
+            Text#r_meta text="Dad · Dec 1" variant="caption"
+          Badge#r_tag text="Dad" tone="accent"
+        … 3 more rows #b1c28d4a88
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Patient" data=[{"label":"Dad","value":2},{"label":"Gran","value":1},…#a7f2fae3e0
     Calendar#cal data=[{"given":true,"id":"s1","name":"Blood thinner","patie…#d733790acc dateKey="time" value=""

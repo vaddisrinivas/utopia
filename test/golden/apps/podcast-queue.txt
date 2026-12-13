@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Length" value=98.3 caption="min"
     Progress#progress value=1 max=3 label="1 of 3 heard"
     TextField#search label="Search" placeholder="Find episodes…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Ep 112**"
-              Text#r_meta text="99% Invisible · 30 min" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit episode"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #81695b81ef
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Ep 112**"
+            Text#r_meta text="99% Invisible · 30 min" variant="caption"
+        … 2 more rows #582fd4715c
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

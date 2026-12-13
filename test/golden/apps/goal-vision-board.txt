@@ -25,17 +25,15 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dreaming","value…#3a11af90bb
     TextField#search label="Search" placeholder="Find dreams…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Piano**"
-              Text#r_meta text="Dec 18 · Doing" variant="caption"
-            Badge#r_tag text="Doing" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit dream"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ab7c4cb423
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Piano**"
+            Text#r_meta text="Dec 18 · Doing" variant="caption"
+          Badge#r_tag text="Doing" tone="accent"
+        … 2 more rows #2884be7f0c
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Status" data=[{"label":"Dreaming","value":1},{"label":"Planning","v…#ac8a7456b6
     Calendar#cal data=[{"dream":"Cabin","id":"s1","status":"Dreaming","when"…#4544dc1f74 dateKey="when" value=""

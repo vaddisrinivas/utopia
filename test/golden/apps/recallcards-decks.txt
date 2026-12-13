@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 mastered"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Biology","value"…#170fe48428
     TextField#search label="Search" placeholder="Find cards…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Derivative of x squared?"
-            Column#r_info weight=1
-              Text#r_title text="**Derivative of x squared?**"
-              Text#r_meta text="2x · Maths" variant="caption"
-            Badge#r_tag text="Maths" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit card"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c8483758ee
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Derivative of x squared?"
+          Column#r_info weight=1
+            Text#r_title text="**Derivative of x squared?**"
+            Text#r_meta text="2x · Maths" variant="caption"
+          Badge#r_tag text="Maths" tone="accent"
+        … 2 more rows #df315bf62b
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Deck" data=[{"label":"Biology","value":1},{"label":"History","val…#c46691b198
     Confetti#yay when=false

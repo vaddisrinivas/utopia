@@ -27,16 +27,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Green","value":"…#4544193df6
     TextField#search label="Search" placeholder="Find entries…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Turned the heap**"
-              Text#r_meta text="Turn · Nov 21" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #475034db26
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Turned the heap**"
+            Text#r_meta text="Turn · Nov 21" variant="caption"
+        … 2 more rows #da910c943b
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Type" data=[{"label":"Green","value":1},{"label":"Brown","value":…#772da21c57
 

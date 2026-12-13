@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Cardio","value":…#8df9ee1c54
     TextField#search label="Search" placeholder="Find workouts…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Five-a-side**"
-              Text#r_meta text="Dec 4 · 60 min · Sport" variant="caption"
-            Badge#r_tag text="Sport" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit workout"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #73a7fc49b9
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Five-a-side**"
+            Text#r_meta text="Dec 4 · 60 min · Sport" variant="caption"
+          Badge#r_tag text="Sport" tone="accent"
+        … 3 more rows #0200905721
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Type" data=[{"label":"Strength","value":50},{"label":"Cardio","va…#2ccf6c62d6
     Heatmap#heat title="Workouts by day" data=[{"date":"2026-12-01","id":"s1","mins":50,"name":"Push…#b9ebe9a8b8 dateKey="date" weeks=12

@@ -28,19 +28,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=2 max=3 size=92 label="2 of 3 present"
     TextField#search label="Search" placeholder="Find students…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Ava Lee"
-            Column#r_info weight=1
-              Text#r_title text="**Ava Lee**"
-              Text#r_meta text="Dec 5 · " variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit student"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #fcc0885ec3
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Ava Lee"
+          Column#r_info weight=1
+            Text#r_title text="**Ava Lee**"
+            Text#r_meta text="Dec 5 · " variant="caption"
+        … 2 more rows #c7633846f6
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Students by day" data=[{"day":"2026-12-05","here":true,"id":"s1","note":"","…#795a291f21 dateKey="day" weeks=12
     Confetti#yay when=false

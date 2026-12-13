@@ -25,16 +25,14 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"New","value":"Ne…#604a588305
     TextField#search label="Search" placeholder="Find candidates…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Jordan Bell**"
-              Text#r_meta text="Passed · Nov 25" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit candidate"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #04cd1f5713
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Jordan Bell**"
+            Text#r_meta text="Passed · Nov 25" variant="caption"
+        … 2 more rows #e64c3e9844
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Stage" data=[{"label":"Onsite","value":1},{"label":"Phone","value"…#5b370bda88
 

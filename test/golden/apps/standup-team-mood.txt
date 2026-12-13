@@ -27,18 +27,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Rough","value":"…#e948ff0138
     TextField#search label="Search" placeholder="Find pulses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Mei"
-            Column#r_info weight=1
-              Text#r_title text="**Mei**"
-              Text#r_meta text="Dec 2 · Great · Demo" variant="caption"
-            Badge#r_tag text="Great" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pulse"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #68c904ac8a
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Mei"
+          Column#r_info weight=1
+            Text#r_title text="**Mei**"
+            Text#r_meta text="Dec 2 · Great · Demo" variant="caption"
+          Badge#r_tag text="Great" tone="accent"
+        … 2 more rows #35d8aa9e0e
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Mood" data=[{"label":"Good","value":1},{"label":"Okay","value":1}…#2b950d4c99
     Heatmap#heat title="Pulses by day" data=[{"date":"2026-12-01","id":"s1","mood":"Good","note":"…#1d2ed7f016 dateKey="date" weeks=12

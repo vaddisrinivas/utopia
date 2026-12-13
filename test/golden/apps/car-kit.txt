@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=2 max=4 label="2 of 4 in car"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Boot","value":"B…#788c44ae42
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="First aid kit"
-            Column#r_info weight=1
-              Text#r_title text="**First aid kit**"
-              Text#r_meta text="Boot · 1" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit item"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #83fa032310
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="First aid kit"
+          Column#r_info weight=1
+            Text#r_title text="**First aid kit**"
+            Text#r_meta text="Boot · 1" variant="caption"
+        … 3 more rows #5c09a9d8e0
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Qty by Stored" data=[{"label":"Boot","value":2},{"label":"Door","value":1}…#1fbbb91f96
 

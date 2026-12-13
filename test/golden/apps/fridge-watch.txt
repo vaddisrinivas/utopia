@@ -28,18 +28,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Qty" value=4
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Top","value":"To…#decef29377
     TextField#search label="Search" placeholder="Find foods…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Chicken"
-            Column#r_info weight=1
-              Text#r_title text="**Chicken**"
-              Text#r_meta text="Dec 7 · Bottom · 2" variant="caption"
-            Badge#r_tag text="Bottom" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit food"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #6741faf7b6
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Chicken"
+          Column#r_info weight=1
+            Text#r_title text="**Chicken**"
+            Text#r_meta text="Dec 7 · Bottom · 2" variant="caption"
+          Badge#r_tag text="Bottom" tone="accent"
+        … 3 more rows #b9381537e6
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Qty by Shelf" data=[{"label":"Middle","value":12},{"label":"Door","value"…#027e2af7bf
     Calendar#cal data=[{"exp":"2026-12-14","id":"s1","name":"Eggs","qty":12,…#cb7e4bc7b3 dateKey="exp" value=""

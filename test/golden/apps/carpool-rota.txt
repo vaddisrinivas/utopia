@@ -32,19 +32,17 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#94fc2d1afb
     TextField#search label="Search" placeholder="Find rides…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Isha"
-            Column#r_info weight=1
-              Text#r_title text="**Isha**"
-              Text#r_meta text="Practice · Dec 2 · 2" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit ride"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d98b80e474
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Isha"
+          Column#r_info weight=1
+            Text#r_title text="**Isha**"
+            Text#r_meta text="Practice · Dec 2 · 2" variant="caption"
+        … 2 more rows #26501aec7f
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Seats free by Trip" data=[{"label":"Morning","value":3},{"label":"Afternoon","v…#1ef623a12d
 

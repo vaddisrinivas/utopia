@@ -481,22 +481,85 @@
       "id": "opts",
       "component": "List",
       "children": {
-       "componentId": "o_row",
        "path": "/options"
-      }
-     },
-     {
-      "id": "o_row",
-      "component": "Card",
-      "child": "o_body"
+      },
+      "item": {
+       "view": "o_body"
+      },
+      "actions": [
+       {
+        "label": "I can",
+        "action": {
+         "event": {
+          "name": "vote",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "I can't",
+        "action": {
+         "event": {
+          "name": "unvote",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Choose",
+        "action": {
+         "event": {
+          "name": "choose",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Reopen",
+        "action": {
+         "event": {
+          "name": "reopen",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Drop",
+        "action": {
+         "event": {
+          "name": "drop",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "o_body",
       "component": "Column",
       "children": [
        "o_t",
-       "o_m",
-       "o_btns"
+       "o_m"
       ]
      },
      {
@@ -540,122 +603,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "o_btns",
-      "component": "Row",
-      "children": [
-       "o_in",
-       "o_out",
-       "o_pick",
-       "o_reopen",
-       "o_drop"
-      ]
-     },
-     {
-      "id": "o_in",
-      "component": "Button",
-      "child": "o_in_t",
-      "action": {
-       "event": {
-        "name": "vote",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "o_in_t",
-      "component": "Text",
-      "text": "I can"
-     },
-     {
-      "id": "o_out",
-      "component": "Button",
-      "child": "o_out_t",
-      "action": {
-       "event": {
-        "name": "unvote",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "o_out_t",
-      "component": "Text",
-      "text": "I can't"
-     },
-     {
-      "id": "o_pick",
-      "component": "Button",
-      "child": "o_pick_t",
-      "action": {
-       "event": {
-        "name": "choose",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "o_pick_t",
-      "component": "Text",
-      "text": "Choose"
-     },
-     {
-      "id": "o_reopen",
-      "component": "Button",
-      "child": "o_reopen_t",
-      "action": {
-       "event": {
-        "name": "reopen",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "o_reopen_t",
-      "component": "Text",
-      "text": "Reopen"
-     },
-     {
-      "id": "o_drop",
-      "component": "Button",
-      "child": "o_drop_t",
-      "action": {
-       "event": {
-        "name": "drop",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "o_drop_t",
-      "component": "Text",
-      "text": "Drop"
      }
     ],
     "dataModel": {

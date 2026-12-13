@@ -48,25 +48,21 @@ newer data kept: 2
     Text#review_state text="All scenarios are current." variant="caption"
     TextField#search label="Search" placeholder="Find a scenario…" value=""
     Chart#rate_chart title="Recommended hourly rates" data=[{"annualHours":1104,"annualNeed":265441,"billableHour…#16f0096a4f labelKey="name" valueKey="rate"
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Column#r_body
-            Row#r_head align="center"
-              Text#r_title weight=1 text="**Specialist studio target**"
-              Text#r_rate text="$240.00/hr"
-            Text#r_goal variant="caption" text="Take-home goal: $125,000.00"
-            Text#r_costs variant="caption" text="Costs: $32,000.00 • Tax: 32% • Buffer: 15%"
-            Text#r_hours variant="caption" text="Billable time: 24 hrs/week × 46 weeks = 1104 hrs/year"
-            Text#r_revenue variant="caption" text="Revenue needed: $265,441.00"
-            Text#r_review variant="caption" text="Review in 266 days"
-            Text#r_notes variant="caption" text="Premium strategy work with more non-billable sales time."
-            Row#r_actions justify="spaceBetween"
-              Button#r_edit variant="borderless" action=edit{"id":"s3"}
-                Text#r_edit_t text="Edit"
-              Button#r_delete variant="borderless" action=delete_card{"id":"s3"}
-                Text#r_delete_t text="Delete"
-        … 3 more rows #bd203296f8
+        Column#r_body
+          Row#r_head align="center"
+            Text#r_title weight=1 text="**Specialist studio target**"
+            Text#r_rate text="$240.00/hr"
+          Text#r_goal variant="caption" text="Take-home goal: $125,000.00"
+          Text#r_costs variant="caption" text="Costs: $32,000.00 • Tax: 32% • Buffer: 15%"
+          Text#r_hours variant="caption" text="Billable time: 24 hrs/week × 46 weeks = 1104 hrs/year"
+          Text#r_revenue variant="caption" text="Revenue needed: $265,441.00"
+          Text#r_review variant="caption" text="Review in 266 days"
+          Text#r_notes variant="caption" text="Premium strategy work with more non-billable sales time."
+        … 3 more rows #129b3dbdc9
+      action "Edit" action=edit{"id":"s3"}
+      action "Delete" action=delete_card{"id":"s3"}
     Text#empty_state text="" variant="caption"
 
 ## screen add

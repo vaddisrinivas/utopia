@@ -91,20 +91,16 @@ newer data kept: 2
       Text#text20 text="New client"
     TextField#textfield1 label="Search clients" variant="shortText" value="" @accessibility={"label":"Search clients"}
     Text#text14 text="" variant="caption"
-    List#list13
+    List#list13 item={"view":"column11"}
       rows /view/clients ×4
-        Card#card12
-          Column#column11
-            Row#row9 align="center"
-              Text#text2 text="Fernhill Cafe" weight=1
-              Badge#badge3 text="Active" tone="good"
-            Text#text4 text="USD · hello@fernhill.example" variant="caption"
-            Row#row10 align="center"
-              Button#button6 variant="borderless" action=open_client{"id":"c1"}
-                Text#text5 text="Open"
-              Button#button8 variant="borderless" action=archive_client{"id":"c1"}
-                Text#text7 text="Archive"
-        … 3 more rows #b73fcdafaf
+        Column#column11
+          Row#row9 align="center"
+            Text#text2 text="Fernhill Cafe" weight=1
+            Badge#badge3 text="Active" tone="good"
+          Text#text4 text="USD · hello@fernhill.example" variant="caption"
+        … 3 more rows #0f48352c96
+      action "Open" action=open_client{"id":"c1"}
+      action "Archive" action=archive_client{"id":"c1"}
 
 ## screen client
   Column#root
@@ -134,52 +130,43 @@ newer data kept: 2
       Text#text38 text="Edit client"
     Text#text40 text="## Contacts"
     Text#text33 text="" variant="caption"
-    List#list11
+    List#list11 item={"view":"column9"}
       rows /view/cl/contacts ×1
-        Card#card10
-          Column#column9
-            Text#text3 text="Mina Alder"
-            Text#text4 text="Owner · mina@fernhill.example · +1 555 0111" variant="caption"
-            Button#button6 variant="borderless" action=edit_contact{"id":"p1"}
-              Text#text5 text="Edit contact"
-            Button#button8 variant="danger" action=del_contact{"id":"p1"}
-              Text#text7 text="Remove contact"
+        Column#column9
+          Text#text3 text="Mina Alder"
+          Text#text4 text="Owner · mina@fernhill.example · +1 555 0111" variant="caption"
+      primary "Remove contact" action=del_contact{"id":"p1"}
+      action "Edit contact" action=edit_contact{"id":"p1"}
     Button#button42 variant="borderless" action=new_contact{}
       Text#text41 text="Add contact"
     Text#text43 text="## Deals"
-    List#list18
+    List#list18 item={"view":"column16"}
       rows /view/cl/deals ×2
-        Card#card17
-          Column#column16
-            Text#text12 text="Menu redesign"
-            Text#text13 text="Proposal · USD 2400" variant="caption"
-            Button#button15 variant="borderless" action=edit_deal{"id":"d1"}
-              Text#text14 text="Edit deal"
-        … 1 more rows #4b397c26fa
+        Column#column16
+          Text#text12 text="Menu redesign"
+          Text#text13 text="Proposal · USD 2400" variant="caption"
+        … 1 more rows #0f3d2720a8
+      action "Edit deal" action=edit_deal{"id":"d1"}
     Button#button45 variant="borderless" action=new_deal{}
       Text#text44 text="New deal"
     Text#text46 text="## Projects"
-    List#list32
+    List#list32 item={"view":"column30"}
       rows /view/cl/projects ×1
-        Card#card31
-          Column#column30
-            Text#text26 text="Fernhill window decals"
-            Text#text27 text="Active · due 2026-12-18" variant="caption"
-            Button#button29 variant="borderless" action=open_project{"id":"j2"}
-              Text#text28 text="Open project"
+        Column#column30
+          Text#text26 text="Fernhill window decals"
+          Text#text27 text="Active · due 2026-12-18" variant="caption"
+      action "Open project" action=open_project{"id":"j2"}
     Button#button48 variant="borderless" action=new_project{}
       Text#text47 text="New project"
     Text#text49 text="## Invoices and quotes"
     Text#text34 text="" variant="caption"
-    List#list25
+    List#list25 item={"view":"column23"}
       rows /view/cl/docs ×2
-        Card#card24
-          Column#column23
-            Text#text19 text="QUO-2002 · Draft"
-            Text#text20 text="USD 648 · due 2026-12-24" variant="caption"
-            Button#button22 variant="borderless" action=open_doc{"id":"q2"}
-              Text#text21 text="Open"
-        … 1 more rows #c0498bfc66
+        Column#column23
+          Text#text19 text="QUO-2002 · Draft"
+          Text#text20 text="USD 648 · due 2026-12-24" variant="caption"
+        … 1 more rows #3e1367a0b0
+      action "Open" action=open_doc{"id":"q2"}
     Button#button51 variant="primary" action=new_doc_for{"client":"c1","kind":"Invoice"}
       Text#text50 text="New invoice"
     Button#button53 variant="borderless" action=new_doc_for{"client":"c1","kind":"Quote"}
@@ -245,17 +232,15 @@ newer data kept: 2
     Button#button16 variant="primary" action=new_project{}
       Text#text15 text="New project"
     Text#text17 text="" variant="caption"
-    List#list9
+    List#list9 item={"view":"column7"}
       rows /view/projects ×3
-        Card#card8
-          Column#column7
-            Row#row3 align="center"
-              Text#text1 text="Fernhill window decals" weight=1
-              Badge#badge2 text="Active" tone="good"
-            Text#text4 text="Fernhill Cafe · 2026-11-09 to 2026-12-18 · 14 h budget" variant="caption"
-            Button#button6 variant="borderless" action=open_project{"id":"j2"}
-              Text#text5 text="Open"
-        … 2 more rows #19ec4ddb94
+        Column#column7
+          Row#row3 align="center"
+            Text#text1 text="Fernhill window decals" weight=1
+            Badge#badge2 text="Active" tone="good"
+          Text#text4 text="Fernhill Cafe · 2026-11-09 to 2026-12-18 · 14 h budget" variant="caption"
+        … 2 more rows #425eeb9064
+      action "Open" action=open_project{"id":"j2"}
 
 ## screen project
   Column#root
@@ -273,27 +258,19 @@ newer data kept: 2
     Text#text30 text="" variant="caption"
     VegaChart#vegachart22 width=320 height=200 data=[{"assignee":"Priya","due":"2026-12-04","est":16,"id":…#536222ae41 spec={"encoding":{"color":{"field":"status","title":null,"t…#cba60b14bc @accessibility={"label":"Timeline of the project's tasks"}
     Text#text31 text="## Tasks"
-    List#list21
+    List#list21 item={"view":"column19"}
       rows /view/pj/tasks ×4
-        Card#card20
-          Column#column19
-            Row#row5 align="center"
-              Text#text3 text="Sitemap and wireframes" weight=1
-              Badge#badge4 text="Done" tone="good"
-            Text#text6 text="Priya · 2026-11-23 to 2026-12-04 · 16 h · High" variant="caption"
-            Row#row13 align="center"
-              Button#button8 variant="borderless" action=set_task{"id":"k1","to":"Todo"}
-                Text#text7 text="Todo"
-              Button#button10 variant="borderless" action=set_task{"id":"k1","to":"Doing"}
-                Text#text9 text="Doing"
-              Button#button12 variant="borderless" action=set_task{"id":"k1","to":"Done"}
-                Text#text11 text="Done"
-            Row#row18 align="center"
-              Button#button15 variant="borderless" action=edit_task{"id":"k1"}
-                Text#text14 text="Edit"
-              Button#button17 variant="danger" action=del_task{"id":"k1"}
-                Text#text16 text="Delete"
-        … 3 more rows #2c04a4758b
+        Column#column19
+          Row#row5 align="center"
+            Text#text3 text="Sitemap and wireframes" weight=1
+            Badge#badge4 text="Done" tone="good"
+          Text#text6 text="Priya · 2026-11-23 to 2026-12-04 · 16 h · High" variant="caption"
+        … 3 more rows #1295cadfc4
+      primary "Delete" action=del_task{"id":"k1"}
+      action "Todo" action=set_task{"id":"k1","to":"Todo"}
+      action "Doing" action=set_task{"id":"k1","to":"Doing"}
+      action "Done" action=set_task{"id":"k1","to":"Done"}
+      action "Edit" action=edit_task{"id":"k1"}
     Button#button33 variant="borderless" action=edit_project{"id":"j1"}
       Text#text32 text="Edit project"
 
@@ -373,20 +350,16 @@ newer data kept: 2
     Heatmap#heatmap37 title="Days worked" data=[{"billable":true,"date":"2026-11-24","hours":4.5,"id"…#ea7dda7d7e dateKey="date" weeks=13 @accessibility={"label":"Days with time logged"}
     Text#text38 text="## Recent entries"
     Text#text39 text="" variant="caption"
-    List#list25
+    List#list25 item={"view":"column23"}
       rows /view/time/list ×14
-        Card#card24
-          Column#column23
-            Row#row16 align="center"
-              Text#text14 text="Design review" weight=1
-              Badge#badge15 text="Billable" tone="muted"
-            Text#text17 text="2026-12-12 · Kestrel website · 1.5 h" variant="caption"
-            Row#row22 align="center"
-              Button#button19 variant="borderless" action=edit_entry{"id":"e14"}
-                Text#text18 text="Edit"
-              Button#button21 variant="danger" action=del_entry{"id":"e14"}
-                Text#text20 text="Delete"
-        … 13 more rows #e3f3cf6c5f
+        Column#column23
+          Row#row16 align="center"
+            Text#text14 text="Design review" weight=1
+            Badge#badge15 text="Billable" tone="muted"
+          Text#text17 text="2026-12-12 · Kestrel website · 1.5 h" variant="caption"
+        … 13 more rows #429cc04b0f
+      primary "Delete" action=del_entry{"id":"e14"}
+      action "Edit" action=edit_entry{"id":"e14"}
 
 ## screen billing
   Column#root
@@ -413,17 +386,15 @@ newer data kept: 2
           Text#text13 text="Create"
     ChoicePicker#choicepicker1 label="Show" displayStyle="chips" value=["Invoice"] options=[{"label":"Invoice","value":"Invoice"},{"label":"Quote…#5d8e49f2c7
     Text#text30 text="" variant="caption"
-    List#list10
+    List#list10 item={"view":"column8"}
       rows /view/docs ×3
-        Card#card9
-          Column#column8
-            Row#row4 align="center"
-              Text#text2 text="INV-1003 · Orchard and Pine" weight=1
-              Badge#badge3 text="Sent" tone="warn"
-            Text#text5 text="€2,856.00 · issued 2026-12-01 · due 2026-12-31" variant="caption"
-            Button#button7 variant="borderless" action=open_doc{"id":"i3"}
-              Text#text6 text="Open"
-        … 2 more rows #0a966c9441
+        Column#column8
+          Row#row4 align="center"
+            Text#text2 text="INV-1003 · Orchard and Pine" weight=1
+            Badge#badge3 text="Sent" tone="warn"
+          Text#text5 text="€2,856.00 · issued 2026-12-01 · due 2026-12-31" variant="caption"
+        … 2 more rows #ce63533741
+      action "Open" action=open_doc{"id":"i3"}
 
 ## screen doc
   Column#root
@@ -458,15 +429,13 @@ newer data kept: 2
         Text#text70 text="Email"
     Text#text77 text="## Lines"
     Text#text78 text="" variant="caption"
-    List#list13
+    List#list13 item={"view":"column11"}
       rows /view/dc/lines ×2
-        Card#card12
-          Column#column11
-            Text#text7 text="Menu layout"
-            Text#text8 text="1 x 900 = 900" variant="caption"
-            Button#button10 variant="danger" action=del_line{"id":"i2l0"}
-              Text#text9 text="Remove line"
-        … 1 more rows #f43fbeb8e7
+        Column#column11
+          Text#text7 text="Menu layout"
+          Text#text8 text="1 x 900 = 900" variant="caption"
+        … 1 more rows #527fb0d97c
+      primary "Remove line" action=del_line{"id":"i2l0"}
     Card#card22
       Column#column21
         Text#text14 text="## Add a line"
@@ -498,7 +467,7 @@ newer data kept: 2
     Card#card54 visible=true
       Column#column53
         Text#text43 text="## Payments"
-        List#list42
+        List#list42 item={"view":"column40"}
           rows /view/dc/pays ×0
         Text#text44 text="No payments yet." variant="caption"
         TextField#textfield45 label="Amount received" variant="number" value=0
@@ -581,16 +550,13 @@ newer data kept: 2
     Text#text16 text="Base currency for totals: **USD**"
     Text#text17 text="## Exchange rates"
     Text#text18 text="Rates are yours to keep current: units of each curren…#d0e03bc8e7 variant="caption"
-    List#list8
+    List#list8 item={"view":"row6"}
       rows /rates ×5
-        Card#card7
-          Row#row6 align="center"
-            Text#text1 text="USD: 1 per 1 USD" weight=1
-            Button#button3 variant="borderless" action=set_base{"code":"USD"}
-              Text#text2 text="Use as base"
-            Button#button5 variant="danger" action=del_rate{"id":"r1"}
-              Text#text4 text="Remove"
-        … 4 more rows #ab20256abb
+        Row#row6 align="center"
+          Text#text1 text="USD: 1 per 1 USD" weight=1
+        … 4 more rows #e1de2581a6
+      primary "Remove" action=del_rate{"id":"r1"}
+      action "Use as base" action=set_base{"code":"USD"}
     TextField#textfield19 label="Code (e.g. AUD)" variant="shortText" value=""
     TextField#textfield20 label="Per 1 USD" variant="number" value=1
     Button#button22 variant="primary" action=add_rate{}

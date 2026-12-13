@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Rating" value=4
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find cafes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Bean There**"
-              Text#r_meta text="Campus · Dec 6 · 3" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit cafe"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #200165c2e6
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Bean There**"
+            Text#r_meta text="Campus · Dec 6 · 3" variant="caption"
+        … 2 more rows #b3a1995d58
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Cafes by day" data=[{"area":"Old Town","id":"s1","name":"Grind House","ra…#1732faaab0 dateKey="visit" weeks=12
 

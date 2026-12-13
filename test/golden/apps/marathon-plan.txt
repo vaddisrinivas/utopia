@@ -140,33 +140,32 @@ newer data kept: 2
           Text#pl_h text="### From this week on"
           ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#ccb6849d65
           TextField#search label="Search" placeholder="Find sessions…" value=""
-          List#list
+          List#list item={"view":"r_body"} tap=false
             rows /view/plan ×8
-              Card#row
-                Row#r_body align="center"
-                  Column#r_info weight=1
-                    Text#r_title text="**Easy run**"
-                    Text#r_meta text="Mon 2 Nov · 6 km · Easy · in Pace Log ✓" variant="caption"
-                    Text#r_tgt text="Target 6:21 /km" variant="caption"
-                    Text#r_res text="✓ Done: 6 km in 38 min" variant="caption"
-                    Text#r_pace text="Pace 6:20 /km" variant="caption"
-                  Button#r_chk variant="borderless" action=toggle{"id":"w1","km":6,"mins":0,"v":true} @accessibility={"label":"Mark done or undo"}
-                    Icon#r_chk_i name="check"
-                  Button#r_edit variant="borderless" action=edit{"id":"w1"} @accessibility={"label":"Edit session"}
-                    Icon#r_edit_i name="edit"
-              … 7 more rows #a890406b22
+              Row#r_body align="center"
+                Column#r_info weight=1
+                  Text#r_title text="**Easy run**"
+                  Text#r_meta text="Mon 2 Nov · 6 km · Easy · in Pace Log ✓" variant="caption"
+                  Text#r_tgt text="Target 6:21 /km" variant="caption"
+                  Text#r_res text="✓ Done: 6 km in 38 min" variant="caption"
+                  Text#r_pace text="Pace 6:20 /km" variant="caption"
+                Button#r_chk variant="borderless" action=toggle{"id":"w1","km":6,"mins":0,"v":true} @accessibility={"label":"Mark done or undo"}
+                  Icon#r_chk_i name="check"
+                Button#r_edit variant="borderless" action=edit{"id":"w1"} @accessibility={"label":"Edit session"}
+                  Icon#r_edit_i name="edit"
+              … 7 more rows #b09f366116
           Button#b_more action=more{} variant="borderless"
             Text#b_more_t text="Show more"
           Text#empty text="" variant="caption"
           Text#cal_h text="### Calendar"
           Calendar#cal data=[{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#4b4e95d8b2 dateKey="day" value=""
           Text#day_h text="Tap a day to see its sessions." variant="caption"
-          List#day_list
+          List#day_list item={"view":"r_body"} tap=false
             rows /view/dayitems ×0
       tab 1:
         Column#t_weeks
           Text#wk_h text="### Planned vs done, week by week"
-          List#wk_list
+          List#wk_list item={"view":"wk_row"}
             rows /view/weeks ×8
               Column#wk_row
                 Row#wk_top align="center"
@@ -195,21 +194,20 @@ newer data kept: 2
             Plot#wkchart variant="bar" title="Actual km per week (4 back, this week, 3 ahead)" data=[{"actual":0,"label":"Feb 9","planned":0},{"actual":0,…#c2130f0605 valueKey="actual"
           Heatmap#heat title="Training days" data=[{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#f1909ab5b1 dateKey="day" weeks=12
           Text#hist_h text="### Recent sessions done"
-          List#hist
+          List#hist item={"view":"r_body"} tap=false
             rows /view/hist ×10
-              Card#row
-                Row#r_body align="center"
-                  Column#r_info weight=1
-                    Text#r_title text="**Long run**"
-                    Text#r_meta text="Sun 6 Dec · 16 km · Long · in Pace Log ✓" variant="caption"
-                    Text#r_tgt text="Target 6:06 /km" variant="caption"
-                    Text#r_res text="✓ Done: 16 km in 98 min" variant="caption"
-                    Text#r_pace text="Pace 6:08 /km" variant="caption"
-                  Button#r_chk variant="borderless" action=toggle{"id":"w20","km":16,"mins":0,"v":true} @accessibility={"label":"Mark done or undo"}
-                    Icon#r_chk_i name="check"
-                  Button#r_edit variant="borderless" action=edit{"id":"w20"} @accessibility={"label":"Edit session"}
-                    Icon#r_edit_i name="edit"
-              … 9 more rows #1b9551b6ff
+              Row#r_body align="center"
+                Column#r_info weight=1
+                  Text#r_title text="**Long run**"
+                  Text#r_meta text="Sun 6 Dec · 16 km · Long · in Pace Log ✓" variant="caption"
+                  Text#r_tgt text="Target 6:06 /km" variant="caption"
+                  Text#r_res text="✓ Done: 16 km in 98 min" variant="caption"
+                  Text#r_pace text="Pace 6:08 /km" variant="caption"
+                Button#r_chk variant="borderless" action=toggle{"id":"w20","km":16,"mins":0,"v":true} @accessibility={"label":"Mark done or undo"}
+                  Icon#r_chk_i name="check"
+                Button#r_edit variant="borderless" action=edit{"id":"w20"} @accessibility={"label":"Edit session"}
+                  Icon#r_edit_i name="edit"
+              … 9 more rows #c7ea7363bb
           Text#hist_empty text="" variant="caption"
           Text#pr_h text="### Personal records"
           Row#pr_row
@@ -217,7 +215,7 @@ newer data kept: 2
             Stat#prl label="Longest run" value=16 caption="22 Nov 2026"
             Stat#prw label="Best week" value=0 caption="km"
           Text#bd_h text="### Badges"
-          List#badges
+          List#badges item={"view":"bd"}
             rows /view/badges ×6
               Row#bd align="center"
                 Badge#bd_badge text="First 10K" tone="good" icon="mdi:medal"

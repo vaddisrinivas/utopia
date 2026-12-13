@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Quote · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Draft","value":"…#7d177110d7
     TextField#search label="Search" placeholder="Find quotes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Photo shoot**"
-              Text#r_meta text="900 $ · Draft · Dec 5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit quote"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f6b13c5b19
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Photo shoot**"
+            Text#r_meta text="900 $ · Draft · Dec 5" variant="caption"
+        … 2 more rows #0666d3603c
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Quote by Status" data=[{"label":"Sent","value":4800},{"label":"Accepted","va…#51b78f852f
 

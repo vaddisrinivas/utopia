@@ -867,51 +867,38 @@
       "tone": "accent"
      },
      {
-      "id": "rc_x_t",
-      "component": "Text",
-      "text": "Remove"
-     },
-     {
-      "id": "rc_x",
-      "component": "Button",
-      "child": "rc_x_t",
-      "action": {
-       "event": {
-        "name": "f_remove_session",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove this workout"
-      }
-     },
-     {
       "id": "rc_r",
       "component": "Row",
       "children": [
        "rc_c",
-       "rc_k",
-       "rc_x"
+       "rc_k"
       ],
       "align": "center"
-     },
-     {
-      "id": "rc",
-      "component": "Card",
-      "child": "rc_r"
      },
      {
       "id": "rc_l",
       "component": "List",
       "children": {
-       "componentId": "rc",
        "path": "/hub/recent"
-      }
+      },
+      "item": {
+       "view": "rc_r"
+      },
+      "actions": [
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "f_remove_session",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "rc_e",
@@ -1109,48 +1096,35 @@
       "weight": 1
      },
      {
-      "id": "rp_b_t",
-      "component": "Text",
-      "text": "Chart"
-     },
-     {
-      "id": "rp_b",
-      "component": "Button",
-      "child": "rp_b_t",
-      "action": {
-       "event": {
-        "name": "go",
-        "context": {
-         "to": "strength"
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Open Strength charts"
-      }
-     },
-     {
       "id": "rp_r",
       "component": "Row",
       "children": [
-       "rp_c",
-       "rp_b"
+       "rp_c"
       ],
       "align": "center"
-     },
-     {
-      "id": "rp",
-      "component": "Card",
-      "child": "rp_r"
      },
      {
       "id": "rp_l",
       "component": "List",
       "children": {
-       "componentId": "rp",
        "path": "/hub/prtop"
-      }
+      },
+      "item": {
+       "view": "rp_r"
+      },
+      "actions": [
+       {
+        "label": "Chart",
+        "action": {
+         "event": {
+          "name": "go",
+          "context": {
+           "to": "strength"
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "rp_e",
@@ -1249,8 +1223,10 @@
       "id": "bd_l",
       "component": "List",
       "children": {
-       "componentId": "bd",
        "path": "/hub/badges"
+      },
+      "item": {
+       "view": "bd"
       }
      },
      {
@@ -6560,16 +6536,36 @@
       "id": "routines",
       "component": "List",
       "children": {
-       "componentId": "rt",
        "path": "/view/routines"
+      },
+      "item": {
+       "view": "rt_row"
+      },
+      "primary": {
+       "label": "Start",
+       "action": {
+        "event": {
+         "name": "start_routine",
+         "context": {
+          "tag": {
+           "@path": "tag"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "order": {
+           "@path": "order"
+          }
+         }
+        }
+       }
       }
      },
      {
       "id": "rt_row",
       "component": "Row",
       "children": [
-       "rt_info",
-       "rt_go"
+       "rt_info"
       ],
       "align": "center"
      },
@@ -6602,37 +6598,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "rt_go_t",
-      "component": "Text",
-      "text": "Start"
-     },
-     {
-      "id": "rt_go",
-      "component": "Button",
-      "child": "rt_go_t",
-      "action": {
-       "event": {
-        "name": "start_routine",
-        "context": {
-         "tag": {
-          "@path": "tag"
-         },
-         "name": {
-          "@path": "name"
-         },
-         "order": {
-          "@path": "order"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "rt",
-      "component": "Card",
-      "child": "rt_row"
      },
      {
       "id": "routines_empty",
@@ -6727,8 +6692,10 @@
       "id": "other_list",
       "component": "List",
       "children": {
-       "componentId": "ot",
        "path": "/view/other"
+      },
+      "item": {
+       "view": "ot_t"
       }
      },
      {
@@ -6740,11 +6707,6 @@
         "value": "**${name}** · ${formatDate(value: ${date}, format: 'EEE, MMM d')} · ${mins} min"
        }
       }
-     },
-     {
-      "id": "ot",
-      "component": "Card",
-      "child": "ot_t"
      },
      {
       "id": "other_empty",
@@ -6825,16 +6787,35 @@
       "id": "day_list",
       "component": "List",
       "children": {
-       "componentId": "dl",
        "path": "/view/dayl"
-      }
+      },
+      "item": {
+       "view": "dl_row"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_log",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "muscle": {
+            "@path": "muscle"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "dl_row",
       "component": "Row",
       "children": [
-       "dl_info",
-       "dl_b"
+       "dl_info"
       ],
       "align": "center"
      },
@@ -6905,38 +6886,6 @@
       "variant": "caption"
      },
      {
-      "id": "dl_b_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "dl_b",
-      "component": "Button",
-      "child": "dl_b_t",
-      "action": {
-       "event": {
-        "name": "edit_log",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "muscle": {
-          "@path": "muscle"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Edit set"
-      }
-     },
-     {
-      "id": "dl",
-      "component": "Card",
-      "child": "dl_row"
-     },
-     {
       "id": "day_empty",
       "component": "Text",
       "text": {
@@ -6985,8 +6934,10 @@
       "id": "hist_list",
       "component": "List",
       "children": {
-       "componentId": "hs",
        "path": "/view/hist"
+      },
+      "item": {
+       "view": "hs_row"
       }
      },
      {
@@ -7038,11 +6989,6 @@
        }
       },
       "tone": "accent"
-     },
-     {
-      "id": "hs",
-      "component": "Card",
-      "child": "hs_row"
      },
      {
       "id": "hist_empty",
@@ -7164,16 +7110,32 @@
       "id": "pr_list",
       "component": "List",
       "children": {
-       "componentId": "pr",
        "path": "/view/prs"
-      }
+      },
+      "item": {
+       "view": "pr_row"
+      },
+      "actions": [
+       {
+        "label": "Chart",
+        "action": {
+         "event": {
+          "name": "ex_chart",
+          "context": {
+           "name": {
+            "@path": "name"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "pr_row",
       "component": "Row",
       "children": [
-       "pr_info",
-       "pr_b"
+       "pr_info"
       ],
       "align": "center"
      },
@@ -7206,32 +7168,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "pr_b_t",
-      "component": "Text",
-      "text": "Chart"
-     },
-     {
-      "id": "pr_b",
-      "component": "Button",
-      "child": "pr_b_t",
-      "action": {
-       "event": {
-        "name": "ex_chart",
-        "context": {
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "pr",
-      "component": "Card",
-      "child": "pr_row"
      },
      {
       "id": "pr_empty",
@@ -7347,17 +7283,62 @@
       "id": "lib_list",
       "component": "List",
       "children": {
-       "componentId": "lb",
        "path": "/view/exlist"
-      }
+      },
+      "item": {
+       "view": "lb_col"
+      },
+      "primary": {
+       "label": "Log",
+       "action": {
+        "event": {
+         "name": "log_ex",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Chart",
+        "action": {
+         "event": {
+          "name": "ex_chart",
+          "context": {
+           "name": {
+            "@path": "name"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "lib_edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "muscle": {
+            "@path": "muscle"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "lb_col",
       "component": "Column",
       "children": [
        "lb_top",
-       "lb_meta",
-       "lb_btns"
+       "lb_meta"
       ]
      },
      {
@@ -7398,85 +7379,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "lb_log_t",
-      "component": "Text",
-      "text": "Log"
-     },
-     {
-      "id": "lb_log",
-      "component": "Button",
-      "child": "lb_log_t",
-      "action": {
-       "event": {
-        "name": "log_ex",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "lb_chart_t",
-      "component": "Text",
-      "text": "Chart"
-     },
-     {
-      "id": "lb_chart",
-      "component": "Button",
-      "child": "lb_chart_t",
-      "action": {
-       "event": {
-        "name": "ex_chart",
-        "context": {
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "lb_edit_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "lb_edit",
-      "component": "Button",
-      "child": "lb_edit_t",
-      "action": {
-       "event": {
-        "name": "lib_edit",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "muscle": {
-          "@path": "muscle"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "lb_btns",
-      "component": "Row",
-      "children": [
-       "lb_log",
-       "lb_chart",
-       "lb_edit"
-      ],
-      "align": "center",
-      "justify": "spaceBetween"
-     },
-     {
-      "id": "lb",
-      "component": "Card",
-      "child": "lb_col"
      },
      {
       "id": "lib_empty",
@@ -7611,16 +7513,32 @@
       "id": "body_list",
       "component": "List",
       "children": {
-       "componentId": "bl",
        "path": "/view/bodyl"
-      }
+      },
+      "item": {
+       "view": "bl_row"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "body_edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "bl_row",
       "component": "Row",
       "children": [
-       "bl_info",
-       "bl_b"
+       "bl_info"
       ],
       "align": "center"
      },
@@ -7653,35 +7571,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "bl_b_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "bl_b",
-      "component": "Button",
-      "child": "bl_b_t",
-      "action": {
-       "event": {
-        "name": "body_edit",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Edit entry"
-      }
-     },
-     {
-      "id": "bl",
-      "component": "Card",
-      "child": "bl_row"
      },
      {
       "id": "body_empty",
@@ -7946,9 +7835,65 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "x",
        "path": "/view/wk"
-      }
+      },
+      "item": {
+       "view": "x_col"
+      },
+      "primary": {
+       "label": "✓ Set",
+       "action": {
+        "event": {
+         "name": "log_set",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Warm-up",
+        "action": {
+         "event": {
+          "name": "warm_up",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Plates",
+        "action": {
+         "event": {
+          "name": "plates_for",
+          "context": {
+           "kg": {
+            "@path": "kg"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Other",
+        "action": {
+         "event": {
+          "name": "log_ex",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "x_col",
@@ -7957,8 +7902,7 @@
        "x_top",
        "x_target",
        "x_prog",
-       "x_warm",
-       "x_btns"
+       "x_warm"
       ]
      },
      {
@@ -8182,104 +8126,6 @@
       "variant": "caption"
      },
      {
-      "id": "x_set_t",
-      "component": "Text",
-      "text": "✓ Set"
-     },
-     {
-      "id": "x_set",
-      "component": "Button",
-      "child": "x_set_t",
-      "action": {
-       "event": {
-        "name": "log_set",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary"
-     },
-     {
-      "id": "x_warm_b_t",
-      "component": "Text",
-      "text": "Warm-up"
-     },
-     {
-      "id": "x_warm_b",
-      "component": "Button",
-      "child": "x_warm_b_t",
-      "action": {
-       "event": {
-        "name": "warm_up",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "x_pl_t",
-      "component": "Text",
-      "text": "Plates"
-     },
-     {
-      "id": "x_pl",
-      "component": "Button",
-      "child": "x_pl_t",
-      "action": {
-       "event": {
-        "name": "plates_for",
-        "context": {
-         "kg": {
-          "@path": "kg"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "x_other_t",
-      "component": "Text",
-      "text": "Other"
-     },
-     {
-      "id": "x_other",
-      "component": "Button",
-      "child": "x_other_t",
-      "action": {
-       "event": {
-        "name": "log_ex",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "x_btns",
-      "component": "Row",
-      "children": [
-       "x_set",
-       "x_warm_b",
-       "x_pl",
-       "x_other"
-      ],
-      "align": "center",
-      "justify": "spaceBetween"
-     },
-     {
-      "id": "x",
-      "component": "Card",
-      "child": "x_col"
-     },
-     {
       "id": "empty",
       "component": "Text",
       "text": {
@@ -8397,9 +8243,12 @@
       "id": "sugg",
       "component": "List",
       "children": {
-       "componentId": "sg",
        "path": "/view/sug"
-      }
+      },
+      "item": {
+       "view": "sg_b"
+      },
+      "tap": false
      },
      {
       "id": "sg_b_t",
@@ -8426,11 +8275,6 @@
        }
       },
       "variant": "borderless"
-     },
-     {
-      "id": "sg",
-      "component": "Card",
-      "child": "sg_b"
      },
      {
       "id": "sugg_empty",
@@ -9475,9 +9319,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "p",
        "path": "/programs"
-      }
+      },
+      "item": {
+       "view": "p_col"
+      },
+      "tap": false
      },
      {
       "id": "p_col",
@@ -9567,11 +9414,6 @@
        }
       },
       "variant": "primary"
-     },
-     {
-      "id": "p",
-      "component": "Card",
-      "child": "p_col"
      },
      {
       "id": "empty",
@@ -10211,9 +10053,46 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/hiit_view/list"
-      }
+      },
+      "item": {
+       "view": "r_col"
+      },
+      "primary": {
+       "label": "▶ Start",
+       "action": {
+        "event": {
+         "name": "hiit_start",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "hiit_edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "level": {
+            "@path": "level"
+           },
+           "kind": {
+            "@path": "kind"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "r_col",
@@ -10221,8 +10100,7 @@
       "children": [
        "r_top",
        "r_meta",
-       "r_plan",
-       "r_btns"
+       "r_plan"
       ]
      },
      {
@@ -10430,68 +10308,6 @@
       "variant": "caption"
      },
      {
-      "id": "r_go_t",
-      "component": "Text",
-      "text": "▶ Start"
-     },
-     {
-      "id": "r_go",
-      "component": "Button",
-      "child": "r_go_t",
-      "action": {
-       "event": {
-        "name": "hiit_start",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary"
-     },
-     {
-      "id": "r_edit_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "r_edit",
-      "component": "Button",
-      "child": "r_edit_t",
-      "action": {
-       "event": {
-        "name": "hiit_edit",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "level": {
-          "@path": "level"
-         },
-         "kind": {
-          "@path": "kind"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "r_btns",
-      "component": "Row",
-      "children": [
-       "r_go",
-       "r_edit"
-      ],
-      "align": "center",
-      "justify": "spaceBetween"
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_col"
-     },
-     {
       "id": "empty",
       "component": "Text",
       "text": {
@@ -10571,8 +10387,10 @@
       "id": "day_list",
       "component": "List",
       "children": {
-       "componentId": "dl",
        "path": "/hiit_view/dayl"
+      },
+      "item": {
+       "view": "dl_t"
       }
      },
      {
@@ -10584,11 +10402,6 @@
         "value": "**${name}** · ${mins} min · ${rounds} rounds · RPE ${rpe}"
        }
       }
-     },
-     {
-      "id": "dl",
-      "component": "Card",
-      "child": "dl_t"
      },
      {
       "id": "day_empty",
@@ -10639,8 +10452,10 @@
       "id": "hist_list",
       "component": "List",
       "children": {
-       "componentId": "hs",
        "path": "/hiit_view/hist"
+      },
+      "item": {
+       "view": "hs_row"
       }
      },
      {
@@ -10692,11 +10507,6 @@
        }
       },
       "tone": "accent"
-     },
-     {
-      "id": "hs",
-      "component": "Card",
-      "child": "hs_row"
      },
      {
       "id": "hist_empty",
@@ -10752,16 +10562,35 @@
       "id": "lift_list",
       "component": "List",
       "children": {
-       "componentId": "lf",
        "path": "/hiit_view/liftl"
-      }
+      },
+      "item": {
+       "view": "lf_row"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "hiit_edit_lift",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "muscle": {
+            "@path": "muscle"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "lf_row",
       "component": "Row",
       "children": [
-       "lf_info",
-       "lf_b"
+       "lf_info"
       ],
       "align": "center"
      },
@@ -10818,38 +10647,6 @@
       "variant": "caption"
      },
      {
-      "id": "lf_b_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "lf_b",
-      "component": "Button",
-      "child": "lf_b_t",
-      "action": {
-       "event": {
-        "name": "hiit_edit_lift",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "muscle": {
-          "@path": "muscle"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Edit set"
-      }
-     },
-     {
-      "id": "lf",
-      "component": "Card",
-      "child": "lf_row"
-     },
-     {
       "id": "lift_empty",
       "component": "Text",
       "text": {
@@ -10878,8 +10675,10 @@
       "id": "other_list",
       "component": "List",
       "children": {
-       "componentId": "ot",
        "path": "/hiit_view/other"
+      },
+      "item": {
+       "view": "ot_t"
       }
      },
      {
@@ -10891,11 +10690,6 @@
         "value": "**${name}** · ${formatDate(value: ${date}, format: 'EEE, MMM d')} · ${mins} min"
        }
       }
-     },
-     {
-      "id": "ot",
-      "component": "Card",
-      "child": "ot_t"
      },
      {
       "id": "other_empty",
@@ -11034,16 +10828,32 @@
       "id": "pr_list",
       "component": "List",
       "children": {
-       "componentId": "pr",
        "path": "/hiit_view/prs"
-      }
+      },
+      "item": {
+       "view": "pr_row"
+      },
+      "actions": [
+       {
+        "label": "Chart",
+        "action": {
+         "event": {
+          "name": "hiit_ex_chart",
+          "context": {
+           "name": {
+            "@path": "name"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "pr_row",
       "component": "Row",
       "children": [
-       "pr_info",
-       "pr_b"
+       "pr_info"
       ],
       "align": "center"
      },
@@ -11076,32 +10886,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "pr_b_t",
-      "component": "Text",
-      "text": "Chart"
-     },
-     {
-      "id": "pr_b",
-      "component": "Button",
-      "child": "pr_b_t",
-      "action": {
-       "event": {
-        "name": "hiit_ex_chart",
-        "context": {
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "pr",
-      "component": "Card",
-      "child": "pr_row"
      },
      {
       "id": "pr_empty",
@@ -11217,17 +11001,62 @@
       "id": "l_list",
       "component": "List",
       "children": {
-       "componentId": "lb",
        "path": "/hiit_view/mlist"
-      }
+      },
+      "item": {
+       "view": "lb_col"
+      },
+      "primary": {
+       "label": "Log set",
+       "action": {
+        "event": {
+         "name": "hiit_log_mv",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Chart",
+        "action": {
+         "event": {
+          "name": "hiit_ex_chart",
+          "context": {
+           "name": {
+            "@path": "name"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "hiit_mv_edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "muscle": {
+            "@path": "muscle"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "lb_col",
       "component": "Column",
       "children": [
        "lb_top",
-       "lb_meta",
-       "lb_btns"
+       "lb_meta"
       ]
      },
      {
@@ -11268,85 +11097,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "lb_log_t",
-      "component": "Text",
-      "text": "Log set"
-     },
-     {
-      "id": "lb_log",
-      "component": "Button",
-      "child": "lb_log_t",
-      "action": {
-       "event": {
-        "name": "hiit_log_mv",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "lb_chart_t",
-      "component": "Text",
-      "text": "Chart"
-     },
-     {
-      "id": "lb_chart",
-      "component": "Button",
-      "child": "lb_chart_t",
-      "action": {
-       "event": {
-        "name": "hiit_ex_chart",
-        "context": {
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "lb_edit_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "lb_edit",
-      "component": "Button",
-      "child": "lb_edit_t",
-      "action": {
-       "event": {
-        "name": "hiit_mv_edit",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "muscle": {
-          "@path": "muscle"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "lb_btns",
-      "component": "Row",
-      "children": [
-       "lb_log",
-       "lb_chart",
-       "lb_edit"
-      ],
-      "align": "center",
-      "justify": "spaceBetween"
-     },
-     {
-      "id": "lb",
-      "component": "Card",
-      "child": "lb_col"
      },
      {
       "id": "l_empty",
@@ -12358,9 +12108,12 @@
       "id": "sugg",
       "component": "List",
       "children": {
-       "componentId": "sg",
        "path": "/hiit_view/sug"
-      }
+      },
+      "item": {
+       "view": "sg_b"
+      },
+      "tap": false
      },
      {
       "id": "sg_b_t",
@@ -12387,11 +12140,6 @@
        }
       },
       "variant": "borderless"
-     },
-     {
-      "id": "sg",
-      "component": "Card",
-      "child": "sg_b"
      },
      {
       "id": "sugg_empty",
@@ -13248,9 +12996,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "p",
        "path": "/hiit_programs"
-      }
+      },
+      "item": {
+       "view": "p_col"
+      },
+      "tap": false
      },
      {
       "id": "p_col",
@@ -13342,11 +13093,6 @@
       "variant": "primary"
      },
      {
-      "id": "p",
-      "component": "Card",
-      "child": "p_col"
-     },
-     {
       "id": "empty",
       "component": "Text",
       "text": {
@@ -13380,8 +13126,10 @@
       "id": "plan",
       "component": "List",
       "children": {
-       "componentId": "pp",
        "path": "/hiit_view/plan"
+      },
+      "item": {
+       "view": "pp_t"
       }
      },
      {
@@ -13393,11 +13141,6 @@
         "value": "Day ${day} · ${circuit}"
        }
       }
-     },
-     {
-      "id": "pp",
-      "component": "Card",
-      "child": "pp_t"
      },
      {
       "id": "plan_empty",
@@ -13628,16 +13371,42 @@
       "id": "plan_list",
       "component": "List",
       "children": {
-       "componentId": "plan_row",
        "path": "/run_view/plan"
+      },
+      "item": {
+       "view": "plan_row"
+      },
+      "primary": {
+       "label": "Log this run",
+       "action": {
+        "event": {
+         "name": "run_logplan",
+         "context": {
+          "name": {
+           "@path": "name"
+          },
+          "type": {
+           "@path": "type"
+          },
+          "km": {
+           "@path": "km"
+          },
+          "mins": {
+           "@path": "mins"
+          },
+          "target": {
+           "@path": "target"
+          }
+         }
+        }
+       }
       }
      },
      {
       "id": "plan_row",
       "component": "Row",
       "children": [
-       "plan_info",
-       "plan_log"
+       "plan_info"
       ],
       "align": "center"
      },
@@ -13939,38 +13708,6 @@
       "variant": "caption"
      },
      {
-      "id": "plan_log",
-      "component": "Button",
-      "child": "plan_log_t",
-      "action": {
-       "event": {
-        "name": "run_logplan",
-        "context": {
-         "name": {
-          "@path": "name"
-         },
-         "type": {
-          "@path": "type"
-         },
-         "km": {
-          "@path": "km"
-         },
-         "mins": {
-          "@path": "mins"
-         },
-         "target": {
-          "@path": "target"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "plan_log_t",
-      "component": "Text",
-      "text": "Log this run"
-     },
-     {
       "id": "plan_empty",
       "component": "Text",
       "text": {
@@ -14126,9 +13863,12 @@
       "id": "ahead",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/run_view/ahead"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "ahead_empty",
@@ -14207,9 +13947,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/run_view/list"
-      }
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "empty",
@@ -14244,11 +13987,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "r_body"
      },
      {
       "id": "r_body",
@@ -15053,8 +14791,10 @@
       "id": "badges",
       "component": "List",
       "children": {
-       "componentId": "bd",
        "path": "/run_view/badges"
+      },
+      "item": {
+       "view": "bd"
       }
      },
      {
@@ -16511,78 +16251,53 @@
       "weight": 1
      },
      {
-      "id": "d_e_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "d_e",
-      "component": "Button",
-      "child": "d_e_t",
-      "action": {
-       "event": {
-        "name": "steps_edit",
-        "context": {
-         "date": {
-          "@path": "date"
-         },
-         "steps": {
-          "@path": "steps"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Edit this day"
-      }
-     },
-     {
-      "id": "d_x_t",
-      "component": "Text",
-      "text": "Remove"
-     },
-     {
-      "id": "d_x",
-      "component": "Button",
-      "child": "d_x_t",
-      "action": {
-       "event": {
-        "name": "steps_remove",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove this day"
-      }
-     },
-     {
       "id": "d_r",
       "component": "Row",
       "children": [
-       "d_c",
-       "d_e",
-       "d_x"
+       "d_c"
       ],
       "align": "center"
-     },
-     {
-      "id": "d",
-      "component": "Card",
-      "child": "d_r"
      },
      {
       "id": "d_l",
       "component": "List",
       "children": {
-       "componentId": "d",
        "path": "/steps_view/list"
-      }
+      },
+      "item": {
+       "view": "d_r"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "steps_edit",
+          "context": {
+           "date": {
+            "@path": "date"
+           },
+           "steps": {
+            "@path": "steps"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "steps_remove",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "d_e2",
@@ -16843,81 +16558,56 @@
       "weight": 1
      },
      {
-      "id": "fl_go_t",
-      "component": "Text",
-      "text": "Start"
-     },
-     {
-      "id": "fl_go",
-      "component": "Button",
-      "child": "fl_go_t",
-      "action": {
-       "event": {
-        "name": "yoga_start",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": "Start this flow"
-      }
-     },
-     {
-      "id": "fl_ed_t",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "fl_ed",
-      "component": "Button",
-      "child": "fl_ed_t",
-      "action": {
-       "event": {
-        "name": "yoga_edit",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "style": {
-          "@path": "style"
-         },
-         "level": {
-          "@path": "level"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Edit this flow"
-      }
-     },
-     {
       "id": "fl_r",
       "component": "Row",
       "children": [
-       "fl_c",
-       "fl_ed",
-       "fl_go"
+       "fl_c"
       ],
       "align": "center"
-     },
-     {
-      "id": "fl",
-      "component": "Card",
-      "child": "fl_r"
      },
      {
       "id": "fl_l",
       "component": "List",
       "children": {
-       "componentId": "fl",
        "path": "/yoga_view/list"
-      }
+      },
+      "item": {
+       "view": "fl_r"
+      },
+      "primary": {
+       "label": "Start",
+       "action": {
+        "event": {
+         "name": "yoga_start",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "yoga_edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "style": {
+            "@path": "style"
+           },
+           "level": {
+            "@path": "level"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "fl_e",
@@ -17050,16 +16740,13 @@
       ]
      },
      {
-      "id": "po",
-      "component": "Card",
-      "child": "po_c"
-     },
-     {
       "id": "po_l",
       "component": "List",
       "children": {
-       "componentId": "po",
        "path": "/yoga_view/poses"
+      },
+      "item": {
+       "view": "po_c"
       }
      },
      {
@@ -17123,50 +16810,37 @@
       "weight": 1
      },
      {
-      "id": "hi_x_t",
-      "component": "Text",
-      "text": "Remove"
-     },
-     {
-      "id": "hi_x",
-      "component": "Button",
-      "child": "hi_x_t",
-      "action": {
-       "event": {
-        "name": "f_remove_session",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove this session"
-      }
-     },
-     {
       "id": "hi_r",
       "component": "Row",
       "children": [
-       "hi_c",
-       "hi_x"
+       "hi_c"
       ],
       "align": "center"
-     },
-     {
-      "id": "hi",
-      "component": "Card",
-      "child": "hi_r"
      },
      {
       "id": "hi_l",
       "component": "List",
       "children": {
-       "componentId": "hi",
        "path": "/yoga_view/sess"
-      }
+      },
+      "item": {
+       "view": "hi_r"
+      },
+      "actions": [
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "f_remove_session",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "hi_e",

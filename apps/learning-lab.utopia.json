@@ -9994,183 +9994,18 @@
       "weight": 1
      },
      {
-      "id": "t32",
-      "component": "Text",
-      "text": "Study"
-     },
-     {
-      "id": "b33",
-      "component": "Button",
-      "child": "t32",
-      "action": {
-       "event": {
-        "name": "deck_review",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "visible": {
-       "@call": "gt",
-       "args": {
-        "a": {
-         "@call": "add",
-         "args": {
-          "a": {
-           "@call": "count",
-           "args": {
-            "list": {
-             "@call": "exclude",
-             "args": {
-              "list": {
-               "@call": "filter",
-               "args": {
-                "list": {
-                 "@path": "/cards"
-                },
-                "where": {
-                 "course": {
-                  "@path": "id"
-                 }
-                }
-               }
-              },
-              "where": {
-               "sus": true
-              }
-             }
-            },
-            "below": {
-             "due": {
-              "@call": "addDays",
-              "args": {
-               "date": {
-                "@call": "today",
-                "args": {}
-               },
-               "days": 1
-              }
-             },
-             "ord": "z"
-            }
-           }
-          },
-          "b": {
-           "@call": "min",
-           "args": {
-            "list": [
-             {
-              "@call": "count",
-              "args": {
-               "list": {
-                "@call": "exclude",
-                "args": {
-                 "list": {
-                  "@call": "filter",
-                  "args": {
-                   "list": {
-                    "@path": "/cards"
-                   },
-                   "where": {
-                    "course": {
-                     "@path": "id"
-                    }
-                   }
-                  }
-                 },
-                 "where": {
-                  "sus": true
-                 }
-                }
-               },
-               "where": {
-                "ord": "z"
-               }
-              }
-             },
-             {
-              "@path": "/view/newAllowed"
-             }
-            ]
-           }
-          }
-         }
-        },
-        "b": 0
-       }
-      },
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Study ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
-      "id": "t34",
-      "component": "Text",
-      "text": "Open"
-     },
-     {
-      "id": "b35",
-      "component": "Button",
-      "child": "t34",
-      "action": {
-       "event": {
-        "name": "open_deck",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Open ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row36",
       "component": "Row",
       "children": [
        "t28",
-       "col31",
-       "b33",
-       "b35"
+       "col31"
       ],
       "align": "center"
-     },
-     {
-      "id": "card37",
-      "component": "Card",
-      "child": "row36"
      },
      {
       "id": "l38",
       "component": "List",
       "children": {
-       "componentId": "card37",
        "path": "/view/decks"
       },
       "visible": {
@@ -10186,7 +10021,38 @@
         },
         "b": 0
        }
-      }
+      },
+      "item": {
+       "view": "row36"
+      },
+      "primary": {
+       "label": "Study",
+       "action": {
+        "event": {
+         "name": "deck_review",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open_deck",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t39",
@@ -10274,58 +10140,17 @@
       "weight": 1
      },
      {
-      "id": "t43",
-      "component": "Text",
-      "text": "Start"
-     },
-     {
-      "id": "b44",
-      "component": "Button",
-      "child": "t43",
-      "action": {
-       "event": {
-        "name": "start_assignment",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Start ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row45",
       "component": "Row",
       "children": [
-       "col42",
-       "b44"
+       "col42"
       ],
       "align": "center"
-     },
-     {
-      "id": "card46",
-      "component": "Card",
-      "child": "row45"
      },
      {
       "id": "l47",
       "component": "List",
       "children": {
-       "componentId": "card46",
        "path": "/view/myAssign"
       },
       "visible": {
@@ -10340,6 +10165,22 @@
          }
         },
         "b": 0
+       }
+      },
+      "item": {
+       "view": "row45"
+      },
+      "primary": {
+       "label": "Start",
+       "action": {
+        "event": {
+         "name": "start_assignment",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
        }
       }
      },
@@ -12836,27 +12677,10 @@
       "weight": 1
      },
      {
-      "id": "t3",
-      "component": "Text",
-      "text": "New deck"
-     },
-     {
-      "id": "b4",
-      "component": "Button",
-      "child": "t3",
-      "action": {
-       "event": {
-        "name": "new_course"
-       }
-      },
-      "variant": "primary"
-     },
-     {
       "id": "row5",
       "component": "Row",
       "children": [
-       "t2",
-       "b4"
+       "t2"
       ],
       "align": "center"
      },
@@ -13183,183 +13007,18 @@
       "weight": 1
      },
      {
-      "id": "t17",
-      "component": "Text",
-      "text": "Study"
-     },
-     {
-      "id": "b18",
-      "component": "Button",
-      "child": "t17",
-      "action": {
-       "event": {
-        "name": "deck_review",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "visible": {
-       "@call": "gt",
-       "args": {
-        "a": {
-         "@call": "add",
-         "args": {
-          "a": {
-           "@call": "count",
-           "args": {
-            "list": {
-             "@call": "exclude",
-             "args": {
-              "list": {
-               "@call": "filter",
-               "args": {
-                "list": {
-                 "@path": "/cards"
-                },
-                "where": {
-                 "course": {
-                  "@path": "id"
-                 }
-                }
-               }
-              },
-              "where": {
-               "sus": true
-              }
-             }
-            },
-            "below": {
-             "due": {
-              "@call": "addDays",
-              "args": {
-               "date": {
-                "@call": "today",
-                "args": {}
-               },
-               "days": 1
-              }
-             },
-             "ord": "z"
-            }
-           }
-          },
-          "b": {
-           "@call": "min",
-           "args": {
-            "list": [
-             {
-              "@call": "count",
-              "args": {
-               "list": {
-                "@call": "exclude",
-                "args": {
-                 "list": {
-                  "@call": "filter",
-                  "args": {
-                   "list": {
-                    "@path": "/cards"
-                   },
-                   "where": {
-                    "course": {
-                     "@path": "id"
-                    }
-                   }
-                  }
-                 },
-                 "where": {
-                  "sus": true
-                 }
-                }
-               },
-               "where": {
-                "ord": "z"
-               }
-              }
-             },
-             {
-              "@path": "/view/newAllowed"
-             }
-            ]
-           }
-          }
-         }
-        },
-        "b": 0
-       }
-      },
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Study ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
-      "id": "t19",
-      "component": "Text",
-      "text": "Open"
-     },
-     {
-      "id": "b20",
-      "component": "Button",
-      "child": "t19",
-      "action": {
-       "event": {
-        "name": "open_deck",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Open ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row21",
       "component": "Row",
       "children": [
        "t12",
-       "col16",
-       "b18",
-       "b20"
+       "col16"
       ],
       "align": "center"
-     },
-     {
-      "id": "card22",
-      "component": "Card",
-      "child": "row21"
      },
      {
       "id": "l23",
       "component": "List",
       "children": {
-       "componentId": "card22",
        "path": "/view/decks"
       },
       "visible": {
@@ -13375,7 +13034,38 @@
         },
         "b": 0
        }
-      }
+      },
+      "item": {
+       "view": "row21"
+      },
+      "primary": {
+       "label": "Study",
+       "action": {
+        "event": {
+         "name": "deck_review",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open_deck",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t24",
@@ -13569,8 +13259,18 @@
       "id": "l42",
       "component": "List",
       "children": {
-       "componentId": "row5",
        "path": "/templates"
+      },
+      "item": {
+       "view": "row5"
+      },
+      "primary": {
+       "label": "New deck",
+       "action": {
+        "event": {
+         "name": "new_course"
+        }
+       }
       }
      },
      {
@@ -14171,63 +13871,41 @@
       }
      },
      {
-      "id": "t36",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b37",
-      "component": "Button",
-      "child": "t36",
-      "action": {
-       "event": {
-        "name": "edit_card",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Edit card ",
-          {
-           "@path": "front"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row38",
       "component": "Row",
       "children": [
        "col31",
        "bg32",
        "bg33",
-       "b35",
-       "b37"
+       "b35"
       ],
       "align": "center"
-     },
-     {
-      "id": "card39",
-      "component": "Card",
-      "child": "row38"
      },
      {
       "id": "l40",
       "component": "List",
       "children": {
-       "componentId": "card39",
        "path": "/view/d/list"
-      }
+      },
+      "item": {
+       "view": "row38"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_card",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "t41",
@@ -14434,60 +14112,37 @@
       "weight": 1
      },
      {
-      "id": "t61",
-      "component": "Text",
-      "text": "Open"
-     },
-     {
-      "id": "b62",
-      "component": "Button",
-      "child": "t61",
-      "action": {
-       "event": {
-        "name": "open_lesson",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Open lesson ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row63",
       "component": "Row",
       "children": [
-       "col60",
-       "b62"
+       "col60"
       ],
       "align": "center"
-     },
-     {
-      "id": "card64",
-      "component": "Card",
-      "child": "row63"
      },
      {
       "id": "l65",
       "component": "List",
       "children": {
-       "componentId": "card64",
        "path": "/view/d/lessons"
-      }
+      },
+      "item": {
+       "view": "row63"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open_lesson",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t66",
@@ -14658,95 +14313,50 @@
       "weight": 1
      },
      {
-      "id": "t81",
-      "component": "Text",
-      "text": "Start"
-     },
-     {
-      "id": "b82",
-      "component": "Button",
-      "child": "t81",
-      "action": {
-       "event": {
-        "name": "start_quiz",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Start ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
-      "id": "t83",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b84",
-      "component": "Button",
-      "child": "t83",
-      "action": {
-       "event": {
-        "name": "edit_quiz",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Edit ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row85",
       "component": "Row",
       "children": [
-       "col80",
-       "b82",
-       "b84"
+       "col80"
       ],
       "align": "center"
-     },
-     {
-      "id": "card86",
-      "component": "Card",
-      "child": "row85"
      },
      {
       "id": "l87",
       "component": "List",
       "children": {
-       "componentId": "card86",
        "path": "/view/d/quizzes"
-      }
+      },
+      "item": {
+       "view": "row85"
+      },
+      "primary": {
+       "label": "Start",
+       "action": {
+        "event": {
+         "name": "start_quiz",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_quiz",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t88",
@@ -17731,93 +17341,17 @@
       "weight": 1
      },
      {
-      "id": "t11",
-      "component": "Text",
-      "text": "Start"
-     },
-     {
-      "id": "b12",
-      "component": "Button",
-      "child": "t11",
-      "action": {
-       "event": {
-        "name": "start_quiz",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Start ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
-      "id": "t13",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b14",
-      "component": "Button",
-      "child": "t13",
-      "action": {
-       "event": {
-        "name": "edit_quiz",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Edit ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row15",
       "component": "Row",
       "children": [
-       "col10",
-       "b12",
-       "b14"
+       "col10"
       ],
       "align": "center"
-     },
-     {
-      "id": "card16",
-      "component": "Card",
-      "child": "row15"
      },
      {
       "id": "l17",
       "component": "List",
       "children": {
-       "componentId": "card16",
        "path": "/quizzes"
       },
       "visible": {
@@ -17833,7 +17367,38 @@
         },
         "b": 0
        }
-      }
+      },
+      "item": {
+       "view": "row15"
+      },
+      "primary": {
+       "label": "Start",
+       "action": {
+        "event": {
+         "name": "start_quiz",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_quiz",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t18",
@@ -17948,61 +17513,38 @@
       "weight": 1
      },
      {
-      "id": "t30",
-      "component": "Text",
-      "text": "Test"
-     },
-     {
-      "id": "b31",
-      "component": "Button",
-      "child": "t30",
-      "action": {
-       "event": {
-        "name": "test_start",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Test me on ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row32",
       "component": "Row",
       "children": [
        "t28",
-       "t29",
-       "b31"
+       "t29"
       ],
       "align": "center"
-     },
-     {
-      "id": "card33",
-      "component": "Card",
-      "child": "row32"
      },
      {
       "id": "l34",
       "component": "List",
       "children": {
-       "componentId": "card33",
        "path": "/view/decks"
-      }
+      },
+      "item": {
+       "view": "row32"
+      },
+      "actions": [
+       {
+        "label": "Test",
+        "action": {
+         "event": {
+          "name": "test_start",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "root",
@@ -18107,17 +17649,15 @@
       }
      },
      {
-      "id": "card7",
-      "component": "Card",
-      "child": "cp6"
-     },
-     {
       "id": "l8",
       "component": "List",
       "children": {
-       "componentId": "card7",
        "path": "/picks"
-      }
+      },
+      "item": {
+       "view": "cp6"
+      },
+      "tap": false
      },
      {
       "id": "t9",
@@ -18491,16 +18031,13 @@
       ]
      },
      {
-      "id": "card14",
-      "component": "Card",
-      "child": "col13"
-     },
-     {
       "id": "l15",
       "component": "List",
       "children": {
-       "componentId": "card14",
        "path": "/picks"
+      },
+      "item": {
+       "view": "col13"
       }
      },
      {
@@ -18805,58 +18342,17 @@
       "weight": 1
      },
      {
-      "id": "t18",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b19",
-      "component": "Button",
-      "child": "t18",
-      "action": {
-       "event": {
-        "name": "edit_question",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Edit question ",
-          {
-           "@path": "prompt"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row20",
       "component": "Row",
       "children": [
-       "col17",
-       "b19"
+       "col17"
       ],
       "align": "center"
-     },
-     {
-      "id": "card21",
-      "component": "Card",
-      "child": "row20"
      },
      {
       "id": "l22",
       "component": "List",
       "children": {
-       "componentId": "card21",
        "path": "/view/qz/questions"
       },
       "visible": {
@@ -18871,7 +18367,25 @@
          }
         }
        }
-      }
+      },
+      "item": {
+       "view": "row20"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_question",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t23",
@@ -20596,16 +20110,13 @@
       "align": "center"
      },
      {
-      "id": "card48",
-      "component": "Card",
-      "child": "row47"
-     },
-     {
       "id": "l49",
       "component": "List",
       "children": {
-       "componentId": "card48",
        "path": "/view/decks"
+      },
+      "item": {
+       "view": "row47"
       }
      },
      {
@@ -20916,61 +20427,38 @@
       }
      },
      {
-      "id": "t15",
-      "component": "Text",
-      "text": "Remove"
-     },
-     {
-      "id": "b16",
-      "component": "Button",
-      "child": "t15",
-      "action": {
-       "event": {
-        "name": "del_goal",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "danger",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Remove ",
-          {
-           "@path": "topic"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row17",
       "component": "Row",
       "children": [
        "col12",
-       "b14",
-       "b16"
+       "b14"
       ],
       "align": "center"
-     },
-     {
-      "id": "card18",
-      "component": "Card",
-      "child": "row17"
      },
      {
       "id": "l19",
       "component": "List",
       "children": {
-       "componentId": "card18",
        "path": "/view/plan/exams"
-      }
+      },
+      "item": {
+       "view": "row17"
+      },
+      "primary": {
+       "label": "Remove",
+       "action": {
+        "event": {
+         "name": "del_goal",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "danger": true
+      },
+      "tap": false
      },
      {
       "id": "t20",
@@ -21119,45 +20607,10 @@
       "weight": 1
      },
      {
-      "id": "t31",
-      "component": "Text",
-      "text": "Remove"
-     },
-     {
-      "id": "b32",
-      "component": "Button",
-      "child": "t31",
-      "action": {
-       "event": {
-        "name": "del_ext",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "danger",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Remove ",
-          {
-           "@path": "course"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row33",
       "component": "Row",
       "children": [
-       "col30",
-       "b32"
+       "col30"
       ],
       "align": "center"
      },
@@ -21191,17 +20644,29 @@
       ]
      },
      {
-      "id": "card36",
-      "component": "Card",
-      "child": "col35"
-     },
-     {
       "id": "l37",
       "component": "List",
       "children": {
-       "componentId": "card36",
        "path": "/external"
-      }
+      },
+      "item": {
+       "view": "col35"
+      },
+      "primary": {
+       "label": "Remove",
+       "action": {
+        "event": {
+         "name": "del_ext",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "danger": true
+      },
+      "tap": false
      },
      {
       "id": "t38",
@@ -21356,61 +20821,36 @@
       }
      },
      {
-      "id": "t49",
-      "component": "Text",
-      "text": "Remove"
-     },
-     {
-      "id": "b50",
-      "component": "Button",
-      "child": "t49",
-      "action": {
-       "event": {
-        "name": "del_session",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "danger",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Remove ",
-          {
-           "@path": "topic"
-          },
-          " entry"
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row51",
       "component": "Row",
       "children": [
        "col47",
-       "t48",
-       "b50"
+       "t48"
       ],
       "align": "center"
-     },
-     {
-      "id": "card52",
-      "component": "Card",
-      "child": "row51"
      },
      {
       "id": "l53",
       "component": "List",
       "children": {
-       "componentId": "card52",
        "path": "/view/plan/log"
+      },
+      "item": {
+       "view": "row51"
+      },
+      "primary": {
+       "label": "Remove",
+       "action": {
+        "event": {
+         "name": "del_session",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "danger": true
       }
      },
      {
@@ -21889,98 +21329,50 @@
       "weight": 1
      },
      {
-      "id": "t30",
-      "component": "Text",
-      "text": "Start"
-     },
-     {
-      "id": "b31",
-      "component": "Button",
-      "child": "t30",
-      "action": {
-       "event": {
-        "name": "start_assignment",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Start ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
-      "id": "t32",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b33",
-      "component": "Button",
-      "child": "t32",
-      "action": {
-       "event": {
-        "name": "edit_assignment",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "visible": {
-       "@path": "/view/teacher"
-      },
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Edit ",
-          {
-           "@path": "title"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row34",
       "component": "Row",
       "children": [
-       "col29",
-       "b31",
-       "b33"
+       "col29"
       ],
       "align": "center"
-     },
-     {
-      "id": "card35",
-      "component": "Card",
-      "child": "row34"
      },
      {
       "id": "l36",
       "component": "List",
       "children": {
-       "componentId": "card35",
        "path": "/view/assign"
-      }
+      },
+      "item": {
+       "view": "row34"
+      },
+      "primary": {
+       "label": "Start",
+       "action": {
+        "event": {
+         "name": "start_assignment",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_assignment",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t37",
@@ -22169,64 +21561,41 @@
       "weight": 1
      },
      {
-      "id": "t46",
-      "component": "Text",
-      "text": "Edit"
-     },
-     {
-      "id": "b47",
-      "component": "Button",
-      "child": "t46",
-      "action": {
-       "event": {
-        "name": "edit_student",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          "Edit ",
-          {
-           "@path": "name"
-          }
-         ]
-        }
-       }
-      }
-     },
-     {
       "id": "row48",
       "component": "Row",
       "children": [
        "av42",
-       "col45",
-       "b47"
+       "col45"
       ],
       "align": "center"
-     },
-     {
-      "id": "card49",
-      "component": "Card",
-      "child": "row48"
      },
      {
       "id": "l50",
       "component": "List",
       "children": {
-       "componentId": "card49",
        "path": "/view/roster"
       },
       "visible": {
        "@path": "/view/teacher"
-      }
+      },
+      "item": {
+       "view": "row48"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit_student",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "t51",
@@ -22296,19 +21665,16 @@
       "align": "center"
      },
      {
-      "id": "card55",
-      "component": "Card",
-      "child": "row54"
-     },
-     {
       "id": "l56",
       "component": "List",
       "children": {
-       "componentId": "card55",
        "path": "/view/attemptsAll"
       },
       "visible": {
        "@path": "/view/teacher"
+      },
+      "item": {
+       "view": "row54"
       }
      },
      {
@@ -23100,15 +22466,9 @@
       ]
      },
      {
-      "id": "card16",
-      "component": "Card",
-      "child": "col15"
-     },
-     {
       "id": "l17",
       "component": "List",
       "children": {
-       "componentId": "card16",
        "path": "/ui/ai/cards"
       },
       "visible": {
@@ -23124,6 +22484,9 @@
         },
         "b": 0
        }
+      },
+      "item": {
+       "view": "col15"
       }
      },
      {

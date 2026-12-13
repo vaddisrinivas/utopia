@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Scales","value":…#633f9902a3
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Sonatina"
-            Column#r_info weight=1
-              Text#r_title text="**Sonatina**"
-              Text#r_meta text="Dec 4 · 25 min · Sight-reading" variant="caption"
-            Badge#r_tag text="Sight-reading" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8c2b8c1831
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Sonatina"
+          Column#r_info weight=1
+            Text#r_title text="**Sonatina**"
+            Text#r_meta text="Dec 4 · 25 min · Sight-reading" variant="caption"
+          Badge#r_tag text="Sight-reading" tone="accent"
+        … 2 more rows #5646355dac
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Focus" data=[{"label":"Repertoire","value":30},{"label":"Scales","…#e6ffbba89c
     Heatmap#heat title="Sessions by day" data=[{"day":"2026-12-01","focus":"Repertoire","id":"s1","m…#286eb74238 dateKey="day" weeks=12

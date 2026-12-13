@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=1 max=4 label="1 of 4 sold out"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Taco","value":"T…#1a4dc8631c
     TextField#search label="Search" placeholder="Find dishes…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Carnitas taco"
-            Column#r_info weight=1
-              Text#r_title text="**Carnitas taco**"
-              Text#r_meta text="Taco · 4 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit dish"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #f0b9fd2931
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Carnitas taco"
+          Column#r_info weight=1
+            Text#r_title text="**Carnitas taco**"
+            Text#r_meta text="Taco · 4 $" variant="caption"
+        … 3 more rows #d1a37fc4ea
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Price by Type" data=[{"label":"Taco","value":4},{"label":"Bowl","value":11…#66183a1e7c
 

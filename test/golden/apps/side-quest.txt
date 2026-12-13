@@ -31,10 +31,10 @@ newer data kept: 2
         Button#finish action=done{} variant="primary"
           Text#finish_t text="Mark done"
     Text#board_h text="## Who's keeping up"
-    List#board
+    List#board item={"view":"b_row"}
       rows /view/board ×0
     Text#recent_h text="## Past quests"
-    List#recent
+    List#recent item={"view":"r_body"}
       rows /view/recent ×0
     Button#deck_link action=editDeck{} variant="borderless"
       Text#deck_link_t text="Edit the deck"
@@ -42,13 +42,11 @@ newer data kept: 2
 ## screen deck
   Column#root
     Text#t text="## The deck"
-    List#list
+    List#list item={"title":"text"}
       rows /deck ×12
-        Row#d_row align="center"
-          Text#d_t text="Send a friend a photo of something blue" weight=1
-          Button#d_x action=removeQuest{"id":"q0"} variant="borderless"
-            Text#d_x_t text="Remove"
-        … 11 more rows #df350a52eb
+        item title=["Send a friend a photo of something blue"]
+        … 11 more rows #ef7e6c898e
+      action "Remove" action=removeQuest{"id":"q0"}
     TextField#q label="New quest" variant="shortText" value=""
     Button#add action=addQuest{} variant="primary"
       Text#add_t text="Add to deck"

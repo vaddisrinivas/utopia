@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
       Stat#st_avg label="Avg Progress" value=55 caption="%"
     TextField#search label="Search" placeholder="Find objectives…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Team health"
-            Column#r_info weight=1
-              Text#r_title text="**Team health**"
-              Text#r_meta text="Survey 8+ · 55 % · Dec 20" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit objective"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a9bde6c79c
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Team health"
+          Column#r_info weight=1
+            Text#r_title text="**Team health**"
+            Text#r_meta text="Survey 8+ · 55 % · Dec 20" variant="caption"
+        … 2 more rows #4126c93855
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"due":"2026-12-31","id":"s1","kr":"10k signups","obj…#0af710fcc4 dateKey="due" value=""
 

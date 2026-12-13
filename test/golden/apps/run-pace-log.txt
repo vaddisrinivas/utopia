@@ -92,7 +92,7 @@ newer data kept: 2
     Card#plan_card
       Column#plan_col
         Text#plan_h text="### Today's plan"
-        List#plan_list
+        List#plan_list item={"view":"plan_row"}
           rows /view/plan ×0
         Text#plan_empty text="Nothing planned today. Rest or run by feel." variant="caption"
     Tabs#tabs tabs=["Runs","Trends","Goals","Records"]
@@ -107,24 +107,23 @@ newer data kept: 2
             Button#q3 action=quick{"km":15,"mins":92,"type":"Long"}
               Text#q3_t text="Long 15k"
           Text#ahead_h text="### Coming up"
-          List#ahead
+          List#ahead item={"view":"r_body"} tap=false
             rows /view/ahead ×28
-              Card#row
-                Row#r_body align="center"
-                  Column#r_info weight=1
-                    Text#r_title text="**Long run** · Long"
-                    Text#r_meta text="Sun 18 Oct · 12 km · 75 min · Steady" variant="caption"
-                  Badge#r_tag text="6:15 /km" tone="accent"
-                  Button#r_edit variant="borderless" action=edit{"id":"r1"} @accessibility={"label":"Edit run"}
-                    Icon#r_edit_i name="edit"
-                  Button#r_share variant="borderless" action=shareRun{"text":"🏃 Long run · 18 Oct: 12 km in 75 min …#445d91aeb7 @accessibility={"label":"Share run"}
-                    Icon#r_share_i name="share"
-              … 27 more rows #27705f8567
+              Row#r_body align="center"
+                Column#r_info weight=1
+                  Text#r_title text="**Long run** · Long"
+                  Text#r_meta text="Sun 18 Oct · 12 km · 75 min · Steady" variant="caption"
+                Badge#r_tag text="6:15 /km" tone="accent"
+                Button#r_edit variant="borderless" action=edit{"id":"r1"} @accessibility={"label":"Edit run"}
+                  Icon#r_edit_i name="edit"
+                Button#r_share variant="borderless" action=shareRun{"text":"🏃 Long run · 18 Oct: 12 km in 75 min …#445d91aeb7 @accessibility={"label":"Share run"}
+                  Icon#r_share_i name="share"
+              … 27 more rows #232a4516ac
           Text#ahead_empty text="" variant="caption"
           Text#hist_h text="### History"
           ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#ccb6849d65
           TextField#search label="Search" placeholder="Find runs…" value=""
-          List#list
+          List#list item={"view":"r_body"} tap=false
             rows /view/list ×0
           Text#empty text="No runs match." variant="caption"
       tab 1:
@@ -181,7 +180,7 @@ newer data kept: 2
             Stat#prl label="Longest run" value=0 caption="Not yet"
           Text#pr_note text="Pace records are min:sec per km, over runs of at least 5 km and 10 km." variant="caption"
           Text#bd_h text="### Badges"
-          List#badges
+          List#badges item={"view":"bd"}
             rows /view/badges ×8
               Row#bd align="center"
                 Badge#bd_badge text="First 5K" tone="muted" icon="mdi:shoe-sneaker"

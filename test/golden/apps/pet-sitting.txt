@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_total label="Total Days" value=15
       Stat#st_soon label="Next 7 days" value=0
     TextField#search label="Search" placeholder="Find bookings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Milo"
-            Column#r_info weight=1
-              Text#r_title text="**Milo**"
-              Text#r_meta text="Jane · Dec 20 · 5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit booking"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c9ee6d3534
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Milo"
+          Column#r_info weight=1
+            Text#r_title text="**Milo**"
+            Text#r_meta text="Jane · Dec 20 · 5" variant="caption"
+        … 2 more rows #5ee8221491
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

@@ -2619,9 +2619,32 @@
       "id": "pinned",
       "component": "List",
       "children": {
-       "componentId": "p_row",
        "path": "/view/pinned"
-      }
+      },
+      "item": {
+       "view": "p_col"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "locked": {
+            "@path": "locked"
+           },
+           "body": {
+            "@path": "body"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "rest_h",
@@ -2646,14 +2669,32 @@
       "id": "rest",
       "component": "List",
       "children": {
-       "componentId": "o_row",
        "path": "/view/rest"
-      }
-     },
-     {
-      "id": "p_row",
-      "component": "Card",
-      "child": "p_col"
+      },
+      "item": {
+       "view": "o_col"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "locked": {
+            "@path": "locked"
+           },
+           "body": {
+            "@path": "body"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "p_col",
@@ -2670,8 +2711,7 @@
       "children": [
        "p_title",
        "p_dot",
-       "p_badge",
-       "p_open"
+       "p_badge"
       ],
       "align": "center"
      },
@@ -2693,36 +2733,6 @@
        "@path": "label"
       },
       "tone": "muted"
-     },
-     {
-      "id": "p_open",
-      "component": "Button",
-      "child": "p_open_t",
-      "action": {
-       "event": {
-        "name": "open",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "locked": {
-          "@path": "locked"
-         },
-         "body": {
-          "@path": "body"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Open note"
-      }
-     },
-     {
-      "id": "p_open_t",
-      "component": "Text",
-      "text": "Open"
      },
      {
       "id": "p_body",
@@ -2752,11 +2762,6 @@
       "variant": "caption"
      },
      {
-      "id": "o_row",
-      "component": "Card",
-      "child": "o_col"
-     },
-     {
       "id": "o_col",
       "component": "Column",
       "children": [
@@ -2771,8 +2776,7 @@
       "children": [
        "o_title",
        "o_dot",
-       "o_badge",
-       "o_open"
+       "o_badge"
       ],
       "align": "center"
      },
@@ -2794,36 +2798,6 @@
        "@path": "label"
       },
       "tone": "muted"
-     },
-     {
-      "id": "o_open",
-      "component": "Button",
-      "child": "o_open_t",
-      "action": {
-       "event": {
-        "name": "open",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "locked": {
-          "@path": "locked"
-         },
-         "body": {
-          "@path": "body"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Open note"
-      }
-     },
-     {
-      "id": "o_open_t",
-      "component": "Text",
-      "text": "Open"
      },
      {
       "id": "o_body",
@@ -3298,9 +3272,12 @@
       "id": "ck_list",
       "component": "List",
       "children": {
-       "componentId": "ck_row",
        "path": "/view/checks"
-      }
+      },
+      "item": {
+       "view": "ck_row"
+      },
+      "tap": false
      },
      {
       "id": "ck_row",
@@ -3704,16 +3681,32 @@
       "id": "vf_list",
       "component": "List",
       "children": {
-       "componentId": "vf_item",
        "path": "/view/images"
-      }
+      },
+      "item": {
+       "view": "vf_item"
+      },
+      "actions": [
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "image_del",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "vf_item",
       "component": "Column",
       "children": [
-       "vf_img",
-       "vf_del"
+       "vf_img"
       ]
      },
      {
@@ -3726,27 +3719,6 @@
        "@path": "text"
       },
       "height": 220
-     },
-     {
-      "id": "vf_del",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "vf_del_t",
-      "action": {
-       "event": {
-        "name": "image_del",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "vf_del_t",
-      "component": "Text",
-      "text": "Remove"
      },
      {
       "id": "vf_row",

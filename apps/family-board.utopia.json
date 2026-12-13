@@ -1012,9 +1012,52 @@
       "id": "day",
       "component": "List",
       "children": {
-       "componentId": "dr",
        "path": "/view/dayList"
-      }
+      },
+      "item": {
+       "view": "dr_r"
+      },
+      "actions": [
+       {
+        "label": "I'll take it",
+        "action": {
+         "event": {
+          "name": "claim",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Directions",
+        "action": {
+         "event": {
+          "name": "drive",
+          "context": {
+           "place": {
+            "@path": "place"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "remove",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "hw_h",
@@ -1074,17 +1117,11 @@
       "variant": "caption"
      },
      {
-      "id": "dr",
-      "component": "Card",
-      "child": "dr_r"
-     },
-     {
       "id": "dr_r",
       "component": "Row",
       "children": [
        "dr_k",
-       "dr_txt",
-       "dr_btns"
+       "dr_txt"
       ],
       "align": "center"
      },
@@ -1247,81 +1284,6 @@
       "icon": "mdi:car"
      },
      {
-      "id": "dr_btns",
-      "component": "Column",
-      "children": [
-       "dr_c",
-       "dr_n",
-       "dr_x"
-      ]
-     },
-     {
-      "id": "dr_c",
-      "component": "Button",
-      "child": "dr_c_t",
-      "action": {
-       "event": {
-        "name": "claim",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "dr_c_t",
-      "component": "Text",
-      "text": "I'll take it"
-     },
-     {
-      "id": "dr_n",
-      "component": "Button",
-      "child": "dr_n_t",
-      "action": {
-       "event": {
-        "name": "drive",
-        "context": {
-         "place": {
-          "@path": "place"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "dr_n_t",
-      "component": "Text",
-      "text": "Directions"
-     },
-     {
-      "id": "dr_x",
-      "component": "Button",
-      "child": "dr_x_t",
-      "action": {
-       "event": {
-        "name": "remove",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove event"
-      }
-     },
-     {
-      "id": "dr_x_t",
-      "component": "Text",
-      "text": "✕"
-     },
-     {
       "id": "b_today",
       "component": "Button",
       "child": "b_today_t",
@@ -1346,22 +1308,59 @@
       "id": "up",
       "component": "List",
       "children": {
-       "componentId": "ur",
        "path": "/view/upcoming"
-      }
-     },
-     {
-      "id": "ur",
-      "component": "Card",
-      "child": "ur_r"
+      },
+      "item": {
+       "view": "ur_r"
+      },
+      "actions": [
+       {
+        "label": "I'll take it",
+        "action": {
+         "event": {
+          "name": "claim",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Directions",
+        "action": {
+         "event": {
+          "name": "drive",
+          "context": {
+           "place": {
+            "@path": "place"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "remove",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "ur_r",
       "component": "Row",
       "children": [
        "ur_k",
-       "ur_txt",
-       "ur_btns"
+       "ur_txt"
       ],
       "align": "center"
      },
@@ -1522,81 +1521,6 @@
        }
       },
       "icon": "mdi:car"
-     },
-     {
-      "id": "ur_btns",
-      "component": "Column",
-      "children": [
-       "ur_c",
-       "ur_n",
-       "ur_x"
-      ]
-     },
-     {
-      "id": "ur_c",
-      "component": "Button",
-      "child": "ur_c_t",
-      "action": {
-       "event": {
-        "name": "claim",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "ur_c_t",
-      "component": "Text",
-      "text": "I'll take it"
-     },
-     {
-      "id": "ur_n",
-      "component": "Button",
-      "child": "ur_n_t",
-      "action": {
-       "event": {
-        "name": "drive",
-        "context": {
-         "place": {
-          "@path": "place"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "ur_n_t",
-      "component": "Text",
-      "text": "Directions"
-     },
-     {
-      "id": "ur_x",
-      "component": "Button",
-      "child": "ur_x_t",
-      "action": {
-       "event": {
-        "name": "remove",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove event"
-      }
-     },
-     {
-      "id": "ur_x_t",
-      "component": "Text",
-      "text": "✕"
      },
      {
       "id": "acts",

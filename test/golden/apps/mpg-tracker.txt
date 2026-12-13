@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=96
     Chart#trend variant="columns" title="Mpg · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find tanks…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Cold week**"
-              Text#r_meta text="Dec 9 · 27 · 470 km" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit tank"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f89cc8ba3a
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Cold week**"
+            Text#r_meta text="Dec 9 · 27 · 470 km" variant="caption"
+        … 2 more rows #e2d988a5b3
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Tanks by day" data=[{"date":"2026-12-01","id":"s1","km":520,"mpg":31,"not…#360a497f44 dateKey="date" weeks=12
 

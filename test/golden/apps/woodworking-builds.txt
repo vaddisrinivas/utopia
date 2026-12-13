@@ -27,16 +27,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Cost" value=111.7 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Design","value":…#e91fa2d43d
     TextField#search label="Search" placeholder="Find builds…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Bookshelf**"
-              Text#r_meta text="Assembly · 85 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit build"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d1f106314c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Bookshelf**"
+            Text#r_meta text="Assembly · 85 $" variant="caption"
+        … 2 more rows #950b8816bf
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Cost by Stage" data=[{"label":"Assembly","value":85},{"label":"Done","valu…#dfcbf2e065
 

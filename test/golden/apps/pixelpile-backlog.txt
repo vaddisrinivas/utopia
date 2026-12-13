@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Hours" value=10 caption="h"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Console","value"…#bf02840aca
     TextField#search label="Search" placeholder="Find games…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Hollow Depths**"
-              Text#r_meta text="PC · Playing · 12 h" variant="caption"
-            Badge#r_tag text="PC" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit game"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #5b12bbb91f
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Hollow Depths**"
+            Text#r_meta text="PC · Playing · 12 h" variant="caption"
+          Badge#r_tag text="PC" tone="accent"
+        … 2 more rows #fcd6fffcb1
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Hours by Platform" data=[{"label":"PC","value":12},{"label":"Console","value":…#8c280424f3
 

@@ -105,7 +105,7 @@ newer data kept: 2
       Column#fast_col
         Text#fast_t text="### ⏳ Fasting"
         Text#fast_idle text="Not fasting. Pick a goal and start; you will get an a…#c3ebf2f02b variant="caption"
-        List#fast_list
+        List#fast_list item={"view":"fast_item"}
           rows /fastcur ×0
         ChoicePicker#fast_goal displayStyle="chips" variant="mutuallyExclusive" value=["16"] options=[{"label":"12","value":"12"},{"label":"14","value":"14…#563b2476f0 label="Goal hours"
         Button#fast_btn action=fast_toggle{} variant="primary"
@@ -114,31 +114,31 @@ newer data kept: 2
       Text#ht_Breakfast text="### 🍳 Breakfast · 0 kcal" weight=1
       Button#hb_Breakfast variant="borderless" action=add_open{"meal":"Breakfast"} @accessibility={"label":"Add to Breakfast"}
         Icon#hb_Breakfast_i name="add"
-    List#l_Breakfast
+    List#l_Breakfast item={"view":"fr_Breakfast_b"} tap=false
       rows /view/m/Breakfast ×0
     Row#h_Lunch align="center"
       Text#ht_Lunch text="### 🥗 Lunch · 0 kcal" weight=1
       Button#hb_Lunch variant="borderless" action=add_open{"meal":"Lunch"} @accessibility={"label":"Add to Lunch"}
         Icon#hb_Lunch_i name="add"
-    List#l_Lunch
+    List#l_Lunch item={"view":"fr_Lunch_b"} tap=false
       rows /view/m/Lunch ×0
     Row#h_Dinner align="center"
       Text#ht_Dinner text="### 🍝 Dinner · 0 kcal" weight=1
       Button#hb_Dinner variant="borderless" action=add_open{"meal":"Dinner"} @accessibility={"label":"Add to Dinner"}
         Icon#hb_Dinner_i name="add"
-    List#l_Dinner
+    List#l_Dinner item={"view":"fr_Dinner_b"} tap=false
       rows /view/m/Dinner ×0
     Row#h_Snack align="center"
       Text#ht_Snack text="### 🍎 Snack · 0 kcal" weight=1
       Button#hb_Snack variant="borderless" action=add_open{"meal":"Snack"} @accessibility={"label":"Add to Snack"}
         Icon#hb_Snack_i name="add"
-    List#l_Snack
+    List#l_Snack item={"view":"fr_Snack_b"} tap=false
       rows /view/m/Snack ×0
     Text#empty text="Nothing logged today yet. Tap + on a meal, or scan, s…#75213213bc variant="caption"
     Card#plan_card
       Column#plan_col
         Text#plan_t text="### 📅 Planned today"
-        List#plan_list
+        List#plan_list item={"view":"plan_row"}
           rows /view/plan ×0
         Text#plan_empty text="Nothing planned for today." variant="caption"
     Card#coach_card
@@ -162,7 +162,7 @@ newer data kept: 2
           TextField#s_g label="Grams eaten" variant="number" value=100
           Button#s_b action=search{} variant="primary"
             Text#s_b_t text="Search Open Food Facts"
-          List#s_list
+          List#s_list item={"view":"s_row"}
             rows /ui/found/products ×0
           Text#s_empty text="Search a food, brand or product. Values are per 100 g…#6a52c81967 variant="caption"
       tab 1:
@@ -191,21 +191,20 @@ newer data kept: 2
             Text#a_use_t text="+ Log this estimate"
       tab 3:
         Column#t_mine
-          List#m_list
+          List#m_list item={"view":"m_row"} tap=false
             rows /myfoods ×5
               Row#m_row align="center"
                 Column#m_i weight=1
                   Text#m_n text="**Overnight oats**"
                   Text#m_m text="340 kcal · P14 C52 F9" variant="caption"
-                Button#m_log action=log_my{"carbs":52,"fat":9,"kcal":340,"name":"Overnig…#e5cc691b58
-                  Text#m_log_t text="Log"
                 Button#m_rm variant="borderless" action=rm_my{"id":"m1"} @accessibility={"label":"Remove from my foods"}
                   Icon#m_rm_i name="delete"
-              … 4 more rows #9cce64163d
+              … 4 more rows #6af724d872
+            primary "Log" action=log_my{"carbs":52,"fat":9,"kcal":340,"name":"Overnig…#e5cc691b58
           Text#m_empty text="" variant="caption"
       tab 4:
         Column#t_plan
-          List#p_list
+          List#p_list item={"view":"plan_row2"}
             rows /view/plan ×0
           Text#p_empty text="Nothing planned for today." variant="caption"
       tab 5:
@@ -253,7 +252,7 @@ newer data kept: 2
     Button#save action=ex_save{} variant="primary"
       Text#save_t text="Add exercise"
     Text#h2 text="### Recent"
-    List#list
+    List#list item={"view":"r"} tap=false
       rows /view/exlist ×6
         Row#r align="center"
           Column#r_i weight=1
@@ -289,18 +288,17 @@ newer data kept: 2
     Text#h2 text="### Diary"
     ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Breakfast","valu…#15c65d6e8d
     TextField#search label="Search" variant="shortText" value="" placeholder="Find a food…"
-    List#list
+    List#list item={"view":"fr_b"} tap=false
       rows /view/list ×36
-        Card#fr
-          Row#fr_b align="center"
-            Column#fr_i weight=1
-              Text#fr_n text="**Oatmeal and berries**"
-              Text#fr_m text="Dec 7 · Breakfast · 320 kcal · P11 C54 F7" variant="caption"
-            Button#fr_a variant="borderless" action=again{"carbs":54,"fat":7,"food":"Oatmeal and berrie…#c9707741af @accessibility={"label":"Log again today"}
-              Icon#fr_a_i name="add"
-            Button#fr_e variant="borderless" action=edit{"id":"f0b","meal":"Breakfast"} @accessibility={"label":"Edit food"}
-              Icon#fr_e_i name="edit"
-        … 35 more rows #a2accc09a4
+        Row#fr_b align="center"
+          Column#fr_i weight=1
+            Text#fr_n text="**Oatmeal and berries**"
+            Text#fr_m text="Dec 7 · Breakfast · 320 kcal · P11 C54 F7" variant="caption"
+          Button#fr_a variant="borderless" action=again{"carbs":54,"fat":7,"food":"Oatmeal and berrie…#c9707741af @accessibility={"label":"Log again today"}
+            Icon#fr_a_i name="add"
+          Button#fr_e variant="borderless" action=edit{"id":"f0b","meal":"Breakfast"} @accessibility={"label":"Edit food"}
+            Icon#fr_e_i name="edit"
+        … 35 more rows #67a83a0422
     Text#empty text="" variant="caption"
 
 ## screen weight
@@ -327,7 +325,7 @@ newer data kept: 2
     Card#plot_card
       Plot#plot variant="line" title="Weight (kg)" data=[{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#d8dec94cde labelKey="date" valueKey="kg"
     Text#h2 text="### History"
-    List#list
+    List#list item={"view":"r"} tap=false
       rows /view/wdesc ×8
         Row#r align="center"
           Text#r_i text="**82.6 kg** · Mon, Dec 7" weight=1

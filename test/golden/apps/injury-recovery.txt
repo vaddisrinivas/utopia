@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Pain · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Acute","value":"…#96af50fb90
     TextField#search label="Search" placeholder="Find days…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Left ankle sprain**"
-              Text#r_meta text="Nov 24 · 1 · Return to play" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit day"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6385dc70da
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Left ankle sprain**"
+            Text#r_meta text="Nov 24 · 1 · Return to play" variant="caption"
+        … 2 more rows #83730cabe6
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Pain by Status" data=[{"label":"Acute","value":7},{"label":"Healing","value…#f53a323677
 

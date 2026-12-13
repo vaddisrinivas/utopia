@@ -1,7 +1,7 @@
 name: Devices
 # The device matrix (docs/design/parity.md, E12): the parity replay, the screenshot set and the faked hardware checks on Android emulators (modern and
-# low-memory), iOS simulators, the Mac app and Windows browsers. ci.yml calls it on every push to main, and a release is accepted only for a commit whose CI
-# (this included) passed, so the release does not run it again. It also runs nightly.
+# low-memory), iOS simulators, the Mac app and Windows browsers. It runs nightly and on demand (gh workflow run devices.yml), not on every push; a release is
+# accepted only for a commit with a green CI run and a green run of this one, so the release does not run it again.
 # Each job uploads review/ (new baselines under */new/<os>: commit them).
 on:
   schedule:
@@ -50,7 +50,7 @@ jobs:
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
           ./gradlew --stop; pkill -f KotlinCompileDaemon || true # free the build's memory for the emulator
           # a release build is unsigned (plugins/gradle.js); this test copy, never shipped, is signed with the template's debug key so the emulator installs it
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); O=app/build/outputs/apk/release
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1); O=app/build/outputs/apk/release
           "$BT/apksigner" sign --ks app/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out "$O/app-release.apk" "$O/app-release-unsigned.apk"
       - run: curl -fsSL "https://get.maestro.mobile.dev" | bash
       - name: Enable KVM

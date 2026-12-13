@@ -2,8 +2,8 @@
 # (docs/guide/fork.md): the web app on GitHub Pages, the Android APK and AAB, and the Mac app, attached to a GitHub release.
 # Android is signed with your upload key; without these secrets the Android job fails (a release is never signed with the public debug key):
 #   ANDROID_KEYSTORE_BASE64 (base64 of the .jks), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-# A tag is accepted only when its commit already passed the whole of CI on main (ci.yml: checks, tests, browser checks and the device matrix on Android, iOS, the Mac app and
-# Windows). The release does not test again: it builds, smoke-tests each artifact, scans, signs, attests and publishes (docs/maintainer/release.md).
+# A tag is accepted only when its commit already passed CI on main (ci.yml: checks, tests, browser checks) and the device matrix (devices.yml: Android, iOS, the
+# Mac app and Windows). The release does not test again: it builds, smoke-tests each artifact, scans, signs, attests and publishes (docs/maintainer/release.md).
 # The Mac app is ad-hoc signed (first open: right-click › Open). iOS needs Xcode and your Apple team: build it on a Mac (README).
 name: Release
 on:
@@ -32,7 +32,12 @@ jobs:
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha) || { echo "::error::no tag or commit named $TAG"; exit 1; }
           OK=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" --event push --status success --limit 5 --json databaseId --jq length)
           if [ "$OK" = 0 ]; then
-            echo "::error::$TAG is $SHA, and the CI workflow has no successful run for that commit. Push it to main, wait for CI (its checks and the device matrix) to pass, then tag again, or dispatch this workflow for the tag."
+            echo "::error::$TAG is $SHA, and the CI workflow has no successful run for that commit. Push it to main, wait for CI to pass, then tag again, or dispatch this workflow for the tag."
+            exit 1
+          fi
+          DEV=$(gh run list -R "$GITHUB_REPOSITORY" --workflow devices.yml --commit "$SHA" --status success --limit 5 --json databaseId --jq length)
+          if [ "$DEV" = 0 ]; then
+            echo "::error::$TAG is $SHA, and the device matrix has no successful run for that commit. Run it (gh workflow run devices.yml --ref main, with main at $SHA), wait for it to pass, then tag again."
             exit 1
           fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"

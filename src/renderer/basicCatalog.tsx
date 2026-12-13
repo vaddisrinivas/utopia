@@ -17,6 +17,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { held } from "./ui";
+import { Collection, type CollectionDef } from "./Collection";
 import { BASIC_CATALOG_ID, type BasicComponentType } from "../a2ui";
 import type { ComponentRenderer, NodeApi, RendererCatalog } from "./Surface";
 import { composeGate, composing } from "./ime";
@@ -220,6 +221,7 @@ const List: ComponentRenderer = ({ def, node }) => {
   if (none) return <View style={[s.empty, node.style]} role="status" {...node.a11y}>{glyph("inbox", 28, c.muted)}<RNText style={[body(), { textAlign: "center" }]}>{node.string(def.empty)}</RNText>{node.string(def.scope) ? <RNText style={[s.caption, { textAlign: "center" }]}>{node.string(def.scope)}</RNText> : null}</View>;
   // A row of buttons is a tab or nav row: on a narrow screen it wraps to a second line, so every tab shows (a row of cards still scrolls sideways)
   const ids: unknown[] = Array.isArray(def.children) ? def.children : [(def.children as { componentId?: unknown } | undefined)?.componentId];
+  if (!horizontal && def.item) return <Collection def={def as unknown as CollectionDef} node={node} />; // ADR 0040: one way to show things you own or act on
   if (!horizontal && (def.select !== undefined || def.keys === true)) return <Picked def={def} node={node} />;
   if (horizontal && ids.length > 1 && ids.every((id) => node.kind(id) === "Stat")) return <TileGrid kids={node.children(def.children)} style={node.style} a11y={node.a11y} />; // tiles in a row are a grid: none is cut off at the edge
   if (horizontal && ids.length && ids.every((id) => node.kind(id) === "Button" && node.def(id)?.width !== undefined)) // a row of cards (buttons with a width): a shelf on a phone, a grid elsewhere

@@ -23,17 +23,15 @@ newer data kept: 2
       Stat#st_count label="Templates" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Intro","value":"…#cdbb680a40
     TextField#search label="Search" placeholder="Find templates…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Polite no**"
-              Text#r_meta text="Decline" variant="caption"
-            Badge#r_tag text="Decline" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit template"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3410aa5e34
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Polite no**"
+            Text#r_meta text="Decline" variant="caption"
+          Badge#r_tag text="Decline" tone="accent"
+        … 2 more rows #f80af744ea
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Kind" data=[{"label":"Follow-up","value":1},{"label":"Thanks","va…#392187d922
 

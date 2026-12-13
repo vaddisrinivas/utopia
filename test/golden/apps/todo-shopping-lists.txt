@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Market","value":…#8b776d80ee
     TextField#search label="Search" placeholder="Find errands…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Screws**"
-              Text#r_meta text="Hardware" variant="caption"
-            Badge#r_tag text="Hardware" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit errand"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #48f7e19727
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Screws**"
+            Text#r_meta text="Hardware" variant="caption"
+          Badge#r_tag text="Hardware" tone="accent"
+        … 2 more rows #4add8a9157
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Place" data=[{"label":"Post office","value":1},{"label":"Pharmacy"…#b9a37f3697
     Confetti#yay when=false

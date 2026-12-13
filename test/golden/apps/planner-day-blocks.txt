@@ -53,7 +53,7 @@ newer data kept: 2
       tab 0:
         Column#t_day
           TimeGrid#grid1 data=[] date="2026-03-14" value="" days=1 startHour=6 endHour=23 workStart=9 workEnd=17 dateKey="day" timeKey="start" colorKey="kind" action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"Day time grid"}
-          List#day
+          List#day item={"view":"r_body"} tap=false
             rows /view/day ×0
           Text#day_e text="Nothing planned this day: tap “+ Block”." variant="caption"
           Text#x_h text="### From Event Calendar"
@@ -80,49 +80,46 @@ newer data kept: 2
             TextField#search label="Search" placeholder="Find by title, place or note…" value="" weight=1
             Button#fall action=all_kinds{} variant="borderless"
               Text#fall_t text="All"
-          List#up
+          List#up item={"view":"r_body"} tap=false
             rows /view/upcoming ×6
-              Card#row
-                Row#r_body align="center"
-                  Button#r_tick action=tick{"done":true,"id":"s1","task":true} variant="borderless" @accessibility={"label":"Done"}
-                    Text#r_tick_t text="✅"
-                  Column#r_info weight=1
-                    Text#r_title text="**Write report** 🔔"
-                    Text#r_meta text="2026-12-07 · 09:00 · 120 min" variant="caption"
-                  Badge#r_tag text="Focus" tone="accent"
-                  Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit block"}
-                    Icon#r_edit_i name="edit"
-              … 5 more rows #ccdf6f6144
+              Row#r_body align="center"
+                Button#r_tick action=tick{"done":true,"id":"s1","task":true} variant="borderless" @accessibility={"label":"Done"}
+                  Text#r_tick_t text="✅"
+                Column#r_info weight=1
+                  Text#r_title text="**Write report** 🔔"
+                  Text#r_meta text="2026-12-07 · 09:00 · 120 min" variant="caption"
+                Badge#r_tag text="Focus" tone="accent"
+                Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit block"}
+                  Icon#r_edit_i name="edit"
+              … 5 more rows #cc61d0e3b7
           Text#up_e text="" variant="caption"
           Text#tasks_h text="### Open tasks"
-          List#tasks
+          List#tasks item={"view":"r_body"} tap=false
             rows /view/tasks ×3
-              Card#row
-                Row#r_body align="center"
-                  Button#r_tick action=tick{"done":false,"id":"s4","task":true} variant="borderless" @accessibility={"label":"Done"}
-                    Text#r_tick_t text="⬜️"
-                  Column#r_info weight=1
-                    Text#r_title text="**Inbox zero** 🔔"
-                    Text#r_meta text="2026-12-07 · 14:00 · 45 min" variant="caption"
-                  Badge#r_tag text="Focus" tone="accent"
-                  Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit block"}
-                    Icon#r_edit_i name="edit"
-              … 2 more rows #db9f7d2cdf
+              Row#r_body align="center"
+                Button#r_tick action=tick{"done":false,"id":"s4","task":true} variant="borderless" @accessibility={"label":"Done"}
+                  Text#r_tick_t text="⬜️"
+                Column#r_info weight=1
+                  Text#r_title text="**Inbox zero** 🔔"
+                  Text#r_meta text="2026-12-07 · 14:00 · 45 min" variant="caption"
+                Badge#r_tag text="Focus" tone="accent"
+                Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit block"}
+                  Icon#r_edit_i name="edit"
+              … 2 more rows #49ebf78db5
           Text#tasks_e text="" variant="caption"
           Text#rep_h text="### Repeating"
-          List#rep
+          List#rep item={"view":"r_body"} tap=false
             rows /view/repeating ×2
-              Card#row
-                Row#r_body align="center"
-                  Button#r_tick action=tick{"done":false,"id":"s2","task":false} variant="borderless" @accessibility={"label":"Done"}
-                    Text#r_tick_t text="•"
-                  Column#r_info weight=1
-                    Text#r_title text="**Team sync** ↻ 🔔"
-                    Text#r_meta text="2026-12-07 · 11:30 · 30 min · 📍 Room 2" variant="caption"
-                  Badge#r_tag text="Meeting" tone="accent"
-                  Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit block"}
-                    Icon#r_edit_i name="edit"
-              … 1 more rows #6cb1d35ebb
+              Row#r_body align="center"
+                Button#r_tick action=tick{"done":false,"id":"s2","task":false} variant="borderless" @accessibility={"label":"Done"}
+                  Text#r_tick_t text="•"
+                Column#r_info weight=1
+                  Text#r_title text="**Team sync** ↻ 🔔"
+                  Text#r_meta text="2026-12-07 · 11:30 · 30 min · 📍 Room 2" variant="caption"
+                Badge#r_tag text="Meeting" tone="accent"
+                Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit block"}
+                  Icon#r_edit_i name="edit"
+              … 1 more rows #3c86b9c2b1
           Text#rep_e text="" variant="caption"
       tab 3:
         Column#t_month

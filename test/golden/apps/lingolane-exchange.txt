@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spanish","value"…#b462981b87
     TextField#search label="Search" placeholder="Find chats…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Marta"
-            Column#r_info weight=1
-              Text#r_title text="**Marta**"
-              Text#r_meta text="Dec 5 · 45 min · Spanish" variant="caption"
-            Badge#r_tag text="Spanish" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit chat"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #4bf42f88e2
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Marta"
+          Column#r_info weight=1
+            Text#r_title text="**Marta**"
+            Text#r_meta text="Dec 5 · 45 min · Spanish" variant="caption"
+          Badge#r_tag text="Spanish" tone="accent"
+        … 2 more rows #77b740ce83
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Language" data=[{"label":"Spanish","value":75},{"label":"French","value":20}]
     Heatmap#heat title="Chats by day" data=[{"day":"2026-12-01","id":"s1","lang":"Spanish","mins"…#f0b0d8e49e dateKey="day" weeks=12

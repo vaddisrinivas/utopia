@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 played"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dance","value":"…#79ca069e1e
     TextField#search label="Search" placeholder="Find songs…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Dancing Queen"
-            Column#r_info weight=1
-              Text#r_title text="**Dancing Queen**"
-              Text#r_meta text="Dana · Singalong" variant="caption"
-            Badge#r_tag text="Singalong" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit song"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #43a419be5b
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Dancing Queen"
+          Column#r_info weight=1
+            Text#r_title text="**Dancing Queen**"
+            Text#r_meta text="Dana · Singalong" variant="caption"
+          Badge#r_tag text="Singalong" tone="accent"
+        … 2 more rows #e09713246a
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Vibe" data=[{"label":"Singalong","value":1},{"label":"Dance","val…#a6485975d8
     Confetti#yay when=false

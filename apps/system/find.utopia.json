@@ -34,7 +34,7 @@
           },
           {"id": "failed", "component": "Column", "children": {"componentId": "failedText", "path": "/$sys/find/failed"}},
           {"id": "failedText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
-          {"id": "rows", "component": "List", "keys": true, "children": {"componentId": "row", "path": "/$sys/find/rows"}},
+          {"id": "rows", "component": "List", "keys": true, "children": {"path": "/$sys/find/rows"}, "item": {"view": "row"}, "tap": false},
           {"id": "row", "component": "Column", "children": ["head", "tap"]},
           {"id": "head", "component": "Column", "children": {"componentId": "headText", "path": "head"}},
           {"id": "headText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},

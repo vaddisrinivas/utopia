@@ -25,16 +25,14 @@ newer data kept: 2
       Stat#st_total label="Total Score" value=21
       Stat#st_avg label="Avg Score" value=7
     TextField#search label="Search" placeholder="Find reviews…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Dec 7**"
-              Text#r_meta text="6" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit review"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #fad4fe7f83
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Dec 7**"
+            Text#r_meta text="6" variant="caption"
+        … 2 more rows #41eb1f61be
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

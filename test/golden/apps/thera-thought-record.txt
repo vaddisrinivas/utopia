@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Belief" value=43.3 caption="%"
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find records…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Skipped gym"
-            Column#r_info weight=1
-              Text#r_title text="**Skipped gym**"
-              Text#r_meta text="Dec 5 · 30 %" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit record"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6943ee0953
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Skipped gym"
+          Column#r_info weight=1
+            Text#r_title text="**Skipped gym**"
+            Text#r_meta text="Dec 5 · 30 %" variant="caption"
+        … 2 more rows #0a45d37600
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Records by day" data=[{"balanced":"They are busy","belief":60,"date":"2026-…#f3d20e8e13 dateKey="date" weeks=12
 

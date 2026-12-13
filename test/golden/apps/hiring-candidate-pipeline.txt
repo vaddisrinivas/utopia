@@ -25,18 +25,16 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Applied","value"…#c24c6ec742
     TextField#search label="Search" placeholder="Find candidates…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Avatar#r_av name="Lee Park" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Lee Park**"
-              Text#r_meta text="Engineer · Screen · Dec 8" variant="caption"
-            Badge#r_tag text="Screen" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit candidate"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #52f9fe50d1
+        Row#r_body align="center"
+          Avatar#r_av name="Lee Park" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Lee Park**"
+            Text#r_meta text="Engineer · Screen · Dec 8" variant="caption"
+          Badge#r_tag text="Screen" tone="accent"
+        … 2 more rows #e7bf6fb557
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Stage" data=[{"label":"Interview","value":1},{"label":"Screen","va…#c2683f4962
     Calendar#cal data=[{"id":"s1","name":"Sam Cho","next":"2026-12-09","role…#e1a700372c dateKey="next" value=""

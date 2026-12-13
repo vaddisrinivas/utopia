@@ -30,18 +30,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 case study ready"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Design","value":…#71d171fcba
     TextField#search label="Search" placeholder="Find pieces…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Menu photography**"
-              Text#r_meta text="Photo · Nov 12" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit piece"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #19ef3a6f93
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Menu photography**"
+            Text#r_meta text="Photo · Nov 12" variant="caption"
+        … 2 more rows #ae95647d32
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Kind" data=[{"label":"Design","value":1},{"label":"Writing","valu…#25aec521ec
 

@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dog","value":"Do…#bd4b8a5a7b
     TextField#search label="Search" placeholder="Find visits…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Booster"
-            Column#r_info weight=1
-              Text#r_title text="**Booster**"
-              Text#r_meta text="Dec 15 · Rabbit · 40 $" variant="caption"
-            Badge#r_tag text="Rabbit" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit visit"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #cad56cb974
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Booster"
+          Column#r_info weight=1
+            Text#r_title text="**Booster**"
+            Text#r_meta text="Dec 15 · Rabbit · 40 $" variant="caption"
+          Badge#r_tag text="Rabbit" tone="accent"
+        … 2 more rows #83919cd714
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Cost by Pet" data=[{"label":"Dog","value":65},{"label":"Cat","value":180…#9c717224d3
     Heatmap#heat title="Visits by day" data=[{"cost":65,"date":"2026-12-02","id":"s1","name":"Annu…#b3ba0c3e9b dateKey="date" weeks=12

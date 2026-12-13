@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Length" value=38.3 caption="min"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Queued","value":…#4232e947bb
     TextField#search label="Search" placeholder="Find episodes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Lost Tapes**"
-              Text#r_meta text="True Echoes · 55 min · Done" variant="caption"
-            Badge#r_tag text="Done" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit episode"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d043a7f846
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Lost Tapes**"
+            Text#r_meta text="True Echoes · 55 min · Done" variant="caption"
+          Badge#r_tag text="Done" tone="accent"
+        … 2 more rows #b5f5b3e3f9
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Length by Status" data=[{"label":"Queued","value":42},{"label":"Listening","v…#7a0e0e6f3a
 

@@ -23,17 +23,15 @@ newer data kept: 2
       Stat#st_count label="Pages" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#0b1b3fd167
     TextField#search label="Search" placeholder="Find pages…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**API docs**"
-              Text#r_meta text="Work · example.org/api" variant="caption"
-            Badge#r_tag text="Work" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit page"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #76960d6d58
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**API docs**"
+            Text#r_meta text="Work · example.org/api" variant="caption"
+          Badge#r_tag text="Work" tone="accent"
+        … 2 more rows #e8ef21addc
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Topic" data=[{"label":"Work","value":1},{"label":"Travel","value":…#a15b79e6ac
 

@@ -30,18 +30,16 @@ newer data kept: 2
     Progress#progress value=2 max=3 label="2 of 3 current"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Design","value":…#f92792c05a
     TextField#search label="Search" placeholder="Find versions…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Design v3**"
-              Text#r_meta text="Design · Nov 20" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit version"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #565e5512bd
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Design v3**"
+            Text#r_meta text="Design · Nov 20" variant="caption"
+        … 2 more rows #268dfc5706
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Target" data=[{"label":"Design","value":1},{"label":"Product","valu…#9668802989
 

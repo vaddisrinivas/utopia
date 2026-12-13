@@ -31,7 +31,7 @@ newer data kept: 2
     Markdown#empty text="⚠️ No apps to connect yet. Switch apps on in **Settin…#9a59a011fe
     Text#list_h text="### Your workflows"
     Text#none text="No workflows yet. Tap a recipe below or build one." variant="caption"
-    List#flows
+    List#flows item={"view":"fl_col"} tap=false
       rows /flows ×0
     Button#b_new action=new{} variant="primary"
       Text#b_new_t text="＋ New workflow"

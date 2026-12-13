@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Vinyasa","value"…#a8036a5ea4
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Power hour**"
-              Text#r_meta text="Dec 7 · 60 min · Power" variant="caption"
-            Badge#r_tag text="Power" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #982ae2137c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Power hour**"
+            Text#r_meta text="Dec 7 · 60 min · Power" variant="caption"
+          Badge#r_tag text="Power" tone="accent"
+        … 3 more rows #e02519b1ba
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Style" data=[{"label":"Vinyasa","value":45},{"label":"Yin","value"…#65b608a346
     Heatmap#heat title="Sessions by day" data=[{"date":"2026-12-01","id":"s1","mins":45,"name":"Morn…#463181215f dateKey="date" weeks=12

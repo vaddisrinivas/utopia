@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Fare · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#3da4bac6d4
     TextField#search label="Search" placeholder="Find rides…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Bar to home"
-            Column#r_info weight=1
-              Text#r_title text="**Bar to home**"
-              Text#r_meta text="Dec 5 · 22 $ · Night out" variant="caption"
-            Badge#r_tag text="Night out" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit ride"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d5b243ebec
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Bar to home"
+          Column#r_info weight=1
+            Text#r_title text="**Bar to home**"
+            Text#r_meta text="Dec 5 · 22 $ · Night out" variant="caption"
+          Badge#r_tag text="Night out" tone="accent"
+        … 2 more rows #3980279d38
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Fare by Why" data=[{"label":"Airport","value":48},{"label":"Work","value…#3394336386
     Heatmap#heat title="Rides by day" data=[{"date":"2026-12-01","fare":48,"id":"s1","route":"Hom…#571ffedef5 dateKey="date" weeks=12

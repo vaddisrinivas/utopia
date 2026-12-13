@@ -27,16 +27,14 @@ newer data kept: 2
       Stat#st_avg label="Avg Current tempo" value=74 caption="bpm"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sight-reading","…#d82b40c596
     TextField#search label="Search" placeholder="Find pieces…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Clair de Lune**"
-              Text#r_meta text="Debussy · 60 bpm · Learning" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit piece"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #bbc6ae32fb
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Clair de Lune**"
+            Text#r_meta text="Debussy · 60 bpm · Learning" variant="caption"
+        … 2 more rows #2a802e65f2
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Current tempo by Status" data=[{"label":"Learning","value":60},{"label":"Performance…#3719fec78e
 

@@ -844,9 +844,42 @@
       "id": "today",
       "component": "List",
       "children": {
-       "componentId": "j_row",
        "path": "/view/todayjobs"
-      }
+      },
+      "item": {
+       "view": "j_body"
+      },
+      "actions": [
+       {
+        "label": "Next",
+        "action": {
+         "event": {
+          "name": "advance",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "status": {
+            "@path": "status"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "editJob",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "cust_h",
@@ -857,23 +890,46 @@
       "id": "cust",
       "component": "List",
       "children": {
-       "componentId": "c_row",
        "path": "/customers"
-      }
-     },
-     {
-      "id": "c_row",
-      "component": "Card",
-      "child": "c_body"
+      },
+      "item": {
+       "view": "c_body"
+      },
+      "actions": [
+       {
+        "label": "+ Job",
+        "action": {
+         "event": {
+          "name": "newJob",
+          "context": {
+           "customer": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Delete",
+        "action": {
+         "event": {
+          "name": "askDelete",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "c_body",
       "component": "Row",
       "align": "center",
       "children": [
-       "c_info",
-       "c_job",
-       "c_del"
+       "c_info"
       ]
      },
      {
@@ -907,48 +963,6 @@
       "variant": "caption"
      },
      {
-      "id": "c_job",
-      "component": "Button",
-      "child": "c_job_t",
-      "action": {
-       "event": {
-        "name": "newJob",
-        "context": {
-         "customer": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "c_job_t",
-      "component": "Text",
-      "text": "+ Job"
-     },
-     {
-      "id": "c_del",
-      "component": "Button",
-      "child": "c_del_t",
-      "action": {
-       "event": {
-        "name": "askDelete",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "c_del_t",
-      "component": "Text",
-      "text": "Delete"
-     },
-     {
       "id": "jobs_h",
       "component": "Text",
       "text": "## All jobs"
@@ -957,23 +971,49 @@
       "id": "jobs",
       "component": "List",
       "children": {
-       "componentId": "j_row",
        "path": "/jobs"
-      }
-     },
-     {
-      "id": "j_row",
-      "component": "Card",
-      "child": "j_body"
+      },
+      "item": {
+       "view": "j_body"
+      },
+      "actions": [
+       {
+        "label": "Next",
+        "action": {
+         "event": {
+          "name": "advance",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "status": {
+            "@path": "status"
+           }
+          }
+         }
+        }
+       },
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "editJob",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "j_body",
       "component": "Row",
       "align": "center",
       "children": [
-       "j_info",
-       "j_next",
-       "j_edit"
+       "j_info"
       ]
      },
      {
@@ -1005,51 +1045,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "j_next",
-      "component": "Button",
-      "child": "j_next_t",
-      "action": {
-       "event": {
-        "name": "advance",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "status": {
-          "@path": "status"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "j_next_t",
-      "component": "Text",
-      "text": "Next"
-     },
-     {
-      "id": "j_edit",
-      "component": "Button",
-      "child": "j_edit_t",
-      "action": {
-       "event": {
-        "name": "editJob",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "j_edit_t",
-      "component": "Text",
-      "text": "Edit"
      },
      {
       "id": "empty",

@@ -59,20 +59,19 @@ newer data kept: 2
       TextField#search label="Search" placeholder="Notes, status, symptoms" value="" weight=1
       Button#clear_search_btn variant="borderless" action=clear_search{}
         Text#clear_search_t text="Clear"
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×6
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_topline text="**55 bpm**"
-              Text#r_date text="Sat, Dec 5" variant="caption"
-              Text#r_status text="Status: rested" variant="caption"
-              Text#r_symptoms text="No symptoms noted" variant="caption"
-              Text#r_delta text="-1.2 vs 30-day avg" variant="caption"
-              Text#r_note text="Easy morning" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"r6"}
-              Icon#r_edit_i name="edit"
-        … 5 more rows #fa13374085
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_topline text="**55 bpm**"
+            Text#r_date text="Sat, Dec 5" variant="caption"
+            Text#r_status text="Status: rested" variant="caption"
+            Text#r_symptoms text="No symptoms noted" variant="caption"
+            Text#r_delta text="-1.2 vs 30-day avg" variant="caption"
+            Text#r_note text="Easy morning" variant="caption"
+          Button#r_edit variant="borderless" action=edit{"id":"r6"}
+            Icon#r_edit_i name="edit"
+        … 5 more rows #f069ba4045
     Text#empty text="" variant="caption"
     Button#remind action=remind{}
       Text#remind_t text="Remind me tomorrow"

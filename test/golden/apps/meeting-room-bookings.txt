@@ -27,18 +27,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Morning","value"…#4c035575d7
     TextField#search label="Search" placeholder="Find bookings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Atlas"
-            Column#r_info weight=1
-              Text#r_title text="**Atlas**"
-              Text#r_meta text="Dec 8 · Afternoon · Eng" variant="caption"
-            Badge#r_tag text="Afternoon" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit booking"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #35a87b0540
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Atlas"
+          Column#r_info weight=1
+            Text#r_title text="**Atlas**"
+            Text#r_meta text="Dec 8 · Afternoon · Eng" variant="caption"
+          Badge#r_tag text="Afternoon" tone="accent"
+        … 2 more rows #ee4b3eb1f9
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Slot" data=[{"label":"Morning","value":1},{"label":"Afternoon","value":2}]
     Heatmap#heat title="Bookings by day" data=[{"date":"2026-12-07","id":"s1","room":"Atlas","slot":…#6ba6da5f00 dateKey="date" weeks=12

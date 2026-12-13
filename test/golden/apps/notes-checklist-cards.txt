@@ -23,18 +23,16 @@ newer data kept: 2
       Stat#st_count label="Notes" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Home","value":"H…#6380b240a4
     TextField#search label="Search" placeholder="Find notes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Hike ideas"
-            Column#r_info weight=1
-              Text#r_title text="**Hike ideas**"
-              Text#r_meta text="Fun" variant="caption"
-            Badge#r_tag text="Fun" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #1215f97eb9
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Hike ideas"
+          Column#r_info weight=1
+            Text#r_title text="**Hike ideas**"
+            Text#r_meta text="Fun" variant="caption"
+          Badge#r_tag text="Fun" tone="accent"
+        … 2 more rows #adefd388e6
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Tag" data=[{"label":"Home","value":1},{"label":"Work","value":1}…#027b78ba47
 

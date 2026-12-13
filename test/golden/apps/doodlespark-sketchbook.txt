@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pencil","value":…#fcb1a97e29
     TextField#search label="Search" placeholder="Find sketchs…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Portrait study"
-            Column#r_info weight=1
-              Text#r_title text="**Portrait study**"
-              Text#r_meta text="Dec 5 · 45 min · Ink" variant="caption"
-            Badge#r_tag text="Ink" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit sketch"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d0f2206fa0
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Portrait study"
+          Column#r_info weight=1
+            Text#r_title text="**Portrait study**"
+            Text#r_meta text="Dec 5 · 45 min · Ink" variant="caption"
+          Badge#r_tag text="Ink" tone="accent"
+        … 2 more rows #38fabfcc47
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Medium" data=[{"label":"Pencil","value":20},{"label":"Watercolour",…#4e2cb1823f
     Heatmap#heat title="Sketchs by day" data=[{"day":"2026-12-01","id":"s1","medium":"Pencil","mins…#f2b7e53ef9 dateKey="day" weeks=12

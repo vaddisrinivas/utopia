@@ -119,31 +119,26 @@ newer data kept: 2
       Column#c58 weight=1
         Column#c57
           Text#t40 text="### To do today"
-          List#l41
+          List#l41 item={"view":"c38"}
             rows /view/due ×3
-              Card#k39
-                Column#c38
-                  Row#r29 align="start"
-                    Avatar#av21 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
-                    Column#c25 weight=1
-                      Column#c24
-                        Text#t22 text="**Wash up after dinner**"
-                        Text#t23 text=∅ variant="caption"
-                    Column#c28 align="end"
-                      Badge#g27 text=∅ tone=∅
-                      Badge#g26 text="5 pts" tone="accent" score=true
-                  Row#r37 align="center"
-                    Row#sp36 weight=1
-                    Button#b31 action=edit_chore{"id":"ch1"} variant="borderless" @accessibility={"label":"Edit Wash up after dinner"}
-                      Text#bt30 text="Edit"
-                    Button#b33 action=skip_chore{"id":"ch1"} variant="borderless" @accessibility={"label":"Pass Wash up after dinner to the next person"}
-                      Text#bt32 text="Skip"
-                    Button#b35 action=complete_chore{"id":"ch1"} variant="primary" @accessibility={"label":"Mark Wash up after dinner done"}
-                      Text#bt34 text="Done"
-              … 2 more rows #45a5aed341
-          List#l46
+              Column#c38
+                Row#r29 align="start"
+                  Avatar#av21 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
+                  Column#c25 weight=1
+                    Column#c24
+                      Text#t22 text="**Wash up after dinner**"
+                      Text#t23 text=∅ variant="caption"
+                  Column#c28 align="end"
+                    Badge#g27 text=∅ tone=∅
+                    Badge#g26 text="5 pts" tone="accent" score=true
+                Row#r37 align="center"
+              … 2 more rows #91b8a11f98
+            primary "Done" action=complete_chore{"id":"ch1"}
+            action "Edit" action=edit_chore{"id":"ch1"}
+            action "Skip" action=skip_chore{"id":"ch1"}
+          List#l46 item={"view":"c44"}
             rows /view/todayEmpty ×0
-          List#l55
+          List#l55 item={"view":"c53"}
             rows /view/choresEmpty ×0
           Row#r56 align="center"
             Button#b48 action=new_chore{} variant="primary"
@@ -151,35 +146,30 @@ newer data kept: 2
       Column#c91 weight=1
         Column#c90
           Text#t66 text="### Coming up"
-          List#l67
+          List#l67 item={"view":"r64"}
             rows /view/evNext ×6
-              Card#k65
-                Row#r64 align="center"
-                  Column#c61 weight=1
-                    Text#t59 text="**Family movie night**"
-                    Text#t60 text="Sat, Dec 12 · 19:00 · Living room" variant="caption"
-                  Button#b63 action=edit_event{"id":"e3"} variant="borderless" @accessibility={"label":"Edit Family movie night"}
-                    Text#bt62 text="Edit"
-              … 5 more rows #ac3ac99d01
-          List#l74
+              Row#r64 align="center"
+                Column#c61 weight=1
+                  Text#t59 text="**Family movie night**"
+                  Text#t60 text="Sat, Dec 12 · 19:00 · Living room" variant="caption"
+              … 5 more rows #47f729e3bd
+            action "Edit" action=edit_event{"id":"e3"}
+          List#l74 item={"view":"c72"}
             rows /view/evEmpty ×0
           Text#t75 text="### On the board"
-          List#l89
+          List#l89 item={"view":"c87"} tap=false
             rows /view/pinned ×2
-              Card#k88
-                Column#c87
-                  Row#r78 align="center"
-                    Text#t76 text="📌 **Pizza night**" weight=1
-                    Badge#g77 text="Plan" tone="muted"
-                  Text#t79 text="Friday is pizza night. Dev is making the dough, Mira …#cd66a70283
-                  Row#r86 align="center"
-                    Text#t80 text="by Asha" variant="caption"
-                    Row#sp85 weight=1
-                    Button#b82 action=pin_note{"id":"n1"} variant="borderless" @accessibility={"label":"Pin or unpin Pizza night"}
-                      Text#bt81 text="Unpin"
-                    Button#b84 action=edit_note{"id":"n1"} variant="borderless" @accessibility={"label":"Edit Pizza night"}
-                      Text#bt83 text="Edit"
-              … 1 more rows #3a27593a3a
+              Column#c87
+                Row#r78 align="center"
+                  Text#t76 text="📌 **Pizza night**" weight=1
+                  Badge#g77 text="Plan" tone="muted"
+                Text#t79 text="Friday is pizza night. Dev is making the dough, Mira …#cd66a70283
+                Row#r86 align="center"
+                  Text#t80 text="by Asha" variant="caption"
+                  Button#b82 action=pin_note{"id":"n1"} variant="borderless" @accessibility={"label":"Pin or unpin Pizza night"}
+                    Text#bt81 text="Unpin"
+              … 1 more rows #1a67116f50
+            action "Edit" action=edit_note{"id":"n1"}
 
 ## screen chores
   Column#root
@@ -205,55 +195,45 @@ newer data kept: 2
       Column#c83 weight=1
         Column#c82
           Text#t38 text="### Due now"
-          List#l39
+          List#l39 item={"view":"c36"}
             rows /view/cDue ×3
-              Card#k37
-                Column#c36
-                  Row#r27 align="start"
-                    Avatar#av19 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
-                    Column#c23 weight=1
-                      Column#c22
-                        Text#t20 text="**Wash up after dinner**"
-                        Text#t21 text=∅ variant="caption"
-                    Column#c26 align="end"
-                      Badge#g25 text=∅ tone=∅
-                      Badge#g24 text="5 pts" tone="accent" score=true
-                  Row#r35 align="center"
-                    Row#sp34 weight=1
-                    Button#b29 action=edit_chore{"id":"ch1"} variant="borderless" @accessibility={"label":"Edit Wash up after dinner"}
-                      Text#bt28 text="Edit"
-                    Button#b31 action=skip_chore{"id":"ch1"} variant="borderless" @accessibility={"label":"Pass Wash up after dinner to the next person"}
-                      Text#bt30 text="Skip"
-                    Button#b33 action=complete_chore{"id":"ch1"} variant="primary" @accessibility={"label":"Mark Wash up after dinner done"}
-                      Text#bt32 text="Done"
-              … 2 more rows #a267bbc2c5
-          List#l44
+              Column#c36
+                Row#r27 align="start"
+                  Avatar#av19 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
+                  Column#c23 weight=1
+                    Column#c22
+                      Text#t20 text="**Wash up after dinner**"
+                      Text#t21 text=∅ variant="caption"
+                  Column#c26 align="end"
+                    Badge#g25 text=∅ tone=∅
+                    Badge#g24 text="5 pts" tone="accent" score=true
+                Row#r35 align="center"
+              … 2 more rows #57f04de5fd
+            primary "Done" action=complete_chore{"id":"ch1"}
+            action "Edit" action=edit_chore{"id":"ch1"}
+            action "Skip" action=skip_chore{"id":"ch1"}
+          List#l44 item={"view":"c42"}
             rows /view/dueEmpty ×0
-          List#l72
+          List#l72 item={"view":"c70"}
             rows /view/choresEmpty ×0
           Text#t45 text="### Coming up"
-          List#l65
+          List#l65 item={"view":"c63"}
             rows /view/cSoon ×6
-              Card#k64
-                Column#c63
-                  Row#r54 align="start"
-                    Avatar#av46 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
-                    Column#c50 weight=1
-                      Column#c49
-                        Text#t47 text="**Take out the bins**"
-                        Text#t48 text=∅ variant="caption"
-                    Column#c53 align="end"
-                      Badge#g52 text=∅ tone=∅
-                      Badge#g51 text="10 pts" tone="accent" score=true
-                  Row#r62 align="center"
-                    Row#sp61 weight=1
-                    Button#b56 action=edit_chore{"id":"ch4"} variant="borderless" @accessibility={"label":"Edit Take out the bins"}
-                      Text#bt55 text="Edit"
-                    Button#b58 action=skip_chore{"id":"ch4"} variant="borderless" @accessibility={"label":"Pass Take out the bins to the next person"}
-                      Text#bt57 text="Skip"
-                    Button#b60 action=complete_chore{"id":"ch4"} variant="primary" @accessibility={"label":"Mark Take out the bins done"}
-                      Text#bt59 text="Done"
-              … 5 more rows #cf1c118f4b
+              Column#c63
+                Row#r54 align="start"
+                  Avatar#av46 name=∅ icon=∅ color=∅ size=44 @accessibility=∅
+                  Column#c50 weight=1
+                    Column#c49
+                      Text#t47 text="**Take out the bins**"
+                      Text#t48 text=∅ variant="caption"
+                  Column#c53 align="end"
+                    Badge#g52 text=∅ tone=∅
+                    Badge#g51 text="10 pts" tone="accent" score=true
+                Row#r62 align="center"
+              … 5 more rows #c5b6fb0e67
+            primary "Done" action=complete_chore{"id":"ch4"}
+            action "Edit" action=edit_chore{"id":"ch4"}
+            action "Skip" action=skip_chore{"id":"ch4"}
       Column#c85 weight=1
         Column#c84
           Text#t73 text="### Points this week"
@@ -286,67 +266,57 @@ newer data kept: 2
         Column#c36
           Calendar#cal10 data=[{"date":"2026-12-13","id":"e1","place":"Riverside Poo…#df4ba499bc dateKey="date" value="" @accessibility={"label":"Family calendar. Pick a day to see its plans."}
           Text#t11 text="Saturday, Mar 14"
-          List#l19
+          List#l19 item={"view":"r17"}
             rows /view/day ×0
-          List#l26
+          List#l26 item={"view":"c24"}
             rows /view/dayEmpty ×1
-              Card#k25
-                Column#c24
-                  Text#t20 text="**Nothing planned**"
-                  Text#t21 text="Pick another day, or add something for this one." variant="caption"
-                  Button#b23 action=show_all_events{} variant="borderless"
-                    Text#bt22 text="Show today"
+              Column#c24
+                Text#t20 text="**Nothing planned**"
+                Text#t21 text="Pick another day, or add something for this one." variant="caption"
+            action "Show today" action=show_all_events{}
           Text#t27 text="### Coming up"
-          List#l35
+          List#l35 item={"view":"r33"}
             rows /view/evNext ×6
-              Card#k34
-                Row#r33 align="center"
-                  Column#c30 weight=1
-                    Text#t28 text="**Family movie night**"
-                    Text#t29 text="Sat, Dec 12 · 19:00 · Living room" variant="caption"
-                  Button#b32 action=edit_event{"id":"e3"} variant="borderless" @accessibility={"label":"Edit Family movie night"}
-                    Text#bt31 text="Edit"
-              … 5 more rows #3442ed6f33
+              Row#r33 align="center"
+                Column#c30 weight=1
+                  Text#t28 text="**Family movie night**"
+                  Text#t29 text="Sat, Dec 12 · 19:00 · Living room" variant="caption"
+              … 5 more rows #cd9ef09ded
+            action "Edit" action=edit_event{"id":"e3"}
       Column#c77 weight=1
         Column#c76
           TextField#qn38 label="Post a quick note" variant="shortText" value="" placeholder="Dinner at 7, who needs a lift?…"
           Button#b40 action=quick_note{} variant="primary"
             Text#bt39 text="Post"
           Text#t54 text="### Pinned"
-          List#l55
+          List#l55 item={"view":"c52"} tap=false
             rows /view/pinned ×2
-              Card#k53
-                Column#c52
-                  Row#r43 align="center"
-                    Text#t41 text="📌 **Pizza night**" weight=1
-                    Badge#g42 text="Plan" tone="muted"
-                  Text#t44 text="Friday is pizza night. Dev is making the dough, Mira …#cd66a70283
-                  Row#r51 align="center"
-                    Text#t45 text="by Asha" variant="caption"
-                    Row#sp50 weight=1
-                    Button#b47 action=pin_note{"id":"n1"} variant="borderless" @accessibility={"label":"Pin or unpin Pizza night"}
-                      Text#bt46 text="Unpin"
-                    Button#b49 action=edit_note{"id":"n1"} variant="borderless" @accessibility={"label":"Edit Pizza night"}
-                      Text#bt48 text="Edit"
-              … 1 more rows #5dc44c9000
+              Column#c52
+                Row#r43 align="center"
+                  Text#t41 text="📌 **Pizza night**" weight=1
+                  Badge#g42 text="Plan" tone="muted"
+                Text#t44 text="Friday is pizza night. Dev is making the dough, Mira …#cd66a70283
+                Row#r51 align="center"
+                  Text#t45 text="by Asha" variant="caption"
+                  Button#b47 action=pin_note{"id":"n1"} variant="borderless" @accessibility={"label":"Pin or unpin Pizza night"}
+                    Text#bt46 text="Unpin"
+              … 1 more rows #a9843e2a2c
+            action "Edit" action=edit_note{"id":"n1"}
           Text#t69 text="### Notes"
-          List#l70
+          List#l70 item={"view":"c67"} tap=false
             rows /view/others ×2
-              Card#k68
-                Column#c67
-                  Row#r58 align="center"
-                    Text#t56 text="**Holiday card list**" weight=1
-                    Badge#g57 text="Reminder" tone="muted"
-                  Text#t59 text="Send cards to the grandparents, Aunt Priya and the ne…#6d34b9c5e2
-                  Row#r66 align="center"
-                    Text#t60 text="by Asha" variant="caption"
-                    Row#sp65 weight=1
-                    Button#b62 action=pin_note{"id":"n3"} variant="borderless" @accessibility={"label":"Pin or unpin Holiday card list"}
-                      Text#bt61 text="Pin"
-                    Button#b64 action=edit_note{"id":"n3"} variant="borderless" @accessibility={"label":"Edit Holiday card list"}
-                      Text#bt63 text="Edit"
-              … 1 more rows #5fe495523b
-          List#l75
+              Column#c67
+                Row#r58 align="center"
+                  Text#t56 text="**Holiday card list**" weight=1
+                  Badge#g57 text="Reminder" tone="muted"
+                Text#t59 text="Send cards to the grandparents, Aunt Priya and the ne…#6d34b9c5e2
+                Row#r66 align="center"
+                  Text#t60 text="by Asha" variant="caption"
+                  Button#b62 action=pin_note{"id":"n3"} variant="borderless" @accessibility={"label":"Pin or unpin Holiday card list"}
+                    Text#bt61 text="Pin"
+              … 1 more rows #c5ffabb37d
+            action "Edit" action=edit_note{"id":"n3"}
+          List#l75 item={"view":"c73"}
             rows /view/notesEmpty ×0
 
 ## screen lists
@@ -371,50 +341,41 @@ newer data kept: 2
           TextField#q9 label="Add to the list" variant="shortText" value="" placeholder="Oat milk, call the plumber…"
           Button#b11 action=add_shop{} variant="primary"
             Text#bt10 text="Add"
-          List#l23
+          List#l23 item={"view":"r21"} tap=false
             rows /view/shop ×8
-              Card#k22
-                Row#r21 align="center"
-                  Column#c20 weight=1
-                    CheckBox#cb16 label="Bananas" value=false
-                    Text#t17 text="6  · Groceries" variant="caption"
-                  Button#b19 action=del_shop{"id":"s2"} variant="borderless" @accessibility={"label":"Remove Bananas"}
-                    Text#bt18 text="✕"
-              … 7 more rows #3be9ba0156
-          List#l28
+              Row#r21 align="center"
+                Column#c20 weight=1
+                  CheckBox#cb16 label="Bananas" value=false
+                  Text#t17 text="6  · Groceries" variant="caption"
+              … 7 more rows #df6eb8fbf3
+            action "✕" action=del_shop{"id":"s2"}
+          List#l28 item={"view":"c26"}
             rows /view/shopEmpty ×0
-          List#l40
+          List#l40 item={"view":"r39"}
             rows /view/shopDoneOn ×1
               Row#r39 align="center"
                 Text#t36 text="### Got it" weight=1
-                Button#b38 action=clear_done{} variant="danger"
-                  Text#bt37 text="Clear got items"
-          List#l35
+            primary "Clear got items" action=clear_done{}
+          List#l35 item={"view":"r33"} tap=false
             rows /view/shopDone ×1
-              Card#k34
-                Row#r33 align="center"
-                  CheckBox#cb29 label="Cherry tomatoes" value=true
-                  Row#sp30 weight=1
-                  Button#b32 action=del_shop{"id":"s4"} variant="borderless" @accessibility={"label":"Remove Cherry tomatoes"}
-                    Text#bt31 text="✕"
+              Row#r33 align="center"
+                CheckBox#cb29 label="Cherry tomatoes" value=true
+            action "✕" action=del_shop{"id":"s4"}
       Column#c57 weight=1
         Column#c56
-          List#l45
+          List#l45 item={"view":"r44"}
             rows /view/lowOn ×1
               Row#r44 align="center"
                 Text#t41 text="### Running low at home" weight=1
-                Button#b43 action=restock_all{} variant="borderless"
-                  Text#bt42 text="Add all"
-          List#l53
+            action "Add all" action=restock_all{}
+          List#l53 item={"view":"r51"}
             rows /view/low ×2
-              Card#k52
-                Row#r51 align="center"
-                  Column#c50 weight=1
-                    Text#t46 text="**Light bulbs (E27)**" weight=1
-                    Text#t47 text="3 left, you like to keep 6" variant="caption"
-                  Button#b49 action=restock_item{"id":"it9"} variant="borderless" @accessibility={"label":"Add Light bulbs (E27) to the shopping list"}
-                    Text#bt48 text="Add to list"
-              … 1 more rows #de3d1233bd
+              Row#r51 align="center"
+                Column#c50 weight=1
+                  Text#t46 text="**Light bulbs (E27)**" weight=1
+                  Text#t47 text="3 left, you like to keep 6" variant="caption"
+              … 1 more rows #30f6fca3ff
+            action "Add to list" action=restock_item{"id":"it9"}
 
 ## screen house
   Column#root
@@ -448,25 +409,23 @@ newer data kept: 2
             List#l25
               rows /view/rmOn ×0
           TextField#search27 label="Search" variant="shortText" value="" placeholder="Name, brand, serial…"
-          List#l39
+          List#l39 item={"view":"r37"}
             rows /view/items ×9
-              Card#k38
-                Row#r37 align="center"
-                  Column#c36 weight=1
-                    Text#t29 text="**55-inch TV**"
-                    Text#t30 text="Living room · Lumina" variant="caption"
-                    Row#r35 align="center"
-                      Badge#g31 text=∅ tone=∅
-                      Text#t32 text="$640.00" variant="caption"
-                  Button#b34 action=open_item{"id":"it4"} variant="borderless" @accessibility={"label":"Open 55-inch TV"}
-                    Text#bt33 text="Open"
-              … 8 more rows #ae693124ce
-          List#l46
+              Row#r37 align="center"
+                Column#c36 weight=1
+                  Text#t29 text="**55-inch TV**"
+                  Text#t30 text="Living room · Lumina" variant="caption"
+                  Row#r35 align="center"
+                    Badge#g31 text=∅ tone=∅
+                    Text#t32 text="$640.00" variant="caption"
+              … 8 more rows #2b9db2b10b
+            action "Open" action=open_item{"id":"it4"}
+          List#l46 item={"view":"c44"}
             rows /view/itemsEmpty ×0
       Column#c60 weight=1
         Column#c59
           Text#t47 text="### Warranties to watch"
-          List#l54
+          List#l54 item={"view":"r52"}
             rows /view/warn ×0
           Button#b56 action=remind_warranty{} variant="borderless"
             Text#bt55 text="Remind me about warranties"
@@ -491,33 +450,28 @@ newer data kept: 2
       Column#c59 weight=1
         Column#c58
           Text#t13 text="### Due now and soon"
-          List#l27
+          List#l27 item={"view":"c25"}
             rows /view/upDue ×0
-          List#l32
+          List#l32 item={"view":"c30"}
             rows /view/upDueEmpty ×1
-              Card#k31
-                Column#c30
-                  Text#t28 text="**Nothing due in the next while** 🔧"
-                  Text#t29 text="Your home is on top of its schedule." variant="caption"
-          List#l54
+              Column#c30
+                Text#t28 text="**Nothing due in the next while** 🔧"
+                Text#t29 text="Your home is on top of its schedule." variant="caption"
+          List#l54 item={"view":"c52"}
             rows /view/upEmpty ×0
           Text#t33 text="### Later"
-          List#l47
+          List#l47 item={"view":"c45"}
             rows /view/upLater ×8
-              Card#k46
-                Column#c45
-                  Row#r42 align="center"
-                    Column#c41 weight=1
-                      Text#t34 text="**Replace the HVAC filter**"
-                      Text#t35 text=∅ variant="caption"
-                    Badge#g36 text=∅ tone=∅
-                  Row#r44 align="center"
-                    Row#sp43 weight=1
-                    Button#b38 action=edit_task{"id":"up1"} variant="borderless" @accessibility={"label":"Edit Replace the HVAC filter"}
-                      Text#bt37 text="Edit"
-                    Button#b40 action=done_task{"id":"up1"} variant="primary" @accessibility={"label":"Mark Replace the HVAC filter done"}
-                      Text#bt39 text="Done"
-              … 7 more rows #49b8fc0262
+              Column#c45
+                Row#r42 align="center"
+                  Column#c41 weight=1
+                    Text#t34 text="**Replace the HVAC filter**"
+                    Text#t35 text=∅ variant="caption"
+                  Badge#g36 text=∅ tone=∅
+                Row#r44 align="center"
+              … 7 more rows #3d504407c7
+            primary "Done" action=done_task{"id":"up1"}
+            action "Edit" action=edit_task{"id":"up1"}
       Column#c61 weight=1
         Column#c60
           Text#t55 text="### History"
@@ -540,18 +494,16 @@ newer data kept: 2
     Row#wide48 stackBelow="medium" align="stretch"
       Column#c44 weight=1
         Column#c43
-          List#l17 score=true
+          List#l17 score=true item={"view":"r15"}
             rows /view/board ×4
-              Card#k16
-                Row#r15 align="center"
-                  Avatar#av8 name="Asha" icon="🦊" color="#0f766e" size=48 @accessibility={"label":"Asha"}
-                  Column#c14 weight=1
-                    Text#t9 text="**Asha**"
-                    Text#t10 text="135 points" variant="caption"
-                  Badge#g11 text="Adult" tone="muted"
-                  Button#b13 action=edit_member{"id":"m1"} variant="borderless" @accessibility={"label":"Edit Asha"}
-                    Text#bt12 text="Edit"
-              … 3 more rows #1f22fcbe98
+              Row#r15 align="center"
+                Avatar#av8 name="Asha" icon="🦊" color="#0f766e" size=48 @accessibility={"label":"Asha"}
+                Column#c14 weight=1
+                  Text#t9 text="**Asha**"
+                  Text#t10 text="135 points" variant="caption"
+                Badge#g11 text="Adult" tone="muted"
+              … 3 more rows #eb0cbc8cb6
+            action "Edit" action=edit_member{"id":"m1"}
           Card#k42
             Plot#plot35 variant="bar" title="Points this week" data=[{"label":"Dev","value":55},{"label":"Mira","value":25…#861ce329fc score=true @accessibility={"label":"Points earned this week by person"}
       Column#c47 weight=1
@@ -562,22 +514,19 @@ newer data kept: 2
               Text#bt30 text="+ Reward"
           ChoicePicker#who19 displayStyle="chips" variant="mutuallyExclusive" label="Spending points" value="m3" options=[{"label":"Asha","value":"m1"},{"label":"Dev","value":…#7ffa92fed5 direction="horizontal" @accessibility={"label":"Who is claiming a reward"}
           Text#t20 text="Mira has 85 points to spend" variant="caption"
-          List#l29
+          List#l29 item={"view":"r27"}
             rows /rewards ×5
-              Card#k28
-                Row#r27 align="center"
-                  Text#t21 text="🎬 **Pick the movie tonight**" weight=1
-                  Badge#g22 text="20 pts" tone="accent"
-                  Button#b26 action=edit_reward{"id":"rw1"} variant="borderless" @accessibility={"label":"Edit reward Pick the movie tonight"}
-                    Text#bt25 text="Edit"
-                  Button#b24 action=claim{"id":"rw1"} variant="primary" @accessibility={"label":"Claim Pick the movie tonight"}
-                    Text#bt23 text="Claim"
-              … 4 more rows #e2d61d45f9
+              Row#r27 align="center"
+                Text#t21 text="🎬 **Pick the movie tonight**" weight=1
+                Badge#g22 text="20 pts" tone="accent"
+              … 4 more rows #f0afc86ae1
+            primary "Claim" action=claim{"id":"rw1"}
+            action "Edit" action=edit_reward{"id":"rw1"}
           Text#t32 text="### Claimed lately"
           List#l34
             rows /view/claims ×1
               Text#t33 text="2026-12-08: Mira claimed Pick the movie tonight (-20)"
-    List#l40
+    List#l40 item={"view":"c38"}
       rows /view/legacyOn ×0
     Text#t41 text="Options like the family name, what a point is worth, …#5a145ed28e variant="caption"
 
@@ -592,29 +541,26 @@ newer data kept: 2
       Column#c27 weight=1
         Column#c26
           Text#t24 text="### Chores today"
-          List#l10
+          List#l10 item={"view":"r8"}
             rows /view/due ×3
-              Card#k9
-                Row#r8 align="center"
-                  Text#t6 text="## Wash up after dinner" weight=1
-                  Text#t7 text=∅
-              … 2 more rows #44953341c5
-          List#l13
+              Row#r8 align="center"
+                Text#t6 text="## Wash up after dinner" weight=1
+                Text#t7 text=∅
+              … 2 more rows #5a299697ec
+          List#l13 item={"view":"t11"}
             rows /view/todayEmpty ×0
           Text#t25 text="### Pinned"
-          List#l19
+          List#l19 item={"view":"t17"}
             rows /view/pinned ×2
-              Card#k18
-                Text#t17 text="### Pizza night\nFriday is pizza night. Dev is making…#528a0c22a7
-              … 1 more rows #2225b6cdfb
+              Text#t17 text="### Pizza night\nFriday is pizza night. Dev is making…#528a0c22a7
+              … 1 more rows #ddae2d1783
       Column#c31 weight=1
         Column#c30
           Text#t28 text="### Coming up"
-          List#l16
+          List#l16 item={"view":"t14"}
             rows /view/evNext ×6
-              Card#k15
-                Text#t14 text="## 19:00 Family movie night"
-              … 5 more rows #41ff692f3a
+              Text#t14 text="## 19:00 Family movie night"
+              … 5 more rows #59e705c05b
           Text#t29 text="### To buy"
           List#l21
             rows /view/shop ×8
@@ -783,7 +729,7 @@ newer data kept: 2
     List#l16
       rows /view/itHasWarranty ×0
     Text#t19 text=∅
-    List#l11
+    List#l11 item={"view":"c10"}
       rows /view/itHasReceipt ×0
     QR#qr17 value=∅ size=170 @accessibility={"label":"QR label for this item"}
     Text#t18 text="Label ****. Print it, stick it on, and Scan finds it again." variant="caption"
@@ -1182,7 +1128,7 @@ use_one args={}
   /ui/c = ∅
   headless ok "Done" #a1bafd137f
 
-## expressions ×232
+## expressions ×223
 {"@call":"add","args":{"a":{"@call":"add",…#1b35b44b94 → 0
 {"@call":"add","args":{"a":{"@call":"max",…#8c355158aa → 5
 {"@call":"add","args":{"a":{"@path":"/ui/w…#a3e4ca2942 → 0
@@ -1290,19 +1236,10 @@ use_one args={}
 {"@call":"formatString","args":{"value":"$…#b1a35c4f2b → " left, you like to keep "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
-{"@call":"formatString","args":{"value":"A…#26e56269ef → "Add  to the shopping list"
-{"@call":"formatString","args":{"value":"Claim ${title}"}} → "Claim "
-{"@call":"formatString","args":{"value":"Edit ${name}"}} → "Edit "
-{"@call":"formatString","args":{"value":"Edit ${title}"}} → "Edit "
-{"@call":"formatString","args":{"value":"E…#9c9f553a65 → "Edit reward "
 {"@call":"formatString","args":{"value":"L…#e66f9a8ffa → "Label ****. Print it, stick it on, and Scan finds it again."
-{"@call":"formatString","args":{"value":"M…#ff47a766f3 → "Mark  done"
 {"@call":"formatString","args":{"value":"Open ${label}"}} → "Open "
-{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
-{"@call":"formatString","args":{"value":"P…#124739bede → "Pass  to the next person"
 {"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "
 {"@call":"formatString","args":{"value":"P…#be6cc7d4ac → "Pin or unpin "
-{"@call":"formatString","args":{"value":"Remove ${name}"}} → "Remove "
 {"@call":"formatString","args":{"value":"c…#9a9ec9f3d7 → "chore-"
 {"@call":"formatString","args":{"value":"c…#34595d6033 → "covered until "
 {"@call":"formatString","args":{"value":"u…#6f5c05503e → "upkeep-"

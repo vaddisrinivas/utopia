@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
       Stat#st_avg label="Avg Balance" value=316.7 caption="$"
     TextField#search label="Search" placeholder="Find cards…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Travel card"
-            Column#r_info weight=1
-              Text#r_title text="**Travel card**"
-              Text#r_meta text="640 $ · 6000 $ · Dec 15" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit card"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2bda1eac88
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Travel card"
+          Column#r_info weight=1
+            Text#r_title text="**Travel card**"
+            Text#r_meta text="640 $ · 6000 $ · Dec 15" variant="caption"
+        … 2 more rows #d5a79ea836
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"bal":640,"due":"2026-12-15","id":"s1","limit":6000,…#8d64d5000c dateKey="due" value=""
 

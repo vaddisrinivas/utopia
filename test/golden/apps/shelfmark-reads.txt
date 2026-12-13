@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Pages read" value=161.3 caption="pp"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Want","value":"W…#8fdb020476
     TextField#search label="Search" placeholder="Find books…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Circe"
-            Column#r_info weight=1
-              Text#r_title text="**Circe**"
-              Text#r_meta text="Madeline Miller · Want · 0 pp" variant="caption"
-            Badge#r_tag text="Want" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit book"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #3307656c4b
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Circe"
+          Column#r_info weight=1
+            Text#r_title text="**Circe**"
+            Text#r_meta text="Madeline Miller · Want · 0 pp" variant="caption"
+          Badge#r_tag text="Want" tone="accent"
+        … 2 more rows #82eafe69ec
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Pages read by Status" data=[{"label":"Reading","value":212},{"label":"Finished","…#ed6c8f17ec
 

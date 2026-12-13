@@ -30,19 +30,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=2 max=3 size=92 label="2 of 3 billable"
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Avatar#r_av name="Report" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Report**"
-              Text#r_meta text="Acme · Dec 3 · 4 h" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9ec9af9339
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Avatar#r_av name="Report" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Report**"
+            Text#r_meta text="Acme · Dec 3 · 4 h" variant="caption"
+        … 2 more rows #05ebb188be
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Sessions by day" data=[{"billable":true,"client":"Acme","date":"2026-12-01",…#a2e0376203 dateKey="date" weeks=12
     Confetti#yay when=false

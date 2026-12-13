@@ -27,18 +27,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Applied","value"…#d3c03e53c2
     TextField#search label="Search" placeholder="Find applications…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Acme"
-            Column#r_info weight=1
-              Text#r_title text="**Acme**"
-              Text#r_meta text="Engineer · Dec 3 · Applied" variant="caption"
-            Badge#r_tag text="Applied" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit application"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a0cef64e2c
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Acme"
+          Column#r_info weight=1
+            Text#r_title text="**Acme**"
+            Text#r_meta text="Engineer · Dec 3 · Applied" variant="caption"
+          Badge#r_tag text="Applied" tone="accent"
+        … 2 more rows #1db227de2c
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Status" data=[{"label":"Interview","value":1},{"label":"Applied","v…#7d386bf214
     Heatmap#heat title="Applications by day" data=[{"applied":"2026-12-01","company":"Nova","id":"s1","r…#09704a9104 dateKey="applied" weeks=12

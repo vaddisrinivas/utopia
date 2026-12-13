@@ -61,18 +61,17 @@ newer data kept: 2
     Tabs#tabs tabs=["Service","Fuel","Charts"]
       tab 0:
         Column#t_svc
-          List#list
+          List#list item={"view":"s_body"} tap=false
             rows /view/services ×2
-              Card#srow
-                Row#s_body align="center"
-                  Column#s_info weight=1
-                    Text#s_title text="**Tyres rotated**"
-                    Text#s_meta text="2026-12-04 · 42400 km · Family car" variant="caption"
-                    Text#s_next text="Next:  42800 km" variant="caption"
-                  Text#s_cost text="40"
-                  Button#s_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit service"}
-                    Icon#s_edit_i name="edit"
-              … 1 more rows #2e8defa8e8
+              Row#s_body align="center"
+                Column#s_info weight=1
+                  Text#s_title text="**Tyres rotated**"
+                  Text#s_meta text="2026-12-04 · 42400 km · Family car" variant="caption"
+                  Text#s_next text="Next:  42800 km" variant="caption"
+                Text#s_cost text="40"
+                Button#s_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit service"}
+                  Icon#s_edit_i name="edit"
+              … 1 more rows #f44518403c
           Text#empty text="" variant="caption"
       tab 1:
         Column#t_fuel
@@ -86,20 +85,19 @@ newer data kept: 2
             Button#fimport action=import_fuel{} variant="borderless"
               Text#fimport_t text="Import from Fuel Log"
             CheckBox#fullonly label="Full tanks only" value=false
-          List#flist
+          List#flist item={"view":"f_body"} tap=false
             rows /view/fills ×2
-              Card#frow
-                Row#f_body align="center"
-                  Column#f_info weight=1
-                    Text#f_title text="**BP Ring Road**"
-                    Text#f_meta text="2026-12-05 · 42380 km · Family car" variant="caption"
-                    Text#f_notes text="Mostly motorway." variant="caption"
-                  Column#f_nums
-                    Text#f_litres text="38.2 L · 61.5"
-                    Text#f_eco text="6.82 L/100km" variant="caption"
-                  Button#f_edit variant="borderless" action=fedit{"id":"f2"} @accessibility={"label":"Edit fill-up"}
-                    Icon#f_edit_i name="edit"
-              … 1 more rows #c12ab35b5a
+              Row#f_body align="center"
+                Column#f_info weight=1
+                  Text#f_title text="**BP Ring Road**"
+                  Text#f_meta text="2026-12-05 · 42380 km · Family car" variant="caption"
+                  Text#f_notes text="Mostly motorway." variant="caption"
+                Column#f_nums
+                  Text#f_litres text="38.2 L · 61.5"
+                  Text#f_eco text="6.82 L/100km" variant="caption"
+                Button#f_edit variant="borderless" action=fedit{"id":"f2"} @accessibility={"label":"Edit fill-up"}
+                  Icon#f_edit_i name="edit"
+              … 1 more rows #68b51140ae
           Text#fempty text="" variant="caption"
       tab 2:
         Column#t_charts
@@ -199,14 +197,13 @@ newer data kept: 2
   Column#root
     Text#title text="## Garage"
     Text#tip text="Vehicles you log for, and how economy is shown." variant="caption"
-    List#vlist
+    List#vlist item={"view":"v_body"} tap=false
       rows /vehicles ×2
-        Card#vrow
-          Row#v_body align="center"
-            Text#v_name text="Family car" weight=1
-            Button#v_del variant="borderless" action=vdel{"id":"v1"} @accessibility={"label":"Remove vehicle"}
-              Icon#v_del_i name="delete"
-        … 1 more rows #bc7639ee5c
+        Row#v_body align="center"
+          Text#v_name text="Family car" weight=1
+          Button#v_del variant="borderless" action=vdel{"id":"v1"} @accessibility={"label":"Remove vehicle"}
+            Icon#v_del_i name="delete"
+        … 1 more rows #f4fd0e9714
     Text#vempty text="" variant="caption"
     TextField#vnew label="New vehicle" placeholder="e.g. Family car" value=""
     Button#vadd action=vadd{}

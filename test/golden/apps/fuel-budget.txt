@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Cost · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Commute","value"…#91e1a92f71
     TextField#search label="Search" placeholder="Find spends…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Errands**"
-              Text#r_meta text="Dec 9 · 25 $ · Errands" variant="caption"
-            Badge#r_tag text="Errands" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit spend"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #de0bdd4e9a
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Errands**"
+            Text#r_meta text="Dec 9 · 25 $ · Errands" variant="caption"
+          Badge#r_tag text="Errands" tone="accent"
+        … 2 more rows #1b3048398d
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Cost by Use" data=[{"label":"Commute","value":48},{"label":"Trip","value…#eeb84843a2
     Heatmap#heat title="Spends by day" data=[{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709 dateKey="date" weeks=12

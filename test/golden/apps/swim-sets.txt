@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Laps · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Free","value":"F…#6551a27a9c
     TextField#search label="Search" placeholder="Find sets…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Kick drills**"
-              Text#r_meta text="Back · 8 laps · Nov 6" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit set"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8b2b8def5e
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Kick drills**"
+            Text#r_meta text="Back · 8 laps · Nov 6" variant="caption"
+        … 2 more rows #56a2f4b58f
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Laps by Stroke" data=[{"label":"Free","value":36},{"label":"Back","value":8}]
 

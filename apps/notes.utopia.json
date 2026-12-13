@@ -116,65 +116,39 @@
       }
      },
      {
-      "id": "of_go_t",
-      "component": "Text",
-      "text": "Bring them in"
-     },
-     {
-      "id": "of_go",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "import_old"
-       }
-      },
-      "child": "of_go_t",
-      "variant": "primary"
-     },
-     {
-      "id": "of_no_t",
-      "component": "Text",
-      "text": "Not now"
-     },
-     {
-      "id": "of_no",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "import_skip"
-       }
-      },
-      "child": "of_no_t",
-      "variant": "borderless"
-     },
-     {
-      "id": "of_btns",
-      "component": "Row",
-      "children": [
-       "of_go",
-       "of_no"
-      ]
-     },
-     {
       "id": "of_c",
       "component": "Column",
       "children": [
-       "of_t",
-       "of_btns"
+       "of_t"
       ]
-     },
-     {
-      "id": "of",
-      "component": "Card",
-      "child": "of_c"
      },
      {
       "id": "offer",
       "component": "List",
       "children": {
-       "componentId": "of",
        "path": "/view/offer"
-      }
+      },
+      "item": {
+       "view": "of_c"
+      },
+      "primary": {
+       "label": "Bring them in",
+       "action": {
+        "event": {
+         "name": "import_old"
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Not now",
+        "action": {
+         "event": {
+          "name": "import_skip"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "nav_home_t",
@@ -435,10 +409,13 @@
       "id": "pinned",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/pinned"
       },
-      "empty": "Pin a note and it waits for you here."
+      "empty": "Pin a note and it waits for you here.",
+      "item": {
+       "view": "r_row"
+      },
+      "tap": false
      },
      {
       "id": "rest_h",
@@ -449,13 +426,16 @@
       "id": "rest",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/rest"
       },
       "empty": "A blank page. Tap + Note, or jot something down above.",
       "scope": {
        "@path": "/view/scope"
-      }
+      },
+      "item": {
+       "view": "r_row"
+      },
+      "tap": false
      },
      {
       "id": "r_dot",
@@ -726,11 +706,6 @@
        "r_open",
        "r_foot"
       ]
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_row"
      },
      {
       "id": "heat",
@@ -1767,10 +1742,13 @@
       "id": "ck_list",
       "component": "List",
       "children": {
-       "componentId": "ck_row",
        "path": "/view/checks"
       },
-      "empty": "Nothing here yet. Add the first item below."
+      "empty": "Nothing here yet. Add the first item below.",
+      "item": {
+       "view": "ck_row"
+      },
+      "tap": false
      },
      {
       "id": "ck_tog_t",
@@ -1941,10 +1919,27 @@
       "id": "vf_list",
       "component": "List",
       "children": {
-       "componentId": "vf_item",
        "path": "/view/images"
       },
-      "empty": "Photos, files and voice notes you add show up here."
+      "empty": "Photos, files and voice notes you add show up here.",
+      "item": {
+       "view": "vf_item"
+      },
+      "actions": [
+       {
+        "label": "Remove",
+        "action": {
+         "event": {
+          "name": "image_del",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "vf_img",
@@ -1958,40 +1953,10 @@
       }
      },
      {
-      "id": "vf_del_t",
-      "component": "Text",
-      "text": "Remove"
-     },
-     {
-      "id": "vf_del",
-      "component": "Button",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Remove the attachment ${text}"
-        }
-       }
-      },
-      "action": {
-       "event": {
-        "name": "image_del",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "child": "vf_del_t",
-      "variant": "borderless"
-     },
-     {
       "id": "vf_item",
       "component": "Column",
       "children": [
-       "vf_img",
-       "vf_del"
+       "vf_img"
       ]
      },
      {
@@ -2865,10 +2830,42 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "tp",
        "path": "/templates"
       },
-      "empty": "No templates yet. Open a note and choose Save as template."
+      "empty": "No templates yet. Open a note and choose Save as template.",
+      "item": {
+       "view": "tp_row"
+      },
+      "primary": {
+       "label": "Use",
+       "action": {
+        "event": {
+         "name": "tpl",
+         "context": {
+          "icon": {
+           "@path": "icon"
+          },
+          "title": {
+           "@path": "title"
+          },
+          "stamp": {
+           "@path": "stamp"
+          },
+          "body": {
+           "@path": "body"
+          },
+          "tags": {
+           "@path": "tags"
+          },
+          "day": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "tp_ic",
@@ -2908,51 +2905,6 @@
       "weight": 1
      },
      {
-      "id": "tp_use_t",
-      "component": "Text",
-      "text": "Use"
-     },
-     {
-      "id": "tp_use",
-      "component": "Button",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Start a note from the ${name} template"
-        }
-       }
-      },
-      "action": {
-       "event": {
-        "name": "tpl",
-        "context": {
-         "icon": {
-          "@path": "icon"
-         },
-         "title": {
-          "@path": "title"
-         },
-         "stamp": {
-          "@path": "stamp"
-         },
-         "body": {
-          "@path": "body"
-         },
-         "tags": {
-          "@path": "tags"
-         },
-         "day": {
-          "@call": "today",
-          "args": {}
-         }
-        }
-       }
-      },
-      "child": "tp_use_t",
-      "variant": "primary"
-     },
-     {
       "id": "tp_del_g",
       "component": "Glyph",
       "name": "mdi:delete-outline",
@@ -2989,14 +2941,8 @@
       "children": [
        "tp_ic",
        "tp_info",
-       "tp_use",
        "tp_del"
       ]
-     },
-     {
-      "id": "tp",
-      "component": "Card",
-      "child": "tp_row"
      },
      {
       "id": "root",
@@ -3096,10 +3042,13 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "g",
        "path": "/view/tagrows"
       },
-      "empty": "No tags yet."
+      "empty": "No tags yet.",
+      "item": {
+       "view": "g_row"
+      },
+      "tap": false
      },
      {
       "id": "g_n",
@@ -3150,11 +3099,6 @@
        "g_n",
        "g_del"
       ]
-     },
-     {
-      "id": "g",
-      "component": "Card",
-      "child": "g_row"
      },
      {
       "id": "root",
@@ -3331,10 +3275,26 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "tr",
        "path": "/view/trashq"
       },
-      "empty": "The Trash is empty. Notes you delete wait here until you empty it."
+      "empty": "The Trash is empty. Notes you delete wait here until you empty it.",
+      "item": {
+       "view": "tr_row"
+      },
+      "primary": {
+       "label": "Restore",
+       "action": {
+        "event": {
+         "name": "restore",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "tr_t",
@@ -3403,35 +3363,6 @@
       "weight": 1
      },
      {
-      "id": "tr_rest_t",
-      "component": "Text",
-      "text": "Restore"
-     },
-     {
-      "id": "tr_rest",
-      "component": "Button",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Restore ${title}"
-        }
-       }
-      },
-      "action": {
-       "event": {
-        "name": "restore",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "child": "tr_rest_t",
-      "variant": "primary"
-     },
-     {
       "id": "tr_del_g",
       "component": "Glyph",
       "name": "mdi:delete-forever-outline",
@@ -3467,14 +3398,8 @@
       "align": "center",
       "children": [
        "tr_info",
-       "tr_rest",
        "tr_del"
       ]
-     },
-     {
-      "id": "tr",
-      "component": "Card",
-      "child": "tr_row"
      },
      {
       "id": "root",
@@ -3783,10 +3708,13 @@
       "id": "blist",
       "component": "List",
       "children": {
-       "componentId": "bk",
        "path": "/view/books"
       },
-      "empty": "No books here yet. Tap + Book, or Find one online."
+      "empty": "No books here yet. Tap + Book, or Find one online.",
+      "item": {
+       "view": "bk_open"
+      },
+      "tap": false
      },
      {
       "id": "bk_cover",
@@ -3921,11 +3849,6 @@
       "variant": "borderless"
      },
      {
-      "id": "bk",
-      "component": "Card",
-      "child": "bk_open"
-     },
-     {
       "id": "q_h",
       "component": "Text",
       "text": "### Highlights and thoughts"
@@ -3988,10 +3911,13 @@
       "id": "qlist",
       "component": "List",
       "children": {
-       "componentId": "qt",
        "path": "/view/quotes"
       },
-      "empty": "Save the lines that stay with you. Tap Add a highlight."
+      "empty": "Save the lines that stay with you. Tap Add a highlight.",
+      "item": {
+       "view": "qt_c"
+      },
+      "tap": false
      },
      {
       "id": "qt_n",
@@ -4180,11 +4106,6 @@
        "qt_info",
        "qt_btns"
       ]
-     },
-     {
-      "id": "qt",
-      "component": "Card",
-      "child": "qt_c"
      },
      {
       "id": "rc_h",
@@ -4861,10 +4782,13 @@
       "id": "v_notes",
       "component": "List",
       "children": {
-       "componentId": "vn",
        "path": "/view/bnotes"
       },
-      "empty": "No highlights for this book yet."
+      "empty": "No highlights for this book yet.",
+      "item": {
+       "view": "vn"
+      },
+      "tap": false
      },
      {
       "id": "vn_t",
@@ -5560,10 +5484,43 @@
       "id": "found",
       "component": "List",
       "children": {
-       "componentId": "f_row",
        "path": "/ui/found/docs"
       },
-      "empty": "Results show here."
+      "empty": "Results show here.",
+      "item": {
+       "view": "f_body"
+      },
+      "primary": {
+       "label": "Add",
+       "action": {
+        "event": {
+         "name": "add_found",
+         "context": {
+          "title": {
+           "@path": "title"
+          },
+          "author": {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "author_name"
+            },
+            "sep": ", "
+           }
+          },
+          "pages": {
+           "@path": "number_of_pages_median"
+          },
+          "cover": {
+           "@call": "formatString",
+           "args": {
+            "value": "https://covers.openlibrary.org/b/id/${cover_i}-M.jpg"
+           }
+          }
+         }
+        }
+       }
+      }
      },
      {
       "id": "f_cover",
@@ -5613,65 +5570,13 @@
       "weight": 1
      },
      {
-      "id": "f_add_t",
-      "component": "Text",
-      "text": "Add"
-     },
-     {
-      "id": "f_add",
-      "component": "Button",
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Add ${title} to Want to read"
-        }
-       }
-      },
-      "action": {
-       "event": {
-        "name": "add_found",
-        "context": {
-         "title": {
-          "@path": "title"
-         },
-         "author": {
-          "@call": "join",
-          "args": {
-           "list": {
-            "@path": "author_name"
-           },
-           "sep": ", "
-          }
-         },
-         "pages": {
-          "@path": "number_of_pages_median"
-         },
-         "cover": {
-          "@call": "formatString",
-          "args": {
-           "value": "https://covers.openlibrary.org/b/id/${cover_i}-M.jpg"
-          }
-         }
-        }
-       }
-      },
-      "child": "f_add_t"
-     },
-     {
       "id": "f_body",
       "component": "Row",
       "align": "center",
       "children": [
        "f_cover",
-       "f_info",
-       "f_add"
+       "f_info"
       ]
-     },
-     {
-      "id": "f_row",
-      "component": "Card",
-      "child": "f_body"
      },
      {
       "id": "root",

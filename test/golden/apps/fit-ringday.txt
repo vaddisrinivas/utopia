@@ -29,19 +29,17 @@ newer data kept: 2
     Ring#progress value=2 max=4 size=92 label="2 of 4 closed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Move","value":"M…#4f56a25980
     TextField#search label="Search" placeholder="Find goals…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**12 stand hours**"
-              Text#r_meta text="Stand · 12 units" variant="caption"
-            Badge#r_tag text="Stand" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit goal"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #caefdde45e
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**12 stand hours**"
+            Text#r_meta text="Stand · 12 units" variant="caption"
+          Badge#r_tag text="Stand" tone="accent"
+        … 3 more rows #662f0733db
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Target by Type" data=[{"label":"Move","value":700},{"label":"Exercise","val…#7bacde861f
     Confetti#yay when=false

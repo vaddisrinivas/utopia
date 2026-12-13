@@ -26,19 +26,17 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     Ring#progress value=1 max=4 size=92 label="1 of 4 done"
     TextField#search label="Search" placeholder="Find steps…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Photograph damage"
-            Column#r_info weight=1
-              Text#r_title text="**Photograph damage**"
-              Text#r_meta text="Dec 3" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit step"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #552c1e4a1f
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Photograph damage"
+          Column#r_info weight=1
+            Text#r_title text="**Photograph damage**"
+            Text#r_meta text="Dec 3" variant="caption"
+        … 3 more rows #92bd005e70
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"done":true,"due":"2026-12-03","id":"s1","step":"Pho…#400d05ee5a dateKey="due" value=""
     Confetti#yay when=false

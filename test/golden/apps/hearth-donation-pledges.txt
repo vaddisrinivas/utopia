@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_week label="This week" value=800 caption="$"
     Chart#trend variant="columns" title="Pledged · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find pledges…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Ben"
-            Column#r_info weight=1
-              Text#r_title text="**Ben**"
-              Text#r_meta text="Nov 10 · 500 $ · 0 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pledge"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #73d377dc9e
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Ben"
+          Column#r_info weight=1
+            Text#r_title text="**Ben**"
+            Text#r_meta text="Nov 10 · 500 $ · 0 $" variant="caption"
+        … 2 more rows #7a0a87cc3b
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Pledges by day" data=[{"date":"2026-11-01","donor":"Sam","id":"s1","paid":2…#1d4f7e067c dateKey="date" weeks=12
 

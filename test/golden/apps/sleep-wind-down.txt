@@ -169,7 +169,7 @@ newer data kept: 2
       Text#steps_t text="### Tonight's routine" weight=1
       Button#b_reset action=reset_steps{} variant="borderless" @accessibility={"label":"Reset the checklist"}
         Text#b_reset_t text="Reset"
-    List#steps
+    List#steps item={"view":"step"} tap=false
       rows /steps ×6
         Row#step align="center"
           Button#step_tog variant="borderless" action=toggle{"done":true,"id":"w1"} @accessibility={"label":"Mark step done or not done"}
@@ -361,7 +361,7 @@ newer data kept: 2
     Button#nd_add action=nap_add{} variant="primary"
       Text#nd_add_t text="Add nap"
     Text#nl_h text="### Recent naps"
-    List#nlist
+    List#nlist item={"view":"nrow"} tap=false
       rows /view/naps ×2
         Row#nrow align="center"
           Column#nrow_c weight=1

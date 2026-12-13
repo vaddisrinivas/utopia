@@ -23,18 +23,16 @@ newer data kept: 2
       Stat#st_count label="Meals" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mon","value":"Mo…#9f77228b02
     TextField#search label="Search" placeholder="Find meals…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Oats"
-            Column#r_info weight=1
-              Text#r_title text="**Oats**"
-              Text#r_meta text="Mon · Breakfast" variant="caption"
-            Badge#r_tag text="Mon" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit meal"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #24a9931f58
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Oats"
+          Column#r_info weight=1
+            Text#r_title text="**Oats**"
+            Text#r_meta text="Mon · Breakfast" variant="caption"
+          Badge#r_tag text="Mon" tone="accent"
+        … 2 more rows #70ccbf5c99
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Day" data=[{"label":"Mon","value":1},{"label":"Tue","value":1},{…#60b080742b
 

@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Balance · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Cash","value":"C…#55f33b538a
     TextField#search label="Search" placeholder="Find accounts…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Checking**"
-              Text#r_meta text="3200 $ · Cash · Dec 1" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit account"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #65dcb5ff30
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Checking**"
+            Text#r_meta text="3200 $ · Cash · Dec 1" variant="caption"
+        … 2 more rows #121ceac6d2
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Balance by Kind" data=[{"label":"Cash","value":3200},{"label":"Invest","valu…#f0620422f5
 

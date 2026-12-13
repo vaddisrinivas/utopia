@@ -30,19 +30,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Progress#progress value=0 max=3 label="0 of 3 paid"
     TextField#search label="Search" placeholder="Find bookings…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Marco"
-            Column#r_info weight=1
-              Text#r_title text="**Marco**"
-              Text#r_meta text="Dec 31 · 6 h" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit booking"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #37afa3f0b5
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Marco"
+          Column#r_info weight=1
+            Text#r_title text="**Marco**"
+            Text#r_meta text="Dec 31 · 6 h" variant="caption"
+        … 2 more rows #7b47c3c994
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 favourite"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Gouache","value"…#91e00de7cf
     TextField#search label="Search" placeholder="Find mixs…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Dusk teal**"
-              Text#r_meta text="Gouache" variant="caption"
-            Badge#r_tag text="Gouache" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit mix"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #da034a9292
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Dusk teal**"
+            Text#r_meta text="Gouache" variant="caption"
+          Badge#r_tag text="Gouache" tone="accent"
+        … 2 more rows #1a4ab775c9
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Medium" data=[{"label":"Gouache","value":1},{"label":"Acrylic","val…#0b96c63aaf
     Confetti#yay when=false

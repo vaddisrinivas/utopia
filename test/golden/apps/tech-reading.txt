@@ -26,19 +26,17 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 read"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"AI","value":"AI"…#ad1923b989
     TextField#search label="Search" placeholder="Find articles…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Attention paper recap"
-            Column#r_info weight=1
-              Text#r_title text="**Attention paper recap**"
-              Text#r_meta text="AI" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit article"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #4a9f943748
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Attention paper recap"
+          Column#r_info weight=1
+            Text#r_title text="**Attention paper recap**"
+            Text#r_meta text="AI" variant="caption"
+        … 2 more rows #6fda999930
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Topic" data=[{"label":"AI","value":1},{"label":"Web","value":1},{"…#ebd2c0aabf
 

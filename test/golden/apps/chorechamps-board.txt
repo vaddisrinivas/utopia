@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Points" value=1.7 caption="pts"
     Ring#progress value=1 max=3 size=92 label="1 of 3 done"
     TextField#search label="Search" placeholder="Find chores…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Feed the cat**"
-              Text#r_meta text="Leo · 2 pts" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit chore"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ebc5e38043
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Feed the cat**"
+            Text#r_meta text="Leo · 2 pts" variant="caption"
+        … 2 more rows #884ca4c42f
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Confetti#yay when=false
 

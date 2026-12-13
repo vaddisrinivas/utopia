@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=1 max=4 size=92 label="1 of 4 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spring","value":…#997d80b5dd
     TextField#search label="Search" placeholder="Find tasks…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s4","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Check AC"
-            Column#r_info weight=1
-              Text#r_title text="**Check AC**"
-              Text#r_meta text="Spring" variant="caption"
-            Badge#r_tag text="Spring" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit task"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #c73257d5af
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s4","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Check AC"
+          Column#r_info weight=1
+            Text#r_title text="**Check AC**"
+            Text#r_meta text="Spring" variant="caption"
+          Badge#r_tag text="Spring" tone="accent"
+        … 3 more rows #c7bf5e29d6
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Season" data=[{"label":"Fall","value":2},{"label":"Winter","value":…#4a4760f64f
     Confetti#yay when=false

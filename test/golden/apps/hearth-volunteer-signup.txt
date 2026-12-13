@@ -30,19 +30,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=1 max=3 size=92 label="1 of 3 filled"
     TextField#search label="Search" placeholder="Find slots…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Toy sort"
-            Column#r_info weight=1
-              Text#r_title text="**Toy sort**"
-              Text#r_meta text="Dec 18 · 8" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit slot"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #7ba90e6aa2
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Toy sort"
+          Column#r_info weight=1
+            Text#r_title text="**Toy sort**"
+            Text#r_meta text="Dec 18 · 8" variant="caption"
+        … 2 more rows #386db61e71
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Slots by day" data=[{"date":"2026-12-12","filled":false,"id":"s1","slot":…#5c0a1399f6 dateKey="date" weeks=12
     Confetti#yay when=false

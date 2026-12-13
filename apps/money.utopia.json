@@ -25,9 +25,12 @@
       "id": "setup",
       "component": "List",
       "children": {
-       "componentId": "setup_card",
        "path": "/view/show/setup"
-      }
+      },
+      "item": {
+       "view": "setup_col"
+      },
+      "tap": false
      },
      {
       "id": "nv",
@@ -531,10 +534,27 @@
       "id": "bills_list",
       "component": "List",
       "children": {
-       "componentId": "ub",
        "path": "/view/upnext"
       },
-      "empty": "Every bill is paid for this month. Add rent, a phone plan or a subscription under Bills and Money reminds you before it is due."
+      "empty": "Every bill is paid for this month. Add rent, a phone plan or a subscription under Bills and Money reminds you before it is due.",
+      "item": {
+       "view": "ub"
+      },
+      "actions": [
+       {
+        "label": "Pay",
+        "action": {
+         "event": {
+          "name": "pay",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "ub",
@@ -542,8 +562,7 @@
       "align": "center",
       "children": [
        "ub_info",
-       "ub_tag",
-       "ub_pay"
+       "ub_tag"
       ]
      },
      {
@@ -735,30 +754,6 @@
       }
      },
      {
-      "id": "ub_pay",
-      "component": "Button",
-      "@accessibility": {
-       "label": "Mark this bill paid and log it"
-      },
-      "action": {
-       "event": {
-        "name": "pay",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "child": "ub_pay_t",
-      "variant": "borderless"
-     },
-     {
-      "id": "ub_pay_t",
-      "component": "Text",
-      "text": "Pay"
-     },
-     {
       "id": "goals_card",
       "component": "Card",
       "child": "goals_col"
@@ -812,10 +807,12 @@
       "id": "goals_list",
       "component": "List",
       "children": {
-       "componentId": "gl",
        "path": "/view/goals_plan"
       },
-      "empty": "Save toward something: add a goal with a target and a date, and Money works out what to put aside each month."
+      "empty": "Save toward something: add a goal with a target and a date, and Money works out what to put aside each month.",
+      "item": {
+       "view": "gl"
+      }
      },
      {
       "id": "gl",
@@ -888,10 +885,12 @@
       "id": "house_list",
       "component": "List",
       "children": {
-       "componentId": "hw",
        "path": "/view/bywho"
       },
-      "empty": "Nobody has spent yet this month."
+      "empty": "Nobody has spent yet this month.",
+      "item": {
+       "view": "hw"
+      }
      },
      {
       "id": "hw",
@@ -934,11 +933,6 @@
       "component": "Text",
       "text": "Totals for everyone you budget with. Tag each purchase with who paid.",
       "variant": "caption"
-     },
-     {
-      "id": "setup_card",
-      "component": "Card",
-      "child": "setup_col"
      },
      {
       "id": "setup_col",
@@ -1131,10 +1125,12 @@
       "id": "recent",
       "component": "List",
       "children": {
-       "componentId": "rr",
        "path": "/view/latest"
       },
-      "empty": "Nothing spent yet. Tap + Spend, or open Spend and Import a bank statement file."
+      "empty": "Nothing spent yet. Tap + Spend, or open Spend and Import a bank statement file.",
+      "item": {
+       "view": "rr"
+      }
      },
      {
       "id": "rr",
@@ -2816,15 +2812,13 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/recent"
       },
-      "empty": "Nothing here. Tap + Spend to log a purchase, or Import a bank statement. If you expected rows, clear the search or tap All."
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
+      "empty": "Nothing here. Tap + Spend to log a purchase, or Import a bank statement. If you expected rows, clear the search or tap All.",
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "r_body",
@@ -3484,15 +3478,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "bg",
        "path": "/view/budgets_roll"
       },
-      "empty": "No categories yet. Pick a starter below, or tap Plan to add your own."
-     },
-     {
-      "id": "bg",
-      "component": "Card",
-      "child": "bg_col"
+      "empty": "No categories yet. Pick a starter below, or tap Plan to add your own.",
+      "item": {
+       "view": "bg_col"
+      }
      },
      {
       "id": "bg_col",
@@ -4258,15 +4249,28 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/bills"
       },
-      "empty": "No bills yet. Tap + Bill to add rent, a phone plan or a subscription. Money reminds you a few days before it is due, and can log it for you on its day."
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
+      "empty": "No bills yet. Tap + Bill to add rent, a phone plan or a subscription. Money reminds you a few days before it is due, and can log it for you on its day.",
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Pay",
+        "action": {
+         "event": {
+          "name": "pay",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "r_body",
@@ -4275,7 +4279,6 @@
       "children": [
        "r_info",
        "r_tag",
-       "r_pay",
        "r_edit"
       ]
      },
@@ -4552,30 +4555,6 @@
         }
        }
       }
-     },
-     {
-      "id": "r_pay",
-      "component": "Button",
-      "@accessibility": {
-       "label": "Pay this bill"
-      },
-      "action": {
-       "event": {
-        "name": "pay",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "child": "r_pay_t",
-      "variant": "borderless"
-     },
-     {
-      "id": "r_pay_t",
-      "component": "Text",
-      "text": "Pay"
      },
      {
       "id": "r_edit",
@@ -4900,15 +4879,28 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/goals_plan"
       },
-      "empty": "No goals yet. Tap + Goal: a name, a target and an optional date. Money says what to put aside each month."
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_col"
+      "empty": "No goals yet. Tap + Goal: a name, a target and an optional date. Money says what to put aside each month.",
+      "item": {
+       "view": "r_col"
+      },
+      "actions": [
+       {
+        "label": "+ Add",
+        "action": {
+         "event": {
+          "name": "add_money",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "r_col",
@@ -4924,7 +4916,6 @@
       "align": "center",
       "children": [
        "r_info",
-       "r_add",
        "r_edit"
       ]
      },
@@ -4984,30 +4975,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "r_add",
-      "component": "Button",
-      "@accessibility": {
-       "label": "Add money to this goal"
-      },
-      "action": {
-       "event": {
-        "name": "add_money",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "child": "r_add_t",
-      "variant": "borderless"
-     },
-     {
-      "id": "r_add_t",
-      "component": "Text",
-      "text": "+ Add"
      },
      {
       "id": "r_edit",
@@ -5404,15 +5371,28 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/accounts"
       },
-      "empty": "No accounts yet. Add a bank account, a card or a loan by hand to see your net worth. Money never connects to a bank."
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_col"
+      "empty": "No accounts yet. Add a bank account, a card or a loan by hand to see your net worth. Money never connects to a bank.",
+      "item": {
+       "view": "r_col"
+      },
+      "actions": [
+       {
+        "label": "Reconcile",
+        "action": {
+         "event": {
+          "name": "reconcile",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "r_col",
@@ -5544,8 +5524,7 @@
       "component": "Row",
       "align": "center",
       "children": [
-       "r_bal",
-       "r_rec"
+       "r_bal"
       ]
      },
      {
@@ -5562,30 +5541,6 @@
       },
       "variant": "number",
       "weight": 1
-     },
-     {
-      "id": "r_rec",
-      "component": "Button",
-      "@accessibility": {
-       "label": "Reconcile this account"
-      },
-      "action": {
-       "event": {
-        "name": "reconcile",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "child": "r_rec_t",
-      "variant": "borderless"
-     },
-     {
-      "id": "r_rec_t",
-      "component": "Text",
-      "text": "Reconcile"
      }
     ]
    }
@@ -5998,10 +5953,12 @@
       "id": "c7_list",
       "component": "List",
       "children": {
-       "componentId": "tp",
        "path": "/view/rep/top"
       },
-      "empty": "No spending in this period."
+      "empty": "No spending in this period.",
+      "item": {
+       "view": "tp"
+      }
      },
      {
       "id": "tp",
@@ -6267,10 +6224,13 @@
       "id": "people",
       "component": "List",
       "children": {
-       "componentId": "pp",
        "path": "/people"
       },
-      "empty": "Nobody yet. Add the people you budget with."
+      "empty": "Nobody yet. Add the people you budget with.",
+      "item": {
+       "view": "pp"
+      },
+      "tap": false
      },
      {
       "id": "pp",
@@ -6398,10 +6358,13 @@
       "id": "rates",
       "component": "List",
       "children": {
-       "componentId": "rt",
        "path": "/rates"
       },
-      "empty": "No rates yet."
+      "empty": "No rates yet.",
+      "item": {
+       "view": "rt"
+      },
+      "tap": false
      },
      {
       "id": "rt",
@@ -6921,9 +6884,30 @@
       "id": "fresh_l",
       "component": "List",
       "children": {
-       "componentId": "fresh_ask",
        "path": "/view/show/sure"
-      }
+      },
+      "item": {
+       "view": "fresh_ask"
+      },
+      "primary": {
+       "label": "Yes, clear it",
+       "action": {
+        "event": {
+         "name": "fresh_go"
+        }
+       },
+       "danger": true
+      },
+      "actions": [
+       {
+        "label": "Keep it",
+        "action": {
+         "event": {
+          "name": "fresh_no"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "fresh_h",
@@ -6956,47 +6940,13 @@
       "id": "fresh_ask",
       "component": "Column",
       "children": [
-       "fresh_q",
-       "fresh_yes",
-       "fresh_no"
+       "fresh_q"
       ]
      },
      {
       "id": "fresh_q",
       "component": "Text",
       "text": "**Clear everything listed above?** This can't be undone from here (the app's History keeps a copy)."
-     },
-     {
-      "id": "fresh_yes",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "fresh_go"
-       }
-      },
-      "child": "fresh_yes_t",
-      "variant": "danger"
-     },
-     {
-      "id": "fresh_yes_t",
-      "component": "Text",
-      "text": "Yes, clear it"
-     },
-     {
-      "id": "fresh_no",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "fresh_no"
-       }
-      },
-      "child": "fresh_no_t",
-      "variant": "borderless"
-     },
-     {
-      "id": "fresh_no_t",
-      "component": "Text",
-      "text": "Keep it"
      },
      {
       "id": "about",
@@ -7654,14 +7604,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/budgets"
-      }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "r_body",
@@ -8635,9 +8583,12 @@
       "id": "saved",
       "component": "List",
       "children": {
-       "componentId": "p",
        "path": "/presets"
-      }
+      },
+      "item": {
+       "view": "p"
+      },
+      "tap": false
      },
      {
       "id": "p",
@@ -8873,14 +8824,11 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/view/imp/show"
+      },
+      "item": {
+       "view": "r_body"
       }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
      },
      {
       "id": "r_body",
@@ -9086,14 +9034,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "r",
        "path": "/rules"
-      }
-     },
-     {
-      "id": "r",
-      "component": "Card",
-      "child": "r_body"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "tap": false
      },
      {
       "id": "r_body",

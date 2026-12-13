@@ -29,18 +29,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#00267a6b74
     TextField#search label="Search" placeholder="Find ideas…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Comedy night**"
-              Text#r_meta text="Show · 60 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit idea"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #571043a347
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Comedy night**"
+            Text#r_meta text="Show · 60 $" variant="caption"
+        … 2 more rows #5aac74c8c9
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Cost by Type" data=[{"label":"Food","value":45},{"label":"Show","value":6…#081a83c561
 

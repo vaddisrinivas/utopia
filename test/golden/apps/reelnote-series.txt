@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Season" value=2.7
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Watching","value…#c348928a06
     TextField#search label="Search" placeholder="Find seriess…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Severance**"
-              Text#r_meta text="2 · 1 · Paused" variant="caption"
-            Badge#r_tag text="Paused" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit series"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #fe6f772917
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Severance**"
+            Text#r_meta text="2 · 1 · Paused" variant="caption"
+          Badge#r_tag text="Paused" tone="accent"
+        … 2 more rows #928866d97f
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Season by Status" data=[{"label":"Watching","value":3},{"label":"Paused","val…#782f1340f8
 

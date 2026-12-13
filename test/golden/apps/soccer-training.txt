@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Duration · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Passing","value"…#afe0082069
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Cone dribbling**"
-              Text#r_meta text="Nov 10 · 30 min · Dribbling" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8d6135099d
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Cone dribbling**"
+            Text#r_meta text="Nov 10 · 30 min · Dribbling" variant="caption"
+        … 2 more rows #dd1bd05fe4
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Duration by Type" data=[{"label":"Passing","value":45},{"label":"Match","valu…#94879810d4
 

@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Price" value=1400 caption="$"
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find quotes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Budget Haul"
-            Column#r_info weight=1
-              Text#r_title text="**Budget Haul**"
-              Text#r_meta text="1100 $ · Dec 29 · 3 /5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit quote"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6edf0c1ea3
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Budget Haul"
+          Column#r_info weight=1
+            Text#r_title text="**Budget Haul**"
+            Text#r_meta text="1100 $ · Dec 29 · 3 /5" variant="caption"
+        … 2 more rows #49d869350c
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Quotes by day" data=[{"company":"Swift Movers","date":"2026-12-28","id":"s…#bbc164bd83 dateKey="date" weeks=12
 

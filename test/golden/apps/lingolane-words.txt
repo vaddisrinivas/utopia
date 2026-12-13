@@ -46,22 +46,21 @@ newer data kept: 2
       Button#g_all action=all_groups{} variant="borderless" @accessibility={"label":"Show every language"}
         Text#g_all_t text="All"
     TextField#search label="Search" placeholder="Find words…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×7
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url="" description="Picture for Feierabend"
-            Column#r_info weight=1
-              Text#r_title text="**Feierabend**"
-              Text#r_meta text="end of the work day" variant="caption"
-              Row#r_tags align="center"
-                Badge#r_group text="German" tone="accent"
-                Badge#r_level text="Level 3 · next Dec 11" tone="muted"
-            Button#r_say variant="borderless" action=say{"text":"Feierabend"} @accessibility={"label":"Read Feierabend aloud"}
-              Glyph#r_say_i name="mdi:volume-high" size=20
-            Button#r_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit word"}
-              Glyph#r_edit_i name="mdi:pencil-outline" size=20
-        … 6 more rows #3f52070891
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url="" description="Picture for Feierabend"
+          Column#r_info weight=1
+            Text#r_title text="**Feierabend**"
+            Text#r_meta text="end of the work day" variant="caption"
+            Row#r_tags align="center"
+              Badge#r_group text="German" tone="accent"
+              Badge#r_level text="Level 3 · next Dec 11" tone="muted"
+          Button#r_say variant="borderless" action=say{"text":"Feierabend"} @accessibility={"label":"Read Feierabend aloud"}
+            Glyph#r_say_i name="mdi:volume-high" size=20
+          Button#r_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit word"}
+            Glyph#r_edit_i name="mdi:pencil-outline" size=20
+        … 6 more rows #5af1500119
     Text#empty text="" variant="caption"
     Column#charts
       Chart#ch_trend variant="columns" title="Reviews · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d

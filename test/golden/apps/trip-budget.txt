@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Cost · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Transport","valu…#ef835f2ddf
     TextField#search label="Search" placeholder="Find expenses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Museum tickets**"
-              Text#r_meta text="Activities · 60 $ · Dec 27" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit expense"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #67ea5e5425
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Museum tickets**"
+            Text#r_meta text="Activities · 60 $ · Dec 27" variant="caption"
+        … 2 more rows #1f20afee4c
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Cost by Category" data=[{"label":"Transport","value":620},{"label":"Stay","va…#e9fab504d7
 

@@ -45,25 +45,23 @@ newer data kept: 2
             Stat#st_score label="Scored" value=2
           Progress#accuracy value=1 max=2 label="Accuracy 50% (1/2 scored)"
           Text#action_title text="## Needs attention"
-          List#overdue_list
+          List#overdue_list item={"view":"r_body"}
             rows /view/overdue ×0
           Text#overdue_empty text="No overdue results."
-          List#due_list
+          List#due_list item={"view":"r_body"}
             rows /view/dueSoon ×0
           Text#due_empty text="No picks due in the next 3 days."
           TextField#search label="Search player or team" placeholder="e.g. Dan or Packers" value=""
-          List#list
+          List#list item={"view":"r_body"}
             rows /view/list ×6
-              Card#pick_row
-                Row#r_body align="center"
-                  Column#r_info weight=1
-                    Text#r_title text="**Omar Patel** picked **Eagles**"
-                    Text#r_meta text="Week 13"
-                    Text#r_date text="Game: 2026-12-01"
-                  Text#r_status text="✅ Correct"
-                  Button#r_edit variant="borderless" action=edit{"gameDate":"2026-12-01","id":"p4","player":"O…#95ac36e32e
-                    Text#r_edit_t text="Edit"
-              … 5 more rows #1133bbccee
+              Row#r_body align="center"
+                Column#r_info weight=1
+                  Text#r_title text="**Omar Patel** picked **Eagles**"
+                  Text#r_meta text="Week 13"
+                  Text#r_date text="Game: 2026-12-01"
+                Text#r_status text="✅ Correct"
+              … 5 more rows #3ef651d458
+            action "Edit" action=edit{"gameDate":"2026-12-01","id":"p4","player":"O…#95ac36e32e
           Text#empty text=""
       tab 1:
         Column#week_col
@@ -71,18 +69,16 @@ newer data kept: 2
           Row#week_stats
             Stat#week_total label="Week picks" value=3
             Stat#week_pending label="Open results" value=3
-          List#week_list
+          List#week_list item={"view":"r_body"}
             rows /view/selectedWeekList ×3
-              Card#pick_row
-                Row#r_body align="center"
-                  Column#r_info weight=1
-                    Text#r_title text="**Dan Kim** picked **Packers**"
-                    Text#r_meta text="Week 14"
-                    Text#r_date text="Game: 2026-12-07"
-                  Text#r_status text="Pending"
-                  Button#r_edit variant="borderless" action=edit{"gameDate":"2026-12-07","id":"p1","player":"D…#bf6e6fbe9f
-                    Text#r_edit_t text="Edit"
-              … 2 more rows #6ba0471b96
+              Row#r_body align="center"
+                Column#r_info weight=1
+                  Text#r_title text="**Dan Kim** picked **Packers**"
+                  Text#r_meta text="Week 14"
+                  Text#r_date text="Game: 2026-12-07"
+                Text#r_status text="Pending"
+              … 2 more rows #371c907ee5
+            action "Edit" action=edit{"gameDate":"2026-12-07","id":"p1","player":"D…#bf6e6fbe9f
           Text#week_empty text=""
       tab 2:
         Column#standings_col
@@ -90,13 +86,12 @@ newer data kept: 2
             Stat#st_correct label="Correct" value=1
             Stat#st_accuracy label="Accuracy" value="50%"
           Chart#standings_chart title="Points by player" data=[{"label":"Omar Patel","value":1},{"label":"Dan Kim","…#da94df1e96 labelKey="label" valueKey="value"
-          List#standings_list
+          List#standings_list item={"view":"standing_body"}
             rows /view/standings ×4
-              Card#standing_row
-                Row#standing_body align="center"
-                  Text#standing_name weight=1 text="**Omar Patel**"
-                  Text#standing_points text="1 pts"
-              … 3 more rows #9c648190ee
+              Row#standing_body align="center"
+                Text#standing_name weight=1 text="**Omar Patel**"
+                Text#standing_points text="1 pts"
+              … 3 more rows #87a1075cf0
           Chart#teams_chart title="Teams picked" data=[{"label":"Packers","value":1},{"label":"Chiefs","valu…#373837ab02 labelKey="label" valueKey="value"
 
 ## screen add

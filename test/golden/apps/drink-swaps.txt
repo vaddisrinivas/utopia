@@ -27,18 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Times" value=4 caption="times"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Soda","value":"S…#bcea9ec644
     TextField#search label="Search" placeholder="Find swaps…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Herbal tea**"
-              Text#r_meta text="Sweet coffee · 3 times" variant="caption"
-            Button#r_inc action=bump{"id":"s2","v":3}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit swap"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #eeb2a838bd
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Herbal tea**"
+            Text#r_meta text="Sweet coffee · 3 times" variant="caption"
+        … 2 more rows #93344e5ffc
+      primary "+1" action=bump{"id":"s2","v":3}
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Times by Instead of" data=[{"label":"Soda","value":5},{"label":"Sweet coffee","v…#913650a9bc
 

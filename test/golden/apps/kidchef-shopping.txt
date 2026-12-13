@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Quantity" value=2.7
     Ring#progress value=1 max=3 size=92 label="1 of 3 got it"
     TextField#search label="Search" placeholder="Find ingredients…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Bananas**"
-              Text#r_meta text="Banana pancakes · 3" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit ingredient"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #719bc12e7f
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Bananas**"
+            Text#r_meta text="Banana pancakes · 3" variant="caption"
+        … 2 more rows #51c8c2d736
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Confetti#yay when=false
 

@@ -3891,9 +3891,45 @@
       "id": "bal_list",
       "component": "List",
       "children": {
-       "componentId": "m_row",
        "path": "/members"
-      }
+      },
+      "item": {
+       "view": "m_row"
+      },
+      "actions": [
+       {
+        "label": "Nudge",
+        "action": {
+         "event": {
+          "name": "nudge",
+          "context": {
+           "name": {
+            "@path": "value"
+           },
+           "net": {
+            "@call": "sum",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/splits"
+               },
+               "where": {
+                "person": {
+                 "@path": "value"
+                }
+               }
+              }
+             },
+             "field": "net"
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "m_row",
@@ -3901,8 +3937,7 @@
       "children": [
        "m_av",
        "m_name",
-       "m_badge",
-       "m_nudge"
+       "m_badge"
       ],
       "align": "center"
      },
@@ -4020,49 +4055,6 @@
       }
      },
      {
-      "id": "m_nudge",
-      "component": "Button",
-      "child": "m_nudge_t",
-      "action": {
-       "event": {
-        "name": "nudge",
-        "context": {
-         "name": {
-          "@path": "value"
-         },
-         "net": {
-          "@call": "sum",
-          "args": {
-           "list": {
-            "@call": "filter",
-            "args": {
-             "list": {
-              "@path": "/splits"
-             },
-             "where": {
-              "person": {
-               "@path": "value"
-              }
-             }
-            }
-           },
-           "field": "net"
-          }
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Send a reminder"
-      }
-     },
-     {
-      "id": "m_nudge_t",
-      "component": "Text",
-      "text": "Nudge"
-     },
-     {
       "id": "bal_note",
       "component": "Text",
       "text": "Plus: the group owes them. Minus: they owe the group. Paid shares and payments both count.",
@@ -4147,14 +4139,26 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "r_body"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "edit",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "r_body",
@@ -4363,8 +4367,7 @@
       "component": "Row",
       "children": [
        "r_cat",
-       "r_split",
-       "r_edit"
+       "r_split"
       ],
       "align": "center"
      },
@@ -4472,30 +4475,6 @@
       },
       "variant": "caption",
       "weight": 1
-     },
-     {
-      "id": "r_edit",
-      "component": "Button",
-      "child": "r_edit_t",
-      "action": {
-       "event": {
-        "name": "edit",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Edit expense"
-      }
-     },
-     {
-      "id": "r_edit_t",
-      "component": "Text",
-      "text": "Edit"
      },
      {
       "id": "empty",
@@ -5103,9 +5082,12 @@
       "id": "sh_list",
       "component": "List",
       "children": {
-       "componentId": "sh_row",
        "path": "/draft/shares"
-      }
+      },
+      "item": {
+       "view": "sh_row"
+      },
+      "tap": false
      },
      {
       "id": "sh_row",
@@ -5286,22 +5268,40 @@
       "id": "plan_list",
       "component": "List",
       "children": {
-       "componentId": "pl_row",
        "path": "/ui/plan"
+      },
+      "item": {
+       "view": "pl_body"
+      },
+      "primary": {
+       "label": "Paid",
+       "action": {
+        "event": {
+         "name": "record",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "from": {
+           "@path": "from"
+          },
+          "to": {
+           "@path": "to"
+          },
+          "amount": {
+           "@path": "amount"
+          }
+         }
+        }
+       }
       }
-     },
-     {
-      "id": "pl_row",
-      "component": "Card",
-      "child": "pl_body"
      },
      {
       "id": "pl_body",
       "component": "Row",
       "children": [
        "pl_text",
-       "pl_amt",
-       "pl_btn"
+       "pl_amt"
       ],
       "align": "center"
      },
@@ -5387,36 +5387,6 @@
       }
      },
      {
-      "id": "pl_btn",
-      "component": "Button",
-      "child": "pl_btn_t",
-      "action": {
-       "event": {
-        "name": "record",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "from": {
-          "@path": "from"
-         },
-         "to": {
-          "@path": "to"
-         },
-         "amount": {
-          "@path": "amount"
-         }
-        }
-       }
-      },
-      "variant": "primary"
-     },
-     {
-      "id": "pl_btn_t",
-      "component": "Text",
-      "text": "Paid"
-     },
-     {
       "id": "plan_empty",
       "component": "Text",
       "text": {
@@ -5460,14 +5430,12 @@
       "id": "pay_list",
       "component": "List",
       "children": {
-       "componentId": "py_row",
        "path": "/view/payments"
-      }
-     },
-     {
-      "id": "py_row",
-      "component": "Card",
-      "child": "py_body"
+      },
+      "item": {
+       "view": "py_body"
+      },
+      "tap": false
      },
      {
       "id": "py_body",
@@ -5906,9 +5874,12 @@
       "id": "mem_list",
       "component": "List",
       "children": {
-       "componentId": "mm_row",
        "path": "/members"
-      }
+      },
+      "item": {
+       "view": "mm_row"
+      },
+      "tap": false
      },
      {
       "id": "mm_row",
@@ -6010,9 +5981,12 @@
       "id": "grp_list",
       "component": "List",
       "children": {
-       "componentId": "gr_row",
        "path": "/groups"
-      }
+      },
+      "item": {
+       "view": "gr_row"
+      },
+      "tap": false
      },
      {
       "id": "gr_row",

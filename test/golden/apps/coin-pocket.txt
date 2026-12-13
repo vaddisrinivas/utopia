@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#bc54e1b71e
     TextField#search label="Search" placeholder="Find expenses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Power bill"
-            Column#r_info weight=1
-              Text#r_title text="**Power bill**"
-              Text#r_meta text="Dec 4 · 72 $ · Bills" variant="caption"
-            Badge#r_tag text="Bills" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit expense"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #54da002c10
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Power bill"
+          Column#r_info weight=1
+            Text#r_title text="**Power bill**"
+            Text#r_meta text="Dec 4 · 72 $ · Bills" variant="caption"
+          Badge#r_tag text="Bills" tone="accent"
+        … 3 more rows #a522c950ac
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Amount by Category" data=[{"label":"Food","value":14},{"label":"Transport","val…#438b4b3f91
     Heatmap#heat title="Expenses by day" data=[{"amount":14,"cat":"Food","date":"2026-12-01","id":"s…#99ce25aced dateKey="date" weeks=12

@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Best weight" value=3 caption="kg"
     Progress#progress value=2 max=3 label="2 of 3 personal best"
     TextField#search label="Search" placeholder="Find fish…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Perch**"
-              Text#r_meta text="1 kg · River mouth" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit fish"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f75cecfad1
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Perch**"
+            Text#r_meta text="1 kg · River mouth" variant="caption"
+        … 2 more rows #bb316d3c24
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
 
 ## screen add

@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 packed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Eyepiece","value…#951ba46804
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="25mm Plossl"
-            Column#r_info weight=1
-              Text#r_title text="**25mm Plossl**"
-              Text#r_meta text="Eyepiece · 60 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit item"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0da62afa1b
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="25mm Plossl"
+          Column#r_info weight=1
+            Text#r_title text="**25mm Plossl**"
+            Text#r_meta text="Eyepiece · 60 $" variant="caption"
+        … 2 more rows #4bbc4b3d5d
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Value by Type" data=[{"label":"Eyepiece","value":60},{"label":"Filter","va…#9711e823f1
 

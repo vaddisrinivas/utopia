@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Weight · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Fair","value":"F…#3d188bebdc
     TextField#search label="Search" placeholder="Find harvests…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Beans"
-            Column#r_info weight=1
-              Text#r_title text="**Beans**"
-              Text#r_meta text="Dec 5 · 0.9 kg · Fair" variant="caption"
-            Badge#r_tag text="Fair" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit harvest"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #086774953f
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Beans"
+          Column#r_info weight=1
+            Text#r_title text="**Beans**"
+            Text#r_meta text="Dec 5 · 0.9 kg · Fair" variant="caption"
+          Badge#r_tag text="Fair" tone="accent"
+        … 2 more rows #c7b7d7e5b6
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Weight by Quality" data=[{"label":"Great","value":1.8},{"label":"Good","value"…#d8d9bdde46
     Heatmap#heat title="Harvests by day" data=[{"date":"2026-12-01","id":"s1","kg":1.8,"name":"Tomat…#f9e1012f60 dateKey="date" weeks=12

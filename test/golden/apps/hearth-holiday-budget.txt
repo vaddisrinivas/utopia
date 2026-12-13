@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Cost · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Gifts","value":"…#a66a50bb47
     TextField#search label="Search" placeholder="Find purchases…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Train tickets"
-            Column#r_info weight=1
-              Text#r_title text="**Train tickets**"
-              Text#r_meta text="Dec 3 · 160 $ · Travel" variant="caption"
-            Badge#r_tag text="Travel" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit purchase"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ef303836ae
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Train tickets"
+          Column#r_info weight=1
+            Text#r_title text="**Train tickets**"
+            Text#r_meta text="Dec 3 · 160 $ · Travel" variant="caption"
+          Badge#r_tag text="Travel" tone="accent"
+        … 2 more rows #752df36f1e
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Cost by Category" data=[{"label":"Gifts","value":220},{"label":"Decor","value…#91f21efab8
     Heatmap#heat title="Purchases by day" data=[{"category":"Gifts","cost":220,"date":"2026-12-01","i…#d00b0a7910 dateKey="date" weeks=12

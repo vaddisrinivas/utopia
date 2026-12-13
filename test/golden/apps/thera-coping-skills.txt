@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Helped · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Breathing","valu…#55cba53547
     TextField#search label="Search" placeholder="Find attempts…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Call mum**"
-              Text#r_meta text="Dec 6 · Call a friend · 9 /10" variant="caption"
-            Badge#r_tag text="Call a friend" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit attempt"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #32256acc74
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Call mum**"
+            Text#r_meta text="Dec 6 · Call a friend · 9 /10" variant="caption"
+          Badge#r_tag text="Call a friend" tone="accent"
+        … 3 more rows #1294e42c49
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Helped by Type" data=[{"label":"Breathing","value":6},{"label":"Grounding",…#5a1f970e9e
     Heatmap#heat title="Attempts by day" data=[{"date":"2026-12-01","helped":6,"id":"s1","name":"Box…#e6ed278567 dateKey="date" weeks=12

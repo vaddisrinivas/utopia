@@ -28,18 +28,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Body","value":"B…#7f910a68de
     TextField#search label="Search" placeholder="Find goals…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Lights out by 11**"
-              Text#r_meta text="Rest · Nov 20" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit goal"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c9c36d1e5a
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Lights out by 11**"
+            Text#r_meta text="Rest · Nov 20" variant="caption"
+        … 2 more rows #f07656381d
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Area" data=[{"label":"Body","value":1},{"label":"Social","value":…#2ea887da14
 

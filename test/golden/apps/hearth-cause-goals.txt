@@ -25,19 +25,16 @@ newer data kept: 2
       Stat#st_total label="Total Given" value=300 caption="$"
       Stat#st_avg label="Avg Given" value=100 caption="$"
     TextField#search label="Search" placeholder="Find causes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Animal rescue"
-            Column#r_info weight=1
-              Text#r_title text="**Animal rescue**"
-              Text#r_meta text="100 $ · 6 h" variant="caption"
-            Button#r_inc action=bump{"id":"s2","v":100}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit cause"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c3d164de80
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Animal rescue"
+          Column#r_info weight=1
+            Text#r_title text="**Animal rescue**"
+            Text#r_meta text="100 $ · 6 h" variant="caption"
+        … 2 more rows #fd04c6b97d
+      primary "+1" action=bump{"id":"s2","v":100}
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
 
 ## screen add

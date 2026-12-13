@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Climb","value":"…#dc8f24677d
     TextField#search label="Search" placeholder="Find segments…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Bridge sprint"
-            Column#r_info weight=1
-              Text#r_title text="**Bridge sprint**"
-              Text#r_meta text="38 s · Sprint · Dec 5" variant="caption"
-            Badge#r_tag text="Sprint" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit segment"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #fc33d73009
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Bridge sprint"
+          Column#r_info weight=1
+            Text#r_title text="**Bridge sprint**"
+            Text#r_meta text="38 s · Sprint · Dec 5" variant="caption"
+          Badge#r_tag text="Sprint" tone="accent"
+        … 2 more rows #da4469ac1b
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Best time by Type" data=[{"label":"Climb","value":412},{"label":"Sprint","valu…#4ce5cc8c37
     Heatmap#heat title="Segments by day" data=[{"date":"2026-12-03","id":"s1","kind":"Climb","name":…#e9883fd4a3 dateKey="date" weeks=12

@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=2 max=4 size=92 label="2 of 4 packed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mum","value":"Mu…#9e266887da
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Birth plan"
-            Column#r_info weight=1
-              Text#r_title text="**Birth plan**"
-              Text#r_meta text="Documents" variant="caption"
-            Badge#r_tag text="Documents" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit item"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #88691f6d7e
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Birth plan"
+          Column#r_info weight=1
+            Text#r_title text="**Birth plan**"
+            Text#r_meta text="Documents" variant="caption"
+          Badge#r_tag text="Documents" tone="accent"
+        … 3 more rows #bceaf13bf6
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By For" data=[{"label":"Documents","value":1},{"label":"Baby","valu…#83d323b012
     Confetti#yay when=false

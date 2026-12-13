@@ -27,17 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Plus ones" value=1
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Yes","value":"Ye…#16d08d6d05
     TextField#search label="Search" placeholder="Find guests…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Lena"
-            Column#r_info weight=1
-              Text#r_title text="**Lena**"
-              Text#r_meta text="Waiting · 0 · " variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit guest"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #0f322c2a33
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Lena"
+          Column#r_info weight=1
+            Text#r_title text="**Lena**"
+            Text#r_meta text="Waiting · 0 · " variant="caption"
+        … 3 more rows #48a4659940
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Chart#chart title="Plus ones by RSVP" data=[{"label":"Yes","value":4},{"label":"Maybe","value":0}…#52a9ffe379
 

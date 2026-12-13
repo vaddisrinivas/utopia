@@ -47,7 +47,8 @@ function node(w: Walk, id: unknown, scope: Scope, chain: readonly string[], pad:
   for (const [k, v] of Object.entries(def)) {
     if (SKIP.has(k)) continue;
     if (REFS.includes(k)) kids.push(() => (k !== "child" && w.out.push(`${inner}${k}:`), node(w, v, scope, next, k === "child" ? inner : `${inner}  `)));
-    else if (k === "children") kids.push(() => children(w, v, scope, next, inner));
+    else if (k === "children") kids.push(() => (isObj(def.item) ? collection(w, def, scope, next, inner) : children(w, v, scope, next, inner)));
+    else if (isObj(def.item) && (k === "primary" || k === "actions" || k === "bulk")) continue; // a collection's actions run in an item's scope: collection() prints them
     else if (k === "tabs" && Array.isArray(v)) {
       props.push(`tabs=${short(v.map((t) => (isObj(t) ? tryEvaluate(t.title, ctx) : t)))}`);
       v.forEach((t, i) => kids.push(() => (w.out.push(`${inner}tab ${i}:`), node(w, isObj(t) ? t.child : undefined, scope, next, `${inner}  `))));
@@ -86,6 +87,25 @@ function children(w: Walk, list: unknown, scope: Scope, chain: readonly string[]
     if (i >= ROWS) (rest ??= []).push(...w.out.splice(at)); // the rest are hashed, not printed
   }
   if (rest) w.out.push(`${pad}  … ${n - ROWS} more rows #${hash(rest.join("\n"))}`);
+}
+
+/** A collection (ADR 0040): its items as the renderer shows them (`item.view` per item, or its fields), then its actions as the first item would send them. */
+function collection(w: Walk, def: ComponentDef, scope: Scope, chain: readonly string[], pad: string) {
+  const item = def.item as JsonObject, path = String((def.children as JsonObject | undefined)?.path ?? "");
+  if (typeof item.view === "string") children(w, { componentId: item.view, path }, scope, chain, pad);
+  const base = resolvePath(path, scope.base), items = base ? getAt(w.data, base) : undefined, n = Array.isArray(items) ? Math.min(items.length, MAX_ROWS) : 0;
+  if (typeof item.view !== "string") {
+    w.out.push(`${pad}rows ${path} ×${n}`);
+    const shown = (i: number) => Object.entries(item).map(([k, f]) => `${k}=${short((Array.isArray(f) ? f : [f]).map((x) => getAt(w.data, [...base!, String(i), String(isObj(x) ? x.field : x)])))}`).join(" ");
+    if (n) w.out.push(`${pad}  item ${shown(0)}`);
+    if (n > ROWS) w.out.push(`${pad}  … ${n - ROWS} more rows #${hash(Array.from({ length: n - ROWS }, (_, i) => shown(i + ROWS)).join("\n"))}`);
+  }
+  const acts = [...(isObj(def.primary) ? [["primary", def.primary]] : []), ...(Array.isArray(def.actions) ? def.actions.map((a) => ["action", a]) : []), ...(Array.isArray(def.bulk) ? def.bulk.map((a) => ["bulk", a]) : [])] as [string, JsonObject][];
+  for (const [kind, a] of acts) {
+    if (!n && kind !== "bulk") continue; // an empty list has no item to act on, as before: its rows' buttons never rendered
+    const row: Scope = n && kind !== "bulk" ? { base: [...base!, "0"], index: 0, parent: scope } : scope, ctx: EvalContext = { data: w.data, scope: row, functions: utopiaCatalogSpec.functions, locale: "en-US" };
+    w.out.push(`${pad}${kind} ${short(tryEvaluate(a.label, ctx))} action=${action(w, a.action, ctx)}`);
+  }
 }
 
 /** One screen as it opens on `data`. The only place that reads a surface's components (swap point for a new processor). */

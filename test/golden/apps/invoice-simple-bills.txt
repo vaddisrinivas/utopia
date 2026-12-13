@@ -57,17 +57,15 @@ newer data kept: 2
               Text#i_new_t text="+ Invoice"
           ChoicePicker#i_filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Unpaid","value":…#78f60bcabe
           TextField#i_search label="Search" value="" placeholder="Client, number, status…"
-          List#i_list
+          List#i_list item={"view":"i_body"}
             rows /view/list ×5
-              Card#i_row
-                Row#i_body align="center"
-                  Column#i_info weight=1
-                    Text#i_title text="**Kite Labs**"
-                    Text#i_meta text="Estimate #1043 · €3,808.00 · due Dec 19" variant="caption"
-                  Badge#i_badge text="Estimate" tone="muted"
-                  Button#i_open variant="borderless" action=openInv{"id":"i5"} @accessibility={"label":"Open invoice"}
-                    Text#i_open_t text="Open"
-              … 4 more rows #db0cd767c6
+              Row#i_body align="center"
+                Column#i_info weight=1
+                  Text#i_title text="**Kite Labs**"
+                  Text#i_meta text="Estimate #1043 · €3,808.00 · due Dec 19" variant="caption"
+                Badge#i_badge text="Estimate" tone="muted"
+              … 4 more rows #75099773e8
+            action "Open" action=openInv{"id":"i5"}
           Text#i_empty text="" variant="caption"
       tab 1:
         Column#tab_time
@@ -97,33 +95,29 @@ newer data kept: 2
               Text#t_new_t text="+ Entry"
           ChoicePicker#t_filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Unbilled","value…#556a90b4b8
           TextField#t_search label="Search" value="" placeholder="Task, client, project…"
-          List#t_list
+          List#t_list item={"view":"t_body"}
             rows /view/time ×11
-              Card#t_row
-                Row#t_body align="center"
-                  Column#t_info weight=1
-                    Text#t_title text="**Logo revisions**"
-                    Text#t_meta text="Bloom Studio · Bloom rebrand · Mon Dec 7 · unbilled" variant="caption"
-                  Text#t_hrs text="**1.25 h**"
-                  Button#t_edit variant="borderless" action=editEntry{"id":"e11"} @accessibility={"label":"Edit entry"}
-                    Text#t_edit_t text="Edit"
-              … 10 more rows #9152812ce7
+              Row#t_body align="center"
+                Column#t_info weight=1
+                  Text#t_title text="**Logo revisions**"
+                  Text#t_meta text="Bloom Studio · Bloom rebrand · Mon Dec 7 · unbilled" variant="caption"
+                Text#t_hrs text="**1.25 h**"
+              … 10 more rows #c238813600
+            action "Edit" action=editEntry{"id":"e11"}
           Text#t_empty text="" variant="caption"
           Row#x_head align="center"
             Text#x_h text="### Expenses" weight=1
             Button#x_new action=newExpense{} variant="borderless"
               Text#x_new_t text="+ Expense"
-          List#x_list
+          List#x_list item={"view":"x_body"}
             rows /view/costs ×2
-              Card#x_row
-                Row#x_body align="center"
-                  Column#x_info weight=1
-                    Text#x_title text="**Stock photos**"
-                    Text#x_meta text="Northwind · Dec 2 · billable" variant="caption"
-                  Text#x_amt text="**$49.00**"
-                  Button#x_edit variant="borderless" action=editExpense{"id":"x1"} @accessibility={"label":"Edit expense"}
-                    Text#x_edit_t text="Edit"
-              … 1 more rows #32ecb6e2d1
+              Row#x_body align="center"
+                Column#x_info weight=1
+                  Text#x_title text="**Stock photos**"
+                  Text#x_meta text="Northwind · Dec 2 · billable" variant="caption"
+                Text#x_amt text="**$49.00**"
+              … 1 more rows #68922a42d5
+            action "Edit" action=editExpense{"id":"x1"}
           Text#x_empty text="" variant="caption"
       tab 2:
         Column#tab_cli
@@ -131,34 +125,30 @@ newer data kept: 2
             Text#c_h text="### Clients" weight=1
             Button#c_new action=newClient{} variant="borderless"
               Text#c_new_t text="+ Client"
-          List#c_list
+          List#c_list item={"view":"c_body"}
             rows /clients ×4
-              Card#c_row
-                Row#c_body align="center"
-                  Column#c_info weight=1
-                    Text#c_title text="**Northwind**"
-                    Text#c_meta text="northwind@example.com · USD · $95.00/h" variant="caption"
-                    Text#c_owes text="Owes $1,128.60 · 6.25 h unbilled" variant="caption"
-                  Button#c_edit variant="borderless" action=editClient{"id":"c1"} @accessibility={"label":"Edit client"}
-                    Text#c_edit_t text="Edit"
-              … 3 more rows #c0dc34f6dd
+              Row#c_body align="center"
+                Column#c_info weight=1
+                  Text#c_title text="**Northwind**"
+                  Text#c_meta text="northwind@example.com · USD · $95.00/h" variant="caption"
+                  Text#c_owes text="Owes $1,128.60 · 6.25 h unbilled" variant="caption"
+              … 3 more rows #348e220912
+            action "Edit" action=editClient{"id":"c1"}
           Text#c_empty text="" variant="caption"
           Row#p_head align="center"
             Text#p_h text="### Projects & budgets" weight=1
             Button#p_new action=newProject{} variant="borderless"
               Text#p_new_t text="+ Project"
-          List#p_list
+          List#p_list item={"view":"p_col"}
             rows /projects ×3
-              Card#p_row
-                Column#p_col
-                  Row#p_top align="center"
-                    Column#p_info weight=1
-                      Text#p_title text="**Northwind website**"
-                      Text#p_meta text="Northwind · 95/h · hours budget" variant="caption"
-                    Button#p_edit variant="borderless" action=editProject{"id":"p1"} @accessibility={"label":"Edit project"}
-                      Text#p_edit_t text="Edit"
-                  Progress#p_bar value=16.5 max=40 label="16.5 of 40 h used"
-              … 2 more rows #69fc657042
+              Column#p_col
+                Row#p_top align="center"
+                  Column#p_info weight=1
+                    Text#p_title text="**Northwind website**"
+                    Text#p_meta text="Northwind · 95/h · hours budget" variant="caption"
+                Progress#p_bar value=16.5 max=40 label="16.5 of 40 h used"
+              … 2 more rows #1d9a9b34ad
+            action "Edit" action=editProject{"id":"p1"}
           Text#p_empty text="" variant="caption"
       tab 3:
         Column#tab_rep
@@ -200,7 +190,7 @@ newer data kept: 2
     ChoicePicker#v_cur label="Currency" displayStyle="chips" variant="mutuallyExclusive" value="USD" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#643ee95536
     TextField#v_tax label="Tax %" value=0 variant="number"
     Text#v_items_h text="### Items"
-    List#v_lines
+    List#v_lines item={"view":"v_ln_row"} tap=false
       rows /view/inv/lines ×0
     Text#v_l_empty text="No items yet. Add one below or bill tracked time." variant="caption"
     Card#v_add_card
@@ -221,16 +211,16 @@ newer data kept: 2
         Text#v_bill_txt text="Pick a client to see their unbilled time and expenses." variant="caption"
         Button#v_bill_all action=billAll{}
           Text#v_bill_all_t text="Add all unbilled time"
-        List#v_tlist
+        List#v_tlist item={"view":"v_te"}
           rows /view/inv/time ×0
         Text#v_cost_txt text="No billable expenses waiting." variant="caption"
-        List#v_clist
+        List#v_clist item={"view":"v_ce"}
           rows /view/inv/costs ×0
     Card#v_bh_card
       Column#v_bh_col
         Text#v_bh_h text="### Unbilled time from Billable Hours"
         Text#v_bh_hint text="Add entries here, then tick them invoiced in Billable Hours." variant="caption"
-        List#v_bh_list
+        List#v_bh_list item={"view":"v_bh_row"} tap=false
           rows /view/bh ×8
             Row#v_bh_row align="center"
               Column#v_bh_info weight=1

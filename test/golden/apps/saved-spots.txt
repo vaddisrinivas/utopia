@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 starred"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Food","value":"F…#53c800729e
     TextField#search label="Search" placeholder="Find spots…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Corner bakery**"
-              Text#r_meta text="Food · Old Town" variant="caption"
-            Badge#r_tag text="Food" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit spot"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #17d2144c31
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Corner bakery**"
+            Text#r_meta text="Food · Old Town" variant="caption"
+          Badge#r_tag text="Food" tone="accent"
+        … 2 more rows #303e071935
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Food","value":1},{"label":"Park","value":1}…#e2d1776a08
     Confetti#yay when=false

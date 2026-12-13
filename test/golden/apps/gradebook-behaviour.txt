@@ -27,18 +27,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Positive","value…#96c43059a3
     TextField#search label="Search" placeholder="Find notes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Cleo Dang"
-            Column#r_info weight=1
-              Text#r_title text="**Cleo Dang**"
-              Text#r_meta text="Dec 4 · Positive" variant="caption"
-            Badge#r_tag text="Positive" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c0558872b4
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Cleo Dang"
+          Column#r_info weight=1
+            Text#r_title text="**Cleo Dang**"
+            Text#r_meta text="Dec 4 · Positive" variant="caption"
+          Badge#r_tag text="Positive" tone="accent"
+        … 2 more rows #b479d24ce7
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Positive","value":2},{"label":"Concern","value":1}]
     Heatmap#heat title="Notes by day" data=[{"day":"2026-12-01","detail":"Helped a classmate","id…#d8bac69f9d dateKey="day" weeks=12

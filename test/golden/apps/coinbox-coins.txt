@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Year" value=1942.7
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Good","value":"G…#35e27be31a
     TextField#search label="Search" placeholder="Find coins…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Dime"
-            Column#r_info weight=1
-              Text#r_title text="**Dime**"
-              Text#r_meta text="1964 · Good · 2 $" variant="caption"
-            Badge#r_tag text="Good" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit coin"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8e370ce718
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Dime"
+          Column#r_info weight=1
+            Text#r_title text="**Dime**"
+            Text#r_meta text="1964 · Good · 2 $" variant="caption"
+          Badge#r_tag text="Good" tone="accent"
+        … 2 more rows #efffd8e447
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Year by Grade" data=[{"label":"Fine","value":1943},{"label":"Very fine","v…#ef01e75a0e
 

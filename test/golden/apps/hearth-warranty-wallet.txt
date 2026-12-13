@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Price" value=563 caption="$"
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find warranties…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Vacuum"
-            Column#r_info weight=1
-              Text#r_title text="**Vacuum**"
-              Text#r_meta text="Best Value · Mar 1 · 240 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit warranty"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #61bccc488a
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Vacuum"
+          Column#r_info weight=1
+            Text#r_title text="**Vacuum**"
+            Text#r_meta text="Best Value · Mar 1 · 240 $" variant="caption"
+        … 2 more rows #19875103a4
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Warranties by day" data=[{"ends":"2027-08-14","id":"s1","price":799,"product":…#6ae0a87deb dateKey="ends" weeks=12
 

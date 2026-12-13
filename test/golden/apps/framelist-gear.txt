@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 packed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Body","value":"B…#baadefb8a2
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="50mm lens"
-            Column#r_info weight=1
-              Text#r_title text="**50mm lens**"
-              Text#r_meta text="Lens" variant="caption"
-            Badge#r_tag text="Lens" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit item"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #4a66fbf1f6
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="50mm lens"
+          Column#r_info weight=1
+            Text#r_title text="**50mm lens**"
+            Text#r_meta text="Lens" variant="caption"
+          Badge#r_tag text="Lens" tone="accent"
+        … 2 more rows #b230f98cc6
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Power","value":1},{"label":"Lens","value":1…#2df7d3858d
     Confetti#yay when=false

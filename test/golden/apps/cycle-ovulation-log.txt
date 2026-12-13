@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Basal temp · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Negative","value…#cd5e4e91f2
     TextField#search label="Search" placeholder="Find readings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Cycle day 15**"
-              Text#r_meta text="Dec 4 · 36.8 C · Peak" variant="caption"
-            Badge#r_tag text="Peak" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #7320e590d5
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Cycle day 15**"
+            Text#r_meta text="Dec 4 · 36.8 C · Peak" variant="caption"
+          Badge#r_tag text="Peak" tone="accent"
+        … 2 more rows #e8942fb1d5
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Basal temp by Test" data=[{"label":"Negative","value":36.4},{"label":"Rising","…#2c98ad461a
     Heatmap#heat title="Readings by day" data=[{"date":"2026-12-01","id":"s1","name":"Cycle day 12",…#dd64955712 dateKey="date" weeks=12

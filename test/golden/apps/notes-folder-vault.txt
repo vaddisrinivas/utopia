@@ -23,17 +23,15 @@ newer data kept: 2
       Stat#st_count label="Notes" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Personal","value…#8403c50bd2
     TextField#search label="Search" placeholder="Find notes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**App idea**"
-              Text#r_meta text="Ideas" variant="caption"
-            Badge#r_tag text="Ideas" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #45405d1230
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**App idea**"
+            Text#r_meta text="Ideas" variant="caption"
+          Badge#r_tag text="Ideas" tone="accent"
+        … 2 more rows #604b6133ee
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Folder" data=[{"label":"Personal","value":1},{"label":"Work","value…#96c14acab6
 

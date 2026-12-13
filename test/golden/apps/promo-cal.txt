@@ -25,17 +25,15 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Seasonal","value…#06c478d07d
     TextField#search label="Search" placeholder="Find sales…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Flash 24h**"
-              Text#r_meta text="Dec 9 · Gadget shop · Flash" variant="caption"
-            Badge#r_tag text="Flash" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit sale"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #67147db0ed
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Flash 24h**"
+            Text#r_meta text="Dec 9 · Gadget shop · Flash" variant="caption"
+          Badge#r_tag text="Flash" tone="accent"
+        … 2 more rows #6aab669dc9
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Clearance","value":1},{"label":"Seasonal","…#dcccb19fb8
     Calendar#cal data=[{"id":"s1","kind":"Clearance","name":"Winter clearanc…#52796c73db dateKey="when" value=""

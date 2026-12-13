@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Light","value":"…#d6cd495d28
     TextField#search label="Search" placeholder="Find days…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Porto"
-            Column#r_info weight=1
-              Text#r_title text="**Porto**"
-              Text#r_meta text="Dec 16 · 14 C · Warm" variant="caption"
-            Badge#r_tag text="Warm" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit day"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #e4613a6b75
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Porto"
+          Column#r_info weight=1
+            Text#r_title text="**Porto**"
+            Text#r_meta text="Dec 16 · 14 C · Warm" variant="caption"
+          Badge#r_tag text="Warm" tone="accent"
+        … 2 more rows #f738fb398e
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="High by Wear" data=[{"label":"Layers","value":18},{"label":"Rain gear","v…#b13eb7102f
     Heatmap#heat title="Days by day" data=[{"day":"2026-12-14","id":"s1","place":"Lisbon","temp"…#2771d7a78f dateKey="day" weeks=12

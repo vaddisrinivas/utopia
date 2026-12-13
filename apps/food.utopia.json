@@ -304,90 +304,10 @@
       "weight": 1
      },
      {
-      "id": "tm_cook_t",
-      "component": "Text",
-      "text": "Cook"
-     },
-     {
-      "id": "tm_cook",
-      "component": "Button",
-      "child": "tm_cook_t",
-      "action": {
-       "event": {
-        "name": "cook_meal",
-        "context": {
-         "id": {
-          "@path": "recipe"
-         },
-         "servings": {
-          "@path": "servings"
-         }
-        }
-       }
-      },
-      "variant": "primary",
-      "animate": {
-       "opacity": 1
-      },
-      "from": {
-       "opacity": 0
-      },
-      "visible": {
-       "@call": "not",
-       "args": {
-        "value": {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "recipe"
-          }
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "tm_log_t",
-      "component": "Text",
-      "text": "Log"
-     },
-     {
-      "id": "tm_log",
-      "component": "Button",
-      "child": "tm_log_t",
-      "action": {
-       "event": {
-        "name": "log_meal",
-        "context": {
-         "slot": {
-          "@path": "slot"
-         },
-         "name": {
-          "@path": "name"
-         },
-         "kcal": {
-          "@path": "kcal"
-         },
-         "protein": {
-          "@path": "protein"
-         },
-         "carbs": {
-          "@path": "carbs"
-         },
-         "fat": {
-          "@path": "fat"
-         }
-        }
-       }
-      }
-     },
-     {
       "id": "tm_row",
       "component": "Row",
       "children": [
-       "tm_i",
-       "tm_cook",
-       "tm_log"
+       "tm_i"
       ],
       "align": "center"
      },
@@ -395,9 +315,57 @@
       "id": "tp_list",
       "component": "List",
       "children": {
-       "componentId": "tm_row",
        "path": "/view/today"
-      }
+      },
+      "item": {
+       "view": "tm_row"
+      },
+      "primary": {
+       "label": "Cook",
+       "action": {
+        "event": {
+         "name": "cook_meal",
+         "context": {
+          "id": {
+           "@path": "recipe"
+          },
+          "servings": {
+           "@path": "servings"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Log",
+        "action": {
+         "event": {
+          "name": "log_meal",
+          "context": {
+           "slot": {
+            "@path": "slot"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "kcal": {
+            "@path": "kcal"
+           },
+           "protein": {
+            "@path": "protein"
+           },
+           "carbs": {
+            "@path": "carbs"
+           },
+           "fat": {
+            "@path": "fat"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "tp_none",
@@ -536,8 +504,10 @@
       "id": "ts_list",
       "component": "List",
       "children": {
-       "componentId": "ts_row",
        "path": "/view/soon"
+      },
+      "item": {
+       "view": "ts_row"
       }
      },
      {
@@ -832,37 +802,6 @@
       "color": "#c8451f"
      },
      {
-      "id": "rr_nm",
-      "component": "Text",
-      "text": {
-       "@path": "name"
-      }
-     },
-     {
-      "id": "rr_open",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "rr_nm",
-      "action": {
-       "event": {
-        "name": "open_recipe",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Open ${name}"
-        }
-       }
-      }
-     },
-     {
       "id": "rr_m",
       "component": "Text",
       "text": {
@@ -891,7 +830,6 @@
       "id": "rr_in",
       "component": "Column",
       "children": [
-       "rr_open",
        "rr_m",
        "rr_t"
       ],
@@ -949,17 +887,32 @@
       "align": "center"
      },
      {
-      "id": "rr",
-      "component": "Card",
-      "child": "rr_row"
-     },
-     {
       "id": "rc_list",
       "component": "List",
       "children": {
-       "componentId": "rr",
        "path": "/view/recipes"
-      }
+      },
+      "item": {
+       "view": "rr_row"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "open_recipe",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "re_f_t",
@@ -1265,34 +1218,10 @@
       "variant": "caption"
      },
      {
-      "id": "pm_name_t",
-      "component": "Text",
-      "text": {
-       "@path": "name"
-      }
-     },
-     {
-      "id": "pm_name",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "pm_name_t",
-      "action": {
-       "event": {
-        "name": "open_meal",
-        "context": {
-         "id": {
-          "@path": "recipe"
-         }
-        }
-       }
-      }
-     },
-     {
       "id": "pm_i",
       "component": "Column",
       "children": [
-       "pm_slot",
-       "pm_name"
+       "pm_slot"
       ],
       "weight": 1
      },
@@ -1431,9 +1360,29 @@
       "id": "pd0_l",
       "component": "List",
       "children": {
-       "componentId": "pm_row",
        "path": "/view/day0"
-      }
+      },
+      "item": {
+       "view": "pm_row"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "open_meal",
+          "context": {
+           "id": {
+            "@path": "recipe"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "pd0_n",
@@ -1560,9 +1509,29 @@
       "id": "pd1_l",
       "component": "List",
       "children": {
-       "componentId": "pm_row",
        "path": "/view/day1"
-      }
+      },
+      "item": {
+       "view": "pm_row"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "open_meal",
+          "context": {
+           "id": {
+            "@path": "recipe"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "pd1_n",
@@ -1689,9 +1658,29 @@
       "id": "pd2_l",
       "component": "List",
       "children": {
-       "componentId": "pm_row",
        "path": "/view/day2"
-      }
+      },
+      "item": {
+       "view": "pm_row"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "open_meal",
+          "context": {
+           "id": {
+            "@path": "recipe"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "pd2_n",
@@ -1818,9 +1807,29 @@
       "id": "pd3_l",
       "component": "List",
       "children": {
-       "componentId": "pm_row",
        "path": "/view/day3"
-      }
+      },
+      "item": {
+       "view": "pm_row"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "open_meal",
+          "context": {
+           "id": {
+            "@path": "recipe"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "pd3_n",
@@ -1947,9 +1956,29 @@
       "id": "pd4_l",
       "component": "List",
       "children": {
-       "componentId": "pm_row",
        "path": "/view/day4"
-      }
+      },
+      "item": {
+       "view": "pm_row"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "open_meal",
+          "context": {
+           "id": {
+            "@path": "recipe"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "pd4_n",
@@ -2076,9 +2105,29 @@
       "id": "pd5_l",
       "component": "List",
       "children": {
-       "componentId": "pm_row",
        "path": "/view/day5"
-      }
+      },
+      "item": {
+       "view": "pm_row"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "open_meal",
+          "context": {
+           "id": {
+            "@path": "recipe"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "pd5_n",
@@ -2205,9 +2254,29 @@
       "id": "pd6_l",
       "component": "List",
       "children": {
-       "componentId": "pm_row",
        "path": "/view/day6"
-      }
+      },
+      "item": {
+       "view": "pm_row"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "open_meal",
+          "context": {
+           "id": {
+            "@path": "recipe"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "pd6_n",
@@ -2705,9 +2774,12 @@
       "id": "sh_list",
       "component": "List",
       "children": {
-       "componentId": "sr_row",
        "path": "/view/shop"
-      }
+      },
+      "item": {
+       "view": "sr_row"
+      },
+      "tap": false
      },
      {
       "id": "sh_e_h",
@@ -2873,32 +2945,6 @@
       "weight": 1
      },
      {
-      "id": "pr_use_t",
-      "component": "Text",
-      "text": "Use 1"
-     },
-     {
-      "id": "pr_use",
-      "component": "Button",
-      "child": "pr_use_t",
-      "action": {
-       "event": {
-        "name": "use_item",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "qty": {
-          "@path": "qty"
-         },
-         "name": {
-          "@path": "name"
-         }
-        }
-       }
-      }
-     },
-     {
       "id": "pr_x_i",
       "component": "Icon",
       "name": "delete"
@@ -2932,7 +2978,6 @@
       "component": "Row",
       "children": [
        "pr_i",
-       "pr_use",
        "pr_x"
       ],
       "align": "center"
@@ -2941,9 +2986,31 @@
       "id": "ph_list",
       "component": "List",
       "children": {
-       "componentId": "pr_row",
        "path": "/view/pantry"
-      }
+      },
+      "item": {
+       "view": "pr_row"
+      },
+      "primary": {
+       "label": "Use 1",
+       "action": {
+        "event": {
+         "name": "use_item",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "qty": {
+           "@path": "qty"
+          },
+          "name": {
+           "@path": "name"
+          }
+         }
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "ph_add_t",
@@ -3315,9 +3382,12 @@
       "id": "lg_list",
       "component": "List",
       "children": {
-       "componentId": "le_row",
        "path": "/view/entries"
-      }
+      },
+      "item": {
+       "view": "le_row"
+      },
+      "tap": false
      },
      {
       "id": "lg_e_h",
@@ -3452,9 +3522,12 @@
       "id": "mf_list",
       "component": "List",
       "children": {
-       "componentId": "mf_row",
        "path": "/foods"
-      }
+      },
+      "item": {
+       "view": "mf_row"
+      },
+      "tap": false
      },
      {
       "id": "mf_n",
@@ -5733,8 +5806,10 @@
       "id": "nu_l",
       "component": "List",
       "children": {
-       "componentId": "nu_col",
        "path": "/view/nut"
+      },
+      "item": {
+       "view": "nu_col"
       }
      },
      {
@@ -5845,8 +5920,10 @@
       "id": "sp_l",
       "component": "List",
       "children": {
-       "componentId": "sp_row",
        "path": "/sel/steps"
+      },
+      "item": {
+       "view": "sp_row"
       }
      },
      {
@@ -6219,9 +6296,12 @@
       "id": "ck_tl",
       "component": "List",
       "children": {
-       "componentId": "ck_tc",
        "path": "/view/curTimer"
-      }
+      },
+      "item": {
+       "view": "ck_tc"
+      },
+      "tap": false
      },
      {
       "id": "ck_prev_t",
@@ -6299,39 +6379,12 @@
       }
      },
      {
-      "id": "tm_x_t",
-      "component": "Text",
-      "text": "Stop"
-     },
-     {
-      "id": "tm_x",
-      "component": "Button",
-      "child": "tm_x_t",
-      "action": {
-       "event": {
-        "name": "timer_stop",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
       "id": "tm_col",
       "component": "Column",
       "children": [
        "tm_l",
-       "tm_c",
-       "tm_x"
+       "tm_c"
       ]
-     },
-     {
-      "id": "tm_row",
-      "component": "Card",
-      "child": "tm_col"
      },
      {
       "id": "tm_h",
@@ -6342,9 +6395,26 @@
       "id": "tm_list",
       "component": "List",
       "children": {
-       "componentId": "tm_row",
        "path": "/ui/timers"
-      }
+      },
+      "item": {
+       "view": "tm_col"
+      },
+      "actions": [
+       {
+        "label": "Stop",
+        "action": {
+         "event": {
+          "name": "timer_stop",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "q5_t",
@@ -6882,9 +6952,12 @@
       "id": "ei_l",
       "component": "List",
       "children": {
-       "componentId": "ei_row",
        "path": "/draft/recipe/ingredients"
-      }
+      },
+      "item": {
+       "view": "ei_row"
+      },
+      "tap": false
      },
      {
       "id": "ei_e",
@@ -7108,9 +7181,12 @@
       "id": "es_l",
       "component": "List",
       "children": {
-       "componentId": "es_row",
        "path": "/draft/recipe/steps"
-      }
+      },
+      "item": {
+       "view": "es_row"
+      },
+      "tap": false
      },
      {
       "id": "es_e",
@@ -7551,68 +7627,50 @@
       "weight": 1
      },
      {
-      "id": "f_open_t",
-      "component": "Text",
-      "text": "Read"
-     },
-     {
-      "id": "f_open",
-      "component": "Button",
-      "child": "f_open_t",
-      "action": {
-       "event": {
-        "name": "open_found",
-        "context": {
-         "title": {
-          "@path": "title"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "f_imp_t",
-      "component": "Text",
-      "text": "Import"
-     },
-     {
-      "id": "f_imp",
-      "component": "Button",
-      "child": "f_imp_t",
-      "action": {
-       "event": {
-        "name": "import_found",
-        "context": {
-         "title": {
-          "@path": "title"
-         }
-        }
-       }
-      }
-     },
-     {
       "id": "f_row",
       "component": "Row",
       "children": [
-       "f_t",
-       "f_open",
-       "f_imp"
+       "f_t"
       ],
       "align": "center"
-     },
-     {
-      "id": "f_card",
-      "component": "Card",
-      "child": "f_row"
      },
      {
       "id": "c_l",
       "component": "List",
       "children": {
-       "componentId": "f_card",
        "path": "/ui/found/query/search"
-      }
+      },
+      "item": {
+       "view": "f_row"
+      },
+      "primary": {
+       "label": "Import",
+       "action": {
+        "event": {
+         "name": "import_found",
+         "context": {
+          "title": {
+           "@path": "title"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Read",
+        "action": {
+         "event": {
+          "name": "open_found",
+          "context": {
+           "title": {
+            "@path": "title"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "c_e",
@@ -7790,40 +7848,28 @@
       }
      },
      {
-      "id": "pc_save_t",
-      "component": "Text",
-      "text": "Add to plan"
-     },
-     {
-      "id": "pc_save",
-      "component": "Button",
-      "child": "pc_save_t",
-      "action": {
-       "event": {
-        "name": "plan_save"
-       }
-      },
-      "variant": "primary"
-     },
-     {
       "id": "pc_c",
       "component": "Column",
       "children": [
-       "pc_n",
-       "pc_save"
+       "pc_n"
       ]
-     },
-     {
-      "id": "pc_card",
-      "component": "Card",
-      "child": "pc_c"
      },
      {
       "id": "pc_l",
       "component": "List",
       "children": {
-       "componentId": "pc_card",
        "path": "/view/planned"
+      },
+      "item": {
+       "view": "pc_c"
+      },
+      "primary": {
+       "label": "Add to plan",
+       "action": {
+        "event": {
+         "name": "plan_save"
+        }
+       }
       }
      },
      {
@@ -7834,13 +7880,6 @@
        "@path": "/ui/pq"
       },
       "placeholder": "name, ingredient or tag"
-     },
-     {
-      "id": "pr_t",
-      "component": "Text",
-      "text": {
-       "@path": "name"
-      }
      },
      {
       "id": "pr_m",
@@ -7854,49 +7893,38 @@
       "variant": "caption"
      },
      {
-      "id": "pr_b",
-      "component": "Button",
-      "variant": "borderless",
-      "child": "pr_t",
-      "action": {
-       "event": {
-        "name": "plan_pick",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "@accessibility": {
-       "label": {
-        "@call": "formatString",
-        "args": {
-         "value": "Choose ${name}"
-        }
-       }
-      }
-     },
-     {
       "id": "pr_c",
       "component": "Column",
       "children": [
-       "pr_b",
        "pr_m"
       ]
-     },
-     {
-      "id": "pr_card",
-      "component": "Card",
-      "child": "pr_c"
      },
      {
       "id": "p_list",
       "component": "List",
       "children": {
-       "componentId": "pr_card",
        "path": "/view/pickRecipes"
-      }
+      },
+      "item": {
+       "view": "pr_c"
+      },
+      "actions": [
+       {
+        "label": {
+         "@path": "name"
+        },
+        "action": {
+         "event": {
+          "name": "plan_pick",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "pq_h",
@@ -8183,43 +8211,10 @@
       "weight": 1
      },
      {
-      "id": "ff_use_t",
-      "component": "Text",
-      "text": "Use"
-     },
-     {
-      "id": "ff_use",
-      "component": "Button",
-      "child": "ff_use_t",
-      "action": {
-       "event": {
-        "name": "use_found",
-        "context": {
-         "name": {
-          "@path": "product_name"
-         },
-         "k": {
-          "@path": "nutriments/energy-kcal_100g"
-         },
-         "p": {
-          "@path": "nutriments/proteins_100g"
-         },
-         "c": {
-          "@path": "nutriments/carbohydrates_100g"
-         },
-         "f": {
-          "@path": "nutriments/fat_100g"
-         }
-        }
-       }
-      }
-     },
-     {
       "id": "ff_row",
       "component": "Row",
       "children": [
-       "ff_t",
-       "ff_use"
+       "ff_t"
       ],
       "align": "center"
      },
@@ -8227,8 +8222,35 @@
       "id": "ff_l",
       "component": "List",
       "children": {
-       "componentId": "ff_row",
        "path": "/ui/ffound/products"
+      },
+      "item": {
+       "view": "ff_row"
+      },
+      "primary": {
+       "label": "Use",
+       "action": {
+        "event": {
+         "name": "use_found",
+         "context": {
+          "name": {
+           "@path": "product_name"
+          },
+          "k": {
+           "@path": "nutriments/energy-kcal_100g"
+          },
+          "p": {
+           "@path": "nutriments/proteins_100g"
+          },
+          "c": {
+           "@path": "nutriments/carbohydrates_100g"
+          },
+          "f": {
+           "@path": "nutriments/fat_100g"
+          }
+         }
+        }
+       }
       }
      },
      {

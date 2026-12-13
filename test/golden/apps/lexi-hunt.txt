@@ -18,7 +18,7 @@ newer data kept: 2
       Column#hero_col
         Text#h_t text="## Lexi Hunt"
         Text#h_s text="6 tries left · blue = right spot, orange = in the wor…#e4c400287f variant="caption"
-    List#grid
+    List#grid item={"view":"gr"}
       rows /guesses ×0
     Text#typed text="### _ _ _ _ _"
     Column#kb

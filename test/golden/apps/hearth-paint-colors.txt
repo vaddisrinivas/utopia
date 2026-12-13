@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Gallons" value=2 caption="gal"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
     TextField#search label="Search" placeholder="Find colors…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Navy Door"
-            Column#r_info weight=1
-              Text#r_title text="**Navy Door**"
-              Text#r_meta text="Garage · BM-HC-154 · 1 gal" variant="caption"
-            Badge#r_tag text="Garage" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit color"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #dc0f21a81a
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Navy Door"
+          Column#r_info weight=1
+            Text#r_title text="**Navy Door**"
+            Text#r_meta text="Garage · BM-HC-154 · 1 gal" variant="caption"
+          Badge#r_tag text="Garage" tone="accent"
+        … 2 more rows #244d812d2c
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Gallons by Room" data=[{"label":"Bedroom","value":2},{"label":"Living","valu…#3df392293d
 

@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"No","value":"No"…#058def97ef
     TextField#search label="Search" placeholder="Find scores…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Kim Diaz"
-            Column#r_info weight=1
-              Text#r_title text="**Kim Diaz**"
-              Text#r_meta text="Dec 4 · 5 · Yes" variant="caption"
-            Badge#r_tag text="Yes" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit score"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #d1bf8efa2b
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Kim Diaz"
+          Column#r_info weight=1
+            Text#r_title text="**Kim Diaz**"
+            Text#r_meta text="Dec 4 · 5 · Yes" variant="caption"
+          Badge#r_tag text="Yes" tone="accent"
+        … 2 more rows #2c1a7414c8
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Score by Verdict" data=[{"label":"Yes","value":9},{"label":"Maybe","value":3}]
     Heatmap#heat title="Scores by day" data=[{"candidate":"Sam Cho","date":"2026-12-02","id":"s1",…#0c8e8d166c dateKey="date" weeks=12

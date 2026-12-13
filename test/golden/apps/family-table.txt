@@ -40,7 +40,7 @@ newer data kept: 2
       Button#b_mic action=dictate{} variant="borderless" @accessibility={"label":"Say an item"}
         Text#b_mic_t text="🎙️"
     Text#list_h text="### Shopping list"
-    List#list
+    List#list item={"view":"it"} tap=false
       rows /items ×7
         Row#it align="center"
           CheckBox#it_cb label="Oat milk × 2 · Dairy" value=false weight=1
@@ -55,24 +55,19 @@ newer data kept: 2
         Text#b_copy_t text="Copy"
     Plot#aisles variant="bar" title="Still to get, by aisle" data=[{"label":"Dairy","value":2},{"label":"Bakery","value"…#3d72952232 labelKey="label" valueKey="value"
     Text#meal_h text="### This week's meals"
-    List#meals
+    List#meals item={"view":"ml_r"}
       rows /meals ×7
-        Card#ml
-          Row#ml_r align="center"
-            Badge#ml_day text="Mon" tone="muted"
-            Column#ml_txt weight=1
-              Text#ml_d text="**Veggie chilli**"
-              Row#ml_c align="center"
-                Avatar#ml_av name="Dad" size=22
-                Text#ml_cn text="Dad cooks" variant="caption"
-            Column#ml_btns
-              Button#ml_me action=cook{"id":"d0"} variant="borderless"
-                Text#ml_me_t text="I'll cook"
-              Button#ml_ing action=ingredients{"dish":"Veggie chilli"} variant="borderless" @accessibility={"label":"Add ingredients with AI"}
-                Text#ml_ing_t text="＋ Ingredients"
-              Button#ml_set action=dish{"id":"d0"} variant="borderless" @accessibility={"label":"Set dish to the text below"}
-                Text#ml_set_t text="Set dish"
-        … 6 more rows #5ab4ff1b09
+        Row#ml_r align="center"
+          Badge#ml_day text="Mon" tone="muted"
+          Column#ml_txt weight=1
+            Text#ml_d text="**Veggie chilli**"
+            Row#ml_c align="center"
+              Avatar#ml_av name="Dad" size=22
+              Text#ml_cn text="Dad cooks" variant="caption"
+        … 6 more rows #2b1edc86f9
+      action "I'll cook" action=cook{"id":"d0"}
+      action "＋ Ingredients" action=ingredients{"dish":"Veggie chilli"}
+      action "Set dish" action=dish{"id":"d0"}
     TextField#cooks label="New dish (then tap Set dish on a day)" variant="shortText" value="" placeholder="Thai green curry"
     Card#qr_card
       Column#qr_col align="center"

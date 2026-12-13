@@ -28,19 +28,17 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Home","value":"H…#8f8350f62a
     TextField#search label="Search" placeholder="Find reminders…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Plug in overnight**"
-              Text#r_meta text="Dec 1 · Home" variant="caption"
-            Badge#r_tag text="Home" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit reminder"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8d0365e78d
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Plug in overnight**"
+            Text#r_meta text="Dec 1 · Home" variant="caption"
+          Badge#r_tag text="Home" tone="accent"
+        … 2 more rows #4ca5b45887
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Where" data=[{"label":"Home","value":1},{"label":"Public","value":…#1c3421d289
     Calendar#cal data=[{"done":true,"id":"s1","name":"Plug in overnight","sp…#43bfa907e7 dateKey="when" value=""

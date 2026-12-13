@@ -1931,8 +1931,10 @@
       "id": "grid",
       "component": "List",
       "children": {
-       "componentId": "gr",
        "path": "/guesses"
+      },
+      "item": {
+       "view": "gr"
       }
      },
      {

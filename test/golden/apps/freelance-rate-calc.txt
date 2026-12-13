@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=72 caption="h"
     Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find projects…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Logo**"
-              Text#r_meta text="20 h · 1500 $ · Dec 5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit project"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #e02dae0b90
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Logo**"
+            Text#r_meta text="20 h · 1500 $ · Dec 5" variant="caption"
+        … 2 more rows #21b4b7372a
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Projects by day" data=[{"date":"2026-12-01","fee":3200,"hours":40,"id":"s1",…#89f74de306 dateKey="date" weeks=12
 

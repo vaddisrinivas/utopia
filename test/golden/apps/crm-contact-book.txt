@@ -33,36 +33,33 @@ newer data kept: 2
     Card#due_card
       Column#due_col
         Text#due_t text="### Reach out"
-        List#due_list
+        List#due_list item={"view":"d_b"}
           rows /view/due ×0
         Text#due_empty text="All caught up. 🎉" variant="caption"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Client","value":…#5e1f72ea20
     TextField#search label="Search" placeholder="Name, company, note…" value=""
-    List#list
+    List#list item={"view":"r_b"}
       rows /view/list ×4
-        Card#r
-          Row#r_b align="center"
-            Avatar#r_av name="Ana Ruiz" url="" size=40
-            Column#r_info weight=1
-              Text#r_name text="**Ana Ruiz**"
-              Text#r_meta text="Nova · Design lead · last Dec 2" variant="caption"
-            Badge#r_xtag text="Client" tone="accent"
-            Button#r_open action=open{"id":"s1"} variant="borderless" @accessibility={"label":"Open Ana Ruiz"}
-              Text#r_open_t text="Open"
-        … 3 more rows #509a9893ae
+        Row#r_b align="center"
+          Avatar#r_av name="Ana Ruiz" url="" size=40
+          Column#r_info weight=1
+            Text#r_name text="**Ana Ruiz**"
+            Text#r_meta text="Nova · Design lead · last Dec 2" variant="caption"
+          Badge#r_xtag text="Client" tone="accent"
+        … 3 more rows #9d14319766
+      action "Open" action=open{"id":"s1"}
     Text#empty text="" variant="caption"
     Card#bc_card
       Column#bc_col
         Text#bc_t text="### Cards from Business Card"
-        List#bc_list
+        List#bc_list item={"view":"bc_row"}
           rows /$apps/business-card/cards ×4
             Row#bc_row align="center"
               Column#bc_info weight=1
                 Text#bc_name text="**Grace Hopper**"
                 Text#bc_meta text="Navy Labs · met Dec 3" variant="caption"
-              Button#bc_add action=from_card{"company":"Navy Labs","email":"grace@example.…#abcd750943 variant="borderless" @accessibility={"label":"Add Grace Hopper to contacts"}
-                Text#bc_add_t text="+ Add"
-            … 3 more rows #eae64d9b1c
+            … 3 more rows #5b6625ac60
+          action "+ Add" action=from_card{"company":"Navy Labs","email":"grace@example.…#abcd750943
         Text#bc_empty text="" variant="caption"
     Card#me_card
       Column#me_col align="center"
@@ -113,7 +110,7 @@ newer data kept: 2
     Card#hist_card
       Column#hist_col
         Text#hist_t text="### History"
-        List#hist
+        List#hist item={"view":"h_row"} tap=false
           rows /view/hist ×4
             Row#h_row align="center"
               Column#h_info weight=1
@@ -262,7 +259,7 @@ who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
   /draft/name = "Ada Lovelace"
   /draft/phone = "+15550100"
 
-## expressions ×55
+## expressions ×53
 {"@call":"add","args":{"a":{"@call":"first…#ddb4333a8c → 0
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"and","args":{"values":[{"@path":…#ca1b582dfe → false
@@ -284,11 +281,9 @@ who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
 {"@call":"formatString","args":{"value":"$…#1847268a71 → " · met "
 {"@call":"formatString","args":{"value":"$…#65bc796cb9 → " · "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
-{"@call":"formatString","args":{"value":"A…#c22306ce67 → "Add  to contacts"
 {"@call":"formatString","args":{"value":"A…#fbaee81fdf → "Added "
 {"@call":"formatString","args":{"value":"B…#a64488eac0 → "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nOR…#83722e746a
 {"@call":"formatString","args":{"value":"H…#573b40e18d → "Hi ,\n\n"
-{"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
 {"@call":"formatString","args":{"value":"📇…#94e0621dd2 → "📇 "
 {"@call":"formatString","args":{"value":"📇…#63194ea83e → "📇 Reach out to "
 {"@call":"formatString","args":{"value":"📇…#9d9ffdd688 → "📇 Reach out to "

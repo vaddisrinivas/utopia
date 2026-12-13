@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Sugar · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Drink","value":"…#eaa50ceccf
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Ketchup"
-            Column#r_info weight=1
-              Text#r_title text="**Ketchup**"
-              Text#r_meta text="Dec 4 · 4 g · Sauce" variant="caption"
-            Badge#r_tag text="Sauce" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit item"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #afcf4005a2
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Ketchup"
+          Column#r_info weight=1
+            Text#r_title text="**Ketchup**"
+            Text#r_meta text="Dec 4 · 4 g · Sauce" variant="caption"
+          Badge#r_tag text="Sauce" tone="accent"
+        … 3 more rows #ded8ae5aba
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Sugar by Source" data=[{"label":"Drink","value":35},{"label":"Snack","value"…#2b178326cb
     Heatmap#heat title="Items by day" data=[{"date":"2026-12-01","id":"s1","name":"Soda","source"…#ee025bd416 dateKey="date" weeks=12

@@ -29,18 +29,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 hiked"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#7f595c2842
     TextField#search label="Search" placeholder="Find trails…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Falls overlook**"
-              Text#r_meta text="Easy · 5 km" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit trail"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #eaf96bb6cc
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Falls overlook**"
+            Text#r_meta text="Easy · 5 km" variant="caption"
+        … 2 more rows #e9545fd24e
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Length by Difficulty" data=[{"label":"Moderate","value":12},{"label":"Easy","valu…#43941248a2
 

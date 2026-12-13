@@ -25,17 +25,15 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"low","value":"lo…#f5dc0a3bc4
     TextField#search label="Search" placeholder="Find messages…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Ana**"
-              Text#r_meta text="Contract · Dec 7 · high" variant="caption"
-            Badge#r_tag text="high" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit message"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9d5c95255b
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Ana**"
+            Text#r_meta text="Contract · Dec 7 · high" variant="caption"
+          Badge#r_tag text="high" tone="accent"
+        … 2 more rows #a2d2fd8e63
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Priority" data=[{"label":"high","value":1},{"label":"low","value":1},…#ee528086f3
     Calendar#cal data=[{"due":"2026-12-07","from":"Ana","id":"s1","prio":"hi…#7b16abe4df dateKey="due" value=""

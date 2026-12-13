@@ -26,19 +26,17 @@ newer data kept: 2
     Ring#progress value=2 max=4 size=92 label="2 of 4 done"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Wake up","value"…#1259141a6e
     TextField#search label="Search" placeholder="Find slots…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Before coffee**"
-              Text#r_meta text="Mid-morning" variant="caption"
-            Badge#r_tag text="Mid-morning" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit slot"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #6db17116e7
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Before coffee**"
+            Text#r_meta text="Mid-morning" variant="caption"
+          Badge#r_tag text="Mid-morning" tone="accent"
+        … 3 more rows #4bc51d3662
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Time" data=[{"label":"Wake up","value":1},{"label":"Mid-morning",…#890eae792d
     Confetti#yay when=false

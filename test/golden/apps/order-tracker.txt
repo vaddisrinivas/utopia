@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Total" value=20.7 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Placed","value":…#50fbe54bc7
     TextField#search label="Search" placeholder="Find orders…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Burrito**"
-              Text#r_meta text="Taco Stop · Delivered · 12 $" variant="caption"
-            Badge#r_tag text="Delivered" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit order"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #02432e0057
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Burrito**"
+            Text#r_meta text="Taco Stop · Delivered · 12 $" variant="caption"
+          Badge#r_tag text="Delivered" tone="accent"
+        … 2 more rows #4f96f0ba4b
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Total by Status" data=[{"label":"On the way","value":18},{"label":"Cooking",…#b4d2191f06
 

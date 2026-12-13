@@ -28,18 +28,15 @@ newer data kept: 2
       Stat#st_week label="This week" value=3
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find hours…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**09:00-10:00**"
-              Text#r_meta text="14 people · Dec 5" variant="caption"
-            Button#r_inc action=bump{"id":"s1","v":14}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit hour"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0c725e6dc5
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**09:00-10:00**"
+            Text#r_meta text="14 people · Dec 5" variant="caption"
+        … 2 more rows #c6c1396128
+      primary "+1" action=bump{"id":"s1","v":14}
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

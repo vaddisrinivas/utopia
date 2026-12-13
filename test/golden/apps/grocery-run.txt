@@ -57,37 +57,35 @@ newer data kept: 2
           ChoicePicker#f_store displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All stores","value":""},{"label":"Market","…#50338a7dfe
           ChoicePicker#f_aisle displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All aisles","value":""},{"label":"🥬 Produce…#e7317cb23b
           Text#todo_h text="### To get · 7"
-          List#todo
+          List#todo item={"view":"r_body"} tap=false
             rows /view/todo ×7
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"id":"i3","v":false} variant="borderless" @accessibility={"label":"Tick off Sourdough"}
-                    Text#r_check_t text="⬜"
-                  Image#r_photo variant="avatar" url="" description="Photo of Sourdough"
-                  Column#r_info weight=1
-                    Text#r_name text="**Sourdough**"
-                    Text#r_meta text="Bakery · Market · Sliced" variant="caption"
-                  Button#r_edit variant="borderless" action=edit{"aisle":"Bakery","id":"i3","store":"Market"} @accessibility={"label":"Edit item"}
-                    Icon#r_edit_i name="edit"
-              … 6 more rows #e821fb0076
+              Row#r_body align="center"
+                Button#r_check action=toggle{"id":"i3","v":false} variant="borderless" @accessibility={"label":"Tick off Sourdough"}
+                  Text#r_check_t text="⬜"
+                Image#r_photo variant="avatar" url="" description="Photo of Sourdough"
+                Column#r_info weight=1
+                  Text#r_name text="**Sourdough**"
+                  Text#r_meta text="Bakery · Market · Sliced" variant="caption"
+                Button#r_edit variant="borderless" action=edit{"aisle":"Bakery","id":"i3","store":"Market"} @accessibility={"label":"Edit item"}
+                  Icon#r_edit_i name="edit"
+              … 6 more rows #4920d3bcd0
           Text#empty text="" variant="caption"
           Row#got_h align="center"
             Text#got_t text="### In trolley · 3" weight=1
             Button#b_clear action=clear{} variant="borderless"
               Text#b_clear_t text="Clear ticked"
-          List#got
+          List#got item={"view":"r_body"} tap=false
             rows /view/got ×3
-              Card#row
-                Row#r_body align="center"
-                  Button#r_check action=toggle{"id":"i5","v":true} variant="borderless" @accessibility={"label":"Tick off Eggs"}
-                    Text#r_check_t text="✅"
-                  Image#r_photo variant="avatar" url="" description="Photo of Eggs"
-                  Column#r_info weight=1
-                    Text#r_name text="**Eggs**"
-                    Text#r_meta text="Dairy · Market · Free range, dozen" variant="caption"
-                  Button#r_edit variant="borderless" action=edit{"aisle":"Dairy","id":"i5","store":"Market"} @accessibility={"label":"Edit item"}
-                    Icon#r_edit_i name="edit"
-              … 2 more rows #c5eada2da5
+              Row#r_body align="center"
+                Button#r_check action=toggle{"id":"i5","v":true} variant="borderless" @accessibility={"label":"Tick off Eggs"}
+                  Text#r_check_t text="✅"
+                Image#r_photo variant="avatar" url="" description="Photo of Eggs"
+                Column#r_info weight=1
+                  Text#r_name text="**Eggs**"
+                  Text#r_meta text="Dairy · Market · Free range, dozen" variant="caption"
+                Button#r_edit variant="borderless" action=edit{"aisle":"Dairy","id":"i5","store":"Market"} @accessibility={"label":"Edit item"}
+                  Icon#r_edit_i name="edit"
+              … 2 more rows #c8cbc47011
           Card#aisle_card
             Plot#aisle_plot variant="bar" title="Left to get, by aisle" data=[{"label":"Produce","value":2},{"label":"Bakery","valu…#6442828562
       tab 1:
@@ -102,24 +100,23 @@ newer data kept: 2
               Text#b_cookweek_t text="🛒 Add the week's ingredients"
             Button#b_showweek action=show_week{} variant="borderless"
               Text#b_showweek_t text="Whole week"
-          List#week
+          List#week item={"view":"mr_col"} tap=false
             rows /view/week ×0
           Text#m_empty text="Nothing planned for these days — pick another day or add a meal." variant="caption"
       tab 2:
         Column#st_tab
           Text#st_tip text="Your usual items and their aisles. Typing one sets it…#20bee8d043 variant="caption"
           TextField#st_q label="Find a staple" variant="shortText" value="" placeholder="e.g. rice"
-          List#st_list
+          List#st_list item={"view":"sr"} tap=false
             rows /view/staples ×47
               Row#sr align="center"
                 Column#sr_info weight=1
                   Text#sr_name text="**Bagels**"
                   Text#sr_aisle text="Bakery" variant="caption"
-                Button#sr_add action=stock{"aisle":"Bakery","name":"Bagels"} @accessibility={"label":"Add Bagels to the list"}
-                  Text#sr_add_t text="+ List"
                 Button#sr_del variant="borderless" action=staple_del{"id":"k14","name":"Bagels"} @accessibility={"label":"Remove staple"}
                   Icon#sr_del_i name="delete"
-              … 46 more rows #0de95dd617
+              … 46 more rows #343e725fb5
+            primary "+ List" action=stock{"aisle":"Bakery","name":"Bagels"}
           Text#st_empty text="" variant="caption"
           Card#st_new
             Column#sn_col
@@ -267,7 +264,7 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
   /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"i4","nam…#f48a560c9c
   headless ok "Done" #67e19d7b69
 
-## expressions ×89
+## expressions ×88
 {"@call":"add","args":{"a":{"@call":"first…#9b25f626ec → 7
 {"@call":"and","args":{"values":[{"@call":…#77a3e1fecc → false
 {"@call":"concat","args":{"values":["Added…#608a99725a → "Added "
@@ -302,7 +299,6 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
 {"@call":"formatString","args":{"value":"$…#b586b4283b → "3 of 10 in the trolley"
 {"@call":"formatString","args":{"value":"${name}"}} → ""
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
-{"@call":"formatString","args":{"value":"A…#d23d8f09e5 → "Add  to the list"
 {"@call":"formatString","args":{"value":"P…#27b574e06a → "Photo of "
 {"@call":"formatString","args":{"value":"Photo of ${name}"}} → "Photo of "
 {"@call":"formatString","args":{"value":"Tick off ${name}"}} → "Tick off "

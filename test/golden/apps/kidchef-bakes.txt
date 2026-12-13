@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_week label="This week" value=13 caption="★"
     Chart#trend variant="columns" title="Tasty · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find bakes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Banana bread"
-            Column#r_info weight=1
-              Text#r_title text="**Banana bread**"
-              Text#r_meta text="Dec 5 · 4 ★ · Mia" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit bake"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f65db076ea
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Banana bread"
+          Column#r_info weight=1
+            Text#r_title text="**Banana bread**"
+            Text#r_meta text="Dec 5 · 4 ★ · Mia" variant="caption"
+        … 2 more rows #e40b697ee6
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Bakes by day" data=[{"day":"2026-12-01","helper":"Mia","id":"s1","name":"…#f4b1cc36d2 dateKey="day" weeks=12
 

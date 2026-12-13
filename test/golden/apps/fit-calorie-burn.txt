@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Calories burned · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Light","value":"…#5cc4e369bc
     TextField#search label="Search" placeholder="Find activities…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Circuit**"
-              Text#r_meta text="Dec 4 · 410 kcal · Hard" variant="caption"
-            Badge#r_tag text="Hard" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit activity"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #6ea435f2f0
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Circuit**"
+            Text#r_meta text="Dec 4 · 410 kcal · Hard" variant="caption"
+          Badge#r_tag text="Hard" tone="accent"
+        … 3 more rows #3b9398812d
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Calories burned by Effort" data=[{"label":"Hard","value":930},{"label":"Moderate","val…#22bbc3ee54
     Heatmap#heat title="Activities by day" data=[{"date":"2026-12-01","effort":"Hard","id":"s1","kcal"…#060ccb06b9 dateKey="date" weeks=12

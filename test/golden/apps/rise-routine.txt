@@ -39,7 +39,7 @@ newer data kept: 2
         Text#b_reset_t text="Reset"
     Confetti#party when=0
     Text#list_h text="### Today's steps"
-    List#list
+    List#list item={"view":"st"} tap=false
       rows /steps ×6
         Row#st align="center"
           Text#st_i text="### 💧"
@@ -56,13 +56,12 @@ newer data kept: 2
 ## screen edit
   Column#root
     Text#t text="## Edit routine"
-    List#lst
+    List#lst item={"view":"e"}
       rows /steps ×6
         Row#e align="center"
           Text#e_t text="💧 Glass of water · 1 min" weight=1
-          Button#e_x action=remove{"id":"s0"} variant="borderless" @accessibility={"label":"Remove step"}
-            Text#e_x_t text="✕"
-        … 5 more rows #a54c65d445
+        … 5 more rows #ba02f854aa
+      action "✕" action=remove{"id":"s0"}
     Row#a_row
       TextField#f_i label="Icon" variant="shortText" value="" weight=1 placeholder="🏃"
       TextField#f_t label="New step" variant="shortText" value="" weight=3 placeholder="Ten push-ups"

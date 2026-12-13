@@ -27,18 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Reps" value=8.3 caption="reps"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Overhand","value…#2f08908fda
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Chin-ups**"
-              Text#r_meta text="Underhand · 10 reps" variant="caption"
-            Button#r_inc action=bump{"id":"s2","v":10}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #bd308a4d69
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Chin-ups**"
+            Text#r_meta text="Underhand · 10 reps" variant="caption"
+        … 2 more rows #ff686795c6
+      primary "+1" action=bump{"id":"s2","v":10}
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Reps by Grip" data=[{"label":"Overhand","value":8},{"label":"Underhand","…#839efd5ac9
 

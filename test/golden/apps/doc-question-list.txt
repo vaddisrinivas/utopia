@@ -30,20 +30,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 asked"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#fb2563fcc4
     TextField#search label="Search" placeholder="Find questions…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Avatar#r_av name="Is my dose right?" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Is my dose right?**"
-              Text#r_meta text="Dec 10 · High" variant="caption"
-            Badge#r_tag text="High" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit question"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9fa216fa87
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Avatar#r_av name="Is my dose right?" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Is my dose right?**"
+            Text#r_meta text="Dec 10 · High" variant="caption"
+          Badge#r_tag text="High" tone="accent"
+        … 2 more rows #c3a3022b7c
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Priority" data=[{"label":"High","value":2},{"label":"Medium","value":1}]
     Heatmap#heat title="Questions by day" data=[{"asked":false,"date":"2026-12-10","id":"s1","name":"…#c7dd5a6a88 dateKey="date" weeks=12

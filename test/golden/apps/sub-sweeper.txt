@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Monthly cost" value=17 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Daily","value":"…#5b8a50c812
     TextField#search label="Search" placeholder="Find subscriptions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Cloud storage**"
-              Text#r_meta text="20 $ · Dec 3 · Daily" variant="caption"
-            Badge#r_tag text="Daily" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit subscription"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #13b1a7eca8
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Cloud storage**"
+            Text#r_meta text="20 $ · Dec 3 · Daily" variant="caption"
+          Badge#r_tag text="Daily" tone="accent"
+        … 3 more rows #4633f94dc5
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Monthly cost by Usage" data=[{"label":"Weekly","value":9},{"label":"Daily","value"…#75c99c1b54
     Calendar#cal data=[{"cost":9,"id":"s1","name":"Video streaming","renew":…#2ee8dbd684 dateKey="renew" value=""

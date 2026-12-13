@@ -28,19 +28,17 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     Ring#progress value=1 max=3 size=92 label="1 of 3 thanked"
     TextField#search label="Search" placeholder="Find referrals…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Avatar#r_av name="Mei" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Mei**"
-              Text#r_meta text="Echo · Dec 5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit referral"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9be3af9af8
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Avatar#r_av name="Mei" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Mei**"
+            Text#r_meta text="Echo · Dec 5" variant="caption"
+        … 2 more rows #eaf5866566
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Referrals by day" data=[{"date":"2026-12-01","id":"s1","lead":"Bright Co","th…#5d6cbfbe2a dateKey="date" weeks=12
     Confetti#yay when=false

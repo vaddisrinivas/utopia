@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=240 caption="cm"
     Chart#trend variant="columns" title="Size · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find measurements…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Waist**"
-              Text#r_meta text="Nov 1 · 82 cm" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit measurement"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c02a7f8603
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Waist**"
+            Text#r_meta text="Nov 1 · 82 cm" variant="caption"
+        … 2 more rows #ad06818071
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

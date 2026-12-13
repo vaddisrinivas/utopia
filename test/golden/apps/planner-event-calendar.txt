@@ -84,7 +84,7 @@ newer data kept: 2
           Calendar#cal data=[{"allDay":false,"date":"2026-02-23","done":false,"id"…#1dca110e27 dateKey="date" value=""
           Column#col52
             Text#tex50 text="### Saturday, March 14"
-            List#lis49
+            List#lis49 item={"view":"row37"} tap=false
               rows /view/day ×0
             Text#tex51 text="A free day. Tap + Event, or type it above." variant="caption"
       tab 1:
@@ -95,29 +95,26 @@ newer data kept: 2
         Column#t_up
           TextField#tex56 label="Search" value="" variant="shortText" placeholder="Find by title, place or note…" weight=1
           Text#tex59 text="### Next 60 days"
-          List#lis57
+          List#lis57 item={"view":"row47"} tap=false
             rows /view/upcoming ×90
-              Card#car48
-                Row#row47 align="center"
-                  Text#tex39 text=∅
-                  Column#col42 weight=1
-                    Text#tex40 text="**Team stand-up** ↻ 🔔"
-                    Text#tex41 text="2026-03-16 09:30 · 15 min · 📍 Room 4" variant="caption"
-                  Button#but44 action=tick{"done":false,"id":"s1","task":false} variant="borderless" @accessibility={"label":"Mark done"}
-                    Text#tex43 text=""
-                  Button#but46 variant="borderless" action=edit{"id":"s1","occ":"2026-03-16"} @accessibility={"label":"Edit event"}
-                    Icon#ico45 name="edit"
-              … 89 more rows #aca4728cae
+              Row#row47 align="center"
+                Text#tex39 text=∅
+                Column#col42 weight=1
+                  Text#tex40 text="**Team stand-up** ↻ 🔔"
+                  Text#tex41 text="2026-03-16 09:30 · 15 min · 📍 Room 4" variant="caption"
+                Button#but44 action=tick{"done":false,"id":"s1","task":false} variant="borderless" @accessibility={"label":"Mark done"}
+                  Text#tex43 text=""
+                Button#but46 variant="borderless" action=edit{"id":"s1","occ":"2026-03-16"} @accessibility={"label":"Edit event"}
+                  Icon#ico45 name="edit"
+              … 89 more rows #971356efc5
           Text#tex58 text="" variant="caption"
       tab 4:
         Column#t_plan
-          List#lis80
+          List#lis80 item={"view":"col78"}
             rows /view/blocksOffer ×1
-              Card#car79
-                Column#col78
-                  Text#tex75 text="**Day Blocks found:** 6 blocks from your old Day Blocks app."
-                  Button#but77 action=bring_blocks{} variant="primary"
-                    Text#tex76 text="Bring them in"
+              Column#col78
+                Text#tex75 text="**Day Blocks found:** 6 blocks from your old Day Blocks app."
+            primary "Bring them in" action=bring_blocks{}
           Text#tex61 text="### Plan Saturday, March 14"
           Row#row64
             Stat#sta62 label="Planned hours" value=0
@@ -129,46 +126,40 @@ newer data kept: 2
                 Text#tex66 text="08:00–20:00"
           Text#tex69 text="" variant="caption"
           Text#tex70 text="### Tasks today"
-          List#lis71
+          List#lis71 item={"view":"row37"} tap=false
             rows /view/dayTasks ×0
           Text#tex72 text="No tasks today. Make a block a task by ticking “It's …#f1cb0222ef variant="caption"
           Button#but74 action=new_focus{} variant="primary"
             Text#tex73 text="+ Focus block"
       tab 5:
         Column#t_tasks
-          List#lis82
+          List#lis82 item={"view":"row47"} tap=false
             rows /view/tasks ×3
-              Card#car48
-                Row#row47 align="center"
-                  Text#tex39 text=∅
-                  Column#col42 weight=1
-                    Text#tex40 text="**Rent due** 🔔"
-                    Text#tex41 text="2026-01-01 · All day" variant="caption"
-                  Button#but44 action=tick{"done":false,"id":"s4","task":true} variant="borderless" @accessibility={"label":"Mark done"}
-                    Text#tex43 text="⬜️"
-                  Button#but46 variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit event"}
-                    Icon#ico45 name="edit"
-              … 2 more rows #72723032cb
+              Row#row47 align="center"
+                Text#tex39 text=∅
+                Column#col42 weight=1
+                  Text#tex40 text="**Rent due** 🔔"
+                  Text#tex41 text="2026-01-01 · All day" variant="caption"
+                Button#but44 action=tick{"done":false,"id":"s4","task":true} variant="borderless" @accessibility={"label":"Mark done"}
+                  Text#tex43 text="⬜️"
+                Button#but46 variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit event"}
+                  Icon#ico45 name="edit"
+              … 2 more rows #994b59584f
           Text#tex83 text="" variant="caption"
           Text#tex84 text="### Done"
-          List#lis85
+          List#lis85 item={"view":"row47"} tap=false
             rows /view/tasksDone ×0
       tab 6:
         Column#t_inv
           TextField#tex87 label="Your email (to reply to invites)" value="" variant="email" placeholder="you@example.com"
-          List#lis99
+          List#lis99 item={"view":"col97"}
             rows /view/invites ×1
-              Card#car98
-                Column#col97
-                  Text#tex94 text="**Design review** · 2026-12-17 14:00"
-                  Text#tex95 text="From Jordan Example <jordan@example.com>" variant="caption"
-                  Row#row96
-                    Button#but89 action=rsvp{"id":"s13","status":"yes"} variant="borderless"
-                      Text#tex88 text="Yes"
-                    Button#but91 action=rsvp{"id":"s13","status":"maybe"} variant="borderless"
-                      Text#tex90 text="Maybe"
-                    Button#but93 action=rsvp{"id":"s13","status":"no"} variant="borderless"
-                      Text#tex92 text="No"
+              Column#col97
+                Text#tex94 text="**Design review** · 2026-12-17 14:00"
+                Text#tex95 text="From Jordan Example <jordan@example.com>" variant="caption"
+            action "Yes" action=rsvp{"id":"s13","status":"yes"}
+            action "Maybe" action=rsvp{"id":"s13","status":"maybe"}
+            action "No" action=rsvp{"id":"s13","status":"no"}
           Text#tex100 text="" variant="caption"
       tab 7:
         Column#v_year
@@ -195,19 +186,18 @@ newer data kept: 2
           Plot#plo121 variant="bar" title="Minutes booked, next 7 days" data=[{"label":"2026-03-16","value":135},{"label":"2026-03-…#e598d78b7d
           Heatmap#hea122 title="Busy days" data=[{"allDay":true,"date":"2026-01-01","done":false,"id":…#124d2b1f33 dateKey="date" weeks=17
           Text#tex123 text="### Past events"
-          List#lis124
+          List#lis124 item={"view":"row47"} tap=false
             rows /view/past ×5
-              Card#car48
-                Row#row47 align="center"
-                  Text#tex39 text=∅
-                  Column#col42 weight=1
-                    Text#tex40 text="**Book club** 🔔"
-                    Text#tex41 text="2026-01-29 19:00 · 90 min · 📍 Library" variant="caption"
-                  Button#but44 action=tick{"done":false,"id":"s6","task":false} variant="borderless" @accessibility={"label":"Mark done"}
-                    Text#tex43 text=""
-                  Button#but46 variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit event"}
-                    Icon#ico45 name="edit"
-              … 4 more rows #a9ccd9baa1
+              Row#row47 align="center"
+                Text#tex39 text=∅
+                Column#col42 weight=1
+                  Text#tex40 text="**Book club** 🔔"
+                  Text#tex41 text="2026-01-29 19:00 · 90 min · 📍 Library" variant="caption"
+                Button#but44 action=tick{"done":false,"id":"s6","task":false} variant="borderless" @accessibility={"label":"Mark done"}
+                  Text#tex43 text=""
+                Button#but46 variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit event"}
+                  Icon#ico45 name="edit"
+              … 4 more rows #fcf27f8eae
           Text#tex125 text="" variant="caption"
 
 ## screen event
@@ -278,18 +268,15 @@ newer data kept: 2
   Column#root
     Text#tex1 text="## Calendars"
     Text#tex2 text="Each calendar has its own colour in every view. Choos…#4e1112c1d2 variant="caption"
-    List#lis11
+    List#lis11 item={"view":"row9"}
       rows /calendars ×6
-        Card#car10
-          Row#row9 align="center"
-            Text#tex3 text=∅
-            Text#tex4 text="Personal" weight=1
-            Button#but6 action=edit_cal{"id":"0","name":"Personal"} variant="borderless"
-              Text#tex5 text="Rename"
-            Button#but8 action=del_cal{"id":"0"} variant="borderless"
-              Text#tex7 text="Remove"
-        … 5 more rows #92328bb79d
-    List#lis20
+        Row#row9 align="center"
+          Text#tex3 text=∅
+          Text#tex4 text="Personal" weight=1
+        … 5 more rows #cc3ed099ba
+      action "Rename" action=edit_cal{"id":"0","name":"Personal"}
+      action "Remove" action=del_cal{"id":"0"}
+    List#lis20 item={"view":"col18"} tap=false
       rows /view/calEdit ×0
     Button#but22 action=new_cal{} variant="primary"
       Text#tex21 text="+ New calendar"
@@ -300,13 +287,11 @@ newer data kept: 2
 ## screen more
   Column#root
     Text#tex1 text="## More"
-    List#lis7
+    List#lis7 item={"view":"col5"}
       rows /view/blocksOffer ×1
-        Card#car6
-          Column#col5
-            Text#tex2 text="**Day Blocks found:** 6 blocks from your old Day Blocks app."
-            Button#but4 action=bring_blocks{} variant="primary"
-              Text#tex3 text="Bring them in"
+        Column#col5
+          Text#tex2 text="**Day Blocks found:** 6 blocks from your old Day Blocks app."
+      primary "Bring them in" action=bring_blocks{}
     Text#tex8 text="### Calendars"
     Button#but10 action=go_cals{} variant="borderless"
       Text#tex9 text="Manage calendars and colours"

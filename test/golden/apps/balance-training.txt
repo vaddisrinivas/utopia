@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Hold · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Open","value":"O…#8dd4b9a30a
     TextField#search label="Search" placeholder="Find holds…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Tree pose**"
-              Text#r_meta text="Nov 9 · 60 sec · Open" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit hold"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #a745b71fec
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Tree pose**"
+            Text#r_meta text="Nov 9 · 60 sec · Open" variant="caption"
+        … 2 more rows #3ae16417c1
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Hold by Eyes" data=[{"label":"Open","value":105},{"label":"Closed","value":30}]
 

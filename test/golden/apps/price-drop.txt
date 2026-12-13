@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=929 caption="$"
     Chart#trend variant="columns" title="Price · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find prices…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Tablet**"
-              Text#r_meta text="Dec 9 · 289 $ · Shop B" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit price"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #fc7587b76e
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Tablet**"
+            Text#r_meta text="Dec 9 · 289 $ · Shop B" variant="caption"
+        … 2 more rows #abd03521e7
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Prices by day" data=[{"date":"2026-12-01","id":"s1","item":"Tablet","price…#67b2261a17 dateKey="date" weeks=12
 

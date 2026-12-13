@@ -58,44 +58,41 @@ newer data kept: 2
           Button#fall action=all_slots{} variant="borderless"
             Text#fall_t text="All slots"
           TextField#search label="Search" placeholder="Find a day or medicine…" value=""
-          List#list
+          List#list item={"view":"r_body"} tap=false
             rows /view/list ×5
-              Card#row
-                Row#r_body align="center"
-                  Button#r_fill action=fill{"filled":true,"id":"s1"} variant="borderless" @accessibility={"label":"Filled"}
-                    Text#r_fill_t text="🟦"
-                  Column#r_info weight=1
-                    Text#r_title text="**Monday** · Morning"
-                    Text#r_meta text="3 pills · Me · taken ✓" variant="caption"
-                  Button#r_take action=take{"day":"Monday","id":"s1","person":"Me","slot"…#56aa87840f variant="borderless" @accessibility={"label":"Taken"}
-                    Text#r_take_t text="✅"
-                  Button#r_miss action=miss{"day":"Monday","id":"s1","person":"Me","slot":"Morning"} variant="borderless" @accessibility={"label":"Mark missed"}
-                    Text#r_miss_t text="Miss"
-                  Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit compartment"}
-                    Icon#r_edit_i name="edit"
-              … 4 more rows #35e75c7d61
+              Row#r_body align="center"
+                Button#r_fill action=fill{"filled":true,"id":"s1"} variant="borderless" @accessibility={"label":"Filled"}
+                  Text#r_fill_t text="🟦"
+                Column#r_info weight=1
+                  Text#r_title text="**Monday** · Morning"
+                  Text#r_meta text="3 pills · Me · taken ✓" variant="caption"
+                Button#r_take action=take{"day":"Monday","id":"s1","person":"Me","slot"…#56aa87840f variant="borderless" @accessibility={"label":"Taken"}
+                  Text#r_take_t text="✅"
+                Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit compartment"}
+                  Icon#r_edit_i name="edit"
+              … 4 more rows #88018b02bc
+            action "Miss" action=miss{"day":"Monday","id":"s1","person":"Me","slot":"Morning"}
           Text#empty text="" variant="caption"
           Plot#chart variant="bar" title="Pills per slot this week" data=[{"label":"Morning","value":6},{"label":"Night","value…#3bd2ed4988
       tab 1:
         Column#t_meds
           Button#mimport action=import_doses{} variant="borderless"
             Text#mimport_t text="Copy medicines from Daily Doses"
-          List#mlist
+          List#mlist item={"view":"m_body"} tap=false
             rows /view/meds ×4
-              Card#mrow
-                Row#m_body align="center"
-                  Column#m_info weight=1
-                    Text#m_t text="**Metformin** 500 mg"
-                    Text#m_m text="1 per dose · Morning, Night · Me" variant="caption"
-                    Text#m_s text="40 left" variant="caption"
-                  Button#m_edit variant="borderless" action=medit{"id":"m1"} @accessibility={"label":"Edit medicine"}
-                    Icon#m_edit_i name="edit"
-              … 3 more rows #065d1c7f4f
+              Row#m_body align="center"
+                Column#m_info weight=1
+                  Text#m_t text="**Metformin** 500 mg"
+                  Text#m_m text="1 per dose · Morning, Night · Me" variant="caption"
+                  Text#m_s text="40 left" variant="caption"
+                Button#m_edit variant="borderless" action=medit{"id":"m1"} @accessibility={"label":"Edit medicine"}
+                  Icon#m_edit_i name="edit"
+              … 3 more rows #06dbb61450
           Text#mempty text="" variant="caption"
       tab 2:
         Column#t_hist
           Plot#c_daily variant="bar" title="Compartments taken, last 14 days" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-          List#hlist
+          List#hlist item={"view":"lrow"}
             rows /view/log ×3
               Row#lrow align="center"
                 Text#l_t text="2026-12-07 · Morning · **Monday Morning** · Me" variant="caption" weight=1
@@ -182,7 +179,7 @@ newer data kept: 2
     Text#title text="## People and fill day"
     ChoicePicker#fill_day displayStyle="chips" value=["sun"] options=[{"label":"Mon","value":"mon"},{"label":"Tue","value":…#2cdf7bd473 label="Fill day" variant="multipleSelection"
     Text#pp_t text="### People"
-    List#pp_list
+    List#pp_list item={"view":"pp_row"} tap=false
       rows /people ×2
         Row#pp_row align="center"
           Text#pp_name text="Me" weight=1

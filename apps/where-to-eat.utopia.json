@@ -894,22 +894,34 @@
       "id": "opts",
       "component": "List",
       "children": {
-       "componentId": "op",
        "path": "/options"
-      }
-     },
-     {
-      "id": "op",
-      "component": "Card",
-      "child": "op_r"
+      },
+      "item": {
+       "view": "op_r"
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "removeOption",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "op_r",
       "component": "Row",
       "children": [
        "op_btn",
-       "op_ring",
-       "op_x"
+       "op_ring"
       ],
       "align": "center"
      },
@@ -988,30 +1000,6 @@
       },
       "label": "votes",
       "size": 56
-     },
-     {
-      "id": "op_x",
-      "component": "Button",
-      "child": "op_x_t",
-      "action": {
-       "event": {
-        "name": "removeOption",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove option"
-      }
-     },
-     {
-      "id": "op_x_t",
-      "component": "Text",
-      "text": "✕"
      },
      {
       "id": "acts",
@@ -1215,8 +1203,10 @@
       "id": "hist",
       "component": "List",
       "children": {
-       "componentId": "hi",
        "path": "/history"
+      },
+      "item": {
+       "view": "hi"
       }
      },
      {

@@ -108,68 +108,59 @@ newer data kept: 2
                 Text#q_btn_t text="Start quick timer"
           TextField#q label="Search" variant="shortText" value="" placeholder="Find a circuit…"
           ChoicePicker#f displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Beginner","value…#550eea2e33
-          List#list
+          List#list item={"view":"r_col"} tap=false
             rows /view/list ×8
-              Card#r
-                Column#r_col
-                  Row#r_top align="center"
-                    Text#r_name text="**40/20 Thruster burner**" weight=1
-                    Badge#r_badge text="Intermediate" tone="accent"
-                    Button#r_fav variant="borderless" action=toggle{"id":"c3","v":false} @accessibility={"label":"Favourite"}
-                      Icon#r_fav_i name="star"
-                  Text#r_meta text="Intervals · 40 s work / 20 s rest × 8 · warm-up 120 s…#84a5ed8fbe variant="caption"
-                  Text#r_plan text="Dumbbell thruster + Renegade row + Jump squat + Push-…#844778c28e variant="caption"
-                  Row#r_btns align="center" justify="spaceBetween"
-                    Button#r_go action=start{"id":"c3"} variant="primary"
-                      Text#r_go_t text="▶ Start"
-                    Button#r_edit action=edit{"id":"c3","kind":"Intervals","level":"Intermediate"}
-                      Text#r_edit_t text="Edit"
-              … 7 more rows #28ccbf36c0
+              Column#r_col
+                Row#r_top align="center"
+                  Text#r_name text="**40/20 Thruster burner**" weight=1
+                  Badge#r_badge text="Intermediate" tone="accent"
+                  Button#r_fav variant="borderless" action=toggle{"id":"c3","v":false} @accessibility={"label":"Favourite"}
+                    Icon#r_fav_i name="star"
+                Text#r_meta text="Intervals · 40 s work / 20 s rest × 8 · warm-up 120 s…#84a5ed8fbe variant="caption"
+                Text#r_plan text="Dumbbell thruster + Renegade row + Jump squat + Push-…#844778c28e variant="caption"
+              … 7 more rows #c8850d7f05
+            primary "▶ Start" action=start{"id":"c3"}
+            action "Edit" action=edit{"id":"c3","kind":"Intervals","level":"Intermediate"}
           Text#empty text="" variant="caption"
       tab 1:
         Column#t_h
           Calendar#cal data=[{"date":"2026-11-18","id":"s1","kind":"HIIT","mins":8…#afb83a474e dateKey="date" value=""
           Text#day_h text="### Pick a day on the calendar"
-          List#day_list
+          List#day_list item={"view":"dl_t"}
             rows /view/dayl ×8
-              Card#dl
-                Text#dl_t text="**EMOM 10 · Swing and squat** · 13 min · 10 rounds · RPE 7"
-              … 7 more rows #4e3e2c61bc
+              Text#dl_t text="**EMOM 10 · Swing and squat** · 13 min · 10 rounds · RPE 7"
+              … 7 more rows #6027dd4209
           Text#day_empty text="" variant="caption"
           Heatmap#heat title="HIIT days" data=[{"date":"2026-11-18","id":"s1","kind":"HIIT","mins":8…#afb83a474e dateKey="date" weeks=12
           Heatmap#heat2 title="Lifting days (Lift Log)" data=[{"date":"2026-11-17","id":"s1","kind":"Lifting","mins…#991f95223d dateKey="date" weeks=12
           Text#hist_h text="### Sessions"
-          List#hist_list
+          List#hist_list item={"view":"hs_row"}
             rows /view/hist ×8
-              Card#hs
-                Row#hs_row align="center"
-                  Column#hs_info weight=1
-                    Text#hs_name text="**EMOM 10 · Swing and squat**"
-                    Text#hs_meta text="Sun, Dec 6 · 13 min · 10 rounds · 400 s work" variant="caption"
-                  Badge#hs_badge text="RPE 7" tone="accent"
-              … 7 more rows #2d64da3738
+              Row#hs_row align="center"
+                Column#hs_info weight=1
+                  Text#hs_name text="**EMOM 10 · Swing and squat**"
+                  Text#hs_meta text="Sun, Dec 6 · 13 min · 10 rounds · 400 s work" variant="caption"
+                Badge#hs_badge text="RPE 7" tone="accent"
+              … 7 more rows #c3dbc4f218
           Text#hist_empty text="" variant="caption"
           Row#lift_h align="center"
             Text#lift_t text="### Weighted sets" weight=1
             Button#lift_new action=new_lift{}
               Text#lift_new_t text="+ Set"
-          List#lift_list
+          List#lift_list item={"view":"lf_row"}
             rows /view/liftl ×10
-              Card#lf
-                Row#lf_row align="center"
-                  Column#lf_info weight=1
-                    Text#lf_name text="**Kettlebell swing**"
-                    Text#lf_meta text="Dec 6 · 20 kg × 15 · RPE 7 (RIR 3) · 1RM 30" variant="caption"
-                  Button#lf_b action=edit_lift{"id":"l7","muscle":"Legs"} variant="borderless" @accessibility={"label":"Edit set"}
-                    Text#lf_b_t text="Edit"
-              … 9 more rows #94c79c2a6f
+              Row#lf_row align="center"
+                Column#lf_info weight=1
+                  Text#lf_name text="**Kettlebell swing**"
+                  Text#lf_meta text="Dec 6 · 20 kg × 15 · RPE 7 (RIR 3) · 1RM 30" variant="caption"
+              … 9 more rows #39bc7b6dfb
+            action "Edit" action=edit_lift{"id":"l7","muscle":"Legs"}
           Text#lift_empty text="" variant="caption"
           Text#other_h text="### Lifting (Lift Log)"
-          List#other_list
+          List#other_list item={"view":"ot_t"}
             rows /view/other ×4
-              Card#ot
-                Text#ot_t text="**Legs** · Sat, Dec 5 · 68 min"
-              … 3 more rows #a44baedfb7
+              Text#ot_t text="**Legs** · Sat, Dec 5 · 68 min"
+              … 3 more rows #7aa1a519a2
           Text#other_empty text="" variant="caption"
       tab 2:
         Column#t_ch
@@ -186,16 +177,14 @@ newer data kept: 2
           Card#musc_card
             Plot#musc variant="bar" title="Weighted volume by muscle · last 7 days (kg)" data=[{"label":"Legs","value":3210},{"label":"Full body","v…#122ed836f8
           Text#pr_h text="### Personal records · estimated 1RM"
-          List#pr_list
+          List#pr_list item={"view":"pr_row"}
             rows /view/prs ×8
-              Card#pr
-                Row#pr_row align="center"
-                  Column#pr_info weight=1
-                    Text#pr_name text="**Barbell deadlift** · Back"
-                    Text#pr_meta text="Best 55 kg · est. 1RM 64.2 kg · Nov 29" variant="caption"
-                  Button#pr_b action=ex_chart{"name":"Barbell deadlift"} variant="borderless"
-                    Text#pr_b_t text="Chart"
-              … 7 more rows #6f1b44b0f5
+              Row#pr_row align="center"
+                Column#pr_info weight=1
+                  Text#pr_name text="**Barbell deadlift** · Back"
+                  Text#pr_meta text="Best 55 kg · est. 1RM 64.2 kg · Nov 29" variant="caption"
+              … 7 more rows #5103b6ca60
+            action "Chart" action=ex_chart{"name":"Barbell deadlift"}
           Text#pr_empty text="" variant="caption"
       tab 3:
         Column#t_l
@@ -205,22 +194,17 @@ newer data kept: 2
               Text#l_new_t text="+ Custom"
           TextField#l_q label="Search" variant="shortText" value="" placeholder="Find a move…"
           ChoicePicker#l_f displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Legs","value":"L…#80b6169a69
-          List#l_list
+          List#l_list item={"view":"lb_col"}
             rows /view/mlist ×19
-              Card#lb
-                Column#lb_col
-                  Row#lb_top align="center"
-                    Text#lb_name text="**Barbell deadlift**" weight=1
-                    Badge#lb_badge text="Back" tone="accent"
-                  Text#lb_meta text="Default 60 kg × 5 · PR 55 kg · est. 1RM 64.2 kg" variant="caption"
-                  Row#lb_btns align="center" justify="spaceBetween"
-                    Button#lb_log action=log_mv{"id":"m4"}
-                      Text#lb_log_t text="Log set"
-                    Button#lb_chart action=ex_chart{"name":"Barbell deadlift"}
-                      Text#lb_chart_t text="Chart"
-                    Button#lb_edit action=mv_edit{"id":"m4","muscle":"Back"}
-                      Text#lb_edit_t text="Edit"
-              … 18 more rows #8971523336
+              Column#lb_col
+                Row#lb_top align="center"
+                  Text#lb_name text="**Barbell deadlift**" weight=1
+                  Badge#lb_badge text="Back" tone="accent"
+                Text#lb_meta text="Default 60 kg × 5 · PR 55 kg · est. 1RM 64.2 kg" variant="caption"
+              … 18 more rows #9d49456e84
+            primary "Log set" action=log_mv{"id":"m4"}
+            action "Chart" action=ex_chart{"name":"Barbell deadlift"}
+            action "Edit" action=mv_edit{"id":"m4","muscle":"Back"}
           Text#l_empty text="" variant="caption"
       tab 4:
         Column#t_b
@@ -236,16 +220,14 @@ newer data kept: 2
             Plot#w_plot variant="line" title="Body weight (kg)" data=[{"arm":33.6,"chest":98,"date":"2026-11-18","id":"b1",…#bad7251ded labelKey="date" valueKey="weight"
           Card#m_card
             Plot#m_plot variant="line" title="Waist (cm)" data=[{"arm":33.6,"chest":98,"date":"2026-11-18","id":"b1",…#bad7251ded labelKey="date" valueKey="waist"
-          List#body_list
+          List#body_list item={"view":"bl_row"}
             rows /view/bodyl ×6
-              Card#bl
-                Row#bl_row align="center"
-                  Column#bl_info weight=1
-                    Text#bl_a text="**75.3 kg** · Sun, Dec 6"
-                    Text#bl_c text="Waist 80.8 · chest 99 · arm 34 cm" variant="caption"
-                  Button#bl_b action=body_edit{"id":"b6"} variant="borderless" @accessibility={"label":"Edit entry"}
-                    Text#bl_b_t text="Edit"
-              … 5 more rows #6447fe28f6
+              Row#bl_row align="center"
+                Column#bl_info weight=1
+                  Text#bl_a text="**75.3 kg** · Sun, Dec 6"
+                  Text#bl_c text="Waist 80.8 · chest 99 · arm 34 cm" variant="caption"
+              … 5 more rows #ff763298bd
+            action "Edit" action=body_edit{"id":"b6"}
           Text#body_empty text="" variant="caption"
     Confetti#party when=0
 
@@ -315,7 +297,7 @@ newer data kept: 2
   Column#root
     Text#t text="## Log a weighted set"
     TextField#f_name label="Move" variant="shortText" value="" placeholder="Type to search the library"
-    List#sugg
+    List#sugg item={"view":"sg_b"} tap=false
       rows /view/sug ×0
     Text#sugg_empty text="" variant="caption"
     DateTimeInput#f_date label="Date" enableDate=true value=""
@@ -388,24 +370,22 @@ newer data kept: 2
         Icon#b_back_i name="close"
       Text#title text="# Programs" weight=1
     Text#sub text="Start one: Home shows the next circuit, and each fini…#1348febd73 variant="caption"
-    List#list
+    List#list item={"view":"p_col"} tap=false
       rows /programs ×3
-        Card#p
-          Column#p_col
-            Row#p_top align="center"
-              Text#p_name text="**Tabata Month**" weight=1
-              Badge#p_badge text="Intermediate · 6 sessions" tone="accent"
-            Text#p_note text="Six sessions of short, sharp intervals. Rest a day between." variant="caption"
-            Button#p_go action=start_program{"name":"Tabata Month"} variant="primary"
-              Text#p_go_t text="Active · restart"
-        … 2 more rows #b8f41863da
+        Column#p_col
+          Row#p_top align="center"
+            Text#p_name text="**Tabata Month**" weight=1
+            Badge#p_badge text="Intermediate · 6 sessions" tone="accent"
+          Text#p_note text="Six sessions of short, sharp intervals. Rest a day between." variant="caption"
+          Button#p_go action=start_program{"name":"Tabata Month"} variant="primary"
+            Text#p_go_t text="Active · restart"
+        … 2 more rows #8d918760ab
     Text#empty text="" variant="caption"
     Text#plan_h text="### Plan: Tabata Month"
-    List#plan
+    List#plan item={"view":"pp_t"}
       rows /view/plan ×6
-        Card#pp
-          Text#pp_t text="Day 1 · Tabata Classic"
-        … 5 more rows #ded41c20a5
+        Text#pp_t text="Day 1 · Tabata Classic"
+        … 5 more rows #6f448277f6
     Text#plan_empty text="" variant="caption"
 
 ## screen body_add

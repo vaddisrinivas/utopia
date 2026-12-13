@@ -30,18 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Amount · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Travel","value":…#2c2f9880dc
     TextField#search label="Search" placeholder="Find expenses…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Client lunch"
-            Column#r_info weight=1
-              Text#r_title text="**Client lunch**"
-              Text#r_meta text="Dec 3 · 38 $ · Meals" variant="caption"
-            Badge#r_tag text="Meals" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit expense"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b0e434052a
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Client lunch"
+          Column#r_info weight=1
+            Text#r_title text="**Client lunch**"
+            Text#r_meta text="Dec 3 · 38 $ · Meals" variant="caption"
+          Badge#r_tag text="Meals" tone="accent"
+        … 2 more rows #fde74dce04
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Amount by Category" data=[{"label":"Travel","value":42},{"label":"Software","va…#4721cfe8d2
     Heatmap#heat title="Expenses by day" data=[{"amount":42,"cat":"Travel","date":"2026-12-01","id":…#671065c60a dateKey="date" weeks=12

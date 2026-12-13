@@ -25,18 +25,15 @@ newer data kept: 2
       Stat#st_total label="Total Points" value=131 caption="pts"
       Stat#st_avg label="Avg Points" value=43.7 caption="pts"
     TextField#search label="Search" placeholder="Find score lines…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Ana**"
-              Text#r_meta text="42 pts · 3" variant="caption"
-            Button#r_inc action=bump{"id":"s1","v":42}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit score line"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #11075e29b5
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Ana**"
+            Text#r_meta text="42 pts · 3" variant="caption"
+        … 2 more rows #47f5664e31
+      primary "+1" action=bump{"id":"s1","v":42}
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

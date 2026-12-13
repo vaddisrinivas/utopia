@@ -27,18 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Tens of jumps" value=9.3 caption="x10"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Basic","value":"…#194b661fe4
     TextField#search label="Search" placeholder="Find rounds…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Finisher**"
-              Text#r_meta text="Boxer · 15 x10" variant="caption"
-            Button#r_inc action=bump{"id":"s3","v":15}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit round"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #19f47a5d2a
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Finisher**"
+            Text#r_meta text="Boxer · 15 x10" variant="caption"
+        … 2 more rows #54995eb57b
+      primary "+1" action=bump{"id":"s3","v":15}
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Tens of jumps by Style" data=[{"label":"Basic","value":10},{"label":"Double-under",…#02e8320cde
 

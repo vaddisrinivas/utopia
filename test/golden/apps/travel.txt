@@ -80,21 +80,17 @@ newer data kept: 2
       Stat#stat15 label="Places saved" value=9
       Stat#stat16 label="Documents" value=4
     Text#t42 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Upcoming" visible=true
-    List#list43 @accessibility={"label":"Upcoming trips"}
+    List#list43 @accessibility={"label":"Upcoming trips"} item={"view":"row28"}
       rows /view/up ×3
-        Card#card29
-          Row#row28 align="center"
-            Avatar#av18 name="Cabin weekend" icon="🏕️" color="#bae6fd" size=48
-            Column#col22 weight=1
-              Text#t19 text="**Cabin weekend**"
-              Text#t20 text="Lake Fernhill · Fri, Nov 6 to Sun, Nov 8" variant="caption"
-              Badge#bd21 text=∅ tone="accent"
-            Column#col27
-              Button#b24 variant="primary" @accessibility={"label":"Open Cabin weekend"} action=open_trip{"id":"t3","start":"2026-11-06"}
-                Text#t23 text="Open"
-              Button#b26 variant="borderless" @accessibility={"label":"Edit Cabin weekend"} action=edit_trip{"id":"t3"}
-                Text#t25 text="Edit"
-        … 2 more rows #33651703aa
+        Row#row28 align="center"
+          Avatar#av18 name="Cabin weekend" icon="🏕️" color="#bae6fd" size=48
+          Column#col22 weight=1
+            Text#t19 text="**Cabin weekend**"
+            Text#t20 text="Lake Fernhill · Fri, Nov 6 to Sun, Nov 8" variant="caption"
+            Badge#bd21 text=∅ tone="accent"
+        … 2 more rows #7957a19e75
+      primary "Open" action=open_trip{"id":"t3","start":"2026-11-06"}
+      action "Edit" action=edit_trip{"id":"t3"}
     Text#t46 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Start with a trip" visible=false
     Card#card52 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=false
       Column#col51
@@ -105,7 +101,7 @@ newer data kept: 2
     Button#b54 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="primary" visible=false action=new_trip{}
       Text#t53 text="Plan my first trip"
     Text#t44 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Past trips" visible=false
-    List#list45 @accessibility={"label":"Past trips"}
+    List#list45 @accessibility={"label":"Past trips"} item={"view":"row40"}
       rows /view/past ×0
     Button#b56 variant="borderless" action=wallet{}
       Text#t55 text="🛂 Travel wallet: passports, visas and insurance"
@@ -215,41 +211,33 @@ newer data kept: 2
       Button#b23 variant="borderless" action=pick_day{"d":""}
         Text#t22 text="All days"
     Text#t63 text="## Day 1 · Thursday, January 14, 2027"
-    List#list64 @accessibility={"label":"Plan for the day"}
+    List#list64 @accessibility={"label":"Plan for the day"} item={"view":"row47"}
       rows /view/day ×4
-        Card#card48
-          Row#row47 align="center"
-            Avatar#av35 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
-            Column#col41 weight=1
-              Text#t36 text="**SK 214 · Skyline Air to Lisbon**"
-              Text#t37 text="08:30 to 11:05 · Hub Intl (HUB) → Lisbon (LIS)" variant="caption"
-              Row#row40 align="center"
-                Badge#bd38 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Ref ZX4Q7P" tone="good" visible=true icon="mdi:check-circle"
-                Badge#bd39 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
-            Column#col46
-              Button#b45 variant="borderless" @accessibility={"label":"Edit SK 214 · Skyline Air to Lisbon"} action=edit_item{"id":"i1"}
-                Text#t44 text="Edit"
-              Button#b43 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Directions to SK 214 · Skyline Air to Lisbon"} action=item_nav{"lat":38.7742,"lng":-9.1342,"place":"Hub Intl (HUB)"}
-                Text#t42 text="Directions"
-        … 3 more rows #97bfde5376
+        Row#row47 align="center"
+          Avatar#av35 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
+          Column#col41 weight=1
+            Text#t36 text="**SK 214 · Skyline Air to Lisbon**"
+            Text#t37 text="08:30 to 11:05 · Hub Intl (HUB) → Lisbon (LIS)" variant="caption"
+            Row#row40 align="center"
+              Badge#bd38 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Ref ZX4Q7P" tone="good" visible=true icon="mdi:check-circle"
+              Badge#bd39 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
+        … 3 more rows #ed0bc80a54
+      action "Edit" action=edit_item{"id":"i1"}
+      action "Directions" action=item_nav{"lat":38.7742,"lng":-9.1342,"place":"Hub Intl (HUB)"}
     Text#t65 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Nothing planned for this day. Add a stop, or save pla…#88e9bcb7e5 variant="caption" visible=false
-    List#list66 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=false @accessibility={"label":"Plan for the whole trip"}
+    List#list66 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=false @accessibility={"label":"Plan for the whole trip"} item={"view":"row61"}
       rows /view/plan ×14
-        Card#card62
-          Row#row61 align="center"
-            Avatar#av49 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
-            Column#col55 weight=1
-              Text#t50 text="**SK 214 · Skyline Air to Lisbon**"
-              Text#t51 text="Thu, Jan 14 08:30 to 11:05 · Hub Intl (HUB) → Lisbon (LIS)" variant="caption"
-              Row#row54 align="center"
-                Badge#bd52 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Ref ZX4Q7P" tone="good" visible=true icon="mdi:check-circle"
-                Badge#bd53 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
-            Column#col60
-              Button#b59 variant="borderless" @accessibility={"label":"Edit SK 214 · Skyline Air to Lisbon"} action=edit_item{"id":"i1"}
-                Text#t58 text="Edit"
-              Button#b57 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Directions to SK 214 · Skyline Air to Lisbon"} action=item_nav{"lat":38.7742,"lng":-9.1342,"place":"Hub Intl (HUB)"}
-                Text#t56 text="Directions"
-        … 13 more rows #703c46266f
+        Row#row61 align="center"
+          Avatar#av49 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
+          Column#col55 weight=1
+            Text#t50 text="**SK 214 · Skyline Air to Lisbon**"
+            Text#t51 text="Thu, Jan 14 08:30 to 11:05 · Hub Intl (HUB) → Lisbon (LIS)" variant="caption"
+            Row#row54 align="center"
+              Badge#bd52 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Ref ZX4Q7P" tone="good" visible=true icon="mdi:check-circle"
+              Badge#bd53 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
+        … 13 more rows #6e998ca459
+      action "Edit" action=edit_item{"id":"i1"}
+      action "Directions" action=item_nav{"lat":38.7742,"lng":-9.1342,"place":"Hub Intl (HUB)"}
     Text#t68 text="## Calendar"
     Calendar#cal67 data=[{"at":"2027-01-14T08:30","booked":true,"cost":320,"da…#9d48acafd5 dateKey="date" value="2027-01-14" month="2027-01-14" @accessibility={"label":"Trip calendar. Pick a day."}
 
@@ -285,82 +273,66 @@ newer data kept: 2
         Text#t26 text="+ Reservation"
     Text#t44 text="## ✈️ Flights"
     Text#t45 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No flights yet. Add one with its confirmation number and times." variant="caption" visible=false
-    List#list46 @accessibility={"label":"Flights"}
+    List#list46 @accessibility={"label":"Flights"} item={"view":"row42"}
       rows /view/flights ×2
-        Card#card43
-          Row#row42 align="center"
-            Avatar#av29 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
-            Column#col36 weight=1
-              Text#t30 text="**SK 214 · Skyline Air to Lisbon**"
-              Text#t31 text="Thu, Jan 14 08:30 to 11:05" variant="caption"
-              Text#t32 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Hub Intl (HUB) → Lisbon (LIS)" variant="caption" visible=true
-              Row#row35 align="center"
-                Badge#bd33 text="Confirmation ZX4Q7P" tone="good" icon="mdi:check-circle"
-                Badge#bd34 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
-            Column#col41
-              Button#b40 variant="borderless" @accessibility={"label":"Edit SK 214 · Skyline Air to Lisbon"} action=edit_item{"id":"i1"}
-                Text#t39 text="Edit"
-              Button#b38 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Copy confirmation number for SK 214 · Skyline Air to Lisbon"} action=copy_ref{"ref":"ZX4Q7P"}
-                Text#t37 text="Copy ref"
-        … 1 more rows #e2a7ac3d53
+        Row#row42 align="center"
+          Avatar#av29 name="SK 214 · Skyline Air to Lisbon" icon=∅ color=∅ size=44
+          Column#col36 weight=1
+            Text#t30 text="**SK 214 · Skyline Air to Lisbon**"
+            Text#t31 text="Thu, Jan 14 08:30 to 11:05" variant="caption"
+            Text#t32 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Hub Intl (HUB) → Lisbon (LIS)" variant="caption" visible=true
+            Row#row35 align="center"
+              Badge#bd33 text="Confirmation ZX4Q7P" tone="good" icon="mdi:check-circle"
+              Badge#bd34 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€320.00" tone="muted" visible=true
+        … 1 more rows #77b3efd2ca
+      action "Edit" action=edit_item{"id":"i1"}
+      action "Copy ref" action=copy_ref{"ref":"ZX4Q7P"}
     Text#t62 text="## 🏨 Stays"
     Text#t63 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No stays yet. Add the address, check-in and check-out." variant="caption" visible=false
-    List#list64 @accessibility={"label":"Stays"}
+    List#list64 @accessibility={"label":"Stays"} item={"view":"row60"}
       rows /view/stays ×1
-        Card#card61
-          Row#row60 align="center"
-            Avatar#av47 name="Casa Azul guesthouse" icon=∅ color=∅ size=44
-            Column#col54 weight=1
-              Text#t48 text="**Casa Azul guesthouse**"
-              Text#t49 text="Thu, Jan 14 14:00 until Mon, Jan 18" variant="caption"
-              Text#t50 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Rua Augusta 100, Baixa" variant="caption" visible=true
-              Row#row53 align="center"
-                Badge#bd51 text="Confirmation HB-48201" tone="good" icon="mdi:check-circle"
-                Badge#bd52 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€540.00" tone="muted" visible=true
-            Column#col59
-              Button#b58 variant="borderless" @accessibility={"label":"Edit Casa Azul guesthouse"} action=edit_item{"id":"i3"}
-                Text#t57 text="Edit"
-              Button#b56 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Copy confirmation number for Casa Azul guesthouse"} action=copy_ref{"ref":"HB-48201"}
-                Text#t55 text="Copy ref"
+        Row#row60 align="center"
+          Avatar#av47 name="Casa Azul guesthouse" icon=∅ color=∅ size=44
+          Column#col54 weight=1
+            Text#t48 text="**Casa Azul guesthouse**"
+            Text#t49 text="Thu, Jan 14 14:00 until Mon, Jan 18" variant="caption"
+            Text#t50 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Rua Augusta 100, Baixa" variant="caption" visible=true
+            Row#row53 align="center"
+              Badge#bd51 text="Confirmation HB-48201" tone="good" icon="mdi:check-circle"
+              Badge#bd52 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€540.00" tone="muted" visible=true
+      action "Edit" action=edit_item{"id":"i3"}
+      action "Copy ref" action=copy_ref{"ref":"HB-48201"}
     Text#t80 text="## 🚆 Transport"
     Text#t81 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Trains, rental cars and transfers go here." variant="caption" visible=false
-    List#list82 @accessibility={"label":"Transport"}
+    List#list82 @accessibility={"label":"Transport"} item={"view":"row78"}
       rows /view/moves ×1
-        Card#card79
-          Row#row78 align="center"
-            Avatar#av65 name="Metro to Baixa-Chiado" icon=∅ color=∅ size=44
-            Column#col72 weight=1
-              Text#t66 text="**Metro to Baixa-Chiado**"
-              Text#t67 text="Thu, Jan 14 12:15" variant="caption"
-              Text#t68 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Airport station → Baixa-Chiado" variant="caption" visible=true
-              Row#row71 align="center"
-                Badge#bd69 text="No confirmation yet" tone="warn" icon="mdi:alert-circle"
-                Badge#bd70 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€2.00" tone="muted" visible=true
-            Column#col77
-              Button#b76 variant="borderless" @accessibility={"label":"Edit Metro to Baixa-Chiado"} action=edit_item{"id":"i2"}
-                Text#t75 text="Edit"
-              Button#b74 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=false @accessibility={"label":"Copy confirmation number for Metro to Baixa-Chiado"} action=copy_ref{"ref":""}
-                Text#t73 text="Copy ref"
+        Row#row78 align="center"
+          Avatar#av65 name="Metro to Baixa-Chiado" icon=∅ color=∅ size=44
+          Column#col72 weight=1
+            Text#t66 text="**Metro to Baixa-Chiado**"
+            Text#t67 text="Thu, Jan 14 12:15" variant="caption"
+            Text#t68 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Airport station → Baixa-Chiado" variant="caption" visible=true
+            Row#row71 align="center"
+              Badge#bd69 text="No confirmation yet" tone="warn" icon="mdi:alert-circle"
+              Badge#bd70 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€2.00" tone="muted" visible=true
+      action "Edit" action=edit_item{"id":"i2"}
+      action "Copy ref" action=copy_ref{"ref":""}
     Text#t98 text="## 🎟️ Reservations"
     Text#t99 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Tables, tours and tickets with their confirmation numbers." variant="caption" visible=false
-    List#list100 @accessibility={"label":" Reservations"}
+    List#list100 @accessibility={"label":" Reservations"} item={"view":"row96"}
       rows /view/rsv ×2
-        Card#card97
-          Row#row96 align="center"
-            Avatar#av83 name="Dinner at Tasca do Rei" icon=∅ color=∅ size=44
-            Column#col90 weight=1
-              Text#t84 text="**Dinner at Tasca do Rei**"
-              Text#t85 text="Thu, Jan 14 20:00" variant="caption"
-              Text#t86 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Alfama" variant="caption" visible=true
-              Row#row89 align="center"
-                Badge#bd87 text="Confirmation Table for 3 · TR-77" tone="good" icon="mdi:check-circle"
-                Badge#bd88 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€0.00" tone="muted" visible=false
-            Column#col95
-              Button#b94 variant="borderless" @accessibility={"label":"Edit Dinner at Tasca do Rei"} action=edit_item{"id":"i4"}
-                Text#t93 text="Edit"
-              Button#b92 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} variant="borderless" visible=true @accessibility={"label":"Copy confirmation number for Dinner at Tasca do Rei"} action=copy_ref{"ref":"Table for 3 · TR-77"}
-                Text#t91 text="Copy ref"
-        … 1 more rows #a32aa59494
+        Row#row96 align="center"
+          Avatar#av83 name="Dinner at Tasca do Rei" icon=∅ color=∅ size=44
+          Column#col90 weight=1
+            Text#t84 text="**Dinner at Tasca do Rei**"
+            Text#t85 text="Thu, Jan 14 20:00" variant="caption"
+            Text#t86 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Alfama" variant="caption" visible=true
+            Row#row89 align="center"
+              Badge#bd87 text="Confirmation Table for 3 · TR-77" tone="good" icon="mdi:check-circle"
+              Badge#bd88 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="€0.00" tone="muted" visible=false
+        … 1 more rows #6154fa7d05
+      action "Edit" action=edit_item{"id":"i4"}
+      action "Copy ref" action=copy_ref{"ref":"Table for 3 · TR-77"}
 
 ## screen places
   Column#root
@@ -393,24 +365,21 @@ newer data kept: 2
     Text#t22 text="Tap the map to open it in full. Pins and your list ar…#0366f0c4bb variant="caption"
     Text#t41 text="## Saved places"
     Text#t42 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No places yet. Save sights, restaurants and shops her…#b8685a3aae variant="caption" visible=false
-    List#list43 @accessibility={"label":"Saved places"}
+    List#list43 @accessibility={"label":"Saved places"} item={"view":"row39"} tap=false
       rows /view/places ×7
-        Card#card40
-          Row#row39 align="center"
-            Column#col31 weight=1
-              Text#t28 text="**Portas do Sol viewpoint**"
-              Text#t29 text="Sight · Best before 10:00, before the tour groups" variant="caption"
-              Badge#bd30 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Been there" tone="good" visible=false icon="mdi:check"
-            Column#col38
-              Button#b33 @accessibility={"label":"Add Portas do Sol viewpoint to the plan"} action=to_day{"kind":"Sight","lat":38.7139,"lng":-9.1306,"n…#1fc0ba77a9
-                Text#t32 text="Add to day"
-              Button#b35 variant="borderless" action=seen{"id":"p1","v":false}
-                Text#t34 text="Mark visited"
-              Button#b37 variant="borderless" @accessibility={"label":"Edit Portas do Sol viewpoint"} action=edit_place{"id":"p1"}
-                Text#t36 text="Edit"
-        … 6 more rows #06aa7d86b9
+        Row#row39 align="center"
+          Column#col31 weight=1
+            Text#t28 text="**Portas do Sol viewpoint**"
+            Text#t29 text="Sight · Best before 10:00, before the tour groups" variant="caption"
+            Badge#bd30 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Been there" tone="good" visible=false icon="mdi:check"
+          Column#col38
+            Button#b35 variant="borderless" action=seen{"id":"p1","v":false}
+              Text#t34 text="Mark visited"
+        … 6 more rows #32d8a5940c
+      primary "Add to day" action=to_day{"kind":"Sight","lat":38.7139,"lng":-9.1306,"n…#1fc0ba77a9
+      action "Edit" action=edit_place{"id":"p1"}
     Text#t44 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Ideas" visible=false
-    List#list50 @accessibility={"label":"Ideas"}
+    List#list50 @accessibility={"label":"Ideas"} item={"title":"name"}
       rows /ui/ideas ×0
 
 ## screen pack
@@ -456,22 +425,18 @@ newer data kept: 2
       Button#b38 variant="primary" @accessibility={"label":"Add item to the packing list"} action=pack_add{}
         Text#t37 text="Add"
     Text#t54 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Nothing here yet. Pick what you will do above and tap…#0a07582898 variant="caption" visible=false
-    List#list55 @accessibility={"label":"Packing list"}
+    List#list55 @accessibility={"label":"Packing list"} item={"view":"col51"} tap=false
       rows /view/pack ×15
-        Card#card52
-          Column#col51
-            CheckBox#ck40 label="Underwear" value=false weight=1
-            Row#row50 align="center" justify="spaceBetween"
-              Badge#bd49 text="Clothes" tone="muted"
-              Text#t41 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="" variant="caption" visible=false
-              Button#b43 variant="borderless" @accessibility={"label":"One fewer Underwear"} action=pack_less{"id":"k5","qty":4}
-                Text#t42 text="−"
-              Text#t44 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="×4" visible=true
-              Button#b46 variant="borderless" @accessibility={"label":"One more Underwear"} action=pack_more{"id":"k5","qty":4}
-                Text#t45 text="+"
-              Button#b48 variant="borderless" @accessibility={"label":"Remove Underwear"} action=pack_del{"id":"k5"}
-                Text#t47 text="✕"
-        … 14 more rows #3d383b4e73
+        Column#col51
+          CheckBox#ck40 label="Underwear" value=false weight=1
+          Row#row50 align="center" justify="spaceBetween"
+            Badge#bd49 text="Clothes" tone="muted"
+            Text#t41 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="" variant="caption" visible=false
+            Text#t44 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="×4" visible=true
+        … 14 more rows #a02d057328
+      action "−" action=pack_less{"id":"k5","qty":4}
+      action "+" action=pack_more{"id":"k5","qty":4}
+      action "✕" action=pack_del{"id":"k5"}
     Column#col60
       Button#b57 action=pack_uncheck{}
         Text#t56 text="Uncheck all shown"
@@ -527,26 +492,23 @@ newer data kept: 2
             Text#t41 text="More details"
     Text#t46 text="## Expenses"
     Text#t47 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No expenses yet. Log a coffee or a taxi above and the…#21e49d30d2 variant="caption" visible=false
-    List#list56 @accessibility={"label":"Expenses"}
+    List#list56 @accessibility={"label":"Expenses"} item={"view":"row54"}
       rows /view/spend ×4
-        Card#card55
-          Row#row54 align="center"
-            Column#col53 weight=1
-              Text#t48 text="**Breakfast groceries**"
-              Text#t49 text="Food · Fri, Jan 15 · paid by Cy · shared" variant="caption"
-            Text#t50 text="**€31.40**"
-            Button#b52 variant="borderless" @accessibility={"label":"Edit Breakfast groceries"} action=edit_spend{"id":"s3"}
-              Text#t51 text="Edit"
-        … 3 more rows #93cb5e7c8d
+        Row#row54 align="center"
+          Column#col53 weight=1
+            Text#t48 text="**Breakfast groceries**"
+            Text#t49 text="Food · Fri, Jan 15 · paid by Cy · shared" variant="caption"
+          Text#t50 text="**€31.40**"
+        … 3 more rows #2c30715d57
+      action "Edit" action=edit_spend{"id":"s3"}
     Text#t57 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="## Who owes whom" visible=true
     Text#t58 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Shared expenses split 3 ways: €14.47 each." variant="caption" visible=true
-    List#list63 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=true @accessibility={"label":"Balances"}
+    List#list63 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=true @accessibility={"label":"Balances"} item={"view":"row61"}
       rows /view/people ×3
-        Card#card62
-          Row#row61 align="center"
-            Text#t59 text="**Ana**" weight=1
-            Text#t60 text="owes €14.47" color="warn"
-        … 2 more rows #666296bc1f
+        Row#row61 align="center"
+          Text#t59 text="**Ana**" weight=1
+          Text#t60 text="owes €14.47" color="warn"
+        … 2 more rows #54b34f6622
     Button#b65 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} visible=true action=share_balances{}
       Text#t64 text="Share the balances"
 
@@ -576,33 +538,29 @@ newer data kept: 2
     Button#b23 variant="primary" action=new_doc{}
       Text#t22 text="+ Add document"
     Text#t34 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No documents yet. Add your passport so its expiry is …#467b68aac8 variant="caption" visible=false
-    List#list35 @accessibility={"label":"Documents"}
+    List#list35 @accessibility={"label":"Documents"} item={"view":"row32"}
       rows /view/wallet ×4
-        Card#card33
-          Row#row32 align="center"
-            Avatar#av24 name="Vaccination card" icon="🛂" color="#c7d2fe" size=44
-            Column#col31 weight=1
-              Text#t25 text="**Vaccination card**"
-              Text#t27 text="Health · Ana" variant="caption"
-              Badge#bd26 text="No expiry" tone="muted"
-              Image#im28 url="" description="Photo of Vaccination card" variant="smallFeature"
-            Button#b30 variant="borderless" @accessibility={"label":"Edit Vaccination card"} action=edit_doc{"id":"d4"}
-              Text#t29 text="Edit"
-        … 3 more rows #0f02f0b593
+        Row#row32 align="center"
+          Avatar#av24 name="Vaccination card" icon="🛂" color="#c7d2fe" size=44
+          Column#col31 weight=1
+            Text#t25 text="**Vaccination card**"
+            Text#t27 text="Health · Ana" variant="caption"
+            Badge#bd26 text="No expiry" tone="muted"
+            Image#im28 url="" description="Photo of Vaccination card" variant="smallFeature"
+        … 3 more rows #72d6b3ee06
+      action "Edit" action=edit_doc{"id":"d4"}
     Text#t36 text="## Notes"
     Button#b38 action=new_note{}
       Text#t37 text="+ Add note"
     Text#t46 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="No notes for this trip. Jot down tips, addresses or ideas." variant="caption" visible=false
-    List#list47 @accessibility={"label":"Trip notes"}
+    List#list47 @accessibility={"label":"Trip notes"} item={"view":"row44"}
       rows /view/notes ×2
-        Card#card45
-          Row#row44 align="center"
-            Column#col43 weight=1
-              Text#t39 text="**Tram 28**"
-              Text#t40 text="Crowded after 10:00. Go early or walk the route instead." maxLines=3
-            Button#b42 variant="borderless" @accessibility={"label":"Edit note Tram 28"} action=edit_note{"id":"n1"}
-              Text#t41 text="Edit"
-        … 1 more rows #cf3f30f832
+        Row#row44 align="center"
+          Column#col43 weight=1
+            Text#t39 text="**Tram 28**"
+            Text#t40 text="Crowded after 10:00. Go early or walk the route instead." maxLines=3
+        … 1 more rows #471b0fba8d
+      action "Edit" action=edit_note{"id":"n1"}
 
 ## screen mates
   Column#root
@@ -631,14 +589,11 @@ newer data kept: 2
         Text#t21 text="To plan together live, add travel mates in this app's…#9761f1e7a6 variant="caption"
     Text#t24 text="## Who is going"
     Text#t31 animate={"opacity":1} from={"opacity":1} exit={"opacity":0} transition={"duration":150,"type":"timing"} text="Add the names of everyone going so shared costs can be split." variant="caption" visible=false
-    List#list30 @accessibility={"label":"People on this trip"}
+    List#list30 @accessibility={"label":"People on this trip"} item={"title":"name"}
       rows /view/people ×3
-        Card#card29
-          Row#row28 align="center"
-            Text#t25 text="Ana" weight=1
-            Button#b27 variant="borderless" @accessibility={"label":"Remove Ana"} action=del_person{"id":"m1"}
-              Text#t26 text="Remove"
-        … 2 more rows #4c9f036439
+        item title=["Ana"]
+        … 2 more rows #dcf2f9721e
+      action "Remove" action=del_person{"id":"m1"}
     Row#row36 align="center"
       TextField#in32 label="Add a traveller" variant="shortText" value="" placeholder="Name" weight=1
       Button#b34 variant="primary" @accessibility={"label":"Add traveller"} action=add_person{}
@@ -1215,7 +1170,7 @@ weather button={} toast=["Weather saved for your packing list"] native=[["fetch"
   /view/wxText = "0°C to 0°C · 0 mm of rain · typical for these dates"
   headless ok "Weather saved for your packing list" #b6d19c0253
 
-## expressions ×255
+## expressions ×243
 {"@call":"add","args":{"a":{"@call":"count…#ff142d0cb4 → 0
 {"@call":"add","args":{"a":{"@path":"/$event/qty"},"b":1}} → 1
 {"@call":"add","args":{"a":{"@path":"/ui/geo/0/lat"},"b":0}} → 0
@@ -1251,20 +1206,9 @@ weather button={} toast=["Weather saved for your packing list"] native=[["fetch"
 {"@call":"concat","args":{"values":["**",{…#fc80ecdea1 → "**5 of 15 packed**"
 {"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
 {"@call":"concat","args":{"values":["**",{…#b97aa7247b → "****"
-{"@call":"concat","args":{"values":["Add "…#127d65cf2c → "Add  to the plan"
-{"@call":"concat","args":{"values":["Copy …#031d9e0774 → "Copy confirmation number for "
 {"@call":"concat","args":{"values":["Day "…#7c7a9c26e7 → "Day 1 · Thu, Jan 14"
-{"@call":"concat","args":{"values":["Direc…#18059e4644 → "Directions to "
-{"@call":"concat","args":{"values":["Edit …#148a045837 → "Edit "
-{"@call":"concat","args":{"values":["Edit …#6c62d8090d → "Edit "
-{"@call":"concat","args":{"values":["Edit …#dd5f304ed6 → "Edit note "
-{"@call":"concat","args":{"values":["One f…#a9002abf11 → "One fewer "
-{"@call":"concat","args":{"values":["One m…#46b58bfdef → "One more "
-{"@call":"concat","args":{"values":["Open …#225e245213 → "Open "
 {"@call":"concat","args":{"values":["Photo…#0bd282d65e → "Photo of "
 {"@call":"concat","args":{"values":["Ref "…#7885e4e54e → "Ref "
-{"@call":"concat","args":{"values":["Remov…#3bd0b9129d → "Remove "
-{"@call":"concat","args":{"values":["Save …#2c68d3b686 → "Save "
 {"@call":"concat","args":{"values":["Share…#89859bc0d3 → "Shared expenses split 3 ways: €14.47 each."
 {"@call":"concat","args":{"values":["Sugge…#ab9a661399 → "Suggest 6 well-known things to see or eat in …#86708d9641
 {"@call":"concat","args":{"values":["Who o…#3ee221e5d2 → "Who owes whom for Lisbon long weekend: each s…#85b0666eb6
@@ -1440,7 +1384,6 @@ weather button={} toast=["Weather saved for your packing list"] native=[["fetch"
 {"@call":"or","args":{"values":[{"@call":"…#1f0685e453 → true
 {"@call":"or","args":{"values":[{"@call":"…#e3fd570d7e → true
 {"@call":"or","args":{"values":[{"@call":"…#abf18e04dc → false
-{"@call":"or","args":{"values":[{"@call":"…#9e8f32734c → false
 {"@call":"or","args":{"values":[{"@call":"…#787168d705 → false
 {"@call":"percent","args":{"total":{"@call…#890ed9ccd0 → 83
 {"@call":"percent","args":{"total":{"@path…#70ede2eb1f → 33

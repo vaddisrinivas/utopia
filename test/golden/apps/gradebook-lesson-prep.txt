@@ -30,20 +30,18 @@ newer data kept: 2
     Ring#progress value=1 max=3 size=92 label="1 of 3 prepared"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Maths","value":"…#c926426f87
     TextField#search label="Search" placeholder="Find lessons…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Plant lab"
-            Column#r_info weight=1
-              Text#r_title text="**Plant lab**"
-              Text#r_meta text="Dec 10 · Science" variant="caption"
-            Badge#r_tag text="Science" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit lesson"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0b5b784fc4
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Plant lab"
+          Column#r_info weight=1
+            Text#r_title text="**Plant lab**"
+            Text#r_meta text="Dec 10 · Science" variant="caption"
+          Badge#r_tag text="Science" tone="accent"
+        … 2 more rows #be571b45c5
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Subject" data=[{"label":"Maths","value":1},{"label":"English","value…#b23f5eb65d
     Heatmap#heat title="Lessons by day" data=[{"day":"2026-12-08","id":"s1","ready":true,"subject":…#55a210b250 dateKey="day" weeks=12

@@ -29,20 +29,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 favorite"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#a5a7c28877
     TextField#search label="Search" placeholder="Find recipes…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Cookie dough"
-            Column#r_info weight=1
-              Text#r_title text="**Cookie dough**"
-              Text#r_meta text="Messy · 40 min" variant="caption"
-            Badge#r_tag text="Messy" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit recipe"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #850b009661
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Cookie dough"
+          Column#r_info weight=1
+            Text#r_title text="**Cookie dough**"
+            Text#r_meta text="Messy · 40 min" variant="caption"
+          Badge#r_tag text="Messy" tone="accent"
+        … 2 more rows #7062177a1f
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Level" data=[{"label":"Easy","value":10},{"label":"Medium","value"…#1797603049
     Confetti#yay when=false

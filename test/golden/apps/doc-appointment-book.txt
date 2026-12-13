@@ -25,18 +25,16 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"GP","value":"GP"…#75b0db95b1
     TextField#search label="Search" placeholder="Find appointments…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Annual physical"
-            Column#r_info weight=1
-              Text#r_title text="**Annual physical**"
-              Text#r_meta text="Dec 10 · Dr. Shah · GP" variant="caption"
-            Badge#r_tag text="GP" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit appointment"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2d94162eb7
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Annual physical"
+          Column#r_info weight=1
+            Text#r_title text="**Annual physical**"
+            Text#r_meta text="Dec 10 · Dr. Shah · GP" variant="caption"
+          Badge#r_tag text="GP" tone="accent"
+        … 2 more rows #17aa009c99
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"GP","value":1},{"label":"Dentist","value":1…#a0a6bfcc9a
     Calendar#cal data=[{"date":"2026-12-10","doctor":"Dr. Shah","id":"s1","k…#722278c765 dateKey="date" value=""

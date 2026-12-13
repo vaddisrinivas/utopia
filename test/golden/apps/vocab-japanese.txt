@@ -27,18 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Recall" value=3.7
     Progress#progress value=1 max=3 label="1 of 3 needs review"
     TextField#search label="Search" placeholder="Find kanji…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**勉強**"
-              Text#r_meta text="benkyou · 2" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit kanji"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #faffd4288b
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**勉強**"
+            Text#r_meta text="benkyou · 2" variant="caption"
+        … 2 more rows #82411911bb
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

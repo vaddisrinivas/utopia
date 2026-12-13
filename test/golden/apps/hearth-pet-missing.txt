@@ -27,18 +27,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Dog","value":"Do…#348d1819bd
     TextField#search label="Search" placeholder="Find pets…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Kiwi"
-            Column#r_info weight=1
-              Text#r_title text="**Kiwi**"
-              Text#r_meta text="Bird · Dec 5 · Found" variant="caption"
-            Badge#r_tag text="Bird" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit pet"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f547de17ca
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Kiwi"
+          Column#r_info weight=1
+            Text#r_title text="**Kiwi**"
+            Text#r_meta text="Bird · Dec 5 · Found" variant="caption"
+          Badge#r_tag text="Bird" tone="accent"
+        … 2 more rows #0a64b62476
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Dog","value":1},{"label":"Cat","value":1},{…#fc0bd8b1f3
     Heatmap#heat title="Pets by day" data=[{"date":"2026-12-03","id":"s1","pet":"Biscuit","statu…#e6cccdceb6 dateKey="date" weeks=12

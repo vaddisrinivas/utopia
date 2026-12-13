@@ -24,19 +24,17 @@ newer data kept: 2
       Stat#st_done label="Dues paid" value="2/3"
     Progress#progress value=2 max=3 label="2 of 3 dues paid"
     TextField#search label="Search" placeholder="Find plots…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="A1"
-            Column#r_info weight=1
-              Text#r_title text="**A1**"
-              Text#r_meta text="Elena · Tomatoes" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit plot"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #b27548999d
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="A1"
+          Column#r_info weight=1
+            Text#r_title text="**A1**"
+            Text#r_meta text="Elena · Tomatoes" variant="caption"
+        … 2 more rows #b5f4b163b9
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
 
 ## screen add

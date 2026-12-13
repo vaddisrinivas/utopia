@@ -26,20 +26,18 @@ newer data kept: 2
     Ring#progress value=2 max=3 size=92 label="2 of 3 active"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mon","value":"Mo…#9f77228b02
     TextField#search label="Search" placeholder="Find volunteers…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Ana"
-            Column#r_info weight=1
-              Text#r_title text="**Ana**"
-              Text#r_meta text="Sat · 555-0101" variant="caption"
-            Badge#r_tag text="Sat" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit volunteer"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #274d65dff8
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Ana"
+          Column#r_info weight=1
+            Text#r_title text="**Ana**"
+            Text#r_meta text="Sat · 555-0101" variant="caption"
+          Badge#r_tag text="Sat" tone="accent"
+        … 2 more rows #f7625cbda9
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Day" data=[{"label":"Sat","value":1},{"label":"Wed","value":1},{…#f1206a21e2
     Confetti#yay when=false

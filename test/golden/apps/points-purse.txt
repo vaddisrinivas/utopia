@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Points" value=11066.7
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Store","value":"…#65441806ea
     TextField#search label="Search" placeholder="Find programs…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Coffee club**"
-              Text#r_meta text="1200 · Dec 20 · Store" variant="caption"
-            Badge#r_tag text="Store" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit program"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6533e6fca6
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Coffee club**"
+            Text#r_meta text="1200 · Dec 20 · Store" variant="caption"
+          Badge#r_tag text="Store" tone="accent"
+        … 2 more rows #96eda48721
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Points by Type" data=[{"label":"Store","value":1200},{"label":"Airline","va…#d85a1742a0
     Calendar#cal data=[{"exp":"2026-12-20","id":"s1","kind":"Store","name":"…#d71b3c1771 dateKey="exp" value=""

@@ -29,20 +29,18 @@ newer data kept: 2
     Ring#progress value=1 max=4 size=92 label="1 of 4 got it"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Produce","value"…#59ac3cf240
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Apples"
-            Column#r_info weight=1
-              Text#r_title text="**Apples**"
-              Text#r_meta text="Produce · 4 $" variant="caption"
-            Badge#r_tag text="Produce" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit item"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #3b22a5572f
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Apples"
+          Column#r_info weight=1
+            Text#r_title text="**Apples**"
+            Text#r_meta text="Produce · 4 $" variant="caption"
+          Badge#r_tag text="Produce" tone="accent"
+        … 3 more rows #e636f3e470
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Est. price by Section" data=[{"label":"Produce","value":4},{"label":"Meat","value"…#09dc3f0ca0
     Confetti#yay when=false

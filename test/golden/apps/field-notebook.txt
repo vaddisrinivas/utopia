@@ -97,19 +97,15 @@ newer data kept: 2
     Text#text15 text="Pick a form and fill it in on the spot." variant="caption"
     TextField#textfield16 label="Site (optional, prefilled in the form)" variant="shortText" value=""
     Text#text17 text="" variant="caption"
-    List#list18
+    List#list18 item={"view":"column9"}
       rows /view/templates ×3
-        Card#card10
-          Column#column9
-            Row#row3 align="center"
-              Text#text1 text="Fire extinguisher check" weight=1
-              Badge#badge2 text="Inspection" tone="accent"
-            Row#row8 align="center"
-              Button#button5 variant="primary" action=start_form{"id":"t3"}
-                Text#text4 text="Start"
-              Button#button7 variant="borderless" action=open_template{"id":"t3"}
-                Text#text6 text="Questions"
-        … 2 more rows #e407619e95
+        Column#column9
+          Row#row3 align="center"
+            Text#text1 text="Fire extinguisher check" weight=1
+            Badge#badge2 text="Inspection" tone="accent"
+        … 2 more rows #954d6e3955
+      primary "Start" action=start_form{"id":"t3"}
+      action "Questions" action=open_template{"id":"t3"}
     Button#button20 variant="borderless" action=new_template{}
       Text#text19 text="New form"
 
@@ -123,18 +119,14 @@ newer data kept: 2
     Text#text13 text="# [object Object]"
     Text#text14 text="8 questions" variant="caption"
     Text#text15 text="" variant="caption"
-    List#list16
+    List#list16 item={"view":"column8"}
       rows /view/tp/qs ×8
-        Card#card9
-          Column#column8
-            Text#text1 text="1. Walkways clear of obstructions"
-            Text#text2 text="Pass/Fail · required" variant="caption"
-            Row#row7 align="center"
-              Button#button4 variant="borderless" action=edit_question{"id":"q1"}
-                Text#text3 text="Edit"
-              Button#button6 variant="danger" action=del_question{"id":"q1"}
-                Text#text5 text="Remove"
-        … 7 more rows #7fde37170b
+        Column#column8
+          Text#text1 text="1. Walkways clear of obstructions"
+          Text#text2 text="Pass/Fail · required" variant="caption"
+        … 7 more rows #da50d2ddef
+      primary "Remove" action=del_question{"id":"q1"}
+      action "Edit" action=edit_question{"id":"q1"}
     Row#row21 align="center"
       Button#button18 variant="primary" action=new_question{}
         Text#text17 text="Add a question"
@@ -154,7 +146,7 @@ newer data kept: 2
     TextField#textfield21 label="Inspector" variant="shortText" value=""
     Text#text22 text="0 of 0 checklist items ticked" variant="caption"
     Text#text23 text="This form has no questions yet." variant="caption"
-    List#list7
+    List#list7 item={"view":"column5"} tap=false
       rows /fill ×0
     TextField#textfield24 label="Notes" variant="longText" value=""
     Text#text25 text="## Photos"
@@ -162,14 +154,12 @@ newer data kept: 2
       TextField#textfield26 label="Caption" variant="shortText" value="" weight=1
       Button#button28 variant="borderless" action=add_photo{}
         Text#text27 text="Take photo"
-    List#list30
+    List#list30 item={"view":"column12"}
       rows /view/rec/photos ×1
-        Card#card13
-          Column#column12
-            Image#image8 url="" description="Blocked aisle 3"
-            Text#text9 text="Blocked aisle 3" variant="caption"
-            Button#button11 variant="danger" action=del_photo{"id":"ph1"}
-              Text#text10 text="Remove photo"
+        Column#column12
+          Image#image8 url="" description="Blocked aisle 3"
+          Text#text9 text="Blocked aisle 3" variant="caption"
+      primary "Remove photo" action=del_photo{"id":"ph1"}
     Text#text31 text="## Location"
     Text#text32 text="Pinned at 51.5079, -0.1275"
     Button#button34 variant="borderless" action=locate{}
@@ -192,17 +182,15 @@ newer data kept: 2
     Text#text12 text="# Records"
     Plot#plot13 variant="bar" title="Records by form" data=[{"label":"Site safety inspection","value":2},{"label"…#a92559110b @accessibility={"label":"Records by form"}
     Text#text14 text="" variant="caption"
-    List#list15
+    List#list15 item={"view":"column7"}
       rows /view/recent ×4
-        Card#card8
-          Column#column7
-            Row#row3 align="center"
-              Text#text1 text="Site safety inspection" weight=1
-              Badge#badge2 text="Draft" tone="warn"
-            Text#text4 text="2026-12-12 · North yard · Priya · score 0%" variant="caption"
-            Button#button6 variant="borderless" action=open_record{"id":"r4"}
-              Text#text5 text="Open"
-        … 3 more rows #fcc71eb3e1
+        Column#column7
+          Row#row3 align="center"
+            Text#text1 text="Site safety inspection" weight=1
+            Badge#badge2 text="Draft" tone="warn"
+          Text#text4 text="2026-12-12 · North yard · Priya · score 0%" variant="caption"
+        … 3 more rows #4b306f75f2
+      action "Open" action=open_record{"id":"r4"}
 
 ## screen record
   Column#root
@@ -215,21 +203,19 @@ newer data kept: 2
     Text#text14 text="Riverside depot · Sam · 2026-12-03 · Submitted" variant="caption"
     Stat#stat15 label="Score" value="75%"
     Text#text16 text="## Answers"
-    List#list17
+    List#list17 item={"view":"row3"}
       rows /view/rec/answers ×6
-        Card#card4
-          Row#row3 align="center"
-            Text#text1 text="Walkways clear of obstructions" weight=1
-            Text#text2 text="Fail"
-        … 5 more rows #941f2f698c
+        Row#row3 align="center"
+          Text#text1 text="Walkways clear of obstructions" weight=1
+          Text#text2 text="Fail"
+        … 5 more rows #592f1e0b9f
     Text#text18 text="## Photos"
     Text#text19 text="" variant="caption"
-    List#list20
+    List#list20 item={"view":"column7"}
       rows /view/rec/photos ×1
-        Card#card8
-          Column#column7
-            Image#image5 url="" description="Blocked aisle 3"
-            Text#text6 text="Blocked aisle 3" variant="caption"
+        Column#column7
+          Image#image5 url="" description="Blocked aisle 3"
+          Text#text6 text="Blocked aisle 3" variant="caption"
     Map#map9 lat=51.5079 lng=-0.1275 zoom=16 visible=true @accessibility={"label":"Where the record was made"}
     Text#text21 text="## Notes"
     Text#text22 text="Aisle 3 blocked by pallets."
@@ -276,20 +262,16 @@ newer data kept: 2
       Button#button25 variant="borderless" action=remind_assets{}
         Text#text24 text="Remind me"
     Text#text27 text="" variant="caption"
-    List#list28
+    List#list28 item={"view":"column10"}
       rows /view/assets ×5
-        Card#card11
-          Column#column10
-            Row#row3 align="center"
-              Text#text1 text="Extinguisher, office" weight=1
-              Badge#badge2 text="Needs work" tone="warn"
-            Text#text4 text="FN-A002 · Riverside depot · next 2026-11-08" variant="caption"
-            Row#row9 align="center"
-              Button#button6 variant="borderless" action=open_asset{"id":"a2"}
-                Text#text5 text="Open"
-              Button#button8 variant="primary" action=inspect_asset{"id":"a2"}
-                Text#text7 text="Inspect"
-        … 4 more rows #793a77448c
+        Column#column10
+          Row#row3 align="center"
+            Text#text1 text="Extinguisher, office" weight=1
+            Badge#badge2 text="Needs work" tone="warn"
+          Text#text4 text="FN-A002 · Riverside depot · next 2026-11-08" variant="caption"
+        … 4 more rows #b4b1bbe5d2
+      primary "Inspect" action=inspect_asset{"id":"a2"}
+      action "Open" action=open_asset{"id":"a2"}
 
 ## screen asset
   Column#root
@@ -316,14 +298,12 @@ newer data kept: 2
         Text#text23 text="Edit"
     Text#text26 text="## History"
     Text#text27 text="" variant="caption"
-    List#list28
+    List#list28 item={"view":"row5"}
       rows /view/as/history ×1
-        Card#card6
-          Row#row5 align="center"
-            Text#text1 text="2026-11-20 · Fire extinguisher check" weight=1
-            Badge#badge2 text="100%" tone="accent"
-            Button#button4 variant="borderless" action=view_record{"id":"r2"}
-              Text#text3 text="Open"
+        Row#row5 align="center"
+          Text#text1 text="2026-11-20 · Fire extinguisher check" weight=1
+          Badge#badge2 text="100%" tone="accent"
+      action "Open" action=view_record{"id":"r2"}
 
 ## screen tracks
   Column#root
@@ -337,14 +317,10 @@ newer data kept: 2
     Button#button13 variant="primary" action=new_track{}
       Text#text12 text="Start a new track"
     Text#text14 text="" variant="caption"
-    List#list15
+    List#list15 item={"sub":"started","title":"name"}
       rows /view/tracks ×1
-        Card#card6
-          Row#row5 align="center"
-            Text#text1 text="North yard walk" weight=1
-            Text#text2 text="2026-12-12" variant="caption"
-            Button#button4 variant="borderless" action=open_track{"id":"tr1"}
-              Text#text3 text="Open"
+        item title=["North yard walk"] sub=["2026-12-12"]
+      action "Open" action=open_track{"id":"tr1"}
 
 ## screen track
   Column#root
@@ -363,13 +339,12 @@ newer data kept: 2
     Text#text17 text="" variant="caption"
     Map#map6 data=[{"at":"2026-12-12T09:01:00.000Z","id":"pt1","label":"…#c6c43d8117 latKey="lat" lngKey="lng" titleKey="label" @accessibility={"label":"Track points on a map"}
     VegaChart#vegachart5 width=320 height=240 data=[{"at":"2026-12-12T09:01:00.000Z","id":"pt1","label":"…#c6c43d8117 spec={"encoding":{"order":{"field":"at"},"x":{"field":"lng"…#5ef44ede36 @accessibility={"label":"The route as a line of points"}
-    List#list18
+    List#list18 item={"view":"row3"}
       rows /view/tk/points ×5
-        Card#card4
-          Row#row3 align="center"
-            Text#text1 text="Point 1" weight=1
-            Text#text2 text="51.5115, -0.1219" variant="caption"
-        … 4 more rows #8a8d3d599c
+        Row#row3 align="center"
+          Text#text1 text="Point 1" weight=1
+          Text#text2 text="51.5115, -0.1219" variant="caption"
+        … 4 more rows #059c789b7b
 
 ## screen data
   Column#root

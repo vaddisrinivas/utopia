@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Brightness" value=60 caption="%"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
     TextField#search label="Search" placeholder="Find scenes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Cooking"
-            Column#r_info weight=1
-              Text#r_title text="**Cooking**"
-              Text#r_meta text="Kitchen · 100 %" variant="caption"
-            Badge#r_tag text="Kitchen" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit scene"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c6431337bd
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Cooking"
+          Column#r_info weight=1
+            Text#r_title text="**Cooking**"
+            Text#r_meta text="Kitchen · 100 %" variant="caption"
+          Badge#r_tag text="Kitchen" tone="accent"
+        … 2 more rows #29896609f6
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Brightness by Room" data=[{"label":"Living","value":20},{"label":"Bedroom","val…#01e7cfb8b8
 

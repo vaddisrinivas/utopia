@@ -25,16 +25,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=3
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find notes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Fox tracks**"
-              Text#r_meta text="Hill Trail · Nov 25" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit note"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #888a68971a
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Fox tracks**"
+            Text#r_meta text="Hill Trail · Nov 25" variant="caption"
+        … 2 more rows #34ec355213
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

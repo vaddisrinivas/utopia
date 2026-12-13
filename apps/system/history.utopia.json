@@ -44,28 +44,13 @@
           {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"]},
           {"id": "emptyIcon", "component": "Icon", "name": "history"},
           {"id": "emptyText", "component": "Text", "variant": "caption", "text": "Nothing kept yet."},
-          {"id": "kept", "component": "Column", "children": {"componentId": "card", "path": "/$sys/history/kept"}},
-          {"id": "card", "component": "Card", "child": "cardBody"},
-          {"id": "cardBody", "component": "Column", "children": ["why", "sub", "buttons"]},
-          {"id": "why", "component": "Text", "text": {"@path": "why"}},
-          {"id": "sub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
-          {"id": "buttons", "component": "Row", "children": ["dataBtn", "other"]},
           {
-            "id": "dataBtn",
-            "component": "Button",
-            "variant": "primary",
-            "child": "dataText",
-            "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}, "app": false}}}
-          },
-          {"id": "dataText", "component": "Text", "text": "Restore data"},
-          {"id": "other", "component": "Row", "children": {"componentId": "appBtn", "path": "other"}},
-          {
-            "id": "appBtn",
-            "component": "Button",
-            "child": "appText",
-            "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}, "app": true}}}
-          },
-          {"id": "appText", "component": "Text", "text": "Restore app and data"}
+            "id": "kept",
+            "component": "List",
+            "children": {"path": "/$sys/history/kept"},
+            "item": {"title": "why", "sub": "sub"},
+            "primary": {"label": "Restore data", "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}, "app": false}}}}
+          }
         ]
       }
     }

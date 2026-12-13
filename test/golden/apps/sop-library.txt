@@ -26,18 +26,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 reviewed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Opening","value"…#9e2c5f95bb
     TextField#search label="Search" placeholder="Find procedures…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Close the till**"
-              Text#r_meta text="Closing" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit procedure"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8aef609ccd
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Close the till**"
+            Text#r_meta text="Closing" variant="caption"
+        … 2 more rows #13bb1947fd
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Area" data=[{"label":"Opening","value":1},{"label":"Support","val…#1fec72b828
 

@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_week label="This week" value=2745 caption="ccf"
     Chart#trend variant="columns" title="Reading · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find readings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="2026-12-01"
-            Column#r_info weight=1
-              Text#r_title text="**2026-12-01**"
-              Text#r_meta text="960 ccf · 95 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit reading"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #ff66ff051e
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="2026-12-01"
+          Column#r_info weight=1
+            Text#r_title text="**2026-12-01**"
+            Text#r_meta text="960 ccf · 95 $" variant="caption"
+        … 2 more rows #ad0f2f6d90
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Readings by day" data=[{"bill":40,"date":"2026-10-01","id":"s1","reading":88…#ef795841d1 dateKey="date" weeks=12
 

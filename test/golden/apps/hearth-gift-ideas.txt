@@ -27,19 +27,17 @@ newer data kept: 2
       Stat#st_avg label="Avg Price" value=46.7 caption="$"
     Ring#progress value=1 max=3 size=92 label="1 of 3 bought"
     TextField#search label="Search" placeholder="Find ideas…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Board game"
-            Column#r_info weight=1
-              Text#r_title text="**Board game**"
-              Text#r_meta text="Sis · 35 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit idea"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #8724b89ab3
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Board game"
+          Column#r_info weight=1
+            Text#r_title text="**Board game**"
+            Text#r_meta text="Sis · 35 $" variant="caption"
+        … 2 more rows #cf31ae7a89
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Confetti#yay when=false
 

@@ -222,14 +222,19 @@
       "id": "emptyL",
       "component": "List",
       "children": {
-       "componentId": "empty_card",
        "path": "/view/emptyOn"
+      },
+      "item": {
+       "view": "empty_col"
+      },
+      "primary": {
+       "label": "Add the first expense",
+       "action": {
+        "event": {
+         "name": "new"
+        }
+       }
       }
-     },
-     {
-      "id": "empty_card",
-      "component": "Card",
-      "child": "empty_col"
      },
      {
       "id": "empty_col",
@@ -238,8 +243,7 @@
        "empty_h",
        "empty_1",
        "empty_2",
-       "empty_3",
-       "empty_row"
+       "empty_3"
       ]
      },
      {
@@ -273,49 +277,29 @@
       "text": "3. Tap Settle up for the fewest payments, then record them. Utopia never moves money."
      },
      {
-      "id": "empty_row",
-      "component": "Row",
-      "align": "center",
-      "children": [
-       "empty_add"
-      ]
-     },
-     {
-      "id": "empty_add_t",
-      "component": "Text",
-      "text": "Add the first expense"
-     },
-     {
-      "id": "empty_add",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "new"
-       }
-      },
-      "child": "empty_add_t",
-      "variant": "primary"
-     },
-     {
       "id": "dueL",
       "component": "List",
       "children": {
-       "componentId": "due_card",
        "path": "/view/dueOn"
+      },
+      "item": {
+       "view": "due_row"
+      },
+      "primary": {
+       "label": "Add now",
+       "action": {
+        "event": {
+         "name": "post_due"
+        }
+       }
       }
-     },
-     {
-      "id": "due_card",
-      "component": "Card",
-      "child": "due_row"
      },
      {
       "id": "due_row",
       "component": "Row",
       "align": "center",
       "children": [
-       "due_t",
-       "due_b"
+       "due_t"
       ]
      },
      {
@@ -351,33 +335,14 @@
       "weight": 1
      },
      {
-      "id": "due_b_t",
-      "component": "Text",
-      "text": "Add now"
-     },
-     {
-      "id": "due_b",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "post_due"
-       }
-      },
-      "child": "due_b_t",
-      "variant": "primary"
-     },
-     {
       "id": "tripL",
       "component": "List",
       "children": {
-       "componentId": "trip_card",
        "path": "/view/isTrip"
+      },
+      "item": {
+       "view": "trip_col"
       }
-     },
-     {
-      "id": "trip_card",
-      "component": "Card",
-      "child": "trip_col"
      },
      {
       "id": "trip_col",
@@ -475,8 +440,10 @@
       "id": "bud_l",
       "component": "List",
       "children": {
-       "componentId": "bud_col",
        "path": "/view/hasBudget"
+      },
+      "item": {
+       "view": "bud_col"
       }
      },
      {
@@ -554,9 +521,12 @@
       "id": "bal_list",
       "component": "List",
       "children": {
-       "componentId": "m_row",
        "path": "/view/members"
-      }
+      },
+      "item": {
+       "view": "m_row"
+      },
+      "tap": false
      },
      {
       "id": "m_row",
@@ -723,9 +693,12 @@
       "id": "pay_list",
       "component": "List",
       "children": {
-       "componentId": "pay_row",
        "path": "/view/payments"
-      }
+      },
+      "item": {
+       "view": "pay_row"
+      },
+      "tap": false
      },
      {
       "id": "pay_row",
@@ -979,14 +952,12 @@
       "id": "x_list",
       "component": "List",
       "children": {
-       "componentId": "x_row",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "x_row",
-      "component": "Card",
-      "child": "x_body"
+      },
+      "item": {
+       "view": "x_body"
+      },
+      "tap": false
      },
      {
       "id": "x_body",
@@ -1257,8 +1228,10 @@
       "id": "a_list",
       "component": "List",
       "children": {
-       "componentId": "a_row",
        "path": "/view/feed"
+      },
+      "item": {
+       "view": "a_row"
       }
      },
      {
@@ -3716,9 +3689,12 @@
       "id": "rateL",
       "component": "List",
       "children": {
-       "componentId": "rate_col",
        "path": "/view/rateOn"
-      }
+      },
+      "item": {
+       "view": "rate_col"
+      },
+      "tap": false
      },
      {
       "id": "rate_col",
@@ -4065,16 +4041,36 @@
       "id": "eqL",
       "component": "List",
       "children": {
-       "componentId": "eq_col",
        "path": "/view/eqOn"
-      }
+      },
+      "item": {
+       "view": "eq_col"
+      },
+      "actions": [
+       {
+        "label": "Everyone",
+        "action": {
+         "event": {
+          "name": "rows_all"
+         }
+        }
+       },
+       {
+        "label": "No one",
+        "action": {
+         "event": {
+          "name": "rows_none"
+         }
+        }
+       }
+      ],
+      "tap": false
      },
      {
       "id": "eq_col",
       "component": "Column",
       "children": [
-       "eq_list",
-       "eq_row"
+       "eq_list"
       ]
      },
      {
@@ -4096,53 +4092,15 @@
       }
      },
      {
-      "id": "eq_row",
-      "component": "Row",
-      "align": "center",
-      "children": [
-       "eq_all",
-       "eq_none"
-      ]
-     },
-     {
-      "id": "eq_all_t",
-      "component": "Text",
-      "text": "Everyone"
-     },
-     {
-      "id": "eq_all",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "rows_all"
-       }
-      },
-      "child": "eq_all_t",
-      "variant": "borderless"
-     },
-     {
-      "id": "eq_none_t",
-      "component": "Text",
-      "text": "No one"
-     },
-     {
-      "id": "eq_none",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "rows_none"
-       }
-      },
-      "child": "eq_none_t",
-      "variant": "borderless"
-     },
-     {
       "id": "wL",
       "component": "List",
       "children": {
-       "componentId": "w_col",
        "path": "/view/wOn"
-      }
+      },
+      "item": {
+       "view": "w_col"
+      },
+      "tap": false
      },
      {
       "id": "w_col",
@@ -4220,16 +4178,27 @@
       "id": "photoL",
       "component": "List",
       "children": {
-       "componentId": "photo_col",
        "path": "/view/photoOn"
-      }
+      },
+      "item": {
+       "view": "photo_col"
+      },
+      "actions": [
+       {
+        "label": "Remove photo",
+        "action": {
+         "event": {
+          "name": "unphoto"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "photo_col",
       "component": "Column",
       "children": [
-       "photo_i",
-       "b_unphoto"
+       "photo_i"
       ]
      },
      {
@@ -4240,22 +4209,6 @@
        "@path": "/draft/photo"
       },
       "variant": "mediumFeature"
-     },
-     {
-      "id": "b_unphoto_t",
-      "component": "Text",
-      "text": "Remove photo"
-     },
-     {
-      "id": "b_unphoto",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "unphoto"
-       }
-      },
-      "child": "b_unphoto_t",
-      "variant": "borderless"
      },
      {
       "id": "b_photo_t",
@@ -4655,8 +4608,10 @@
       "id": "sp_list",
       "component": "List",
       "children": {
-       "componentId": "sp_row",
        "path": "/view/xSplits"
+      },
+      "item": {
+       "view": "sp_row"
       }
      },
      {
@@ -4723,9 +4678,12 @@
       "id": "com_list",
       "component": "List",
       "children": {
-       "componentId": "com_row",
        "path": "/view/xComments"
-      }
+      },
+      "item": {
+       "view": "com_row"
+      },
+      "tap": false
      },
      {
       "id": "com_row",
@@ -4896,17 +4854,28 @@
       "id": "confirm",
       "component": "List",
       "children": {
-       "componentId": "confirm_row",
        "path": "/view/confirmOn"
-      }
+      },
+      "item": {
+       "view": "confirm_row"
+      },
+      "actions": [
+       {
+        "label": "Yes, delete",
+        "action": {
+         "event": {
+          "name": "delete_x"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "confirm_row",
       "component": "Row",
       "align": "center",
       "children": [
-       "confirm_t",
-       "confirm_b"
+       "confirm_t"
       ]
      },
      {
@@ -4914,22 +4883,6 @@
       "component": "Text",
       "text": "Delete this expense for everyone? Balances update.",
       "weight": 1
-     },
-     {
-      "id": "confirm_b_t",
-      "component": "Text",
-      "text": "Yes, delete"
-     },
-     {
-      "id": "confirm_b",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "delete_x"
-       }
-      },
-      "child": "confirm_b_t",
-      "variant": "borderless"
      }
     ]
    }
@@ -5077,14 +5030,34 @@
       "id": "plan_list",
       "component": "List",
       "children": {
-       "componentId": "p_row",
        "path": "/ui/plan"
-      }
-     },
-     {
-      "id": "p_row",
-      "component": "Card",
-      "child": "p_body"
+      },
+      "item": {
+       "view": "p_body"
+      },
+      "primary": {
+       "label": "Paid",
+       "action": {
+        "event": {
+         "name": "record",
+         "context": {
+          "from": {
+           "@path": "from"
+          },
+          "to": {
+           "@path": "to"
+          },
+          "amount": {
+           "@path": "amount"
+          },
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "p_body",
@@ -5093,7 +5066,6 @@
       "children": [
        "p_col",
        "p_amt",
-       "p_paid",
        "p_nudge"
       ]
      },
@@ -5188,36 +5160,6 @@
         ]
        }
       }
-     },
-     {
-      "id": "p_paid_t",
-      "component": "Text",
-      "text": "Paid"
-     },
-     {
-      "id": "p_paid",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "record",
-        "context": {
-         "from": {
-          "@path": "from"
-         },
-         "to": {
-          "@path": "to"
-         },
-         "amount": {
-          "@path": "amount"
-         },
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "child": "p_paid_t",
-      "variant": "primary"
      },
      {
       "id": "p_nudge_i",
@@ -5581,14 +5523,25 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "g_row",
        "path": "/view/groupChips"
-      }
-     },
-     {
-      "id": "g_row",
-      "component": "Card",
-      "child": "g_body"
+      },
+      "item": {
+       "view": "g_body"
+      },
+      "primary": {
+       "label": "Open",
+       "action": {
+        "event": {
+         "name": "group_open",
+         "context": {
+          "v": {
+           "@path": "value"
+          }
+         }
+        }
+       }
+      },
+      "tap": false
      },
      {
       "id": "g_body",
@@ -5597,7 +5550,6 @@
       "children": [
        "g_ico",
        "g_col",
-       "g_open",
        "g_edit"
       ]
      },
@@ -5668,27 +5620,6 @@
       "variant": "caption"
      },
      {
-      "id": "g_open_t",
-      "component": "Text",
-      "text": "Open"
-     },
-     {
-      "id": "g_open",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "group_open",
-        "context": {
-         "v": {
-          "@path": "value"
-         }
-        }
-       }
-      },
-      "child": "g_open_t",
-      "variant": "primary"
-     },
-     {
       "id": "g_edit_i",
       "component": "Icon",
       "name": "edit"
@@ -5752,17 +5683,33 @@
       "id": "arch_list",
       "component": "List",
       "children": {
-       "componentId": "ar_row",
        "path": "/view/archived"
-      }
+      },
+      "item": {
+       "view": "ar_row"
+      },
+      "actions": [
+       {
+        "label": "Bring back",
+        "action": {
+         "event": {
+          "name": "group_unarchive",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "ar_row",
       "component": "Row",
       "align": "center",
       "children": [
-       "ar_name",
-       "ar_b"
+       "ar_name"
       ]
      },
      {
@@ -5783,27 +5730,6 @@
        }
       },
       "weight": 1
-     },
-     {
-      "id": "ar_b_t",
-      "component": "Text",
-      "text": "Bring back"
-     },
-     {
-      "id": "ar_b",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "group_unarchive",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "child": "ar_b_t",
-      "variant": "borderless"
      }
     ]
    }
@@ -6112,9 +6038,12 @@
       "id": "tripL",
       "component": "List",
       "children": {
-       "componentId": "trip_col",
        "path": "/view/gTrip"
-      }
+      },
+      "item": {
+       "view": "trip_col"
+      },
+      "tap": false
      },
      {
       "id": "trip_col",
@@ -6161,9 +6090,12 @@
       "id": "mem_list",
       "component": "List",
       "children": {
-       "componentId": "mem_item",
        "path": "/gdraft/members"
-      }
+      },
+      "item": {
+       "view": "mem_item"
+      },
+      "tap": false
      },
      {
       "id": "mem_item",
@@ -6279,57 +6211,53 @@
       "id": "danger",
       "component": "List",
       "children": {
-       "componentId": "danger_col",
        "path": "/view/gEditOn"
-      }
+      },
+      "item": {
+       "view": "danger_col"
+      },
+      "actions": [
+       {
+        "label": "Archive this group",
+        "action": {
+         "event": {
+          "name": "group_archive"
+         }
+        }
+       },
+       {
+        "label": "Delete this group…",
+        "action": {
+         "event": {
+          "name": "group_ask"
+         }
+        }
+       },
+       {
+        "label": "Yes, delete",
+        "action": {
+         "event": {
+          "name": "group_delete"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "danger_col",
       "component": "Column",
       "children": [
-       "b_arch",
-       "b_ask",
        "confirm"
       ]
-     },
-     {
-      "id": "b_arch_t",
-      "component": "Text",
-      "text": "Archive this group"
-     },
-     {
-      "id": "b_arch",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "group_archive"
-       }
-      },
-      "child": "b_arch_t",
-      "variant": "borderless"
-     },
-     {
-      "id": "b_ask_t",
-      "component": "Text",
-      "text": "Delete this group…"
-     },
-     {
-      "id": "b_ask",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "group_ask"
-       }
-      },
-      "child": "b_ask_t",
-      "variant": "borderless"
      },
      {
       "id": "confirm",
       "component": "List",
       "children": {
-       "componentId": "confirm_row",
        "path": "/view/gConfirmOn"
+      },
+      "item": {
+       "view": "confirm_row"
       }
      },
      {
@@ -6337,8 +6265,7 @@
       "component": "Row",
       "align": "center",
       "children": [
-       "confirm_t",
-       "confirm_b"
+       "confirm_t"
       ]
      },
      {
@@ -6346,22 +6273,6 @@
       "component": "Text",
       "text": "Delete the group and all its expenses, payments and comments?",
       "weight": 1
-     },
-     {
-      "id": "confirm_b_t",
-      "component": "Text",
-      "text": "Yes, delete"
-     },
-     {
-      "id": "confirm_b",
-      "component": "Button",
-      "action": {
-       "event": {
-        "name": "group_delete"
-       }
-      },
-      "child": "confirm_b_t",
-      "variant": "borderless"
      }
     ]
    }

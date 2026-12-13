@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=0 max=3 label="0 of 3 fixed"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#a5f6a2835f
     TextField#search label="Search" placeholder="Find repairs…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Image#r_photo variant="avatar" url=∅ description="Dripping tap"
-            Column#r_info weight=1
-              Text#r_title text="**Dripping tap**"
-              Text#r_meta text="Bathroom · 3" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit repair"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #45ed59efe6
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Image#r_photo variant="avatar" url=∅ description="Dripping tap"
+          Column#r_info weight=1
+            Text#r_title text="**Dripping tap**"
+            Text#r_meta text="Bathroom · 3" variant="caption"
+        … 2 more rows #6cdf1e0651
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Urgency by Room" data=[{"label":"Bathroom","value":3},{"label":"Bedroom","va…#7a0c5f9e0c
 

@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Hours · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"16:8","value":"1…#7a64fd090a
     TextField#search label="Search" placeholder="Find fasts…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Light day**"
-              Text#r_meta text="Dec 6 · 14 h · 5:2" variant="caption"
-            Badge#r_tag text="5:2" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit fast"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #e0cc0d2950
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Light day**"
+            Text#r_meta text="Dec 6 · 14 h · 5:2" variant="caption"
+          Badge#r_tag text="5:2" tone="accent"
+        … 3 more rows #bef1857a39
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Hours by Method" data=[{"label":"16:8","value":16},{"label":"18:6","value":1…#b1554372d2
     Heatmap#heat title="Fasts by day" data=[{"date":"2026-12-01","hours":16,"id":"s1","method":"1…#06238b3def dateKey="date" weeks=12

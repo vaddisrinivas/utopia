@@ -26,18 +26,16 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 learned"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#bee2f39b36
     TextField#search label="Search" placeholder="Find songs…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s1","v":false}
-              Text#r_check_t text="  "
-            Column#r_info weight=1
-              Text#r_title text="**Blackbird**"
-              Text#r_meta text="The Beatles · Medium" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit song"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #36ebd7f036
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s1","v":false}
+            Text#r_check_t text="  "
+          Column#r_info weight=1
+            Text#r_title text="**Blackbird**"
+            Text#r_meta text="The Beatles · Medium" variant="caption"
+        … 2 more rows #a3e1816e44
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Difficulty" data=[{"label":"Medium","value":1},{"label":"Easy","value":…#3d7c09d4ca
 

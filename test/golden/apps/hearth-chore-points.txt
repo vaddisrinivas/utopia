@@ -27,20 +27,17 @@ newer data kept: 2
       Stat#st_avg label="Avg Points" value=2.8 caption="pts"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mia","value":"Mi…#b92515b606
     TextField#search label="Search" placeholder="Find chores…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Clean room"
-            Column#r_info weight=1
-              Text#r_title text="**Clean room**"
-              Text#r_meta text="Mia · 5 pts" variant="caption"
-            Badge#r_tag text="Mia" tone="accent"
-            Button#r_inc action=bump{"id":"s4","v":5}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit chore"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #5e7d31612d
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Clean room"
+          Column#r_info weight=1
+            Text#r_title text="**Clean room**"
+            Text#r_meta text="Mia · 5 pts" variant="caption"
+          Badge#r_tag text="Mia" tone="accent"
+        … 3 more rows #5c16a9c3a9
+      primary "+1" action=bump{"id":"s4","v":5}
+      action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Points by Kid" data=[{"label":"Mia","value":7},{"label":"Leo","value":3},{…#32b5a34b0c
 

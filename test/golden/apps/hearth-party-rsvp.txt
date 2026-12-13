@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Plus" value=0.8
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pending","value"…#452117cbe8
     TextField#search label="Search" placeholder="Find guests…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Dana"
-            Column#r_info weight=1
-              Text#r_title text="**Dana**"
-              Text#r_meta text="Yes · 1" variant="caption"
-            Badge#r_tag text="Yes" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit guest"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #3d598ddba2
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Dana"
+          Column#r_info weight=1
+            Text#r_title text="**Dana**"
+            Text#r_meta text="Yes · 1" variant="caption"
+          Badge#r_tag text="Yes" tone="accent"
+        … 3 more rows #19e7f95a7b
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Plus by Rsvp" data=[{"label":"Yes","value":1},{"label":"Maybe","value":0}…#a79981a136
 

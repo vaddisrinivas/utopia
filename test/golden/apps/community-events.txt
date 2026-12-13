@@ -27,16 +27,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Service","value"…#1469266606
     TextField#search label="Search" placeholder="Find events…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Advent service**"
-              Text#r_meta text="Service · Dec 6 · Sanctuary" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit event"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c1b6b9bf2c
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Advent service**"
+            Text#r_meta text="Service · Dec 6 · Sanctuary" variant="caption"
+        … 2 more rows #1ea1ddb4bb
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Type" data=[{"label":"Festival","value":1},{"label":"Potluck","va…#88a9fe883f
 

@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Helpfulness" value=7.7
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Body","value":"B…#f294b94f64
     TextField#search label="Search" placeholder="Find tools…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="5-4-3-2-1 grounding"
-            Column#r_info weight=1
-              Text#r_title text="**5-4-3-2-1 grounding**"
-              Text#r_meta text="Sensory · 8" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit tool"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #dbb83d66ff
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="5-4-3-2-1 grounding"
+          Column#r_info weight=1
+            Text#r_title text="**5-4-3-2-1 grounding**"
+            Text#r_meta text="Sensory · 8" variant="caption"
+        … 2 more rows #2e6661e902
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="Helpfulness by Type" data=[{"label":"Sensory","value":8},{"label":"Social","valu…#a204e89314
 

@@ -24,7 +24,7 @@ newer data kept: 2
   Column#root
     Text#head text="# 🏘️ Neighbourhood Walk"
     Text#tip text="Put a QR where it is safe and public, and agree to st…#37a9205d74 variant="caption"
-    List#list
+    List#list item={"view":"srow_b"}
       rows /sessions ×0
     Text#empty text="No hunts yet — start one below." variant="caption"
     Text#new text="## Start a new one"
@@ -51,16 +51,14 @@ newer data kept: 2
     Progress#bar_p value=0 max=4 label="0 of 4 found · 0 points"
     Text#cheer text=""
     Text#q_h text="## Still to find"
-    List#todo
+    List#todo item={"view":"clue_b"}
       rows /view/todo ×2
-        Card#clue
-          Row#clue_b align="center"
-            Column#clue_i weight=1
-              Text#clue_n text="**The start**"
-              Text#clue_h text="The corner where the walk begins." variant="caption"
-            Button#clue_photo action=photo{"id":"n1"}
-              Text#clue_photo_t text="📷"
-        … 1 more rows #bf733b984c
+        Row#clue_b align="center"
+          Column#clue_i weight=1
+            Text#clue_n text="**The start**"
+            Text#clue_h text="The corner where the walk begins." variant="caption"
+        … 1 more rows #1b9ac2642b
+      primary "📷" action=photo{"id":"n1"}
     Text#q_c text="## Found a code?"
     ChoicePicker#q_me label="I am" displayStyle="chips" value=[] options=[]
     TextField#q_code label="Code on the clue" value=""
@@ -75,7 +73,7 @@ newer data kept: 2
     Text#q_w text="## Who found what"
     Chart#by variant="columns" title="Finds by person" data=[]
     Text#h_h text="## History — every step is kept"
-    List#hist
+    List#hist item={"view":"hrow"}
       rows /view/s/accepted ×0
     Text#rej text="" variant="caption"
     Row#tools align="center"
@@ -90,16 +88,14 @@ newer data kept: 2
       Text#a_back_t text="‹ Back"
     Text#a_h text="## Write the clues"
     Text#a_tip text="Print each clue's code as a QR (Utopia's QR block or …#cfe6fe9d9f variant="caption"
-    List#cl
+    List#cl item={"view":"cr_b"}
       rows /clues ×4
-        Card#cr
-          Row#cr_b align="center"
-            Column#cr_i weight=1
-              Text#cr_n text="**n1** The start (1)"
-              Text#cr_h text="The corner where the walk begins." variant="caption"
-            Button#cr_del action=delClue{"id":"n1"} variant="danger"
-              Text#cr_del_t text="Remove"
-        … 3 more rows #860b341295
+        Row#cr_b align="center"
+          Column#cr_i weight=1
+            Text#cr_n text="**n1** The start (1)"
+            Text#cr_h text="The corner where the walk begins." variant="caption"
+        … 3 more rows #a05041394c
+      primary "Remove" action=delClue{"id":"n1"}
     Text#c_h text="### New clue"
     TextField#c_title label="Title" value=∅
     TextField#c_hint label="Hint to show" value=∅

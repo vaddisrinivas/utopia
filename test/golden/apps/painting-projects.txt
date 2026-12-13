@@ -23,16 +23,14 @@ newer data kept: 2
       Stat#st_count label="Paintings" value=3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Oil","value":"Oi…#4a96f2c50d
     TextField#search label="Search" placeholder="Find paintings…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Harbour at dawn**"
-              Text#r_meta text="Oil · Underpainting" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit painting"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #208293de18
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Harbour at dawn**"
+            Text#r_meta text="Oil · Underpainting" variant="caption"
+        … 2 more rows #97f151e4bc
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Medium" data=[{"label":"Oil","value":1},{"label":"Watercolor","valu…#be3f7ccf5a
 

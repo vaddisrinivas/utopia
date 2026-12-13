@@ -54,50 +54,47 @@ newer data kept: 2
       Stat#st_week label="Symptoms (7 d)" value=4
     Calendar#cal data=[{"date":"2026-09-08","days":5,"flow":"Medium","id":"c…#b89a884ae1 dateKey="date" value=""
     Text#day_t text=""
-    List#day_list
+    List#day_list item={"view":"e_body"} tap=false
       rows /view/dayEntries ×4
-        Card#erow
-          Row#e_body align="center"
-            Column#e_info weight=1
-              Text#e_t text="**Headache** 😐 Okay"
-              Text#e_m text="2026-12-02 · Menstrual" variant="caption"
-              Text#e_n text="" variant="caption"
-            Badge#e_lvl text="4/10" tone="warn"
-            Button#e_edit variant="borderless" action=eedit{"id":"s2"} @accessibility={"label":"Edit symptom"}
-              Icon#e_edit_i name="edit"
-        … 3 more rows #4d482d01f9
+        Row#e_body align="center"
+          Column#e_info weight=1
+            Text#e_t text="**Headache** 😐 Okay"
+            Text#e_m text="2026-12-02 · Menstrual" variant="caption"
+            Text#e_n text="" variant="caption"
+          Badge#e_lvl text="4/10" tone="warn"
+          Button#e_edit variant="borderless" action=eedit{"id":"s2"} @accessibility={"label":"Edit symptom"}
+            Icon#e_edit_i name="edit"
+        … 3 more rows #4bfdecfb11
     Tabs#tabs tabs=["Periods","Symptoms","Charts"]
       tab 0:
         Column#t_p
-          List#plist
+          List#plist item={"view":"p_body"} tap=false
             rows /view/periods ×4
-              Card#prow
-                Row#p_body align="center"
-                  Column#p_info weight=1
-                    Text#p_t text="**2026-12-01** · 5 days"
-                    Text#p_m text="Started at night" variant="caption"
-                  Badge#p_flow text="Medium" tone="accent"
-                  Button#p_edit variant="borderless" action=edit{"id":"c4"} @accessibility={"label":"Edit period"}
-                    Icon#p_edit_i name="edit"
-              … 3 more rows #a566978bd2
+              Row#p_body align="center"
+                Column#p_info weight=1
+                  Text#p_t text="**2026-12-01** · 5 days"
+                  Text#p_m text="Started at night" variant="caption"
+                Badge#p_flow text="Medium" tone="accent"
+                Button#p_edit variant="borderless" action=edit{"id":"c4"} @accessibility={"label":"Edit period"}
+                  Icon#p_edit_i name="edit"
+              … 3 more rows #207ac9331d
           Text#pempty text="" variant="caption"
       tab 1:
         Column#t_e
           Button#eadd action=enew{}
             Text#eadd_t text="+ Symptom"
           TextField#search label="Search" placeholder="Find a symptom or note…" value=""
-          List#elist
+          List#elist item={"view":"e_body"} tap=false
             rows /view/entries ×4
-              Card#erow
-                Row#e_body align="center"
-                  Column#e_info weight=1
-                    Text#e_t text="**Headache** 😐 Okay"
-                    Text#e_m text="2026-12-02 · Menstrual" variant="caption"
-                    Text#e_n text="" variant="caption"
-                  Badge#e_lvl text="4/10" tone="warn"
-                  Button#e_edit variant="borderless" action=eedit{"id":"s2"} @accessibility={"label":"Edit symptom"}
-                    Icon#e_edit_i name="edit"
-              … 3 more rows #bd230c70e7
+              Row#e_body align="center"
+                Column#e_info weight=1
+                  Text#e_t text="**Headache** 😐 Okay"
+                  Text#e_m text="2026-12-02 · Menstrual" variant="caption"
+                  Text#e_n text="" variant="caption"
+                Badge#e_lvl text="4/10" tone="warn"
+                Button#e_edit variant="borderless" action=eedit{"id":"s2"} @accessibility={"label":"Edit symptom"}
+                  Icon#e_edit_i name="edit"
+              … 3 more rows #45751d780e
           Text#eempty text="" variant="caption"
       tab 2:
         Column#t_charts

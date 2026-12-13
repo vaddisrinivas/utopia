@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Energy · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Period","value":…#338c99aa0f
     TextField#search label="Search" placeholder="Find entries…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Mood dip**"
-              Text#r_meta text="Nov 24 · 4 · Luteal" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #2884d066c5
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Mood dip**"
+            Text#r_meta text="Nov 24 · 4 · Luteal" variant="caption"
+        … 2 more rows #7caf127d75
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Energy by Phase" data=[{"label":"Period","value":3},{"label":"Follicular","v…#4ae7a21031
 

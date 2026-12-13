@@ -223,6 +223,9 @@
   },
   "private": true,
   "overrides": {
+    "@bacons/xcode": {
+      "@xmldom/xmldom": "0.8.15"
+    },
     "react-native-markdown-display": {
       "markdown-it": "$markdown-it"
     },

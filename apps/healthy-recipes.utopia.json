@@ -1716,22 +1716,33 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "row",
        "path": "/view/list"
-      }
-     },
-     {
-      "id": "row",
-      "component": "Card",
-      "child": "r_body"
+      },
+      "item": {
+       "view": "r_body"
+      },
+      "actions": [
+       {
+        "label": "Open",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "r_body",
       "component": "Row",
       "children": [
        "r_photo",
-       "r_info",
-       "r_open"
+       "r_info"
       ],
       "align": "center"
      },
@@ -1778,30 +1789,6 @@
        }
       },
       "variant": "caption"
-     },
-     {
-      "id": "r_open",
-      "component": "Button",
-      "child": "r_open_t",
-      "action": {
-       "event": {
-        "name": "open",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Open recipe"
-      }
-     },
-     {
-      "id": "r_open_t",
-      "component": "Text",
-      "text": "Open"
      },
      {
       "id": "empty",
@@ -1868,14 +1855,12 @@
       "id": "plan_list",
       "component": "List",
       "children": {
-       "componentId": "p_row",
        "path": "/view/plan"
-      }
-     },
-     {
-      "id": "p_row",
-      "component": "Card",
-      "child": "p_body"
+      },
+      "item": {
+       "view": "p_body"
+      },
+      "tap": false
      },
      {
       "id": "p_body",
@@ -2438,9 +2423,12 @@
       "id": "ing_list",
       "component": "List",
       "children": {
-       "componentId": "ing_row",
        "path": "/view/ings"
-      }
+      },
+      "item": {
+       "view": "ing_row"
+      },
+      "tap": false
      },
      {
       "id": "ing_row",
@@ -3187,22 +3175,45 @@
       "id": "found",
       "component": "List",
       "children": {
-       "componentId": "f_row",
        "path": "/ui/found/query/search"
-      }
-     },
-     {
-      "id": "f_row",
-      "component": "Card",
-      "child": "f_body"
+      },
+      "item": {
+       "view": "f_body"
+      },
+      "primary": {
+       "label": "Keep",
+       "action": {
+        "event": {
+         "name": "keep_found",
+         "context": {
+          "title": {
+           "@path": "title"
+          }
+         }
+        }
+       }
+      },
+      "actions": [
+       {
+        "label": "Read",
+        "action": {
+         "event": {
+          "name": "open_found",
+          "context": {
+           "title": {
+            "@path": "title"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "f_body",
       "component": "Row",
       "children": [
-       "f_title",
-       "f_open",
-       "f_keep"
+       "f_title"
       ],
       "align": "center"
      },
@@ -3216,47 +3227,6 @@
        }
       },
       "weight": 1
-     },
-     {
-      "id": "f_open",
-      "component": "Button",
-      "child": "f_open_t",
-      "action": {
-       "event": {
-        "name": "open_found",
-        "context": {
-         "title": {
-          "@path": "title"
-         }
-        }
-       }
-      },
-      "variant": "borderless"
-     },
-     {
-      "id": "f_open_t",
-      "component": "Text",
-      "text": "Read"
-     },
-     {
-      "id": "f_keep",
-      "component": "Button",
-      "child": "f_keep_t",
-      "action": {
-       "event": {
-        "name": "keep_found",
-        "context": {
-         "title": {
-          "@path": "title"
-         }
-        }
-       }
-      }
-     },
-     {
-      "id": "f_keep_t",
-      "component": "Text",
-      "text": "Keep"
      },
      {
       "id": "f_empty",

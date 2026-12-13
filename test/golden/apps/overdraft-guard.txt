@@ -28,17 +28,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Amount" value=515 caption="$"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#fb2563fcc4
     TextField#search label="Search" placeholder="Find alerts…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Rent**"
-              Text#r_meta text="Dec 1 · 1200 $ · High" variant="caption"
-            Badge#r_tag text="High" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit alert"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #dfe176ef02
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Rent**"
+            Text#r_meta text="Dec 1 · 1200 $ · High" variant="caption"
+          Badge#r_tag text="High" tone="accent"
+        … 2 more rows #3ee8132fa0
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Amount by Risk" data=[{"label":"High","value":1200},{"label":"Low","value":…#d9e0197e22
     Calendar#cal data=[{"amount":1200,"id":"s1","name":"Rent","risk":"High",…#51e053204c dateKey="when" value=""

@@ -1016,9 +1016,12 @@
       "id": "list",
       "component": "List",
       "children": {
-       "componentId": "st",
        "path": "/steps"
-      }
+      },
+      "item": {
+       "view": "st"
+      },
+      "tap": false
      },
      {
       "id": "st",
@@ -1218,16 +1221,32 @@
       "id": "lst",
       "component": "List",
       "children": {
-       "componentId": "e",
        "path": "/steps"
-      }
+      },
+      "item": {
+       "view": "e"
+      },
+      "actions": [
+       {
+        "label": "✕",
+        "action": {
+         "event": {
+          "name": "remove",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        }
+       }
+      ]
      },
      {
       "id": "e",
       "component": "Row",
       "children": [
-       "e_t",
-       "e_x"
+       "e_t"
       ],
       "align": "center"
      },
@@ -1254,30 +1273,6 @@
        }
       },
       "weight": 1
-     },
-     {
-      "id": "e_x",
-      "component": "Button",
-      "child": "e_x_t",
-      "action": {
-       "event": {
-        "name": "remove",
-        "context": {
-         "id": {
-          "@path": "id"
-         }
-        }
-       }
-      },
-      "variant": "borderless",
-      "@accessibility": {
-       "label": "Remove step"
-      }
-     },
-     {
-      "id": "e_x_t",
-      "component": "Text",
-      "text": "✕"
      },
      {
       "id": "a_row",

@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Rating · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kids","value":"K…#37599c1d49
     TextField#search label="Search" placeholder="Find parks…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Dog Hill**"
-              Text#r_meta text="Dec 5 · 4 · Dogs" variant="caption"
-            Badge#r_tag text="Dogs" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit park"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #5c3e3d6bdc
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Dog Hill**"
+            Text#r_meta text="Dec 5 · 4 · Dogs" variant="caption"
+          Badge#r_tag text="Dogs" tone="accent"
+        … 2 more rows #73ec47b549
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Rating by Best for" data=[{"label":"Kids","value":4},{"label":"Running","value"…#e0f84c6468
     Heatmap#heat title="Parks by day" data=[{"date":"2026-12-01","feature":"Kids","id":"s1","name…#291f04c6ae dateKey="date" weeks=12

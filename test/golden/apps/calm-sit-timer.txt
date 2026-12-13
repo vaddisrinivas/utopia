@@ -117,18 +117,16 @@ newer data kept: 2
               Text#pg_x text="Move attention slowly from the crown of your head to …#9a5247b2de variant="caption"
               Button#pg_go action=start_day{"id":"d3","mins":6,"n":3,"name":"Body scan","…#51a3451028 variant="primary"
                 Text#pg_go_t text="Start this day"
-          List#pg_list
+          List#pg_list item={"view":"pd_c"}
             rows /program ×7
-              Card#pd
-                Column#pd_c
-                  Row#pd_top align="center"
-                    Column#pd_info weight=1
-                      Text#pd_title text="**Day 1 · Arrive**"
-                      Text#pd_meta text="✓ Done · 3 min · Breath" variant="caption"
-                    Button#pd_go action=start_day{"id":"d1","mins":3,"n":1,"name":"Arrive","style":"Breath"} variant="borderless"
-                      Text#pd_go_t text="Start"
-                  Text#pd_text text="Sit upright, hands resting. Close your eyes or soften…#82259d9957 variant="caption"
-              … 6 more rows #b80de49ac0
+              Column#pd_c
+                Row#pd_top align="center"
+                  Column#pd_info weight=1
+                    Text#pd_title text="**Day 1 · Arrive**"
+                    Text#pd_meta text="✓ Done · 3 min · Breath" variant="caption"
+                Text#pd_text text="Sit upright, hands resting. Close your eyes or soften…#82259d9957 variant="caption"
+              … 6 more rows #7a0fe058d5
+            action "Start" action=start_day{"id":"d1","mins":3,"n":1,"name":"Arrive","style":"Breath"}
           Button#pg_re action=restart{} variant="borderless"
             Text#pg_re_t text="Restart the program"
       tab 2:
@@ -171,17 +169,15 @@ newer data kept: 2
         Column#t_hist
           ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Breath","value":…#f85bd7c2eb
           TextField#search label="Search" placeholder="Find sits or notes…" value=""
-          List#list
+          List#list item={"view":"r_body"}
             rows /view/list ×13
-              Card#row
-                Row#r_body align="center"
-                  Column#r_info weight=1
-                    Text#r_title text="**Morning breath**"
-                    Text#r_meta text="Dec 6 · 10 min · Breath · Timer" variant="caption"
-                    Text#r_note text="Mood 3 → 4  " variant="caption"
-                  Button#r_edit action=edit{"id":"s13"} variant="borderless" @accessibility={"label":"Edit sit"}
-                    Text#r_edit_t text="Edit"
-              … 12 more rows #98c8bf4033
+              Row#r_body align="center"
+                Column#r_info weight=1
+                  Text#r_title text="**Morning breath**"
+                  Text#r_meta text="Dec 6 · 10 min · Breath · Timer" variant="caption"
+                  Text#r_note text="Mood 3 → 4  " variant="caption"
+              … 12 more rows #bd659d6bb4
+            action "Edit" action=edit{"id":"s13"}
           Text#empty text="" variant="caption"
 
 ## screen ready

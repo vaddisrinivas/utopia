@@ -30,19 +30,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Spanish","value"…#b462981b87
     TextField#search label="Search" placeholder="Find lesson days…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**2026-12-05**"
-              Text#r_meta text="3 · French" variant="caption"
-            Badge#r_tag text="French" tone="accent"
-            Button#r_inc action=bump{"id":"s3","v":3}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit lesson day"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #1f04de5050
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**2026-12-05**"
+            Text#r_meta text="3 · French" variant="caption"
+          Badge#r_tag text="French" tone="accent"
+        … 2 more rows #a6ad462d42
+      primary "+1" action=bump{"id":"s3","v":3}
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Lessons by Language" data=[{"label":"Spanish","value":3},{"label":"French","value":3}]
     Heatmap#heat title="Lesson days by day" data=[{"day":"2026-12-03","id":"s1","lang":"Spanish","lesso…#2b52c69270 dateKey="day" weeks=12

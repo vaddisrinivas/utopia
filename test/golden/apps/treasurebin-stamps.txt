@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Year" value=1887.7
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mint","value":"M…#5451abb8c9
     TextField#search label="Search" placeholder="Find stamps…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Blue Mauritius"
-            Column#r_info weight=1
-              Text#r_title text="**Blue Mauritius**"
-              Text#r_meta text="Mauritius · 1847 · Damaged" variant="caption"
-            Badge#r_tag text="Damaged" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit stamp"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #00c3879038
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Blue Mauritius"
+          Column#r_info weight=1
+            Text#r_title text="**Blue Mauritius**"
+            Text#r_meta text="Mauritius · 1847 · Damaged" variant="caption"
+          Badge#r_tag text="Damaged" tone="accent"
+        … 2 more rows #4fada2d5c3
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Year by Condition" data=[{"label":"Used","value":1841},{"label":"Mint","value"…#d471946ea1
 

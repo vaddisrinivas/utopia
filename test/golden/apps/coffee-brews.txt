@@ -27,17 +27,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Score" value=7.3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"V60","value":"V6…#7f3d97c66c
     TextField#search label="Search" placeholder="Find brews…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Colombia Huila"
-            Column#r_info weight=1
-              Text#r_title text="**Colombia Huila**"
-              Text#r_meta text="Aeropress · 7" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit brew"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #52627eb418
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Colombia Huila"
+          Column#r_info weight=1
+            Text#r_title text="**Colombia Huila**"
+            Text#r_meta text="Aeropress · 7" variant="caption"
+        … 2 more rows #2101309d44
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Score by Method" data=[{"label":"V60","value":9},{"label":"Aeropress","value…#67d5aa7e99
 

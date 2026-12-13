@@ -26,18 +26,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Distance" value=7.3 caption="km"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Road","value":"R…#bd13fa05d2
     TextField#search label="Search" placeholder="Find routes…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×4
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Forest loop"
-            Column#r_info weight=1
-              Text#r_title text="**Forest loop**"
-              Text#r_meta text="10 km · Trail · 4 stars" variant="caption"
-            Badge#r_tag text="Trail" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit route"}
-              Text#r_edit_t text="Edit"
-        … 3 more rows #7af2255b6f
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Forest loop"
+          Column#r_info weight=1
+            Text#r_title text="**Forest loop**"
+            Text#r_meta text="10 km · Trail · 4 stars" variant="caption"
+          Badge#r_tag text="Trail" tone="accent"
+        … 3 more rows #1ff89efd6c
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Distance by Surface" data=[{"label":"Road","value":7},{"label":"Trail","value":1…#48307f7192
 

@@ -32,7 +32,7 @@ newer data kept: 2
     Card#trip_card
       Column#trip_col
         Text#trip_t text="### Lisbon long weekend"
-        List#trip_list
+        List#trip_list item={"view":"tr_row"}
           rows /view/trip ×5
             Row#tr_row align="center"
               Text#tr_day text="Sun Dec 20 08:30" variant="caption"
@@ -42,20 +42,19 @@ newer data kept: 2
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All bags","value":""},{"label":"Backpack","…#aeb5df0ad0
     CheckBox#left label="Only what's not packed yet" value=false
     TextField#search label="Search" placeholder="Find items…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×9
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s8","v":false} @accessibility={"label":"Mark packed"}
-              Text#r_check_t text="○"
-            Image#r_photo variant="avatar" url="" description="Photo of Socks"
-            Column#r_info weight=1
-              Text#r_title text="**4× Socks**"
-              Text#r_meta text="Clothes" variant="caption"
-            Badge#r_bag text="Checked" tone="muted"
-            Button#r_edit variant="borderless" action=edit{"id":"s8"} @accessibility={"label":"Edit item"}
-              Glyph#r_edit_i name="mdi:pencil-outline" size=20
-        … 8 more rows #c59e13c088
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s8","v":false} @accessibility={"label":"Mark packed"}
+            Text#r_check_t text="○"
+          Image#r_photo variant="avatar" url="" description="Photo of Socks"
+          Column#r_info weight=1
+            Text#r_title text="**4× Socks**"
+            Text#r_meta text="Clothes" variant="caption"
+          Badge#r_bag text="Checked" tone="muted"
+          Button#r_edit variant="borderless" action=edit{"id":"s8"} @accessibility={"label":"Edit item"}
+            Glyph#r_edit_i name="mdi:pencil-outline" size=20
+        … 8 more rows #e7001cd49a
     Text#empty text="" variant="caption"
     Card#tmpl_card
       Column#tmpl_col

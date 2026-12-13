@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pitched","value"…#c9574ccc50
     TextField#search label="Search" placeholder="Find gigs…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Menu design**"
-              Text#r_meta text="Paid · 400 $ · Nov 27" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit gig"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #527375b6d7
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Menu design**"
+            Text#r_meta text="Paid · 400 $ · Nov 27" variant="caption"
+        … 2 more rows #84bb307750
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Fee by Stage" data=[{"label":"Working","value":900},{"label":"Pitched","v…#5a2172bc71
 

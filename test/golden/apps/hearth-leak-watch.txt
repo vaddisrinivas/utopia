@@ -27,18 +27,16 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Kitchen","value"…#af18869975
     TextField#search label="Search" placeholder="Find spots…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Under sink drip"
-            Column#r_info weight=1
-              Text#r_title text="**Under sink drip**"
-              Text#r_meta text="Dec 1 · Kitchen · New" variant="caption"
-            Badge#r_tag text="Kitchen" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit spot"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #7911bc3475
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Under sink drip"
+          Column#r_info weight=1
+            Text#r_title text="**Under sink drip**"
+            Text#r_meta text="Dec 1 · Kitchen · New" variant="caption"
+          Badge#r_tag text="Kitchen" tone="accent"
+        … 2 more rows #a89c3aab9b
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Room" data=[{"label":"Bath","value":1},{"label":"Kitchen","value"…#c58d171fb3
     Heatmap#heat title="Spots by day" data=[{"date":"2026-11-28","id":"s1","room":"Bath","spot":"…#2f90fafca9 dateKey="date" weeks=12

@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Low","value":"Lo…#7a7734fec7
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Design**"
-              Text#r_meta text="Dec 3 · 90 min · Sharp" variant="caption"
-            Badge#r_tag text="Sharp" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #bc06b1ee8b
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Design**"
+            Text#r_meta text="Dec 3 · 90 min · Sharp" variant="caption"
+          Badge#r_tag text="Sharp" tone="accent"
+        … 2 more rows #1f5968389d
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Minutes by Focus" data=[{"label":"Sharp","value":210},{"label":"Okay","value":60}]
     Heatmap#heat title="Sessions by day" data=[{"date":"2026-12-01","id":"s1","mins":120,"rating":"S…#836a9b069b dateKey="date" weeks=12

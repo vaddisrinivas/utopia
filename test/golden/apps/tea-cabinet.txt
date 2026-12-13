@@ -29,19 +29,17 @@ newer data kept: 2
     Progress#progress value=1 max=3 label="1 of 3 running low"
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Green","value":"…#d912eb6685
     TextField#search label="Search" placeholder="Find teas…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s2","v":true}
-              Text#r_check_t text="✓"
-            Image#r_photo variant="avatar" url=∅ description="Assam"
-            Column#r_info weight=1
-              Text#r_title text="**Assam**"
-              Text#r_meta text="Black · 95 C" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit tea"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #de6d20abc4
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s2","v":true}
+            Text#r_check_t text="✓"
+          Image#r_photo variant="avatar" url=∅ description="Assam"
+          Column#r_info weight=1
+            Text#r_title text="**Assam**"
+            Text#r_meta text="Black · 95 C" variant="caption"
+        … 2 more rows #89cb551db2
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Temp by Type" data=[{"label":"Green","value":75},{"label":"Black","value"…#3c6d57c270
 

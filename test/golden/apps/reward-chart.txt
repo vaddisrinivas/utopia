@@ -27,19 +27,16 @@ newer data kept: 2
       Stat#st_avg label="Avg Stars" value=6.3
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Sam","value":"Sa…#6dbb9d35bb
     TextField#search label="Search" placeholder="Find stars…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Image#r_photo variant="avatar" url=∅ description="Brush teeth"
-            Column#r_info weight=1
-              Text#r_title text="**Brush teeth**"
-              Text#r_meta text="Leo · 4 · Sticker pack" variant="caption"
-            Button#r_inc action=bump{"id":"s3","v":4}
-              Text#r_inc_t text="+1"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit star"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #9acef783bb
+        Row#r_body align="center"
+          Image#r_photo variant="avatar" url=∅ description="Brush teeth"
+          Column#r_info weight=1
+            Text#r_title text="**Brush teeth**"
+            Text#r_meta text="Leo · 4 · Sticker pack" variant="caption"
+        … 2 more rows #3f9dcc4956
+      primary "+1" action=bump{"id":"s3","v":4}
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Stars by Child" data=[{"label":"Sam","value":6},{"label":"Ava","value":9},{…#c73e63d5d6
 

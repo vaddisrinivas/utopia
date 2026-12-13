@@ -28,16 +28,14 @@ newer data kept: 2
       Stat#st_week label="This week" value=2370 caption="words"
     Chart#trend variant="columns" title="Words · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     TextField#search label="Search" placeholder="Find entries…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Novel draft**"
-              Text#r_meta text="1100 words · Nov 3" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit entry"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0ab02fec95
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Novel draft**"
+            Text#r_meta text="1100 words · Nov 3" variant="caption"
+        … 2 more rows #b8e94f1ac4
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
 
 ## screen add

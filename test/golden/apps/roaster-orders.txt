@@ -28,18 +28,16 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     Ring#progress value=1 max=3 size=92 label="1 of 3 arrived"
     TextField#search label="Search" placeholder="Find orders…" value=""
-    List#list
+    List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Button#r_check action=toggle{"id":"s3","v":true}
-              Text#r_check_t text="✓"
-            Column#r_info weight=1
-              Text#r_title text="**Sunrise**"
-              Text#r_meta text="Dec 2 · 16 $" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit order"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #514cd42409
+        Row#r_body align="center"
+          Button#r_check action=toggle{"id":"s3","v":true}
+            Text#r_check_t text="✓"
+          Column#r_info weight=1
+            Text#r_title text="**Sunrise**"
+            Text#r_meta text="Dec 2 · 16 $" variant="caption"
+        … 2 more rows #43aae88ff3
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"got":false,"id":"s1","name":"Hill roasters","price"…#6fe11d044b dateKey="when" value=""
     Confetti#yay when=false

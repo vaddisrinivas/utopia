@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Math","value":"M…#40038877ad
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Kanji drill**"
-              Text#r_meta text="Language · 30 min · Nov 5" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #0ea5c59df6
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Kanji drill**"
+            Text#r_meta text="Language · 30 min · Nov 5" variant="caption"
+        … 2 more rows #d3d36567ed
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Minutes by Subject" data=[{"label":"Math","value":90},{"label":"Coding","value"…#ee1f5b8aee
 

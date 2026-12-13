@@ -26,17 +26,15 @@ newer data kept: 2
       Stat#st_avg label="Avg Have" value=2.7
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pantry","value":…#e87cc6dd30
     TextField#search label="Search" placeholder="Find staples…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Flour**"
-              Text#r_meta text="1 · 2 · Pantry" variant="caption"
-            Badge#r_tag text="Pantry" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit staple"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #f69eaa8f09
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Flour**"
+            Text#r_meta text="1 · 2 · Pantry" variant="caption"
+          Badge#r_tag text="Pantry" tone="accent"
+        … 2 more rows #af382744b6
+      action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Have by Where" data=[{"label":"Pantry","value":1},{"label":"Cupboard","val…#a3151aa7bb
 

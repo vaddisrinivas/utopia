@@ -25,18 +25,16 @@ newer data kept: 2
       Stat#st_soon label="Next 7 days" value=0
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Design","value":…#7416b8731b
     TextField#search label="Search" placeholder="Find briefs…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Avatar#r_av name="Acme" size=36
-            Column#r_info weight=1
-              Text#r_title text="**Acme**"
-              Text#r_meta text="Dec 10 · Writing" variant="caption"
-            Badge#r_tag text="Writing" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit brief"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #c81a093c9c
+        Row#r_body align="center"
+          Avatar#r_av name="Acme" size=36
+          Column#r_info weight=1
+            Text#r_title text="**Acme**"
+            Text#r_meta text="Dec 10 · Writing" variant="caption"
+          Badge#r_tag text="Writing" tone="accent"
+        … 2 more rows #e1590f9d69
+      action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Type" data=[{"label":"Design","value":1},{"label":"Writing","valu…#da0de4d0b7
     Calendar#cal data=[{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8 dateKey="due" value=""

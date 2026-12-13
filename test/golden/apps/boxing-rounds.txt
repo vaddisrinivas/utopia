@@ -30,16 +30,14 @@ newer data kept: 2
     Chart#trend variant="columns" title="Rounds · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Bag","value":"Ba…#4c554ae164
     TextField#search label="Search" placeholder="Find sessions…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Light sparring**"
-              Text#r_meta text="Nov 10 · 5 rounds · Sparring" variant="caption"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit session"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #6fdd5e6305
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Light sparring**"
+            Text#r_meta text="Nov 10 · 5 rounds · Sparring" variant="caption"
+        … 2 more rows #aea286e31a
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="Rounds by Type" data=[{"label":"Bag","value":6},{"label":"Shadow","value":4…#9e10f2a824
 

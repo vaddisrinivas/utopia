@@ -45,6 +45,7 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0037](0037-spec-v2-standards.md) | Spec v2: small parts, each on the closest open standard | Accepted | 2026-12-12 |
 | [0038](0038-monorepo-boundaries.md) | One repository, boundaries that make a split mechanical | Accepted | 2026-12-12 |
 | [0039](0039-models-as-tools.md) | Small models ship as tools, with one runner in the shell | Accepted | 2026-12-12 |
+| [0040](0040-one-collection-pattern.md) | One collection pattern: rows, actions and selection, laid out by the device | Accepted | 2026-12-13 |
 
 ## Writing a new one
 

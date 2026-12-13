@@ -30,17 +30,15 @@ newer data kept: 2
     Chart#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Maths","value":"…#97319564a4
     TextField#search label="Search" placeholder="Find tests…" value=""
-    List#list
+    List#list item={"view":"r_body"}
       rows /view/list ×3
-        Card#row
-          Row#r_body align="center"
-            Column#r_info weight=1
-              Text#r_title text="**Midterm**"
-              Text#r_meta text="Dec 15 · Science · 3 /10" variant="caption"
-            Badge#r_tag text="Science" tone="accent"
-            Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Edit test"}
-              Text#r_edit_t text="Edit"
-        … 2 more rows #1db819171b
+        Row#r_body align="center"
+          Column#r_info weight=1
+            Text#r_title text="**Midterm**"
+            Text#r_meta text="Dec 15 · Science · 3 /10" variant="caption"
+          Badge#r_tag text="Science" tone="accent"
+        … 2 more rows #fdfc503daa
+      action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Prep level by Subject" data=[{"label":"Maths","value":6},{"label":"English","value…#f5961dfa7d
     Heatmap#heat title="Tests by day" data=[{"day":"2026-12-10","id":"s1","prep":6,"subject":"Mat…#ef12da38d4 dateKey="day" weeks=12
