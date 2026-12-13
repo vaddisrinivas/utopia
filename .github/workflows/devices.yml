@@ -49,6 +49,9 @@ jobs:
           sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g/' android/gradle.properties # R8 runs out of the default 2 GB heap
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
           ./gradlew --stop; pkill -f KotlinCompileDaemon || true # free the build's memory for the emulator
+          # a release build is unsigned (plugins/gradle.js); this test copy, never shipped, is signed with the template's debug key so the emulator installs it
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); O=app/build/outputs/apk/release
+          "$BT/apksigner" sign --ks app/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out "$O/app-release.apk" "$O/app-release-unsigned.apk"
       - run: curl -fsSL "https://get.maestro.mobile.dev" | bash
       - name: Enable KVM
         run: |

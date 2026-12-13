@@ -55,7 +55,7 @@ await phone.waitForTimeout(300);
 expect("phone syncs", (await sync(phone)).includes("✓ Synced"));
 expect("laptop syncs with the same code", (await sync(laptop)).includes("✓ Synced"));
 await laptop.goto(url, { waitUntil: "networkidle" });
-expect("laptop has the app installed on the phone", (await body(laptop)).includes("Reading List"));
+expect("laptop has the app installed on the phone", await laptop.getByText("Reading List").first().waitFor({ timeout: 15000 }).then(() => true, () => false)); // the home lists it once the synced library loads
 await laptop.goto(`${url}/app/my-day`, { waitUntil: "networkidle" });
 const laptopAllow = laptop.getByRole("button", { name: "Allow & open" });
 expect("consent doesn't sync: My Day asks again on the laptop", (await laptopAllow.count()) > 0);
