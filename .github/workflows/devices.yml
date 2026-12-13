@@ -4,9 +4,7 @@ name: Devices
 # accepted only for a commit with a green CI run and a green run of this one, so the release does not run it again.
 # Each job uploads review/ (new baselines under */new/<os>: commit them).
 on:
-  schedule:
-    - cron: "17 4 * * *"
-  workflow_dispatch:
+  workflow_dispatch: # manual only: scripts/mirror.sh runs the checks before every push, and a release only builds
   workflow_call: # ci.yml
     inputs:
       web_built: { type: boolean, default: false } # ci.yml has built the web app and uploaded it as the `web` artifact: use it
@@ -32,7 +30,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
@@ -86,7 +84,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -116,7 +114,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npx tsx scripts/devices/mac.mts --main --build --skip screens
@@ -138,7 +136,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: git fetch --depth 1 origin tools && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1 # the tools' signed build (the `tools` branch)
@@ -171,7 +169,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5

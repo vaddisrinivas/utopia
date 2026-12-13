@@ -139,9 +139,9 @@ describe("scripts/scan-release.sh", () => {
 
 describe("CI and release split", () => {
   const rel = read(".github/workflows/release.yml"), ci = read(".github/workflows/ci.yml");
-  it("a release accepts a tag only for a commit whose CI run passed, and does not test again", () => {
-    expect(rel).toMatch(/gh run list[^\n]*--workflow ci\.yml --commit "\$SHA"/);
-    expect(rel).not.toMatch(/npm (run )?(test|typecheck|lint|knip)|vitest|playwright|uses: \.\/\.github\/workflows\/devices\.yml/); // it checks the device run, never runs it
+  it("a release accepts a tag only on a snapshot scripts/mirror.sh pushed, and does not test again", () => {
+    expect(rel).toMatch(/\^Mirror-Of: \[0-9a-f\]\{40\}\$/);
+    expect(rel).not.toMatch(/npm (run )?(test|typecheck|lint|knip)|vitest|playwright|gh run list/); // it only builds
   });
   it("every release job builds the gated commit", () => {
     const jobs = (parse(rel) as { jobs: Record<string, { needs?: unknown; steps?: { uses?: string; with?: { ref?: string; path?: string } }[] }> }).jobs;
@@ -151,14 +151,15 @@ describe("CI and release split", () => {
     for (const kind of ["apk", "aab", "dmg", "site"]) expect(rel).toContain(`smoke-release.sh ${kind}`);
     expect(spawnSync("bash", ["scripts/smoke-release.sh"], { encoding: "utf8" }).status).toBe(2);
   });
-  it("CI shards the unit tests and ends in one `ci` job that needs them all; the device matrix runs nightly, and a release needs it green on the tagged commit", () => {
-    expect(ci).toMatch(/vitest run --shard=/);
-    const doc = parse(ci) as { jobs: Record<string, { needs?: string[]; if?: string }> };
-    expect(doc.jobs.devices).toBeUndefined();
-    expect(read(".github/workflows/devices.yml")).toMatch(/schedule:[\s\S]*workflow_dispatch:/);
-    expect(read(".github/workflows/release.yml")).toMatch(/--workflow devices\.yml --commit "\$SHA" --status success/);
-    expect(doc.jobs.ci.needs).toEqual(expect.arrayContaining(["static", "test", "web", "e2e", "pr"]));
-    expect(doc.jobs.ci.if).toContain("always()");
+  it("mirror.sh is the gate: it runs every check before it pushes, and the other workflows run only on demand", () => {
+    const m = read("scripts/mirror.sh");
+    for (const c of ["typecheck", "lint", "knip", "actionlint", "npm audit", "npx vitest run", "build:web", "scan-release.sh dist", "apps-check", "share-check"]) expect(m, c).toContain(c);
+    expect(m.indexOf("npx vitest run")).toBeLessThan(m.indexOf("git push"));
+    for (const f of readdirSync(".github/workflows")) {
+      if (f === "release.yml" || f === "pages.yml") continue;
+      const on = (parse(read(`.github/workflows/${f}`)) as { on: Record<string, unknown> }).on;
+      expect(Object.keys(on).filter((k) => k !== "workflow_dispatch" && k !== "workflow_call"), f).toEqual([]);
+    }
   });
   it("the web app is built once per run and shared by artifact", () => {
     expect(ci).toMatch(/name: web\n/);
@@ -171,13 +172,11 @@ describe("release and device workflow mechanics", () => {
     expect(read(".github/workflows/devices.yml")).not.toMatch(/; [a-z]=\$\?/);
     expect(read(".github/workflows/devices.yml")).toMatch(/ios\.sh --device "iPad[^\n]*\|\| b=1/);
   });
-  it("a release builds with the tools commit its tag's CI run pinned, not the tools branch as it is now", () => {
-    const rel = read(".github/workflows/release.yml"), ci = parse(read(".github/workflows/ci.yml")) as { jobs: Record<string, { needs?: unknown }> };
-    expect(rel).toContain("gh run download");
-    expect(rel).toContain("tools-sha");
-    expect(rel).not.toMatch(/fetch[^\n]*origin tools/);
-    expect(read(".github/workflows/ci.yml")).toContain("name: tools-sha");
-    for (const j of ["static", "test", "coverage", "dataloss", "web", "e2e", "apps"]) expect(JSON.stringify(ci.jobs[j].needs), j).toContain("pin");
+  it("a release builds with the tools commit mirror.sh tested (its Tools-Of trailer), not the tools branch as it is now", () => {
+    const rel = read(".github/workflows/release.yml");
+    expect(read("scripts/mirror.sh")).toMatch(/Tools-Of: \$TOOLS/);
+    expect(rel).toContain("Tools-Of: ");
+    expect(rel).not.toMatch(/fetch[^\n]*origin tools|ref: tools\b/);
   });
   it("mirror.sh refuses foreign commits on main, reads the latest snapshot and never skips its checks", () => {
     const m = read("scripts/mirror.sh");

@@ -1,6 +1,6 @@
 #!/bin/bash
 # What a release must not carry: scripts/scan-release.sh <file-or-dir>...  Exits 1 on any finding, so a release job that runs it fails.
-# Looks in: a directory (the web build), an .apk/.aab/.zip, a .tar.gz, a .dmg (macOS only: mounted read-only).
+# Looks in: a directory (the web build), an .apk/.aab/.ipa/.zip, a .tar.gz, a .dmg (macOS only: mounted read-only).
 # Fails on: source maps (*.map, sourceMappingURL in JS or CSS), signing keys and secrets files (*.jks *.keystore *.p12 .utopia-key .env*, PEM private keys
 # anywhere in a text file, JS strings included), and an APK that says application-debuggable (read with aapt2 from the Android SDK, which every GitHub Linux runner has).
 # Fails closed: no arguments, a missing path, an archive that will not open, a kind it cannot scan, or a tool it needs that is absent is a failure, never "clean".
@@ -25,7 +25,7 @@ for item in "$@"; do
   tmp=$(mktemp -d)
   if [ -d "$item" ]; then scan_tree "$item" "$item"; rm -rf "$tmp"; continue; fi
   case "$item" in
-    *.apk|*.aab|*.zip) if unzip -q "$item" -d "$tmp"; then scan_tree "$tmp" "$item"; else fail "$item: not a readable zip"; fi
+    *.apk|*.aab|*.ipa|*.zip) if unzip -q "$item" -d "$tmp"; then scan_tree "$tmp" "$item"; else fail "$item: not a readable zip"; fi
       if [[ "$item" == *.apk ]]; then
         if A=$(aapt2); then
           if out=$("$A" dump badging "$item"); then echo "$out" | grep -q 'application-debuggable' && fail "$item: the APK is debuggable"

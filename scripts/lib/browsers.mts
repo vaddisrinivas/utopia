@@ -1,5 +1,5 @@
 // What the browser checks share (share-check, onebox-check, apps-check): flags, one run per engine, a person = one browser context, a report.
-//   --browser chromium,webkit,firefox (default: all three)  --url http://localhost:8094  --relay http://localhost:8787
+//   --browser chromium,webkit,firefox (default: chromium,webkit)  --url http://localhost:8094  --relay http://localhost:8787
 // WebKit is skipped on macOS (a keychain prompt), printed loudly; CI runs it on Linux, where there is no keychain.
 // Each separate context is a separate person with its own storage. A check an engine can't do is skipped with the reason printed, never silently.
 import { chromium, firefox, webkit, type Browser, type BrowserContext, type BrowserType, type Page } from "playwright";
@@ -16,7 +16,8 @@ export const flag = (name: string): string | undefined => {
 export const flags = {
   url: flag("url") ?? "http://localhost:8094",
   relay: flag("relay") ?? "http://localhost:8787",
-  browsers: (flag("browser") ?? "chromium,webkit") // supported: Chromium (Chrome, Edge, Android) and WebKit (Safari, every iPhone/iPad browser); Firefox on demand with --browser firefox.split(",").map((s) => s.trim()).filter(Boolean) as Engine[],
+  // supported: Chromium (Chrome, Edge, Android) and WebKit (Safari, every iPhone/iPad browser); Firefox on demand with --browser firefox
+  browsers: (flag("browser") ?? "chromium,webkit").split(",").map((s) => s.trim()).filter(Boolean) as Engine[],
   only: (flag("only") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   shard: (flag("shard") ?? "1/1").split("/").map(Number) as [number, number],
   workers: Number(flag("workers") ?? 4),

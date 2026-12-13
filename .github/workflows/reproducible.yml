@@ -3,9 +3,7 @@
 # Weekly and on demand. The Android, Mac and iOS builds are not reproducible yet (Gradle, Xcode and signing add timestamps and keys): see docs/maintainer/release.md.
 name: Reproducible
 on:
-  schedule:
-    - cron: "29 5 * * 2"
-  workflow_dispatch:
+  workflow_dispatch: # manual only: scripts/mirror.sh runs the checks before every push, and a release only builds
 permissions:
   contents: read
 concurrency: { group: "reproducible-${{ github.ref }}", cancel-in-progress: false }
@@ -20,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 26, cache: npm }
       - run: npm ci
       - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
       - run: npx expo export -p web --output-dir out
@@ -36,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 26, cache: npm }
       - run: npm ci
       - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
       - name: Rebuild with a throwaway key and compare the family files with the published ones

@@ -2,11 +2,7 @@
 # Weekly, and when branch protection changes. Results go to the Security tab; with a public repository the badge needs publish_results.
 name: Scorecard
 on:
-  branch_protection_rule:
-  push: { branches: [main, master] }
-  schedule:
-    - cron: "37 2 * * 3"
-  workflow_dispatch:
+  workflow_dispatch: # manual only: scripts/mirror.sh runs the checks before every push, and a release only builds
 permissions: {}
 concurrency: { group: "scorecard-${{ github.ref }}", cancel-in-progress: false }
 jobs:

@@ -4,19 +4,14 @@ Back to the [maintainer guide](index.md). Why one gated release: [ADR 0015](../d
 
 ## The gate
 
-A release does not test: it ships a commit that CI already proved. `release.yml` refuses a tag unless that commit has a successful `ci.yml` run from a push to main, and that run includes the typecheck, lint, knip, audit, every unit test on Node 22 and 24, the browser checks and the whole [device matrix](devices.md) (Android modern and low-memory, iPhone, iPad, the Mac app, Windows browsers). So before tagging:
-
-1. Merge to the code branch and wait for its `CI` run on `main` to go green (`gh run list --workflow ci.yml --branch main`). The `ci` job is the one result.
-2. `npm run docs -- --check` is clean (the docs test runs the same check, so CI covers it).
-3. History scan: no emails, phone numbers, keys or tokens in the commits to be published (gitleaks scans the history weekly and each push).
-4. Screenshot diffs are reviewed; new baselines are committed on purpose.
+A release does not test: it ships a commit `scripts/mirror.sh` already proved. mirror.sh runs every check on this Mac (static checks, every test, the web build, the browser checks) and pushes the snapshot only if all pass; `release.yml` refuses a tag whose commit has no `Mirror-Of` trailer, and builds with the tools commit in its `Tools-Of` trailer. Before a release, also run the device checks locally (`scripts/devices/ios.sh`, `android.sh`, `mac.mts`; [device matrix](devices.md)).
 
 ## Steps
 
-1. Raise `version` in `package.json` and `app.json`, plus `ios.buildNumber` and `android.versionCode`; let CI pass on that commit.
+1. Raise `version` in `package.json` and `app.json`, plus `ios.buildNumber` and `android.versionCode`; publish it with `scripts/mirror.sh master --push`.
 2. Merge to the code branch (`master` locally, `main` publicly: see the mirror below).
 3. Push a tag `vX.Y.Z` matching `app.json`'s version on that commit. `release.yml` then:
-   - **gate:** fails at once, with the reason, if the commit has no successful CI run or the tag differs from `app.json`'s version; uses the tools commit that tag's CI run tested (the `tools-sha` artifact CI's `pin` job uploads), not the `tools` branch as it is now, and fails if that artifact is missing (re-run CI on the commit);
+   - **gate:** fails at once, with the reason, if mirror.sh did not push the commit or the tag differs from `app.json`'s version; uses the tools commit that tag's CI run tested (the `tools-sha` artifact CI's `pin` job uploads), not the `tools` branch as it is now, and fails if that artifact is missing (re-run CI on the commit);
    - builds, in parallel: the web app (deployed to GitHub Pages with the signed catalog from the `apps` branch), the Android APK and AAB (signed with the upload key; the Android job fails if its secrets are missing), the Mac DMG (ad-hoc signed unless a Developer ID is set) and the CycloneDX SBOM;
    - **smoke-tests each artifact** (`scripts/smoke-release.sh`): the APK parses as the right app and version and verifies under signature scheme v2/v3, the AAB is intact, the DMG mounts with the right version and a valid signature, the live site answers with its service worker and tool pack index. Installing and launching on devices was the device matrix's job on CI, for this same commit;
    - scans the files (`scripts/scan-release.sh`), writes `SHA256SUMS` (signed keyless with cosign), attests every file (SLSA), adds the tool pack this version shipped with (`*-toolpack.tar.gz`, `toolpack-compat.json`), and publishes the GitHub release.
@@ -91,6 +86,10 @@ npx tsx scripts/publish.mts ../utopia-games --kind games
 Check the output, then `--push` (private remotes only) or push `games` yourself. The Pages workflow checks the `games` branch out into `public/catalog-games`. Until the first publish it is skipped and Discover lists no games from the web build. The first publish needs the signing key, so only the owner does it: create an orphan branch (`git worktree add --orphan -b games ../utopia-games`), publish into it, commit and push `games`.
 
 After a branch or worktree is merged, `scripts/clean-merged.sh` lists the merged, clean worktrees and branches; `--apply` removes them (unmerged, dirty or locked ones stay).
+
+## iPhone and iPad (no developer account)
+
+`scripts/release-ios.sh` on a Mac, with no `APPLE_TEAM_ID`, makes `dist-native/ios/Utopia-unsigned.ipa`. Attach it: `gh release upload vX.Y.Z Utopia-X.Y.Z-ios-unsigned.ipa`. People install it with SideStore or AltStore (on the device) or Sideloadly (from a computer), which sign it with their free Apple ID; it lasts 7 days and SideStore re-signs it by itself. It is not in `SHA256SUMS`, which CI signs before it is attached.
 
 ## After the release
 

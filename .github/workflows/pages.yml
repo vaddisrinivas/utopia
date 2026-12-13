@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false, ref: "${{ inputs.ref }}" }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with: { node-version: 22, package-manager-cache: false }
+        with: { node-version: 26, package-manager-cache: false }
       - run: npm ci
       - name: Serve from / on brand.json's custom domain, else from /<repo> on github.io
         run: test -n "$(jq -r .domain brand.json)" || { jq --arg b "/${GITHUB_REPOSITORY#*/}" '.expo.experiments.baseUrl = $b' app.json > a && mv a app.json; }

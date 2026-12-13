@@ -1,11 +1,8 @@
-# CI: the checks run in parallel (static checks, the unit tests in shards on Node 22 and 24, the web builds and the browser checks). The `ci` job is green
-# only when all of it is. The device matrix (devices.yml: Android emulators, iOS simulators, the Mac app, Windows browsers) runs nightly and on demand:
-# release.yml accepts a tag only for a commit with a green `ci` run on main and a green device run, and does not test again.
+# CI, on demand only (Actions › CI › Run workflow): scripts/mirror.sh runs these checks on this Mac before every push, and release.yml accepts only a snapshot it
+# pushed. Kept to re-check a commit in clean Linux runners, including WebKit (Safari's engine), which is not run on macOS (a keychain prompt).
 name: CI
 on:
-  push:
-    branches: [main, master]
-  pull_request:
+  workflow_dispatch: # manual only: scripts/mirror.sh runs the checks before every push, and a release only builds
 permissions:
   contents: read
 concurrency:
@@ -41,7 +38,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: eval "$TOOLS"
@@ -61,7 +58,7 @@ jobs:
         run: npm audit --audit-level=high
       # Every installed package's registry signature (and provenance attestation, where it has one) verifies: a tampered tarball fails here.
       - if: ${{ !cancelled() }}
-        run: npx -y npm@11 audit signatures # npm 10 (Node 22) lacks the registry's newer attestation key; npm 11 knows it
+        run: npm audit signatures
       - if: ${{ !cancelled() }}
         run: npm ls --all >/dev/null # no unmet or conflicting peer ranges
 
@@ -75,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        node: [26]
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -102,7 +99,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: eval "$TOOLS" && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1
@@ -120,7 +117,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: eval "$TOOLS"
@@ -139,7 +136,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       # The tools' signed build (dist/) goes in the web build as /toolpack. The catalog is signed with a throwaway key made here (.utopia-key is not in the repo).
@@ -173,7 +170,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: eval "$TOOLS"
@@ -228,7 +225,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4

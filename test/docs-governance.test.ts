@@ -1,5 +1,6 @@
 // Docs and scripts stay in step: every npm script the docs name exists, and the generated known-limits page and README roadmap are current.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path
@@ -9,13 +10,8 @@ import { stale as roadmapStale } from "../scripts/roadmap.mts";
 
 const scripts = Object.keys((JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> }).scripts);
 
-function markdown(dir: string): string[] {
-  return readdirSync(dir).flatMap((f) => {
-    const p = join(dir, f);
-    if (statSync(p).isDirectory()) return markdown(p);
-    return f.endsWith(".md") ? [p] : [];
-  });
-}
+/** The docs git tracks: private notes this machine keeps under docs/ (git-excluded) are not published, so they are not checked. */
+const markdown = (dir: string): string[] => execFileSync("git", ["ls-files", "--", `${dir}/*.md`], { encoding: "utf8" }).split("\n").filter(Boolean);
 
 describe("docs name real npm scripts", () => {
   const docs = [...markdown("docs"), "README.md", "CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md", "GOVERNANCE.md"];
