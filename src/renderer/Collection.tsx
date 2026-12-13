@@ -25,9 +25,10 @@ export function useMode(): Mode {
   return isTV() ? "tv" : width <= 320 ? "watch" : cls === "compact" ? "phone" : cls === "medium" ? "tablet" : "desktop";
 }
 const field = (m: Meta) => (typeof m === "string" ? m : m.field);
-const text = (v: unknown) => (v === undefined || v === null ? "" : Array.isArray(v) ? v.join(", ") : String(v));
+const text = (v: unknown) => (v === undefined || v === null ? "" : Array.isArray(v) ? v.join(", ") : String(v)), named = (row: Record<string, unknown>, k?: string) => text(row[k ?? "name"]) || text(Object.entries(row).find(([f, v]) => f !== "id" && typeof v === "string" && v.trim())?.[1]); // what a screen reader calls the item: its title, else its first text
 
-export function Collection({ def, node }: { def: CollectionDef; node: NodeApi }) {
+export function Collection({ def: given, node }: { def: CollectionDef; node: NodeApi }) {
+  const def = given.primary || given.actions?.length !== 1 ? given : { ...given, primary: given.actions[0], actions: [] }; // a lone action is the main one: tap on a phone, the button on a desktop
   const mode = useMode(), wide = mode === "desktop", path = (def.children as { path?: string } | undefined)?.path ?? "";
   const raw = node.resolve({ "@path": path }), rows = (Array.isArray(raw) ? raw : []) as Record<string, unknown>[];
   const picked = (() => { const v = node.resolve(def.select); return Array.isArray(v) ? v.map(String) : []; })(), canPick = def.select !== undefined;
@@ -76,27 +77,27 @@ export function Collection({ def, node }: { def: CollectionDef; node: NodeApi })
   const body = wide ? (
     <View role="table" style={{ borderWidth: 1, borderColor: c.border, borderRadius: r.md, overflow: "hidden" }}>
       <View role="row" style={{ flexDirection: "row", alignItems: "center", gap: s(3), paddingHorizontal: s(3), paddingVertical: s(2), backgroundColor: c.surface }}>
-        {showPick ? <Pressable role="checkbox" aria-checked={picked.length > 0 && picked.length === rows.length} accessibilityLabel={w("Select all")} onPress={() => node.write(def.select, picked.length === rows.length ? [] : rows.map(id))} style={{ padding: s(1) }}>{glyph(picked.length && picked.length === rows.length ? "check-box" : "check-box-outline-blank", 22, c.muted)}</Pressable> : null}
+        {showPick ? <View role="columnheader"><Pressable role="checkbox" aria-checked={picked.length > 0 && picked.length === rows.length} accessibilityLabel={w("Select all")} onPress={() => node.write(def.select, picked.length === rows.length ? [] : rows.map(id))} style={{ padding: s(1) }}>{glyph(picked.length && picked.length === rows.length ? "check-box" : "check-box-outline-blank", 22, c.muted)}</Pressable></View> : null}
         {[it.title ?? "name", ...meta.map(field)].map((k, n) => {
           const m = n ? meta[n - 1] : undefined, name = n === 0 ? w("Name") : typeof m === "object" && m.label !== undefined ? node.string(m.label) : ""; // a field's own name is no heading: an unlabelled column has none
-          if (!name) return <View key={k} style={{ flex: 1, minWidth: 80 }} />;
+          if (!name) return <View key={k} aria-hidden style={{ flex: 1, minWidth: 80 }} />;
           return (
             <Pressable key={k} role="columnheader" aria-sort={by?.k === k ? (by.up ? "ascending" : "descending") : "none"} onPress={() => setBy(by?.k === k ? { k, up: !by.up } : { k, up: true })} style={n === 0 ? { flex: 2, minWidth: 0 } : { flex: 1, minWidth: 80 }}>
               <Text style={{ color: c.muted, fontFamily: f, fontSize: t.xs, fontWeight: "600" }}>{name}{by?.k === k ? (by.up ? " ↑" : " ↓") : ""}</Text>
             </Pressable>
           );
         })}
-        <View style={{ width: def.primary ? 120 : 0 }} />
+        <View aria-hidden style={{ width: def.primary ? 120 : 0 }} />
       </View>
       {order.map(({ row, i }) => {
-        const k = id(row, i), name = text(row[it.title ?? "name"]);
+        const k = id(row, i), name = named(row, it.title);
         return (
           <View key={k} role="row" {...held(items(i).length ? () => setMenu(i) : undefined)} style={{ flexDirection: "row", alignItems: "center", gap: s(3), paddingHorizontal: s(3), paddingVertical: s(2), borderTopWidth: 1, borderTopColor: c.border, backgroundColor: picked.includes(k) ? c.raised : "transparent" }}>
-            {showPick ? box(k, name) : null}
-            <View style={{ flex: 2, flexDirection: "row", alignItems: "center", gap: s(3), minWidth: 0 }}>{head(row, i)}</View>
-            {meta.map((m) => <Text key={field(m)} numberOfLines={2} style={{ flex: 1, minWidth: 80, color: c.muted, fontFamily: f, fontSize: t.sm }}>{text(row[field(m)])}</Text>)}
-            {def.primary ? <View style={{ width: 120, alignItems: "flex-end" }}><Btn small kind="primary" label={label(def.primary)} a11y={`${label(def.primary)} ${name}`} onPress={() => run(def.primary, i)} /></View> : null}
-            {more(i, name)}
+            {showPick ? <View role="cell">{box(k, name)}</View> : null}
+            <View role="cell" style={{ flex: 2, flexDirection: "row", alignItems: "center", gap: s(3), minWidth: 0 }}>{head(row, i)}</View>
+            {meta.map((m) => <Text key={field(m)} role="cell" numberOfLines={2} style={{ flex: 1, minWidth: 80, color: c.muted, fontFamily: f, fontSize: t.sm }}>{text(row[field(m)])}</Text>)}
+            {def.primary ? <View role="cell" style={{ width: 120, alignItems: "flex-end" }}><Btn small kind="primary" label={label(def.primary)} a11y={`${label(def.primary)} ${name}`} onPress={() => run(def.primary, i)} /></View> : null}
+            <View role="cell">{more(i, name)}</View>
           </View>
         );
       })}
@@ -104,24 +105,24 @@ export function Collection({ def, node }: { def: CollectionDef; node: NodeApi })
   ) : (
     <View style={{ gap: 0 }}>
       {order.map(({ row, i }) => <Swipe key={id(row, i)} left={swipes ? def.actions?.[0] : undefined} right={swipes ? def.actions?.[1] : undefined} label={label} onSwipe={(a) => (a.danger ? setMenu(i) : run(a, i))}>
-        {tap && !buttons ? (
-          <Pressable
+        {tap && !buttons ? ( // the row is the main action; ⋯ beside it keeps the others in reach without a long press (screen readers, keyboards)
+          <View style={[line(id(row, i)), { paddingVertical: 0 }]}><Pressable
             role="button"
             accessibilityLabel={it.view ? undefined : text(row[it.title ?? "name"])}
             onPress={() => (showPick ? pick(id(row, i)) : def.primary ? run(def.primary, i) : items(i).length ? setMenu(i) : undefined)}
             {...held(items(i).length ? () => setMenu(i) : undefined)}
-            style={({ pressed }: { pressed: boolean }) => [line(id(row, i)), { opacity: pressed ? 0.7 : 1 }]}
+            style={({ pressed }: { pressed: boolean }) => [line(id(row, i)), { flex: 1, borderBottomWidth: 0, backgroundColor: "transparent", opacity: pressed ? 0.7 : 1 }]}
           >
             {showPick ? glyph(picked.includes(id(row, i)) ? "check-box" : "check-box-outline-blank", 22, picked.includes(id(row, i)) ? c.accent : c.muted) : null}
             {head(row, i)}
             {!showPick && def.primary ? <Text style={{ color: c.accent, fontFamily: f, fontSize: t.sm, fontWeight: "600" }}>{label(def.primary)}</Text> : null}
-          </Pressable>
+          </Pressable>{showPick ? null : more(i, named(row, it.title))}</View>
         ) : ( // the item holds its own controls: a button can't sit in a button, so the row isn't one; the primary action and the menu sit at its end
           <View {...held(items(i).length ? () => setMenu(i) : undefined)} style={line(id(row, i))}>
-            {showPick ? box(id(row, i), text(row[it.title ?? "name"])) : null}
+            {showPick ? box(id(row, i), named(row, it.title)) : null}
             {head(row, i)}
             {def.primary ? <Btn small kind="primary" label={label(def.primary)} onPress={() => run(def.primary, i)} /> : null}
-            {more(i, text(row[it.title ?? "name"]))}
+            {more(i, named(row, it.title))}
           </View>
         )}
       </Swipe>)}

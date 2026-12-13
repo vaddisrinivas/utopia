@@ -53,7 +53,8 @@ expect("haptic on location + save", r.vibrate.length >= 2);
 expect("saved row shows photo + name", (await page.locator('img[src^="data:image/jpeg"]').count()) > 0 && (await page.textContent("body"))!.includes("American robin"));
 await shot("3-list");
 
-await page.getByRole("button", { name: /^Edit / }).first().click();
+await page.getByRole("button", { name: /^More for/ }).first().click(); // a row's other actions are in its ⋯ menu (ADR 0040)
+await page.getByRole("button", { name: "Edit", exact: true }).last().click(); // the menu is the newest layer
 await page.getByRole("button", { name: /^(🗺 )?Open\ in\ maps$/ }).click();
 await page.getByRole("button", { name: "Cancel" }).click();
 await page.waitForTimeout(300);

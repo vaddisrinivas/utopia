@@ -187,7 +187,7 @@ const Lottie: ComponentRenderer = ({ def, node }) => {
 /** A web page or widget (YouTube, maps, Spotify, forms…) from a declared host: iframe on web, WebView on phones. */
 const box = (height: number) => ({ height, borderRadius: theme.radius, overflow: "hidden" as const, backgroundColor: c.raised });
 const Frame = ({ url, autoplay }: { url: string; autoplay?: boolean }) =>
-  web ? createElement("iframe", { src: url, style: { border: 0, width: "100%", height: "100%" }, sandbox: "allow-scripts allow-same-origin allow-presentation allow-popups", allow: "autoplay; encrypted-media; fullscreen; picture-in-picture" })
+  web ? createElement("iframe", { src: url, style: { border: 0, width: "100%", height: "100%" }, sandbox: `allow-scripts allow-same-origin allow-popups${document.createElement("iframe").sandbox?.supports?.("allow-presentation") ? " allow-presentation" : ""}` /* WebKit on Linux rejects it */, allow: "autoplay; encrypted-media; fullscreen; picture-in-picture" })
     : <WebView source={{ uri: url, headers: { Referer: `${new URL(url).origin}/` } }} allowsInlineMediaPlayback allowsFullscreenVideo mediaPlaybackRequiresUserAction={!autoplay}
       originWhitelist={["https://*", "utopia:*"]} onShouldStartLoadWithRequest={(r) => !r.url.startsWith("utopia:")} />; // a page never opens Utopia's own links (runlink.ts); other schemes still go to their apps
 /** A page the app carries itself (`html`), offline: it talks to the app through window.utopia (utopia/bridge.ts). A web page from a host stays display-only: it never gets the app's data. */

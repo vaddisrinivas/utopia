@@ -54,7 +54,7 @@ const addExpense = async (p: Page, what: string, amount = "10") => {
 };
 const rename = async (p: Page, to: string) => {
   await p.getByText("Expenses", { exact: true }).first().click();
-  await p.getByRole("button", { name: "Edit expense" }).last().click(); // the oldest expense, Cabin rental
+  await p.getByRole("button", { name: /^Edit\b/ }).last().click(); // the oldest expense, Cabin rental
   const f = p.getByLabel("What");
   await f.fill(to);
   await p.getByRole("button", { name: "Save", exact: true }).click();

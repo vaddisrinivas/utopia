@@ -20,7 +20,7 @@ The spec gets **one** way to show a set of items: a `List` whose rows are items 
   "select": {"@path": "/picked"}, "bulk": [ { "label": "Remove", "danger": true, "action": {"event": {"name": "removeMany"}} } ] }
 ```
 
-`item` names fields of each item (`title`, `sub`, `icon`, `color`, `meta`), or `item.view` names a component shown as the item when its text is formatted or it holds its own controls (then `tap: false`: the row is not itself a button). Actions run in the item's scope, so `@path` in their context reads that item.
+`item` names fields of each item (`title`, `sub`, `icon`, `color`, `meta`), or `item.view` names a component shown as the item when its text is formatted or it holds its own controls (then `tap: false`: the row is not itself a button). Actions run in the item's scope, so `@path` in their context reads that item. A list with one action and no `primary` uses that action as its primary. Every row with more actions shows "⋯" (named "More for <item>") on every device, so they are reachable without a long press or swipe.
 
 Each device has its own ways, from one declaration (`useMode()` in src/renderer/Collection.tsx):
 
