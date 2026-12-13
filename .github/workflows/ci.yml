@@ -166,9 +166,9 @@ jobs:
           node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 & npx tsx scripts/relay.mts 8787 &
           for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
           # Each suite runs even if one before it failed, so one push shows every failure; the step fails if any did.
-          # Sharing, the one box and every bundled app run in Chromium, WebKit (Safari's engine: not run on macOS, where it prompts for a keychain item) and Firefox.
+          # Sharing and the one box run in Chromium, WebKit (Safari's engine: not run on macOS, where it prompts for a keychain item) and Firefox.
           bad=""; for s in os-check device-check shell-check tabs-check parity-web screens; do npx tsx scripts/$s.mts || bad="$bad $s"; done # npm run e2e, one by one
-          for s in e2e:share e2e:onebox e2e:apps; do npm run $s || bad="$bad $s"; done
+          for s in e2e:share e2e:onebox; do npm run $s || bad="$bad $s"; done # every bundled app: the apps job, one browser each, in parallel
           [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
@@ -185,6 +185,40 @@ jobs:
           name: screens
           path: review/screens
           if-no-files-found: ignore
+
+  # Every bundled app opened at two sizes (scripts/apps-check.mts), one browser per job in parallel: the three in a row take longer than e2e's limit.
+  apps:
+    name: apps (${{ matrix.browser }})
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { browser: [chromium, webkit, firefox] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: web }
+      - id: pw
+        run: echo "v=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.pw.outputs.v }}-${{ matrix.browser }}
+      - run: npx playwright install --with-deps "$BROWSER"
+        env: { BROWSER: "${{ matrix.browser }}" }
+      - name: Every app
+        env: { BROWSER: "${{ matrix.browser }}" }
+        run: |
+          node scripts/serve.mjs dist 8094 & npx tsx scripts/relay.mts 8787 &
+          for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
+          npx tsx scripts/apps-check.mts --browser "$BROWSER"
 
   # The device matrix on every push to main (not on pull requests): it reuses this run's `web` artifact for the Windows browsers.
   # The device matrix (devices.yml, ~50 min) runs nightly and on demand, not on every push; a release needs a green run of it on the tagged commit (release.yml).
@@ -218,7 +252,7 @@ jobs:
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [static, test, coverage, dataloss, web, e2e, pr]
+    needs: [static, test, coverage, dataloss, web, e2e, apps, pr]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

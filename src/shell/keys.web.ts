@@ -11,7 +11,7 @@ const typing = (t: EventTarget | null) => { const e = t as HTMLElement | null; r
 /** App to app swaps, like the sidebar does, so old ones don't pile up. */
 const open = (id: string) => (globalThis.location.pathname.startsWith("/app/") ? router.replace : router.push)(`/app/${id}` as never);
 
-/** Cmd (Mac) or Ctrl: K search, comma Settings, 1-9 the sidebar's first nine apps; Escape goes back. Never while typing in a field, except Escape. Off in one-app mode and while shown as one app (an open sheet still takes Escape itself). */
+/** Cmd (Mac) or Ctrl: K search, comma Settings, 1-9 the sidebar's first nine apps; Escape goes back. Never while typing in a field, except Escape and K. Off in one-app mode and while shown as one app (an open sheet still takes Escape itself). */
 export function installKeys() {
   const seen = new WeakSet<Event>();
   const on = (e: KeyboardEvent) => {
@@ -19,9 +19,9 @@ export function installKeys() {
     seen.add(e);
     if (e.defaultPrevented || composing(e) || lockedApp() || soloApp()) return; // an IME owns Escape/Enter while composing
     if (e.key === "Escape") return void (!e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('[aria-modal="true"]') && router.canGoBack() && router.back()); // an open sheet or menu takes Escape itself
-    if (typing(e.target) || e.altKey || e.shiftKey || (mac() ? !e.metaKey || e.ctrlKey : !e.ctrlKey || e.metaKey)) return;
+    if ((typing(e.target) && e.key.toLowerCase() !== "k") || e.altKey || e.shiftKey || (mac() ? !e.metaKey || e.ctrlKey : !e.ctrlKey || e.metaKey)) return;
     const k = e.key.toLowerCase(), id = /^[1-9]$/.test(k) ? railIds()[+k - 1] : undefined;
-    if (k === "k") globalThis.location.pathname !== "/find" && router.push("/find"); // the one box
+    if (k === "k") globalThis.location.pathname !== "/find" && router.push("/find"); // the one box, from a field too (Firefox keeps focus in a field that just closed)
     else if (k === ",") router.push("/settings");
     else if (id) open(id);
     else return;

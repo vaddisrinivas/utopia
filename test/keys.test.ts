@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Desktop keyboard shortcuts: Cmd on a Mac and Ctrl elsewhere, never while typing (Escape aside), 1-9 in the sidebar's order, off in one-app mode.
+// Desktop keyboard shortcuts: Cmd on a Mac and Ctrl elsewhere, never while typing (Escape and ⌘K aside), 1-9 in the sidebar's order, off in one-app mode.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "../src/utopia/package";
@@ -75,14 +75,16 @@ describe("keyboard shortcuts", () => {
     expect(go.push).toHaveBeenCalledWith(`/app/${all[1]}`);
   });
 
-  it("does nothing while typing, except Escape", () => {
+  it("does nothing while typing, except Escape and ⌘K (the box is reachable from any field)", () => {
     for (const el of [document.createElement("input"), document.createElement("textarea"), Object.assign(document.createElement("div"), { contentEditable: "true" })]) {
       document.body.append(el);
       if (el.contentEditable === "true") Object.defineProperty(el, "isContentEditable", { value: true });
-      press("k", { metaKey: true }, el);
       press("1", { metaKey: true }, el);
       press(",", { metaKey: true }, el);
       expect(go.push).not.toHaveBeenCalled();
+      press("k", { metaKey: true }, el);
+      expect(go.push).toHaveBeenLastCalledWith("/find");
+      go.push.mockClear();
       press("Escape", {}, el);
     }
     expect(go.back).toHaveBeenCalledTimes(3);

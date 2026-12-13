@@ -123,6 +123,7 @@ for (const engine of flags.browsers) {
   try { await run(engine, list); } catch (e) { fails.push({ browser: engine, app: "(browser)", width: 0, what: `didn't run: ${(e as Error).message.split("\n")[0].slice(0, 160)}` }); }
   const mine = fails.filter((f) => f.browser === engine);
   console.log(`   ${engine}: ${count[engine]?.visits ?? 0} visits, ${count[engine]?.tabs ?? 0} tabs tapped, ${new Set(mine.map((f) => f.app)).size} apps with problems, ${((Date.now() - t1) / 1000).toFixed(0)}s`);
+  mine.forEach((f) => console.log(`   ✗ ${f.app} at ${f.width}: ${f.what}`)); // as soon as the browser is done: a run cut off later still shows them
 }
 console.log(`\napps-check: ${fails.length ? "FAILURES" : "all clean"}`);
 if (fails.length) {
