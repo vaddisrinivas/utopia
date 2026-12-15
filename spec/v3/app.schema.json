@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.app/spec/v3/app.schema.json",
+  "title": "Utopia app spec 3: new top-level fields",
+  "description": "Only the fields spec 3 adds (ADR 0067). Spec 2 fields are validated by packages/spec.",
+  "type": "object",
+  "properties": {
+    "modules": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/module" } },
+    "imports": { "type": "array", "items": { "$ref": "#/$defs/import" } },
+    "logic": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/machine" } },
+    "components": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/component" } },
+    "slots": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/slot" } },
+    "uses": { "type": "array", "items": { "$ref": "#/$defs/toolId" }, "uniqueItems": true },
+    "demo": { "$ref": "#/$defs/demo" }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+    "pkgId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$" },
+    "toolId": { "$ref": "#/$defs/pkgId" },
+    "semverRange": { "type": "string", "minLength": 1, "description": "Semver range, e.g. ^1.2.0" },
+    "import": {
+      "type": "object",
+      "required": ["from", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/pkgId" },
+        "version": { "$ref": "#/$defs/semverRange" },
+        "as": { "$ref": "#/$defs/name" },
+        "only": { "type": "array", "items": { "$ref": "#/$defs/name" } }
+      }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "components": { "type": "array", "items": { "$ref": "#/$defs/name" } },
+        "logic": { "type": "array", "items": { "$ref": "#/$defs/name" } },
+        "shapes": { "type": "object", "additionalProperties": { "type": "object" } },
+        "exports": { "type": "array", "items": { "$ref": "#/$defs/name" } }
+      }
+    },
+    "machine": {
+      "description": "xstate machine definition as pure JSON. Guards, actions and actors are names only.",
+      "type": "object",
+      "required": ["initial", "states"],
+      "properties": {
+        "id": { "type": "string" },
+        "initial": { "type": "string" },
+        "context": { "type": "object" },
+        "states": { "type": "object", "additionalProperties": { "$ref": "#/$defs/state" } }
+      }
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["atomic", "compound", "parallel", "final", "history"] },
+        "initial": { "type": "string" },
+        "entry": { "$ref": "#/$defs/names" },
+        "exit": { "$ref": "#/$defs/names" },
+        "on": { "type": "object", "additionalProperties": { "$ref": "#/$defs/transitions" } },
+        "always": { "$ref": "#/$defs/transitions" },
+        "after": { "type": "object", "additionalProperties": { "$ref": "#/$defs/transitions" } },
+        "invoke": { "$ref": "#/$defs/invoke" },
+        "transaction": { "type": "boolean", "description": "Data writes in this state commit together or not at all." },
+        "states": { "type": "object", "additionalProperties": { "$ref": "#/$defs/state" } }
+      }
+    },
+    "names": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+    "transition": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "properties": {
+            "target": { "type": "string" },
+            "guard": { "type": "string" },
+            "actions": { "$ref": "#/$defs/names" }
+          }
+        }
+      ]
+    },
+    "transitions": { "oneOf": [{ "$ref": "#/$defs/transition" }, { "type": "array", "items": { "$ref": "#/$defs/transition" } }] },
+    "invoke": {
+      "type": "object",
+      "required": ["src"],
+      "properties": {
+        "id": { "type": "string" },
+        "src": { "type": "string", "description": "Registered actor name." },
+        "input": {},
+        "onDone": { "$ref": "#/$defs/transitions" },
+        "onError": { "$ref": "#/$defs/transitions" }
+      }
+    },
+    "component": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "tree"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "declarative" },
+            "props": { "type": "object", "additionalProperties": { "type": "object" } },
+            "tree": { "type": "array", "items": { "type": "object" }, "description": "A2UI component objects." }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "entry"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "coded" },
+            "entry": { "type": "string", "description": "Path to the sandboxed JS file (ADR 0071)." },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "props": { "type": "object", "additionalProperties": { "type": "object" } },
+            "permissions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          }
+        }
+      ]
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accepts": { "type": "array", "items": { "type": "string" }, "description": "Component types or ids allowed." },
+        "schema": { "type": "object", "description": "JSON Schema for the data a contribution passes." },
+        "max": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "demo": {
+      "type": "object",
+      "required": ["steps"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "sample": { "type": "object", "description": "Sample data loaded for the demo only." },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/demoStep" } }
+      }
+    },
+    "demoStep": {
+      "type": "object",
+      "required": ["component", "caption"],
+      "additionalProperties": false,
+      "properties": {
+        "component": { "type": "string", "description": "Component id on the screen." },
+        "action": { "enum": ["highlight", "tap", "type", "scroll", "wait"] },
+        "value": {},
+        "sample": { "type": "object" },
+        "caption": { "type": "string", "description": "Plain words, translated through the app's say table." },
+        "ms": { "type": "integer", "minimum": 0 },
+        "still": { "type": "object", "description": "Static fallback for reduced motion and store shots.", "required": ["caption"], "properties": { "caption": { "type": "string" }, "image": { "type": "string" } }, "additionalProperties": false }
+      }
+    }
+  }
+}

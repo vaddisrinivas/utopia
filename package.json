@@ -22,11 +22,14 @@
     "@noble/ciphers": "2.5.0",
     "@noble/curves": "2.5.0",
     "@noble/hashes": "2.5.0",
+    "@react-native-ai/apple": "^0.13.0",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/netinfo": "12.0.1",
     "@react-native-community/slider": "5.2.1",
     "@rive-app/canvas": "^2.59.0",
+    "@shopify/flash-list": "^2.3.3",
     "@shopify/react-native-skia": "2.14.0",
+    "@xmldom/xmldom": "^0.9.12",
     "ai": "7.1.4",
     "barcode-detector": "^3.2.6",
     "buffer": "^6.0.3",
@@ -133,13 +136,17 @@
     "three": "0.187.0",
     "tinybase": "10.1.0",
     "ts-fsrs": "^6.0.1",
+    "tsdav": "^2.5.2",
     "tslib": "^2.9.1",
     "undici": "8.14.1",
     "vega": "^6.4.2",
     "vega-interpreter": "^2.3.2",
     "vega-lite": "^6.5.0",
+    "web-push": "^4.0.0",
     "web-streams-polyfill": "^4.5.1",
-    "yaml": "2.9.1"
+    "xstate": "^5.33.5",
+    "yaml": "2.9.1",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@anthropic-ai/foundry-sdk": "^1.2.0",
@@ -220,7 +227,8 @@
     "size:code": "tsx scripts/size-code.mts",
     "first-class": "tsx scripts/first-class.mts",
     "eval:apps": "tsx scripts/eval-apps.mts",
-    "build:tv": "tsx scripts/tv.mts"
+    "build:tv": "tsx scripts/tv.mts",
+    "pregate": "node scripts/pregate.mjs"
   },
   "private": true,
   "overrides": {

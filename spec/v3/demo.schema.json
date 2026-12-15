@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.app/spec/v3/demo.schema.json",
+  "title": "Utopia demo track",
+  "description": "Steps the demo player (ADR 0070 R2) plays over an app's real components.",
+  "type": "object",
+  "required": ["version", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "title": { "type": "string", "maxLength": 80 },
+    "seed": { "type": "object", "description": "Sample data loaded before step 1.", "additionalProperties": true },
+    "loop": { "type": "boolean", "default": false },
+    "steps": { "type": "array", "minItems": 1, "maxItems": 60, "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "description": "Which component: by id, by visible label, or by test selector.",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "selector": { "type": "string" }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["do"],
+      "properties": {
+        "do": { "enum": ["open", "tap", "type", "scroll", "wait", "caption", "highlight", "set"] },
+        "target": { "$ref": "#/$defs/target" },
+        "screen": { "type": "string", "description": "For open: screen id." },
+        "text": { "type": "string", "description": "For type: text; for caption: the words shown (plain words, localized by key)." },
+        "key": { "type": "string", "description": "Translation key for caption text." },
+        "path": { "type": "string", "description": "For set: data path." },
+        "value": { "description": "For set: value." },
+        "ms": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Duration or wait." },
+        "direction": { "enum": ["up", "down", "left", "right"] }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "do": { "const": "open" } } }, "then": { "required": ["screen"] } },
+        { "if": { "properties": { "do": { "enum": ["tap", "highlight"] } } }, "then": { "required": ["target"] } },
+        { "if": { "properties": { "do": { "const": "type" } } }, "then": { "required": ["target", "text"] } },
+        { "if": { "properties": { "do": { "const": "caption" } } }, "then": { "anyOf": [{ "required": ["text"] }, { "required": ["key"] }] } },
+        { "if": { "properties": { "do": { "const": "set" } } }, "then": { "required": ["path", "value"] } }
+      ]
+    }
+  }
+}

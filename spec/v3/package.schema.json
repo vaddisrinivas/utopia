@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.app/spec/v3/package.schema.json",
+  "title": "Utopia package manifest (ADR 0068)",
+  "type": "object",
+  "required": ["id", "kind", "version", "pluginApi", "entry", "files", "publisher", "signature"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$" },
+    "kind": { "enum": ["app", "tool", "widget", "look", "connector", "game", "plugin", "library"] },
+    "name": { "type": "string" },
+    "summary": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "pluginApi": { "type": "integer", "minimum": 1, "description": "Host plugin API version targeted; separate from version." },
+    "requires": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Package id to semver range." },
+    "permissions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "entry": { "type": "string" },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "size"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "publisher": { "type": "string", "description": "Publisher key id (minisign key id, base64)." },
+    "signature": { "type": "string", "description": "Base64 ed25519 signature over the canonical manifest without this field." }
+  }
+}

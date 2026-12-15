@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.app/spec/v3/scene.schema.json",
+  "title": "Utopia scene",
+  "description": "One scene format for 2D, 3D, AR and VR (ADR 0072).",
+  "type": "object",
+  "required": ["version", "mode", "entities"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "mode": { "enum": ["2d", "3d", "ar", "vr"] },
+    "assets": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+    "anchors": { "type": "array", "items": { "$ref": "#/$defs/anchor" } },
+    "entities": { "type": "array", "items": { "$ref": "#/$defs/entity" } },
+    "interactions": { "type": "array", "items": { "$ref": "#/$defs/interaction" } },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": { "type": "string" },
+        "lighting": { "enum": ["auto", "studio", "outdoor", "none"] },
+        "physics": { "type": "boolean" }
+      }
+    },
+    "persist": {
+      "type": "object",
+      "description": "Reserved for L62: scene and anchors return where left.",
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": "string" },
+        "scope": { "enum": ["device", "workspace"] }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "quat": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": { "$ref": "#/$defs/vec3" },
+        "rotation": { "$ref": "#/$defs/quat" },
+        "scale": { "oneOf": [{ "type": "number" }, { "$ref": "#/$defs/vec3" }] }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["gltf", "image", "audio", "video"] },
+        "uri": { "type": "string" },
+        "hash": { "type": "string", "description": "Content hash, sha256 hex." }
+      },
+      "anyOf": [{ "required": ["uri"] }, { "required": ["hash"] }]
+    },
+    "anchor": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["world", "plane", "image", "face", "hand", "geo", "shared"] },
+        "plane": { "enum": ["horizontal", "vertical", "any"] },
+        "image": { "type": "string", "description": "Asset id of the marker image." },
+        "geo": {
+          "type": "object",
+          "required": ["lat", "lon"],
+          "additionalProperties": false,
+          "properties": { "lat": { "type": "number" }, "lon": { "type": "number" }, "alt": { "type": "number" } }
+        },
+        "sharedId": { "type": "string", "description": "L62: shared anchor id." },
+        "transform": { "$ref": "#/$defs/transform" }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["model", "text", "shape", "light", "camera", "audio", "group", "ui"] },
+        "parent": { "type": "string", "description": "Entity id or anchor id." },
+        "transform": { "$ref": "#/$defs/transform" },
+        "asset": { "type": "string" },
+        "text": { "type": "string" },
+        "shape": { "enum": ["box", "sphere", "plane", "cylinder", "cone"] },
+        "material": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "color": { "type": "string" },
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "metalness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "roughness": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "visible": { "type": "boolean" },
+        "components": { "type": "object", "description": "Viewer extensions; unknown keys are ignored.", "additionalProperties": true }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "required": ["entity", "trigger", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "type": "string" },
+        "trigger": { "enum": ["tap", "gaze", "grab", "proximity", "voice", "timer"] },
+        "arg": { "description": "Trigger argument: voice phrase, proximity metres, timer ms, gaze ms." },
+        "action": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "builtin": { "enum": ["animate", "set", "play", "spawn", "remove"] },
+            "event": { "type": "object", "description": "App action in A2UI form, run by the app." },
+            "args": { "type": "object", "additionalProperties": true }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

@@ -69,6 +69,15 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0061](0061-three-looks.md) | Three looks as token sets: Calm glass, Bento, Spatial cards | Accepted | 2026-12-14 |
 | [0062](0062-workspaces.md) | Workspaces: people, groups, devices, apps and shared resources in one model, one grant model | Accepted | 2026-12-14 |
 | [0063](0063-fast-start.md) | Fast start: first paint never waits for the network, heavy libraries load when used | Accepted | 2026-12-14 |
+| [0064](0064-plain-words.md) | Pop-ups and errors use plain words; developer detail only in debug | Accepted | 2026-12-15 |
+| [0065](0065-action-engine-v2.md) | Action engine v2: everything is run(capability, args, caller) | Accepted | 2026-12-15 |
+| [0066](0066-storage-adapter.md) | One storage adapter, many backends, versioned schemas, sharded search | Accepted | 2026-12-15 |
+| [0067](0067-app-spec-3.md) | App spec 3: modules, a JSON logic layer, app components, slots, tools and demos | Accepted | 2026-12-15 |
+| [0068](0068-package-format.md) | One package format for apps, tools, widgets, looks, connectors, games and plugins | Accepted | 2026-12-15 |
+| [0069](0069-sync-protocol-v1.md) | Sync protocol v1: version negotiation, route racing, live text, encrypted blobs | Accepted | 2026-12-15 |
+| [0070](0070-renderer-queue.md) | Renderer queue: the only core changes in 2.7 (R1 to R4) | Accepted | 2026-12-15 |
+| [0071](0071-sandbox.md) | Coded components and plugins run in a quickjs-ng sandbox | Accepted | 2026-12-15 |
+| [0072](0072-scene-format.md) | One scene format for AR, VR, 2D and 3D | Accepted | 2026-12-15 |
 
 ## Writing a new one
 
