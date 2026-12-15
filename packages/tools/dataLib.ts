@@ -3,8 +3,8 @@ import { createTwoFilesPatch } from "diff";
 export type Table = { head: string[]; rows: string[][] };
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
-export { csvCell, parseCsv, toCsv } from "../../src/utopia/csvText";
-import { parseCsv, toCsv } from "../../src/utopia/csvText";
+export { csvCell, parseCsv, toCsv } from "../blocks/csvText";
+import { parseCsv, toCsv } from "../blocks/csvText";
 
 export function table(src: string, d = ","): Table {
   const [head, ...rows] = parseCsv(src, d);

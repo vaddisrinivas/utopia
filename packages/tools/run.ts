@@ -1,7 +1,7 @@
 import { withWebp } from "./image-webp";
 import { isBytes, type Bytes, type Out, type Tool } from "./kit";
 
-import type { FileIO, Shown } from "../../src/utopia/toolhost";
+import type { FileIO, Shown } from "../ai/toolhost";
 /** How files get in and out on this platform (device.ts gives the real one; tests give a fake). */
 export type { FileIO, Shown };
 

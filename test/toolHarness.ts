@@ -1,7 +1,7 @@
 // The tool test harness: each tool passes its own tests, and its app validates and really runs through the Utopia runtime.
 import { describe, expect, it } from "vitest";
-import { check, parsePackage } from "../src/utopia/package";
-import { AppRuntime } from "../src/utopia/runtime";
+import { check, parsePackage } from "../packages/runtime/package";
+import { AppRuntime } from "../packages/runtime/runtime";
 import { toolApp } from "../packages/tools/app";
 import { withWebp } from "../packages/tools/image-webp";
 import { isBytes, type Out, type Tool } from "../packages/tools/kit";

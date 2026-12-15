@@ -1,13 +1,13 @@
 // Builds the tool families into signed bundles: npx tsx scripts/build-tools.mts [outdir=public/toolpack]  (key: .utopia-key, or the file in UTOPIA_KEY)
 // Writes <outdir>/<family>.<sha>.js (one script per family, no eval, no imports) and a signed <outdir>/index.json, the same signature the apps catalog uses
-// (src/utopia/sign.ts). It also writes packages/tools/catalog.json for the app to ship: tool id → family (so a tool app can show before any download) and the
+// (packages/sync/sign.ts). It also writes packages/tools/catalog.json for the app to ship: tool id → family (so a tool app can show before any download) and the
 // publisher key the app pins; bundles must verify against it. Run it from a checkout with the tools branch's files laid over master (npm run tools:dev).
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { FAMILIES } from "../packages/tools/families";
-import { sign, keyOf, fingerprint, type KeyNote } from "../src/utopia/sign";
+import { sign, keyOf, fingerprint, type KeyNote } from "../packages/sync/sign";
 
 const out = resolve(process.argv[2] ?? "public/toolpack"), root = resolve("."), T = join(root, "packages/tools");
 const secret = readFileSync(process.env.UTOPIA_KEY ?? ".utopia-key", "utf8").trim();
