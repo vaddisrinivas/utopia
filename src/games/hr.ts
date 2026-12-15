@@ -8,7 +8,7 @@ export const strapSupported = () => !!bt();
 export const NO_STRAP = "Heart rate needs Web Bluetooth, which this browser doesn't have. Chrome on Android, Mac or Windows does; iPhone browsers have none.";
 
 /** A Heart Rate Measurement value (characteristic 0x2A37): bit 0 of the flags says whether the rate is 16 bits or 8. */
-export const bpmOf = (v: DataView) => (v.getUint8(0) & 1 ? v.getUint16(1, true) : v.getUint8(1));
+const bpmOf = (v: DataView) => (v.getUint8(0) & 1 ? v.getUint16(1, true) : v.getUint8(1));
 
 /** Asks for a strap, then calls `onBpm` for every reading; answers how to stop. Rejects with the browser's own words when the person cancels or the strap is out of reach. */
 export async function connectStrap(onBpm: (bpm: number) => void): Promise<() => void> {

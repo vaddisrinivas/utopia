@@ -5,7 +5,7 @@
 // convert a YAML file back with this (or just install it: Utopia reads both) before you sign or publish.
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
-import { parseText, toYaml } from "../src/utopia/yaml";
+import { parseText, toYaml } from "../packages/blocks/yaml";
 
 const args = process.argv.slice(2), flag = (n: string) => { const i = args.indexOf(n); return i < 0 ? undefined : args.splice(i, 2)[1]; };
 const to = flag("--to"), out = flag("--out");

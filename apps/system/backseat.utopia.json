@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Back seat",
   "description": "Games first, hosting a live room for friends, then every app, with big targets. The home of a car's screen and a tablet handed to the back of the car.",
   "utopia": {
     "id": "sys-backseat",
     "capabilities": ["games", "apps", "apps.open", "games.play", "games.find", "games.host", "games.share"],
-    "icon": "🚗",
+    "icon": "car",
     "data": {
       "computed": {
         "/noGames": {

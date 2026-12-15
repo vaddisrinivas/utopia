@@ -1,0 +1,1 @@
+{ "v": 1, "id": "n-91c2", "session": "s-7f3a", "app": "chess", "role": "player", "transport": "turn", "relay": "https://relay.example.com", "from": "ab12cd34", "name": "Ann", "exp": 1797200900000, "uses": 1, "sig": "c0ffee" }

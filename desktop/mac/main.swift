@@ -266,6 +266,21 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
   @objc func create() {
     web?.evaluateJavaScript("localStorage.getItem('utopia:lock')") { locked, _ in if locked == nil || locked is NSNull { self.show("create") } }
   }
+  /// The Dock icon's menu (right-click): the same places as the web app's shortcuts (public/manifest.webmanifest) and the phones' quick actions; not in one-app mode.
+  func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+    let m = NSMenu()
+    for (title, page) in [("Create an app", "create"), ("Find", "find"), ("Inbox", "inbox"), ("Scan a code", "scan")] {
+      let i = NSMenuItem(title: title, action: #selector(dock(_:)), keyEquivalent: "")
+      i.target = self
+      i.representedObject = page
+      m.addItem(i)
+    }
+    return m
+  }
+  @objc func dock(_ item: NSMenuItem) {
+    guard let page = item.representedObject as? String else { return }
+    web?.evaluateJavaScript("localStorage.getItem('utopia:lock')") { locked, _ in if locked == nil || locked is NSNull { self.show(page) } }
+  }
   @objc func help() { NSWorkspace.shared.open(URL(string: Brand.repo + "#readme")!) }
 
   /// App, File, Edit, View, Window and Help menus: ⌘Q, ⌘C/⌘V/⌘A, ⌘Z, ⌘W, ⌘R, zoom, ⌘, and ⌘N work.

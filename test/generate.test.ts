@@ -1,7 +1,7 @@
 // The describe → app loop, offline: a scripted model replies, the loop validates and asks for fixes.
 import { expect, it } from "vitest";
-import { generate, type AI } from "../src/utopia/ai";
-import { lint } from "../src/utopia/package";
+import { generate, type AI } from "../packages/ai/ai";
+import { lint } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
 import { toolApps } from "../packages/tools/app";
 
@@ -100,8 +100,8 @@ it("the prompt teaches the built-in tools, and its examples are real tools", asy
 });
 
 // --- the create flow talks first (prompt.ts "Before you build"), and edits keep what the app says about itself ---
-import { Talk } from "../src/utopia/ai";
-import { changes, counts, protectedChanges, scopeCreep } from "../src/utopia/about";
+import { Talk } from "../packages/ai/ai";
+import { changes, counts, protectedChanges, scopeCreep } from "../packages/runtime/about";
 
 it("a reply that talks (a question, two designs, 'not a fit') is returned as Talk, not retried", async () => {
   const { ai, sent } = scripted(JSON.stringify({ say: "A list does it.", ask: ["Cancel?", "Missing date?", "third"], options: [{ name: "Simpler", tradeoff: "no reminders" }, { name: "Flexible", tradeoff: "needs notifications" }, { name: "x", tradeoff: "" }], notAFit: true }));
@@ -114,7 +114,7 @@ it("a reply that talks (a question, two designs, 'not a fit') is returned as Tal
 });
 
 it("the prompt teaches asking only what changes behaviour, a plain list when it is enough, about, and no shaming", async () => {
-  const { SYSTEM } = await import("../src/utopia/prompt");
+  const { SYSTEM } = await import("../packages/ai/prompt");
   for (const s of ["notAFit", "at most 2 questions", "exactly 2", "many exceptions", "about.nonGoals", "about.protected", "keep the person's own labels", "Never write text that shames"]) expect(SYSTEM).toContain(s);
 });
 

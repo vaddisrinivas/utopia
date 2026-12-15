@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Animated, Linking, ScrollView, View, type HostInstance, type ScrollViewProps } from "react-native";
-import { isWeb, pick } from "../utopia/platform";
-import type { UtopiaPackage } from "../utopia/package";
-import { AppRuntime } from "../utopia/runtime";
+import { isWeb, pick } from "../../packages/device/platform";
+import type { UtopiaPackage } from "../../packages/runtime/package";
+import { AppRuntime } from "../../packages/runtime/runtime";
 import { VirtualPage, type Page } from "./basicCatalog";
-import { A2uiSurface, type ComponentRenderer } from "./Surface";
+import { A2uiSurface, type ComponentRenderer, type RendererCatalog } from "./Surface";
+import { AppKeys } from "./appKeys";
 import { Explainable } from "./ExplainSheet";
 import { KitBridge, KitHosts } from "./kit";
 import { utopiaRendererCatalog } from "./utopiaCatalog";
 import { locale } from "../shell/strings";
+import { WidgetHost, widgetRenderer } from "./widget";
+import { blockPageRenderer } from "./blockpage";
 import { nm } from "../shell/strings/localize";
 import { AppLookProvider } from "./look";
 import { useReduceMotion } from "./motion";
@@ -20,17 +23,17 @@ const AppPreview: ComponentRenderer = ({ def, node }) => {
   const rt = useMemo(() => (text ? new AppRuntime(JSON.parse(text) as UtopiaPackage, undefined, { save: () => undefined, toast: () => undefined }) : undefined), [text]);
   return rt ? <View style={[{ width: "100%", height: 520, borderWidth: 1, borderColor: theme.color.border, borderRadius: theme.round.lg, overflow: "hidden" }, node.style]} {...node.a11y}><AppView runtime={rt} /></View> : null;
 };
-const CATALOGS = [{ ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, AppPreview } }]; // here, not in utopiaCatalog: it draws AppView
+const CATALOGS: RendererCatalog[] = [{ ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, AppPreview, Widget: widgetRenderer(() => CATALOGS), BlockPage: blockPageRenderer(() => CATALOGS) } }]; // here, not in utopiaCatalog: it draws AppView
 const HOST = { openUrl: (url: string) => void Linking.openURL(url) };
 
-/** A screen arriving: it fades in and settles up a few points. Nothing moves with reduced motion. */
+/** A screen arriving: it fades in and settles up a few points. Nothing moves with reduced motion. It fills its host's height (flexGrow, so a page that scrolls still takes its own height): a surface with a weighted root, such as the sidebar, can then pin its last row to the bottom (ADR 0063). */
 function Arrive({ children }: { children: ReactNode }) {
   const still = useReduceMotion(), [v] = useState(() => new Animated.Value(still ? 1 : 0));
   useEffect(() => {
     if (still) return void v.setValue(1);
     Animated.timing(v, { toValue: 1, duration: theme.motion.base, useNativeDriver: !isWeb() }).start();
   }, [v, still]);
-  return <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>{children}</Animated.View>;
+  return <Animated.View style={{ flexGrow: 1, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>{children}</Animated.View>;
 }
 
 /** Renders whichever surface is on top of the app's navigation stack, under the app's own accent. */
@@ -40,9 +43,9 @@ export function AppView({ runtime }: { runtime: AppRuntime }) {
   return (
     <AppLookProvider name={nm(runtime.pkg)} color={runtime.pkg.utopia.color}>
       <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
-        <KitBridge.Provider value={runtime}>
-          <Explainable runtime={runtime}><Arrive key={current}><A2uiSurface processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Arrive></Explainable>
-        </KitBridge.Provider>
+        <KitBridge.Provider value={runtime}><WidgetHost.Provider value={runtime.pkg.utopia.id}>
+          <AppKeys runtime={runtime}><Explainable runtime={runtime}><Arrive key={current}><A2uiSurface processor={runtime.processor} surfaceId={current} catalogs={CATALOGS} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Arrive></Explainable></AppKeys>
+        </WidgetHost.Provider></KitBridge.Provider>
       </KitHosts.Provider>
     </AppLookProvider>
   );

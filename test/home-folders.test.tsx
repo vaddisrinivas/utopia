@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { useEffect, useReducer } from "react";
 import { Text, View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../src/utopia/package";
+import { parsePackage } from "../packages/runtime/package";
 import "../packages/tools/register"; // the built-in tools, as the app plugs them in
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
@@ -17,15 +17,15 @@ vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafe
 const phone = new Map<string, string>(), laptop = new Map<string, string>();
 let disk = phone;
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear() } });
-const { library } = await import("../src/utopia/device");
-const { homeFolders } = await import("../src/utopia/folder"), { syncFolder } = await import("./folderRound");
+const { library } = await import("../packages/device/device");
+const { homeFolders } = await import("../packages/sync/folder"), { syncFolder } = await import("./folderRound");
 const { mergeSnapshots } = await import("./folderRound");
-const { archived, deleteFolder, folderOf, folders, moveTo, newFolder, onHome, renameFolder } = await import("../src/utopia/home");
+const { archived, deleteFolder, folderOf, folders, moveTo, newFolder, onHome, renameFolder } = await import("../packages/device/home");
 const { Menu, Toasts } = await import("../src/renderer/ui");
 const { SysApp } = await import("../src/shell/sys");
 const { Fold, shelve, toolGroup, TOOLS_ID } = await import("../src/shell/Folders");
 const { toolApps } = await import("../packages/tools/app");
-const { opened } = await import("../src/utopia/home");
+const { opened } = await import("../packages/device/home");
 const { default: HomeScreen } = await import("../src/app/index");
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

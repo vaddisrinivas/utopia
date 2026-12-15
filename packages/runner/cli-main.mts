@@ -5,7 +5,7 @@ import { fileStore } from "./store.ts";
 process.env.UTOPIA_STORE ??= "utopia-data/store.json";
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: fileStore(process.env.UTOPIA_STORE) });
 const { run, Refused } = await import("./cli.ts");
-const { library } = await import("../../src/utopia/device.ts");
+const { library } = await import("../device/device.ts");
 try {
   console.log(JSON.stringify(await run(library, process.argv.slice(2))));
   process.exit(0);

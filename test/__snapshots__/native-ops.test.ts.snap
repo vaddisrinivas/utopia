@@ -20,10 +20,10 @@ exports[`native op contract > every op: result or error, with no args and with a
   },
   "arStart": {
     "full": {
-      "err": "AR needs the phone app on a phone with ARKit or ARCore",
+      "ok": true,
     },
     "none": {
-      "err": "AR needs the phone app on a phone with ARKit or ARCore",
+      "ok": true,
     },
   },
   "awake": {
@@ -391,10 +391,10 @@ exports[`native op contract > every op: result or error, with no args and with a
   },
   "play": {
     "full": {
-      "err": "(0 , createAudioPlayer)(...).play is not a function",
+      "err": "player.play is not a function",
     },
     "none": {
-      "err": "(0 , createAudioPlayer)(...).play is not a function",
+      "err": "player.play is not a function",
     },
   },
   "pressure": {

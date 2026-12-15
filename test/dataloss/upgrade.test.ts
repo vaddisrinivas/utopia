@@ -2,12 +2,12 @@
 // Fixtures here are written the way each earlier build wrote them (sync tags ut2/ut3/ut4; content with no conflict table). N2's golden corpus, once it lands, belongs beside these.
 import { describe, expect, it } from "vitest";
 import { disk, fresh, restart, torn } from "./env";
-import * as crdt from "../../src/utopia/crdt";
-import { open, openFor, seal, space, space2 } from "../../src/utopia/sync";
-import { CATALOG_ID, type Op } from "../../src/utopia/package";
+import * as crdt from "../../packages/sync/crdt";
+import { open, openFor, seal, space, space2 } from "../../packages/sync/sync";
+import { CATALOG_ID, type Op } from "../../packages/runtime/package";
 import { parseV1 as parsePackage } from "../support/v1";
 
-const { library } = await import("../../src/utopia/device");
+const { library } = await import("../../packages/device/device");
 const SNAP = { order: ["n"], apps: { n: { name: "Notes" } }, data: { n: { title: "T", items: [{ id: 1, t: "a" }] } } };
 
 describe("older data opens in this build", () => {
@@ -55,7 +55,7 @@ describe("a migration that fails, or is cut off, leaves the data as it was", () 
   const rename: Op[] = [{ each: { "@path": "/items" }, do: [{ set: "/items/${/$event/index}/name", to: { "@path": "/$event/item/title" } }, { remove: "/items/${/$event/index}/title" }] }];
   const setup = () => { fresh(); library.install({ ...pkg(0, {}), utopia: { ...pkg(0, {}).utopia, dataVersion: undefined } } as never); library.save("groceries", old); library.install(pkg(1, { 1: rename })); };
   it("power cut at every write of the migrated save: old or new data, History holds the old", async () => {
-    const { AppRuntime } = await import("../../src/utopia/runtime");
+    const { AppRuntime } = await import("../../packages/runtime/runtime");
     const run = () => new AppRuntime(library.get("groceries")!, library.data("groceries"), { save: (d) => library.save("groceries", d) });
     setup(); disk.writes = 0; run();
     const n = disk.writes;

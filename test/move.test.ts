@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { check, type UtopiaPackage } from "../src/utopia/package";
-import { AppRuntime } from "../src/utopia/runtime";
+import { check, type UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 const pkg = {
   name: "Order", description: "",

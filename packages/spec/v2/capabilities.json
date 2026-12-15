@@ -219,6 +219,12 @@
       "privileged": true
     },
     {
+      "name": "navbar",
+      "description": "What the sidebar and the tab bar show: apps and folders, the places, where you are; ?part= side or bottom and ?path=",
+      "mount": "/$sys/navbar",
+      "privileged": true
+    },
+    {
       "name": "oauth",
       "description": "Finishes a sign-in that came back to Utopia (it has no data of its own)",
       "mount": "/$sys/oauth",
@@ -280,7 +286,7 @@
     },
     {
       "name": "sections",
-      "description": "Settings sections by category (heading, rows with icon, title, one line, where they open and the words search matches) and the same rows flat, narrowed to the typed line (whole words, accents and case ignored)",
+      "description": "Settings in three levels: the groups (icon, heading, one line of state, where they open), the sections of the group named by ?group= and every section flat, narrowed to the typed line (whole words, accents and case ignored)",
       "mount": "/$sys/sections",
       "privileged": true
     },
@@ -452,6 +458,24 @@
         "additionalProperties": false
       },
       "result": "string"
+    },
+    {
+      "name": "appframe.extra",
+      "description": "Run one of the open app's own header actions (the ones its screen handed up to the ⋯ menu)",
+      "native": "sys.appframe.extra",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "appframe.retry",
@@ -696,9 +720,39 @@
       }
     },
     {
+      "name": "backup.moment",
+      "description": "Pick a time to go back to (from History)",
+      "native": "sys.backup.moment",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "backup.pick",
       "description": "Pick a backup file from this device",
       "native": "sys.backup.pick",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "backup.putback",
+      "description": "Put every app back as it was in the picked backup or time; History keeps what it replaces",
+      "native": "sys.backup.putback",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -3126,6 +3180,78 @@
       }
     },
     {
+      "name": "navbar.fold",
+      "description": "Open or close a folder of the sidebar (remembered on this device)",
+      "native": "sys.navbar.fold",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "navbar.hold",
+      "description": "Open an app's menu (long-press or right-click)",
+      "native": "sys.navbar.hold",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "navbar.open",
+      "description": "Open a route from the sidebar (an app replaces the app on screen; a place pushes)",
+      "native": "sys.navbar.open",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "href"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "navbar.tab",
+      "description": "Open a tab of the phone's bar (replaces the screen)",
+      "native": "sys.navbar.tab",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "href"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "open.accept",
       "description": "Go on with an update that changes data other apps read",
       "native": "sys.open.accept",
@@ -3449,7 +3575,7 @@
     },
     {
       "name": "settings.set",
-      "description": "Change a look, accessibility or language pref (mode accent density font pack scale contrast motion target eink lang digits); it saves and reloads Utopia",
+      "description": "Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion target eink lang digits); it saves and reloads Utopia",
       "native": "sys.settings.set",
       "privileged": true,
       "inputSchema": {

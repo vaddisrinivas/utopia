@@ -1,15 +1,30 @@
-// USB / serial devices (natives serialOpen, serialWrite, serialRead, serialClose): Web Serial in Chrome and Edge (web, Windows, Mac). No phone has a maintained
+// USB / serial devices (natives serialOpen, serialWrite, serialRead, serialClose): Web Serial in Chrome and Edge (web, Windows), the Mac app's own serial ports (desktop/mac/ops/Serial.swift). No phone has a maintained
 // Expo-compatible serial library (react-native-usb-serialport: 2024, react-native-serialport: 2022), so phones say so instead of pretending.
+import { b64, unb64 } from "../blocks/base64";
 import { bytesOf, heard } from "./bytes";
+import { desktop, onDesktop } from "./desktop";
 import { defineNative, type Call } from "./registry";
 
 type Port = { open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; readable: ReadableStream<Uint8Array> | null; writable: WritableStream<Uint8Array> | null };
 type Open = { port: Port; buf: Uint8Array[]; stop: () => Promise<void> };
-const serial = () => (globalThis.navigator as unknown as { serial?: { requestPort(o?: unknown): Promise<Port> } } | undefined)?.serial;
+/** The Mac app's serial ports (a chooser, then termios) shaped like a Web Serial port, so the one code below drives both. */
+const shellPort = (): Port => {
+  let stopped = false;
+  return {
+    open: async ({ baudRate }) => void (await onDesktop("serialOpen", { baud: baudRate })),
+    close: async () => void ((stopped = true), await onDesktop("serialClose")),
+    readable: new ReadableStream<Uint8Array>({
+      pull: async (c) => { while (!stopped) { const d = await onDesktop<string>("serialRead"); if (d) return c.enqueue(unb64(d)); await new Promise((r) => setTimeout(r, 40)); } },
+      cancel: () => void (stopped = true),
+    }),
+    writable: new WritableStream<Uint8Array>({ write: async (b) => void (await onDesktop("serialWrite", { data: b64(b) })) }),
+  };
+};
+const serial = async () => ((await desktop())?.has("serialOpen") ? { requestPort: async () => shellPort() } : (globalThis.navigator as unknown as { serial?: { requestPort(o?: unknown): Promise<Port> } } | undefined)?.serial);
 const open = new Map<string, Open>(); // one open port per app
 
 const unavailable = async () => {
-  if (serial()) return null;
+  if (await serial()) return null;
   const os = (await import("react-native")).Platform.OS;
   return os === "ios" ? "USB serial isn't available on iPhone or iPad"
     : os === "android" ? "USB serial isn't available on Android yet: no maintained library works with Utopia's build"
@@ -25,13 +40,13 @@ const concat = (l: Uint8Array[]) => {
 /** The browser's chooser, then the port at `baud` (default 9600). Incoming bytes wait for serialRead, or with `event` reach the app as that event ({hex, text}). */
 defineNative("serialOpen", { permission: "serial", available: unavailable, run: async ({ a, app }: Call) => {
   await open.get(app)?.stop();
-  const port = await serial()!.requestPort(), baudRate = Number(a.baud) || 9600;
+  const port = await (await serial())!.requestPort(), baudRate = Number(a.baud) || 9600;
   await port.open({ baudRate });
   const buf: Uint8Array[] = [], reader = port.readable!.getReader(), event = a.event ? String(a.event) : "";
   const pump = (async () => {
     for (let r = await reader.read(); !r.done; r = await reader.read()) {
       if (!event) buf.push(r.value);
-      else void import("../../src/utopia/channel").then((m) => m.open(app).publish(event, heard(r.value)));
+      else void import("../sync/channel").then((m) => m.open(app).publish(event, heard(r.value)));
     }
   })().catch(() => undefined);
   open.set(app, { port, buf, stop: async () => { open.delete(app); await reader.cancel().catch(() => undefined); await pump; await Promise.resolve(port.close()).catch(() => undefined); } });

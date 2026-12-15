@@ -1,5 +1,5 @@
 // The AI skills, one per layer (docs/skills/{user,developer,contributor,maintainer}.md), bundled twice from that one source:
-//   src/utopia/skills.gen.ts                  for the in-app assistant (src/utopia/skills.ts: an index in its prompt, read_skill loads one)
+//   packages/ai/skills.gen.ts                  for the in-app assistant (packages/ai/skills.ts: an index in its prompt, read_skill loads one)
 //   .claude/skills/utopia-<layer>/SKILL.md    for Claude Code working on this repo
 //   npx tsx scripts/skills.mts          write both (also run by `npm run docs` and `npm run catalog`)
 //   npx tsx scripts/skills.mts --check  exit 1 if either is out of date (test/skills.test.ts runs the same check)
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 export const LAYERS = ["user", "developer", "contributor", "maintainer"] as const;
-const OUT = "src/utopia/skills.gen.ts";
+const OUT = "packages/ai/skills.gen.ts";
 
 /** A skill file's frontmatter (name, description, layer, index) and body. */
 export const parse = (md: string) => {
@@ -31,7 +31,7 @@ export const compactFamilies = (md: string): string => {
 
 // The developer skill ends with the ops and Utopia/kit components, from the same definition the schema and reference use (packages/spec/language.yaml).
 const ABOUT = `\n## Ops and components (generated from packages/spec/language.yaml)\n\nOps: ${Object.entries(LANGUAGE.ops).map(([k, o]) => `\`${k}\` ${o.doc}`).join(" ")}\n\nComponents beyond the basic set: ${Object.entries(LANGUAGE.components).map(([k, c]) => `\`${k}\` ${c.doc}`).join(" ")}\n`;
-// The building blocks' own sections (src/capabilities/<name>/skill.md) go where the developer skill has this line.
+// The building blocks' own sections (packages/capabilities/<name>/skill.md) go where the developer skill has this line.
 const CAP_MARK = /<!-- capability skills[^\n]*-->/;
 const source = Object.fromEntries(LAYERS.map((l) => [l, readFileSync(join(root, `docs/skills/${l}.md`), "utf8").replace(CAP_MARK, () => CAPS.map(skillText).filter(Boolean).join("\n\n")) + (l === "developer" ? ABOUT : "")]));
 

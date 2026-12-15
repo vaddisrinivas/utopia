@@ -62,14 +62,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🧘 Sit Timer" weight=1
+      Text#title text="# Sit Timer" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share my progress"}
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Log"
     Gradient#hero colors=["#2563eb","#6366f1"]
       Row#hero_row align="center"
-        Ring#ring value=169.1 max=60 label="of goal" size=110 color="#ffffff"
+        Ring#ring value=169.1 max=60 label="of goal" size=110
         Column#hero_col weight=1
           Text#hero_k text="Mindful minutes this week"
           Text#hero_v text="# 169.1 min"

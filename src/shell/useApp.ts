@@ -4,32 +4,33 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackHandler } from "react-native";
-import { clearHere, setHere } from "../utopia/here";
+import { clearHere, setHere } from "../../packages/ai/here";
 import { restoreInto, useKeepPlace } from "./useResume";
-import type { Resume } from "../utopia/resume";
+import type { Resume } from "../../packages/device/resume";
 import { toast } from "../renderer/ui";
 import { theme } from "../renderer/theme";
-import { ask } from "../utopia/ai";
-import { loadTypes } from "../utopia/typefns";
-import { smallAI } from "../utopia/brain";
-import { catalog } from "../utopia/bundled";
-import { log } from "../utopia/log";
-import { library, native } from "../utopia/device";
-import { people } from "../utopia/shared";
-import { checkBudget } from "../utopia/budget";
-import { checkNative } from "../utopia/perms";
-import { rev } from "../utopia/sign";
-import { asksMore, gate, ownData } from "../utopia/package";
+import { ask } from "../../packages/ai/ai";
+import { loadTypes } from "../../packages/runtime/typefns";
+import { smallAI } from "../../packages/ai/brain";
+import { catalog } from "../../packages/device/bundled";
+import { log } from "../../packages/device/log";
+import { library, native } from "../../packages/device/device";
+import { versionsOf } from "../../packages/device/restore";
+import { people } from "../../packages/sync/shared";
+import { checkBudget } from "../../packages/runtime/budget";
+import { run } from "../../packages/runtime/capabilities";
+import { rev } from "../../packages/sync/sign";
+import { asksMore, ownData } from "../../packages/runtime/package";
 import { onRan } from "../../packages/runner/headless";
 import { actionTargets, hookAddress, recipes, rulesYaml, targets, watchTargets } from "../../packages/runner/flows";
-import { asks, asksAny, open } from "../utopia/channel";
-import { lockedApp } from "../utopia/lock";
-import { onSolo, showAsOne, soloApp, tint, wantsSolo } from "../utopia/solo";
-import { AppRuntime } from "../utopia/runtime";
-import { isToolApp } from "../utopia/toolhost";
+import { asks, asksAny, open } from "../../packages/sync/channel";
+import { lockedApp } from "../../packages/device/lock";
+import { onSolo, showAsOne, soloApp, tint, wantsSolo } from "../../packages/device/solo";
+import { AppRuntime } from "../../packages/runtime/runtime";
+import { isToolApp } from "../../packages/ai/toolhost";
 import { useShut } from "./LockedApp";
 import { listen } from "./undo";
-import { stamp } from "../utopia/appsettings";
+import { stamp } from "../../packages/runtime/appsettings";
 import { lang } from "./strings";
 import { localize, nm } from "./strings/localize";
 
@@ -68,6 +69,7 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
   const built = useMemo((): AppRuntime | Error | null => {
     if (!pkg || shut || (!allowed && (perms.length || asksAny(pkg.utopia)))) return null;
     const tool = isToolApp(pkg); // built-in tools are exempt from call budgets
+    const wantsHistory = JSON.stringify(pkg).includes('"itemHistory"'); // only an app that asks gets its kept versions mounted
     let rt: AppRuntime;
     try {
     rt = new AppRuntime(localize(pkg), library.data(id), { // in the person's language: shipped common words + this device's translations
@@ -80,12 +82,12 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
         if (no) throw new Error(`${nm(pkg)} ${no}`);
         return ask(smallAI(p.length)!, p);
       } : undefined,
-      linked: () => ({ ...ch.linked(), $share: people(library.sharedBase(id), library.shareOf(id)), ...(perms.includes("flows") ? { $yaml: rulesYaml(), $targets: targets(), $actions: actionTargets(), $watches: watchTargets(), $hook: hookAddress(), $recipes: recipes() } : {}) }) as never,
-      native: (kind, args) => {
-        if (kind === "invite") return Promise.resolve(void router.push(`/app/${id}/settings?section=people` as never)); // People, on the app's settings page
-        const no = gate(pkg.utopia, kind, args) ?? checkNative(id, kind) ?? checkBudget(id, kind, tool);
-        if (no) throw new Error(`${nm(pkg)} ${no}`);
-        return native(kind, kind === "notify" ? { title: nm(pkg), ...(args as object) } : args, id); // a reminder reaches the inbox when it comes due
+      linked: () => ({ ...ch.linked(), ...(wantsHistory ? { $history: versionsOf(id) } : {}), $share: people(library.sharedBase(id), library.shareOf(id)), ...(perms.includes("flows") ? { $yaml: rulesYaml(), $targets: targets(), $actions: actionTargets(), $watches: watchTargets(), $hook: hookAddress(), $recipes: recipes() } : {}) }) as never,
+      native: async (kind, args) => {
+        if (kind === "invite") return void router.push(`/app/${id}/settings?section=people` as never); // People, on the app's settings page
+        const r = await run({ cap: `device.${kind}`, args, caller: { kind: "app", id }, meta: pkg.utopia, tool, exec: (a) => native(kind, kind === "notify" ? { title: nm(pkg), ...(a as object) } : a, id) }); // a reminder reaches the inbox when it comes due
+        if (!r.ok) throw new Error(`${nm(pkg)} ${r.text}`);
+        return r.value;
       },
     });
     } catch (e) { // a damaged app file or its data: say so with a way to try again, never a blank screen or a crash

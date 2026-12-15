@@ -1,0 +1,26 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.utopia'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.utopiaar"
+}
+
+dependencies {
+  // SceneView (Apache-2.0): Filament rendering over ARCore, as an Android View. 2.3.x is built with Kotlin 2.2, the one React Native 0.88 uses.
+  implementation 'io.github.sceneview:arsceneview:2.3.4'
+  implementation 'androidx.activity:activity:1.10.1'
+}
+
+// The headset build (UTOPIA_HEADSET=1, plugins/headset.js): Jetpack XR SceneCore for Android XR (androidx.xr 1.0, Apache-2.0, needs API 34) and its Kotlin file. Phone builds do not include either.
+if (System.getenv("UTOPIA_HEADSET") == "1") {
+  android.sourceSets.main.java.srcDir '../androidxr'
+  dependencies {
+    implementation 'androidx.xr.scenecore:scenecore:1.0.0'
+    implementation 'androidx.xr.runtime:runtime:1.0.0'
+  }
+}

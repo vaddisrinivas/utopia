@@ -13,10 +13,10 @@ Proven in the spike (`docs/spikes/dom-tools.md`, commit 47d96c0): tools run insi
 | `packages/tools/host.tsx` | Web and Mac: a Worker (`host.worker.ts`) runs the tool (WebAssembly included); a stopped run terminates it. Without Worker (tests) the tool runs in place. |
 | `packages/tools/register.ts` | Registers apps, groups, `run` and the host `view` with the core. |
 
-Contract with the core (`src/utopia/toolhost.ts`): `registerTools({ apps, group, run(id, form, io) → Shown, view? })` plus `packages/tools/list.json`. The only additions are the optional `view` (rendered once at the root via `ToolsView`).
+Contract with the core (`packages/ai/toolhost.ts`): `registerTools({ apps, group, run(id, form, io) → Shown, view? })` plus `packages/tools/list.json`. The only additions are the optional `view` (rendered once at the root via `ToolsView`).
 
 `src/` lines changed (for core-2k to carry over):
-- `src/utopia/toolhost.ts`: `import { createElement, type ComponentType } from "react";`; `view?: ComponentType;` in `ToolHost`; `export const ToolsView = () => (host?.view ? createElement(host.view) : null);`
+- `packages/ai/toolhost.ts`: `import { createElement, type ComponentType } from "react";`; `view?: ComponentType;` in `ToolHost`; `export const ToolsView = () => (host?.view ? createElement(host.view) : null);`
 - `src/app/_layout.tsx`: import `ToolsView` from `../utopia/toolhost`; render `<ToolsView />` next to `<ScanSheet />`.
 
 Config outside `packages/tools`: `metro.config.js` and `vitest.config.mts` resolve `cyberchef/src/*` (single CyberChef op modules, past the package's `exports` map); vitest inlines `cyberchef`/`crypto-api` and resolves `.mjs`.

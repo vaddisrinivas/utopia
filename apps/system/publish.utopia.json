@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Publish",
   "description": "Put a list's data on your relay as a read-only link: a web page, an RSS feed, a calendar or JSON.",
   "utopia": {
     "id": "sys-publish",
     "capabilities": ["publish", "publish.toggle", "publish.copy"],
-    "icon": "🌐",
+    "icon": "web",
     "actions": {
       "toggle": [
         {

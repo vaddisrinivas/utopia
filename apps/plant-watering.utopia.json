@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Plant Watering",
  "description": "Watering and feeding schedules per plant: overdue first, reminders when due, a care history and weather hints.",
  "utopia": {
   "id": "plant-watering",
-  "icon": "🪴",
+  "icon": "flower-pollen-outline",
   "color": "#2f9e44",
   "category": "Home",
   "permissions": {
@@ -1818,7 +1819,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "## 🪴 Plant Watering"
+      "text": "## Plant Watering"
      },
      {
       "id": "wx_btn",
@@ -2584,7 +2585,7 @@
      {
       "id": "r_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      }
     ]
    }

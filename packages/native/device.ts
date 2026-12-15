@@ -27,37 +27,41 @@ import * as Speech from "expo-speech";
 import { Alert, AppState, Linking, Platform, Share } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core"; // what "expo" re-exports; unit tests can load this one
 import { webPasskey } from "./webPasskey";
-import { isLocked } from "../../src/utopia/applock";
+import { isLocked } from "../device/applock";
+import { setHardware } from "../runtime/descriptor";
 import { speechTag } from "../../src/shell/strings";
 import { webHeading, webMotion } from "./webSensors";
-import { parsePackage, type UtopiaPackage } from "../../src/utopia/package";
+import { parsePackage, type UtopiaPackage } from "../runtime/package";
 import { v1to2 } from "../spec/src/v1to2";
-import { parseText } from "../../src/utopia/yaml";
-import { fileName, fileOf, filesIn, folderFiles, readFile, sum, type Store } from "../../src/utopia/folder";
-import { gltfProblem } from "../../src/utopia/scene3d";
-import { modelExt } from "../../src/utopia/text3d";
+import { parseText } from "../blocks/yaml";
+import { fileName, fileOf, filesIn, folderFiles, readFile, sum, type Store } from "../sync/folder";
+import { gltfProblem } from "../blocks/scene3d";
+import { modelExt } from "../ai/text3d";
 import { openFolder } from "./store";
-import { homeStore } from "../../src/utopia/sealed";
+import { homeStore } from "../sync/sealed";
 import { remind, when } from "./reminders";
 import { keepStorage } from "./persist";
-import { b64, unb64 } from "../../src/utopia/base64";
-import { runTool, ToolStopped, type FileIO, type Shown } from "../../src/utopia/toolhost";
+import { b64, unb64 } from "../blocks/base64";
+import { runTool, ToolStopped, type FileIO, type Shown } from "../ai/toolhost";
 import { w } from "../../src/shell/strings/localize";
-import { runConnector } from "../../src/utopia/connectors";
+import { runConnector } from "../runtime/connectors";
 import { daysBack, healthConnect, healthKit, HEALTH_TYPES, type HealthType } from "./health";
 import { makePicture, type PictureArgs } from "./picture";
 import { ocrImage, search as searchMedia, thumbnail, type MediaItem } from "./media";
-import type { Solo } from "../../src/utopia/solo"; // the runtime pieces load lazily in addToLauncher: solo.ts pulls the theme, which some node tests don't mock
+import type { Solo } from "../device/solo"; // the runtime pieces load lazily in addToLauncher: solo.ts pulls the theme, which some node tests don't mock
 import { link } from "../../src/brand";
 import { sendFile } from "./files";
-import { mac } from "./mac";
-import { parseRule, ruleText, type Rule } from "../../src/utopia/calendar";
-import { appData } from "../../src/utopia/drive";
-import { blobKey, fetchBlob, NO_HOME } from "../../src/utopia/blobs";
+import { giveFile, showPlaying } from "./browser";
+import { desktop, desktopFile, fileUrl, onDesktop } from "./desktop";
+import { parseRule, ruleText, type Rule } from "../blocks/calendar";
+import { appData } from "../sync/drive";
+import { blobKey, fetchBlob, NO_HOME } from "../sync/blobs";
 import { defineNative, natives, type Call } from "./registry";
 
-import { library, raw } from "../../src/utopia/device";
-import { isWeb, pick } from "../../src/utopia/platform";
+import { library, raw } from "../device/device";
+import { isAndroid, isIOS, isWeb, pick } from "../device/platform";
+import { netFetch } from "../net/fetch";
+const fetch = netFetch("shell");
 export async function sharePackage(pkg: UtopiaPackage) {
   const json = JSON.stringify(v1to2(pkg as never), null, 1), name = `${pkg.utopia.id}.utopia.json`;
   if (isWeb()) {
@@ -69,6 +73,8 @@ export async function sharePackage(pkg: UtopiaPackage) {
   await file.write(json);
   await Sharing.shareAsync(file.uri, { mimeType: "application/json", dialogTitle: `Share ${pkg.name}` });
 }
+
+try { setHardware({ name: Device.deviceName, model: Device.modelName, memory: Device.totalMemory }); } catch { /* no device module (tests, a stripped build): the descriptor falls back */ } // the descriptor reads these (the runtime holds no native module)
 
 export async function pickPackage(): Promise<UtopiaPackage | null> {
   const res = await DocumentPicker.getDocumentAsync({ type: ["application/json", "*/*"], copyToCacheDirectory: true });
@@ -99,8 +105,8 @@ async function keepPhoto(uri: string, app: string) {
 // Reminders show even while Utopia is open.
 // A mode that holds notifications back (modes.ts) lists them only: no banner, no sound, for apps it doesn't allow.
 if (!isWeb()) Notifications.setNotificationHandler({ handleNotification: async (n) => {
-  const r = n.request.content.data?.remind as { id?: string; urgency?: string } | undefined, calm = r?.id === "digest" && (await import("../../src/utopia/here")).working(); // the day's summary waits while you are working in an app
-  const loud = !calm && !(await import("../../src/utopia/modes")).hushed(String(n.request.content.data?.app ?? ""), r?.urgency);
+  const r = n.request.content.data?.remind as { id?: string; urgency?: string } | undefined, calm = r?.id === "digest" && (await import("../ai/here")).working(); // the day's summary waits while you are working in an app
+  const loud = !calm && !(await import("../device/modes")).hushed(String(n.request.content.data?.app ?? ""), r?.urgency);
   return { shouldShowBanner: loud, shouldShowList: true, shouldPlaySound: loud, shouldSetBadge: false };
 } });
 const timeout = <T,>(p: Promise<T>, ms: number, msg: string) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error(msg)), ms))]);
@@ -183,7 +189,7 @@ export async function sweep(names: Iterable<string>, rm?: (n: string) => Promise
 export async function blobHome(ask = false): Promise<Store | null> {
   const c = library.syncConfig();
   if (!c) return null;
-  const { openCloud } = await import("../../src/utopia/clouds"); // its sign-in code loads only here
+  const { openCloud } = await import("../sync/clouds"); // its sign-in code loads only here
   return (c.relay === "google" && (await appData(ask).catch(() => null))) || openCloud("onedrive") || openCloud("dropbox") || (await openFolder(ask).catch(() => null));
 }
 /** A media file this device doesn't have yet, once, then kept here: sealed from your storage (sync on), else plain from the folder. */
@@ -329,7 +335,7 @@ export async function native(kind: string, args: unknown, app = ""): Promise<unk
   if (!def?.run) throw new Error(`Unknown native ${kind}`);
   const a = (args ?? {}) as Record<string, unknown>;
   // the Mac app: the ops its shell lists as native answer here with the phones' shape (desktop/mac/ops); the rest run in the page as on the web
-  const m = macApp() ? await mac() : null;
+  const m = desktopApp() ? await desktop() : null;
   if (m?.native.includes(kind)) return m.call(kind, typeof args === "string" ? { text: args } : typeof args === "number" ? { count: args } : typeof args === "boolean" ? { on: args } : a);
   const why = await def.available?.();
   if (why) throw new Error(why);
@@ -347,7 +353,7 @@ defineNative("tool", { run: async ({ a }: Call) => {
 } });
 defineNative("publish", { run: async ({ a, app }: Call) => {
 // an event on the data channel, under the calling app's own id (channel.ts checks it)
-  return (await import("../../src/utopia/channel")).open(app).publish(String(a.event ?? ""), a.data);
+  return (await import("../sync/channel")).open(app).publish(String(a.event ?? ""), a.data);
 } });
 defineNative("connector", { run: async ({ a, app }: Call) => {
 // an outside service the app lists, on the account you connected (connectors.ts): never the token itself
@@ -358,7 +364,7 @@ defineNative("shareFile", { run: async ({ a, web }: Call) => {
   if (typeof a.name === "string" && a.name && typeof a.text === "string") return sendFile(a.name.replace(/[\\/:]/g, "-"), a.text, String(a.mime ?? "text/plain"));
   const f = (a as Partial<Shown>).files?.[0];
   if (!f) return native("share", String(a.text ?? ""));
-  if (web) return void Object.assign(document.createElement("a"), { href: f.uri, download: f.name }).click();
+  if (web) return void (await giveFile(f.uri, f.name, f.mime));
   return void (await Sharing.shareAsync(f.uri, { mimeType: f.mime || undefined, dialogTitle: f.name }));
 }
 } });
@@ -380,6 +386,8 @@ defineNative("openUrl", { run: async ({ args, a }: Call) => {
 } });
 defineNative("pickImage", { run: async ({ a, web, app }: Call) => {
 {
+  const m = web ? await desktopFile("pickImage") : undefined; // the Mac app's open panel
+  if (m !== undefined) return m ? keepPhoto(m, app) : undefined;
   // camera:true → let the person choose camera or library; camera:false → library only
   const pick = web || !a.camera ? 1 : await choose("Add a photo", ["Take photo", "Choose from library"]);
   if (pick < 0) return undefined;
@@ -425,6 +433,8 @@ defineNative("dictate", { run: async ({ a }: Call) => {
 defineNative("record", { run: async ({ a, web, app }: Call) => {
 {
   // first call starts, second call stops and returns the saved audio
+  const m = web && !recorder ? await onDesktop<"recording" | { data: string; mime: string }>("record") : undefined; // the Mac app records
+  if (m !== undefined) return m === "recording" ? m : keep(fileUrl(m), "", app, a.keep === false);
   if (recorder) {
     const r = recorder;
     recorder = null;
@@ -439,9 +449,19 @@ defineNative("record", { run: async ({ a, web, app }: Call) => {
   return "recording";
 }
 } });
-defineNative("play", { run: async ({ args, a }: Call) => {
+/** A local audio file as the Mac app's play takes it. */
+const macAudio = async (src: string, title: unknown) => {
+  const blob = await (await fetch(src)).blob();
+  return { data: b64(await blob.arrayBuffer()), mime: blob.type, title };
+};
+defineNative("play", { run: async ({ args, a, web }: Call) => {
   await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
-  return void createAudioPlayer(await playable(String(typeof args === "string" ? args : a.uri))).play();
+  const src = await playable(String(typeof args === "string" ? args : a.uri));
+  const m = web ? await desktop() : null; // the Mac app plays it, with Now Playing
+  if (m?.has("play")) return void (await m.call("play", /^https?:/.test(src) ? { url: src, title: a.title } : await macAudio(src, a.title)));
+  const player = createAudioPlayer(src);
+  if (web) showPlaying(String(a.title ?? "Utopia"), player);
+  return void player.play();
 } });
 defineNative("dropFile", { run: async ({ args, a, web }: Call) => {
 { // frees a file pickFile/record kept, once the app no longer needs it
@@ -554,7 +574,7 @@ defineNative("scan", { run: async ({ web }: Call) => {
   return new Promise((done) => {
     // Android's scanner is its own screen: coming back without a code means it was closed.
     const end = (v?: string) => (sub.remove(), back.remove(), done(v));
-    const sub = CameraView.onModernBarcodeScanned((e) => (Platform.OS === "ios" && CameraView.dismissScanner(), end(e.data)));
+    const sub = CameraView.onModernBarcodeScanned((e) => (isIOS() && CameraView.dismissScanner(), end(e.data)));
     const back = AppState.addEventListener("change", (s) => s === "active" && setTimeout(end, 800));
     CameraView.launchScanner({ barcodeTypes: codes });
   });
@@ -571,15 +591,15 @@ defineNative("call", { run: async ({ args, a }: Call) => {
   return void Linking.openURL(`tel:${String(typeof args === "string" ? args : a.phone).replace(/[^\d+]/g, "")}`);
 } });
 defineNative("sms", { run: async ({ a }: Call) => {
-  return void Linking.openURL(`sms:${String(a.phone ?? "").replace(/[^\d+]/g, "")}${Platform.OS === "ios" ? "&" : "?"}${q({ body: a.text })}`);
+  return void Linking.openURL(`sms:${String(a.phone ?? "").replace(/[^\d+]/g, "")}${isIOS() ? "&" : "?"}${q({ body: a.text })}`);
 } });
 defineNative("email", { run: async ({ a }: Call) => {
   return void Linking.openURL(`mailto:${String(a.to ?? "")}?${q({ subject: a.subject, body: a.text })}`);
 } });
-defineNative("fetch", { run: async ({ args, a }: Call) => {
+defineNative("fetch", { run: async ({ args, a, app }: Call) => {
 {
   const url = String(typeof args === "string" ? args : a.url);
-  const r = await timeout(fetch(url, { headers: { accept: "application/json" } }), 15000, "The site didn't answer");
+  const r = await timeout(netFetch(app || "shell")(url, { headers: { accept: "application/json" } }), 15000, "The site didn't answer");
   if (!r.ok) throw new Error(r.status === 404 ? "Not found" : `${new URL(url).hostname} said ${r.status}`);
   const body = await r.text();
   if (body.length > 1_000_000) throw new Error("That reply is too big");
@@ -608,7 +628,7 @@ defineNative("steps", { run: async ({ web }: Call) => {
 {
   const start = new Date();
   start.setHours(0, 0, 0, 0);
-  if (Platform.OS === "android") { // Android keeps step history in Health Connect
+  if (isAndroid()) { // Android keeps step history in Health Connect
     const HC = require("react-native-health-connect") as typeof import("react-native-health-connect");
     if (!(await HC.initialize())) throw new Error("Step counting needs Health Connect");
     const steps = (l: { recordType: string }[]) => l.some((p) => p.recordType === "Steps");
@@ -626,8 +646,8 @@ defineNative("health", { run: async ({ args, a }: Call) => {
 { // health.ts: per-day numbers, or workouts; phones and iPads only
   const type = String(typeof args === "string" ? args : a.type) as HealthType;
   if (!HEALTH_TYPES.includes(type)) throw new Error(`Health data type must be one of ${HEALTH_TYPES.join(", ")}`);
-  if (Platform.OS === "android") return healthConnect(require("react-native-health-connect"), type, daysBack(a.days));
-  if (Platform.OS === "ios") return healthKit(require("@kingstinct/react-native-healthkit"), type, daysBack(a.days));
+  if (isAndroid()) return healthConnect(require("react-native-health-connect"), type, daysBack(a.days));
+  if (isIOS()) return healthKit(require("@kingstinct/react-native-healthkit"), type, daysBack(a.days));
   throw new Error("Health data isn't available here: only iPhone, iPad and Android phones have it");
 }
 } });
@@ -639,6 +659,10 @@ for (const k of ["print", "pdf"]) defineNative(k, { run: async ({ kind, args, a,
   // text or markdown (or html) → the system print sheet, or a PDF to share; the web prints, where "Save as PDF" is one tap
   const src = String(a.html ?? a.text ?? args ?? ""), title = a.title ? `<h1>${String(a.title)}</h1>` : "";
   const html = `<html><body style="font: 15px -apple-system, Roboto, sans-serif; padding: 24px">${title}${/^\s*</.test(src) ? src : MarkdownIt({ linkify: true }).render(src)}</body></html>`;
+  if (kind === "pdf" && web) { // the Mac app writes the PDF where the person chooses (null: they didn't)
+    const saved = await onDesktop<string | null>("pdf", { html, title: a.title });
+    if (saved !== undefined) return saved ?? undefined;
+  }
   if (kind === "print" || web) return void (await Print.printAsync({ html }));
   const { uri } = await Print.printToFileAsync({ html });
   await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
@@ -723,7 +747,7 @@ defineNative("address", { run: async ({ a, web }: Call) => {
 defineNative("navigate", { run: async ({ args, a }: Call) => {
 {
   const to = encodeURIComponent(a.lat != null ? `${a.lat},${a.lng}` : String(a.to ?? args));
-  return void Linking.openURL(Platform.OS === "ios" ? `https://maps.apple.com/?daddr=${to}` : `https://www.google.com/maps/dir/?api=1&destination=${to}`);
+  return void Linking.openURL(isIOS() ? `https://maps.apple.com/?daddr=${to}` : `https://www.google.com/maps/dir/?api=1&destination=${to}`);
 }
 } });
 defineNative("badge", { run: async ({ args, a, web }: Call) => {
@@ -737,7 +761,10 @@ defineNative("badge", { run: async ({ args, a, web }: Call) => {
 defineNative("savePhoto", { run: async ({ args, a, web }: Call) => {
 {
   const uri = String(a.uri ?? args);
-  if (web) return void Object.assign(document.createElement("a"), { href: uri, download: "photo.jpg" }).click();
+  if (web) {
+    const saved = await onDesktop<string>("savePhoto", { data: b64(await (await fetch(uri)).arrayBuffer()) }); // Photos, through the Mac app
+    return saved ?? void Object.assign(document.createElement("a"), { href: uri, download: "photo.jpg" }).click();
+  }
   if (!(await MediaLibrary.requestPermissionsAsync(true)).granted) throw new Error("Saving to Photos is turned off for Utopia in Settings");
   await MediaLibrary.saveToLibraryAsync(uri);
   return "saved";
@@ -745,6 +772,8 @@ defineNative("savePhoto", { run: async ({ args, a, web }: Call) => {
 } });
 defineNative("pickVideo", { run: async ({ a, web, app }: Call) => {
 {
+  const m = web ? await desktopFile("pickVideo") : undefined;
+  if (m !== undefined) return m ? keep(m, "mp4", app) : undefined;
   const pick = web || !a.camera ? 1 : await choose("Add a video", ["Record video", "Choose from library"]);
   if (pick < 0) return undefined;
   if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "Camera");
@@ -757,7 +786,7 @@ defineNative("thumbnail", { run: async ({ args, a, web }: Call) => {
 { // media.ts: a small thumbnail for an attachment (pickImage/pickFile/folder). Web makes one with a canvas; phones keep the full-res file, which Image/Media renders downscaled.
   const uri = String(typeof args === "string" ? args : a.uri ?? "");
   if (!uri) throw new Error("thumbnail needs an image uri");
-  return web ? thumbnail(uri, Number(a.size) || 256) : uri;
+  return web ? ((await onDesktop<string>("thumbnail", { data: b64(await (await fetch(uri)).arrayBuffer()), size: Number(a.size) || 256 })) ?? thumbnail(uri, Number(a.size) || 256)) : uri;
 }
 } });
 defineNative("ocr", { run: async ({ args, a, text, web }: Call) => {
@@ -769,7 +798,7 @@ defineNative("ocr", { run: async ({ args, a, text, web }: Call) => {
     if (!ocr?.isSupported) throw new Error("Reading text from photos isn't available in this Utopia build on this device");
     return (await ocr.extractTextFromImage(uri)).join("\n");
   }
-  const m = macApp() ? await mac() : null;
+  const m = desktopApp() ? await desktop() : null;
   const text = m?.has("ocr") ? await m.call<string>("ocr", { data: b64(await (await fetch(uri)).arrayBuffer()) }) : await ocrImage(uri);
   if (text === null) throw new Error("This browser can't read text from images");
   return text;
@@ -815,8 +844,8 @@ defineNative("nfc", { run: async ({ a, web }: Call) => {
 } });
 defineNative("smsCode", { run: async ({ a, text }: Call) => {
 { // the code in the next text the person approves: Google's SMS User Consent (modules/utopia-sms), so never READ_SMS
-  const sms = Platform.OS === "android" ? requireOptionalNativeModule<{ receive(): Promise<string | null> }>("UtopiaSms") : null;
-  if (!sms) throw new Error(Platform.OS === "android" ? "Reading codes from texts needs the newest Utopia app" : `Reading a code from a text isn't possible on this device: ${Platform.OS === "ios" ? "tap the code the keyboard offers" : "type the code"}`);
+  const sms = isAndroid() ? requireOptionalNativeModule<{ receive(): Promise<string | null> }>("UtopiaSms") : null;
+  if (!sms) throw new Error(isAndroid() ? "Reading codes from texts needs the newest Utopia app" : `Reading a code from a text isn't possible on this device: ${isIOS() ? "tap the code the keyboard offers" : "type the code"}`);
   const msg = await sms.receive(); // null: declined; it fails after 5 minutes without a text
   if (msg == null) return undefined;
   const code = codeIn(msg);
@@ -848,6 +877,7 @@ const CHILD_CACHE = "utopia.child"; // per-app PWA manifests the service worker 
 let installPrompt: (Event & { prompt: () => Promise<void> }) | null = null;
 if (isWeb() && typeof window !== "undefined")
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e as typeof installPrompt; });
+const desktopApp = () => typeof window !== "undefined" && !!((window as unknown as { utopiaMac?: unknown; utopiaDesktop?: unknown }).utopiaMac ?? (window as unknown as { utopiaDesktop?: unknown }).utopiaDesktop); // the Mac app and the Windows and Linux app are the web build in a system web view
 const macApp = () => typeof window !== "undefined" && !!(window as unknown as { utopiaMac?: unknown }).utopiaMac; // the Mac app is the web build in a WKWebView
 const soloOf = (p: UtopiaPackage): Solo => ({ app: p.utopia.id, name: p.name, icon: p.utopia.icon, color: p.utopia.color });
 
@@ -856,13 +886,13 @@ export type Launch = { done: boolean; title: string; steps?: string[] };
 /** Add an app to the device's own launcher as its own child app (its name and icon), opening Utopia into it in solo mode. */
 export async function addToLauncher(pkg: UtopiaPackage): Promise<Launch> {
   const s = soloOf(pkg);
-  if (Platform.OS === "android") return addChildAndroid(s);
-  if (Platform.OS === "ios") return { done: false, title: `Add ${s.name} to your Home Screen`, steps: iosSteps(s) };
+  if (isAndroid()) return addChildAndroid(s);
+  if (isIOS()) return { done: false, title: `Add ${s.name} to your Home Screen`, steps: iosSteps(s) };
   if (macApp()) return { done: false, title: `Add ${s.name} to the Dock`, steps: macSteps(s) };
   return addChildWeb(s); // web (and Windows/Mac browsers)
 }
 
-const childIcons = (s: Solo, draw: typeof import("../../src/utopia/solo").drawIcon) => {
+const childIcons = (s: Solo, draw: typeof import("../device/solo").drawIcon) => {
   const png = (n: number, round?: boolean) => draw(s, n, round) ?? "";
   return [
     { src: png(192), sizes: "192x192", type: "image/png", purpose: "any" },
@@ -871,7 +901,7 @@ const childIcons = (s: Solo, draw: typeof import("../../src/utopia/solo").drawIc
   ].filter((i) => i.src);
 };
 async function addChildWeb(s: Solo): Promise<Launch> {
-  const { childManifest, childManifestUrl, drawIcon } = await import("../../src/utopia/solo");
+  const { childManifest, childManifestUrl, drawIcon } = await import("../device/solo");
   const base = process.env.EXPO_BASE_URL ?? "", root = `${location.origin}${base}/`;
   const m = childManifest(s, root, childIcons(s, drawIcon)), url = childManifestUrl(root, s.app);
   try { await (await caches.open(CHILD_CACHE)).put(url, new Response(JSON.stringify(m), { headers: { "content-type": "application/manifest+json" } })); } catch { /* no Cache API: the link below still carries the manifest */ }
@@ -895,7 +925,7 @@ async function addChildAndroid(s: Solo): Promise<Launch> {
     "This build doesn't include home-screen shortcuts yet — update Utopia to add them.",
     "Meanwhile, open Utopia as one app (Settings) and your launcher keeps it on the home screen.",
   ] };
-  const { androidShortcut } = await import("../../src/utopia/solo");
+  const { androidShortcut } = await import("../device/solo");
   const ok = await mod.pinShortcut(androidShortcut(s)).catch(() => false);
   return ok
     ? { done: true, title: `Added ${s.name} to your Home Screen`, steps: ["Some launchers add a small Utopia badge — that's Android's rule."] }

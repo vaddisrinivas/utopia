@@ -7,7 +7,7 @@ summary: What Utopia meets, what it partly meets and what is untested, against W
 
 **Status: partial conformance, self-assessed. Not yet signed off by the owner and not independently audited.** This is the honest state of Utopia's own screens and the built-in components apps are made from, as of the date of this file's last change. An app's own content can still fail where its author did not label things; `utopia-check` and the lint warn about the common cases.
 
-How this was checked: automated axe-core runs over every screen in `npx tsx scripts/shell-check.mts` (part of `npm run e2e`); unit tests of the renderer (`test/accessibility.test.tsx`, `test/ime-forms.test.tsx`, `test/target-eink.test.tsx`, `test/layout.test.tsx`, `test/timegrid.test.tsx`); palette contrast tests (`test/style.test.ts`). **Not yet done:** manual passes with VoiceOver, TalkBack, NVDA, Switch Access/Switch Control and a braille display. Those rows say "untested".
+How this was checked: automated axe-core runs over every screen in `test/e2e/shell.spec.ts` (part of `npm run e2e`); unit tests of the renderer (`test/accessibility.test.tsx`, `test/ime-forms.test.tsx`, `test/target-eink.test.tsx`, `test/layout.test.tsx`, `test/timegrid.test.tsx`); palette contrast tests (`test/style.test.ts`). **Not yet done:** manual passes with VoiceOver, TalkBack, NVDA, Switch Access/Switch Control and a braille display. Those rows say "untested".
 
 | Criterion | Status | Evidence and gaps |
 | --- | --- | --- |

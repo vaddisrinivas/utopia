@@ -52,7 +52,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🍽️ Calorie Log" weight=1
+      Text#title text="# Calorie Log" weight=1
       Button#b_add action=add_now{} variant="primary"
         Text#b_add_t text="+ Food"
     Row#nav align="center" justify="spaceBetween"
@@ -66,13 +66,13 @@ newer data kept: 2
         Text#n4_t text="Me"
     Gradient#hero colors=["#dc2626","#db2777"]
       Row#hero_row align="center"
-        Ring#ring value=0 max=1939 label="kcal eaten" size=110 color="#ffffff"
+        Ring#ring value=0 max=1939 label="kcal eaten" size=110
         Column#hero_col weight=1
           Text#hero_k text="Remaining today"
           Text#hero_v text="# 1939 kcal"
           Text#hero_s text="Eaten 0 · Goal 1939 · Exercise +0"
     Row#badges align="center" justify="spaceBetween"
-      Badge#b_streak text="10-day streak" tone="good" icon="mdi:fire"
+      Badge#b_streak text="10-day streak" tone="good" icon="fire"
       Badge#b_status text="Within budget" tone="good" icon="mdi:check-circle"
     Card#macro_card
       Column#macro_col
@@ -87,11 +87,11 @@ newer data kept: 2
           Button#water_dn variant="borderless" action=water_down{} @accessibility={"label":"One glass less"}
             Icon#water_dn_i name="close"
           Button#water_up variant="borderless" action=water_up{} @accessibility={"label":"One glass more"}
-            Icon#water_up_i name="add"
+            Icon#water_up_i name="plus"
         Progress#water_bar label="glasses today" value=0 max=8
     Card#act_card
       Column#act_col
-        Text#act_t text="### 🏃 Activity"
+        Text#act_t text="### Activity"
         Row#steps_row align="center"
           Text#steps_v text="**0** steps today" weight=1
           Button#b_steps action=steps{}
@@ -103,7 +103,7 @@ newer data kept: 2
             Text#b_ex_t text="+ Exercise"
     Card#fast_card
       Column#fast_col
-        Text#fast_t text="### ⏳ Fasting"
+        Text#fast_t text="### Fasting"
         Text#fast_idle text="Not fasting. Pick a goal and start; you will get an a…#c3ebf2f02b variant="caption"
         List#fast_list item={"view":"fast_item"}
           rows /fastcur ×0
@@ -113,37 +113,37 @@ newer data kept: 2
     Row#h_Breakfast align="center"
       Text#ht_Breakfast text="### 🍳 Breakfast · 0 kcal" weight=1
       Button#hb_Breakfast variant="borderless" action=add_open{"meal":"Breakfast"} @accessibility={"label":"Add to Breakfast"}
-        Icon#hb_Breakfast_i name="add"
+        Icon#hb_Breakfast_i name="plus"
     List#l_Breakfast item={"view":"fr_Breakfast_b"} tap=false
       rows /view/m/Breakfast ×0
     Row#h_Lunch align="center"
       Text#ht_Lunch text="### 🥗 Lunch · 0 kcal" weight=1
       Button#hb_Lunch variant="borderless" action=add_open{"meal":"Lunch"} @accessibility={"label":"Add to Lunch"}
-        Icon#hb_Lunch_i name="add"
+        Icon#hb_Lunch_i name="plus"
     List#l_Lunch item={"view":"fr_Lunch_b"} tap=false
       rows /view/m/Lunch ×0
     Row#h_Dinner align="center"
       Text#ht_Dinner text="### 🍝 Dinner · 0 kcal" weight=1
       Button#hb_Dinner variant="borderless" action=add_open{"meal":"Dinner"} @accessibility={"label":"Add to Dinner"}
-        Icon#hb_Dinner_i name="add"
+        Icon#hb_Dinner_i name="plus"
     List#l_Dinner item={"view":"fr_Dinner_b"} tap=false
       rows /view/m/Dinner ×0
     Row#h_Snack align="center"
       Text#ht_Snack text="### 🍎 Snack · 0 kcal" weight=1
       Button#hb_Snack variant="borderless" action=add_open{"meal":"Snack"} @accessibility={"label":"Add to Snack"}
-        Icon#hb_Snack_i name="add"
+        Icon#hb_Snack_i name="plus"
     List#l_Snack item={"view":"fr_Snack_b"} tap=false
       rows /view/m/Snack ×0
     Text#empty text="Nothing logged today yet. Tap + on a meal, or scan, s…#75213213bc variant="caption"
     Card#plan_card
       Column#plan_col
-        Text#plan_t text="### 📅 Planned today"
+        Text#plan_t text="### Planned today"
         List#plan_list item={"view":"plan_row"}
           rows /view/plan ×0
         Text#plan_empty text="Nothing planned for today." variant="caption"
     Card#coach_card
       Column#coach_col
-        Text#coach_t text="### 🧠 Coach tip"
+        Text#coach_t text="### Coach tip"
         Markdown#coach_v text="Tap for a tip based on today's totals."
         Button#coach_b action=coach{}
           Text#coach_b_t text="Get a tip"
@@ -266,7 +266,7 @@ newer data kept: 2
 ## screen trends
   Column#root
     Row#head align="center"
-      Text#title text="# 📈 Trends" weight=1
+      Text#title text="# Trends" weight=1
     Row#nav align="center" justify="spaceBetween"
       Button#n1 action=go{"to":"home"}
         Text#n1_t text="Today"
@@ -295,16 +295,16 @@ newer data kept: 2
             Text#fr_n text="**Oatmeal and berries**"
             Text#fr_m text="Dec 7 · Breakfast · 320 kcal · P11 C54 F7" variant="caption"
           Button#fr_a variant="borderless" action=again{"carbs":54,"fat":7,"food":"Oatmeal and berrie…#c9707741af @accessibility={"label":"Log again today"}
-            Icon#fr_a_i name="add"
+            Icon#fr_a_i name="plus"
           Button#fr_e variant="borderless" action=edit{"id":"f0b","meal":"Breakfast"} @accessibility={"label":"Edit food"}
-            Icon#fr_e_i name="edit"
-        … 35 more rows #67a83a0422
+            Icon#fr_e_i name="pencil-outline"
+        … 35 more rows #bc0788122f
     Text#empty text="" variant="caption"
 
 ## screen weight
   Column#root
     Row#head align="center"
-      Text#title text="# ⚖️ Weight" weight=1
+      Text#title text="# Weight" weight=1
     Row#nav align="center" justify="spaceBetween"
       Button#n1 action=go{"to":"home"}
         Text#n1_t text="Today"
@@ -337,7 +337,7 @@ newer data kept: 2
 ## screen me
   Column#root
     Row#head align="center"
-      Text#title text="# 🎯 Me" weight=1
+      Text#title text="# Me" weight=1
     Row#nav align="center" justify="spaceBetween"
       Button#n1 action=go{"to":"home"}
         Text#n1_t text="Today"

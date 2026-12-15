@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The one box: apps found by name (any script), the order of the groups, Enter opens the top hit, Ask and Create get the text, the old routes stay, the language globe.
 import { cleanup } from "@testing-library/react";
-import type { UtopiaPackage } from "../src/utopia/package";
+import type { UtopiaPackage } from "../packages/runtime/package";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,7 +12,7 @@ const at = vi.hoisted(() => ({ path: "/" }));
 vi.doMock("expo-router", () => ({ router: go, Stack: { Screen: () => null }, useLocalSearchParams: () => ({}), usePathname: () => at.path }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
-const { boxHits, matchApps } = await import("../src/utopia/onebox");
+const { boxHits, matchApps } = await import("../packages/runtime/onebox");
 const { en } = await import("../src/shell/strings/en");
 
 const mk = (name: string, description = "", category?: string, id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "x") => ({ name, description, utopia: { v: 1, id, ...(category && { category }) }, messages: [] }) as unknown as UtopiaPackage;

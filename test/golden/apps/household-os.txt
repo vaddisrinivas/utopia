@@ -105,7 +105,7 @@ newer data kept: 2
     Text#t8 text="Saturday, March 14 · 4 people at home" variant="caption"
     Gradient#hero15 colors=["#5eead4","#7dd3fc"]
       Row#r14 align="center"
-        Ring#ring9 value=0 max=3 size=104 label="3 to go" color="#0f766e"
+        Ring#ring9 value=0 max=3 size=104 label="3 to go" color="good"
         Column#c13 weight=1
           Text#t10 text="Today's chores" variant="caption" color="onFill"
           Text#t11 text="# 0 of 3 done" color="onFill"

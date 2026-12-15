@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://utopia.dev/spec/utopia-v1.schema.json",
+  "$id": "utopia-v1.schema.json",
   "title": "Utopia app file (v1)",
   "description": "One .utopia.json file: an A2UI v1.0 sample-shaped screen file (name, description, messages) plus a utopia block. The schema checks the shape; Utopia's check() (src/utopia/package.ts) also checks what a schema can't: component references, data paths, computed loops, size limits and nesting depth. Keys and enums here are as strict as lint() and the catalog gate; install itself still opens a newer file with keys it doesn't know.",
   "type": "object",
@@ -64,7 +64,7 @@
         "wants": { "type": "array", "items": { "type": "string", "pattern": "^(component|function|op|native|key):\\S+$" }, "description": "Feature names the app would like but works without." },
         "strings": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } }, "description": "The app's words by language, then key; read with t()." },
         "permissions": { "type": "array", "items": { "$ref": "#/$defs/permission" } },
-        "targets": { "type": "object", "additionalProperties": false, "description": "Where the app works best. Left out, Utopia works it out from the building blocks the app uses; what is set here wins. Never blocks install.", "properties": { "devices": { "type": "array", "items": { "enum": ["phone", "tablet", "desktop", "web", "headset"] } }, "input": { "type": "array", "items": { "enum": ["touch", "keyboard", "gamepad", "tilt"] } }, "orientation": { "enum": ["any", "portrait", "landscape"] }, "bestOn": { "type": "array", "items": { "enum": ["phone", "tablet", "desktop", "web", "headset"] } } } },
+        "targets": { "type": "object", "additionalProperties": false, "description": "Where the app works best. Left out, Utopia works it out from the building blocks the app uses; what is set here wins. Never blocks install.", "properties": { "devices": { "type": "array", "items": { "enum": ["phone", "tablet", "desktop", "web", "headset"] } }, "input": { "type": "array", "items": { "enum": ["touch", "keyboard", "gamepad", "tilt"] } }, "orientation": { "enum": ["any", "portrait", "landscape"] }, "bestOn": { "type": "array", "items": { "enum": ["phone", "tablet", "desktop", "web", "headset"] } }, "surfaces": { "type": "array", "items": { "enum": ["screen", "glance", "template", "immersive", "headless"] } }, "transport": { "enum": ["eventual", "turn", "realtime", "nearby"] } } },
         "actions": {
           "type": "object",
           "propertyNames": { "not": { "enum": ["go", "back"] } },
@@ -87,6 +87,7 @@
         "writes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
         "subscribes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
         "computed": { "type": "object", "propertyNames": { "pattern": "^/." }, "description": "Data path → dynamic value, recomputed after every change." },
+        "keys": { "type": "object", "maxProperties": 24, "description": "Keys for the app's own actions (web and Mac): a combination (`mod+n`, `/`, `shift+ArrowDown`, `Enter`; `mod` is Command on a Mac and Control elsewhere; names are UI Events KeyboardEvent.key) → an action name, or {action, label}. Listed in the ⋯ menu and on `?`. The shell's keys (mod+k, mod+comma, mod+1 to mod+9, Escape) and the browser's are refused.", "propertyNames": { "maxLength": 32 }, "additionalProperties": { "oneOf": [ { "type": "string", "minLength": 1 }, { "type": "object", "required": ["action"], "additionalProperties": false, "properties": { "action": { "type": "string", "minLength": 1 }, "label": { "type": "string" } } } ] } },
         "session": { "type": "object", "additionalProperties": false, "required": ["phases"], "description": "Resumable sessions: phases of turns (each | all | one), rounds, players; the app keeps `sessions` and `moves` lists, only ever added to.",
           "properties": { "phases": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "object", "required": ["id", "turns"], "additionalProperties": false, "properties": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "turns": { "enum": ["each", "all", "one"] }, "label": { "type": "string" } } } },
             "rounds": { "type": "integer", "minimum": 1, "maximum": 10000 }, "players": { "type": "object", "additionalProperties": false, "properties": { "min": { "type": "integer", "minimum": 1, "maximum": 24 }, "max": { "type": "integer", "minimum": 1, "maximum": 24 } } },
@@ -108,6 +109,25 @@
               "options": { "type": "array", "items": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["label", "value"], "properties": { "label": { "type": "string" }, "value": { "type": "string" } } }] } },
               "min": { "type": "number" }, "max": { "type": "number" }, "step": { "type": "number" },
               "unit": { "type": "string" }, "hint": { "type": "string" }, "run": { "type": "string" }
+            }
+          }
+        },
+        "widgets": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Widgets other surfaces can show (ADR 0060): a small A2UI subtree bound to the app's data, shown at sizes s (1x1), m (2x1), l (2x2) or xl (4x2).",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "sizes", "components"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "title": { "type": "string" },
+              "sizes": { "type": "array", "minItems": 1, "items": { "enum": ["s", "m", "l", "xl"] } },
+              "components": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "component"], "properties": { "id": { "type": "string" }, "component": { "type": "string" } } } },
+              "actions": { "type": "array", "items": { "type": "string" } },
+              "refresh": { "enum": ["change", "minute", "hour", "day"] },
+              "shareable": { "type": "boolean" },
+              "sources": { "type": "array", "items": { "type": "object", "required": ["app", "paths"], "properties": { "app": { "type": "string" }, "paths": { "type": "array", "items": { "type": "string", "pattern": "^/." } } } } }
             }
           }
         },

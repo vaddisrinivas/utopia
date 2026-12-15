@@ -1,11 +1,11 @@
 // Try a look before keeping it (T018), and put settings back one group at a time (T020). Pure over a key-value store, so it runs before the theme reads its keys.
-import { ACCENT_KEY, DENSITY_KEY, EINK_KEY, FONT_KEY, HIGH_CONTRAST_KEY, REDUCE_MOTION_KEY, TARGET_SIZE_KEY, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, WALLPAPER_ACCENT_KEY } from "./theme";
+import { ACCENT_KEY, DENSITY_KEY, EINK_KEY, FONT_KEY, HIGH_CONTRAST_KEY, LOOK_KEY, REDUCE_MOTION_KEY, TARGET_SIZE_KEY, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, WALLPAPER_ACCENT_KEY } from "./theme";
 
 import { readTrial, revertTrial, TRIAL_KEY, type Store } from "./trialStore";
 export { revertTrial,  } from "./trialStore";
 /** The look settings by group, so "Reset appearance" or "Reset accessibility" touches only its own. */
 export const GROUPS: Record<string, string[]> = {
-  appearance: [THEME_KEY, ACCENT_KEY, DENSITY_KEY, FONT_KEY, THEME_PACK_KEY, WALLPAPER_ACCENT_KEY],
+  appearance: [THEME_KEY, ACCENT_KEY, DENSITY_KEY, FONT_KEY, THEME_PACK_KEY, WALLPAPER_ACCENT_KEY, LOOK_KEY],
   accessibility: [TEXT_SCALE_KEY, HIGH_CONTRAST_KEY, REDUCE_MOTION_KEY, TARGET_SIZE_KEY, EINK_KEY],
 };
 

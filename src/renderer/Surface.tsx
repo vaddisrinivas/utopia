@@ -169,13 +169,16 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     failures: () => failingChecks(def["@checks"], evalCtx),
     style: {
       ...((parentType === "Row" || parentType === "Column") && typeof def.weight === "number" && { flex: def.weight }),
+      ...(parentType === "Surface" && typeof def.weight === "number" && { flexGrow: def.weight }), // the root takes the height its host gives it (a sidebar panel), and a page that scrolls still takes its own (ADR 0063)
       ...(typeof def.width === "number" && { width: def.width }), // a fixed width, e.g. cards on a sideways shelf
+      ...(def.pin === "end" && (parentType === "Column" ? { marginTop: "auto" as const } : parentType === "Row" ? { marginLeft: "auto" as const } : {})), // `pin: "end"`: sits at the end of its Column (a sidebar's places) or Row, whatever room is left
     },
     a11y: accessibilityProps(def["@accessibility"], resolve),
   };
   return <Renderer def={def} node={node} />;
 }
 
+const ROLES = ["tablist", "tab", "navigation"];
 function accessibilityProps(attrs: unknown, resolve: (v: unknown) => unknown): Record<string, unknown> {
   if (!attrs || typeof attrs !== "object") return {};
   const a = attrs as Record<string, unknown>;
@@ -184,6 +187,9 @@ function accessibilityProps(attrs: unknown, resolve: (v: unknown) => unknown): R
   if (a.description !== undefined) out.accessibilityHint = toDisplayString(resolve(a.description));
   if (a.live === "polite" || a.live === "assertive") out["aria-live"] = a.live;
   if (a.hidden !== undefined && toBoolean(resolve(a.hidden))) out["aria-hidden"] = true;
+  if (typeof a.role === "string" && ROLES.includes(a.role)) out.role = a.role; // tablist, tab, navigation: a set of places is told as one (ADR 0059)
+  if (a.selected !== undefined) out["aria-selected"] = toBoolean(resolve(a.selected)); // the tab you are on
+  if (a.keyshortcuts !== undefined) { const k = toDisplayString(resolve(a.keyshortcuts)); if (k) out["aria-keyshortcuts"] = k; } // Meta+K, Control+K
   if (a.checked !== undefined) Object.assign(out, { role: "radio", "aria-checked": toBoolean(resolve(a.checked)) }); // one of a set, picked or not (a swatch)
   return out;
 }

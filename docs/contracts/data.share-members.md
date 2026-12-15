@@ -5,13 +5,13 @@
 | | |
 | --- | --- |
 | id | `data.share-members` |
-| version | **1.0.0** |
-| owner | `src/utopia/shared.ts` |
+| version | **1.1.0** |
+| owner | `packages/sync/session.ts` |
 | carried by | the `members` of a shared space's slice |
-| schema | [1.0.0](data.share-members/1.0.0.schema.json) · [latest](data.share-members/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.share-members/1.0.0.schema.json` |
+| schema | [1.1.0](data.share-members/1.1.0.schema.json) · [latest](data.share-members/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.share-members/1.1.0.schema.json` |
 | goldens | `contracts/goldens/data.share-members/` |
 
-Member id → role (owner, editor, viewer), public key, name. A role's powers are `ACTS` in shared.ts.
+Member id → role (owner, editor, viewer), public key, name. A role's powers are `ACTS` in shared.ts. 1.1: the session roles (player, spectator, screen, controller; ADR 0043) are accepted.
 
 ## Compatibility
 
@@ -22,4 +22,5 @@ Member id → role (owner, editor, viewer), public key, name. A role's powers ar
 
 ## Published versions
 
+- [1.1.0](data.share-members/1.1.0.schema.json)
 - [1.0.0](data.share-members/1.0.0.schema.json)

@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `tool.manifest` |
 | version | **1.0.0** |
-| owner | `src/utopia/capabilities.ts` |
+| owner | `packages/runtime/capabilities.ts` |
 | carried by | a tool pack or extension's manifest |
 | schema | [1.0.0](tool.manifest/1.0.0.schema.json) · [latest](tool.manifest/latest.schema.json) · `https://apps.thetechcruise.com/contracts/tool.manifest/1.0.0.schema.json` |
 | goldens | `contracts/goldens/tool.manifest/` |

@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Deep Focus",
  "description": "Focus blocks that run themselves: pick a task, a countdown with a break after every block and a longer one every few rounds, an alert when time is up even with the app closed, and a log you can browse on a calendar. Goal ring, charts for days, tags and time per task; shares its sessions with Pomo Rounds.",
  "utopia": {
   "id": "deep-focus",
-  "icon": "🎯",
+  "icon": "bullseye-arrow",
   "color": "#6366f1",
   "category": "Work",
   "permissions": {
@@ -1764,8 +1765,7 @@
        "@path": "/cfg/goal"
       },
       "label": "min today",
-      "size": 104,
-      "color": "#ffffff"
+      "size": 104
      },
      {
       "id": "hero_txt",
@@ -1780,7 +1780,7 @@
      {
       "id": "h1",
       "component": "Text",
-      "text": "## 🎯 Deep Focus"
+      "text": "## Deep Focus"
      },
      {
       "id": "h2",

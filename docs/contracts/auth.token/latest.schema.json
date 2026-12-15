@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "v": {
+      "type": "number",
+      "const": 1
+    },
+    "iss": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aud": {
+      "type": "string",
+      "minLength": 1
+    },
+    "att": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "with": {
+            "type": "string",
+            "minLength": 1
+          },
+          "can": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nb": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/definitions/__schema0"
+            }
+          }
+        },
+        "required": [
+          "with",
+          "can"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "exp": {
+      "type": "number"
+    },
+    "nbf": {
+      "type": "number"
+    },
+    "nnc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prf": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sig": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "v",
+    "iss",
+    "aud",
+    "att",
+    "exp",
+    "nnc",
+    "sig"
+  ],
+  "additionalProperties": {},
+  "definitions": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/__schema0"
+          }
+        }
+      ]
+    }
+  },
+  "$id": "https://apps.thetechcruise.com/contracts/auth.token/1.0.0.schema.json"
+}

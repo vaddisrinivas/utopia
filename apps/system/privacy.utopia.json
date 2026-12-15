@@ -1,19 +1,81 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Privacy",
   "description": "What each app read, which outside services it called, and who it shares with.",
   "utopia": {
     "id": "sys-privacy",
-    "capabilities": ["privacy", "nav.go", "privacy.copyAudit", "privacy.copyEgress", "privacy.forgetAll", "privacy.relock"],
-    "icon": "🛡️",
+    "capabilities": [
+      "t",
+      "privacy",
+      "nav.go",
+      "privacy.copyAudit",
+      "privacy.copyEgress",
+      "privacy.forgetAll",
+      "privacy.relock"
+    ],
+    "icon": "shield",
     "actions": {
-      "relock": [{"op": "native", "name": "sys.privacy.relock"}],
-      "open": [
-        {"op": "native", "name": "sys.nav.go", "args": {"to": {"@call": "formatString", "args": {"value": "/app/${/$event/id}/settings?section=permissions"}}}}
+      "relock": [
+        {
+          "op": "native",
+          "name": "sys.privacy.relock"
+        }
       ],
-      "forgetAll": [{"op": "native", "name": "sys.privacy.forgetAll"}],
-      "copyEgress": [{"op": "native", "name": "sys.privacy.copyEgress"}],
-      "copyAudit": [{"op": "native", "name": "sys.privacy.copyAudit"}]
+      "open": [
+        {
+          "op": "native",
+          "name": "sys.nav.go",
+          "args": {
+            "to": {
+              "@call": "formatString",
+              "args": {
+                "value": "/app/${/$event/id}/settings?section=permissions"
+              }
+            }
+          }
+        }
+      ],
+      "forgetAll": [
+        {
+          "op": "native",
+          "name": "sys.privacy.forgetAll"
+        }
+      ],
+      "copyEgress": [
+        {
+          "op": "native",
+          "name": "sys.privacy.copyEgress"
+        }
+      ],
+      "copyAudit": [
+        {
+          "op": "native",
+          "name": "sys.privacy.copyAudit"
+        }
+      ],
+      "more": [
+        {
+          "op": "toggle",
+          "path": "/more"
+        }
+      ]
+    },
+    "data": {
+      "computed": {
+        "/moreOn": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@path": "/more"
+            },
+            "then": [
+              {}
+            ],
+            "else": []
+          }
+        }
+      }
     }
   },
   "messages": [
@@ -22,28 +84,19 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {},
+        "dataModel": {
+          "more": false
+        },
         "components": [
-          {"id": "root", "component": "Column", "children": ["intro", "managed", "relock", "empty", "list", "all", "exports", "leavesTitle", "leaves"]},
-          {
-            "id": "intro",
-            "component": "Text",
-            "variant": "caption",
-            "text": "What each app may use, read, call and share, at a glance. Tap an app to change any of it in that app's settings. Kept on this device."
-          },
+          {"id": "root", "component": "Column", "children": ["intro", "managed", "relock", "empty", "list", "moreBtn", "morePanel"]},
+          {"id": "intro", "component": "Text", "variant": "caption", "text": "What each app can use. Tap an app to change it. All of this stays on this device."},
           {"id": "managed", "component": "Column", "children": {"componentId": "managedText", "path": "/$sys/privacy/managed"}},
           {"id": "managedText", "component": "Text", "variant": "caption", "text": "Managed by your administrator: some choices are fixed."},
           {"id": "relock", "component": "Row", "align": "center", "children": ["relockWhat", "relockBtn"]},
           {"id": "relockWhat", "component": "Column", "weight": 1, "children": ["relockTitle", "relockSub"]},
           {"id": "relockTitle", "component": "Text", "text": "Locked apps lock again after"},
           {"id": "relockSub", "component": "Text", "variant": "caption", "text": "this long in the background"},
-          {
-            "id": "relockBtn",
-            "component": "Button",
-            "child": "relockText",
-            "action": {"event": {"name": "relock"}},
-            "@accessibility": {"label": "Minutes before locked apps lock again"}
-          },
+          {"id": "relockBtn", "component": "Button", "child": "relockText", "action": {"event": {"name": "relock"}}, "@accessibility": {"label": "Minutes before locked apps lock again"}},
           {"id": "relockText", "component": "Text", "text": {"@path": "/$sys/privacy/relock"}},
           {"id": "empty", "component": "Column", "children": {"componentId": "emptyText", "path": "/$sys/privacy/empty"}},
           {"id": "emptyText", "component": "Text", "variant": "caption", "text": "No apps installed."},
@@ -58,24 +111,14 @@
             "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}
           },
           {"id": "head", "component": "Row", "align": "center", "children": ["tile", "headText", "go"]},
-          {"id": "headText", "component": "Column", "weight": 1, "children": ["name", "sub", "used", "opens", "called", "none", "share"]},
+          {"id": "headText", "component": "Column", "weight": 1, "children": ["name", "sub", "detail"]},
           {"id": "tile", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 36, "@accessibility": {"hidden": true}},
           {"id": "name", "component": "Text", "text": {"@path": "name"}},
           {"id": "sub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
           {"id": "go", "component": "Icon", "name": "chevron-right"},
-          {"id": "used", "component": "Column", "children": {"componentId": "usedText", "path": "used"}},
-          {"id": "usedText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
-          {"id": "opens", "component": "Column", "children": {"componentId": "opensText", "path": "opens"}},
-          {"id": "opensText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
-          {"id": "called", "component": "Column", "children": {"componentId": "calledText", "path": "called"}},
-          {"id": "calledText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
-          {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "none"}},
-          {"id": "noneText", "component": "Text", "variant": "caption", "text": "No connector or MCP calls."},
-          {"id": "share", "component": "Column", "children": {"componentId": "shareText", "path": "share"}},
-          {"id": "shareText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "all", "component": "Column", "children": {"componentId": "allBtn", "path": "/$sys/privacy/any"}},
           {"id": "allBtn", "component": "Button", "variant": "borderless", "child": "allText", "action": {"event": {"name": "forgetAll"}}},
-          {"id": "allText", "component": "Text", "text": "Clear all call logs"},
+          {"id": "allText", "component": "Text", "text": "Clear the call logs"},
           {"id": "exports", "component": "Row", "children": ["egressBtn", "auditBtn"]},
           {"id": "egressBtn", "component": "Button", "variant": "borderless", "child": "egressText", "action": {"event": {"name": "copyEgress"}}},
           {"id": "egressText", "component": "Text", "text": "Copy call log (CSV)"},
@@ -85,7 +128,26 @@
           {"id": "leaves", "component": "Column", "children": {"componentId": "flow", "path": "/$sys/privacy/leaves"}},
           {"id": "flow", "component": "Column", "children": ["flowTitle", "flowSub"]},
           {"id": "flowTitle", "component": "Text", "text": {"@path": "title"}},
-          {"id": "flowSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}}
+          {"id": "flowSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "hostsTitle", "component": "Text", "variant": "h3", "text": "Who this device has talked to, by day"},
+          {"id": "hostsEmpty", "component": "Column", "children": {"componentId": "hostsEmptyText", "path": "/$sys/privacy/noHosts"}},
+          {"id": "hostsEmptyText", "component": "Text", "variant": "caption", "text": "Nothing has left this device yet."},
+          {"id": "days", "component": "Column", "children": {"componentId": "day", "path": "/$sys/privacy/days"}},
+          {"id": "day", "component": "Column", "children": ["dayTitle", "dayHosts"]},
+          {"id": "dayTitle", "component": "Text", "variant": "caption", "text": {"@path": "day"}},
+          {"id": "dayHosts", "component": "Column", "children": {"componentId": "hostRow", "path": "hosts"}},
+          {"id": "hostRow", "component": "Text", "text": {"@path": "text"}},
+          {"id": "clearHosts", "component": "Column", "children": {"componentId": "clearHostsBtn", "path": "/$sys/privacy/anyHosts"}},
+          {"id": "clearHostsBtn", "component": "Button", "variant": "borderless", "child": "clearHostsText", "action": {"event": {"name": "forgetAll"}}},
+          {"id": "clearHostsText", "component": "Text", "text": "Clear this list and the call logs"},
+          {"id": "detail", "component": "Column", "children": {"componentId": "detailText", "path": "detail"}},
+          {"id": "detailText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "moreBtn", "component": "Button", "variant": "borderless", "child": "moreRow", "action": {"event": {"name": "more"}}, "@accessibility": {"label": {"@path": "/$sys/t/settings.more"}}},
+          {"id": "moreRow", "component": "Row", "align": "center", "children": ["moreGlyph", "moreText"]},
+          {"id": "moreGlyph", "component": "Glyph", "size": 22, "color": "muted", "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "chevron-up", "else": "chevron-down"}}},
+          {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
+          {"id": "morePanel", "component": "Column", "children": {"componentId": "moreBody", "path": "/moreOn"}},
+          {"id": "moreBody", "component": "Column", "children": ["leavesTitle", "leaves", "hostsTitle", "hostsEmpty", "days", "exports", "all", "clearHosts"]}
         ]
       }
     }

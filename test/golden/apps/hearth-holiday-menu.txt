@@ -14,7 +14,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🦃 Holiday Menu" weight=1
+      Text#title text="# Holiday Menu" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share dishes"}
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"

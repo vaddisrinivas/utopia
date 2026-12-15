@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `app.session` |
 | version | **1.0.0** |
-| owner | `src/utopia/session.ts` |
+| owner | `packages/sync/session.ts` |
 | carried by | the `session` definition of an app: phases, rounds, players, list names |
 | schema | [1.0.0](app.session/1.0.0.schema.json) · [latest](app.session/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.session/1.0.0.schema.json` |
 | goldens | `contracts/goldens/app.session/` |

@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Chore Quest",
  "description": "Family chore rota: who does what, points per job, a live leaderboard and a weekly ring. Confetti when every chore is done.",
  "utopia": {
   "id": "family-chores",
-  "icon": "🧹",
+  "icon": "broom",
   "color": "#f59e0b",
   "category": "Home",
   "permissions": {
@@ -667,8 +668,7 @@
        "@path": "/view/total"
       },
       "label": "done",
-      "size": 96,
-      "color": "#ffffff"
+      "size": 96
      },
      {
       "id": "hero_txt",
@@ -705,7 +705,7 @@
        }
       },
       "tone": "good",
-      "icon": "mdi:star"
+      "icon": "star"
      },
      {
       "id": "me",
@@ -1142,7 +1142,7 @@
        }
       },
       "tone": "accent",
-      "icon": "mdi:trophy-outline"
+      "icon": "trophy-outline"
      },
      {
       "id": "chart",

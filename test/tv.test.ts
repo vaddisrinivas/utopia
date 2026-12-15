@@ -1,8 +1,9 @@
 // A TV remote (docs/decisions/0034-tv.md): which control an arrow reaches, which keys a phone remote sends, and what counts as a TV.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { Platform } from "react-native";
-import { isTV, nearest, type Box } from "../src/utopia/tv";
-import { asKey, canHost, hostRoom, registerHost, REMOTE_LAYOUT } from "../src/utopia/tvRoom";
+import { isTV, isTVOS, nearest, type Box } from "../packages/device/tv";
+import { asKey, canHost, hostRoom, registerHost, REMOTE_LAYOUT } from "../packages/device/tvRoom";
 
 const box = (x: number, y: number, w = 100, h = 60): Box => ({ x, y, w, h });
 // a grid of three by two tiles: ids 0 1 2 / 3 4 5
@@ -73,5 +74,35 @@ describe("isTV", () => {
     expect(isTV()).toBe(true);
     vi.stubGlobal("location", { search: "" });
     expect(isTV()).toBe(true); // kept
+  });
+});
+
+describe("the TV build (ADR 0055)", () => {
+  it("tells Apple TV from Android TV by the iOS build of react-native-tvos", () => {
+    const os = Platform.OS, tvFlag = Platform.isTV;
+    Object.defineProperty(Platform, "OS", { value: "ios", configurable: true });
+    Object.defineProperty(Platform, "isTV", { value: true, configurable: true });
+    expect(isTVOS()).toBe(true);
+    Object.defineProperty(Platform, "OS", { value: "android", configurable: true });
+    expect(isTVOS()).toBe(false);
+    Object.defineProperty(Platform, "OS", { value: os, configurable: true });
+    Object.defineProperty(Platform, "isTV", { value: tvFlag, configurable: true });
+  });
+  it("leaves out only libraries and plugins that exist, and keeps phone builds on stock react-native", async () => {
+    // @ts-expect-error tsx-only script path
+    const { DROP, TVOS, UNLINK, env } = await import("../scripts/tv.mts");
+    const app = JSON.parse(readFileSync("app.json", "utf8")).expo.plugins.map((p: string | string[]) => (Array.isArray(p) ? p[0] : p)) as string[];
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
+    const off = JSON.parse(readFileSync("scripts/tvos-off.json", "utf8")) as string[];
+    for (const d of DROP) expect(app).toContain(d);
+    for (const o of off) expect(pkg.dependencies[o], o).toBeDefined();
+    expect(app).toContain("@react-native-tvos/config-tv");
+    expect(pkg.devDependencies["@react-native-tvos/config-tv"]).toBeDefined();
+    expect(pkg.dependencies["react-native"]).toMatch(/^\d/); // the tvos fork is swapped in a copy (scripts/tv.mts), never here
+    expect(TVOS.split("@")[1].startsWith(pkg.dependencies["react-native"].replace(/\.\d+$/, ""))).toBe(true); // same react-native minor
+    expect(UNLINK.every((u) => DROP.includes(u) && off.includes(u))).toBe(true); // a module left unlinked is also unconfigured and stubbed
+    expect(env("ios").EXPO_TV).toBe("1");
+    expect(JSON.parse(env("ios").UTOPIA_DROP)).toEqual(DROP);
+    expect(env("android").UTOPIA_DROP).toBeUndefined();
   });
 });

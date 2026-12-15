@@ -46,8 +46,7 @@
               "contacts",
               "calendar",
               "camera",
-              "biometrics",
-              "ar"
+              "biometrics"
             ]
           },
           "description": "natives: only these are in the build; leave the key out for all"

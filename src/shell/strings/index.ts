@@ -90,8 +90,8 @@ export const locale = () => {
   return DIGITS[l] ? `${l}-IN-u-nu-${globalThis.localStorage?.getItem(DIGITS_KEY) === "native" ? DIGITS[l] : "latn"}` : (locales().find((x) => x.languageCode === l)?.languageTag ?? l);
 };
 /** A date or time in the person's language (dates in Telugu, AM/PM as Intl words it, native digits if chosen). Nothing for an unset or bad date. */
-export const fmtDate = (d: Date | number | string | undefined, o: Intl.DateTimeFormatOptions = {}) => { const x = d === undefined ? undefined : new Date(d); return x && !Number.isNaN(x.getTime()) ? x.toLocaleDateString(locale(), o) : ""; };
-export const fmtTime = (d: Date | number = new Date(), o: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" }) => new Date(d).toLocaleTimeString(locale(), o);
+const fmtDate = (d: Date | number | string | undefined, o: Intl.DateTimeFormatOptions = {}) => { const x = d === undefined ? undefined : new Date(d); return x && !Number.isNaN(x.getTime()) ? x.toLocaleDateString(locale(), o) : ""; };
+const fmtTime = (d: Date | number = new Date(), o: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" }) => new Date(d).toLocaleTimeString(locale(), o);
 const fmtBoth = (d: Date | number) => new Date(d).toLocaleString(locale());
 /** "3 hours ago" in the person's language (Intl.RelativeTimeFormat; English words where the engine lacks it). */
 export const ago = (at: number) => {

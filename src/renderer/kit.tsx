@@ -1,5 +1,6 @@
 // The kit: high-value elements, each a thin adapter over a maintained library. Every prop is plain JSON, so any app (or AI) can use them.
-import * as VI from "@expo/vector-icons";
+import { glyph } from "./glyph";
+import { Icon } from "./ui";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -9,19 +10,24 @@ import ConfettiCannon from "react-native-confetti-cannon";
 import { Image } from "expo-image";
 import MD, { MarkdownIt } from "react-native-markdown-display";
 import QRCode from "react-native-qrcode-svg";
+import { SvgXml } from "react-native-svg";
+import { barcode, barcodeLoaded, barcodeReady } from "../../packages/blocks/barcode";
 import { WebView } from "react-native-webview";
 import { createContext, createElement, lazy, Suspense, useContext, useEffect, useRef, useState, type ComponentType } from "react";
 import { Linking, Modal, Platform, Pressable, ScrollView, Text, View, type TextStyle } from "react-native";
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { FONTS, appColor, readable, theme } from "./theme";
+import { Ink } from "./look";
 import { lh, locale, track } from "../shell/strings";
 import { figures } from "./money";
 import { TimeGrid } from "./TimeGrid";
 import { monthLabels, niceTicks, shortDate } from "./chartScale";
 import { sinceWeekStart, weekStart } from "./week";
-import { answer, ASSETS, bridgedPage, type Bridged } from "../utopia/bridge";
+import { answer, ASSETS, bridgedPage, type Bridged } from "../../packages/runtime/bridge";
 
 import { w as tw } from "../shell/strings/localize";
+import { netFetch } from "../../packages/net/fetch";
+const fetch = netFetch("shell");
 const c = theme.color, web = Platform.OS === "web";
 /** A library component that loads the first time one shows (charts, the calendar), so they stay out of the app's first load. */
 function later<C>(load: () => Promise<C>): C {
@@ -32,6 +38,9 @@ const charts = () => import("react-native-gifted-charts");
 const G = { PieChart: later(() => charts().then((m) => m.PieChart)), RadarChart: later(() => charts().then((m) => m.RadarChart)), BarChart: later(() => charts().then((m) => m.BarChart)), PopulationPyramid: later(() => charts().then((m) => m.PopulationPyramid)), LineChart: later(() => charts().then((m) => m.LineChart)) };
 const Cal = later(() => import("react-native-calendars").then((m) => m.Calendar));
 const PALETTE = c.series;
+/** The colours an app may name (a file never carries a hex): the meaning colours, text, and the eight chart colours `series0`..`series7`. Data may still hold a hex (a person's own choice). */
+const TONES: Record<string, string> = { accent: c.accent, good: c.good, warn: c.warn, bad: c.danger, danger: c.danger, muted: c.muted, text: c.text, ...Object.fromEntries(c.series.map((x, i) => [`series${i}`, x])) };
+const tone = (name: string | undefined) => (name ? TONES[name] ?? name : undefined);
 /** Hosts the current app declared; remote content (Embed, Lottie) loads only from these. */
 export const KitHosts = createContext<readonly string[]>([]);
 /** The running app, for the pages it carries itself (Embed with `html`). */
@@ -53,19 +62,13 @@ const list = (node: NodeApi, v: unknown) => (Array.isArray(node.resolve(v)) ? (n
 /** A chart's or block's title: the same size and weight as a section heading, so one scale runs down the page. */
 const Title = ({ node, t, small }: { node: NodeApi; t: unknown; small?: boolean }) => (t === undefined ? null : small ? <Text style={{ color: c.text, fontWeight: "600" }}>{node.string(t)}</Text> : <Text style={{ color: c.text, fontSize: theme.font.h2, lineHeight: lh(26), fontWeight: "700", letterSpacing: track(-0.2), marginBottom: theme.space(1) }}>{node.string(t)}</Text>);
 
-/** Icon from any @expo/vector-icons set: "mdi:rocket-launch", "ion:heart", "fa6:github", "feather:zap", or a bare MaterialIcons name. */
-const SETS: Record<string, keyof typeof VI> = {
-  mdi: "MaterialCommunityIcons", md: "MaterialIcons", ion: "Ionicons", fa: "FontAwesome", fa5: "FontAwesome5", fa6: "FontAwesome6", feather: "Feather",
-  ant: "AntDesign", entypo: "Entypo", evil: "EvilIcons", fontisto: "Fontisto", foundation: "Foundation", octicons: "Octicons", sli: "SimpleLineIcons", zocial: "Zocial",
+export { glyph };
+/** Set by a Button drawn on the accent fill (primary, or the page you are on in a nav row): a Glyph with no `color` of its own takes this, so it shows on the fill (ADR 0059). */
+export const OnFill = createContext<string | null>(null);
+const Glyph: ComponentRenderer = ({ def, node }) => {
+  const ink = useContext(Ink), on = useContext(OnFill), name = node.string(def.color), shade = ink ? ({ accent: ink.accent, muted: ink.muted, text: ink.text } as Record<string, string>)[name] : undefined; // a bar with its own fill has its own ink
+  return <View style={node.style} role={node.a11y["aria-label"] ? "img" : undefined} {...node.a11y}>{glyph(node.string(def.name), node.number(def.size) ?? 24, shade ?? tone(name) ?? on ?? c.accent)}</View>;
 };
-export const glyph = (name: string, size = 24, color: string = c.text) => {
-  const [set, icon] = name.includes(":") ? name.split(":") : ["md", name];
-  const Set = VI[SETS[set] ?? "MaterialIcons"] as unknown as React.ComponentType<{ name: string; size: number; color: string; "aria-hidden"?: boolean }>;
-  return Set ? <Set name={icon} size={size} color={color} aria-hidden /> : null; // the icon font draws private-use characters: hidden from readers, so a control is named by its words
-};
-const Glyph: ComponentRenderer = ({ def, node }) => (
-  <View style={node.style} role={node.a11y["aria-label"] ? "img" : undefined} {...node.a11y}>{glyph(node.string(def.name), node.number(def.size) ?? 24, def.color ? TONES[node.string(def.color)] ?? node.string(def.color) : c.accent)}</View>
-);
 
 /** 1250 → 1.3k, 2000000 → 2M: y labels stay short enough to never truncate. */
 const short = (l: string) => { const n = Number(l), a = Math.abs(n); return a >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : a >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : String(+n.toFixed(1)); };
@@ -86,7 +89,7 @@ const Plot: ComponentRenderer = ({ def, node }) => {
   const chart =
     v === "pie" || v === "donut" ? (
       <View style={{ flexDirection: "row", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
-        <G.PieChart data={data} donut={v === "donut"} radius={ring} innerRadius={Math.round(ring * 0.66)} innerCircleColor={c.surface} isAnimated={!still} focusOnPress
+        <G.PieChart data={data} donut={v === "donut"} radius={ring} innerRadius={Math.round(ring * 0.66)} innerCircleColor={c.solidSurface} isAnimated={!still} focusOnPress
           centerLabelComponent={v === "donut" ? () => <Text numberOfLines={1} style={{ color: c.text, fontSize: Math.max(11, Math.min(theme.size.xl, Math.floor((ring * 1.3 - 4) / (Math.max(1, centre.length) * 0.62)))), fontWeight: "700", fontVariant: ["tabular-nums"] }}>{centre}</Text> : undefined} />
         <View style={{ gap: theme.space(2), flex: 1, minWidth: 160 }}>{data.map((d, i) => (
           <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
@@ -118,7 +121,7 @@ const Calendar: ComponentRenderer = ({ def, node }) => {
   return (
     <View style={[{ borderRadius: theme.radius, overflow: "hidden" }, node.style]} {...node.a11y}>
       <Cal key={month} firstDay={weekStart()} current={month} hideArrows={!!month} disableMonthChange={!!month} markedDates={marked} onDayPress={(d: { dateString: string }) => (node.write(def.value, d.dateString), def.action && node.dispatch(def.action))}
-        theme={{ calendarBackground: c.surface, dayTextColor: c.text, monthTextColor: c.text, textDisabledColor: c.border, todayTextColor: c.accent, arrowColor: c.accent, textSectionTitleColor: c.muted, selectedDayTextColor: c.accentText }} />
+        theme={{ calendarBackground: c.solidSurface, dayTextColor: c.text, monthTextColor: c.text, textDisabledColor: c.border, todayTextColor: c.accent, arrowColor: c.accent, textSectionTitleColor: c.muted, selectedDayTextColor: c.accentText }} />
     </View>
   );
 };
@@ -155,10 +158,13 @@ const Heatmap: ComponentRenderer = ({ def, node }) => {
   );
 };
 
-/** QR code (react-native-qrcode-svg) of any text: share a link, a wifi login, a ticket. */
+/** QR code (react-native-qrcode-svg) of any text: share a link, a wifi login, a ticket. `kind` draws another code instead (code128, ean13, datamatrix, pdf417… bwip-js, utopia/barcode.ts); `text: true` prints the value under a 1D code. */
 const QR: ComponentRenderer = ({ def, node }) => {
-  const value = node.string(def.value);
-  return <View style={[{ alignSelf: "center", padding: 12, backgroundColor: c.white, borderRadius: theme.radius }, node.style]} {...node.a11y}>{value ? <QRCode value={value} size={node.number(def.size) ?? 180} /> : null}</View>;
+  const value = node.string(def.value), kind = node.string(def.kind) || "qr", size = node.number(def.size) ?? 180;
+  const [, redraw] = useState(barcodeLoaded()); // the barcode library loads after Home (ADR 0063): the code draws as soon as it is there
+  useEffect(() => { if (kind !== "qr" && !barcodeLoaded()) void barcodeReady().then(() => redraw(true), () => undefined); }, [kind]);
+  const svg = kind === "qr" ? "" : barcode(kind, value, def.text === true), box = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg), ratio = box ? Number(box[2]) / Number(box[1]) : 1;
+  return <View style={[{ alignSelf: "center", padding: 12, backgroundColor: c.white, borderRadius: theme.radius }, node.style]} {...node.a11y}>{!value ? null : kind === "qr" ? <QRCode value={value} size={size} /> : svg ? <SvgXml xml={svg} width={size} height={size * ratio} /> : null}</View>;
 };
 
 const tall = (n: number) => (lh(100) > 100 ? { lineHeight: lh(n) } : {}); // Indian scripts: headings get room for stacked letters; others keep their spacing
@@ -298,10 +304,10 @@ const Map: ComponentRenderer = ({ def, node }) => {
         return (
           <Pressable key={p.i} accessibilityLabel={title(p.i) || tw("Pin {p1}", { p1: p.i + 1 })} onPress={() => { setSel(p.i); if (def.action) node.dispatch(def.action, { path: def.data, index: p.i }); }}
             style={{ position: "absolute", left: (mx - v.x) * n * T + w / 2 - 14, top: (my - v.y) * n * T + H / 2 - 28, width: 28, height: 28, zIndex: sel === p.i ? 2 : 1 }}>
-            {glyph("mdi:map-marker", 28, sel === p.i ? c.accent : c.danger)}
+            {glyph("map-marker", 28, sel === p.i ? c.accent : c.danger)}
           </Pressable>
         );
-      }) : <View style={{ position: "absolute", left: "50%", top: H / 2, marginLeft: -14, marginTop: -28 }}>{glyph("mdi:map-marker", 28, c.danger)}</View>}
+      }) : <View style={{ position: "absolute", left: "50%", top: H / 2, marginLeft: -14, marginTop: -28 }}>{glyph("map-marker", 28, c.danger)}</View>}
       {many && sel >= 0 && title(sel) !== "" && <Text numberOfLines={1} style={{ position: "absolute", left: 8, top: 8, maxWidth: "70%", paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.round.sm, overflow: "hidden", backgroundColor: c.raised, color: c.text, fontSize: theme.size.sm, fontWeight: "600" }}>{title(sel)}</Text>}
       <Text style={{ position: "absolute", right: 4, bottom: 2, fontSize: theme.size.xs, color: c.muted }}>{tiles ? "© OpenStreetMap" : tw("Map tiles blocked: not in this app's hosts")}</Text>
     </Pressable>
@@ -364,19 +370,17 @@ const Carousel: ComponentRenderer = ({ def, node }) => {
   );
 };
 
-/** Initials avatar with a stable color per name (or an image `url`). With `icon` (emoji) or `glyph`: an app icon on its `color` tile. */
+/** Initials avatar with a stable color per name (or an image `url`). With `glyph` (a name of the icon set) or `icon`: an app icon on its `color` tile. */
 const Avatar: ComponentRenderer = ({ def, node }) => {
   const name = node.string(def.name), size = node.number(def.size) ?? 40, ok = useLoadable(), url = node.string(def.url);
-  const icon = node.string(def.icon), glyphName = node.string(def.glyph), color = node.string(def.color);
-  if (!(url && ok(url)) && (icon || glyphName))
-    return <View style={[{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: color ? appColor(color) : c.raised, alignItems: "center", justifyContent: "center" }, node.style]} {...node.a11y}>{glyphName ? glyph(glyphName, size * 0.5, color ? readable(c.white, appColor(color), 3) : c.text) : <Text style={{ fontSize: size * 0.5 }}>{icon}</Text>}</View>;
+  const icon = node.string(def.glyph) || node.string(def.icon), color = tone(node.string(def.color));
+  if (!(url && ok(url)) && icon) return <View style={node.style} {...node.a11y}><Icon icon={icon} color={color} size={size} /></View>;
   const hue = PALETTE[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length];
   return url && ok(url) ? <Image source={{ uri: url }} style={[{ width: size, height: size, borderRadius: size / 2 }, node.style]} {...node.a11y} />
     : <View style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: hue + "33", alignItems: "center", justifyContent: "center" }, node.style]} {...node.a11y}><Text style={{ color: hue, fontWeight: "700", fontSize: size * 0.38 }}>{name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?"}</Text></View>;
 };
 
 /** Small colored pill: `text`, `tone` (accent|good|warn|bad|muted), optional `icon`. */
-const TONES: Record<string, string> = { accent: c.accent, good: c.good, warn: c.warn, bad: c.danger, muted: c.muted };
 const Badge: ComponentRenderer = ({ def, node }) => {
   const col = TONES[node.string(def.tone)] ?? c.accent;
   return <View style={[{ flexDirection: "row" }, node.style]} {...node.a11y}><View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: col + "22", borderRadius: theme.round.pill, paddingHorizontal: 10, paddingVertical: 3 }}>{def.icon ? glyph(node.string(def.icon), 13, col) : null}<Text style={{ color: col, fontSize: theme.size.sm, fontWeight: "600" }}>{node.string(def.text)}</Text></View></View>;
@@ -387,8 +391,8 @@ const Ring: ComponentRenderer = ({ def, node }) => {
   const max = node.number(def.max) ?? 100, v = Math.max(0, Math.min(max, node.number(def.value) ?? 0)), size = node.number(def.size) ?? 120;
   return (
     <View style={[{ alignItems: "center", gap: 6 }, node.style]} aria-label={`${Math.round((v / max) * 100)}%`} {...node.a11y} role="progressbar" aria-valuenow={+v.toFixed(2)}>
-      <G.PieChart donut radius={size / 2} innerRadius={size / 2 - 12} innerCircleColor={c.surface} data={[{ value: v, color: def.color ? node.string(def.color) : c.accent }, { value: max - v || 0.0001, color: c.raised }]}
-        centerLabelComponent={() => <Text style={{ color: c.text, fontSize: size / 5, fontWeight: "700" }}>{Math.round((v / max) * 100)}%</Text>} />
+      <G.PieChart donut radius={size / 2} innerRadius={size / 2 - 12} innerCircleColor={c.solidSurface} data={[{ value: v, color: tone(node.string(def.color)) ?? c.accent }, { value: max - v || 0.0001, color: c.solidRaised }]}
+        centerLabelComponent={() => <Text style={{ color: c.text, fontSize: size / 5, fontWeight: theme.look.type.weight.num, fontFamily: theme.look.type.num, letterSpacing: theme.look.type.track("num", size / 5) }}>{Math.round((v / max) * 100)}%</Text>} />
       <Title small node={node} t={def.label} />
     </View>
   );

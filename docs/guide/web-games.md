@@ -81,4 +81,4 @@ await utopia.live.close();
 
 [Board](https://github.com/vaddisrinivas/utopia/tree/master/games/board) is an engine (ADR 0028) shipped the same way: `games/board/entry.json`, with its built single page in `games/board/files/` (`node games/board/build.mjs`, then `npx tsx scripts/game-pin.mts games/board`). Its `src/bridge.js` is the one file that talks to `utopia`, and it falls back to localStorage and BroadcastChannel when the page is opened on its own.
 
-**Real-browser check:** `npm run e2e:games` plays both games in Chromium, WebKit and Firefox against a build, a static server and a relay (the commands are at the top of `scripts/games-check.mts`). Screenshots at 375 and 1440 px go to `review/e2e-games/`.
+**Real-browser check:** `npx playwright test --project=games:chromium` (also `games:webkit`, `games:firefox`) plays both games against a build with the games catalog; the config starts the static server and the relay (the commands that build the catalog are at the top of `test/e2e/games.spec.ts`).

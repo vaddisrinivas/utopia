@@ -90,6 +90,16 @@ Keep your sync code somewhere safe. Without it, a restore brings back apps and d
    - **Merge:** keeps what you have and adds what the backup has. When both have changed the same thing, yours wins.
    - **Replace:** makes this device match the backup. Other apps here are removed. It asks "Yes, replace everything" first.
 
+### Go back to a time
+
+Under **Backup**, **Or go back to how everything was at a time** lists the times History can take you to (a backup you picked works the same way). Tap one and the app list shows, per app, what would change before anything is applied: list items brought back, taken away and changed, with their names. Tap an app to restore just it, or **Put it all back** for every app listed.
+
+- Nothing is lost: each app's current state goes to its History first ("Before a restore"), so one tap in History undoes it. The restore is an ordinary save, so it syncs to your other devices.
+- Open conflicts stay open: a restore never settles or drops one.
+- A snapshot is also kept before every data migration ("Before a data update").
+- Locked apps are left out of the preview: restore them from a whole backup.
+- History keeps the last 5 versions per app, so for older times use a dated backup.
+
 ### Is my backup good?
 
 Every backup to a folder or account is read back and opened right after it is written (a sealed one proves its key too, and each app is checked). Only then are older ones trimmed. If the check fails, Backup says so and the older backups stay. **Last verified backup {when} to {place}** shows the last one that passed. A file you export to this device can't be checked once it leaves, so it shows "Last backup".

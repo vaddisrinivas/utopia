@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Show as one app",
   "description": "Utopia opens straight into one app and wears its name, colour and icon; and apps of their own on your device's launcher.",
   "utopia": {
     "id": "sys-solo",
     "capabilities": ["apps", "os", "t", "solo", "solo.show", "solo.stop", "solo.child", "solo.add"],
-    "icon": "1️⃣",
+    "icon": "numeric-1-box-outline",
     "data": {
       "computed": {
         "/moreOn": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": [{}], "else": []}},
@@ -71,7 +72,7 @@
             "component": "Glyph",
             "size": 22,
             "color": "muted",
-            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "expand-less", "else": "expand-more"}}
+            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "chevron-up", "else": "chevron-down"}}
           },
           {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "morePanel", "component": "Column", "children": {"componentId": "moreBody", "path": "/moreOn"}},
@@ -105,7 +106,7 @@
           },
           {"id": "current", "component": "Column", "children": {"componentId": "currentRow", "path": "/$sys/solo/current"}},
           {"id": "currentRow", "component": "Row", "align": "center", "children": ["currentText", "stopBtn"]},
-          {"id": "currentText", "component": "Text", "weight": 1, "text": {"@call": "formatString", "args": {"value": "Showing as ${icon} ${name}"}}},
+          {"id": "currentText", "component": "Text", "weight": 1, "text": {"@call": "formatString", "args": {"value": "Showing as ${name}"}}},
           {"id": "stopBtn", "component": "Button", "child": "stopText", "action": {"event": {"name": "stop"}}},
           {"id": "stopText", "component": "Text", "text": "Stop"},
           {"id": "locked", "component": "Column", "children": {"componentId": "lockedText", "path": "/$sys/solo/locked"}},
@@ -133,7 +134,9 @@
             "child": "pickText",
             "action": {"event": {"name": "pick", "context": {"id": {"@path": "id"}}}}
           },
-          {"id": "pickText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "${icon} ${name}"}}},
+          {"id": "pickText", "component": "Row", "align": "center", "children": ["pickMark", "pickName"]},
+          {"id": "pickMark", "component": "Avatar", "icon": {"@path": "icon"}, "size": 28, "@accessibility": {"hidden": true}},
+          {"id": "pickName", "component": "Text", "text": {"@path": "name"}},
           {
             "id": "go",
             "component": "Button",
@@ -177,7 +180,7 @@
             }
           },
           {"id": "divider", "component": "Divider"},
-          {"id": "childHead", "component": "Text", "markdown": true, "text": "**Apps of their own**"},
+          {"id": "childHead", "component": "Text", "variant": "h3", "markdown": true, "text": "**Apps of their own**"},
           {
             "id": "childAbout",
             "component": "Text",
@@ -199,10 +202,10 @@
             "child": "cpickText",
             "action": {"event": {"name": "child", "context": {"id": {"@path": "id"}}}}
           },
-          {"id": "cpickText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "${mark} ${icon} ${name}"}}},
+          {"id": "cpickText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "${mark} ${name}"}}},
           {"id": "children", "component": "Column", "children": {"componentId": "childRow", "path": "/$sys/solo/children"}},
           {"id": "childRow", "component": "Row", "align": "center", "children": ["childName", "addBtn"]},
-          {"id": "childName", "component": "Text", "weight": 1, "text": {"@call": "formatString", "args": {"value": "${icon} ${name}"}}},
+          {"id": "childName", "component": "Text", "weight": 1, "text": {"@call": "formatString", "args": {"value": "${name}"}}},
           {
             "id": "addBtn",
             "component": "Button",

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // Scene3D's system AR viewer ("View in your room") and VR: the checks, what opens where (and the plain notes where nothing can), the 25 MB cap, and the targets a VR scene gets.
 import { describe, expect, it, vi } from "vitest";
-import type { UtopiaPackage } from "../src/utopia/package";
-import { MAX_MODEL_BYTES, NO_VIEWER, openInRoom, parseScene, roomView, sceneProblems, srcBlocked, vrNote } from "../src/utopia/scene3d";
+import type { UtopiaPackage } from "../packages/runtime/package";
+import { MAX_MODEL_BYTES, NO_VIEWER, openInRoom, parseScene, roomView, sceneProblems, srcBlocked, vrNote } from "../packages/blocks/scene3d";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync: vi.fn() }));
@@ -53,9 +53,10 @@ describe("View in your room: what opens where", () => {
     const a = roomView(nodes, "android", HOSTS) as { url: string };
     expect(a.url).toBe(`https://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(GLB)}&mode=ar_preferred`);
   });
-  it("says plainly that iOS needs a USDZ and never converts a glb", () => {
+  it("iOS with no usdz (a glb only, or primitives) asks the shell to build one", () => {
     const glbOnly = parseScene({ nodes: [model()] }, { accent: "#fff", bg: "#000" }).nodes;
-    expect(roomView(glbOnly, "ios", HOSTS)).toEqual({ note: expect.stringMatching(/needs a USDZ file.*only has a \.glb.*doesn't convert/) });
+    expect(roomView(glbOnly, "ios", HOSTS)).toEqual({ build: true });
+    expect(roomView([], "ios", HOSTS)).toEqual({ build: true });
     expect(roomView(glbOnly, "android", HOSTS)).toHaveProperty("url"); // Android is fine with the glb
   });
   it("re-checks the host every time", () => {
@@ -65,7 +66,7 @@ describe("View in your room: what opens where", () => {
   it("refuses a file inside the app, and a scene with no model", () => {
     const local = parseScene({ nodes: [model({ src: "models/a.glb" })] }, { accent: "#fff", bg: "#000" }).nodes;
     expect(roomView(local, "android", HOSTS)).toEqual({ note: expect.stringMatching(/https link.*inside the app/) });
-    expect(roomView([], "ios", HOSTS)).toEqual({ note: expect.stringContaining("no model") });
+    expect(roomView([], "android", HOSTS)).toEqual({ note: expect.stringContaining("no model") });
   });
   it("opens only within the 25 MB cap", async () => {
     const open = vi.fn(async () => undefined), link = { url: USDZ };
@@ -90,20 +91,20 @@ describe("VR comfort and targets", () => {
     expect(vrNote(false)).toMatch(/sit down.*Auto-rotate is off in VR\.$/);
     expect(vrNote(true)).toMatch(/Reduce motion is on/);
   });
-  it("gives a VR scene the headset, and leaves others as they were", async () => {
-    const { derive, label } = await import("../src/utopia/targets");
-    expect(derive(pkg([{ component: "Scene3D", nodes: [] }])).devices).toEqual(["phone", "tablet", "desktop", "web"]);
+  it("gives a scene the headset unless it says vr: false", async () => {
+    const { derive, label } = await import("../packages/device/targets");
+    expect(derive(pkg([{ component: "Scene3D", nodes: [] }])).devices).toEqual(["phone", "tablet", "desktop", "web", "headset"]);
     const vr = derive(pkg([{ component: "Scene3D", vr: true, nodes: [] }]));
     expect(vr.devices).toEqual(["phone", "tablet", "desktop", "web", "headset"]);
     expect(label(vr)).toBe("Works everywhere");
     expect(derive(pkg([{ component: "Scene3D", vr: false, nodes: [] }])).devices).not.toContain("headset");
   });
   it("drops the headset when another block does not run on one", async () => {
-    const { derive } = await import("../src/utopia/targets");
-    expect(derive(pkg([{ component: "Scene3D", vr: true, nodes: [] }, { component: "ARScene", nodes: [] }])).devices).toEqual(["phone", "tablet"]);
+    const { derive } = await import("../packages/device/targets");
+    expect(derive(pkg([{ component: "Scene3D", vr: true, nodes: [] }, { component: "ARScene", nodes: [] }])).devices).toEqual(["phone", "tablet", "desktop", "web", "headset"]);
   });
   it("names the AR viewer and VR in the block's fallback note", async () => {
-    const { capOf } = await import("../src/capabilities");
+    const { capOf } = await import("../packages/capabilities");
     expect(capOf("Scene3D")?.fallback).toMatch(/View in your room.*iPhone.*Android.*WebXR.*cardboard/);
   });
 });

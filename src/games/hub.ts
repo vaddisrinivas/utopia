@@ -1,25 +1,25 @@
 // The Games hub's logic (src/app/games.tsx): every game of every engine in games/catalog.ts, each game's best score and unfinished game
 // (read from its engine's save slot), the pins on the home screen, and opening a game in its engine.
 import { ENGINES, type CatalogGame, type Engine } from "../../games/catalog";
-import { read, write } from "../utopia/device";
+import { read, write } from "../../packages/device/device";
 import { gameId } from "./entry";
 import { backendFor } from "./store";
 
 export type Listed = CatalogGame & { engine: Engine; key: string };
-export const key = (engine: string, id: string) => `${engine}/${id}`;
+const key = (engine: string, id: string) => `${engine}/${id}`;
 /** Every game of every engine, by name. */
 export const listed = (engines: Engine[] = ENGINES): Listed[] =>
   engines.flatMap((e) => e.games.map((g) => ({ ...g, engine: e, key: key(e.id, g.id) }))).sort((a, b) => a.name.localeCompare(b.name));
 
 /** What an engine's save slot says about one game. The Board engine keeps `profile.per[game]` and one unfinished solo game (`solo.game.id`). */
 export type Progress = { best?: number; wins: number; games: number; unfinished: boolean };
-export function progress(slot: unknown, game: string): Progress {
+function progress(slot: unknown, game: string): Progress {
   const s = (slot ?? {}) as { profile?: { per?: Record<string, { best?: number; wins?: number; games?: number }> }; solo?: { game?: { id?: string } } };
   const p = s.profile?.per?.[game];
   return { best: p?.best, wins: p?.wins ?? 0, games: p?.games ?? 0, unfinished: s.solo?.game?.id === game };
 }
 /** An engine's save slot, as the hub may read it (the same hidden app the engine's own bridge writes). */
-export const slotOf = async (e: Engine): Promise<unknown> => backendFor(gameId(e.entry as Parameters<typeof gameId>[0])).load();
+const slotOf = async (e: Engine): Promise<unknown> => backendFor(gameId(e.entry as Parameters<typeof gameId>[0])).load();
 export const progressFor = async (list: Listed[]): Promise<Map<string, Progress>> => {
   const slots = new Map<string, unknown>();
   for (const e of new Set(list.map((g) => g.engine))) slots.set(e.id, await slotOf(e).catch(() => null));
@@ -28,7 +28,7 @@ export const progressFor = async (list: Listed[]): Promise<Map<string, Progress>
 
 // ---- pins: a pinned game shows on the home screen as its own icon
 const PINS = "utopia:pinned-games";
-export const pins = (): string[] => read<string[]>(PINS, []);
+const pins = (): string[] => read<string[]>(PINS, []);
 export const isPinned = (k: string) => pins().includes(k);
 export const togglePin = (k: string) => write(PINS, isPinned(k) ? pins().filter((x) => x !== k) : [k, ...pins()]);
 export const pinnedGames = (list: Listed[] = listed()) => pins().flatMap((k) => list.find((g) => g.key === k) ?? []);

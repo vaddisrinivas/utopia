@@ -35,4 +35,4 @@
 
 - New mechanics cost a mode (code review); new games in an existing mode cost only a file.
 - The engine is one sealed page like Board (`games/tap/index.html`, built by `games/tap/build.mjs`). Putting its games in the catalog beside the Board games is the catalog lane's step, with each game launchable alone as `?game=<id>`.
-- Checked by `npm run e2e:tap`: every game in 2D, 3D and AR (emulated with IWER), plus VR and Quick Look.
+- Checked by `npx playwright test --project=tap`: every game in 2D, 3D and AR (emulated with IWER), plus VR and Quick Look.

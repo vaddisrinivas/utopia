@@ -4,9 +4,11 @@ import { catalogV2, compile } from "../scripts/lib/catalog";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { check, lint, parsePackage, surfaces } from "../src/utopia/package";
-import { AppRuntime } from "../src/utopia/runtime";
+import { check, lint, parsePackage, surfaces } from "../packages/runtime/package";
+import { AppRuntime } from "../packages/runtime/runtime";
 import { fakeDevice } from "./fakeDevice";
+import { readdirSync, readFileSync } from "node:fs";
+import { schemaUrl } from "../src/brand";
 
 afterEach(cleanup);
 const v2 = new Map(catalogV2().map((p) => [p.utopia.id, p])), catalog = new Map([...v2].map(([id, p]) => [id, compile(p)])); // full files and presets, expanded; the files as written, and as the runtime holds them
@@ -56,4 +58,13 @@ describe.each(files.filter((f) => !only || only.some((o: string) => f.startsWith
     for (const w of warnings) (warned[w.includes(": ") ? w.slice(w.indexOf(": ") + 2) : w.replace(/ at \S+$/, "")] ??= []).push(`${file}: ${w}`);
   });
   it("renders every screen and survives every button", async () => expect(await smoke(parsePackage(v2.get(pkg.utopia.id)))).toBeGreaterThan(0), 60_000); // a flagship has a dozen screens: each press re-renders it in jsdom
+});
+
+describe("$schema", () => {
+  it("every app file names its spec major's schema at the one address (an editor completes from it; check() ignores it)", () => {
+    const bad = ["apps", "apps/system"].flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".utopia.json")).map((f) => [`${d}/${f}`, JSON.parse(readFileSync(`${d}/${f}`, "utf8"))]))
+      .filter(([, app]) => app.$schema !== schemaUrl(app.spec) || Object.keys(app)[0] !== "$schema").map(([f]) => f);
+    expect(bad).toEqual([]);
+    expect(check({ ...(v2.get("notes") as object), $schema: "https://example.com/x.json" })).toEqual(check(v2.get("notes")));
+  });
 });

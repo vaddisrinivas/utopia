@@ -2,7 +2,7 @@
 // too. Columns can be added, renamed, reordered, limited (WIP) and removed when `columns` is bound to data. Data rules live in utopia/board.ts.
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { addColumn, columnsFor, columnsOf, lay, moveCard, nudge, over, removeColumn, renameColumn, setWip, shiftColumn, type BoardRule, type Card, type Column, type Scope } from "../utopia/board";
+import { addColumn, columnsFor, columnsOf, lay, moveCard, nudge, over, removeColumn, renameColumn, setWip, shiftColumn, type BoardRule, type Card, type Column, type Scope } from "../../packages/blocks/board";
 import type { ComponentRenderer } from "./Surface";
 import { glyph } from "./kit";
 import { theme } from "./theme";
@@ -94,9 +94,9 @@ export const Board: ComponentRenderer = ({ def, node }) => {
         <Pressable role="button" aria-label={`Open ${String(k[titleKey] ?? "")}`} onPress={open} {...hold}><Text style={{ color: c.text, fontWeight: "600", fontSize: theme.size.md }}>{String(k[titleKey] ?? "")}</Text></Pressable>
         {pills.length ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>{pills.map((p, j) => <Pill key={j} text={p} />)}</View> : null}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {person ? <Text style={{ color: c.muted, fontSize: theme.size.sm }}>👤 {person}</Text> : null}
-          {due ? <Text style={{ color: late ? c.danger : c.muted, fontSize: theme.size.sm }}>📅 {shortDate(due)}</Text> : null}
-          {mine.length ? <Text style={{ color: done === mine.length ? c.good : c.muted, fontSize: theme.size.sm }}>☑ {done}/{mine.length}</Text> : null}
+          {person ? <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{glyph("account-outline", 14, c.muted)}<Text style={{ color: c.muted, fontSize: theme.size.sm }}>{person}</Text></View> : null}
+          {due ? <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{glyph("calendar-outline", 14, late ? c.danger : c.muted)}<Text style={{ color: late ? c.danger : c.muted, fontSize: theme.size.sm }}>{shortDate(due)}</Text></View> : null}
+          {mine.length ? <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{glyph("checkbox-marked-outline", 14, done === mine.length ? c.good : c.muted)}<Text style={{ color: done === mine.length ? c.good : c.muted, fontSize: theme.size.sm }}>{done}/{mine.length}</Text></View> : null}
           <View style={{ flex: 1 }} />
           {i > 0 ? <Tiny label={`Move ${String(k[titleKey] ?? "")} to ${cols[i - 1].name}`} icon="chevron-left" onPress={() => step(k, -1)} /> : null}
           {i < cols.length - 1 ? <Tiny label={`Move ${String(k[titleKey] ?? "")} to ${cols[i + 1].name}`} icon="chevron-right" onPress={() => step(k, 1)} /> : null}
@@ -115,8 +115,8 @@ export const Board: ComponentRenderer = ({ def, node }) => {
           <TextInput defaultValue={col.wip ? String(col.wip) : ""} inputMode="numeric" aria-label={tw("Work-in-progress limit")} placeholder="none" style={[input, { width: 56 }]}
             onSubmitEditing={(e) => putCols(setWip(allCols, col.name, e.nativeEvent.text ? Number(e.nativeEvent.text) : "", s.board))} />
           <View style={{ flex: 1 }} />
-          <Tiny label={tw("Move column left")} icon="arrow-back" onPress={() => putCols(shiftColumn(allCols, col.name, -1, s.board))} />
-          <Tiny label={tw("Move column right")} icon="arrow-forward" onPress={() => putCols(shiftColumn(allCols, col.name, 1, s.board))} />
+          <Tiny label={tw("Move column left")} icon="arrow-left" onPress={() => putCols(shiftColumn(allCols, col.name, -1, s.board))} />
+          <Tiny label={tw("Move column right")} icon="arrow-right" onPress={() => putCols(shiftColumn(allCols, col.name, 1, s.board))} />
           {n === 0 && cols.length > 1 ? <Tiny label={tw("Remove empty column")} icon="delete-outline" onPress={() => (putCols(removeColumn(allCols, cards, col.name, s)), setEditing(""))} /> : null}
           <Tiny label={tw("Done editing column")} icon="check" onPress={() => setEditing("")} />
         </View>
@@ -125,8 +125,8 @@ export const Board: ComponentRenderer = ({ def, node }) => {
     return (
       <Pressable role={editable ? "button" : undefined} disabled={!editable} aria-label={editable ? tw("Edit column {name}", { name: col.name }) : undefined} onPress={() => setEditing(col.name)} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         <Text role="heading" style={{ color: c.text, fontWeight: "700", fontSize: theme.size.md, flex: 1 }}>{col.name}</Text>
-        <Text style={{ color: full ? c.danger : c.muted, fontWeight: full ? "700" : "400", fontSize: theme.size.sm }}>{full ? "⚠️ " : ""}{n}{wip}</Text>
-        {editable ? glyph("more-horiz", 18, c.muted) : null}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{full ? glyph("alert-outline", 14, c.danger) : null}<Text style={{ color: full ? c.danger : c.muted, fontWeight: full ? "700" : "400", fontSize: theme.size.sm }}>{n}{wip}</Text></View>
+        {editable ? glyph("dots-horizontal", 18, c.muted) : null}
       </Pressable>
     );
   };

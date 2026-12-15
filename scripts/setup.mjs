@@ -18,4 +18,7 @@ if (!sh("npm", ["ci"])) fix("npm ci failed. Read the first error above; delete n
 if (!sh("npm", ["run", "-s", "tools:dev"])) fix("could not lay the tools branch over the checkout (git archive of origin/tools).");
 for (const f of ["packages/tools/package.json", "scripts/build-tools.mts"]) if (!existsSync(f)) fix(`${f} is missing after the tools overlay: the tools branch looks incomplete.`);
 console.log("✓ tools laid over the checkout (packages, scripts, test from origin/tools; git ignores them)");
+if (!sh("npm", ["run", "-s", "games"])) fix("could not build the games (npm run games): see the error above.");
+console.log("✓ games built (games/*/index.html are build output, not tracked)");
+if (!sh("npx", ["tsx", "scripts/publish.mts", "--kind", "games", "public/catalog-games"])) fix("could not publish the games catalog for the dev server (public/catalog-games): see the error above.");
 console.log("\nReady. Next: npm run typecheck · npm test · npm run test:changed · npm run web");

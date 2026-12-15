@@ -1,15 +1,18 @@
 // Games on this device (docs/decisions/0026-sealed-web-games.md): the pinned files (kept in the device's big-key storage, never in synced app data), what the person agreed to,
 // and one backend per game that gives its bridge saves, scores and rooms through hidden apps, so sync, backup and conflict handling work unchanged.
 import { randomBytes } from "@noble/hashes/utils.js";
-import { b64, unb64 } from "../utopia/base64";
-import { defaultRelay } from "../utopia/bundle";
-import { library, read, whoAmI, write } from "../utopia/device";
-import { admit, type Signed } from "../utopia/sign";
-import { joinShare, shareText } from "../utopia/shared";
+import { b64, unb64 } from "../../packages/blocks/base64";
+import { defaultRelay } from "../../packages/device/bundle";
+import { library, read, whoAmI, write } from "../../packages/device/device";
+import { admit, type Signed } from "../../packages/sync/sign";
+import { append, type SessionEvent } from "../../packages/sync/session";
+import { joinShare, shareText } from "../../packages/sync/shared";
 import { ROOM_MAX, ROOM_PEOPLE, type Backend, type Json } from "./bridge";
 import { gameId, hex, MAX_BYTES, parseEntry, type GameEntry } from "./entry";
 import { allowOf, verifyFiles, type Needs } from "./sandbox";
 import type { UtopiaPackage } from "../../packages/spec/src/format";
+import { netFetch } from "../../packages/net/fetch";
+const fetch = netFetch("games");
 
 type Saved = { entry: GameEntry; files: Record<string, string>; reviewed: boolean; signer: string; at: number };
 const LIST = "utopia:games", FILES = (id: string) => `utopia:gamefiles:${id}`, OK = (id: string) => `utopia:gameok:${id}`, TAG = "utopia:gametag", MINE = (id: string) => `utopia:gamescores:${id}`;
@@ -174,7 +177,8 @@ export function backendFor(gameKey: string): Backend & { flush(): void } {
         await pulse(room, ROOM_PEOPLE, true);
         if (library.shareOf(room)!.role === "viewer") throw new Error("The host hasn't let you in yet");
         if (JSON.stringify(state).length > ROOM_MAX) throw new Error("That room state is over 64 KB");
-        library.save(room, { state });
+        const c = library.shareOf(room)!;
+        library.save(room, { state, log: append(((part(room).log ?? []) as unknown as SessionEvent[]), c.me, "set") as never }); // the room is a session: each change is an event in its one log
         await pulse(room, ROOM_PEOPLE, true);
       },
       async leave() { if (library.shareOf(room)) await library.leave(room); },

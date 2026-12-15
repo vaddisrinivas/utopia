@@ -3,17 +3,17 @@
 //   npx tsx scripts/docs-ref.mts --check  exit 1 if either is out of date (test/docs.test.ts runs the same check)
 // Runs in `npm run catalog`, so the web build never ships a stale reference. A new native op, component, op, permission, trigger,
 // connector, shared type or app-file field with no line in docs/reference-text.yaml makes this script throw: describe it there and run it again.
-import { TYPE_DOC } from "../src/utopia/typefns";
+import { TYPE_DOC } from "../packages/runtime/typefns";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
 import { fileURLToPath } from "node:url";
 import { BASIC_COMPONENT_TYPES } from "../src/a2ui/catalog";
 import { CONNECTORS } from "../packages/connectors/index";
-import { EVERY, FIELD_TYPES, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "../src/utopia/package";
-import { STARTERS } from "../src/utopia/starters";
-import { TYPES } from "../src/utopia/types";
-import type { Connector } from "../src/utopia/connector";
+import { EVERY, FIELD_TYPES, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "../packages/runtime/package";
+import { STARTERS } from "../packages/device/starters";
+import { TYPES } from "../packages/blocks/types";
+import type { Connector } from "../packages/runtime/connector";
 import { LANGUAGE } from "./language.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -145,7 +145,7 @@ ${e("an action: set a value, then buzz", { preset: demo.utopia.actions.preset })
 
 ## The action registry
 
-An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the \`/$event/<name>\` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: \`src/utopia/registry.ts\` (\`actions()\`, \`findAction()\`, \`validate()\`) over \`callable()\` in \`src/utopia/runlink.ts\`.
+An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the \`/$event/<name>\` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: \`packages/runtime/registry.ts\` (\`actions()\`, \`findAction()\`, \`validate()\`) over \`callable()\` in \`packages/runtime/runlink.ts\`.
 
 Natives that need the screen, so an action using one is not callable: ${SCREEN.map(code).join(", ")}.
 

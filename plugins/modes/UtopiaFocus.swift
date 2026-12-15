@@ -1,6 +1,6 @@
 // A Focus filter for Utopia's modes (docs/guide/modes.md): Settings → Focus → a Focus → Add Filter → Utopia, then pick a mode. iOS runs
 // it when that Focus starts, with the mode, and when it ends, with none. It leaves that in the App Group and tells Utopia
-// (modules/utopia-modes → src/utopia/modes.ts fromFocus); if Utopia isn't running, it switches when Utopia next runs.
+// (modules/utopia-modes → packages/device/modes.ts fromFocus); if Utopia isn't running, it switches when Utopia next runs.
 // plugins/modes.js copies this file into the app target, next to the voice intents.
 import AppIntents
 import Foundation

@@ -57,14 +57,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🏋️ Lift Log" weight=1
+      Text#title text="# Lift Log" weight=1
       Button#b_share action=share{} variant="borderless" @accessibility={"label":"Share last workout"}
         Icon#b_share_i name="share"
       Button#b_new action=new_log{} variant="primary"
         Text#b_new_t text="+ Set"
     Gradient#hero colors=["#dc2626","#e11d48"]
       Row#hero_row align="center"
-        Ring#ring value=17 max=4 label="trained" size=104 color="#ffffff"
+        Ring#ring value=17 max=4 label="trained" size=104
         Column#hero_col weight=1
           Text#hero_k text="Training this week"
           Text#hero_v text="# 61,290 kg"
@@ -114,7 +114,7 @@ newer data kept: 2
           Text#routines_empty text="" variant="caption"
           Card#coach_card
             Column#coach_col
-              Text#coach_h text="### 🤖 Coach"
+              Text#coach_h text="### Coach"
               Button#coach_b action=coach{}
                 Text#coach_b_t text="Suggest my next session"
               Markdown#coach_out text="Rule: when every set and rep is hit, the target goes …#64a74c5b55

@@ -1,11 +1,11 @@
 // Spec → Utopia package compiler. A spec is a compact app idea (fields + seed rows); forge lays it out as plain A2UI with the Utopia catalog.
 // scripts/forge.mts runs it over specs/*.jsonl; guided generation (ai.ts) has a model fill a spec and forges it on the device.
-import { CATEGORIES, neededPerms, type Accepts, type UtopiaPackage } from "../../src/utopia/package";
-import { presetOf, type Preset } from "../../src/utopia/presets";
+import { CATEGORIES, neededPerms, type Accepts, type UtopiaPackage } from "../runtime/package";
+import { presetOf, type Preset } from "../runtime/presets";
 
 export type Field = { key: string; label: string; type: "text" | "longtext" | "number" | "choice" | "bool" | "date"; options?: string[]; min?: number; max?: number; unit?: string };
 /** `accepts`: which fields take a shared thing (see UtopiaMeta); without it forge picks them for a list or checklist, or a list with a link field. */
-export type Spec = { id: string; name: string; icon: string; color: string; category?: string; desc: string; item: string; items: string; fields: Field[]; seed: Record<string, unknown>[]; kind?: "list" | "counter" | "checklist" | "log"; tip?: string; accepts?: Accepts; /** other ways to use this app: each is the spec with these fields changed (an `id` is required), compiled to a preset (src/utopia/presets.ts), so a variant is never a second copy */ variants?: (Partial<Omit<Spec, "variants">> & { id: string })[] };
+export type Spec = { id: string; name: string; icon: string; color: string; category?: string; desc: string; item: string; items: string; fields: Field[]; seed: Record<string, unknown>[]; kind?: "list" | "counter" | "checklist" | "log"; tip?: string; accepts?: Accepts; /** other ways to use this app: each is the spec with these fields changed (an `id` is required), compiled to a preset (packages/runtime/presets.ts), so a variant is never a second copy */ variants?: (Partial<Omit<Spec, "variants">> & { id: string })[] };
 
 const CAT = "https://utopia.dev/catalog/v1";
 const P = (path: string) => ({ "@path": path });
@@ -89,7 +89,7 @@ export function forge(s: Spec, kit = false) {
     { id: "head", component: "Row", align: "center", children: ["title", "share", "add"] },
     { id: "share", component: "Button", variant: "borderless", child: "share_i", action: { event: { name: "share" } }, "@accessibility": { label: `Share ${s.items}` } },
     { id: "share_i", component: "Icon", name: "share" },
-    { ...txt("title", `# ${s.icon} ${s.name}`), weight: 1 },
+    { ...txt("title", `# ${s.name}`), weight: 1 },
     ...btn("add", `+ ${cap(s.item)}`, "new", undefined, "primary"),
     ...(s.tip ? [txt("tip", s.tip, "caption")] : []),
     { id: "stats", component: "Row", children: stats.map((x) => x.id) },
@@ -129,16 +129,16 @@ export function forge(s: Spec, kit = false) {
     { id: "root", component: "Column", children: ["title", ...(photo ? ["f_photo", "f_shot"] : []), ...(scan ? ["f_code", "f_scan", ...(edit ? ["f_look"] : [])] : []),
       ...s.fields.flatMap((f) => [`in_${f.key}`, ...(f === title && person ? ["f_contact", "f_who", ...(edit ? ["f_reach"] : [])] : []), ...(f === notes ? ["f_dict"] : [])]),
       ...(place ? ["f_place", "f_here", ...(edit ? ["f_map"] : [])] : []), ...(remind ? ["f_remind", ...(edit ? ["f_cal"] : [])] : []), "save", ...(edit ? ["del"] : []), "cancel"] },
-    ...(scan ? [txt("f_code", C("if", { condition: C("isEmpty", { value: P("/draft/code") }), then: "", else: fmt("🔳 ${/draft/code}") }), "caption"), ...btn("f_scan", "🔳 Scan barcode / QR", "scan"),
-      ...(edit ? btn("f_look", "🔎 Look up code", "look", { code: P("/draft/code") }) : [])] : []),
-    ...(person ? [txt("f_contact", C("if", { condition: C("isEmpty", { value: P("/draft/contact") }), then: "", else: fmt("👤 ${/draft/contact/phone} ${/draft/contact/email}") }), "caption"), ...btn("f_who", "👤 Pick from contacts", "who"),
-      ...(edit ? [{ id: "f_reach", component: "Row", children: ["f_call", "f_text"] }, ...btn("f_call", "📞 Call", "call", { phone: P("/draft/contact/phone") }), ...btn("f_text", "💬 Text", "text", { phone: P("/draft/contact/phone") })] : [])] : []),
-    ...(notes ? btn("f_dict", `🎙 Dictate ${notes.label.toLowerCase()}`, "dictate") : []),
-    ...(remind && edit ? btn("f_cal", "📅 Add to calendar", "calendar", { title: P(`/draft/${title.key}`), at: P(`/draft/${date!.key}`) }) : []),
-    ...(photo ? [{ id: "f_photo", component: "Image", variant: "mediumFeature", url: P("/draft/photo"), description: "Photo" }, ...btn("f_shot", "📷 Photo", "photo")] : []),
-    ...(place ? [txt("f_place", C("if", { condition: C("isEmpty", { value: P("/draft/place") }), then: "No place saved yet", else: fmt("📍 ${/draft/place/lat}, ${/draft/place/lng}") }), "caption"), ...btn("f_here", "📍 Use my location", "here"),
-      ...(edit ? btn("f_map", "🗺 Open in maps", "map", { lat: P("/draft/place/lat"), lng: P("/draft/place/lng") }) : [])] : []),
-    ...(remind ? [{ id: "f_remind", component: "CheckBox", label: `🔔 Remind me on the ${date!.label.toLowerCase()}`, value: P("/draft/remind") }] : []),
+    ...(scan ? [txt("f_code", C("if", { condition: C("isEmpty", { value: P("/draft/code") }), then: "", else: fmt("${/draft/code}") }), "caption"), ...btn("f_scan", "Scan barcode / QR", "scan"),
+      ...(edit ? btn("f_look", "Look up code", "look", { code: P("/draft/code") }) : [])] : []),
+    ...(person ? [txt("f_contact", C("if", { condition: C("isEmpty", { value: P("/draft/contact") }), then: "", else: fmt("${/draft/contact/phone} ${/draft/contact/email}") }), "caption"), ...btn("f_who", "Pick from contacts", "who"),
+      ...(edit ? [{ id: "f_reach", component: "Row", children: ["f_call", "f_text"] }, ...btn("f_call", "Call", "call", { phone: P("/draft/contact/phone") }), ...btn("f_text", "Text", "text", { phone: P("/draft/contact/phone") })] : [])] : []),
+    ...(notes ? btn("f_dict", `Dictate ${notes.label.toLowerCase()}`, "dictate") : []),
+    ...(remind && edit ? btn("f_cal", "Add to calendar", "calendar", { title: P(`/draft/${title.key}`), at: P(`/draft/${date!.key}`) }) : []),
+    ...(photo ? [{ id: "f_photo", component: "Image", variant: "mediumFeature", url: P("/draft/photo"), description: "Photo" }, ...btn("f_shot", "Photo", "photo")] : []),
+    ...(place ? [txt("f_place", C("if", { condition: C("isEmpty", { value: P("/draft/place") }), then: "No place saved yet", else: fmt("${/draft/place/lat}, ${/draft/place/lng}") }), "caption"), ...btn("f_here", "Use my location", "here"),
+      ...(edit ? btn("f_map", "Open in maps", "map", { lat: P("/draft/place/lat"), lng: P("/draft/place/lng") }) : [])] : []),
+    ...(remind ? [{ id: "f_remind", component: "CheckBox", label: `Remind me on the ${date!.label.toLowerCase()}`, value: P("/draft/remind") }] : []),
     txt("title", `## ${edit ? "Edit" : "New"} ${s.item}`),
     ...s.fields.map((f) => ({ ...input(f), ...ex(f), ...(f === title ? { "@checks": [{ condition: C("required", { value: P(`/draft/${f.key}`) }), message: `${f.label} is required` }] } : {}) })),
     ...btn("save", "Save", "save", undefined, "primary"),
@@ -156,12 +156,12 @@ export function forge(s: Spec, kit = false) {
         save: [{ if: C("isEmpty", { value: P(`/draft/${title.key}`) }), then: [{ toast: `${title.label} is required` }], else: [
           { if: C("isEmpty", { value: P("/ui/editing") }), then: [{ add: `/${s.items}`, top: true, item: fromDraft }], else: [{ patch: `/${s.items}`, id: P("/ui/editing"), with: fromDraft }] },
           ...(remind ? [{ if: C("and", { values: [P("/draft/remind"), C("gt", { a: C("daysBetween", { from: C("today"), to: P(`/draft/${date!.key}`) }), b: 0 })] }), then: [
-            { native: "notify", args: { title: fmt(`${s.icon} \${/draft/${title.key}}`), body: `${s.name} reminder`, at: P(`/draft/${date!.key}`) } }, { toast: "🔔 Reminder set" }] }] : []),
+            { native: "notify", args: { title: fmt(`${s.name}: \${/draft/${title.key}}`), body: `${s.name} reminder`, at: P(`/draft/${date!.key}`) } }, { toast: "Reminder set" }] }] : []),
           tap, ...done, { toast: `${cap(s.item)} saved` }] }],
         edit: [{ set: "/ui/editing", to: P("/$event/id") }, { set: "/draft", to: C("find", { list: P(`/${s.items}`), id: P("/$event/id") }) }, { go: "edit" }],
         remove: [{ remove: `/${s.items}`, id: P("/ui/editing") }, ...done, { toast: `${cap(s.item)} deleted` }],
         cancel: done,
-        share: [{ native: "share", args: C("concat", { values: [`${s.icon} ${s.name}\n• `, C("join", { list: C("pluck", { list: P("/view/list"), field: title.key }), sep: "\n• " })] }) }],
+        share: [{ native: "share", args: C("concat", { values: [`${s.name}\n• `, C("join", { list: C("pluck", { list: P("/view/list"), field: title.key }), sep: "\n• " })] }) }],
         ...(photo ? { photo: [{ native: "pickImage", args: { camera: true }, into: "/draft/photo" }] } : {}),
         ...(place ? {
           here: [{ native: "location", into: "/draft/place" }, tap],
@@ -178,7 +178,7 @@ export function forge(s: Spec, kit = false) {
           text: [{ if: C("isEmpty", { value: P("/$event/phone") }), then: [{ toast: "No phone number saved — pick from contacts" }], else: [{ native: "sms", args: { phone: P("/$event/phone"), text: "" } }] }],
         } : {}),
         ...(notes ? { dictate: [{ native: "dictate", into: "/ui/heard" }, { set: `/draft/${notes.key}`, to: C("concat", { values: [P(`/draft/${notes.key}`), C("if", { condition: C("isEmpty", { value: P(`/draft/${notes.key}`) }), then: "", else: " " }), P("/ui/heard")] }) }] } : {}),
-        ...(remind ? { calendar: [{ native: "addEvent", args: { title: fmt(`${s.icon} \${/$event/title}`), at: P("/$event/at") }, into: "/ui/added" }, { if: P("/ui/added"), then: [{ toast: "📅 Added to your calendar" }] }] } : {}),
+        ...(remind ? { calendar: [{ native: "addEvent", args: { title: fmt(`${s.name}: \${/$event/title}`), at: P("/$event/at") }, into: "/ui/added" }, { if: P("/ui/added"), then: [{ toast: "Added to your calendar" }] }] } : {}),
         new: [...(date ? [{ set: `/draft/${date.key}`, to: C("today") }] : []), { go: "add" }],
         ...(bool ? { toggle: [{ patch: `/${s.items}`, id: P("/$event/id"), with: { [bool.key]: C("not", { value: P("/$event/v") }) } }, tap] } : {}),
         ...(kind === "counter" && num ? { bump: [{ patch: `/${s.items}`, id: P("/$event/id"), with: { [num.key]: C("add", { a: P("/$event/v"), b: 1 }) } }, tap] } : {}),
@@ -225,13 +225,13 @@ export const SPEC_SCHEMA = {
 };
 
 export const SPEC_PROMPT = `Design a small personal tracking app as JSON. Keys:
-name: 1-3 words. icon: one emoji. color: hex like #3b9de0. category: one of ${CATEGORIES.join(", ")}. desc: one sentence.
+name: 1-3 words. icon: a Material Design Icons name (lowercase, hyphens). color: hex like #3b9de0. category: one of ${CATEGORIES.join(", ")}. desc: one sentence.
 item / items: what one entry is called, singular and plural, one lowercase word each (e.g. "drink" / "drinks").
 kind: list (things to keep), checklist (things to do; has a bool field), log (dated entries with a number), counter (tap +1 on a number).
 tip: one short hint shown on top.
 fields: 2-5 fields. The first is a text field naming the entry. key: lowercase word. type: text, longtext, number, choice, bool or date. options: the choices for a choice field, else []. unit: for a number (e.g. "km"), else "".
 seed: 3 example entries, each an array of strings in field order (dates as YYYY-MM-DD, bools as true/false, choices from options).
-Example: {"name":"Water","icon":"💧","color":"#3b9de0","category":"Health","desc":"Count glasses of water.","item":"drink","items":"drinks","kind":"counter","tip":"Tap +1 after each glass.","fields":[{"key":"name","label":"Drink","type":"text","options":[],"unit":""},{"key":"glasses","label":"Glasses","type":"number","options":[],"unit":"glasses"}],"seed":[["Morning water","3"],["Tea","2"],["After gym","1"]]}
+Example: {"name":"Water","icon":"water-outline","color":"#3b9de0","category":"Health","desc":"Count glasses of water.","item":"drink","items":"drinks","kind":"counter","tip":"Tap +1 after each glass.","fields":[{"key":"name","label":"Drink","type":"text","options":[],"unit":""},{"key":"glasses","label":"Glasses","type":"number","options":[],"unit":"glasses"}],"seed":[["Morning water","3"],["Tea","2"],["After gym","1"]]}
 Reply with the JSON only.`;
 
 const word = (s: string, or: string) => (String(s ?? "").toLowerCase().match(/[a-z][a-z0-9]*/g) ?? []).join("_").slice(0, 24) || or;
@@ -263,7 +263,7 @@ export function fromFilled(f: Filled, today = new Date().toISOString().slice(0, 
   if (["view", "ui", "draft"].includes(items) || items === item) items = `${item}_list`;
   const name = String(f.name || "My App").slice(0, 30);
   return {
-    id: `${word(name, "app").replace(/_/g, "-")}-${Math.random().toString(36).slice(2, 6)}`, name, icon: String(f.icon || "✨").slice(0, 4),
+    id: `${word(name, "app").replace(/_/g, "-")}-${Math.random().toString(36).slice(2, 6)}`, name, icon: String(f.icon || "creation").slice(0, 32),
     color: /^#[0-9a-f]{6}$/i.test(f.color) ? f.color : "#5b7cfa", category: (CATEGORIES as readonly string[]).includes(f.category) ? f.category : undefined,
     desc: String(f.desc || name), item, items, fields, seed, kind: ["list", "checklist", "log", "counter"].includes(f.kind) ? (f.kind as Spec["kind"]) : undefined, ...(f.tip ? { tip: String(f.tip) } : {}),
   };

@@ -5,9 +5,10 @@ import { join } from "node:path";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/curves/utils.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { can, Closed, joinShare, newShare, people, rotate, shareText, slice, syncShare, within, type Members, type Share, type Slice } from "../src/utopia/shared";
-import { moveCard } from "../src/utopia/board";
-import { seal, space } from "../src/utopia/sync";
+import { can, type Members } from "../packages/sync/session";
+import { Closed, joinShare, newShare, people, rotate, shareText, slice, syncShare, within, type Share, type Slice } from "../packages/sync/shared";
+import { moveCard } from "../packages/blocks/board";
+import { seal, space } from "../packages/sync/sync";
 
 const pkg = { name: "Groceries", utopia: { id: "groceries" } };
 const lib = (items: { id: string; t: string }[], extra = {}) => ({

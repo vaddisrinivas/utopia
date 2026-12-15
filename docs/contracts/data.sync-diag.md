@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.sync-diag` |
 | version | **1.0.0** |
-| owner | `src/utopia/syncStatus.ts` |
+| owner | `packages/sync/syncStatus.ts` |
 | carried by | utopia:syncDiag; Settings › Sync status and Diagnostics |
 | schema | [1.0.0](data.sync-diag/1.0.0.schema.json) · [latest](data.sync-diag/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.sync-diag/1.0.0.schema.json` |
 | goldens | `contracts/goldens/data.sync-diag/` |

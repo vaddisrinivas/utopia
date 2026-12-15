@@ -136,14 +136,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🌙 Wind-down" weight=1
+      Text#title text="# Wind-down" weight=1
       Button#b_share action=share{} variant="borderless" @accessibility={"label":"Share tonight"}
         Icon#b_share_i name="share"
       Button#b_step action=new_step{} variant="primary"
         Text#b_step_t text="+ Step"
     Gradient#hero colors=["#0e7490","#6366f1"]
       Row#hero_row align="center"
-        Ring#ring value=3 max=6 label="steps" size=110 color="#ffffff"
+        Ring#ring value=3 max=6 label="steps" size=110
         Column#hero_col weight=1
           Text#hk text="Tonight"
           Text#hv text="# 3 of 6 done"
@@ -163,7 +163,7 @@ newer data kept: 2
       Stat#st_min label="Min left" value=19
       Stat#st_avg label="Avg sleep (h)" value=7.6
       Stat#st_debt label="Debt (h)" value=6.5
-    Badge#status text="Full routine: +0.6 h of sleep" tone="good" icon="mdi:sleep"
+    Badge#status text="Full routine: +0.6 h of sleep" tone="good" icon="sleep"
     Text#sl_txt text="Sleep Log says last night was **7.75 h** (Good, score…#18288ac082 variant="caption"
     Row#steps_h align="center"
       Text#steps_t text="### Tonight's routine" weight=1
@@ -178,8 +178,8 @@ newer data kept: 2
             Text#step_n text="Dim the lights"
             Text#step_m text="2 min · Environment" variant="caption"
           Button#step_edit action=edit_step{"area":"Environment","id":"w1"} variant="borderless" @accessibility={"label":"Edit step"}
-            Icon#step_edit_i name="edit"
-        … 5 more rows #a5c3d29a06
+            Icon#step_edit_i name="pencil-outline"
+        … 5 more rows #e0f1ac4eca
     Text#steps_empty text="" variant="caption"
     Row#tools justify="spaceBetween"
       Button#t_ins action=go{"to":"insights"} weight=1
@@ -262,21 +262,21 @@ newer data kept: 2
     Row#head align="center"
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Text#b_back_t text="‹ Back"
-      Text#title text="# 💡 Insights" weight=1
-    Text#rt_h text="### 🌙 Does the routine work?"
+      Text#title text="# Insights" weight=1
+    Text#rt_h text="### Does the routine work?"
     Text#rt_t text="After a **full routine** you slept **8 h** (6 nights)…#df162138e5
     Card#fp_card
       Plot#fp variant="bar" title="Average hours slept after…" data=[{"label":"Full routine","value":8},{"label":"Partial …#33ffabbe21
     Text#sl_t text="Sleep Log says last night was **7.75 h** (Good, score…#18288ac082
-    Text#cons_h text="### 🕰️ Schedule consistency"
+    Text#cons_h text="### Schedule consistency"
     Row#cons
       Stat#st_bed label="Avg bedtime" value="23:30"
       Stat#st_wake label="Avg wake" value="07:06"
       Stat#st_mid label="Midpoint" value="03:18"
-    Badge#b_type text="🕊️ Intermediate (midpoint 2:30 to 4:30)" tone="accent" icon="mdi:weather-night"
-    Badge#b_steady text="Irregular schedule" tone="bad" icon="mdi:clock-outline"
+    Badge#b_type text="🕊️ Intermediate (midpoint 2:30 to 4:30)" tone="accent" icon="weather-night"
+    Badge#b_steady text="Irregular schedule" tone="bad" icon="clock-outline"
     Text#cons_t text="Bed **23:30**, wake **07:06**, sleep midpoint **03:18…#e6e52444f2
-    Text#fx_h text="### 🔎 What affects your sleep"
+    Text#fx_h text="### What affects your sleep"
     Card#fx_card
       Plot#fx variant="bar" title="Hours gained or lost on evenings with each tag" data=[{"label":"☕ Caffeine late","value":-0.4},{"label":"🍷 …#52562ed097
     Text#fx_caffeine text="☕ Caffeine late: **7.3 h** with vs 7.7 h without (-0.4 h)"
@@ -287,7 +287,7 @@ newer data kept: 2
     Text#fx_worst text="Biggest drag on your sleep: **😰 Stress** (-1.1 h). Tr…#5eaf68043b
     Card#sc_card
       Plot#sc variant="bar" title="Sleep score · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-    Text#ch_h text="### 🧠 Coaching"
+    Text#ch_h text="### Coaching"
     Text#tip_debt text="You are **6.5 h** short of your goal this week. Add *…#dcd0b9aeec
     Text#tip_steady text="Your bedtime moves **120 min**. Pick one time and sta…#3e7dddc844
     Button#b_coach action=coach{} variant="primary"
@@ -299,8 +299,8 @@ newer data kept: 2
     Row#head align="center"
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Text#b_back_t text="‹ Back"
-      Text#title text="# 🌬️ Breathe and sounds" weight=1
-    Text#br_h text="### 🌬️ Breathing exercise"
+      Text#title text="# Breathe and sounds" weight=1
+    Text#br_h text="### Breathing exercise"
     Text#br_sub text="Paced breathing slows your heart rate. Keep this scre…#94ab7e6434 variant="caption"
     ChoicePicker#br_pat label="Pattern" displayStyle="chips" variant="mutuallyExclusive" value=["478"] options=[{"label":"4-7-8","value":"478"},{"label":"Box 4-4-4",…#a0fa924344
     Slider#br_rounds label="Rounds" min=2 max=10 steps=8 value=4
@@ -315,7 +315,7 @@ newer data kept: 2
       Button#br_stop action=breathe_stop{} weight=1
         Text#br_stop_t text="Stop"
     Divider#divider
-    Text#sn_h text="### 🎧 Sleep sounds"
+    Text#sn_h text="### Sleep sounds"
     Text#sn_sub text="Your own file loops with the screen off and stops on the sleep timer." variant="caption"
     Text#sn_name text="No sound picked yet"
     Button#sn_pick action=pick_sound{}
@@ -342,8 +342,8 @@ newer data kept: 2
     Row#head align="center"
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Text#b_back_t text="‹ Back"
-      Text#title text="# 💤 Naps" weight=1
-    Text#np_h text="### ⏱️ Nap timer"
+      Text#title text="# Naps" weight=1
+    Text#np_h text="### Nap timer"
     Text#np_sub text="A short nap (10 to 30 min) refreshes you without wrec…#32066548d8 variant="caption"
     ChoicePicker#np_pick label="Length" displayStyle="chips" variant="mutuallyExclusive" value=["20"] options=[{"label":"10 min","value":"10"},{"label":"20 min","va…#47b8eb347a
     Countdown#np_cd label="No nap running" to="" action=nap_done{}

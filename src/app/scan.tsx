@@ -9,7 +9,7 @@ import { SysApp } from "../shell/sys";
 import { camera, lookAt } from "../shell/sys/scan";
 import { w } from "../shell/strings/localize";
 import { tell } from "../shell/undo";
-import { qrCollector } from "../utopia/qr";
+import { qrCollector } from "../../packages/blocks/qr";
 
 /** The camera bridge: only the frame and what it reads. The hint line and the ask for the camera are the `scan` system app drawn over it. */
 export default function Scan() {

@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Cart Pal",
  "description": "Store-first shopping list: pick where you're shopping, tick items into the cart, one-tap usuals, and meal ingredients straight onto the list.",
  "utopia": {
   "id": "cart-pal",
-  "icon": "🛒",
+  "icon": "cart-outline",
   "color": "#c2410c",
   "category": "Food",
   "permissions": {
@@ -4091,7 +4092,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🛒 Cart Pal",
+      "text": "# Cart Pal",
       "weight": 1
      },
      {
@@ -4227,7 +4228,7 @@
       },
       "size": 96,
       "label": "in the cart",
-      "color": "#c2410c"
+      "color": "danger"
      },
      {
       "id": "hero_col",
@@ -4364,7 +4365,7 @@
        }
       },
       "tone": "accent",
-      "icon": "mdi:store"
+      "icon": "store"
      },
      {
       "id": "yay",
@@ -4672,7 +4673,7 @@
      {
       "id": "b_restock_t",
       "component": "Text",
-      "text": "🔁 Restock my regulars (3+ times)"
+      "text": "Restock my regulars (3+ times)"
      },
      {
       "id": "usuals",
@@ -4857,7 +4858,7 @@
      {
       "id": "b_cookweek_t",
       "component": "Text",
-      "text": "🛒 Add the whole week's ingredients"
+      "text": "Add the whole week's ingredients"
      },
      {
       "id": "week",
@@ -5035,7 +5036,7 @@
      {
       "id": "mw_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "mw_ings",
@@ -5116,7 +5117,7 @@
      {
       "id": "ml_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "ml_ings",
@@ -5385,7 +5386,7 @@
      {
       "id": "r_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      }
     ]
    }
@@ -5490,7 +5491,7 @@
      {
       "id": "b_mic_i",
       "component": "Icon",
-      "name": "mic"
+      "name": "microphone-outline"
      },
      {
       "id": "b_scan",
@@ -5509,7 +5510,7 @@
      {
       "id": "b_scan_i",
       "component": "Icon",
-      "name": "qr-code-scanner"
+      "name": "qrcode-scan"
      },
      {
       "id": "guess",

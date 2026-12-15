@@ -1,11 +1,12 @@
 # catalog https://utopia.dev/catalog/v1: apps using each
 
-## components ×55
+## components ×57
 ARScene 1
 AppPreview 0
 AudioPlayer 0
 Avatar 503
 Badge 339
+BlockPage 0
 Board 4
 Button 1040
 Calendar 94
@@ -22,7 +23,7 @@ Divider 6
 Embed 2
 Game 0
 Glass 2
-Glyph 15
+Glyph 18
 Gradient 34
 Heatmap 264
 Icon 987
@@ -53,12 +54,13 @@ Tabs 39
 Text 1040
 TextField 1034
 Thumb3D 0
-TimeGrid 3
+TimeGrid 4
 VegaChart 3
 Video 1
+Widget 0
 NavBar 1 (not in the catalog: a block)
 
-## functions ×133
+## functions ×143
 add: number 110
 addDays: string 633
 addLink: string 1
@@ -69,6 +71,7 @@ and: boolean 777
 answered: number 0
 avg: number 652
 bankPresets: any 2
+barcode: string 0
 categorize: any 2
 concat: string 1018
 count: number 692
@@ -90,6 +93,7 @@ email: validationResult 5
 eq: boolean 256
 exclude: any 6
 fieldError: validationResult 6
+fileFormats: any 0
 filter: any 1030
 find: any 1015
 first: any 666
@@ -101,6 +105,8 @@ formatString: string 1038
 freeSlots: any 2
 fromDevice: any 1
 fromGoogle: any 1
+fsrs: any 0
+fsrsNext: any 0
 groupCount: any 277
 groupSum: any 402
 gt: boolean 642
@@ -113,6 +119,7 @@ inFolder: any 2
 isEmpty: boolean 1037
 isSet: boolean 0
 isValid: boolean 7
+itemHistory: any 0
 join: string 994
 length: number 1021
 linksTo: any 2
@@ -135,7 +142,7 @@ mul: number 41
 neq: boolean 13
 nextDate: string 3
 nextStart: string 1
-not: boolean 592
+not: boolean 591
 notifyRepeat: any 1
 now: string 31
 numeric: validationResult 15
@@ -143,6 +150,7 @@ occurrences: any 3
 openUrl: void (needs a tap) 0
 options: any 12
 or: boolean 32
+parseText: any 0
 payee: string 2
 percent: number 7
 phoneCheck: validationResult 0
@@ -155,6 +163,7 @@ pluck: any 997
 pluralize: string 0
 random: number 9
 range: any 3
+readFile: any 0
 readIcs: any 1
 recordErrors: any 0
 regex: validationResult 1
@@ -185,12 +194,15 @@ textSort: any 0
 toGoogle: any 1
 today: string 645
 transliterate: string 0
+tree: any 0
 unitConvert: number 0
 unitFormat: string 0
 upsert: any 4
 urlCheck: validationResult 0
+view: any 0
 weekday: string 0
 worthTrend: any 1
+writeFile: string 0
 writeIcs: string 2
 Who 1 (unknown)
 amt 1 (unknown)

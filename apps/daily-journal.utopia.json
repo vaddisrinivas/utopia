@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Daily Journal",
  "description": "A daily journal with prompts, mood, photos, place and weather, a calendar, streaks, reminders and locked entries.",
  "utopia": {
   "id": "daily-journal",
-  "icon": "🖋️",
+  "icon": "fountain-pen-tip",
   "color": "#6a994e",
   "category": "Health",
   "permissions": {
@@ -1322,7 +1323,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🖋️ Daily Journal",
+      "text": "# Daily Journal",
       "weight": 1
      },
      {
@@ -1364,7 +1365,7 @@
      {
       "id": "pr_h",
       "component": "Text",
-      "text": "### 💭 Prompt"
+      "text": "### Prompt"
      },
      {
       "id": "pr_text",
@@ -1783,7 +1784,7 @@
      {
       "id": "ago_h",
       "component": "Text",
-      "text": "### 🕰 On this day last year"
+      "text": "### On this day last year"
      },
      {
       "id": "ago_list",
@@ -1850,7 +1851,7 @@
      {
       "id": "mj_h",
       "component": "Text",
-      "text": "### 🙂 From Mood Journal"
+      "text": "### From Mood Journal"
      },
      {
       "id": "mj_text",
@@ -1893,7 +1894,7 @@
      {
       "id": "aw_h",
       "component": "Text",
-      "text": "### ✨ Your week"
+      "text": "### Your week"
      },
      {
       "id": "aw_text",
@@ -1948,7 +1949,7 @@
      {
       "id": "rm_h",
       "component": "Text",
-      "text": "### 🔔 Writing reminder"
+      "text": "### Writing reminder"
      },
      {
       "id": "rm_when",
@@ -2133,7 +2134,7 @@
      {
       "id": "ai_h",
       "component": "Text",
-      "text": "### ✨ Reflect"
+      "text": "### Reflect"
      },
      {
       "id": "ai_text",

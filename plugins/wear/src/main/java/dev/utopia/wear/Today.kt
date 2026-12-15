@@ -14,8 +14,8 @@ import android.widget.TextView
 import org.json.JSONObject
 
 /**
- * The glance list: today's items (tap to check one off), each pinned app's numbers and quick actions (log a dose, start a timer), and
- * Speak: "add milk to groceries" adds, anything else asks Utopia's assistant. Plain views on a round-safe column; the phone does the work.
+ * The glance list: today's items (tap to check one off), a row per pinned app that opens its glance (Glance.kt), a timer (rotary), an alarm, a workout,
+ * the now-playing remote, heart rate, the relay mailbox for a watch on its own network, and Speak: "add milk to groceries" adds, anything else asks Utopia's assistant. Plain views on a round-safe column; the phone does the work.
  */
 class Today : Activity() {
   private lateinit var list: LinearLayout
@@ -37,6 +37,7 @@ class Today : Activity() {
 
   override fun onPause() {
     super.onPause()
+    if (measuring) { measuring = false; Pad.stop(this) }
     Phone.shown = null
   }
 
@@ -60,20 +61,44 @@ class Today : Activity() {
     list.removeAllViews()
     list.addView(text("Today", 18f, bold = true))
     list.addView(button("🎤 Speak", 0xFF4F7CFF.toInt()) { speak() })
+    list.addView(button("🎮 Games") { startActivity(android.content.Intent(this, Games::class.java)) }) // one icon on the watch: Games and the controller open from here
+    list.addView(button("🕹 Controller") { startActivity(android.content.Intent(this, Controller::class.java)) })
     if (!g.has("at")) list.addView(text("Open Utopia on your phone to see your day here.", 13f, dim = true))
     else if (items.isEmpty()) list.addView(text("Nothing left for today", 13f, dim = true))
     for (i in items) list.addView(button("${i.optString("icon")} ${i.optString("text")}".trim()) {
       Phone.ask(this, JSONObject().put("do", "check").put("app", i.optString("app")).put("item", i.optString("key")))
     })
-    for (a in apps) {
-      list.addView(text("${a.optString("icon")} ${a.optString("name")}".trim(), 14f, bold = true).apply { setPadding(0, 18, 0, 0) })
-      val stats = a.optJSONArray("stats")
-      for (j in 0 until (stats?.length() ?: 0)) stats!!.getJSONObject(j).let { list.addView(text("${it.optString("value")} ${it.optString("label")}", 13f, dim = true)) }
-      val acts = a.optJSONArray("actions")
-      for (j in 0 until (acts?.length() ?: 0)) acts!!.getJSONObject(j).let { x ->
-        list.addView(button(x.optString("name")) { Phone.ask(this, JSONObject().put("do", "run").put("app", a.optString("id")).put("action", x.optString("id"))) })
-      }
-    }
+    for (a in apps) list.addView(button("${a.optString("icon")} ${a.optString("name")}".trim()) { // each app's glance: Glance.kt
+      startActivity(Intent(this, AppGlance::class.java).putExtra("app", a.optString("id")))
+    })
+    list.addView(button("⏱ Timer") { startActivity(Intent(this, TimerSet::class.java)) }) // the rotary bezel sets the minutes
+    list.addView(button("⏰ Alarm") { android.app.TimePickerDialog(this, { _, h, m -> Ops.alarm(this, h, m) }, 7, 0, true).show() })
+    list.addView(button("🏃 Workout") { startActivity(Intent(this, Workout::class.java)) })
+    list.addView(button("🎵 Now playing") { startActivity(Intent(this, Media::class.java)) })
+    list.addView(button(if (Mailbox.pairing(this) != null) "🌐 Own network: on" else "🌐 Use without phone") { own() })
+    list.addView(button(if (Pad.bpm > 0) "❤ ${Pad.bpm} bpm" else "❤ Heart rate") { pulse() })
+  }
+
+  /** Heart rate outside a live game: asks for the sensor permission once, then Pad measures and the button shows the reading; nothing leaves the watch. */
+  private var measuring = false
+  private fun pulse() {
+    if (measuring) { measuring = false; Pad.stop(this); return draw() } // the sensor runs only while this is on
+    if (checkSelfPermission(android.Manifest.permission.BODY_SENSORS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return requestPermissions(arrayOf(android.Manifest.permission.BODY_SENSORS), 2)
+    measuring = true
+    Pad.apply(this, true, true)
+    list.postDelayed({ draw() }, 4000)
+  }
+
+  override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
+    super.onRequestPermissionsResult(code, perms, results)
+    if (code == 2 && results.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) pulse()
+  }
+
+  /** A watch with its own network: pair once while the phone is near (Mailbox.kt); tapping again unpairs. */
+  private fun own() {
+    if (!Mailbox.able) { Phone.say(this, "Needs Wear OS 4 or newer"); return }
+    if (Mailbox.pairing(this) != null) { Mailbox.unpair(this); return draw() }
+    Phone.tell(this, Mailbox.request(this)); Phone.say(this, "Asking your phone")
   }
 
   private fun speak() = runCatching {

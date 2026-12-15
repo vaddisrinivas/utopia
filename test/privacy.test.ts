@@ -1,6 +1,6 @@
 // The Privacy view's data assembly (N15): one app's reads, its connector/MCP calls, the accounts it reached, and its live share.
 import { describe, expect, it } from "vitest";
-import { appPrivacy, type ConnCall } from "../src/utopia/connectors";
+import { appPrivacy, type ConnCall } from "../packages/runtime/connectors";
 
 const calls: ConnCall[] = [
   { app: "notes", account: "notion", op: "search", at: 3, ok: true },

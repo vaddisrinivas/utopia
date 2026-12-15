@@ -13,7 +13,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🧾 Clients & Jobs" weight=1
+      Text#title text="# Clients & Jobs" weight=1
       Button#add_c action=newClient{} variant="primary"
         Text#add_c_t text="+ Client"
     Text#tip text="Each job belongs to a client. A job moves quote → boo…#39e9d1c810 variant="caption"

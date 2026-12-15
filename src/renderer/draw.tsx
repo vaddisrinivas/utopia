@@ -6,9 +6,9 @@ import { SvgXml } from "react-native-svg";
 import type { Engine } from "../../packages/native/scene3dEngine";
 import type { RiveProps } from "../../packages/native/RivePlayer";
 import { skiaReady } from "../../packages/native/skiaReady";
-import { bindSvg, cleanSvg, drawBlocked, parseDraw, vegaSpec } from "../utopia/draw";
-import { parseScene, srcBlocked, type Scene, type Tokens } from "../utopia/scene3d";
-import { vegaSvg } from "../utopia/vega";
+import { bindSvg, cleanSvg, drawBlocked, parseDraw, vegaSpec } from "../../packages/blocks/draw";
+import { parseScene, srcBlocked, type Scene, type Tokens } from "../../packages/blocks/scene3d";
+import { vegaSvg } from "../../packages/blocks/vega";
 import { vegaTheme } from "./chartScale";
 import { Guard } from "./Guard";
 import { DrawScene, Scene3DBar } from "./scene3dBar";
@@ -127,7 +127,7 @@ export function SceneView({ scene, node, live, tap, fallback, onProblem }: { sce
         onPressIn={(e) => { moved.current = false; drag.current = at(e as Point) ?? null; }} onPressOut={() => { drag.current = null; }}
         onPress={(e) => { const p = at(e as Point), id = !moved.current && p ? engine.current?.pick(p[0], p[1]) : undefined; if (id) tap(id); }}>{view}</Pressable> : view}
       {problem ? <Note>{problem}</Note> : null}
-      <Scene3DBar scene={scene} still={still} hosts={hosts} engine={engine} onProblem={report} />
+      <Scene3DBar scene={scene} still={still} hosts={hosts} engine={engine} onProblem={report} onTap={tap} />
     </View>
   );
 }
@@ -135,7 +135,7 @@ export function SceneView({ scene, node, live, tap, fallback, onProblem }: { sce
 /** Scene3D (ADR 0023): `nodes` (box, sphere, plane, cylinder, text, extrude, model, group), `lights`, a `camera`, an `environment`; a node's `onTap` runs with its `id`. three.js on WebGPU loads on first use. */
 const Scene3D: ComponentRenderer = ({ def, node }) => {
   const hosts = useContext(KitHosts);
-  const key = JSON.stringify(node.resolve({ width: def.width, height: def.height, background: def.background, camera: def.camera, environment: def.environment, lights: def.lights, nodes: def.nodes, autoRotate: def.autoRotate, vr: def.vr, viewInRoom: def.viewInRoom })), scene = useMemo(() => parseScene(JSON.parse(key), tokens()), [key]);
+  const key = JSON.stringify(node.resolve({ width: def.width, height: def.height, background: def.background, camera: def.camera, environment: def.environment, lights: def.lights, nodes: def.nodes, autoRotate: def.autoRotate, vr: def.vr, viewInRoom: def.viewInRoom, planes: def.planes, gestures: def.gestures, images: def.images })), scene = useMemo(() => parseScene(JSON.parse(key), tokens()), [key]);
   const blocked = srcBlocked(scene.nodes, [], hosts), onTap = useMemo(() => taps(def.nodes), [def.nodes]);
   if (blocked.length) return <Note>{`Model blocked: ${new URL(blocked[0], "file:///").hostname || "that file"} isn't in this app's hosts`}</Note>;
   return <SceneView scene={scene} node={node} live={scene.camera.kind !== "fixed" || Object.keys(onTap).length > 0} tap={(id) => onTap[id] && node.dispatch(withCtx(onTap[id], { id }))} />;

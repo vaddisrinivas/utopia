@@ -1,0 +1,12 @@
+{
+ "id": "classic",
+ "name": "Classic",
+ "about": "Your apps' numbers, as Home always showed them.",
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Today"
+  }
+ ],
+ "fill": 8
+}

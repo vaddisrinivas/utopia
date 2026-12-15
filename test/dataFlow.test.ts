@@ -17,11 +17,11 @@ describe("what leaves the device (H083)", () => {
     const page = readFileSync("docs/guide/privacy.md", "utf8");
     for (const f of DATA_FLOWS) expect(page, f.feature).toContain(`| ${f.feature} |`);
   });
-  it("no other module in src/utopia that sends requests is missing from the table", () => {
+  it("no other module in packages/{runtime,sync,device,ai,blocks} that sends requests is missing from the table", () => {
     const known = new Set(DATA_FLOWS.map((f) => f.code.split("/").pop()));
     const skip = new Set(["package.ts", "prompt.ts", "skills.gen.ts", "richtext.ts", "calendar.ts", "clouds.ts", "bridge.ts", "googleNative.ts", "bundled.web.ts", "osModes.ts", "connectors.ts", "mirrors.ts", "text3d.ts"]); // text3d.ts: its calls are the connector row, and the one direct fetch downloads the model from the provider (no key, nothing sent); connectors.ts runs the connector row\'s calls; mirrors.ts only picks the origin of tool packs and the catalog
     const { readdirSync } = require("node:fs") as typeof import("node:fs");
-    const extra = readdirSync("src/utopia").filter((n) => n.endsWith(".ts") && !known.has(n) && !skip.has(n) && /\bfetch\(/.test(readFileSync(`src/utopia/${n}`, "utf8")));
+    const extra = ["runtime", "sync", "device", "ai", "blocks"].flatMap((d) => readdirSync(`packages/${d}`).filter((n) => n.endsWith(".ts") && !known.has(n) && !skip.has(n) && /\bfetch\(/.test(readFileSync(`packages/${d}/${n}`, "utf8"))));
     expect(extra).toEqual([]);
   });
 });

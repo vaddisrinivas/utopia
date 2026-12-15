@@ -1,13 +1,14 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Save to…",
   "description": "What another app shared with Utopia: pick which app keeps it.",
   "utopia": {
     "id": "sys-share",
-    "capabilities": ["share", "share.save"],
-    "icon": "📥",
+    "capabilities": ["share", "share.save", "nav.go"],
+    "icon": "inbox-arrow-down-outline",
     "data": {"computed": {"/shown": {"@call": "filter", "args": {"list": {"@path": "/$sys/share/targets"}, "search": {"@path": "/q"}}}}},
-    "actions": {"save": [{"op": "native", "name": "sys.share.save", "args": {"app": {"@path": "/$event/app"}, "key": {"@path": "/$event/key"}}}]}
+    "actions": {"home": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/"}}], "save": [{"op": "native", "name": "sys.share.save", "args": {"app": {"@path": "/$event/app"}, "key": {"@path": "/$event/key"}}}]}
   },
   "messages": [
     {
@@ -17,8 +18,16 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"q": ""},
         "components": [
-          {"id": "root", "component": "Column", "children": ["what", "note", "q", "rows", "none"]},
-          {"id": "what", "component": "Card", "child": "whatCol"},
+          {"id": "root", "component": "Column", "children": ["idle", "what", "note", "ask", "rows", "none"]},
+          {"id": "idle", "component": "Column", "children": {"componentId": "idleBox", "path": "/$sys/share/idle"}},
+          {"id": "idleBox", "component": "Column", "align": "center", "children": ["idleG", "idleT", "idleN", "idleGo"]},
+          {"id": "idleG", "component": "Glyph", "name": "inbox-arrow-down-outline", "size": 36, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "idleT", "component": "Text", "variant": "h3", "text": "Nothing to save yet"},
+          {"id": "idleN", "component": "Text", "variant": "caption", "text": {"@path": "note"}},
+          {"id": "idleGo", "component": "Button", "variant": "primary", "child": "idleGoT", "action": {"event": {"name": "home"}}},
+          {"id": "idleGoT", "component": "Text", "text": "Go home"},
+          {"id": "what", "component": "Column", "children": {"componentId": "whatCard", "path": "/$sys/share/has"}},
+          {"id": "whatCard", "component": "Card", "child": "whatCol"},
           {"id": "whatCol", "component": "Column", "children": ["name", "text", "url", "file"]},
           {"id": "name", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/share/what/name"}},
           {"id": "text", "component": "Text", "text": {"@path": "/$sys/share/what/text"}},
@@ -26,6 +35,7 @@
           {"id": "file", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/share/what/file"}},
           {"id": "note", "component": "Column", "children": {"componentId": "noteText", "path": "/$sys/share/note"}},
           {"id": "noteText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "ask", "component": "Column", "children": {"componentId": "q", "path": "/$sys/share/has"}},
           {
             "id": "q",
             "component": "TextField",
@@ -57,7 +67,7 @@
           {"id": "body", "component": "Column", "weight": 1, "children": ["title", "sub"]},
           {"id": "title", "component": "Text", "text": {"@path": "title"}},
           {"id": "sub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
-          {"id": "add", "component": "Glyph", "name": "add-circle-outline", "size": 24, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "add", "component": "Glyph", "name": "plus-circle-outline", "size": 24, "color": "accent", "@accessibility": {"hidden": true}},
           {"id": "none", "component": "Column", "children": {"componentId": "noneText", "path": "/$sys/share/none"}},
           {"id": "noneText", "component": "Text", "variant": "caption", "text": "No app has a list to keep this in yet."}
         ]

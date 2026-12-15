@@ -42,9 +42,9 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="## ⛽ Fuel Log" weight=1
+      Text#title text="## Fuel Log" weight=1
       Button#garage variant="borderless" action=go{"to":"garage"} @accessibility={"label":"Garage and units"}
-        Icon#garage_i name="settings"
+        Icon#garage_i name="cog-outline"
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share fuel summary"}
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"
@@ -86,8 +86,8 @@ newer data kept: 2
                   Text#f_litres text="12 L · 19.32"
                   Text#f_eco text="7.06 L/100km" variant="caption"
                 Button#f_edit variant="borderless" action=edit{"id":"f5"} @accessibility={"label":"Edit fill-up"}
-                  Icon#f_edit_i name="edit"
-              … 3 more rows #33524f579b
+                  Icon#f_edit_i name="pencil-outline"
+              … 3 more rows #8f20645f14
           Text#empty text="" variant="caption"
       tab 1:
         Column#t_svc
@@ -113,8 +113,8 @@ newer data kept: 2
                   Text#s_next text="Next:  65500 km" variant="caption"
                 Text#s_cost text="35"
                 Button#s_edit variant="borderless" action=sedit{"id":"sv2"} @accessibility={"label":"Edit service"}
-                  Icon#s_edit_i name="edit"
-              … 1 more rows #f050117bc9
+                  Icon#s_edit_i name="pencil-outline"
+              … 1 more rows #169e9b2cbc
           Text#sempty text="" variant="caption"
           Button#simport action=import_services{} variant="borderless"
             Text#simport_t text="Import services from Car Care"

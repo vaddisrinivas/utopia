@@ -1,8 +1,9 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Join the game",
   "description": "Why a live-game link could not be joined; the controller itself is a frame.",
-  "utopia": {"id": "sys-play", "capabilities": ["live.join"], "icon": "🎮"},
+  "utopia": {"id": "sys-play", "capabilities": ["live.join"], "icon": "gamepad-variant-outline"},
   "messages": [
     {
       "version": "1.0",

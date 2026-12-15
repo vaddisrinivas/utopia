@@ -1,6 +1,6 @@
 {
   "name": "Work",
-  "icon": "💼",
+  "icon": "briefcase-outline",
   "description": "Your day plan shows the calendar's events and the tasks due that day, and both focus timers add up your minutes.",
   "apps": ["project-task-board", "planner-event-calendar", "planner-day-blocks", "focus-pomo-rounds", "deep-focus"],
   "folder": "Work",

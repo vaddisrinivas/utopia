@@ -13,7 +13,7 @@ vi.mock("expo-local-authentication", () => ({
 
 const store = new Map<string, string>();
 globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } as Storage;
-const { canUseFace, hasCode, lockTo, lockedApp, pass, relock, repin, settingsOpen, showAll } = await import("../src/utopia/lock");
+const { canUseFace, hasCode, lockTo, lockedApp, pass, relock, repin, settingsOpen, showAll } = await import("../packages/device/lock");
 
 describe("one app only", () => {
   beforeEach(() => (store.clear(), relock(), vi.clearAllMocks(), (m.face = true), (m.pass = true), (m.os.OS = "ios")));

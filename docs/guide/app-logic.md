@@ -17,6 +17,17 @@ An app file can carry its own logic. Nothing here needs a new Utopia: it is all 
 
 Use it anywhere a value goes: `{"@call": "double", "args": {"x": {"@path": "/n"}}}`. A function can call others (8 deep at most). A name that is already a built-in is refused.
 
+## Built-in list functions
+
+Ready-made formulas that reshape a list, so no app needs code for them:
+
+- `parseText(text, fields)`: one typed line as the fields a list has. "dinner with Sam fri 7pm #home !2" gives a title, date, time, tags and priority, and "pay rent monthly" a repeat rule. Only the names in `fields` are filled, and a date goes to `due`, `date` or `when`, whichever the list has. Put it in an `add` step as the `item`.
+- `tree(list, parent, collapsed)`: rows in outline order with `depth`, `hasChildren` and `collapsed`, for subtasks, nested notes and categories. Indent a List row by `depth`; keep the collapsed ids in the app's data.
+- `view(list, view)`: a saved view run on a list. A view is a plain row in the app's data, such as `{"name": "Due today", "where": {"<=": [{"var": "due"}, {"var": "$today"}]}, "by": ["-priority"], "group": "list", "search": "", "limit": 20}`. `where` is [JSON Logic](https://jsonlogic.com) over the row (`$today` and `$now` are there too), `by` lists fields to sort on (a leading `-` means descending), and `group` adds `$group` and sorts by it first. Show the views in a ChoicePicker and run the chosen one; because views are data, they sync like any list.
+- `fsrs(card, rating)` and `fsrsNext(card)`: spaced repetition by FSRS, the memory model Anki uses. A card is a plain row; `fsrs` answers the fields to patch back after a review (`due`, `stability`, `difficulty`, `state`, `reps`, `lapses`, `last_review`), and `rating` is `again`, `hard`, `good`, `easy` or 1 to 4. A row with none of those fields is a new card. `fsrsNext` says when each answer would bring the card back, for the buttons. Show the cards whose `due` is not after now.
+- `itemHistory(list, id)`: one item's earlier versions from the app's History (the last 5 versions Utopia keeps before each change), newest first: `{at, why, item, changed}`, the first being the item now. `item` is a whole row, so restoring a version is a `patch` with it; `changed` names the fields that differ from the next newer one. The kept versions are mounted for the app only when it calls this function.
+- `barcode(kind, value)`: a barcode or QR code as SVG for the Svg component. See [Barcodes and QR codes](barcodes.md).
+
 ## Actions that call actions
 
 `{"call": "bump", "args": {"by": 2}}` runs another of the app's actions; it reads the arguments at `/$event/by`. Calls nest 8 deep.

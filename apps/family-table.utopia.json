@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Family Table",
  "description": "Shared groceries and a week of meals: who added what, who's cooking tonight, AI ingredients for any dish, list as share or QR.",
  "utopia": {
   "id": "family-table",
-  "icon": "🥘",
+  "icon": "pot-mix-outline",
   "color": "#16a34a",
   "category": "Food",
   "permissions": {
@@ -641,7 +642,7 @@
        }
       },
       "tone": "warn",
-      "icon": "mdi:cart"
+      "icon": "cart"
      },
      {
       "id": "h3b",
@@ -653,7 +654,7 @@
        }
       },
       "tone": "good",
-      "icon": "mdi:check"
+      "icon": "check"
      },
      {
       "id": "me",
@@ -822,8 +823,8 @@
      },
      {
       "id": "b_mic_t",
-      "component": "Text",
-      "text": "🎙️"
+      "component": "Glyph",
+      "name": "microphone-outline"
      },
      {
       "id": "list_h",

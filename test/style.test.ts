@@ -1,7 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { appFiles } from "../scripts/lib/catalog";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The style rules below are the classic look's (ADR 0061: a fresh install is Calm glass, whose own rules test/design-language.test.ts holds).
+vi.hoisted(() => { const kept: Record<string, string> = { "utopia:look": "classic" }; Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => void (kept[k] = v), removeItem: (k: string) => void delete kept[k] } }); });
 import { ACCENTS, DENSITIES, FONTS, contrast, densityStep, palettes, pick, pickAccent, pickDensity, pickFont, readable, resolveAccent, theme, variants } from "../src/renderer/theme";
 
 // The shell (screens, Settings sections and its kit) takes every colour, text size and corner radius from theme.ts,
@@ -21,7 +24,6 @@ const RULES: [what: string, re: RegExp][] = [
 /** Kept short on purpose: each entry is a file and the exact text allowed in it, with why. */
 const ALLOWED: [file: string, text: string][] = [
   ["src/app/index.tsx", "fontSize: 44"], // the home clock: the one size outside the five
-  ["src/renderer/ui.tsx", '"✨"'], // an app without an icon: emoji are app icons
 ];
 const scan = (list: string[], rules: typeof RULES) =>
   list.flatMap((f) =>
@@ -94,7 +96,7 @@ describe("palettes", () => {
   it("follows the saved choice, else the device, else dark", () => {
     expect([pick("light", "dark"), pick("dark", "light"), pick("system", "light"), pick(null, "light"), pick(null, null), pick("odd", undefined)]).toEqual(["light", "dark", "light", "light", "dark", "dark"]);
     expect(theme.mode).toBe("dark"); // here nothing is saved and the device doesn't say
-    expect(theme.color).toEqual(palettes.dark);
+    expect(theme.color).toMatchObject(palettes.dark); // the classic look keeps the palette and adds the colours looks have (edge, accentSoft, solid and bar colours)
   });
 
   it("gives the web manifest the fallback palette's colour (it can't know the choice; the page's theme-color then follows it)", () => {

@@ -1,15 +1,15 @@
 // Data migrations: an update that reshapes saved data says so with dataVersion, and its migrations run once per device, in order, all or nothing.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, initialData, KEYS, lint, ownData, type Op, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, initialData, KEYS, lint, ownData, type Op, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../src/utopia/device");
+const { library } = await import("../packages/device/device");
 
 const app = (dataVersion?: number, migrations?: Record<string, unknown>): UtopiaPackage => parsePackage({
   name: "Groceries", description: "What to buy",

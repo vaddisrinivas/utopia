@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-// T12 · Child apps on the device's own launcher (src/utopia/solo.ts + src/utopia/device.ts):
+// T12 · Child apps on the device's own launcher (packages/device/solo.ts + packages/device/device.ts):
 // the per-device pick of which apps show as their own, the per-app PWA manifest and Android/Mac specs, the ?solo=1 routing,
 // and what addToLauncher does on the web (installs the app as its own PWA) and hands back as steps elsewhere.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../src/utopia/package";
+import { parsePackage } from "../packages/runtime/package";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
@@ -12,8 +12,8 @@ vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
 
-const { library, addToLauncher } = await import("../src/utopia/device");
-const solo = await import("../src/utopia/solo");
+const { library, addToLauncher } = await import("../packages/device/device");
+const solo = await import("../packages/device/solo");
 const { androidShortcut, childLink, childManifest, childManifestUrl, childScope, childStart, children, childLive, isChild, macChild, openChild, setChild, soloApp, stopSolo, wantsSolo } = solo;
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

@@ -13,7 +13,7 @@ Utopia's phone build carries the TV, watch and car parts. This page says how to 
 | Wear OS watch | the Wear app (`wear` module), same app id and key as the phone app | Utopia on the paired Android phone, Wear OS 3 or newer |
 | Apple Watch | comes inside the iPhone app | Utopia on the paired iPhone, watchOS 10 or newer |
 | Android Auto | nothing: the phone app shows up in the car | Android Auto on the phone |
-| Apple TV | nothing yet: AirPlay a phone, iPad or Mac running Utopia with `?tv=1` | |
+| Apple TV | build it on a Mac: `npm run build:tv -- ios --build`, then run it from Xcode (ADR 0055); or AirPlay a phone, iPad or Mac running Utopia with `?tv=1` | |
 | Any browser, TV browser included | nothing: open the web address, add `?tv=1` on a TV | |
 
 ## Build the Android app once

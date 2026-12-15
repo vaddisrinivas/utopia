@@ -1,7 +1,7 @@
 // Drime (drime.cloud) as your folder: one folder named Utopia in your personal space, through Drime's documented API
-// (packages/drime/openapi.yaml) with plain fetch. Loaded only once Drime is in use (src/utopia/drime.ts), so it never
+// (packages/drime/openapi.yaml) with plain fetch. Loaded only once Drime is in use (packages/sync/drime.ts), so it never
 // weighs on start-up. Your own access token, kept by secrets.ts: never in a URL, the log, a snapshot or the folder.
-import type { Store } from "../../src/utopia/folder";
+import type { Store } from "../sync/folder";
 import { drime, DrimeError, type FileEntry } from "./client";
 
 const ME = 0; // the personal workspace

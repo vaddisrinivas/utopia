@@ -39,7 +39,7 @@ jobs:
       - run: git fetch --depth 1 origin tools && TOOLS_REF=FETCH_HEAD npm run tools:dev
       - name: Rebuild with a throwaway key and compare the family files with the published ones
         run: |
-          npx tsx -e 'import { keygen } from "./src/utopia/sign"; console.log(keygen().secret)' > "$RUNNER_TEMP/key"
+          npx tsx -e 'import { keygen } from "./packages/sync/sign"; console.log(keygen().secret)' > "$RUNNER_TEMP/key"
           UTOPIA_KEY="$RUNNER_TEMP/key" npx tsx scripts/build-tools.mts rebuilt
           git archive FETCH_HEAD dist | tar -x
           if diff <(cd rebuilt && find . -type f ! -name index.json | sort) <(cd dist && find . -type f ! -name index.json | sort); then echo "the tool pack rebuilds to the same family files"

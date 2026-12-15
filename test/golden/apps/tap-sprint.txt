@@ -18,7 +18,7 @@ newer data kept: 2
         Stat#hr_b label="Closest stop" value=0.18 caption="s off"
     Card#sp_card
       Column#sp_col
-        Text#sp_t text="### ⚡ 10-second sprint"
+        Text#sp_t text="### 10-second sprint"
         Countdown#sp_clock label="Last sprint ended" to="" action=timeup{}
         Row#sp_row align="center"
           Ring#sp_ring value=0 max=61 label="of record" size=84
@@ -26,12 +26,12 @@ newer data kept: 2
             Text#sp_taps text="## 0 taps"
             Text#sp_rate text="0 per second" variant="caption"
         Button#sp_big action=tap{} variant="primary" @accessibility={"label":"Tap"}
-          Text#sp_big_t text="### 👆 TAP TAP TAP"
+          Text#sp_big_t text="### TAP TAP TAP"
         Button#sp_go action=sprint{}
           Text#sp_go_t text="Start sprint"
     Card#st_card
       Column#st_col
-        Text#st_t text="### ⏱ Stop at exactly 5.00 s"
+        Text#st_t text="### Stop at exactly 5.00 s"
         Text#st_s text="No peeking at a clock: count it in your head." variant="caption"
         Row#st_row justify="spaceBetween"
           Button#st_start action=start2{}

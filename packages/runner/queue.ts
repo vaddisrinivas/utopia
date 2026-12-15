@@ -1,0 +1,90 @@
+// The runner's job queue (ADR 0046): jobs other devices sent (packages/sync/jobs.ts) wait here, saved in the runner's store, so a restart loses none.
+// claim → run (the action engine, caller `job`) → ack. A failure retries later with a backoff; after `max` tries it goes to the dead letter list,
+// which the runner's health shows and a person can retry. The same idempotencykey is one job: a second delivery runs nothing.
+import type { Json } from "../../src/a2ui/types";
+import type { State } from "../sync/devicekeys";
+import { receive, reply, type Envelope } from "../sync/jobs";
+import type { Mail } from "../blocks/live";
+import { history, runPipeline, type Step } from "./pipeline";
+import { retry } from "./trace";
+
+export type Status = "queued" | "running" | "done" | "dead";
+export type Item = { key: string; env: Envelope; status: Status; attempt: number; max: number; due: number; runId: string; error?: string; result?: Json; replied?: boolean };
+/** `resume`: this job ran before (cut off by a restart, or a failed try): continue its run from its saved steps (pipeline.ts `resume: runId`). */
+export type Exec = (job: { cap: string; args: Json; from: string }, ctx: { runId: string; resume: boolean }) => Promise<{ ok: boolean; text: string; value?: unknown }>;
+export type Opts = {
+  store: Pick<Storage, "getItem" | "setItem">; exec?: Exec; now?: () => number;
+  /** Tells the sender how it went (a sealed reply). Tried again on the next pass if it throws. */
+  reply?: (env: Envelope, result: Json) => Promise<void>;
+  /** Tries before dead letter (a job may ask for fewer or more, up to 10), and the waits between tries. */
+  max?: number; backoff?: number[]; waits?: number[];
+};
+const KEY = "utopia:jobs", KEEP = 200;
+
+export function makeQueue(o: Opts) {
+  const now = o.now ?? Date.now, backoff = o.backoff ?? [30_000, 120_000, 600_000], MAX = o.max ?? 4;
+  const items = (): Item[] => { try { return JSON.parse(o.store.getItem(KEY) ?? "[]"); } catch { return []; } };
+  const save = (all: Item[]) => o.store.setItem(KEY, JSON.stringify([...all.filter((i) => i.status !== "done"), ...all.filter((i) => i.status === "done").slice(-KEEP)]));
+  const put = (it: Item) => save([...items().filter((i) => i.key !== it.key), it]);
+  const exec: Exec = o.exec ?? (async (j) => (await import("../runtime/capabilities")).run({ cap: j.cap, args: j.args, caller: { kind: "job", id: j.from } }));
+
+  /** Takes a job in. A key seen before adds nothing (a done job's answer is sent again if the first reply didn't go). Returns whether it was new. */
+  function accept(env: Envelope): boolean {
+    if (items().some((i) => i.key === env.idempotencykey)) return false;
+    // TODO(ADR 0047, tokens lane): check the job's capability token here (packages/sync/tokens.ts) before it is queued; refuse one that doesn't cover env.data.cap.
+    put({ key: env.idempotencykey, env, status: "queued", attempt: 0, max: Math.min(10, env.maxattempts ?? MAX), due: 0, runId: `job-${env.idempotencykey}` });
+    return true;
+  }
+  const answer = async (it: Item) => {
+    if (it.replied || !o.reply) return;
+    try { await o.reply(it.env, (it.status === "done" ? { ok: true, text: "", value: it.result } : { ok: false, text: it.error ?? "failed" }) as Json); it.replied = true; put(it); } catch { /* the next pass tries again */ }
+  };
+
+  /** One pass: runs every job that is due (a `running` one left by a crash resumes), then answers finished ones whose reply is owed. */
+  async function drain(): Promise<void> {
+    for (const it of items().filter((i) => i.status === "queued" ? i.due <= now() : i.status === "running")) {
+      const crashed = it.status === "running", resume = crashed || it.attempt > 0, d = it.env.data as { cap: string; args: Json };
+      it.status = "running"; it.attempt += crashed ? 0 : 1; put(it); // claimed: saved before it runs
+      try {
+        const r = await retry(() => exec({ cap: d.cap, args: d.args, from: it.env.source }, { runId: it.runId, resume }), o.waits);
+        if (!r.ok) throw new Error(r.text || "the action failed");
+        Object.assign(it, { status: "done", result: (r.value ?? r.text) as Json, error: undefined });
+      } catch (e) {
+        const error = e instanceof Error ? e.message : String(e);
+        Object.assign(it, it.attempt >= it.max ? { status: "dead", error } : { status: "queued", error, due: now() + (backoff[Math.min(it.attempt, backoff.length) - 1] ?? 0) });
+      }
+      put(it);
+      if ((it.status as Status) !== "queued") await answer(it);
+    }
+    for (const it of items().filter((i) => i.status === "done" && !i.replied)) await answer(it);
+  }
+  const dead = () => items().filter((i) => i.status === "dead");
+  /** Puts a dead-lettered job back for a fresh set of tries. */
+  const retryDead = (key: string) => { const it = items().find((i) => i.key === key && i.status === "dead"); if (it) put({ ...it, status: "queued", attempt: 0, due: 0, replied: false }); return !!it; };
+  /** For the runner's health output: counts, and each dead job with why. */
+  const diag = () => ({ queued: items().filter((i) => i.status === "queued").length, running: items().filter((i) => i.status === "running").length, dead: dead().map((i) => ({ key: i.key, cap: (i.env.data as { cap: string }).cap, from: i.env.source, attempts: i.attempt, error: i.error })) });
+  return { accept, drain, dead, retryDead, diag, items };
+}
+
+/** An executor for jobs that name a pipeline: runs it under the job's run id, and picks it up from its saved steps when that run is already in the history (a crash mid-pipeline). */
+export const pipelineExec = (pipes: Record<string, Step<never, unknown>[]>, store: Opts["store"]): Exec => async (j, { runId, resume }) => {
+  const steps = pipes[j.cap];
+  if (!steps) return { ok: false, text: `No pipeline ${j.cap} here` };
+  return { ok: true, text: "", value: await runPipeline(j.cap, steps, j.args, { store, id: () => runId, resume: resume && history(store).some((r) => r.id === runId) ? runId : undefined }) };
+};
+
+/** The runner's job pass: fetch this device's mailbox, queue what is genuine, run what is due, send the answers back sealed. Refused letters go to `log`. */
+export function jobsPass(st: () => State | null, mail: () => Mail | null, store: Opts["store"], o: Omit<Opts, "store" | "reply"> & { log?: (l: string) => void } = {}) {
+  let after = 0;
+  const q = makeQueue({ ...o, store, reply: async (env, result) => { const s = st(), m = mail(); if (!s || !m) throw new Error("no device keys yet"); await reply(s, m, env, result); } });
+  const pass = async (now = Date.now()) => {
+    const s = st(), m = mail();
+    if (!s || !m) return;
+    const got = await receive(s, m, after, now);
+    after = got.after;
+    got.refused.forEach((r) => o.log?.(`[runner] refused a job from ${r}`));
+    got.jobs.filter((e) => e.type === "utopia.job.run").forEach((e) => q.accept(e));
+    await q.drain();
+  };
+  return { ...q, pass };
+}

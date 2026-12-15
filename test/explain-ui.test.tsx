@@ -3,8 +3,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import type { UtopiaPackage } from "../src/utopia/package";
-import { AppRuntime } from "../src/utopia/runtime";
+import type { UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 afterEach(() => (cleanup(), localStorage.clear()));
 const pkg = {

@@ -8,18 +8,18 @@ import { CONNECTORS } from "./fixtures/connectors";
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) } }));
 const secrets = vi.hoisted(() => new Map<string, string>());
 vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? secrets.set(n, v) : secrets.delete(n)) }));
-vi.mock("../src/utopia/drive", () => ({ googleAccess: async () => "g", forgetGoogle: () => undefined }));
+vi.mock("../packages/sync/drive", () => ({ googleAccess: async () => "g", forgetGoogle: () => undefined }));
 const mem = vi.hoisted(() => ({ data: new Map<string, unknown>(), notes: [] as { title: string; body: string }[], logs: [] as string[] }));
-vi.mock("../src/utopia/device", () => ({
+vi.mock("../packages/device/device", () => ({
   library: { get: () => null, all: () => [], data: (id: string) => mem.data.get(id), flows: () => true, note: (n: { title: string; body: string }) => void mem.notes.push(n), inbox: () => [], onSave: () => () => undefined, onSynced: () => () => undefined, save: (id: string, d: unknown) => void mem.data.set(id, d) },
   native: async () => undefined, power: async () => null, net: async () => ({ online: true, wifi: true }), onPower: () => () => undefined, onNet: () => () => undefined,
 }));
 vi.mock("../packages/runner/headless", () => ({ allowed: () => true, onRan: () => () => undefined, told: () => undefined, runHeadless: async () => ({ ok: true, text: "" }) }));
 // non-built-in services go through undici (a pinned socket): here it answers from the stubbed global fetch like the built-in ones
 vi.mock("undici", async (orig) => ({ ...(await orig<typeof import("undici")>()), fetch: (...a: Parameters<typeof fetch>) => globalThis.fetch(...a) }));
-vi.mock("../src/utopia/log", () => ({ log: (_a: string, _k: string, m: string) => void mem.logs.push(m) }));
+vi.mock("../packages/device/log", () => ({ log: (_a: string, _k: string, m: string) => void mem.logs.push(m) }));
 
-const { allowApp, callConnector, fwdRefusal, relayFor, setBuiltIns, setCred, setRelayOn } = await import("../src/utopia/connectors");
+const { allowApp, callConnector, fwdRefusal, relayFor, setBuiltIns, setCred, setRelayOn } = await import("../packages/runtime/connectors");
 const { checkWhens } = await import("../packages/runner/flows");
 const { drainHooks, hookAddress, hookSecret } = await import("../packages/runner/webhooks");
 const { signHook } = await import("../packages/runner/guard");

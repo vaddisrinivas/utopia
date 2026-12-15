@@ -18,11 +18,11 @@ newer data kept: 2
   Column#root
     Gradient#hero colors=["#0891b2","#22c55e"]
       Column#hero_col
-        Text#h1 text="## 📦 Home Stock"
+        Text#h1 text="## Home Stock"
         Row#h_row
-          Badge#hb1 text="8 things · 30 units" tone="accent" icon="mdi:package-variant"
-          Badge#hb2 text="0 expired" tone="good" icon="mdi:alert"
-          Badge#hb3 text="1 to buy" tone="warn" icon="mdi:cart"
+          Badge#hb1 text="8 things · 30 units" tone="accent" icon="package-variant"
+          Badge#hb2 text="0 expired" tone="good" icon="alert"
+          Badge#hb3 text="1 to buy" tone="warn" icon="cart"
     Text#soon_h text="### Use soon"
     Carousel#soon data=[] titleKey="name" captionKey="expires" imageKey="photo"
     Row#acts justify="spaceBetween"

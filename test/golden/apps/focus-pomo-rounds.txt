@@ -33,9 +33,9 @@ newer data kept: 2
   Column#root
     Gradient#hero colors=["#e11d48","#db2777"]
       Row#hero_row align="center"
-        Ring#ring value=0 max=8 label="rounds today" size=104 color="#ffffff"
+        Ring#ring value=0 max=8 label="rounds today" size=104
         Column#hero_txt weight=1
-          Text#h1 text="## 🍅 Pomo Rounds"
+          Text#h1 text="## Pomo Rounds"
           Text#h2 text="Ready when you are"
           Text#h3 text="📌 On: Write chapter"
     Countdown#cd label="No timer running" to="" action=timeup{}

@@ -1,0 +1,53 @@
+{
+ "kind": "widget",
+ "about": "Your courses.",
+ "widget": {
+  "id": "course-progress",
+  "title": "Courses",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "course-progress",
+    "paths": [
+     "/courses"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "l"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Courses",
+    "variant": "caption"
+   },
+   {
+    "id": "l",
+    "component": "List",
+    "children": {
+     "componentId": "r",
+     "path": "/course-progress/courses"
+    }
+   },
+   {
+    "id": "r",
+    "component": "Text",
+    "text": {
+     "@path": "course"
+    }
+   }
+  ]
+ }
+}

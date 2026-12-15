@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { lanUrl, isPrivate } from "../src/net/lan";
-import { decide, mayWork, preflight, reach, DEFAULT_POLICY } from "../src/net/policy";
-import { canceller, copy, httpSource, type Sink, type Source } from "../src/net/transfer";
+import { lanUrl, isPrivate } from "../packages/net/lan";
+import { decide, mayWork, preflight, reach, DEFAULT_POLICY } from "../packages/net/policy";
+import { canceller, copy, httpSource, type Sink, type Source } from "../packages/net/transfer";
 
 describe("transfer policy", () => {
   it("free on unmetered Wi-Fi, asks for big things on cellular, never when offline or roaming by default", () => {

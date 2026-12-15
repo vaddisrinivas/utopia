@@ -25,10 +25,11 @@ export function measure(files: string[], read: (f: string) => string) {
 
 if (process.argv[1]?.endsWith("size-code.mts")) {
   const files = execFileSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean);
-  const m = measure(files, (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } }), budget = JSON.parse(readFileSync("scripts/size-budget.json", "utf8")) as { baseline: number; shell?: number; maxJump: number };
+  const m = measure(files, (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } }), budget = JSON.parse(readFileSync("scripts/size-budget.json", "utf8")) as { baseline: number; src?: number; packages?: number; maxJump: number };
   for (const [a, n] of Object.entries(m.code).sort(([, x], [, y]) => y - x)) console.log(`${a.padEnd(14)} ${String(n).padStart(8)}`);
   console.log(`${"total".padEnd(14)} ${String(m.total).padStart(8)}  (baseline ${budget.baseline}, may grow ${budget.maxJump} before this fails)\n${"apps (data)".padEnd(14)} ${String(m.apps).padStart(8)}  (counted apart)\n${"tests".padEnd(14)} ${String(m.tests).padStart(8)}  (counted apart)`);
-  // The shell (ADR 0036) is src/: parser, renderer, bridges, capabilities. It should shrink as screens become apps; growing past its budget fails.
-  if (budget.shell && (m.code.src ?? 0) > budget.shell) { console.error(`::error::the shell (src/) is ${m.code.src} lines, over its budget of ${budget.shell}: is this a capability or bridge, not UI?`); process.exitCode = 1; }
+  // src/ is the core (ADR 0059: the renderer, A2UI, the routes, boot) and the shell around it (ADR 0036); packages/ is everything else that is code. Each has its own budget, about 3% over what it is:
+  // a feature that is a JSON app or a package should not show up in src/ at all, so growth there fails first.
+  for (const k of ["src", "packages"] as const) if (budget[k] && (m.code[k] ?? 0) > budget[k]!) { console.error(`::error::${k}/ is ${m.code[k]} lines, over its budget of ${budget[k]}${k === "src" ? ": core is frozen (docs/decisions/0059-core-freeze.md); is this a JSON app or a package instead?" : ": is that what this change should cost? If so, raise it in scripts/size-budget.json and say why."}`); process.exitCode = 1; }
   if (m.total > budget.baseline + budget.maxJump) { console.error(`::error::maintained code is ${m.total - budget.baseline} lines over the baseline (limit ${budget.maxJump}): is that what this change should cost? If so, raise "baseline" in scripts/size-budget.json and say why.`); process.exit(1); }
 }

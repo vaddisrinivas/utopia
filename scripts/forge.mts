@@ -3,10 +3,11 @@
 // --rebuild: re-forge existing apps after forge changes, but only those still exactly as forge made them (`--was` drops what the change added, to compare).
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { check, initialData, lint, type UtopiaPackage } from "../src/utopia/package";
+import { check, initialData, lint, type UtopiaPackage } from "../packages/runtime/package";
 import { forge, variantsOf, type Spec } from "../packages/forge/forge";
 import { forgePlay, playVariants, type PlaySpec } from "../packages/forge/play";
 import { v1to2, v2to1 } from "../packages/spec/src/v1to2";
+import { schemaUrl } from "../src/brand";
 
 
 /** --rebuild: give apps forged before a forge change what it now adds, without re-forging them (many were edited or improved since):
@@ -24,7 +25,7 @@ if (process.argv[1]?.endsWith("forge.mts") && process.argv.includes("--rebuild")
       if (u.widget === app.utopia.widget && u.shares === app.utopia.shares) { had++; continue; }
       const next = { ...app, utopia: u };
       if (check(next, false, true).length || lint(next).length > lint(app).length) { skipped++; console.error(`✗ ${spec.id}: ${[...check(next, false, true), ...lint(next)][0]}`); continue; }
-      writeFileSync(path, JSON.stringify(v1to2(next as never)));
+      writeFileSync(path, JSON.stringify({ $schema: schemaUrl(), ...v1to2(next as never) }));
       added++;
     }
   console.log(`added to ${added} apps · ${had} had them or lack the data · ${skipped} would break`);
@@ -49,7 +50,7 @@ if (process.argv[1]?.endsWith("forge.mts") && process.argv.includes("--rebuild")
         const pkg = "play" in spec ? forgePlay(spec as unknown as PlaySpec) : forge(spec, kit);
         const problems = [...check(pkg, false, true), ...lint(pkg as unknown as UtopiaPackage).filter((w) => /^(lists|accepts) /.test(w))]; // a seed that doesn't fit its own fields ("2026-12-010"), or an accepts naming a field it lacks, is the spec's bug
         if (problems.length) throw new Error(problems.slice(0, 3).join("; "));
-        writeFileSync(`apps/${spec.id}.utopia.json`, JSON.stringify(v1to2(pkg as never)));
+        writeFileSync(`apps/${spec.id}.utopia.json`, JSON.stringify({ $schema: schemaUrl(), ...v1to2(pkg as never) }));
         for (const [id, preset] of Object.entries("play" in spec ? playVariants(spec as unknown as PlaySpec) : variantsOf(spec, kit))) writeFileSync(`apps/presets/${id}.preset.json`, JSON.stringify(preset)); // its other ways, as presets of it
         ok++;
       } catch (e) {

@@ -1,11 +1,11 @@
-// Packs (src/utopia/pack.ts, src/shell/sys/discover.ts, scripts/packs.mts): the file format, packs.json at publish, and Get pack.
+// Packs (packages/device/pack.ts, src/shell/sys/discover.ts, scripts/packs.mts): the file format, packs.json at publish, and Get pack.
 import { catalogV2 } from "../scripts/lib/catalog";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
-import { catalogPacks, parsePack, type Pack } from "../src/utopia/pack";
+import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { catalogPacks, parsePack, type Pack } from "../packages/device/pack";
 // @ts-expect-error tsx-only script path
 import { writePacks } from "../scripts/packs.mts";
 
@@ -18,8 +18,8 @@ vi.doMock("../src/shell/incoming", () => ({ take: vi.fn() }));
 vi.doMock("../src/shell/sys/kit", () => ({ seeded: (a: unknown) => a, apps: () => [], tile: () => ({}) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../src/utopia/device");
-const { folders, newFolder } = await import("../src/utopia/home");
+const { library } = await import("../packages/device/device");
+const { folders, newFolder } = await import("../packages/device/home");
 const { getPack, packs, told } = await import("../src/shell/sys/discover");
 
 const catalog = new Map(catalogV2().map((p) => [p.utopia.id, p]));

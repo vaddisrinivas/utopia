@@ -1,0 +1,849 @@
+{
+ "accessibility": {
+  "actions": [
+   "set"
+  ],
+  "app": "accessibility",
+  "capabilities": [
+   "accessibility",
+   "settings.set",
+   "t"
+  ],
+  "keywords": [
+   "a11y",
+   "contrast",
+   "high",
+   "large",
+   "legible",
+   "motion",
+   "reduce",
+   "scale",
+   "size",
+   "text",
+   "vision"
+  ],
+  "title": "Accessibility"
+ },
+ "ai": {
+  "actions": [
+   "cloud",
+   "lean",
+   "more",
+   "save",
+   "use"
+  ],
+  "app": "ai",
+  "capabilities": [
+   "ai",
+   "ai.cloud",
+   "ai.lean",
+   "ai.save",
+   "ai.test",
+   "t"
+  ],
+  "keywords": [
+   "assistant",
+   "browser",
+   "chat",
+   "claude",
+   "gemini",
+   "intelligence",
+   "key",
+   "litellm",
+   "llm",
+   "lm",
+   "model",
+   "ollama",
+   "openai",
+   "openrouter",
+   "server",
+   "studio"
+  ],
+  "title": "AI"
+ },
+ "appearance": {
+  "actions": [
+   "install",
+   "remove",
+   "set"
+  ],
+  "app": "appearance",
+  "capabilities": [
+   "appearance",
+   "appearance.install",
+   "appearance.remove",
+   "settings.set",
+   "t"
+  ],
+  "keywords": [
+   "accent",
+   "color",
+   "colour",
+   "dark",
+   "density",
+   "display",
+   "font",
+   "light",
+   "mode",
+   "theme"
+  ],
+  "title": "Appearance"
+ },
+ "apps": {
+  "actions": [
+   "all",
+   "ask",
+   "cancel",
+   "confirm",
+   "open",
+   "toggle"
+  ],
+  "app": "applist",
+  "capabilities": [
+   "library",
+   "library.clear",
+   "library.removeMany",
+   "nav.go",
+   "t"
+  ],
+  "keywords": [
+   "catalog",
+   "clear",
+   "data",
+   "disk",
+   "installed",
+   "manage",
+   "memory",
+   "remove",
+   "repair",
+   "size",
+   "space",
+   "storage",
+   "uninstall",
+   "update",
+   "usage"
+  ],
+  "title": "Apps"
+ },
+ "backup": {
+  "actions": [
+   "app",
+   "connect",
+   "disconnect",
+   "drop",
+   "every",
+   "find",
+   "merge",
+   "moment",
+   "more",
+   "pick",
+   "putback",
+   "read",
+   "removed",
+   "replace",
+   "save",
+   "seal",
+   "sure",
+   "to",
+   "unsure"
+  ],
+  "app": "backup",
+  "capabilities": [
+   "backup",
+   "backup.app",
+   "backup.connect",
+   "backup.disconnect",
+   "backup.drop",
+   "backup.every",
+   "backup.find",
+   "backup.moment",
+   "backup.pick",
+   "backup.putback",
+   "backup.read",
+   "backup.removed",
+   "backup.restore",
+   "backup.save",
+   "backup.seal",
+   "backup.sure",
+   "backup.to",
+   "t"
+  ],
+  "keywords": [
+   "automatic",
+   "code",
+   "copy",
+   "daily",
+   "dropbox",
+   "encrypt",
+   "export",
+   "import",
+   "merge",
+   "onedrive",
+   "replace",
+   "restore",
+   "safety",
+   "seal",
+   "sync",
+   "weekly"
+  ],
+  "title": "Backup"
+ },
+ "connections": {
+  "actions": [
+   "add",
+   "allow",
+   "auth",
+   "cancel",
+   "connect",
+   "edit",
+   "help",
+   "more",
+   "off",
+   "open",
+   "preset",
+   "relay",
+   "reload",
+   "remove",
+   "save"
+  ],
+  "app": "connections",
+  "capabilities": [
+   "connections",
+   "connections.add",
+   "connections.allow",
+   "connections.cancel",
+   "connections.connect",
+   "connections.edit",
+   "connections.off",
+   "connections.open",
+   "connections.preset",
+   "connections.relay",
+   "connections.reload",
+   "connections.remove",
+   "connections.save",
+   "t"
+  ],
+  "keywords": [
+   "accounts",
+   "composio",
+   "connectors",
+   "in",
+   "integrations",
+   "link",
+   "mcp",
+   "nango",
+   "oauth",
+   "pipedream",
+   "relay",
+   "send",
+   "server",
+   "services",
+   "sign",
+   "tailnet",
+   "through"
+  ],
+  "title": "Connections"
+ },
+ "data": {
+  "actions": [
+   "open"
+  ],
+  "app": "data",
+  "capabilities": [
+   "data",
+   "nav.go",
+   "t"
+  ],
+  "keywords": [
+   "browse",
+   "database",
+   "manage",
+   "records",
+   "schedules",
+   "tables",
+   "workflows"
+  ],
+  "title": "Your data"
+ },
+ "design": {
+  "actions": [],
+  "app": null,
+  "capabilities": [],
+  "keywords": [
+   "accent",
+   "components",
+   "contrast",
+   "dark",
+   "elevation",
+   "guide",
+   "high",
+   "light",
+   "motion",
+   "spacing",
+   "style",
+   "themes",
+   "tokens",
+   "typography"
+  ],
+  "title": "Design"
+ },
+ "devices": {
+  "actions": [
+   "approve",
+   "enable",
+   "recover",
+   "recovery",
+   "refresh",
+   "remove"
+  ],
+  "app": "devices",
+  "capabilities": [
+   "devices",
+   "devices.approve",
+   "devices.asks",
+   "devices.enable",
+   "devices.recover",
+   "devices.recovery",
+   "devices.remove"
+  ],
+  "keywords": [
+   "approve",
+   "code",
+   "device",
+   "enrol",
+   "join",
+   "key",
+   "keys",
+   "lost",
+   "per-device",
+   "recovery",
+   "remove",
+   "security",
+   "stolen",
+   "sync"
+  ],
+  "title": "Devices"
+ },
+ "diagnostics": {
+  "actions": [
+   "auto",
+   "copy",
+   "forget",
+   "forgetAll",
+   "read",
+   "refresh",
+   "send"
+  ],
+  "app": "diagnostics",
+  "capabilities": [
+   "diagnostics",
+   "diagnostics.auto",
+   "diagnostics.copy",
+   "diagnostics.forget",
+   "diagnostics.forgetAll",
+   "diagnostics.read",
+   "diagnostics.refresh",
+   "diagnostics.send",
+   "t"
+  ],
+  "keywords": [
+   "about",
+   "automatically",
+   "crash",
+   "debug",
+   "errors",
+   "info",
+   "logs",
+   "reports",
+   "send",
+   "system",
+   "version"
+  ],
+  "title": "Diagnostics"
+ },
+ "features": {
+  "actions": [
+   "play",
+   "test"
+  ],
+  "app": "features",
+  "capabilities": [
+   "features",
+   "features.busy",
+   "features.play",
+   "features.test",
+   "os"
+  ],
+  "keywords": [
+   "arrive",
+   "background",
+   "bluetooth",
+   "camera",
+   "geofence",
+   "hardware",
+   "leave",
+   "nfc",
+   "notification",
+   "place",
+   "push",
+   "sensors",
+   "tag",
+   "test",
+   "try",
+   "widget"
+  ],
+  "title": "Phone features"
+ },
+ "help": {
+  "actions": [
+   "intro",
+   "open"
+  ],
+  "app": "help",
+  "capabilities": [
+   "help.intro",
+   "help.open",
+   "t"
+  ],
+  "keywords": [
+   "docs",
+   "documentation",
+   "getting",
+   "guide",
+   "how",
+   "intro",
+   "learn",
+   "manual",
+   "onboarding",
+   "reference",
+   "started",
+   "support",
+   "tour",
+   "welcome"
+  ],
+  "title": "Help"
+ },
+ "home": {
+  "actions": [
+   "big",
+   "color",
+   "cover",
+   "image",
+   "labels",
+   "noBg",
+   "noCover",
+   "size",
+   "style"
+  ],
+  "app": "home",
+  "capabilities": [],
+  "keywords": [
+   "background",
+   "covers",
+   "dock",
+   "folders",
+   "grid",
+   "labels",
+   "launcher",
+   "layout",
+   "start",
+   "wallpaper",
+   "widgets"
+  ],
+  "title": "Home screen"
+ },
+ "import": {
+  "actions": [
+   "another",
+   "app",
+   "append",
+   "list",
+   "pick",
+   "replace",
+   "reset",
+   "sure",
+   "unsure"
+  ],
+  "app": "import",
+  "capabilities": [
+   "apps",
+   "import",
+   "import.app",
+   "import.back",
+   "import.list",
+   "import.pick",
+   "import.reset",
+   "import.run",
+   "import.sure"
+  ],
+  "keywords": [
+   "bring",
+   "csv",
+   "in",
+   "keep",
+   "load",
+   "migrate",
+   "notion",
+   "spreadsheet",
+   "todoist"
+  ],
+  "title": "Import"
+ },
+ "language": {
+  "actions": [
+   "install",
+   "remove",
+   "set"
+  ],
+  "app": "language",
+  "capabilities": [
+   "language",
+   "language.install",
+   "language.remove",
+   "settings.set",
+   "t"
+  ],
+  "keywords": [
+   "idioma",
+   "locale",
+   "region",
+   "translation",
+   "words"
+  ],
+  "title": "Language"
+ },
+ "lock": {
+  "actions": [
+   "all",
+   "hello",
+   "lock",
+   "more",
+   "pick"
+  ],
+  "app": "lock",
+  "capabilities": [
+   "apps",
+   "lock",
+   "lock.lockTo",
+   "lock.passkey",
+   "lock.showAll",
+   "os",
+   "t"
+  ],
+  "keywords": [
+   "access",
+   "child",
+   "code",
+   "exit",
+   "focus",
+   "guided",
+   "hello",
+   "id",
+   "kiosk",
+   "lock",
+   "pin",
+   "single",
+   "touch",
+   "windows"
+  ],
+  "title": "One app only"
+ },
+ "modes": {
+  "actions": [],
+  "app": null,
+  "capabilities": [],
+  "keywords": [
+   "bedtime",
+   "bixby",
+   "bluetooth",
+   "car",
+   "disturb",
+   "dnd",
+   "do",
+   "drive",
+   "driving",
+   "focus",
+   "gym",
+   "headphones",
+   "mode",
+   "nfc",
+   "not",
+   "quiet",
+   "routine",
+   "samsung",
+   "sleep",
+   "wifi",
+   "work"
+  ],
+  "title": "Modes"
+ },
+ "privacy": {
+  "actions": [
+   "copyAudit",
+   "copyEgress",
+   "forgetAll",
+   "open",
+   "relock"
+  ],
+  "app": "privacy",
+  "capabilities": [
+   "nav.go",
+   "privacy",
+   "privacy.copyAudit",
+   "privacy.copyEgress",
+   "privacy.forgetAll",
+   "privacy.relock"
+  ],
+  "keywords": [
+   "access",
+   "again",
+   "allow",
+   "apps",
+   "call",
+   "dashboard",
+   "data",
+   "lock",
+   "locked",
+   "log",
+   "permissions",
+   "relock",
+   "revoke",
+   "shared",
+   "tracking"
+  ],
+  "title": "Privacy"
+ },
+ "quick": {
+  "actions": [],
+  "app": null,
+  "capabilities": [],
+  "keywords": [
+   "actions",
+   "bixby",
+   "buttons",
+   "launcher",
+   "notify",
+   "routines",
+   "run",
+   "shortcuts",
+   "siri",
+   "widget"
+  ],
+  "title": "Quick actions"
+ },
+ "shortcuts": {
+  "actions": [],
+  "app": "shortcuts",
+  "capabilities": [
+   "shortcuts"
+  ],
+  "keywords": [
+   "accessibility",
+   "bindings",
+   "hotkeys",
+   "keys"
+  ],
+  "title": "Keyboard shortcuts"
+ },
+ "solo": {
+  "actions": [
+   "add",
+   "child",
+   "more",
+   "pick",
+   "show",
+   "stop"
+  ],
+  "app": "solo",
+  "capabilities": [
+   "apps",
+   "os",
+   "solo",
+   "solo.add",
+   "solo.child",
+   "solo.show",
+   "solo.stop",
+   "t"
+  ],
+  "keywords": [
+   "apps",
+   "child",
+   "home",
+   "launcher",
+   "merge",
+   "of",
+   "own",
+   "screen",
+   "single",
+   "solo",
+   "standalone",
+   "their"
+  ],
+  "title": "Show as one app"
+ },
+ "sources": {
+  "actions": [
+   "save"
+  ],
+  "app": "sources",
+  "capabilities": [
+   "sources.save",
+   "t"
+  ],
+  "keywords": [
+   "catalog",
+   "feed",
+   "install",
+   "keys",
+   "publisher",
+   "registry",
+   "repository"
+  ],
+  "title": "App sources"
+ },
+ "storage": {
+  "actions": [
+   "choose",
+   "client",
+   "clientDrop",
+   "clientFile",
+   "connector",
+   "dav",
+   "drime",
+   "drive",
+   "folderSync",
+   "forget",
+   "gmore",
+   "googleSync",
+   "join",
+   "more",
+   "nearby",
+   "newCode",
+   "noop",
+   "pair",
+   "pairNearby",
+   "passkey",
+   "pickFolder",
+   "readable",
+   "relaySync",
+   "rmore",
+   "routes",
+   "scan",
+   "signIn",
+   "signOut",
+   "unlock",
+   "useCode"
+  ],
+  "app": "storage",
+  "capabilities": [
+   "storage",
+   "storage.client",
+   "storage.clientDrop",
+   "storage.clientFile",
+   "storage.connector",
+   "storage.dav",
+   "storage.device",
+   "storage.drime",
+   "storage.drive",
+   "storage.folderSync",
+   "storage.forget",
+   "storage.googleSync",
+   "storage.join",
+   "storage.nearby",
+   "storage.newCode",
+   "storage.pair",
+   "storage.pairNearby",
+   "storage.passkey",
+   "storage.pickFolder",
+   "storage.readable",
+   "storage.relaySync",
+   "storage.routes",
+   "storage.scan",
+   "storage.signIn",
+   "storage.signOut",
+   "storage.unlock",
+   "storage.useCode",
+   "t"
+  ],
+  "keywords": [
+   "account",
+   "browser",
+   "client",
+   "code",
+   "device",
+   "disk",
+   "drime",
+   "drive",
+   "folder",
+   "google",
+   "in",
+   "join",
+   "json",
+   "link",
+   "location",
+   "nostr",
+   "pair",
+   "passkey",
+   "relay",
+   "save",
+   "scan",
+   "shared",
+   "sign",
+   "space",
+   "storage",
+   "sync",
+   "webdav"
+  ],
+  "title": "Storage"
+ },
+ "sync": {
+  "actions": [
+   "check",
+   "conflicts",
+   "copy",
+   "now"
+  ],
+  "app": "sync",
+  "capabilities": [
+   "nav.go",
+   "sync",
+   "sync.check",
+   "sync.copy",
+   "sync.now"
+  ],
+  "keywords": [
+   "changes",
+   "conflict",
+   "conflicted",
+   "copy",
+   "diagnostics",
+   "error",
+   "last",
+   "offline",
+   "pending",
+   "reachable",
+   "relay",
+   "status",
+   "sync",
+   "uploaded",
+   "waiting"
+  ],
+  "title": "Sync"
+ },
+ "you": {
+  "actions": [],
+  "app": null,
+  "capabilities": [],
+  "keywords": [
+   "default",
+   "display",
+   "identity",
+   "me",
+   "name",
+   "profile",
+   "share",
+   "who"
+  ],
+  "title": "You"
+ }
+}

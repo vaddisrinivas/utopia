@@ -3,7 +3,7 @@
 One search over the data of every installed app, plus an offer of that data to the OS (iOS Core Spotlight,
 Android on-device app search). Only apps you allowed are read; nothing leaves the device.
 
-## The index — `src/utopia/search.ts`
+## The index — `packages/runtime/search.ts`
 
 An app's data is a `JsonObject`; its list items live in top-level arrays (the same lists the home screen reads,
 skipping ui state: `view`, `ui`, `draft`, `stats`, `$apps`, and any `$`-prefixed or shared-mount key).
@@ -13,7 +13,7 @@ skipping ui state: `view`, `ui`, `draft`, `stats`, `$apps`, and any `$`-prefixed
   - **Title**: a text-ish field (`title`/`name`/`text`/`note`/…), else the first non-date string, else the
     list's shared-type label or prettified key (number-only items keep their numbers as fields).
   - **Fields**: the item's other string/number fields, ordered by the list's shared-type / `lists` shape where
-    one is declared (N1, `src/utopia/types.ts`), each labelled by its field name made readable.
+    one is declared (N1, `packages/blocks/types.ts`), each labelled by its field name made readable.
   - **url**: `utopia://app/<id>?item=<itemId>` — the app's deep link with the item id.
   - **hay**: folded (case- and accent-blind) title + field text, for matching.
 - `buildIndex(apps?)` indexes every app you allowed (`library.granted`), in library order.
@@ -21,7 +21,7 @@ skipping ui state: `view`, `ui`, `draft`, `stats`, `$apps`, and any `$`-prefixed
 - `groupByApp(hits, apps)` groups hits under their app, apps in the order they first appear.
 
 The index is small (local list items only), so the screen rebuilds it per visit rather than maintaining a
-live index; home's existing `find()` (`src/utopia/home.ts`) stays the inline home-screen search.
+live index; home's existing `find()` (`packages/device/home.ts`) stays the inline home-screen search.
 
 ## The screen — `src/app/find.tsx`
 
@@ -29,7 +29,7 @@ A route (`/find`, auto-registered by expo-router) reached from the home header's
 (`src/app/index.tsx`). A debounced query, results grouped by app with the app's icon and a per-app count; a
 tap opens the item via its deep link (`/app/[id]` with an `item` param the app may use to focus the item).
 
-## Offering to the OS — `src/utopia/search.ts` (`osItems`) + `packages/native/osSearch.ts`
+## Offering to the OS — `packages/runtime/search.ts` (`osItems`) + `packages/native/osSearch.ts`
 
 - `osItems(index)` is a **pure** function → `OSItem[]` (`{ id, app, appName, title, subtitle, url, keywords }`),
   so the payload is unit-tested without any native module.

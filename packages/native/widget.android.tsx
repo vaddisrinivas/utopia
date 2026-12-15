@@ -5,9 +5,9 @@ import { Button, Column, Image, LinearProgressIndicator, Row, Spacer, Text } fro
 import { background, cornerRadius, fillMaxSize, fillMaxWidth, height, padding, weight } from "@expo/ui/jetpack-compose/modifiers";
 import { addUserInteractionListener, createWidget, type WidgetEnvironment } from "expo-widgets";
 import { AppState, Linking } from "react-native";
-import { library } from "../../src/utopia/device";
+import { library } from "../device/device";
 import { withPictures } from "./widgetPics";
-import { onHome, widgetSnapshot, type WidgetSnapshot } from "../../src/utopia/home";
+import { onHome, widgetSnapshot, type WidgetSnapshot } from "../device/home";
 import { palettes, theme } from "../../src/renderer/theme";
 import { link } from "../../src/brand";
 import { requireOptionalNativeModule } from "expo";

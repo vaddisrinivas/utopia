@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "v": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1
+    },
+    "app": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "editor",
+        "viewer",
+        "player",
+        "spectator",
+        "screen",
+        "controller"
+      ]
+    },
+    "transport": {
+      "type": "string",
+      "enum": [
+        "eventual",
+        "turn",
+        "realtime",
+        "nearby"
+      ]
+    },
+    "relay": {
+      "type": "string"
+    },
+    "from": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "exp": {
+      "type": "number"
+    },
+    "uses": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "sig": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "v",
+    "id",
+    "session",
+    "app",
+    "role",
+    "transport",
+    "from",
+    "exp",
+    "sig"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/session.invite/1.0.0.schema.json"
+}

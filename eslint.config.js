@@ -19,4 +19,10 @@ module.exports = defineConfig([
       'import/no-unresolved': ['error', { ignore: ['^@modelcontextprotocol/sdk/'] }], // the SDK maps subpaths with an exports wildcard the resolver can't read; tsc checks them
     },
   },
+  {
+    // ADR 0047: one wrapped fetch (packages/net/fetch.ts) logs and gates every request; `const fetch = netFetch("who")` in a file is that wrapper, not the global.
+    files: ['src/**/*.{ts,tsx}', 'packages/{native,runner,drime,runtime,sync,device,ai,blocks,capabilities,net}/**/*.{ts,tsx}'],
+    ignores: ['packages/net/fetch.ts', '**/*.test.*'],
+    rules: { 'no-restricted-globals': ['error', { name: 'fetch', message: 'Use netFetch from packages/net/fetch.ts (ADR 0047): it enforces host rules and writes the egress log.' }] },
+  },
 ]);

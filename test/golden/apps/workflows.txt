@@ -24,7 +24,7 @@ newer data kept: 2
   Column#root
     Gradient#hero colors=["#7c3aed","#db2777"]
       Row#hero_row align="center"
-        Ring#hero_ring value=0 max=1 label="on" size=84 color="#ffffff"
+        Ring#hero_ring value=0 max=1 label="on" size=84
         Column#hero_txt weight=1
           Text#h1 text="## Workflows"
           Text#h2 text="0 rules · 0 lists to connect. A change in one app, or…#46396e7bd2
@@ -68,7 +68,7 @@ newer data kept: 2
     Text#when_none text="No apps switched on yet — Settings → Your data." variant="caption"
     List#when
       rows /$apps/$targets ×0
-    Badge#when_on text="Nothing picked" tone="muted" icon="mdi:import"
+    Badge#when_on text="Nothing picked" tone="muted" icon="import"
     Text#changed_sub text="For changes: only this field, and only when it become…#69cadcb60e variant="caption"
     Row#changed_row
       TextField#c_field label="Field" variant="shortText" value="" weight=1 placeholder="done"
@@ -86,7 +86,7 @@ newer data kept: 2
     Text#watch_none text="Nothing to watch yet: an app's own connector that can…#9d2793a1b0 variant="caption"
     List#watch
       rows /$apps/$watches ×0
-    Badge#watch_on text="Nothing picked" tone="muted" icon="mdi:eye-outline"
+    Badge#watch_on text="Nothing picked" tone="muted" icon="eye-outline"
     Row#watch_row
       TextField#wa_k label="Its setting" variant="shortText" value="" weight=1 placeholder="database"
       TextField#wa_v label="Value" variant="shortText" value="" weight=2 placeholder="the database's id"
@@ -107,7 +107,7 @@ newer data kept: 2
     Text#run_sub text="Or run an action of an app you switched on:" variant="caption"
     List#run
       rows /$apps/$actions ×0
-    Badge#then_on text="Nothing picked" tone="muted" icon="mdi:export"
+    Badge#then_on text="Nothing picked" tone="muted" icon="export"
     Text#map_h text="### 3 · What to write"
     Text#map_sub text="Use {field} from the item, like {title} or {amount}. …#0cd540abd4 variant="caption"
     Row#m1
@@ -226,7 +226,7 @@ showYaml button={}
 {"@call":"if","args":{"condition":{"@path"…#3eb3e93198 → {}
 {"@call":"if","args":{"condition":{"@path"…#d56a2f3b16 → "Says “”"
 {"@call":"if","args":{"condition":{"@path"…#e4fbcf4a8e → ""
-{"@call":"if","args":{"condition":{"@path"…#fd111ff0d3 → "mdi:pause-circle-outline"
+{"@call":"if","args":{"condition":{"@path"…#cd3ad2dd86 → "pause-circle-outline"
 {"@call":"isEmpty","args":{"value":{"@path…#1acbe1e3a3 → true
 {"@call":"length","args":{"value":{"@path"…#f078a58745 → 0
 {"@call":"length","args":{"value":{"@path":"/flows"}}} → 0

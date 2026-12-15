@@ -21,8 +21,8 @@ newer data kept: 2
         Text#h1 text="## Family Table"
         Text#h2 text="🍽️ Tonight: **Roast chicken** · Mum cooks"
         Row#h3
-          Badge#h3a text="5 to buy" tone="warn" icon="mdi:cart"
-          Badge#h3b text="2 in basket" tone="good" icon="mdi:check"
+          Badge#h3a text="5 to buy" tone="warn" icon="cart"
+          Badge#h3b text="2 in basket" tone="good" icon="check"
     List#me direction="horizontal"
       rows /members ×4
         Button#me_b action=pickWho{"name":"Mia"} variant="borderless" @accessibility={"label":"Pick person"}
@@ -38,7 +38,7 @@ newer data kept: 2
       Button#b_add action=add{} variant="primary"
         Text#b_add_t text="Add"
       Button#b_mic action=dictate{} variant="borderless" @accessibility={"label":"Say an item"}
-        Text#b_mic_t text="🎙️"
+        Glyph#b_mic_t name="microphone-outline"
     Text#list_h text="### Shopping list"
     List#list item={"view":"it"} tap=false
       rows /items ×7

@@ -1,6 +1,6 @@
 import { Directory, File } from "expo-file-system";
-import { drimeOn, forgetDrime, openDrime } from "../../src/utopia/drime";
-import { openDav, type Store } from "../../src/utopia/folder";
+import { drimeOn, forgetDrime, openDrime } from "../sync/drime";
+import { openDav, type Store } from "../sync/folder";
 import { secret, setSecret } from "./secrets";
 
 /** Phones: a folder picked with the system picker (Files on iOS — iCloud, Drive, OneDrive, Dropbox — or any folder on Android), WebDAV, or Drime (drime.ts). */

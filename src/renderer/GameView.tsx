@@ -1,14 +1,14 @@
-// The Game component's screen half (loaded on first use with Skia and planck: game.tsx). The engine is src/utopia/game.ts; this file only feeds it input, runs its fixed-step loop
+// The Game component's screen half (loaded on first use with Skia and planck: game.tsx). The engine is packages/blocks/game.ts; this file only feeds it input, runs its fixed-step loop
 // while the screen shows, and draws each Frame with Skia. A 3D renderer plugs in the same way: read `Game.frame()` (utopia/gameDef.ts Frame) and draw it.
 import { Canvas, Fill, Group, ImageSVG, Skia } from "@shopify/react-native-skia";
 import { createAudioPlayer } from "expo-audio";
 import { Accelerometer } from "expo-sensors";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
-import { cleanSvg } from "../utopia/draw";
-import { isWeb } from "../utopia/platform";
-import { Game, type GameEvent } from "../utopia/game";
-import { frameCmds, gesture, toneUri, type GameDef } from "../utopia/gameDef";
+import { cleanSvg } from "../../packages/blocks/draw";
+import { isWeb } from "../../packages/device/platform";
+import { Game, type GameEvent } from "../../packages/blocks/game";
+import { frameCmds, gesture, toneUri, type GameDef } from "../../packages/blocks/gameDef";
 import { Scene, useSizes } from "./SkiaDraw";
 import { at, type Point } from "./draw";
 import { theme } from "./theme";

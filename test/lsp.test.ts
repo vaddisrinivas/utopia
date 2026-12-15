@@ -23,6 +23,8 @@ describe("app-file language server (U071)", () => {
     const text = '{"utopia": {"id": "x", "perm": 1}}', pos = at(text, '"perm', 5);
     const items = (await complete(open(text), pos))?.items.map((i) => i.label) ?? [];
     expect(items).toContain("permissions");
+    const deep = '{"utopia": {"id": "x", "permissions": {"gr": 1}}}'; // a key of a part the app schema reaches by a relative $ref
+    expect((await complete(open(deep), at(deep, '"gr', 3)))?.items.map((i) => i.label)).toContain("grants");
     expect(await hover(open(jobs), at(jobs, '"utopia": {', 4))).toBeTruthy();
   });
   it("goes from an event name to its action and from a child id to the component", () => {

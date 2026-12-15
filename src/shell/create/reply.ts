@@ -1,5 +1,5 @@
-import { check, lint, type UtopiaPackage } from "../../utopia/package";
-import { SYSTEM, extractJson, repairPrompt, userPrompt } from "../../utopia/prompt";
+import { check, lint, type UtopiaPackage } from "../../../packages/runtime/package";
+import { SYSTEM, extractJson, repairPrompt, userPrompt } from "../../../packages/ai/prompt";
 
 import { w } from "../strings/localize";
 /** Everything the AI path would send, as one block to paste into any chatbot. */

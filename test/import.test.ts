@@ -5,7 +5,7 @@ import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { forge } from "../packages/forge/forge";
 import { proposeApp } from "../packages/import/propose";
 import { toImport, SOURCES } from "../packages/import";
-import { exportLoss, parseImport, withItems } from "../src/utopia/csv";
+import { exportLoss, parseImport, withItems } from "../packages/blocks/csv";
 import { parseCsvRows } from "../packages/import/csv";
 import { parseNotion } from "../packages/import/notion";
 import { parseTodoist } from "../packages/import/todoist";
@@ -60,7 +60,7 @@ describe("import parsers", () => {
     expect(parseAppleNotes("<div>Trip<br>Pack bags</div>")).toEqual([{ title: "Trip", text: "Pack bags" }]);
   });
 
-  it("registers one parser per source", () => expect(SOURCES.map((s) => s.id).sort()).toEqual(["apple", "csv", "keep", "notion", "todoist"]));
+  it("registers one parser per source", () => expect(SOURCES.map((s) => s.id).sort()).toEqual(["anki", "apkg", "apple", "csv", "enex", "fit", "goodreads", "gpx", "ical", "keep", "letterboxd", "linear", "markdown", "notion", "recipe", "tcx", "things", "ticktick", "todoist", "trello", "vcard"]));
 });
 
 describe("toImport mapping", () => {

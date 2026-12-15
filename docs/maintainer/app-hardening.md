@@ -5,7 +5,7 @@ Back to the [maintainer guide](index.md). What makes the shipped APK, AAB, Mac a
 ## What cannot be prevented
 
 - Any app on a device can be inspected: its files, its network traffic, its memory on a rooted or jailbroken device. Obfuscation slows a reader; it does not stop one.
-- Utopia's source is public. Nothing in the app is secret, and **security must never depend on secrecy of the app**: keys come from the user's device (Keystore, Keychain) or their own sync code, signatures are checked against pinned public keys ([sign.ts](../../src/utopia/sign.ts)), and the relay only ever sees ciphertext ([threat model](../THREAT-MODEL.md)).
+- Utopia's source is public. Nothing in the app is secret, and **security must never depend on secrecy of the app**: keys come from the user's device (Keystore, Keychain) or their own sync code, signatures are checked against pinned public keys ([sign.ts](../../packages/sync/sign.ts)), and the relay only ever sees ciphertext ([threat model](../THREAT-MODEL.md)).
 - Re-signing an APK or repackaging a web build gives an attacker a *different* app, not access to your data: your data lives under your device's app sandbox and your keys.
 
 So the aim is to raise the cost of casual tampering and to make a tampered release *noticeable*: signatures and attestations on what we publish ([release process](release.md#verify-a-release)).

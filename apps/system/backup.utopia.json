@@ -1,4 +1,5 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Backup",
   "description": "Every app and its data in one file, kept where you choose: back up by hand or on a schedule, and bring one back.",
@@ -20,9 +21,11 @@
       "backup.restore",
       "backup.sure",
       "backup.drop",
-      "backup.app"
+      "backup.app",
+      "backup.moment",
+      "backup.putback"
     ],
-    "icon": "💾",
+    "icon": "content-save-outline",
     "data": {"computed": {"/moreOn": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": {"@path": "/one"}, "else": []}}}},
     "actions": {
       "save": [{"op": "native", "name": "sys.backup.save"}],
@@ -41,7 +44,9 @@
       "sure": [{"op": "native", "name": "sys.backup.sure", "args": {"on": true}}],
       "unsure": [{"op": "native", "name": "sys.backup.sure", "args": {"on": false}}],
       "drop": [{"op": "native", "name": "sys.backup.drop"}],
-      "app": [{"op": "native", "name": "sys.backup.app", "args": {"id": {"@path": "/$event/id"}}}]
+      "app": [{"op": "native", "name": "sys.backup.app", "args": {"id": {"@path": "/$event/id"}}}],
+      "moment": [{"op": "native", "name": "sys.backup.moment", "args": {"at": {"@path": "/$event/at"}}}],
+      "putback": [{"op": "native", "name": "sys.backup.putback"}]
     }
   },
   "messages": [
@@ -72,6 +77,8 @@
               "buttons",
               "found",
               "nothing",
+              "momentsHead",
+              "moments",
               "file"
             ]
           },
@@ -133,7 +140,7 @@
             "id": "moreGlyph",
             "component": "Glyph",
             "size": 22,
-            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "expand-less", "else": "expand-more"}}
+            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "chevron-up", "else": "chevron-down"}}
           },
           {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "morePanel", "component": "Column", "children": {"componentId": "sealBox", "path": "/moreOn"}},
@@ -193,8 +200,21 @@
           {"id": "backupName", "component": "Text", "variant": "caption", "text": {"@path": "name"}},
           {"id": "nothing", "component": "Column", "children": {"componentId": "nothingText", "path": "/$sys/backup/nothing"}},
           {"id": "nothingText", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.found"}},
+          {"id": "momentsHead", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.moments"}},
+          {"id": "moments", "component": "Column", "children": {"componentId": "momentRow", "path": "/$sys/backup/moments"}},
+          {
+            "id": "momentRow",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "momentText",
+            "action": {"event": {"name": "moment", "context": {"at": {"@path": "at"}}}},
+            "@accessibility": {"label": {"@path": "label"}}
+          },
+          {"id": "momentText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "backBtn", "component": "Button", "variant": "primary", "child": "backBtnText", "action": {"event": {"name": "putback"}}},
+          {"id": "backBtnText", "component": "Text", "text": {"@path": "/$sys/t/backup.putback"}},
           {"id": "file", "component": "Column", "children": {"componentId": "picked", "path": "/$sys/backup/file"}},
-          {"id": "picked", "component": "Column", "children": ["summary", "how", "unsure", "sure", "appsHead", "apps"]},
+          {"id": "picked", "component": "Column", "children": ["summary", "how", "unsure", "sure", "backBtn", "appsHead", "apps"]},
           {"id": "appsHead", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.apps"}},
           {"id": "apps", "component": "Column", "children": {"componentId": "appRow", "path": "apps"}},
           {

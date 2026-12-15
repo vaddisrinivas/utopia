@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Learning Lab",
  "description": "Flashcards with real spaced repetition, learn, test and match modes, quizzes, lessons, languages, class mode and an optional AI deck maker. Replaces Flashcards, Quizzard, vocabulary and study-log apps.",
  "utopia": {
   "id": "learning-lab",
-  "icon": "🎓",
+  "icon": "school-outline",
   "color": "#7c3aed",
   "category": "Study",
   "permissions": {
@@ -10392,8 +10393,8 @@
      },
      {
       "id": "t55",
-      "component": "Text",
-      "text": "🎓",
+      "component": "Glyph",
+      "name": "school-outline",
       "align": "center"
      },
      {
@@ -13318,8 +13319,8 @@
      },
      {
       "id": "t26",
-      "component": "Text",
-      "text": "📚",
+      "component": "Glyph",
+      "name": "bookshelf",
       "align": "center"
      },
      {
@@ -14188,8 +14189,8 @@
      },
      {
       "id": "t45",
-      "component": "Text",
-      "text": "🃏",
+      "component": "Glyph",
+      "name": "cards-playing-outline",
       "align": "center"
      },
      {
@@ -14417,8 +14418,8 @@
      },
      {
       "id": "t68",
-      "component": "Text",
-      "text": "📖",
+      "component": "Glyph",
+      "name": "book-open-page-variant-outline",
       "align": "center"
      },
      {
@@ -14653,8 +14654,8 @@
      },
      {
       "id": "t90",
-      "component": "Text",
-      "text": "✅",
+      "component": "Glyph",
+      "name": "check-circle-outline",
       "align": "center"
      },
      {
@@ -15924,8 +15925,8 @@
      },
      {
       "id": "t44",
-      "component": "Text",
-      "text": "🎉",
+      "component": "Glyph",
+      "name": "party-popper",
       "visible": {
        "@call": "gt",
        "args": {
@@ -16611,8 +16612,8 @@
      },
      {
       "id": "t20",
-      "component": "Text",
-      "text": "🎯",
+      "component": "Glyph",
+      "name": "bullseye-arrow",
       "align": "center"
      },
      {
@@ -16775,8 +16776,8 @@
      },
      {
       "id": "t34",
-      "component": "Text",
-      "text": "🃏",
+      "component": "Glyph",
+      "name": "cards-playing-outline",
       "align": "center"
      },
      {
@@ -17176,8 +17177,8 @@
      },
      {
       "id": "t21",
-      "component": "Text",
-      "text": "🧩",
+      "component": "Glyph",
+      "name": "puzzle-outline",
       "align": "center"
      },
      {
@@ -17354,8 +17355,8 @@
      },
      {
       "id": "t35",
-      "component": "Text",
-      "text": "🧩",
+      "component": "Glyph",
+      "name": "puzzle-outline",
       "align": "center"
      },
      {
@@ -17717,8 +17718,8 @@
      },
      {
       "id": "t20",
-      "component": "Text",
-      "text": "✅",
+      "component": "Glyph",
+      "name": "check-circle-outline",
       "align": "center"
      },
      {
@@ -18017,8 +18018,8 @@
      },
      {
       "id": "t13",
-      "component": "Text",
-      "text": "❔",
+      "component": "Glyph",
+      "name": "help-circle-outline",
       "align": "center"
      },
      {
@@ -20458,8 +20459,8 @@
      },
      {
       "id": "t52",
-      "component": "Text",
-      "text": "📈",
+      "component": "Glyph",
+      "name": "chart-line",
       "align": "center"
      },
      {

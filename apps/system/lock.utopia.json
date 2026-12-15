@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "One app only",
   "description": "Utopia opens straight into one app and shows nothing else, until you change it here.",
   "utopia": {
     "id": "sys-lock",
     "capabilities": ["apps", "lock", "os", "t", "lock.lockTo", "lock.passkey", "lock.showAll"],
-    "icon": "🔒",
+    "icon": "lock",
     "data": {
       "computed": {
         "/moreOn": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": [{}], "else": []}},
@@ -60,7 +61,7 @@
             "component": "Glyph",
             "size": 22,
             "color": "muted",
-            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "expand-less", "else": "expand-more"}}
+            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "chevron-up", "else": "chevron-down"}}
           },
           {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "morePanel", "component": "Column", "children": {"componentId": "moreBody", "path": "/moreOn"}},
@@ -74,7 +75,7 @@
           },
           {"id": "current", "component": "Column", "children": {"componentId": "currentRow", "path": "/$sys/lock/current"}},
           {"id": "currentRow", "component": "Row", "align": "center", "children": ["currentText", "allBtn"]},
-          {"id": "currentText", "component": "Text", "weight": 1, "text": {"@call": "formatString", "args": {"value": "Showing only ${icon} ${name}${code}"}}},
+          {"id": "currentText", "component": "Text", "weight": 1, "text": {"@call": "formatString", "args": {"value": "Showing only ${name}${code}"}}},
           {"id": "allBtn", "component": "Button", "child": "allText", "action": {"event": {"name": "all"}}},
           {"id": "allText", "component": "Text", "text": "Show all apps"},
           {
@@ -95,7 +96,9 @@
             "child": "pickText",
             "action": {"event": {"name": "pick", "context": {"id": {"@path": "id"}}}}
           },
-          {"id": "pickText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "${icon} ${name}"}}},
+          {"id": "pickText", "component": "Row", "align": "center", "children": ["pickMark", "pickName"]},
+          {"id": "pickMark", "component": "Avatar", "icon": {"@path": "icon"}, "size": 28, "@accessibility": {"hidden": true}},
+          {"id": "pickName", "component": "Text", "text": {"@path": "name"}},
           {
             "id": "pin",
             "component": "TextField",

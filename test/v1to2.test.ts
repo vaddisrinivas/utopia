@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { appFiles } from "../scripts/lib/catalog";
 import { majorOf, PERMISSION_V2, v1to2, v2to1 } from "../packages/spec/src/v1to2";
 import { validatorV2 } from "../packages/spec/src/validate";
-import { check, FIELD_TYPES, OPS, parsePackage, PERMISSIONS, scheduleOf, utopiaCatalogSpec } from "../src/utopia/package";
+import { check, FIELD_TYPES, OPS, parsePackage, PERMISSIONS, scheduleOf, utopiaCatalogSpec } from "../packages/runtime/package";
 
 type J = Record<string, any>;
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as J)[k])])) : v);
@@ -23,7 +23,7 @@ describe("every app", () => {
     for (const [f, v2] of files) {
       expect(v2.spec, f).toBe("2");
       expect(JSON.stringify(v2), `${f} has an entry the standard could not say`).not.toContain("x-utopia-v1");
-      expect(sorted(v1to2(json(v2to1(v2)))), f).toEqual(sorted(v2));
+      expect(sorted(v1to2(json(v2to1(v2)))), f).toEqual(sorted({ ...v2, $schema: undefined })); // `$schema` only points an editor at the schema; the runtime form drops it
     }
   });
   it("conforms to the v2 parts, and load() reads the converted file", () => {

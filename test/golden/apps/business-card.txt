@@ -30,13 +30,13 @@ newer data kept: 2
         Text#hero_tag text="Making machines think, one punch card at a time." variant="caption"
         Column#hero_contact
           Row#hc_phone align="center"
-            Glyph#hc_phone_i name="mdi:phone" size=18 @accessibility={"hidden":true}
+            Glyph#hc_phone_i name="phone" size=18 @accessibility={"hidden":true}
             Text#hc_phone_t text="+1 555 0100"
           Row#hc_mail align="center"
-            Glyph#hc_mail_i name="mdi:email-outline" size=18 @accessibility={"hidden":true}
+            Glyph#hc_mail_i name="email-outline" size=18 @accessibility={"hidden":true}
             Text#hc_mail_t text="ada@example.com"
           Row#hc_web align="center"
-            Glyph#hc_web_i name="mdi:web" size=18 @accessibility={"hidden":true}
+            Glyph#hc_web_i name="web" size=18 @accessibility={"hidden":true}
             Text#hc_web_t text="https://example.com"
     Row#me_actions justify="spaceBetween"
       Button#b_share action=share{} variant="primary"
@@ -166,8 +166,8 @@ newer data kept: 2
                 Text#h_when text="Sat Dec 5 · Email" variant="caption"
                 Text#h_text text="Sent the demo invite for January."
               Button#h_del variant="borderless" action=log_del{"id":"l3"} @accessibility={"label":"Remove this entry"}
-                Glyph#h_del_i name="mdi:close" size=20
-            … 2 more rows #efc66547fd
+                Glyph#h_del_i name="close" size=20
+            … 2 more rows #156d1bc36d
         Text#hist_empty text="" variant="caption"
     Card#qr_card
       Column#qr_col align="center"

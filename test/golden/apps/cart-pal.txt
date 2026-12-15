@@ -29,7 +29,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🛒 Cart Pal" weight=1
+      Text#title text="# Cart Pal" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share what's left to get"}
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
@@ -41,11 +41,11 @@ newer data kept: 2
           ChoicePicker#f_store displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"🛒 Anywhere","value":""},{"label":"🏪 Market"…#e8e99b18c9
           Card#hero
             Row#hero_row align="center"
-              Ring#ring value=3 max=9 size=96 label="in the cart" color="#c2410c"
+              Ring#ring value=3 max=9 size=96 label="in the cart" color="danger"
               Column#hero_col weight=1
                 Text#hero_t text="### 6 to get"
                 Text#hero_s text="3 of 9 in the cart · 4 aisles to visit" variant="caption"
-                Badge#hero_b text="Every store" tone="accent" icon="mdi:store"
+                Badge#hero_b text="Every store" tone="accent" icon="store"
           Confetti#yay when=false
           Text#top_t text="**Usuals** — tap to add"
           List#top direction="horizontal"
@@ -72,8 +72,8 @@ newer data kept: 2
                   Text#r_meta text="Dairy · Barista" variant="caption"
                 Badge#r_store text="Corner shop" tone="accent"
                 Button#r_edit variant="borderless" action=edit{"aisle":"Dairy","id":"c7","store":"Corner shop"} @accessibility={"label":"Edit item"}
-                  Icon#r_edit_i name="edit"
-              … 5 more rows #6b9286d3d7
+                  Icon#r_edit_i name="pencil-outline"
+              … 5 more rows #2330a2bdb0
           Text#empty text="" variant="caption"
           Row#got_h align="center"
             Text#got_t text="### In the cart · 3" weight=1
@@ -90,13 +90,13 @@ newer data kept: 2
                   Text#r_meta text="Household" variant="caption"
                 Badge#r_store text="Corner shop" tone="accent"
                 Button#r_edit variant="borderless" action=edit{"aisle":"Household","id":"c9","store":"Corner shop"} @accessibility={"label":"Edit item"}
-                  Icon#r_edit_i name="edit"
-              … 2 more rows #9a11e954c7
+                  Icon#r_edit_i name="pencil-outline"
+              … 2 more rows #3b986ceafd
       tab 1:
         Column#usuals_tab
           Text#u_tip text="What you buy again and again, learned as you add. Tap…#3e7c5a0422 variant="caption"
           Button#b_restock action=restock{} variant="primary"
-            Text#b_restock_t text="🔁 Restock my regulars (3+ times)"
+            Text#b_restock_t text="Restock my regulars (3+ times)"
           List#usuals item={"view":"ur_body"} tap=false
             rows /view/usuals ×10
               Row#ur_body align="center"
@@ -115,7 +115,7 @@ newer data kept: 2
             Button#b_meal action=meal_new{} variant="primary"
               Text#b_meal_t text="+ Meal"
           Button#b_cookweek action=cook_week{}
-            Text#b_cookweek_t text="🛒 Add the whole week's ingredients"
+            Text#b_cookweek_t text="Add the whole week's ingredients"
           List#week item={"view":"mw_col"} tap=false
             rows /view/week ×0
           Text#m_empty text="Nothing planned for the next 7 days." variant="caption"
@@ -127,9 +127,9 @@ newer data kept: 2
                   Badge#ml_day text="Mon 30" tone="accent"
                   Text#ml_name text="**Chili**" weight=1
                   Button#ml_edit variant="borderless" action=meal_edit{"id":"m0"} @accessibility={"label":"Edit meal"}
-                    Icon#ml_edit_i name="edit"
+                    Icon#ml_edit_i name="pencil-outline"
                 Text#ml_ings text="Mince · Tinned tomatoes · Peppers · Black beans · Rice" variant="caption"
-              … 6 more rows #eaea3599c6
+              … 6 more rows #e2b8aaf9b2
             action "🛒 Add ingredients" action=cook{"ings":["Mince","Tinned tomatoes","Peppers","…#eb5824a122
 
 ## screen add
@@ -139,9 +139,9 @@ newer data kept: 2
       TextField#in_name label="Item" variant="shortText" value="" placeholder="e.g. Spinach" weight=1 @checks=[{"condition":{"code":"REQUIRED","message":"This field…#790b0f05e8
       TextField#in_who label="Who's getting it" variant="shortText" value=∅ placeholder="Anyone, or a name from the people you share with"
       Button#b_mic variant="borderless" action=dictate{} @accessibility={"label":"Say an item"}
-        Icon#b_mic_i name="mic"
+        Icon#b_mic_i name="microphone-outline"
       Button#b_scan variant="borderless" action=scan{} @accessibility={"label":"Scan a barcode"}
-        Icon#b_scan_i name="qr-code-scanner"
+        Icon#b_scan_i name="qrcode-scan"
     Text#guess text="Type, say or scan — the aisle and store fill in for you." variant="caption"
     Text#sug_cap text="" variant="caption"
     List#sugg_u direction="horizontal"

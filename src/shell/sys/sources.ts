@@ -1,4 +1,4 @@
-import { library } from "../../utopia/device";
+import { library } from "../../../packages/device/device";
 import { t } from "../strings";
 import app from "../../../apps/system/sources.utopia.json";
 import { ops, system } from "../capabilities";

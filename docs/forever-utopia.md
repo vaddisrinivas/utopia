@@ -69,7 +69,7 @@ Funding draft (owner decides): options are sponsorship, a paid support tier, a c
 | --- | --- | --- |
 | No usage or time-in-app metrics ([feature checklist](contributor/feature-checklist.md)) | Review rule | Done as rule |
 | No personal data in seeds, tests or docs | `test/docs.test.ts` checks for emails and phone numbers in docs | Partly |
-| Permissions shown before use; nothing runs without consent | Consent screen, `gate()` in `src/utopia/package.ts` | Done |
+| Permissions shown before use; nothing runs without consent | Consent screen, `gate()` in `packages/runtime/package.ts` | Done |
 
 ## How this charter changes
 

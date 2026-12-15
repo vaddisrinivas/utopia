@@ -1,0 +1,648 @@
+{
+  "family": "inventory",
+  "label": "Inventory and collections",
+  "scope": "Things you own, stock, pantry, wardrobe, library, tools, equipment, wishlists and collections.",
+  "studied": [
+    "meat-fish-freezer",
+    "pantry-recipes",
+    "hearth-room-inventory"
+  ],
+  "rivals": [
+    {
+      "name": "Sortly",
+      "note": "folders, QR labels, photos, low-stock alerts"
+    },
+    {
+      "name": "Libib",
+      "note": "scan books, movies, games, lending"
+    },
+    {
+      "name": "Grocy",
+      "note": "stock, expiry, shopping, chores"
+    },
+    {
+      "name": "Memento Database",
+      "note": "custom fields and views"
+    },
+    {
+      "name": "Encircle Home Inventory",
+      "note": "rooms, photos, insurance report"
+    },
+    {
+      "name": "Airtable",
+      "note": "tables, views, forms"
+    },
+    {
+      "name": "itemit",
+      "note": "asset tracking, check-out, labels"
+    },
+    {
+      "name": "Nest Egg",
+      "note": "home inventory with value"
+    },
+    {
+      "name": "CLZ Collectors",
+      "note": "scan and catalog collections"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "List with photo, name, quantity and place",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Image"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Cards or a grid of photos",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Carousel"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Folders: rooms, boxes, shelves",
+      "status": "config",
+      "uses": [
+        "function:folders",
+        "function:inFolder",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "organize",
+      "name": "Nested items to any depth, collapsible",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:tree"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Low stock and expiring soon",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:daysBetween",
+        "function:today"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Value over time and by category",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "function:groupSum"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Items on a map or floor plan",
+      "status": "have",
+      "uses": [
+        "component:Map"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "views",
+      "name": "Checked-out items and who has them",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "component:Badge"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Name, quantity, unit and place",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Purchase date, price, warranty end",
+      "status": "config",
+      "uses": [
+        "function:moneySum",
+        "function:dateAdd"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Serial and model numbers",
+      "status": "config",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Expiry and use-by dates",
+      "status": "config",
+      "uses": [
+        "component:DateTimeInput",
+        "function:daysBetween"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Custom fields per kind of item",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Photos of an item and its receipt",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Receipt or label read from a photo",
+      "status": "have",
+      "uses": [
+        "native:ocr"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Identify an item from a photo",
+      "status": "gap",
+      "uses": [
+        "native:pickImage"
+      ],
+      "gap": "vision-ask"
+    },
+    {
+      "n": 18,
+      "area": "fields",
+      "name": "Manual or warranty PDF kept with the item",
+      "status": "have",
+      "uses": [
+        "native:pickFile",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "attachments",
+      "name": "Open and mark up a PDF inside the app",
+      "status": "gap",
+      "uses": [
+        "native:pickFile"
+      ],
+      "gap": "doc-viewer"
+    },
+    {
+      "n": 20,
+      "area": "fields",
+      "name": "Money in exact decimals, any currency",
+      "status": "have",
+      "uses": [
+        "function:moneySum",
+        "function:moneyFormat"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "capture",
+      "name": "Scan a barcode to add or look up",
+      "status": "have",
+      "uses": [
+        "native:scan",
+        "native:fetch",
+        "doc:docs/guide/barcodes.md"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "capture",
+      "name": "Scan a code to adjust a count",
+      "status": "have",
+      "uses": [
+        "native:scan",
+        "step:increment"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "capture",
+      "name": "Look up a product in an open database",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "doc:docs/guide/connectors.md"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "capture",
+      "name": "Product from an offline reference dataset",
+      "status": "gap",
+      "uses": [
+        "native:mediaSearch"
+      ],
+      "gap": "data-packs"
+    },
+    {
+      "n": 25,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "capture",
+      "name": "Share-sheet capture of a link or photo",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/share-into.md"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "capture",
+      "name": "Print QR labels",
+      "status": "have",
+      "uses": [
+        "component:QR",
+        "native:print"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "capture",
+      "name": "Print barcode labels in a sheet",
+      "status": "have",
+      "uses": [
+        "component:QR",
+        "function:barcode",
+        "component:Svg"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "capture",
+      "name": "Write an NFC tag for a shelf",
+      "status": "gap",
+      "uses": [
+        "native:nfc"
+      ],
+      "gap": "nfc-write"
+    },
+    {
+      "n": 32,
+      "area": "capture",
+      "name": "Tap a tag or scan a QR to open the item",
+      "status": "have",
+      "uses": [
+        "native:nfc",
+        "native:scan",
+        "doc:docs/guide/action-links.md"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "organize",
+      "name": "Quantity adjust with plus and minus",
+      "status": "have",
+      "uses": [
+        "step:increment"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "organize",
+      "name": "Low-stock threshold and a shopping list from it",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "step:append",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "organize",
+      "name": "Lend and return with a due date",
+      "status": "config",
+      "uses": [
+        "function:addDays",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "organize",
+      "name": "Drag to reorder or move between groups",
+      "status": "have",
+      "uses": [
+        "step:reorder",
+        "component:List"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "organize",
+      "name": "Select many rows and act on all of them",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "reminders",
+      "name": "Expiry and warranty reminders",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "function:notifyRepeat"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "recurrence",
+      "name": "Repeat by day, week, month or a custom rule, with skip-one",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:skipOne",
+        "function:makeRule",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "automation",
+      "name": "Daily or weekly background routines (reset, roll over, remind)",
+      "status": "have",
+      "uses": [
+        "native:background",
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "automation",
+      "name": "Move a used-up item to the shopping list",
+      "status": "have",
+      "uses": [
+        "trigger:changed",
+        "doc:docs/guide/workflows.md"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "sharing",
+      "name": "Household or team inventory with roles",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "sharing",
+      "name": "Assign an item to a person in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "io",
+      "name": "CSV import and export",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "op:library.export",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "io",
+      "name": "Insurance report as PDF with photos",
+      "status": "have",
+      "uses": [
+        "native:pdf",
+        "native:print"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "io",
+      "name": "Import and export the formats rivals use",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "stats",
+      "name": "Total value and count by category",
+      "status": "have",
+      "uses": [
+        "function:groupSum",
+        "function:moneySum",
+        "component:Stat"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "stats",
+      "name": "Charts of the data over time",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "component:Chart",
+        "component:VegaChart"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "ai",
+      "name": "Describe an item from a photo, suggest a category",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "keyboard",
+      "name": "Arrow-key navigation through lists and tables",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    }
+  ]
+}

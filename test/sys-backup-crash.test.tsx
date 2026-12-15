@@ -6,14 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
-vi.doMock("../src/utopia/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" }));
+vi.doMock("../packages/runtime/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" }));
 vi.doMock("../src/shell/Intro", () => ({ showIntro: vi.fn() })); // Settings › Help's
 const { SysApp } = await import("../src/shell/sys");
 const { backup } = await import("../src/shell/sys/backup");
 const { diagnostics } = await import("../src/shell/sys/diagnostics");
-const { plan } = await import("../src/utopia/backups");
-const { crashes, record } = await import("../src/utopia/crash");
-const { check } = await import("../src/utopia/package");
+const { plan } = await import("../packages/sync/backups");
+const { crashes, record } = await import("../packages/device/crash");
+const { check } = await import("../packages/runtime/package");
 
 const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 20)));
 const press = async (name: string | RegExp, role = "button") => { fireEvent.click(screen.getByRole(role, { name })); await settle(); };

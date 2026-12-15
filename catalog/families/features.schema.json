@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "features.schema.json",
+  "title": "Family feature matrix",
+  "description": "What the category leaders offer, one file per app family (`<family>.features.json`), and for each feature whether Utopia already has it, can build it from existing parts, or needs a new platform capability. `gaps.json` (the `gaps` definition below) names every capability a feature may point at.",
+  "type": "object",
+  "required": [
+    "family",
+    "label",
+    "studied",
+    "rivals",
+    "features"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "family": {
+      "enum": [
+        "play",
+        "tasks",
+        "notes",
+        "money",
+        "health",
+        "people",
+        "events",
+        "inventory",
+        "food",
+        "home",
+        "learning",
+        "work",
+        "fun"
+      ],
+      "description": "A family id from packages/device/families.ts."
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "description": "What the family covers, in one sentence (it follows the family's words in families.ts)."
+    },
+    "studied": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "Catalog app ids read to see what the family has today (apps/<id>.utopia.json or apps/presets/<id>.preset.json)."
+    },
+    "rivals": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/rival"
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 30,
+      "maxItems": 60,
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    }
+  },
+  "$defs": {
+    "rival": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "area": {
+      "enum": [
+        "views",
+        "fields",
+        "recurrence",
+        "reminders",
+        "capture",
+        "search",
+        "organize",
+        "attachments",
+        "io",
+        "sharing",
+        "glance",
+        "devices",
+        "offline",
+        "history",
+        "templates",
+        "stats",
+        "ai",
+        "automation",
+        "keyboard",
+        "privacy",
+        "other",
+        "playback",
+        "play"
+      ]
+    },
+    "cite": {
+      "type": "string",
+      "pattern": "^(component|function|native|permission|step|trigger|op|doc):[A-Za-z0-9_./:-]+$",
+      "description": "Where the part lives. component: a name in packages/spec/v2/ui.catalog.json. function: functions.catalog.json. native: a native op in actions.schema.json. permission: permissions.schema.json. step: an action step kind in actions.schema.json. trigger: a workflow `when` in docs/reference/triggers.md. op: a shell op in capabilities.json. doc: a file in the repo."
+    },
+    "feature": {
+      "type": "object",
+      "required": [
+        "n",
+        "area",
+        "name",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1, 2, 3 ... in order within the file."
+        },
+        "area": {
+          "$ref": "#/$defs/area"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "status": {
+          "enum": [
+            "have",
+            "config",
+            "gap"
+          ],
+          "description": "have: the platform ships it; the family app only turns it on. config: the app JSON can do it by composing existing parts. gap: needs a new platform capability."
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cite"
+          },
+          "uniqueItems": true,
+          "description": "have and config: the parts it rests on (each checked against the spec). gap: the parts it would sit on, optional."
+        },
+        "gap": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "The id of the capability in gaps.json that would fill it."
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "gap"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "gap"
+            ]
+          },
+          "else": {
+            "required": [
+              "uses"
+            ],
+            "properties": {
+              "uses": {
+                "minItems": 1
+              },
+              "gap": false
+            }
+          }
+        }
+      ]
+    },
+    "gap": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "what",
+        "fill"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string",
+          "description": "The capability, named generically so any family can use it."
+        },
+        "fill": {
+          "type": "object",
+          "required": [
+            "how",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "how": {
+              "type": "string",
+              "description": "The least-code way: the reuse first (AGENTS.md rule 3)."
+            },
+            "standard": {
+              "type": "string",
+              "description": "The open standard it follows, if any."
+            },
+            "library": {
+              "type": "string",
+              "description": "The maintained library, if any."
+            },
+            "size": {
+              "enum": [
+                "S",
+                "M",
+                "L"
+              ],
+              "description": "S about an hour, M half a day, L a day or more (as docs/design/blocks.md)."
+            },
+            "needsServer": {
+              "type": "boolean",
+              "description": "True only when it cannot be done without a server (then it is not planned)."
+            }
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/gap"
+      }
+    }
+  }
+}

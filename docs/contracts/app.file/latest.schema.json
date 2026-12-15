@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://apps.thetechcruise.com/contracts/app.file/2.0.0.schema.json",
+  "$id": "https://apps.thetechcruise.com/contracts/app.file/2.1.0.schema.json",
   "title": "Utopia app file (v2)",
   "description": "One .utopia.json file, spec 2 (ADR 0037): the screens (`messages`, ui) and a `utopia` block split into parts: data, actions, functions, tools, triggers, permissions, theme, capabilities. The keys that did not change from v1 (id, icon, color, category, rev, needs, wants, strings, targets, about, widget, contributes, blocks, session) are defined in utopia-v1.schema.json, which this file references; a v1 file is converted to this shape by packages/spec/src/v1to2.ts.",
   "type": "object",
@@ -12,6 +12,10 @@
     "utopia"
   ],
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The address of this schema (https://<site>/contracts/app.file/v2.schema.json), so an editor completes and checks the file. Ignored when the app runs."
+    },
     "spec": {
       "const": "2"
     },
@@ -23,7 +27,7 @@
       "type": "string"
     },
     "messages": {
-      "$ref": "https://utopia.dev/spec/v2/ui.schema.json"
+      "$ref": "ui.schema.json"
     },
     "utopia": {
       "$ref": "#/$defs/utopia"
@@ -43,70 +47,76 @@
       },
       "properties": {
         "id": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/id"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/id"
         },
         "icon": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/icon"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/icon"
         },
         "color": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/color"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/color"
         },
         "category": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/category"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/category"
         },
         "rev": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/rev"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/rev"
         },
         "needs": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/needs"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/needs"
         },
         "wants": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/wants"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/wants"
         },
         "strings": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/strings"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/strings"
         },
         "targets": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/targets"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/targets"
         },
         "about": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/about"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/about"
         },
         "widget": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/widget"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/widget"
+        },
+        "widgets": {
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/widgets"
         },
         "contributes": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/contributes"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/contributes"
         },
         "blocks": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/blocks"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/blocks"
         },
         "session": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/session"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/session"
+        },
+        "keys": {
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/keys"
         },
         "data": {
-          "$ref": "https://utopia.dev/spec/v2/data.schema.json"
+          "$ref": "data.schema.json"
         },
         "actions": {
-          "$ref": "https://utopia.dev/spec/v2/actions.schema.json"
+          "$ref": "actions.schema.json"
         },
         "functions": {
-          "$ref": "https://utopia.dev/spec/v2/functions.schema.json"
+          "$ref": "functions.schema.json"
         },
         "tools": {
-          "$ref": "https://utopia.dev/spec/v2/tools.schema.json"
+          "$ref": "tools.schema.json"
         },
         "triggers": {
-          "$ref": "https://utopia.dev/spec/v2/triggers.schema.json"
+          "$ref": "triggers.schema.json"
         },
         "permissions": {
-          "$ref": "https://utopia.dev/spec/v2/permissions.schema.json"
+          "$ref": "permissions.schema.json"
         },
         "theme": {
-          "$ref": "https://utopia.dev/spec/v2/theme.schema.json"
+          "$ref": "theme.schema.json"
         },
         "capabilities": {
-          "$ref": "https://utopia.dev/spec/v2/capabilities.schema.json"
+          "$ref": "capabilities.schema.json"
         }
       }
     },
@@ -2227,9 +2237,9 @@
         }
       }
     },
-    "https://utopia.dev/spec/utopia-v1.schema.json": {
+    "utopia-v1.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/utopia-v1.schema.json",
+      "$id": "utopia-v1.schema.json",
       "title": "Utopia app file (v1)",
       "description": "One .utopia.json file: an A2UI v1.0 sample-shaped screen file (name, description, messages) plus a utopia block. The schema checks the shape; Utopia's check() (src/utopia/package.ts) also checks what a schema can't: component references, data paths, computed loops, size limits and nesting depth. Keys and enums here are as strict as lint() and the catalog gate; install itself still opens a newer file with keys it doesn't know.",
       "type": "object",
@@ -2520,6 +2530,26 @@
                       "headset"
                     ]
                   }
+                },
+                "surfaces": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "screen",
+                      "glance",
+                      "template",
+                      "immersive",
+                      "headless"
+                    ]
+                  }
+                },
+                "transport": {
+                  "enum": [
+                    "eventual",
+                    "turn",
+                    "realtime",
+                    "nearby"
+                  ]
                 }
               }
             },
@@ -2613,6 +2643,38 @@
                 "pattern": "^/."
               },
               "description": "Data path → dynamic value, recomputed after every change."
+            },
+            "keys": {
+              "type": "object",
+              "maxProperties": 24,
+              "description": "Keys for the app's own actions (web and Mac): a combination (`mod+n`, `/`, `shift+ArrowDown`, `Enter`; `mod` is Command on a Mac and Control elsewhere; names are UI Events KeyboardEvent.key) → an action name, or {action, label}. Listed in the ⋯ menu and on `?`. The shell's keys (mod+k, mod+comma, mod+1 to mod+9, Escape) and the browser's are refused.",
+              "propertyNames": {
+                "maxLength": 32
+              },
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "action"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
             },
             "session": {
               "type": "object",
@@ -2778,6 +2840,99 @@
                   },
                   "run": {
                     "type": "string"
+                  }
+                }
+              }
+            },
+            "widgets": {
+              "type": "array",
+              "maxItems": 8,
+              "description": "Widgets other surfaces can show (ADR 0060): a small A2UI subtree bound to the app's data, shown at sizes s (1x1), m (2x1), l (2x2) or xl (4x2).",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "title",
+                  "sizes",
+                  "components"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]*$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "sizes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "enum": [
+                        "s",
+                        "m",
+                        "l",
+                        "xl"
+                      ]
+                    }
+                  },
+                  "components": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "component"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "component": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "refresh": {
+                    "enum": [
+                      "change",
+                      "minute",
+                      "hour",
+                      "day"
+                    ]
+                  },
+                  "shareable": {
+                    "type": "boolean"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "app",
+                        "paths"
+                      ],
+                      "properties": {
+                        "app": {
+                          "type": "string"
+                        },
+                        "paths": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^/."
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -3825,9 +3980,9 @@
         }
       }
     },
-    "https://utopia.dev/spec/v2/actions.schema.json": {
+    "actions.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/actions.schema.json",
+      "$id": "actions.schema.json",
       "title": "Utopia actions (v2)",
       "description": "What a button does: action name -> steps. A data change is a JSON Patch (RFC 6902) operation on a JSON Pointer path (`add`, an object member) or the named `set` (an array item, which `add` would insert); the others are named ops: data changes JSON Patch cannot say (append with an id, remove by id, merge into an item, toggle, increment, reorder, reset), flow (go, back, if, each, call) and side effects (toast, ask, native, script). `native` names a device or service op (notify, share, open, fetch, ...). A path may hold ${...} parts filled in when the step runs.",
       "type": "object",
@@ -4324,14 +4479,14 @@
         }
       }
     },
-    "https://utopia.dev/spec/v2/capabilities.schema.json": {
+    "capabilities.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/capabilities.schema.json",
+      "$id": "capabilities.schema.json",
       "$comment": "TODO(capabilities lane, ADR 0036/0037): what a system app may use from the shell, listed like permissions. Stub: accepts anything."
     },
-    "https://utopia.dev/spec/v2/data.schema.json": {
+    "data.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/data.schema.json",
+      "$id": "data.schema.json",
       "title": "Utopia data (v2)",
       "description": "The app's data. `schema` is a JSON Schema (2020-12) of the lists: each list a property that is an array of objects, each field typed by `type` and `format` (text: string; number; bool: boolean; date: string, format date; url: string, format uri; image: string, contentMediaType image/*). Utopia-only hints are x-utopia-* keywords: x-utopia-multiline (longtext), x-utopia-choice (a field of one of a few values; the values are the screen's), x-utopia-id (an identifier, never a number), x-utopia-type (a field type this version does not know). `settings` are the app's own options, each a JSON Schema at a JSON Pointer path in the data (choice: enum or oneOf of const+title).",
       "type": "object",
@@ -4375,19 +4530,19 @@
           }
         },
         "computed": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/computed"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/computed"
         },
         "model": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/model"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/model"
         },
         "types": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/types"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/types"
         },
         "shares": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/shares"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/shares"
         },
         "uses": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/uses"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/uses"
         },
         "version": {
           "type": "integer",
@@ -4401,7 +4556,7 @@
           },
           "description": "Version -> steps that turn the version before's saved data into this one's; each runs once per device, in order.",
           "additionalProperties": {
-            "$ref": "https://utopia.dev/spec/v2/actions.schema.json#/$defs/steps"
+            "$ref": "actions.schema.json#/$defs/steps"
           }
         }
       },
@@ -4415,9 +4570,9 @@
         }
       }
     },
-    "https://utopia.dev/spec/v2/functions.schema.json": {
+    "functions.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/functions.schema.json",
+      "$id": "functions.schema.json",
       "title": "Utopia functions (v2)",
       "description": "Functions called in a screen as {\"@call\": name, \"args\": {...}} (A2UI function calls). A declaration is an A2UI catalog function: name, `args` as a JSON Schema object, `returns`. The catalog's own are listed in functions.catalog.json; an app may add its own, each with a `body` that reads its arguments at /$arg/<arg>.",
       "type": "object",
@@ -4495,9 +4650,9 @@
         }
       }
     },
-    "https://utopia.dev/spec/v2/permissions.schema.json": {
+    "permissions.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/permissions.schema.json",
+      "$id": "permissions.schema.json",
       "title": "Utopia permissions (v2)",
       "description": "What an app may reach. `grants` are W3C Permissions API names where one exists (geolocation, notifications, camera, microphone, accelerometer, bluetooth, nfc, serial, background-sync), Utopia's own otherwise (ai, share, web, contacts, calendar, biometrics, files, flows, sms, health, ...). The rest is what the person is asked at install.",
       "type": "object",
@@ -4543,10 +4698,10 @@
           "items": {
             "anyOf": [
               {
-                "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/id"
+                "$ref": "utopia-v1.schema.json#/$defs/id"
               },
               {
-                "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/connector"
+                "$ref": "utopia-v1.schema.json#/$defs/connector"
               }
             ]
           }
@@ -4567,9 +4722,9 @@
         }
       }
     },
-    "https://utopia.dev/spec/v2/theme.schema.json": {
+    "theme.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/theme.schema.json",
+      "$id": "theme.schema.json",
       "title": "Utopia theme tokens (v2)",
       "description": "W3C Design Tokens (DTCG 2025.10) for colours, sizes, spacing and radii: a group holds groups and tokens; a token is {$type, $value}. A color value is {colorSpace, components, alpha?, hex?} (srgb components 0 to 1, hex the #rrggbb fallback); a dimension value is {value, unit}.",
       "type": "object",
@@ -4717,9 +4872,9 @@
         }
       }
     },
-    "https://utopia.dev/spec/v2/tools.schema.json": {
+    "tools.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/tools.schema.json",
+      "$id": "tools.schema.json",
       "title": "Utopia tools (v2)",
       "description": "Actions an agent or another app may call from outside, each an MCP tool definition (name, title, description, inputSchema, outputSchema) plus `x-utopia-action`: the app action it runs, the call's arguments arriving there at /$event/<name>. v1 has no such list, so a converted app has none.",
       "type": "array",
@@ -4780,9 +4935,9 @@
         }
       }
     },
-    "https://utopia.dev/spec/v2/triggers.schema.json": {
+    "triggers.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/triggers.schema.json",
+      "$id": "triggers.schema.json",
       "title": "Utopia triggers (v2)",
       "description": "What starts an action without a tap. `schedule`: an action that runs by itself, repeating as an RFC 5545 RRULE (FREQ HOURLY, DAILY, WEEKLY or MONTHLY; BYDAY, BYHOUR, BYMINUTE). There is no DTSTART: a weekly rule without BYDAY is Mondays, a monthly one the 1st, a time left out 00:00, in the person's own time zone. `events`: named events of other apps this app hears (app.event, app.*). `accepts`: what each list takes from outside (the share sheet, workflows): the field for its text, url, file and date.",
       "type": "object",
@@ -4822,10 +4977,10 @@
           }
         },
         "events": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/subscribes"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/subscribes"
         },
         "accepts": {
-          "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/accepts"
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/accepts"
         }
       }
     },
@@ -4862,15 +5017,17 @@
           "Board": "Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move.",
           "Page": "The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop.",
           "Section": "A titled part of a page: `title`, `children`; with an `action`, a \"See all\" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and \"See all\" can open the whole collection.",
+          "Widget": "App X's widget inside any screen (ADR 0060): `app`, `widget` (its id) and `size` (s, m, l, xl). It is drawn in isolation from X's own data, read-only; the embedding app sees none of it. X must mark the widget `shareable` (Home may show any); a missing app shows an install hint. A tap on its actions runs them in X through the action engine.",
+          "BlockPage": "Home's page of blocks (ADR 0060): `blocks` bound to the stored list, laid on a 4, 8 or 12 column grid by window class; `edit` turns on moving, resizing, removing and adding, each with Undo.",
           "AppPreview": "A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed."
         },
         "kit": {
-          "Glyph": "Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…); `color` is a colour or a tone (accent, good, warn, bad, muted).",
+          "Glyph": "Any icon of the one icon set (Material Design Icons), by its name, e.g. `calendar-month-outline`; `color` is a tone (accent, good, warn, bad, muted, text, series0 to series7).",
           "Plot": "Line, area, bar, stacked, pie, donut, radar or pyramid chart.",
           "Calendar": "Month view with dots on dated items; pick a day. `month` fixes the month shown (a year view is twelve of them).",
-          "TimeGrid": "Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize.",
+          "TimeGrid": "Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize. With `layout: timeline` it is days across and a bar per dated item (`dateKey` its first day, `endKey` its last, `days` shown, `date` the first day shown), in lanes where bars share days: drag a bar to move it, drag an edge to change its first or last day, Alt+arrows from the keyboard; `moved` gets {id, key, date, end, days}, then `onMove` runs.",
           "Heatmap": "Contribution grid of dated items.",
-          "QR": "A QR code of a value.",
+          "QR": "A QR code of a value. `kind` draws another code instead: code128, code39, ean13, ean8, upca, upce, itf, datamatrix, pdf417 or aztec (`text: true` prints the value under a 1D code).",
           "Markdown": "Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action.",
           "Lottie": "An animation from a URL (host in `hosts`, permission web). Blank on the web build for now.",
           "Embed": "A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: \"blocks\"` shows a page Utopia carries (the visual workflow editor).",
@@ -4882,7 +5039,7 @@
           "Confetti": "Bursts each time `when` turns true.",
           "Countdown": "Live days/hours/minutes/seconds to a time; runs an action at zero.",
           "Carousel": "Swipeable cards from a list.",
-          "Avatar": "Initials or a picture; with `icon` (emoji) or `glyph` and `color`, an app icon on its coloured tile.",
+          "Avatar": "Initials or a picture; with `glyph` (an icon name) and `color` (a tone), an app icon on its coloured tile.",
           "Badge": "A small pill with a tone and icon.",
           "Ring": "A progress ring.",
           "RichText": "A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction).",
@@ -4891,7 +5048,7 @@
           "Skia": "Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia's wasm on first use.",
           "Game": "A whole game as data: `game` holds `world` (size, background, gravity, camera follow), `entities` (sprite shape, glyph, path, svg or image; position, velocity, size, `tags`, a physics `body`, `values`), `templates`, `levels`, `input` bindings (tap, swipe, drag, tilt, keys, gamepad) and `rules` (`every` tick or seconds, `on` collide or input, `when` a condition) whose effects set values, spawn, remove, play a sound, add score, win, lose or go to a level. Rules are the app's own expressions, no code. `score` and `level` are bound to app data, `onEnd` gets `score`, `outcome`, `level` and `time` (keep scores in a list). Paused when hidden; pause and restart buttons; `label` is the accessible name. Physics is planck.js, loaded on first use.",
           "Rive": "A Rive animation (`url`: a .riv file from `hosts` or one the app holds); `machine` and `inputs` (bound to app values) drive its state machine, `events` maps an event name to an action.",
-          "ARScene": "Augmented reality on a phone with ARKit or ARCore (permission `ar`; elsewhere a one-line note). `nodes` are {id, kind: box|sphere|plane|cylinder|text|model, size (metres), text, src (.glb or .gltf from the app or `hosts`, 25 MB at most), position, rotation, scale, material {preset|color|metal|rough|opacity}, animation, anchor: \"plane\" or \"image:<id>\", onTap}; `planes` is horizontal, vertical or both; `images` [{id, src, width}] are pictures to track; `lights`; `gestures: false` turns off move, rotate and pinch. Tap a detected plane to place the \"plane\" nodes there; the \"image\" ones appear on their picture.",
+          "ARScene": "Augmented reality: a Scene3D with View in your room on (permission `ar`): a full-screen native AR view in the iPhone, iPad and Android apps (ARKit and RealityKit, ARCore: surfaces found, placed at real size, pictures tracked, depth occlusion where the device has it), WebXR on Android Chrome and Quest, AR Quick Look in Safari on iPhone and iPad; elsewhere it stays a 3D view. `nodes` are {id, kind: box|sphere|plane|cylinder|text|model, size (metres), text, src (.glb or .gltf from the app or `hosts`, 25 MB at most), position, rotation, scale, material {preset|color|metal|rough|opacity}, animation, anchor: \"plane\" or \"image:<id>\", onTap}; `planes` is horizontal, vertical or both (default both); `lights`; `images` [{id, src, width in metres}] are tracked and `anchor: \"image:<id>\"` puts a node on one (native apps only; the web and Quick Look place everything on a surface); `gestures` (default true) lets the person drag, twist and pinch what they placed (native apps); the person taps a surface to place the scene, and `onTap` on a node runs in the native apps and in WebXR.",
           "Scene3D": "3D as data (three.js on WebGPU, WebGL2 on the web), the node format ARScene shares: metres, degrees, a number is a cube. `nodes` are `box`, `sphere`, `plane`, `cylinder` (each with `size`), `text` (`text`), `extrude` (`path`, an SVG path d), `model` (`src`: a glb or gltf from the app or a declared host, 25 MB at most) and `group` (`children`, nested); each has `position`, `rotation`, `scale`, a `material` ({preset: matte, plastic, metal, wood, rubber, gold, glass, emissive or wire, color (hex or theme name), metal, rough, opacity}), a glTF `animation` clip and an `onTap` action that gets `id`. `usdz` (on a model): the same model as an https USDZ file, for iPhone's system AR viewer. `viewInRoom: true` adds a View in your room button that opens the first model in iOS Quick Look (its `usdz`) or Android Scene Viewer (its glb), both from a declared host; `vr: true` adds an Enter VR button (WebXR, only where the browser has it) and a phone Cardboard split screen with head look, and turns auto-rotate off in VR. Also `width`, `height`, `background`, a `camera` ({kind: orbit, fixed or first, position, target, fov}), an `environment` (studio, day, sunset, night, none), `lights` (intensity 1000 is ordinary) and `autoRotate` (still under reduced motion). No shaders, no scripts.",
           "Plot3D": "A list as a 3D chart on the Scene3D engine: `kind` scatter (points at `xKey`, `yKey`, `zKey`), bars (an x by y grid of bars, heights from `zKey`, summed per cell) or surface (a sheet over that grid). `data` is the list, bound like Plot's; `seriesKey` colours points and bars by series from the theme's colours; `xLabel`, `yLabel`, `zLabel` name the axes; drag to orbit; `onTap` gets `row` (the tapped row) and `index`. Up to 5000 points (70 x 70 for bars and surface); past that the plot says how many it shows. Where 3D can't run it is the 2D Plot of the same data.",
           "Thumb3D": "A 3D item as a picture, like an Image: the model's first frame is drawn once, off screen, and cached, so a list row can show one with no live canvas. `src` is a glb or gltf from the app or a declared host (25 MB at most), or `nodes` the way Scene3D takes them; `width` and `height` (default 96); `environment`, `background`, `camera` ({position, target}); `label` for screen readers. On phones it shows a placeholder cube until a thumbnail can be drawn there.",
@@ -4929,9 +5086,9 @@
         }
       }
     },
-    "https://utopia.dev/spec/v2/ui.schema.json": {
+    "ui.schema.json": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://utopia.dev/spec/v2/ui.schema.json",
+      "$id": "ui.schema.json",
       "title": "Utopia ui (v2)",
       "description": "The screens: A2UI v1.0 messages as they are (createSurface per screen with its dataModel and components; @path bindings and @call function calls are A2UI's own). A2UI's message schema resolves `catalog.json` to the catalog in force: Utopia's is ui.catalog.json, which a loader registers under https://a2ui.org/specification/v1_0/catalog.json. The A2UI files are vendored in spec/a2ui-v1.0 (common_types.json, agent_to_renderer.json, basic_catalog.json).",
       "type": "array",

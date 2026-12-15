@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Group Plan",
  "description": "Plan something with friends: add options, everyone says which they can make, choose the winner.",
  "utopia": {
   "id": "group-plan",
-  "icon": "🗳️",
+  "icon": "vote-outline",
   "color": "#0ca678",
   "category": "Fun",
   "data": {
@@ -393,7 +394,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🗳️ Group Plan",
+      "text": "# Group Plan",
       "weight": 1
      },
      {

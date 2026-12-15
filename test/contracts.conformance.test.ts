@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { Ajv } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
+import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
@@ -17,9 +17,9 @@ const secrets = new Map<string, string>();
 vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../src/utopia/device");
-const { makeBackup, parseBackup, restoreBackup } = await import("../src/utopia/backup");
-const crdt = await import("../src/utopia/crdt");
+const { library } = await import("../packages/device/device");
+const { makeBackup, parseBackup, restoreBackup } = await import("../packages/sync/backup");
+const crdt = await import("../packages/sync/crdt");
 
 // @ts-expect-error tsx-only script path
 const { breaks, problems } = await import("../scripts/contracts.mts");
@@ -32,7 +32,7 @@ const live = (id: string) => CONTRACTS.find((c) => c.id === id)!;
 
 describe("the contract registry", () => {
   it("agrees with the published schemas, goldens, migrations and generated docs (npm run contracts:check)", () => expect(problems()).toEqual([]));
-  it("covers app, data, tool, action, build and game surfaces", () => expect(new Set(CONTRACTS.map((c) => c.surface))).toEqual(new Set(["app", "data", "tool", "action", "build", "game"])));
+  it("covers app, data, tool, action, build, game and the glue surfaces", () => expect(new Set(CONTRACTS.map((c) => c.surface))).toEqual(new Set(["app", "data", "tool", "action", "build", "game", "capability", "device", "session", "job", "auth", "egress"])));
   it("names the owner and the compatibility of every contract", () => {
     const index = read("contracts/index.json").contracts;
     expect(index.map((c: { id: string }) => c.id)).toEqual(CONTRACTS.map((c) => c.id));

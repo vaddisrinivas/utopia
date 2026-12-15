@@ -1,10 +1,8 @@
 // After pwa.mjs: writes dist/app/<id>.html for every catalog app and one page per shell route, so GitHub Pages
 // answers those URLs with 200 (a file, not a folder: /app/x/ would redirect and change the route) and links unfurl with the app's name. Each page is dist/index.html (same CSP meta and
 // utopia-build meta, same scripts) with only the title and share tags changed. They stay out of sw.js's file list.
-import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { specFiles } from "./spec-urls.mjs";
 
 const dist = process.argv[2] ?? "dist";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -58,12 +56,6 @@ for (const [dir, prefix] of [["docs/guide", "docs/"], ["docs/reference", "docs/r
   }
 }
 
-// The app-file schema at stable versioned URLs (docs/maintainer/spec-versions.md).
-for (const f of specFiles(execFileSync("npx", ["tsx", "packages/spec/bin/bundle.mts"], { encoding: "utf8", maxBuffer: 1 << 26 }), JSON.parse(readFileSync("packages/spec/package.json", "utf8")).version, site)) {
-  mkdirSync(join(dist, dirname(f.path)), { recursive: true });
-  writeFileSync(join(dist, f.path), f.text);
-}
-
 let n = 0;
 for (const cat of ["catalog", "catalog-games"].map((d) => join(dist, d, "index.json"))) { // the apps, then the games
   if (!existsSync(cat)) continue;
@@ -80,4 +72,8 @@ console.log(`pages: ${Object.keys(routes).length} routes, ${d} help pages, ${n} 
 if (existsSync("docs/contracts")) {
   cpSync("docs/contracts", join(dist, "contracts"), { recursive: true, filter: (f) => !f.endsWith(".md") });
   cpSync("contracts/index.json", join(dist, "contracts/index.json"));
+  // The older stable names of the app schema (docs/maintainer/spec-versions.md) are copies of that same file.
+  const ver = JSON.parse(readFileSync("packages/spec/package.json", "utf8")).version, [maj, min] = ver.split(".");
+  mkdirSync(join(dist, "spec"), { recursive: true });
+  for (const name of [`v${maj}`, `v${maj}.${min}`, `v${ver}`]) cpSync(join(dist, `contracts/app.file/${ver}.schema.json`), join(dist, `spec/${name}.json`));
 }

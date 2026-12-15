@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { utopiaFunctions as U } from "../src/utopia/functions";
-import { graphemes, loadTypes, typeCallProblems } from "../src/utopia/typefns";
+import { utopiaFunctions as U } from "../packages/runtime/functions";
+import { graphemes, loadTypes, typeCallProblems } from "../packages/runtime/typefns";
 
 const run = (name: string, args: Record<string, unknown> = {}, locale = "en-US") => U[name].run(args, { locale } as never);
 beforeAll(async () => { await loadTypes(); });

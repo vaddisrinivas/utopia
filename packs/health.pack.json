@@ -1,6 +1,6 @@
 {
   "name": "Health",
-  "icon": "❤️",
+  "icon": "heart-pulse",
   "description": "A meal plan and a calorie log that share targets and meals, sleep and your evening routine side by side, and a pill box filled from your dose list.",
   "apps": ["calorie-log", "nutri-meal-plan-week", "sleep-log", "sleep-wind-down", "med-daily-doses", "pill-organizer"],
   "folder": "Health",

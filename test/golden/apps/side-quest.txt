@@ -15,7 +15,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🧭 Side Quest" weight=1
+      Text#title text="# Side Quest" weight=1
       Button#inv action=invite{} variant="borderless"
         Text#inv_t text="Invite friends"
     Text#sub text="One small quest a day. 0 done so far." variant="caption"

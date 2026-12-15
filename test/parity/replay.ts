@@ -3,8 +3,8 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { A2UI_VERSION, ROOT_SCOPE, evaluate, type Json } from "../../src/a2ui";
-import { utopiaCatalogSpec, type UtopiaPackage } from "../../src/utopia/package";
-import { AppRuntime } from "../../src/utopia/runtime";
+import { utopiaCatalogSpec, type UtopiaPackage } from "../../packages/runtime/package";
+import { AppRuntime } from "../../packages/runtime/runtime";
 import { fakeDevice } from "../fakeDevice";
 import file from "./recordings.json";
 import { v2to1 } from "../../packages/spec/src/v1to2"; // not scripts/lib/catalog: the debug build bundles this file, and that one reads the disk

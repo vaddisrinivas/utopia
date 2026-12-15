@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.trash` |
 | version | **1.0.0** |
-| owner | `src/utopia/device.ts` |
+| owner | `packages/device/device.ts` |
 | carried by | utopia:trash in the local store: an app removed from this device, kept 30 days with its data and history |
 | schema | [1.0.0](data.trash/1.0.0.schema.json) · [latest](data.trash/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.trash/1.0.0.schema.json` |
 | goldens | `contracts/goldens/data.trash/` |

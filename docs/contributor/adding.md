@@ -15,14 +15,14 @@ The Utopia and kit components and the ops are defined once, in [`packages/spec/l
 
 **An op** (an action step; add one only when no combination works)
 1. One entry under `ops:` in `language.yaml`: `doc`, `target` (the schema of its own key), `props` (its other keys, as schema), `required`, and `data: true` if a migration may use it.
-2. The handler: implement it in `src/utopia/runtime.ts` next to the others. Rules that need the whole app (a valid reference, a permission) stay explicit in `check()`.
+2. The handler: implement it in `packages/runtime/runtime.ts` next to the others. Rules that need the whole app (a valid reference, a permission) stay explicit in `check()`.
 3. `npm run docs`, then a runtime test.
 
 Basic A2UI components (Text, Row, Button…) are the A2UI spec's: describe them under `components:` in `docs/reference-text.yaml`.
 
 ## Adding a building block
 
-A block that is more than one component (a game kit, AR, 3D) is one folder, [`src/capabilities/<name>/`](../../src/capabilities/types.ts) ([why](../decisions/0025-capability-manifests.md)). Copy `src/capabilities/ar/`.
+A block that is more than one component (a game kit, AR, 3D) is one folder, [`packages/capabilities/<name>/`](../../packages/capabilities/types.ts) ([why](../decisions/0025-capability-manifests.md)). Copy `packages/capabilities/ar/`.
 1. `manifest.ts`: `defineCapability({ name, order?, components, renderer?, permissions?, screenNatives?, gate?, build?, skill?, fallback, targets })`. Per component: `doc` (reference and skill text), `prompt` (the assistant's line), `after` (its place in the list), `canvas`, `permission`, `noRefs`, and `check` (what is wrong with one of its components, each as a sentence with its fix). `renderer` names the module and export holding `{ Component: renderer }`; keep its start cheap and load the engine lazily inside it.
 2. `skill.md`: its section of the developer skill (examples in it must pass `utopia-check`; `test/skills.test.ts` runs them).
 3. `targets`: the `devices` it runs on (leave out for everywhere), the `input` it uses (a function may read the component, as `Game` does for its bindings), and a one-line `fallback` for where it can't run. These give an app its `utopia.targets` when it sets none.

@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Your data",
   "description": "Where your data flows: what each app shares, what it reads from others, and whether workflows and links may use it.",
   "utopia": {
     "id": "sys-flows",
     "capabilities": ["flows", "flows.test", "flows.approve", "flows.revoke", "flows.refresh", "nav.go"],
-    "icon": "🔀",
+    "icon": "shuffle-variant",
     "actions": {
       "publish": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/publish"}}],
       "open": [
@@ -55,7 +56,7 @@
             "text": "Apps keep their data to themselves. They read another app's data only if that app shares it and you allowed it when opening them. Workflows move new items between apps you switch on here; links (Shortcuts, Tasker, NFC tags) run actions only of apps you let them."
           },
           {"id": "publish", "component": "Row", "align": "center", "children": ["publishIcon", "publishSub", "publishBtn"]},
-          {"id": "publishIcon", "component": "Icon", "name": "public"},
+          {"id": "publishIcon", "component": "Icon", "name": "earth"},
           {
             "id": "publishSub",
             "component": "Text",
@@ -101,7 +102,7 @@
           {"id": "useText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "links", "component": "Column", "children": {"componentId": "linkText", "path": "links"}},
           {"id": "linkText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
-          {"id": "rulesHead", "component": "Text", "text": "Workflow rules"},
+          {"id": "rulesHead", "component": "Text", "variant": "h3", "text": "Workflow rules"},
           {"id": "noRules", "component": "Column", "children": {"componentId": "noRulesText", "path": "/$sys/flows/noRules"}},
           {"id": "noRulesText", "component": "Text", "variant": "caption", "text": "No rules yet. Add them in the Workflows app."},
           {"id": "rules", "component": "Column", "children": {"componentId": "rule", "path": "/$sys/flows/rules"}},
@@ -138,7 +139,7 @@
           {"id": "timedSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
           {"id": "whileOpen", "component": "Column", "children": {"componentId": "whileOpenText", "path": "/$sys/flows/whileOpen"}},
           {"id": "whileOpenText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
-          {"id": "runsHead", "component": "Text", "text": "Recent runs"},
+          {"id": "runsHead", "component": "Text", "variant": "h3", "text": "Recent runs"},
           {"id": "noRuns", "component": "Column", "children": {"componentId": "noRunsText", "path": "/$sys/flows/noRuns"}},
           {"id": "noRunsText", "component": "Text", "variant": "caption", "text": "Nothing has run yet."},
           {"id": "runs", "component": "Column", "children": {"componentId": "run", "path": "/$sys/flows/runs"}},
@@ -147,7 +148,7 @@
           {"id": "runTitle", "component": "Text", "text": {"@path": "title"}},
           {"id": "runSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
           {"id": "runFailed", "component": "Row", "children": {"componentId": "runFailedIcon", "path": "failed"}},
-          {"id": "runFailedIcon", "component": "Icon", "name": "error-outline"},
+          {"id": "runFailedIcon", "component": "Icon", "name": "alert-circle-outline"},
           {"id": "refresh", "component": "Row", "children": {"componentId": "refreshBtn", "path": "/$sys/flows/anyRuns"}},
           {"id": "refreshBtn", "component": "Button", "variant": "borderless", "child": "refreshText", "action": {"event": {"name": "refresh"}}},
           {"id": "refreshText", "component": "Text", "text": "Refresh"}

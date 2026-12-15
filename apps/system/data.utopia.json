@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Data",
   "description": "The way to Your data: what apps share, and which may join workflows; and when schedules run on this device.",
   "utopia": {
     "id": "sys-data",
     "capabilities": ["data", "t", "nav.go"],
-    "icon": "🗂️",
+    "icon": "folder-multiple-outline",
     "actions": {"open": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/data"}}]}
   },
   "messages": [
@@ -25,7 +26,7 @@
             "action": {"event": {"name": "open"}}
           },
           {"id": "linkRow", "component": "Row", "justify": "center", "children": ["linkIcon", "linkText"]},
-          {"id": "linkIcon", "component": "Glyph", "name": "account-tree", "size": 18},
+          {"id": "linkIcon", "component": "Glyph", "name": "file-tree", "size": 18},
           {"id": "linkText", "component": "Text", "text": {"@path": "/$sys/t/data.link"}},
           {"id": "whileOpen", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/data/whileOpen"}}
         ]

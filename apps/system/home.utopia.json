@@ -1,10 +1,11 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Home screen",
   "description": "Which of the three homes you see, and how the home grid looks.",
   "utopia": {
     "id": "sys-home",
-    "icon": "🏠",
+    "icon": "home-outline",
     "data": {"computed": {"/style": {"@call": "filter", "args": {"list": {"@path": "/$sys/home/styles"}, "where": {"on": true}}}}},
     "actions": {
       "style": [{"op": "native", "name": "sys.home.style", "args": {"v": {"@path": "/$event/v"}}}],
@@ -60,7 +61,7 @@
           {"id": "about", "component": "Column", "children": {"componentId": "aboutText", "path": "/style"}},
           {"id": "aboutText", "component": "Text", "variant": "caption", "text": {"@path": "about"}},
           {"id": "custom", "component": "Text", "markdown": true, "text": "**Customize**"},
-          {"id": "sizeHead", "component": "Text", "markdown": true, "text": "**Grid size**"},
+          {"id": "sizeHead", "component": "Text", "variant": "h3", "markdown": true, "text": "**Grid size**"},
           {"id": "sizes", "component": "Row", "children": {"componentId": "sizesBtn", "path": "/$sys/home/sizes"}},
           {
             "id": "sizesBtn",
@@ -71,7 +72,7 @@
             "action": {"event": {"name": "size", "context": {"v": {"@path": "v"}}}}
           },
           {"id": "sizesText", "component": "Text", "text": {"@path": "label"}},
-          {"id": "labelHead", "component": "Text", "markdown": true, "text": "**App names**"},
+          {"id": "labelHead", "component": "Text", "variant": "h3", "markdown": true, "text": "**App names**"},
           {"id": "labels", "component": "Row", "children": {"componentId": "labelsBtn", "path": "/$sys/home/labels"}},
           {
             "id": "labelsBtn",
@@ -82,7 +83,7 @@
             "action": {"event": {"name": "labels", "context": {"v": {"@path": "v"}}}}
           },
           {"id": "labelsText", "component": "Text", "text": {"@path": "label"}},
-          {"id": "bigHead", "component": "Text", "markdown": true, "text": "**Larger widget tiles**"},
+          {"id": "bigHead", "component": "Text", "variant": "h3", "markdown": true, "text": "**Larger widget tiles**"},
           {"id": "big", "component": "Row", "children": {"componentId": "bigBtn", "path": "/$sys/home/big"}},
           {
             "id": "bigBtn",
@@ -93,7 +94,7 @@
             "action": {"event": {"name": "big", "context": {"v": {"@path": "v"}}}}
           },
           {"id": "bigText", "component": "Text", "text": {"@path": "label"}},
-          {"id": "bgHead", "component": "Text", "markdown": true, "text": "**Background**"},
+          {"id": "bgHead", "component": "Text", "variant": "h3", "markdown": true, "text": "**Background**"},
           {"id": "swatches", "component": "Row", "children": ["noneBtn", "swatchList"]},
           {
             "id": "noneBtn",
@@ -103,7 +104,7 @@
             "@accessibility": {"label": "No background", "checked": {"@path": "/$sys/home/noBg"}},
             "action": {"event": {"name": "noBg"}}
           },
-          {"id": "noneGlyph", "component": "Glyph", "name": "block", "size": 28, "color": {"@path": "/$sys/home/none"}},
+          {"id": "noneGlyph", "component": "Glyph", "name": "cancel", "size": 28, "color": {"@path": "/$sys/home/none"}},
           {"id": "swatchList", "component": "Row", "children": {"componentId": "swatchBtn", "path": "/$sys/home/swatches"}},
           {
             "id": "swatchBtn",

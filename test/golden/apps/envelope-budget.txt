@@ -57,7 +57,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# ✉️ Envelopes" weight=1
+      Text#title text="# Envelopes" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share envelopes"}
         Icon#share_i name="share"
       Button#add action=spend{} variant="primary"
@@ -106,11 +106,11 @@ newer data kept: 2
                     Text#x_roll variant="caption" text=""
                   Badge#r_left text="45 left" tone="good"
                   Button#r_spend variant="borderless" action=spend_in{"name":"Eating out"} @accessibility={"label":"Spend from this envelope"}
-                    Icon#r_spend_i name="add"
+                    Icon#r_spend_i name="plus"
                   Button#r_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit envelope"}
-                    Icon#r_edit_i name="edit"
+                    Icon#r_edit_i name="pencil-outline"
                 Progress#r_bar value=75 max=120
-              … 7 more rows #f203e758f2
+              … 7 more rows #3d44d3ac7d
           Text#empty text="" variant="caption"
           Card#chart_card
             Plot#chart variant="donut" title="Budget by type" data=[{"label":"Need","value":1850},{"label":"Want","value"…#902c33a71a
@@ -127,8 +127,8 @@ newer data kept: 2
                   Text#tx_meta text="Sun, Dec 6 · Groceries" variant="caption"
                 Text#tx_amt text="**86.40**"
                 Button#tx_edit variant="borderless" action=edit_tx{"id":"t1"} @accessibility={"label":"Edit spending"}
-                  Icon#tx_edit_i name="edit"
-              … 14 more rows #6477b293c8
+                  Icon#tx_edit_i name="pencil-outline"
+              … 14 more rows #5fa2331c7d
           Text#tx_empty text="" variant="caption"
 
 ## screen envelope
@@ -176,7 +176,7 @@ newer data kept: 2
 ## screen bills
   Column#root
     Row#head align="center"
-      Text#t text="## 🧾 Bills" weight=1
+      Text#t text="## Bills" weight=1
       Button#b_post action=post_due{} variant="borderless" @accessibility={"label":"Log bills set to pay themselves that are due"}
         Text#b_post_t text="Log due"
       Button#b_new action=new_bill{} variant="primary"
@@ -194,8 +194,8 @@ newer data kept: 2
             Text#r_meta text="1,200.00 · day 1 · Rent" variant="caption"
           Badge#r_tag text="Late" tone="bad"
           Button#r_edit variant="borderless" action=edit_bill{"id":"b1"} @accessibility={"label":"Edit bill"}
-            Icon#r_edit_i name="edit"
-        … 4 more rows #49ab940a18
+            Icon#r_edit_i name="pencil-outline"
+        … 4 more rows #0fa855afb9
       action "Pay" action=pay{"id":"b1"}
     Text#empty text="" variant="caption"
     Button#close action=done{} variant="borderless"
@@ -219,7 +219,7 @@ newer data kept: 2
 ## screen goals
   Column#root
     Row#head align="center"
-      Text#t text="## 🎯 Goals" weight=1
+      Text#t text="## Goals" weight=1
       Button#b_new action=new_goal{} variant="primary"
         Text#b_new_t text="+ Goal"
     Row#stats
@@ -236,9 +236,9 @@ newer data kept: 2
               Text#r_meta text="1800 of 3000 saved · 60%" variant="caption"
               Text#r_need variant="caption" text=""
             Button#r_edit variant="borderless" action=edit{"id":"s7"} @accessibility={"label":"Edit goal"}
-              Icon#r_edit_i name="edit"
+              Icon#r_edit_i name="pencil-outline"
           Progress#r_bar value=1800 max=3000
-        … 1 more rows #a979f69673
+        … 1 more rows #f09af6a76c
       action "+ Add" action=add_money{"name":"Emergency fund"}
     Text#empty text="" variant="caption"
     Button#close action=done{} variant="borderless"
@@ -247,7 +247,7 @@ newer data kept: 2
 ## screen worth
   Column#root
     Row#head align="center"
-      Text#t text="## 🏦 Net worth" weight=1
+      Text#t text="## Net worth" weight=1
       Button#b_move action=transfer{} variant="borderless"
         Text#b_move_t text="↔️ Move"
       Button#b_new action=new_acct{} variant="primary"
@@ -267,8 +267,8 @@ newer data kept: 2
             Badge#r_kind text="Asset" tone="good"
           TextField#r_bal label="Balance" variant="number" value=1840.25 weight=1
           Button#r_edit variant="borderless" action=edit_acct{"id":"a1"} @accessibility={"label":"Edit account"}
-            Icon#r_edit_i name="edit"
-        … 3 more rows #e36af14a13
+            Icon#r_edit_i name="pencil-outline"
+        … 3 more rows #d95a12c49a
       action "Reconcile" action=reconcile{"id":"a1"}
     Text#empty text="" variant="caption"
     Button#close action=done{} variant="borderless"
@@ -289,7 +289,7 @@ newer data kept: 2
 
 ## screen import
   Column#root
-    Text#t text="## 🏦 Import a statement"
+    Text#t text="## Import a statement"
     Text#sub text="CSV, OFX, QFX or QIF from your bank's website. It is …#7f7e9861e3 variant="caption"
     Button#b_pick action=imp_pick{} variant="primary"
       Text#b_pick_t text="📄 Pick a file"
@@ -321,7 +321,7 @@ newer data kept: 2
 
 ## screen rules
   Column#root
-    Text#t text="## 🏷️ Payee rules"
+    Text#t text="## Payee rules"
     Text#sub text="When a payee has these words, imported lines go to th…#3185e8301d variant="caption"
     TextField#f_match label="When the payee has" variant="shortText" value="" placeholder="e.g. blue cup"
     ChoicePicker#f_cat label="Envelope" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Groceries","value":"Groceries"},{"label":"R…#79e27a73c6
@@ -336,7 +336,7 @@ newer data kept: 2
 
 ## screen report
   Column#root
-    Text#t text="## 📊 Reports"
+    Text#t text="## Reports"
     ChoicePicker#f_rng label="Period" displayStyle="chips" variant="mutuallyExclusive" value=["this"] options=[{"label":"This month","value":"this"},{"label":"Last …#7c48c90841
     Row#stats
       Stat#st_out label="Spent" value="4,032.70"
@@ -354,13 +354,13 @@ newer data kept: 2
     Card#c5
       Plot#p5 variant="line" title="Net worth" data=[{"label":"Oct","month":"2025-10","value":609.85},{"la…#4609acd58a
     Text#note text="Income is what you import or log as money in. Net wor…#d06a1e0dd4 variant="caption"
-    Text#house text="👪 Budget together: open the menu → Share data live, a…#8d6d9ce34d variant="caption"
+    Text#house text="Budget together: open the menu → Share data live, and…#e20a12aea0 variant="caption"
     Button#close action=done{} variant="borderless"
       Text#close_t text="Done"
 
 ## screen transfer
   Column#root
-    Text#t text="## ↔️ Move money"
+    Text#t text="## Move money"
     Text#sub text="Between your accounts: paying a card or loan lowers w…#4ffa6658df variant="caption"
     ChoicePicker#f_from label="From" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#0182327551
     ChoicePicker#f_to label="To" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#0182327551
@@ -381,7 +381,7 @@ newer data kept: 2
 
 ## screen split
   Column#root
-    Text#t text="## ✂️ Split"
+    Text#t text="## Split"
     Text#sub text="Part of 0.00 for  goes to another envelope; the rest stays." variant="caption"
     TextField#f_amt label="Amount to split off" variant="number" value=0 placeholder="0.00"
     ChoicePicker#f_cat label="Envelope" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Groceries","value":"Groceries"},{"label":"R…#79e27a73c6

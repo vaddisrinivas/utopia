@@ -1,9 +1,9 @@
 import type { ServerMessage } from "../../../src/a2ui";
-import type { Connector } from "../../../src/utopia/connector";
+import type { Connector } from "../../runtime/connector";
 import type { ComponentPack } from "../../../src/renderer/blocks";
-import type { Contributes } from "../../../src/utopia/contributes";
-import type { Model } from "../../../src/utopia/model";
-import type { SessionDef } from "../../../src/utopia/session";
+import type { Contributes } from "../../runtime/contributes";
+import type { Model } from "../../runtime/model";
+import type { SessionDef } from "../../sync/session";
 
 
 /**
@@ -14,20 +14,24 @@ export type Op = Record<string, unknown>;
 const DEVICES = ["phone", "tablet", "desktop", "web", "headset"] as const;
 const INPUTS = ["touch", "keyboard", "gamepad", "tilt"] as const;
 const ORIENTATIONS = ["any", "portrait", "landscape"] as const;
+const SURFACES = ["screen", "glance", "template", "immersive", "headless"] as const, TRANSPORTS = ["eventual", "turn", "realtime", "nearby"] as const; // ADR 0042, 0045: declared now, read by the shell later
+type Surface = (typeof SURFACES)[number];
+export type Transport = (typeof TRANSPORTS)[number];
 export type Device = (typeof DEVICES)[number];
 export type Input = (typeof INPUTS)[number];
-export type Targets = { devices?: Device[]; input?: Input[]; orientation?: (typeof ORIENTATIONS)[number]; bestOn?: Device[] };
+export type Targets = { devices?: Device[]; input?: Input[]; orientation?: (typeof ORIENTATIONS)[number]; bestOn?: Device[]; surfaces?: Surface[]; transport?: Transport };
 /** What is wrong with an app's `targets`, as sentences that say the fix. */
 export function targetProblems(t: unknown): string[] {
   if (!t || typeof t !== "object" || Array.isArray(t)) return ['targets must be an object like {"devices": ["phone"], "input": ["tilt"], "orientation": "portrait", "bestOn": ["phone"]}'];
   const o = t as Record<string, unknown>, out: string[] = [];
-  for (const [k, known] of [["devices", DEVICES], ["input", INPUTS], ["bestOn", DEVICES]] as const) {
+  for (const [k, known] of [["devices", DEVICES], ["input", INPUTS], ["bestOn", DEVICES], ["surfaces", SURFACES]] as const) {
     if (o[k] === undefined) continue;
     if (!Array.isArray(o[k])) out.push(`targets.${k} must be a list of ${known.join(", ")}`);
     else for (const v of o[k] as unknown[]) (known as readonly unknown[]).includes(v) || out.push(`targets.${k}: "${String(v)}" must be one of ${known.join(", ")}`);
   }
   if (o.orientation !== undefined && !(ORIENTATIONS as readonly unknown[]).includes(o.orientation)) out.push(`targets.orientation must be one of ${ORIENTATIONS.join(", ")}`);
-  for (const k of Object.keys(o)) ["devices", "input", "orientation", "bestOn"].includes(k) || out.push(`targets.${k}: unknown key; use devices, input, orientation, bestOn`);
+  if (o.transport !== undefined && !(TRANSPORTS as readonly unknown[]).includes(o.transport)) out.push(`targets.transport must be one of ${TRANSPORTS.join(", ")}`);
+  for (const k of Object.keys(o)) ["devices", "input", "orientation", "bestOn", "surfaces", "transport"].includes(k) || out.push(`targets.${k}: unknown key; use devices, input, orientation, bestOn, surfaces, transport`);
   return out;
 }
 export type UtopiaMeta = {
@@ -46,7 +50,7 @@ export type UtopiaMeta = {
   /** words the app shows, by language then key: { "en": { "hi": "Hello" }, "de": { "hi": "Hallo" } }; read with ${t(key: 'hi')} in the device's language, English if it has none */
   strings?: Record<string, Record<string, string>>;
   permissions?: Permission[];
-  /** where the app works best: devices it runs on, input it uses, orientation, and where it is best. Left out, Utopia works it out from the building blocks the app uses (src/utopia/targets.ts); what is set here wins. Never blocks install. */
+  /** where the app works best: devices it runs on, input it uses, orientation, and where it is best. Left out, Utopia works it out from the building blocks the app uses (packages/device/targets.ts); what is set here wins. Never blocks install. */
   targets?: Targets;
   /** System apps only (ADR 0036): the shell capabilities it uses; see src/shell/capabilities.ts. */
   capabilities?: string[];
@@ -74,6 +78,8 @@ export type UtopiaMeta = {
   functions?: Record<string, { params?: string[]; body: unknown }>;
   /** home-screen widget: up to 3 numbers from the app's data (pointers), `of` makes it a progress toward that number */
   widget?: { label: string; value: string; of?: string; unit?: string }[];
+  /** widgets other surfaces can show (Home, other apps, the phone's home screen, the watch): ADR 0060. An app with none gets one derived from `widget` or its Stat tiles. */
+  widgets?: WidgetDef[];
   /** what this app adds to the shell once installed and allowed: a Settings screen, a home card, a richer widget, shortcuts, shared types, Discover categories (contributes.ts) */
   contributes?: Contributes;
   /** top-level list key → its items' fields and their types (shapeOf reads an undeclared list from its first starting item) */
@@ -88,6 +94,8 @@ export type UtopiaMeta = {
   dataVersion?: number;
   /** version → data ops that turn the version before's saved data into this one's; each runs once per device, in order, on open */
   migrations?: Record<string, Op[]>;
+  /** keys for the app's own actions: combination (`mod+n`, `/`, `shift+ArrowDown`; `mod` is Command or Control) → an action name, or {action, label}; shown in the ⋯ menu's "Keyboard shortcuts" and on `?` (hotkeys.ts) */
+  keys?: Record<string, string | { action: string; label?: string }>;
   /** resumable sessions: phases, turns, rounds and players; the app keeps `sessions` and `moves` lists and the session functions fold the moves into the state (session.ts) */
   session?: SessionDef;
   /** actions that run on their own, without the app's screen (schedule.ts) */
@@ -97,6 +105,13 @@ export type UtopiaMeta = {
   /** the app in the maker's words, kept through every edit and shown on its page (about.ts): why it exists, when it is done, what it must never grow into, what it assumes, why its rules are as they are, and what an update must not touch */
   about?: About;
 };
+/** Widget sizes: s 1x1, m 2x1, l 2x2, xl 4x2 cells (ADR 0060). */
+export const WIDGET_SIZES = ["s", "m", "l", "xl"] as const;
+export type WidgetSize = (typeof WIDGET_SIZES)[number];
+/** One data source of a widget: an app and the paths read from it, read-only. The widget's own app needs no grant; another app does (the person's read grant). */
+export type WidgetSource = { app: string; paths: string[] };
+/** A widget (ADR 0060): a small A2UI subtree (root id `root`) bound to the data of its `sources` (the app's own when none), `actions` it may run in its app, shown at `sizes`. Others show it only when `shareable`. */
+export type WidgetDef = { id: string; title: string; sizes: WidgetSize[]; components: { id: string; component: string; [k: string]: unknown }[]; actions?: string[]; refresh?: "change" | "minute" | "hour" | "day"; shareable?: boolean; sources?: WidgetSource[] };
 /** The kinds of option an app can declare under `utopia.settings`. */
 export const SETTING_TYPES = ["switch", "choice", "number", "text", "time"] as const;
 type SettingType = (typeof SETTING_TYPES)[number];
@@ -127,12 +142,12 @@ export const CATALOG_ID = "https://utopia.dev/catalog/v1";
 // The ops and the Utopia/kit components are defined once, in packages/spec/language.yaml (scripts/language.mts writes language.gen.ts).
 import { CAP_PERMISSIONS, CAP_SCREEN, DATA_OPS, KIT_COMPONENTS, OP_KEYS, OPS, UTOPIA_COMPONENTS } from "./language.gen";
 export { DATA_OPS, KIT_COMPONENTS, OPS, UTOPIA_COMPONENTS };
-/** The permissions an app can declare: these, then each building block's own (src/capabilities/<name>/manifest.ts, through language.gen.ts). */
+/** The permissions an app can declare: these, then each building block's own (packages/capabilities/<name>/manifest.ts, through language.gen.ts). */
 export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web", "motion", "microphone", "contacts", "calendar", "biometrics", "files", "nfc", "flows", "sms", "health", "bluetooth", "serial", "background", ...CAP_PERMISSIONS] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 /** Every key the format allows: the `utopia` block's, then each op's own parameters. lint() flags any other (so AI repair fixes typos and the catalog gate refuses them) but install doesn't: an older Utopia must still open a newer app. A new field starts here. */
 export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly string[]> = {
-  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "contributes", "lists", "model", "types", "needs", "wants", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "session", "targets"],
+  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "uses", "reads", "writes", "subscribes", "computed", "widget", "widgets", "contributes", "lists", "model", "types", "needs", "wants", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "session", "targets", "keys"],
   schedule: ["run", "every", "at", "days"],
   ...OP_KEYS,
 };

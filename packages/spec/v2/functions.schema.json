@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://utopia.dev/spec/v2/functions.schema.json",
+  "$id": "functions.schema.json",
   "title": "Utopia functions (v2)",
   "description": "Functions called in a screen as {\"@call\": name, \"args\": {...}} (A2UI function calls). A declaration is an A2UI catalog function: name, `args` as a JSON Schema object, `returns`. The catalog's own are listed in functions.catalog.json; an app may add its own, each with a `body` that reads its arguments at /$arg/<arg>.",
   "type": "object",

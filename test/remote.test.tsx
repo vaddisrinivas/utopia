@@ -4,25 +4,26 @@ import { createElement } from "react";
 import { Linking } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID } from "../src/utopia/package";
+import { CATALOG_ID } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 // Every UI library aliases to test/stubs/ui.tsx, so one mock covers them: images become <img src>, video/WebView tagged
 // boxes, and markdown exposes its image rule and link handler.
-vi.mock("expo-image", async (orig) => ({
-  ...(await orig<object>()),
+vi.mock("expo-image", async (orig) => { const o = await orig<{ default: { glyphMap: object } }>(); return {
+  ...o,
   Image: (p: { source: { uri: string } }) => createElement("img", { src: p.source.uri }),
   useVideoPlayer: () => ({}),
   VideoView: () => createElement("i", { "data-testid": "video" }),
   WebView: (p: { source: { uri: string } }) => createElement("i", { "data-testid": "webview", "data-uri": p.source.uri }),
-  default: (p: { children: string; rules: { image: (n: unknown) => unknown }; onLinkPress: (u: string) => boolean }) => {
+  default: Object.assign((p: { children: string; rules: { image: (n: unknown) => unknown }; onLinkPress: (u: string) => boolean }) => {
+    if (typeof p.children !== "string") return createElement(o.default as never, p as never); // not markdown: the same stub is the icon font too
     const out: unknown[] = [];
     for (const m of p.children.matchAll(/!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]+)\]\(([^)]+)\)/g))
       out.push(m[2] ? p.rules.image({ key: m[2], attributes: { src: m[2], alt: m[1] } }) : createElement("button", { key: m[4], onClick: () => p.onLinkPress(m[4]) }, m[3]));
     return createElement("div", null, ...(out as never[]));
-  },
-}));
+  }, { glyphMap: o.default.glyphMap }), // the same stub is the icon font: glyph() reads its glyphMap
+}; });
 
 afterEach(() => {
   cleanup();

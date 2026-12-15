@@ -3,7 +3,7 @@
  * It proves someone passed the device's own check just now, and nothing more. Only the credential id is kept.
  */
 import { sha256 } from "@noble/hashes/sha2.js";
-import { b64, unb64 } from "../../src/utopia/base64";
+import { b64, unb64 } from "../blocks/base64";
 const KEY = "utopia:passkey", ON = "utopia:passkey:on";
 const bytes = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 let failed = false; // the last check failed with a kept id: it may be gone from the device

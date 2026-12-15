@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Grocery Run",
  "description": "Aisle-sorted grocery list with auto aisles, suggestions, voice and barcode add, and a weekly meal planner that fills the list.",
  "utopia": {
   "id": "grocery-run",
-  "icon": "🛒",
+  "icon": "cart-outline",
   "color": "#43a047",
   "category": "Food",
   "permissions": {
@@ -3499,7 +3500,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🛒 Grocery Run",
+      "text": "# Grocery Run",
       "weight": 1
      },
      {
@@ -3702,7 +3703,7 @@
      {
       "id": "b_mic_i",
       "component": "Icon",
-      "name": "mic"
+      "name": "microphone-outline"
      },
      {
       "id": "b_scan",
@@ -3721,7 +3722,7 @@
      {
       "id": "b_scan_i",
       "component": "Icon",
-      "name": "qr-code-scanner"
+      "name": "qrcode-scan"
      },
      {
       "id": "guess",
@@ -4349,7 +4350,7 @@
      {
       "id": "mr_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "mr_ings",
@@ -4878,7 +4879,7 @@
      {
       "id": "r_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      }
     ]
    }

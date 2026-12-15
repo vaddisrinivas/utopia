@@ -63,7 +63,7 @@ n8n is how Utopia reaches the long tail: an app or a Workflow calls an n8n webho
   Google's sign-in); the credential stays on the device in `secrets.ts` (Keychain / Keystore / encrypted IndexedDB) under
   one secret, `conn`, and is never in a snapshot, a backup, the log, a URL (except `query` keys the service requires)
   or app data.
-- **Sign in with X** (`auth.oauth`, `src/utopia/oauth.ts`): `expo-auth-session` on every platform does the PKCE (S256) request,
+- **Sign in with X** (`auth.oauth`, `packages/runtime/oauth.ts`): `expo-auth-session` on every platform does the PKCE (S256) request,
   the state check and the code trade. Web: a popup on the service's page, back to the `/oauth` route (`src/app/oauth.tsx`),
   which calls `maybeCompleteAuthSession` and closes. Phones: the system's auth session, back through `utopia://oauth`. A sign-in nobody finishes fails after 5 minutes (`<name> sign-in failed: timed out`). The
   access token, refresh token and expiry go into `conn`. Before a call, an expired token

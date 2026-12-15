@@ -18,15 +18,15 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Icon` | One of the A2UI icon names (add, check, delete, star…). |
 | `Video` | A video from a URL. |
 | `AudioPlayer` | Plays audio from a URL. |
-| `Row` | Children side by side; `justify`, `align`; a child's `weight` flexes it. Any component can set a fixed `width` in points. |
-| `Column` | Children stacked. |
-| `List` | Repeats a template for each item of a list. `depth: true` tips each row a little toward the pointer or the phone's tilt. A horizontal List whose template is a Button with a `width` is a card collection: with `rows: n` a swipeable shelf on a phone and a wrapping grid of at most n rows on a tablet or desktop; without `rows`, a grid of all the cards at every width. No scrollbar is drawn. A vertical List with `select` bound to a list of ids lets Shift-click (a range), Cmd/Ctrl-click (one) and Esc (clear) choose rows on the web, a plain click acting as usual; `keys: true` moves between the rows with the arrow keys (from a text field too) and Enter takes one. |
+| `Row` | Children side by side; `justify`, `align`; a child's `weight` flexes it. Any component can set a fixed `width` in points, and `pin: "end"` to sit at the end of its Row or Column (a sidebar's places at the bottom) whatever room is left. `shape: "pill"` draws the row as a rounded, outlined box (a search field). |
+| `Column` | Children stacked. `pin: "end"` sits it at the end of its parent Column or Row; `shape: "pill"` draws it as a rounded, outlined box. Any component's `@accessibility` may also take `role` (`tablist`, `tab` or `navigation`), `selected` (the tab you are on) and `keyshortcuts` (e.g. `Meta+K`). |
+| `List` | Repeats a template for each item of a list; it scrolls on its own, and with a `weight` it takes the room left in its Column (a sidebar's app list above its pinned places). `depth: true` tips each row a little toward the pointer or the phone's tilt. A horizontal List whose template is a Button with a `width` is a card collection: with `rows: n` a swipeable shelf on a phone and a wrapping grid of at most n rows on a tablet or desktop; without `rows`, a grid of all the cards at every width. No scrollbar is drawn. A vertical List with `select` bound to a list of ids lets Shift-click (a range), Cmd/Ctrl-click (one) and Esc (clear) choose rows on the web, a plain click acting as usual; `keys: true` moves between the rows with the arrow keys (from a text field too) and Enter takes one. `drag: true` (or `{group: field, list: /path}`: `group` for a grouped list, where a row dropped among another group's takes its value, `list` the stored list when the rows shown are a filtered or sorted view of it, found by `id`) lets a row of a plain list be dragged by its handle, or held on a touch screen, to a new place; Alt+arrows, the handle's arrow keys and Move up / Move down actions are the keyboard's and screen reader's way; the order is written back to the list, and Undo puts it back. A List with `item.meta` columns that say `editable` (`true` for text, `number`, `check`) is, on a wide screen, an editable grid (WAI-ARIA grid): each cell is a field saved in the row, arrow keys, Enter and Shift+Enter move between cells (Left and Right at the edge of the text), `total: sum \| avg \| count` on a column adds a totals row, `item.edit: true` makes the first column editable too, and `grid: {add, remove, list}` adds an Add button under it and a Remove button on each row (labelled actions run in the row's scope); `list` is the stored list when the rows shown are a filtered or sorted view of it, so a cell is saved in the right row, found by `id`. |
 | `Card` | A raised box around one child. `depth: true` tips it a little toward the pointer (web, desktop) or the phone's tilt; a theme pack with `depth: true` does it for every Card, `depth: false` turns one off; never under reduced motion. |
 | `Tabs` | Tabs, each with a title and a child. |
 | `Modal` | A trigger that opens content over the screen. |
 | `Divider` | A line. |
 | `Button` | Runs an action when tapped. `variant`: `primary`, `borderless`, or `danger` (red, for Remove and the like); it can be bound, e.g. primary when chosen. |
-| `TextField` | Text input; variants shortText, longText, number, obscured, email, phone, url, code. |
+| `TextField` | Text input; variants shortText, longText, number, obscured, email, phone, url, code. `suggest` (a bound list of strings, or of rows with `suggestKey`; `suggestMax`, default 6) offers matching values as you type, a combobox with a listbox: arrows move, Enter or a tap takes one, Escape closes; with rows it offers the values the app has already used. `quickAdd` (a path) makes Enter write the typed line as fields to that path first ("milk tomorrow 5pm #shop !high" gives title, due, time, tags, priority; `quickFields` limits it to the names the list has), then `onSubmit` runs. |
 | `CheckBox` | Yes/no input. `variant: "switch"` draws a switch; with an `action` it runs that instead of writing `value`. |
 | `ChoicePicker` | Pick one or several options, as chips or checkboxes; `direction: "horizontal"` puts the chips on one line that swipes on a phone and wraps where there is room. Sort and filter bars are ChoicePickers bound to data: `options` `[{label, value}]`, `value` a path; a computed value then reads it (`sort` with `by` the picked key, `filter` with `where`). |
 | `Slider` | A number between min and max. |
@@ -56,6 +56,8 @@ From `apps/tip-and-split.utopia.json`, a text field bound to data:
 | `Board` | Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move. |
 | `Page` | The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop. |
 | `Section` | A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and "See all" can open the whole collection. |
+| `Widget` | App X's widget inside any screen (ADR 0060): `app`, `widget` (its id) and `size` (s, m, l, xl). It is drawn in isolation from X's own data, read-only; the embedding app sees none of it. X must mark the widget `shareable` (Home may show any); a missing app shows an install hint. A tap on its actions runs them in X through the action engine. |
+| `BlockPage` | Home's page of blocks (ADR 0060): `blocks` bound to the stored list, laid on a 4, 8 or 12 column grid by window class; `edit` turns on moving, resizing, removing and adding, each with Undo. |
 | `AppPreview` | A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed. |
 
 From `apps/tip-and-split.utopia.json`, a Stat:
@@ -81,12 +83,12 @@ From `apps/tip-and-split.utopia.json`, a Stat:
 
 | Component | What it does |
 | --- | --- |
-| `Glyph` | Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…); `color` is a colour or a tone (accent, good, warn, bad, muted). |
+| `Glyph` | Any icon of the one icon set (Material Design Icons), by its name, e.g. `calendar-month-outline`; `color` is a tone (accent, good, warn, bad, muted, text, series0 to series7). |
 | `Plot` | Line, area, bar, stacked, pie, donut, radar or pyramid chart. |
 | `Calendar` | Month view with dots on dated items; pick a day. `month` fixes the month shown (a year view is twelve of them). |
-| `TimeGrid` | Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize. |
+| `TimeGrid` | Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize. With `layout: timeline` it is days across and a bar per dated item (`dateKey` its first day, `endKey` its last, `days` shown, `date` the first day shown), in lanes where bars share days: drag a bar to move it, drag an edge to change its first or last day, Alt+arrows from the keyboard; `moved` gets {id, key, date, end, days}, then `onMove` runs. |
 | `Heatmap` | Contribution grid of dated items. |
-| `QR` | A QR code of a value. |
+| `QR` | A QR code of a value. `kind` draws another code instead: code128, code39, ean13, ean8, upca, upce, itf, datamatrix, pdf417 or aztec (`text: true` prints the value under a 1D code). |
 | `Markdown` | Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action. |
 | `Lottie` | An animation from a URL (host in `hosts`, permission web). Blank on the web build for now. |
 | `Embed` | A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor). |
@@ -98,7 +100,7 @@ From `apps/tip-and-split.utopia.json`, a Stat:
 | `Confetti` | Bursts each time `when` turns true. |
 | `Countdown` | Live days/hours/minutes/seconds to a time; runs an action at zero. |
 | `Carousel` | Swipeable cards from a list. |
-| `Avatar` | Initials or a picture; with `icon` (emoji) or `glyph` and `color`, an app icon on its coloured tile. |
+| `Avatar` | Initials or a picture; with `glyph` (an icon name) and `color` (a tone), an app icon on its coloured tile. |
 | `Badge` | A small pill with a tone and icon. |
 | `Ring` | A progress ring. |
 | `RichText` | A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction). |
@@ -107,7 +109,7 @@ From `apps/tip-and-split.utopia.json`, a Stat:
 | `Skia` | Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia's wasm on first use. |
 | `Game` | A whole game as data: `game` holds `world` (size, background, gravity, camera follow), `entities` (sprite shape, glyph, path, svg or image; position, velocity, size, `tags`, a physics `body`, `values`), `templates`, `levels`, `input` bindings (tap, swipe, drag, tilt, keys, gamepad) and `rules` (`every` tick or seconds, `on` collide or input, `when` a condition) whose effects set values, spawn, remove, play a sound, add score, win, lose or go to a level. Rules are the app's own expressions, no code. `score` and `level` are bound to app data, `onEnd` gets `score`, `outcome`, `level` and `time` (keep scores in a list). Paused when hidden; pause and restart buttons; `label` is the accessible name. Physics is planck.js, loaded on first use. |
 | `Rive` | A Rive animation (`url`: a .riv file from `hosts` or one the app holds); `machine` and `inputs` (bound to app values) drive its state machine, `events` maps an event name to an action. |
-| `ARScene` | Augmented reality on a phone with ARKit or ARCore (permission `ar`; elsewhere a one-line note). `nodes` are {id, kind: box\|sphere\|plane\|cylinder\|text\|model, size (metres), text, src (.glb or .gltf from the app or `hosts`, 25 MB at most), position, rotation, scale, material {preset\|color\|metal\|rough\|opacity}, animation, anchor: "plane" or "image:<id>", onTap}; `planes` is horizontal, vertical or both; `images` [{id, src, width}] are pictures to track; `lights`; `gestures: false` turns off move, rotate and pinch. Tap a detected plane to place the "plane" nodes there; the "image" ones appear on their picture. |
+| `ARScene` | Augmented reality: a Scene3D with View in your room on (permission `ar`): a full-screen native AR view in the iPhone, iPad and Android apps (ARKit and RealityKit, ARCore: surfaces found, placed at real size, pictures tracked, depth occlusion where the device has it), WebXR on Android Chrome and Quest, AR Quick Look in Safari on iPhone and iPad; elsewhere it stays a 3D view. `nodes` are {id, kind: box\|sphere\|plane\|cylinder\|text\|model, size (metres), text, src (.glb or .gltf from the app or `hosts`, 25 MB at most), position, rotation, scale, material {preset\|color\|metal\|rough\|opacity}, animation, anchor: "plane" or "image:<id>", onTap}; `planes` is horizontal, vertical or both (default both); `lights`; `images` [{id, src, width in metres}] are tracked and `anchor: "image:<id>"` puts a node on one (native apps only; the web and Quick Look place everything on a surface); `gestures` (default true) lets the person drag, twist and pinch what they placed (native apps); the person taps a surface to place the scene, and `onTap` on a node runs in the native apps and in WebXR. |
 | `Scene3D` | 3D as data (three.js on WebGPU, WebGL2 on the web), the node format ARScene shares: metres, degrees, a number is a cube. `nodes` are `box`, `sphere`, `plane`, `cylinder` (each with `size`), `text` (`text`), `extrude` (`path`, an SVG path d), `model` (`src`: a glb or gltf from the app or a declared host, 25 MB at most) and `group` (`children`, nested); each has `position`, `rotation`, `scale`, a `material` ({preset: matte, plastic, metal, wood, rubber, gold, glass, emissive or wire, color (hex or theme name), metal, rough, opacity}), a glTF `animation` clip and an `onTap` action that gets `id`. `usdz` (on a model): the same model as an https USDZ file, for iPhone's system AR viewer. `viewInRoom: true` adds a View in your room button that opens the first model in iOS Quick Look (its `usdz`) or Android Scene Viewer (its glb), both from a declared host; `vr: true` adds an Enter VR button (WebXR, only where the browser has it) and a phone Cardboard split screen with head look, and turns auto-rotate off in VR. Also `width`, `height`, `background`, a `camera` ({kind: orbit, fixed or first, position, target, fov}), an `environment` (studio, day, sunset, night, none), `lights` (intensity 1000 is ordinary) and `autoRotate` (still under reduced motion). No shaders, no scripts. |
 | `Plot3D` | A list as a 3D chart on the Scene3D engine: `kind` scatter (points at `xKey`, `yKey`, `zKey`), bars (an x by y grid of bars, heights from `zKey`, summed per cell) or surface (a sheet over that grid). `data` is the list, bound like Plot's; `seriesKey` colours points and bars by series from the theme's colours; `xLabel`, `yLabel`, `zLabel` name the axes; drag to orbit; `onTap` gets `row` (the tapped row) and `index`. Up to 5000 points (70 x 70 for bars and surface); past that the plot says how many it shows. Where 3D can't run it is the 2D Plot of the same data. |
 | `Thumb3D` | A 3D item as a picture, like an Image: the model's first frame is drawn once, off screen, and cached, so a list row can show one with no live canvas. `src` is a glb or gltf from the app or a declared host (25 MB at most), or `nodes` the way Scene3D takes them; `width` and `height` (default 96); `environment`, `background`, `camera` ({position, target}); `label` for screen readers. On phones it shows a placeholder cube until a thumbnail can be drawn there. |
@@ -160,6 +162,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `answered` | number |
 | `avg` | number |
 | `bankPresets` | any |
+| `barcode` | string |
 | `categorize` | any |
 | `concat` | string |
 | `count` | number |
@@ -181,6 +184,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `eq` | boolean |
 | `exclude` | any |
 | `fieldError` | validationResult |
+| `fileFormats` | any |
 | `filter` | any |
 | `find` | any |
 | `first` | any |
@@ -192,6 +196,8 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `freeSlots` | any |
 | `fromDevice` | any |
 | `fromGoogle` | any |
+| `fsrs` | any |
+| `fsrsNext` | any |
 | `groupCount` | any |
 | `groupSum` | any |
 | `gt` | boolean |
@@ -204,6 +210,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `isEmpty` | boolean |
 | `isSet` | boolean |
 | `isValid` | boolean |
+| `itemHistory` | any |
 | `join` | string |
 | `length` | number |
 | `linksTo` | any |
@@ -234,6 +241,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `openUrl` | void |
 | `options` | any |
 | `or` | boolean |
+| `parseText` | any |
 | `payee` | string |
 | `percent` | number |
 | `phoneCheck` | validationResult |
@@ -246,6 +254,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `pluralize` | string |
 | `random` | number |
 | `range` | any |
+| `readFile` | any |
 | `readIcs` | any |
 | `recordErrors` | any |
 | `regex` | validationResult |
@@ -276,12 +285,15 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `toGoogle` | any |
 | `today` | string |
 | `transliterate` | string |
+| `tree` | any |
 | `unitConvert` | number |
 | `unitFormat` | string |
 | `upsert` | any |
 | `urlCheck` | validationResult |
+| `view` | any |
 | `weekday` | string |
 | `worthTrend` | any |
+| `writeFile` | string |
 | `writeIcs` | string |
 
 From `apps/tip-and-split.utopia.json`, a function call inside a value:

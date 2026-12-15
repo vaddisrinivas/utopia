@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
-// Your devices nearby (src/utopia/nearbyHere.ts), as modules/utopia-nearby/ios/Nearby.swift does it on Apple: NsdManager
+// Your devices nearby (packages/sync/nearbyHere.ts), as modules/utopia-nearby/ios/Nearby.swift does it on Apple: NsdManager
 // _utopia._tcp with the rotating tag in its TXT record, a TCP socket carrying JSON lines, and Bluetooth LE advertising the
 // Utopia service UUID plus the tag as a second UUID (in the scan response). Holds no keys: tags and lines are opaque here.
 class UtopiaNearbyModule : Module() {

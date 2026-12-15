@@ -2,8 +2,8 @@
 // An app only reaches the devices it connected itself. Notifications from bleSubscribe are published as the app's own event (channel.ts), e.g. `<app>.ble`.
 // Imports nothing heavy (no react-native): package.ts loads this through catalog.ts only to learn the permission, in node scripts too; the rest loads when a native runs.
 import { bytesOf, heard } from "./bytes";
-import { b64, unb64 } from "../../src/utopia/base64";
-import { macBle, mac } from "./mac";
+import { b64, unb64 } from "../blocks/base64";
+import { desktopBle, desktop } from "./desktop";
 import { defineNative, type Call } from "./registry";
 
 type Found = { id: string; name: string | null; rssi?: number | null };
@@ -32,7 +32,7 @@ const key = (app: string, id: string) => `${app}\n${id}`;
 
 const os = async () => (await import("react-native")).Platform.OS;
 /** The Mac app's bridge, when it has Bluetooth: the page then scans and connects like a phone, not through the browser's chooser. */
-const viaMac = async () => { const m = await mac(); return m?.has("ble") ? m : null; };
+const viaMac = async () => { const m = await desktop(); return m?.has("ble") ? m : null; };
 const browser = async () => (await os()) === "web" && !(await viaMac());
 const unavailable = async () => ((await browser()) ? (webBle() ? null : "Bluetooth isn't available here: use Chrome or Edge, or the Utopia phone app") : null);
 /** "180d" → the full 128-bit id the phone library wants; longer ids pass through. */
@@ -42,7 +42,7 @@ const where = (a: Record<string, unknown>) => ({ id: String(a.id ?? ""), s: uuid
 let manager: Manager | undefined;
 async function phone() {
   const m = await viaMac();
-  manager ??= m ? (macBle(m) as unknown as Manager) : new (driver.plx().BleManager)();
+  manager ??= m ? (desktopBle(m) as unknown as Manager) : new (driver.plx().BleManager)();
   const { PermissionsAndroid: P, Platform } = await import("react-native");
   if (Platform.OS === "android") { // 12+ asks to find and connect; older versions call it a location permission
     const want = Number(Platform.Version) >= 31 ? [P.PERMISSIONS.BLUETOOTH_SCAN, P.PERMISSIONS.BLUETOOTH_CONNECT] : [P.PERMISSIONS.ACCESS_FINE_LOCATION];
@@ -126,7 +126,7 @@ defineNative("bleSubscribe", { permission: "bluetooth", available: unavailable, 
   watching.get(k)?.();
   watching.delete(k);
   if (a.off) return false;
-  const { open } = await import("../../src/utopia/channel");
+  const { open } = await import("../sync/channel");
   watching.set(k, await linkOf(app, id).watch(s, c, (b) => open(app).publish(event, { id, service: s, characteristic: c, ...heard(b) })));
   return true;
 } });

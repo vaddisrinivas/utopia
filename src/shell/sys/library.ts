@@ -2,18 +2,20 @@
 // folders, pinned games, what is new (the feed), where sync stands, opening a route, and what the app menu does.
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { Platform } from "react-native";
+import { Dimensions, Platform } from "react-native";
 import { toast } from "../../renderer/ui";
-import { openParams, pinnedGames, queuePick, togglePin as pinGame } from "../../games/hub";
-import { undoEdit } from "../../utopia/aiedit";
-import { library, linkFor, native, sharePackage } from "../../utopia/device";
-import { stackOf } from "../../utopia/here";
-import { archived, clearIconOverride, comingUp, deleteFolder, iconOverride, setIconOverride, folderCover, folders, bigWidgets, gridMetrics, homeCards, homeStyle, installed, isToday, moveTo, newFolder, renameFolder, setArchived, showLabels, togglePin, when, widget, type Widget } from "../../utopia/home";
-import { plainHome, shownApps, showsWidget } from "../../utopia/modes";
-import type { UtopiaPackage } from "../../utopia/package";
-import { awayOf, hideAway, parked, saveResume } from "../../utopia/resume";
-import { soloLive } from "../../utopia/solo";
-import { isTV } from "../../utopia/tv";
+import curated from "../../../packages/device/curated.json";
+import { catalog } from "../../../packages/device/bundled";
+import { pinnedGames } from "../../games/hub";
+import { undoEdit } from "../../../packages/ai/aiedit";
+import { library, linkFor, native, sharePackage } from "../../../packages/device/device";
+import { stackOf } from "../../../packages/ai/here";
+import { archived, clearIconOverride, comingUp, deleteFolder, iconOverride, setIconOverride, folderCover, folders, bigWidgets, gridMetrics, homeCards, homeStyle, installed, isToday, moveTo, newFolder, renameFolder, setArchived, showLabels, togglePin, when, widget, type Widget } from "../../../packages/device/home";
+import { plainHome, shownApps, showsWidget } from "../../../packages/device/modes";
+import type { UtopiaPackage } from "../../../packages/runtime/package";
+import { awayOf, hideAway, parked, saveResume } from "../../../packages/device/resume";
+import { soloLive } from "../../../packages/device/solo";
+import { isTV } from "../../../packages/device/tv";
 import { ops, provide } from "../capabilities";
 import "./nav";
 import { TOOLS_ID, shelve } from "../Folders";
@@ -41,8 +43,12 @@ provide("folders", "Home folders (yours, then Tools, worked out): id, name, cove
 provide("pinnedGames", "Games pinned to the home: key, name, accent colour", () => pinnedGames().map((g) => ({ key: g.key, name: g.name, accent: g.accent })));
 provide("syncStatus", "Where your data is now: state (uploaded, device, waiting, conflicted), icon, label with the pending count, tone, and the route a tap opens", () => {
   const st = library.dataState(), tone = st.state === "uploaded" ? "good" : st.state === "device" ? "muted" : st.state === "waiting" ? "warn" : "bad";
-  return { state: st.state, icon: STATE[st.state].icon, tone, label: `${STATE[st.state].label()}${st.pending ? ` · ${st.pending}` : ""}`, to: st.state === "conflicted" ? "/conflicts" : "/settings/sync" };
+  return { state: st.state, icon: STATE[st.state].icon, tone, label: `${STATE[st.state].label()}${st.pending ? ` · ${st.pending}` : ""}`, to: st.state === "conflicted" ? "/conflicts" : "/settings/sync", warn: st.state === "conflicted" || st.state === "waiting" ? [{}] : [] }; // `warn`: only a state that needs you shows on the home (Settings › Storage keeps the rest)
 });
+let offer: UtopiaPackage[] = []; // the shipped catalog, read once for the wide home's suggestions
+/** A desktop-wide window (1100 points: the sidebar and two columns of at least a phone's width each): Home is a dashboard, not the phone's single column. */
+const DASHBOARD = 1100;
+const wide = () => !isTV() && Dimensions.get("window").width >= DASHBOARD;
 const stat = (x: Widget) => ({ id: x.app.utopia.id, name: x.app.name, value: x.stats[0].value, label: x.stats[0].label, pct: x.stats[0].pct ?? -1 });
 provide("feed", "What is new for the home: day and date, news (unseen inbox, open conflicts), dated items soon, cards and widgets from apps, what you missed while away, parked apps, recent apps, the grid's cell size and the wallpaper", () => {
   const apps = mine(), use = library.usage(), plain = plainHome(), put = archived(), rank = ranked().filter((a) => !put.includes(a.utopia.id)), ids = new Set(rank.map((a) => a.utopia.id));
@@ -52,16 +58,23 @@ provide("feed", "What is new for the home: day and date, news (unseen inbox, ope
   const soon = plain ? [] : comingUp(apps), m = gridMetrics(), now = new Date(), one = soloLive(library.get);
   return {
     day: now.toLocaleDateString(undefined, { weekday: "long" }), date: now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }),
-    news, today: soon.filter((x) => isToday(x.date)).length, tv: isTV(), cell: isTV() ? 220 : m.min, icon: isTV() ? 88 : m.icon,
+    news, today: soon.filter((x) => isToday(x.date)).length, note: news || soon.some((x) => isToday(x.date)) ? [{}] : [], tvRow: isTV() ? [{}] : [], tv: isTV(), cell: isTV() ? 220 : m.min, icon: isTV() ? 88 : m.icon,
     soon: soon.map((x) => ({ key: x.key, id: x.app.utopia.id, text: x.text, line: `${when(x.date)} · ${x.app.name}` })),
-    cards: plain ? [] : homeCards(apps).map((x) => ({ id: x.app.utopia.id, title: x.title, screen: x.to.screen ?? "", ...tile(x.app), line: x.stats.map((s) => `${s.value} ${s.label}`.trim()).join(" · ") })),
+    soonW: wide() ? soon.slice(0, 6).map((x) => ({ key: x.key, id: x.app.utopia.id, text: x.text, line: `${when(x.date)} · ${x.app.name}` })) : [],
+    compact: Dimensions.get("window").width < 600 ? [{}] : [], // the sidebar (medium and up) has the one search box
+    wideOn: wide() ? [{}] : [], narrow: wide() ? [] : [{}], fresh: wide() && apps.length < 10 ? [{}] : [],
+    soonNone: wide() && !soon.length ? [{}] : [], recentNone: wide() && !apps.some((a) => use[a.utopia.id]) ? [{}] : [],
+    suggestOn: wide() && offer.some((o) => !library.get(o.utopia.id) && curated.ids.includes(o.utopia.id)) ? [{}] : [],
+    suggest: wide() ? curated.ids.filter((id) => !library.get(id)).flatMap((id) => offer.find((o) => o.utopia.id === id) ?? []).slice(0, 6).map((o) => ({ id: o.utopia.id, name: o.name, line: o.description ?? "", ...tile(o) })) : [],
+    glances: wide() ? order.flatMap((a) => (showsWidget(a.utopia.id) ? widget(a) ?? [] : [])).slice(0, 8).map(stat) : [],
+    cards: plain || wide() ? [] : homeCards(apps).map((x) => ({ id: x.app.utopia.id, title: x.title, screen: x.to.screen ?? "", ...tile(x.app), line: x.stats.map((s) => `${s.value} ${s.label}`.trim()).join(" · ") })),
     widgets: order.flatMap((a) => (showsWidget(a.utopia.id) ? widget(a) ?? [] : [])).slice(0, 4).map(stat),
     away: away ? [{ since: away.since, text: [away.inbox ? w("{n} new in your inbox", { n: away.inbox }) : "", away.changed.length ? w("{n} apps changed on your other devices", { n: away.changed.length }) : ""].filter(Boolean).join(" · ") }] : [],
     parked: parked().flatMap((p) => (ids.has(p.app) ? [{ id: p.app, name: apps.find((a) => a.utopia.id === p.app)!.name, note: p.note }] : [])),
     recent: apps.filter((a) => use[a.utopia.id]).sort((a, b) => use[b.utopia.id].at - use[a.utopia.id].at).slice(0, 6).map((a) => rowOf(a)),
     style: homeStyle(), labels: showLabels(), big: bigWidgets(), back: one && library.get(one) ? [{ id: one, name: library.get(one)!.name }] : [],
   };
-});
+}, { warm: () => catalog().then((l) => void (offer = l), () => undefined) });
 
 const share = async (a: UtopiaPackage) => {
   const url = linkFor(a);

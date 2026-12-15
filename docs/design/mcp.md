@@ -1,7 +1,7 @@
 # MCP, both ways
 
 Utopia speaks [MCP](https://modelcontextprotocol.io) in both directions, built on what connectors (`docs/design/connectors.md`)
-and the registry (`src/utopia/registry.ts`) already give:
+and the registry (`packages/runtime/registry.ts`) already give:
 
 1. **Out** — an app uses any MCP server as a connector, calling its tools the same declarative op way.
 2. **In** — Utopia offers its apps, their data, and their registered actions to an outside agent (e.g. Claude) as an MCP server.
@@ -12,7 +12,7 @@ Both stay thin and data-only: no app code runs, no app sees a token, and nothing
 
 MCP's **Streamable HTTP**, spoken by the official `@modelcontextprotocol/sdk`: its `Client` with `StreamableHTTPClientTransport` for your servers, and its `Server` with `StreamableHTTPServerTransport` for ours. Both load on demand.
 
-**Client** (`src/utopia/connector.ts`, `mcpWire`). The transport is given our `fetch`, so every message still goes through the connector's `send`: 15 s and 1 MB caps, the SSRF base check, the relay `/fwd` for servers that refuse browsers, retry. A reply that comes as `text/event-stream` is folded into one JSON reply first, so the SDK needs no streaming body (Hermes has none). GET and DELETE are answered 405 locally: each message is one request. On phones, `web-streams-polyfill` supplies `TransformStream` before the SDK loads. The SDK does `initialize` and keeps `Mcp-Session-Id` and `MCP-Protocol-Version` (in memory only). The protocol version is the SDK's latest; servers negotiate down. We kept the old behaviour on top:
+**Client** (`packages/runtime/connector.ts`, `mcpWire`). The transport is given our `fetch`, so every message still goes through the connector's `send`: 15 s and 1 MB caps, the SSRF base check, the relay `/fwd` for servers that refuse browsers, retry. A reply that comes as `text/event-stream` is folded into one JSON reply first, so the SDK needs no streaming body (Hermes has none). GET and DELETE are answered 405 locally: each message is one request. On phones, `web-streams-polyfill` supplies `TransformStream` before the SDK loads. The SDK does `initialize` and keeps `Mcp-Session-Id` and `MCP-Protocol-Version` (in memory only). The protocol version is the SDK's latest; servers negotiate down. We kept the old behaviour on top:
 
 - A 404 on a session means it expired: one new `initialize`, then the call again.
 - A server that refuses or garbles `initialize` is called statelessly (a preset session id makes the SDK skip it).
@@ -30,7 +30,7 @@ dynamic client registration of a public client → the usual PKCE sign-in.
 
 ## Out: an MCP server as a connector
 
-A connector gains `transport: "mcp"` (`src/utopia/connector.ts`). `base` is the server's Streamable-HTTP endpoint; each op
+A connector gains `transport: "mcp"` (`packages/runtime/connector.ts`). `base` is the server's Streamable-HTTP endpoint; each op
 names a `tool` instead of a `path`:
 
 ```json
@@ -112,4 +112,4 @@ tool/RPC errors, tools/list, validation, and a call forwarded through the real r
 - Servers that stream multiple messages per call, or need the GET stream (server→client requests): the client answers GET 405.
 - MCP `resources` and `prompts` (only `tools` so far), and server→client notifications.
 - Wiring `packages/runner/mcp.ts`'s deps to the live registry inside `scripts/runner.mts` (an after-landing step, like N7's push wiring):
-  it needs the app's headless build so `src/utopia/device.ts`/`registry.ts` resolve under Node.
+  it needs the app's headless build so `packages/device/device.ts`/`registry.ts` resolve under Node.

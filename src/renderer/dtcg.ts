@@ -20,7 +20,7 @@ const colorOut = (css: string): Color | string => {
   return { colorSpace: "srgb", components: ch.map((c) => Math.round((c / 255) * 1e4) / 1e4), ...(a !== undefined && a !== 1 && { alpha: Math.round(a * 1e4) / 1e4 }), hex: `#${ch.map(hex2).join("")}` };
 };
 /** A DTCG colour value (or an older file's CSS string) as the CSS string a pack holds. */
-const colorIn = (v: unknown): string => {
+export const colorIn = (v: unknown): string => {
   if (typeof v === "string") return v;
   const c = v as Color, rgb = Array.isArray(c?.components) ? c.components.slice(0, 3).map((x) => Math.round(x * 255)) : undefined;
   if (!rgb) return String(c?.hex ?? "");

@@ -70,8 +70,8 @@ newer data kept: 2
             Text#r_delta text="-1.2 vs 30-day avg" variant="caption"
             Text#r_note text="Easy morning" variant="caption"
           Button#r_edit variant="borderless" action=edit{"id":"r6"}
-            Icon#r_edit_i name="edit"
-        … 5 more rows #f069ba4045
+            Icon#r_edit_i name="pencil-outline"
+        … 5 more rows #ce6bb4d3d3
     Text#empty text="" variant="caption"
     Button#remind action=remind{}
       Text#remind_t text="Remind me tomorrow"

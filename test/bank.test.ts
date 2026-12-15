@@ -1,8 +1,8 @@
 // Bank statements (bank.ts): CSV with maps and presets, OFX/QFX, QIF, amounts and dates, duplicates, payee rules, month reports.
 // All data is made up.
 import { describe, expect, it } from "vitest";
-import { ageOfMoney, categorize, dateOrder, guessMap, markDupes, monthly, parseAmount, parseBankCsv, parseDate, parseOfx, parseQif, parseStatement, payee, rollover, statementColumns, statementKind, targets, upsert, worthTrend } from "../src/utopia/bank";
-import { utopiaFunctions } from "../src/utopia/functions";
+import { ageOfMoney, categorize, dateOrder, guessMap, markDupes, monthly, parseAmount, parseBankCsv, parseDate, parseOfx, parseQif, parseStatement, payee, rollover, statementColumns, statementKind, targets, upsert, worthTrend } from "../packages/blocks/bank";
+import { utopiaFunctions } from "../packages/runtime/functions";
 
 const call = (n: string, a: Record<string, unknown>): any => utopiaFunctions[n].run(a as never, undefined as never);
 

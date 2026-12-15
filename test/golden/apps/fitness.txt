@@ -1,7 +1,7 @@
 # fitness — Fitness
 
 ## data
-start #1639006550 lifts:[147] exercises:[24] routines:[9] programs:[4] body:[8] circuits:[8] moves:[19] hiit_lifts:[30] hiit_programs:[3] plan:[17] runs:[28] sessions:[43] ui:object draft:object xdraft:object bdraft:object view:object hiit_ui:object hiit_draft:object cdraft:object hiit_xdraft:object hiit_view:object run_ui:object run_draft:object run_stats:object run_view:object settings:object prog:object stats:object hub_ui:object qdraft:object days:[29] flows:[5] poses:[16] hr:[7] steps_ui:object yoga_ui:object yoga_draft:object steps_view:object yoga_view:object hub:object $me:object
+start #768f7cd493 lifts:[147] exercises:[24] routines:[9] programs:[4] body:[8] circuits:[8] moves:[19] hiit_lifts:[30] hiit_programs:[3] plan:[17] runs:[28] sessions:[43] ui:object draft:object xdraft:object bdraft:object view:object hiit_ui:object hiit_draft:object cdraft:object hiit_xdraft:object hiit_view:object run_ui:object run_draft:object run_stats:object run_view:object settings:object prog:object stats:object hub_ui:object qdraft:object days:[29] flows:[5] poses:[16] hr:[7] steps_ui:object yoga_ui:object yoga_draft:object steps_view:object yoga_view:object hub:object $me:object
 computed /view/exn = "Back squat"
 computed /view/exlist = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#6e38ec650e
 computed /view/wk = [{"custom":false,"e1rm":93.3,"id":"x2","inc":2.5,"kg":…#a0dc344a60
@@ -169,7 +169,7 @@ computed /run_view/weeks = [{"km":0,"label":"Jan 18","pace":0},{"km":0,"label":"
 computed /run_view/m1 = "2026-02-01"
 computed /run_view/m2 = "2026-01-01"
 computed /run_view/months = [{"km":0,"label":"Jan"},{"km":0,"label":"Feb"},{"km":0,"label":"Mar"}]
-computed /run_view/badges = [{"got":false,"hint":"Run 5 km or more","icon":"mdi:sh…#3c8649b26d
+computed /run_view/badges = [{"got":false,"hint":"Run 5 km or more","icon":"shoe-s…#9a3174288f
 computed /run_view/iv/total = 38
 computed /run_view/iv/label = "Ready"
 computed /hub/wk = [{"date":"2026-11-23","id":"s1","kind":"Lifting","mins…#b5d456220f
@@ -190,7 +190,7 @@ computed /hub/stepsKm = 0
 computed /hub/hrAvg = 66
 computed /hub/prtop = [{"custom":false,"e1rm":206.7,"id":"x13","inc":5,"kg":…#7ec40c0f24
 computed /hub/brief = "Workouts in the last 7 days: 43 (9 lifting, 8 HIIT, 2…#72f65021e5
-computed /hub/badges = [{"got":true,"hint":"Train three days in a row","icon"…#29b637b882
+computed /hub/badges = [{"got":true,"hint":"Train three days in a row","icon"…#c12e72f64b
 computed /steps_view/week = [{"date":"2026-11-14","id":"d1","steps":6200},{"date":…#3920dcf8ef
 computed /steps_view/avg = 8639
 computed /steps_view/best = 12400
@@ -221,14 +221,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 💪 Fitness" weight=1
+      Text#title text="# Fitness" weight=1
       Button#b_share action=f_share{} variant="borderless" @accessibility={"label":"Share my week"}
         Icon#b_share_i name="share"
       Button#b_log action=f_quick_new{} variant="primary"
         Text#b_log_t text="+ Log"
     Gradient#hero colors=["#e11d48","#f97316"]
       Row#hero_row align="center"
-        Ring#ring value=1865 max=150 label="min" size=104 color="#ffffff"
+        Ring#ring value=1865 max=150 label="min" size=104
         Column#hero_col weight=1
           Text#hero_k text="Active this week"
           Text#hero_v text="# 43 workouts"
@@ -282,20 +282,20 @@ newer data kept: 2
                 Text#st_sync_t text="Sync"
           Card#pr_card
             Column#pr_c
-              Text#pr_h text="### 🎮 Pulse Run"
+              Text#pr_h text="### Pulse Run"
               Text#pr_s text="Play the workout game, then log the round here. It co…#66d5dbeeb2 variant="caption"
               Button#pr_b action=f_pulse{}
                 Text#pr_b_t text="Log a Pulse Run round"
           Card#hr_card
             Column#hr_c
-              Text#hr_h text="### ❤️ Heart rate"
+              Text#hr_h text="### Heart rate"
               Plot#hr_plot variant="line" title="Average bpm · last 7 days" data=[{"date":"2026-12-06","id":"h1","value":64},{"date":"2…#d46d4df356 valueKey="value"
               Text#hr_s text="Average 66 bpm this week, read from your phone's health data." variant="caption"
               Button#hr_b action=f_hr{}
                 Text#hr_b_t text="Read heart rate"
           Card#co_card
             Column#co_c
-              Text#co_h text="### 🤖 Coach"
+              Text#co_h text="### Coach"
               Button#co_b action=f_coach{}
                 Text#co_b_t text="Plan my next days"
               Markdown#co_out text="Ask for a short plan from this week's training, steps and streak."
@@ -344,26 +344,26 @@ newer data kept: 2
           List#bd_l item={"view":"bd"}
             rows /hub/badges ×6
               Row#bd align="center"
-                Icon#bd_i name="mdi:fire"
+                Icon#bd_i name="fire"
                 Column#bd_c weight=1
                   Text#bd_n text="**3-day streak**"
                   Text#bd_s text="Train three days in a row" variant="caption"
                 Badge#bd_b text="Earned" tone="good"
-              … 5 more rows #9947532cbf
+              … 5 more rows #6c8d6dd088
 
 ## screen strength
   Column#root
     Row#head align="center"
       Button#b_back variant="borderless" action=back{} @accessibility={"label":"Back to Fitness"}
-        Icon#b_back_i name="arrow-back"
-      Text#title text="# 🏋️ Lift Log" weight=1
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Lift Log" weight=1
       Button#b_share action=share{} variant="borderless" @accessibility={"label":"Share last workout"}
         Icon#b_share_i name="share"
       Button#b_new action=new_log{} variant="primary"
         Text#b_new_t text="+ Set"
     Gradient#hero colors=["#dc2626","#e11d48"]
       Row#hero_row align="center"
-        Ring#ring value=17 max=4 label="trained" size=104 color="#ffffff"
+        Ring#ring value=17 max=4 label="trained" size=104
         Column#hero_col weight=1
           Text#hero_k text="Training this week"
           Text#hero_v text="# 61,290 kg"
@@ -411,7 +411,7 @@ newer data kept: 2
           Text#routines_empty text="" variant="caption"
           Card#coach_card
             Column#coach_col
-              Text#coach_h text="### 🤖 Coach"
+              Text#coach_h text="### Coach"
               Button#coach_b action=coach{}
                 Text#coach_b_t text="Suggest my next session"
               Markdown#coach_out text="Rule: when every set and rep is hit, the target goes …#64a74c5b55
@@ -667,15 +667,15 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Button#b_back variant="borderless" action=back{} @accessibility={"label":"Back to Fitness"}
-        Icon#b_back_i name="arrow-back"
-      Text#title text="# ⚡ HIIT Circuits" weight=1
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# HIIT Circuits" weight=1
       Button#b_share action=hiit_share{} variant="borderless" @accessibility={"label":"Share last session"}
         Icon#b_share_i name="share"
       Button#b_new action=hiit_new{} variant="primary"
         Text#b_new_t text="+ Circuit"
     Gradient#hero colors=["#8b5cf6","#c026d3"]
       Row#hero_row align="center"
-        Ring#ring value=649 max=90 label="min / week" size=104 color="#ffffff"
+        Ring#ring value=649 max=90 label="min / week" size=104
         Column#hero_col weight=1
           Text#hero_k text="Training this week"
           Text#hero_v text="# 649 min"
@@ -766,7 +766,7 @@ newer data kept: 2
             Stat#st_vol label="7-day kg" value=5398
             Stat#st_prs label="PR moves" value=8
           Button#ex_btn action=hiit_chart_home{} variant="primary"
-            Text#ex_btn_t text="📈 Progress for one weighted move"
+            Text#ex_btn_t text="Progress for one weighted move"
           Card#min_card
             Plot#min variant="bar" title="HIIT minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
           Card#rpe_card
@@ -965,15 +965,15 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Button#b_back variant="borderless" action=back{} @accessibility={"label":"Back to Fitness"}
-        Icon#b_back_i name="arrow-back"
-      Text#title text="# ⏲️ Pace Log" weight=1
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Pace Log" weight=1
       Button#b_share variant="borderless" action=run_share{} @accessibility={"label":"Share my week"}
         Icon#b_share_i name="share"
       Button#b_new action=run_new{} variant="primary"
         Text#b_new_t text="+ Run"
     Gradient#hero colors=["#0284c7","#0e7490"]
       Row#hero_row align="center"
-        Ring#ring value=0 max=40 label="of goal" size=104 color="#ffffff"
+        Ring#ring value=0 max=40 label="of goal" size=104
         Column#hero_col weight=1
           Text#hero_k text="Last 7 days"
           Text#hero_v text="# 0 km"
@@ -1009,10 +1009,10 @@ newer data kept: 2
                   Text#r_meta text="Sun 18 Oct · 12 km · 75 min · Steady" variant="caption"
                 Badge#r_tag text="6:15 /km" tone="accent"
                 Button#r_edit variant="borderless" action=run_edit{"id":"r1"} @accessibility={"label":"Edit run"}
-                  Icon#r_edit_i name="edit"
+                  Icon#r_edit_i name="pencil-outline"
                 Button#r_share variant="borderless" action=run_shareRun{"text":"🏃 Long run · 18 Oct: 12 km in 75 min …#445d91aeb7 @accessibility={"label":"Share run"}
                   Icon#r_share_i name="share"
-              … 27 more rows #41f3987d21
+              … 27 more rows #267347e4ed
           Text#ahead_empty text="" variant="caption"
           Text#hist_h text="### History"
           ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#ccb6849d65
@@ -1052,7 +1052,7 @@ newer data kept: 2
           Text#g3 text="### March challenge"
           Gradient#chal colors=["#0284c7","#0e7490"]
             Row#chal_row align="center"
-              Ring#chal_ring value=0 max=120 label="of goal" size=96 color="#ffffff"
+              Ring#chal_ring value=0 max=120 label="of goal" size=96
               Column#chal_col weight=1
                 Text#chal_v text="# 0 / 120 km"
                 Text#chal_t text="6.7 km a day for the next 18 days to finish"
@@ -1074,9 +1074,9 @@ newer data kept: 2
           List#badges item={"view":"bd"}
             rows /run_view/badges ×8
               Row#bd align="center"
-                Badge#bd_badge text="First 5K" tone="muted" icon="mdi:shoe-sneaker"
+                Badge#bd_badge text="First 5K" tone="muted" icon="shoe-sneaker"
                 Text#bd_hint text="Locked · Run 5 km or more" weight=1 variant="caption"
-              … 7 more rows #c1adc484eb
+              … 7 more rows #a8b443e17f
           Text#x_h text="### Cross-training"
           Row#x_row align="center"
             Stat#x_c label="Sessions" value=0
@@ -1184,15 +1184,15 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back to Fitness"}
-        Icon#b_back_i name="arrow-back"
-      Text#title text="# 👟 Steps" weight=1
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Steps" weight=1
       Button#b_share action=steps_share{} variant="borderless" @accessibility={"label":"Share my steps"}
         Icon#b_share_i name="share"
       Button#b_sync action=steps_sync{} variant="primary"
         Text#b_sync_t text="Sync today"
     Gradient#hero colors=["#059669","#0d9488"]
       Row#hr_ align="center"
-        Ring#ring value=0 max=8000 label="of goal" size=104 color="#ffffff"
+        Ring#ring value=0 max=8000 label="of goal" size=104
         Column#hc weight=1
           Text#hk text="Today"
           Text#hv text="# 0"
@@ -1228,15 +1228,15 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back to Fitness"}
-        Icon#b_back_i name="arrow-back"
-      Text#title text="# 🧘 Yoga and mobility" weight=1
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Yoga and mobility" weight=1
       Button#b_share action=yoga_share{} variant="borderless" @accessibility={"label":"Share my yoga week"}
         Icon#b_share_i name="share"
       Button#b_new action=yoga_new{} variant="primary"
         Text#b_new_t text="+ Flow"
     Gradient#hero colors=["#0d9488","#4f46e5"]
       Row#hr_ align="center"
-        Ring#ring value=23 max=60 label="min" size=104 color="#ffffff"
+        Ring#ring value=23 max=60 label="min" size=104
         Column#hc weight=1
           Text#hk text="Practice this week"
           Text#hv text="# 23 min"

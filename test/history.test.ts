@@ -1,15 +1,15 @@
 // History: the last 5 versions of an app and its data, kept before anything replaces them, and put back on request.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
-import { keygen, sign } from "../src/utopia/sign";
+import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { keygen, sign } from "../packages/sync/sign";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library, receive } = await import("../src/utopia/device");
+const { library, receive } = await import("../packages/device/device");
 
 const habits = (): UtopiaPackage => parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const v2 = (): UtopiaPackage => ({ ...habits(), description: "v2" });
@@ -132,5 +132,24 @@ describe("restore", () => {
     library.restore("habits", old.at); // its data alone is fine
     expect(library.data("habits")).toEqual(mine);
     expect(() => library.restore("habits", 1)).toThrow(/isn't kept/);
+  });
+});
+
+describe("one item's history", () => {
+  it("lists an item's earlier states from the kept versions, with what changed, and mounts only its own data", async () => {
+    const { itemHistory } = await import("../packages/runtime/itemhistory");
+    const { versionsOf } = await import("../packages/device/restore");
+    receive({ pkg: habits(), data: { habits: [{ id: "a", name: "Run far" }, { id: "b", name: "Read" }] } }, { data: "replace" });
+    receive({ pkg: habits(), data: { habits: [{ id: "a", name: "Run far", streak: 3 }, { id: "b", name: "Read" }] } }, { data: "replace" });
+    const versions = versionsOf("habits");
+    expect(versions.map((v) => v.why)).toEqual(["Before an import", "Before an import"]);
+    expect(Object.keys(versions[0].data)).toEqual(["habits"]);
+    const h = itemHistory(versions, library.data("habits"), "habits", "a");
+    expect(h.map((x) => x.why)).toEqual(["now", "Before an import", "Before an import"]);
+    expect(h[0].item).toMatchObject({ name: "Run far", streak: 3 });
+    expect(h[1]).toMatchObject({ item: { name: "Run far" }, changed: ["streak"] });
+    expect(h[2]).toMatchObject({ item: { name: "Run" }, changed: ["name"] });
+    expect(itemHistory(versions, library.data("habits"), "habits", "b").map((x) => x.why)).toEqual(["now"]); // never changed
+    expect(itemHistory(versions, library.data("habits"), "habits", "zzz")).toHaveLength(1);
   });
 });

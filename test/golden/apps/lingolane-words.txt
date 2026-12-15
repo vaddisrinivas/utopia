@@ -22,9 +22,9 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🗣️ Lingo Lane" weight=1
+      Text#title text="# Lingo Lane" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share these words"}
-        Glyph#share_i name="mdi:share-variant" size=20
+        Glyph#share_i name="share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Word"
     Card#hero
@@ -57,10 +57,10 @@ newer data kept: 2
               Badge#r_group text="German" tone="accent"
               Badge#r_level text="Level 3 · next Dec 11" tone="muted"
           Button#r_say variant="borderless" action=say{"text":"Feierabend"} @accessibility={"label":"Read Feierabend aloud"}
-            Glyph#r_say_i name="mdi:volume-high" size=20
+            Glyph#r_say_i name="volume-high" size=20
           Button#r_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit word"}
-            Glyph#r_edit_i name="mdi:pencil-outline" size=20
-        … 6 more rows #5af1500119
+            Glyph#r_edit_i name="pencil-outline" size=20
+        … 6 more rows #e97fb2f2c1
     Text#empty text="" variant="caption"
     Column#charts
       Chart#ch_trend variant="columns" title="Reviews · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -122,7 +122,7 @@ newer data kept: 2
         Text#q text="### Nothing to review"
         Image#q_photo variant="mediumFeature" url=∅ description="Picture for "
         Button#q_say variant="borderless" action=say{} @accessibility={"label":"Read it aloud"}
-          Glyph#q_say_i name="mdi:volume-high" size=20
+          Glyph#q_say_i name="volume-high" size=20
         Divider#q_div
         Text#a text="…"
         Text#q_x text="" variant="caption"

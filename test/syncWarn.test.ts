@@ -1,4 +1,4 @@
-import { relayWarnings } from "../src/utopia/syncWarn";
+import { relayWarnings } from "../packages/sync/syncWarn";
 
 const DAY = 864e5, MB = 1 << 20;
 describe("what Storage warns about", () => {

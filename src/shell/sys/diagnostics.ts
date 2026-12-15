@@ -1,18 +1,18 @@
 import * as Clipboard from "expo-clipboard";
 import { toast } from "../../renderer/ui";
-import { auto, crashes, destination, forget, report as crashReport, send } from "../../utopia/crash";
-import { about } from "../../utopia/build";
-import { library } from "../../utopia/device";
-import { CONTRACTS } from "../../utopia/contracts.gen";
-import { diagnostics as report, events } from "../../utopia/log";
+import { auto, crashes, destination, forget, report as crashReport, send } from "../../../packages/device/crash";
+import { about } from "../../../packages/runtime/build";
+import { library } from "../../../packages/device/device";
+import { CONTRACTS } from "../../../packages/runtime/contracts.gen";
+import { diagnostics as report, events } from "../../../packages/device/log";
 import { command } from "../commands";
 import app from "../../../apps/system/diagnostics.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { locale } from "../strings";
+import { one } from "./kit";
 let open = ""; // the crash report being read
-const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const run = async (id: string, p?: Record<string, unknown>) => {
   const r = await command(id, p);
   if (!r.ok) throw new Error(r.text);

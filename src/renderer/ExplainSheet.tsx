@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { explainValue, sourceLines, sources } from "../utopia/explain";
-import type { AppRuntime } from "../utopia/runtime";
+import { explainValue, sourceLines, sources } from "../../packages/runtime/explain";
+import type { AppRuntime } from "../../packages/runtime/runtime";
 import { w } from "../shell/strings/localize";
 import { theme } from "./theme";
 import { Muted, Sheet } from "./ui";

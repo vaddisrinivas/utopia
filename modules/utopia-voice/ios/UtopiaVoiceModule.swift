@@ -6,7 +6,7 @@ import FoundationModels
 /// Siri and Shortcuts' way into JS (src/shell/voice.ts): writes the index the intents read (plugins/voice/UtopiaIntents.swift), and hands
 /// what they ask to JS and the answer back. They post "UtopiaVoiceAsk" with the request and two callbacks: `claim` (false once the intent
 /// gave up waiting, so it never runs twice) and `reply`. Asked before JS listens: held until it does. It is also the assistant's
-/// on-device brain: Apple's Foundation Models (iOS, iPadOS, macOS 26+, Apple Intelligence on) through aiStatus / aiReply (src/utopia/ai.ts).
+/// on-device brain: Apple's Foundation Models (iOS, iPadOS, macOS 26+, Apple Intelligence on) through aiStatus / aiReply (packages/ai/ai.ts).
 public class UtopiaVoiceModule: Module {
   private var waiting: [String: (String?) -> Void] = [:], held: [[AnyHashable: Any]] = [], listening = false
   private var observer: NSObjectProtocol?
@@ -25,7 +25,7 @@ public class UtopiaVoiceModule: Module {
       try json.write(to: Self.file, atomically: true, encoding: .utf8)
       DispatchQueue.main.async { (NSClassFromString("UtopiaVoiceIndexed") as? NSObject.Type)?.perform(NSSelectorFromString("changed")) }
     }
-    // The glance (src/utopia/glance.ts) for CarPlay's screens (plugins/car/UtopiaCarPlay.swift), beside voice.json
+    // The glance (packages/device/glance.ts) for CarPlay's screens (plugins/car/UtopiaCarPlay.swift), beside voice.json
     Function("setGlance") { (json: String) in try json.write(to: Self.file.deletingLastPathComponent().appendingPathComponent("glance.json"), atomically: true, encoding: .utf8) }
     Function("reply") { (id: String, json: String) in DispatchQueue.main.async { self.waiting.removeValue(forKey: id)?(json) } }
 

@@ -4,10 +4,10 @@
 // Without a terminal, or with --yes, it takes the flags given (--name=… --id=… --scheme=… --domain=… --repo=… --solo=… --hide=create,chat)
 // and keeps the rest.
 import { execSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 // @ts-expect-error -- tsx runs this; the import names the .ts file like the other scripts
-import { brandErrors, HIDEABLE, type Brand } from "../src/brandErrors.ts";
+import { brandErrors, HIDEABLE, schemaUrlOf, type Brand } from "../src/brandErrors.ts";
 
 const FILE = "brand.json";
 const old = JSON.parse(readFileSync(FILE, "utf8")) as Brand & { $comment?: string };
@@ -84,6 +84,8 @@ if (bad.length) {
   process.exit(1);
 }
 writeFileSync(FILE, `${JSON.stringify(brand, null, 2)}\n`);
+const [was, now] = [old, brand].map((b) => schemaUrlOf("2", b)); // each app's `$schema` names this site's schema
+if (was !== now) for (const d of ["apps", "apps/system"]) for (const f of readdirSync(d).filter((x) => x.endsWith(".utopia.json"))) writeFileSync(`${d}/${f}`, readFileSync(`${d}/${f}`, "utf8").replace(`"${was}"`, `"${now}"`));
 
 const site = domain ? `https://${domain}` : `https://${owner}.github.io/${repo.split("/")[1]}`;
 console.log(`

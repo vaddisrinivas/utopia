@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Showcase",
  "description": "Every Utopia kit element in one launch-week dashboard.",
  "utopia": {
   "id": "showcase",
-  "icon": "🚀",
+  "icon": "rocket",
   "color": "#7c9cff",
   "category": "Tools",
   "permissions": {
@@ -544,21 +545,21 @@
        "name": "Ada Lovelace",
        "status": "Shipping",
        "tone": "good",
-       "icon": "mdi:check-circle"
+       "icon": "check-circle"
       },
       {
        "id": "t2",
        "name": "Alan Turing",
        "status": "Reviewing",
        "tone": "warn",
-       "icon": "mdi:eye"
+       "icon": "eye"
       },
       {
        "id": "t3",
        "name": "Grace Hopper",
        "status": "Blocked",
        "tone": "bad",
-       "icon": "mdi:alert"
+       "icon": "alert"
       }
      ],
      "notes": "### Launch notes\n- **Charts** by gifted-charts\n- **Calendar** by react-native-calendars\n- Tap a day above, then *Ship it* below\n\n> Least code wins.",
@@ -612,9 +613,8 @@
      {
       "id": "hero_icon",
       "component": "Glyph",
-      "name": "mdi:rocket-launch",
-      "size": 40,
-      "color": "#ffffff"
+      "name": "rocket-launch",
+      "size": 40
      },
      {
       "id": "hero_t",
@@ -663,7 +663,7 @@
       "max": 100,
       "label": "Focus",
       "size": 96,
-      "color": "#5fd4a0"
+      "color": "good"
      },
      {
       "id": "ring3",
@@ -674,7 +674,7 @@
       "max": 100,
       "label": "Sleep",
       "size": 96,
-      "color": "#f7c948"
+      "color": "warn"
      },
      {
       "id": "spend_card",

@@ -1,7 +1,7 @@
 // Head look for the cardboard split screen (ADR 0023, VR lane): the phone's attitude as alpha, beta, gamma (radians) and the screen's turn.
 // Phones read expo-sensors' DeviceMotion; the web reads `deviceorientation` (iOS Safari asks first, so call this from a tap). Desktops send nothing: the scene then just keeps its drag-to-look.
 import { Dimensions } from "react-native";
-import { isWeb } from "../../src/utopia/platform";
+import { isWeb } from "../device/platform";
 
 const rad = Math.PI / 180;
 type Asks = { requestPermission?: () => Promise<string> };

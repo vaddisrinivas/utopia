@@ -8,9 +8,9 @@ const push = vi.fn();
 vi.doMock("expo-router", () => ({ router: { push, replace: vi.fn(), canDismiss: () => false } }));
 const { storage } = await import("../src/shell/sys/storage");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage } = await import("../src/utopia/package");
-const { AppRuntime } = await import("../src/utopia/runtime");
-const { library } = await import("../src/utopia/device");
+const { parsePackage } = await import("../packages/runtime/package");
+const { AppRuntime } = await import("../packages/runtime/runtime");
+const { library } = await import("../packages/device/device");
 
 it("shows each place's panel and runs the relay's ops", async () => {
   const rt = new AppRuntime(parsePackage(storage.app, true), undefined, {

@@ -249,8 +249,8 @@ newer data kept: 2
               Badge#r_tag text="Food" tone="accent"
               Text#r_amt text="**4.75**"
               Button#r_edit @accessibility={"label":"Edit expense"} action=edit{"cat":"Food","id":"e20"} variant="borderless"
-                Icon#r_edit_i name="edit"
-            … 7 more rows #55467ac710
+                Icon#r_edit_i name="pencil-outline"
+            … 7 more rows #31a9e72ec1
         Button#b_more action=more{} variant="borderless"
           Text#b_more_t text="Show more"
       Column#side_col
@@ -344,7 +344,7 @@ newer data kept: 2
       Button#nv_more action=go{"to":"more"} variant="borderless"
         Text#nv_more_t text="More"
     Row#head align="center"
-      Text#t text="## 🧾 Bills" weight=1
+      Text#t text="## Bills" weight=1
       Button#b_post @accessibility={"label":"Log bills set to pay themselves that are due"} action=post_due{} variant="borderless"
         Text#b_post_t text="Log due"
       Button#b_new @accessibility={"label":"Add a bill"} action=new_bill{} variant="primary"
@@ -363,8 +363,8 @@ newer data kept: 2
             Text#r_meta text="220.00 · day 1 · Bills · 🔔" variant="caption"
           Badge#r_tag text="Late" tone="bad"
           Button#r_edit @accessibility={"label":"Edit bill"} action=edit_bill{"cat":"Bills","id":"bl1"} variant="borderless"
-            Icon#r_edit_i name="edit"
-        … 5 more rows #b1dcee2ae5
+            Icon#r_edit_i name="pencil-outline"
+        … 5 more rows #82a69f746e
       action "Pay" action=pay{"id":"bl1"}
     Text#note text="🔔 Reminders: 3 days before a bill is due, if the bill has one." variant="caption"
 
@@ -388,7 +388,7 @@ newer data kept: 2
       Button#nv_more action=go{"to":"more"} variant="borderless"
         Text#nv_more_t text="More"
     Row#head align="center"
-      Text#t text="## 🎯 Goals" weight=1
+      Text#t text="## Goals" weight=1
       Button#b_new @accessibility={"label":"Add a goal"} action=new_goal{} variant="primary"
         Text#b_new_t text="+ Goal"
     Row#stats
@@ -405,9 +405,9 @@ newer data kept: 2
               Text#r_meta text="1,250.00 of 3,000.00 · 42%" variant="caption"
               Text#r_need text="" variant="caption"
             Button#r_edit @accessibility={"label":"Edit goal"} action=edit_goal{"id":"g1"} variant="borderless"
-              Icon#r_edit_i name="edit"
+              Icon#r_edit_i name="pencil-outline"
           Progress#r_bar max=3000 value=1250
-        … 2 more rows #94cac04008
+        … 2 more rows #5e906d38ec
       action "+ Add" action=add_money{"id":"g1"}
 
 ## screen worth
@@ -430,7 +430,7 @@ newer data kept: 2
       Button#nv_more action=go{"to":"more"} variant="borderless"
         Text#nv_more_t text="More"
     Row#head align="center"
-      Text#t text="## 🏦 Net worth" weight=1
+      Text#t text="## Net worth" weight=1
       Button#b_snap @accessibility={"label":"Save this month's net worth"} action=snapshot{} variant="borderless"
         Text#b_snap_t text="Save snapshot"
       Button#b_move @accessibility={"label":"Move money between accounts"} action=transfer{} variant="borderless"
@@ -457,10 +457,10 @@ newer data kept: 2
                 Badge#r_kind text="Asset" tone="good"
                 Text#r_cur text="USD" variant="caption"
             Button#r_edit @accessibility={"label":"Edit account"} action=edit_acct{"id":"a1","kind":"Asset"} variant="borderless"
-              Icon#r_edit_i name="edit"
+              Icon#r_edit_i name="pencil-outline"
           Row#r_bot align="center"
             TextField#r_bal action=recalc{} label="Balance" value=2340.5 variant="number" weight=1
-        … 4 more rows #2cafff4b99
+        … 4 more rows #248aa2e30b
       action "Reconcile" action=reconcile{"id":"a1"}
 
 ## screen report
@@ -482,7 +482,7 @@ newer data kept: 2
         Text#nv_report_t text="Reports"
       Button#nv_more action=go{"to":"more"} variant="borderless"
         Text#nv_more_t text="More"
-    Text#t text="## 📊 Reports"
+    Text#t text="## Reports"
     ChoicePicker#f_rng displayStyle="chips" label="Period" options=[{"label":"This month","value":"this"},{"label":"Last …#7c48c90841 value=["this"] variant="mutuallyExclusive"
     Row#stats
       Stat#st_out currency="USD" label="Spent" value=3248.43
@@ -717,7 +717,7 @@ newer data kept: 2
 
 ## screen import
   Column#root
-    Text#t text="## 🏦 Import a statement"
+    Text#t text="## Import a statement"
     Text#sub text="CSV, OFX, QFX or QIF from your bank's website. It is …#7f7e9861e3 variant="caption"
     Button#b_pick action=imp_pick{} variant="primary"
       Text#b_pick_t text="📄 Pick a file"
@@ -749,7 +749,7 @@ newer data kept: 2
 
 ## screen rules
   Column#root
-    Text#t text="## 🏷️ Payee rules"
+    Text#t text="## Payee rules"
     Text#sub text="When a payee has these words, imported lines get this…#929e4d1edc variant="caption"
     TextField#f_match label="When the payee has" placeholder="e.g. blue cup" value="" variant="shortText"
     ChoicePicker#f_cat displayStyle="chips" label="Category" options=[{"label":"🍜 Food","value":"Food"},{"label":"🚇 Transpo…#861cfccbde value=[] variant="mutuallyExclusive"
@@ -764,7 +764,7 @@ newer data kept: 2
 
 ## screen transfer
   Column#root
-    Text#t text="## ↔️ Move money"
+    Text#t text="## Move money"
     Text#sub text="Between your accounts: paying a card or loan lowers w…#4ffa6658df variant="caption"
     ChoicePicker#f_from displayStyle="chips" label="From" options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#d2493ed7ef value=[] variant="mutuallyExclusive"
     ChoicePicker#f_to displayStyle="chips" label="To" options=[{"label":"Checking","value":"Checking"},{"label":"Sav…#d2493ed7ef value=[] variant="mutuallyExclusive"
@@ -785,7 +785,7 @@ newer data kept: 2
 
 ## screen split
   Column#root
-    Text#t text="## ✂️ Split"
+    Text#t text="## Split"
     Text#sub text="Part of 0.00 for  goes to another category; the rest stays." variant="caption"
     TextField#f_amt label="Amount to split off" placeholder="0.00" value=0 variant="number"
     ChoicePicker#f_cat displayStyle="chips" label="Category" options=[{"label":"🍜 Food","value":"Food"},{"label":"🚇 Transpo…#861cfccbde value=[] variant="mutuallyExclusive"

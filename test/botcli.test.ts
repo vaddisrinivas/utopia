@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Json } from "../src/a2ui/types";
-import { parsePackage } from "../src/utopia/package";
-import { shareText } from "../src/utopia/shared";
+import { parsePackage } from "../packages/runtime/package";
+import { shareText } from "../packages/sync/shared";
 import { Refused, run } from "../packages/runner/cli";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
@@ -19,7 +19,7 @@ const devices = { owner: new Map<string, string>(), bot: new Map<string, string>
 let store = devices.owner;
 const on = (d: keyof typeof devices) => (store = devices[d]);
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear(), key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } } });
-const { library } = await import("../src/utopia/device");
+const { library } = await import("../packages/device/device");
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const names = () => (library.data("habits")?.habits as { name: string }[]).map((h) => h.name).sort();
 const bot = (...argv: string[]) => (on("bot"), run(library, argv));

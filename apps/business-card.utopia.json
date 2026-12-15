@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Business Card",
  "description": "Your card as a QR anyone can scan, in your style, plus every card you collect: tags, follow-ups and what you talked about.",
  "utopia": {
   "id": "business-card",
-  "icon": "🪪",
+  "icon": "card-account-details-outline",
   "color": "#2563eb",
   "category": "Work",
   "permissions": {
@@ -1692,7 +1693,7 @@
      {
       "id": "hc_phone_i",
       "component": "Glyph",
-      "name": "mdi:phone",
+      "name": "phone",
       "size": 18,
       "@accessibility": {
        "hidden": true
@@ -1701,7 +1702,7 @@
      {
       "id": "hc_mail_i",
       "component": "Glyph",
-      "name": "mdi:email-outline",
+      "name": "email-outline",
       "size": 18,
       "@accessibility": {
        "hidden": true
@@ -1710,7 +1711,7 @@
      {
       "id": "hc_web_i",
       "component": "Glyph",
-      "name": "mdi:web",
+      "name": "web",
       "size": 18,
       "@accessibility": {
        "hidden": true
@@ -2870,7 +2871,7 @@
      {
       "id": "h_del_i",
       "component": "Glyph",
-      "name": "mdi:close",
+      "name": "close",
       "size": 20
      },
      {

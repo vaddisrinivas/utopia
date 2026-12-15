@@ -2,13 +2,13 @@
 // (docs/contracts/<id>/<version>.schema.json); the `satisfies` lines tie a shape to the TypeScript type its owner file exports, so tsc fails when they drift.
 // Objects are loose (extra keys pass): a newer Utopia may add a field in a minor version and an older reader must not choke on it.
 import { z } from "zod";
-import type { Backup } from "../src/utopia/backup";
+import type { Backup } from "../packages/sync/backup";
 import type { McpTool } from "../packages/runner/mcp";
-import type { Shown } from "../src/utopia/toolhost";
-import type { RunLink } from "../src/utopia/runlink";
-import type { Conflict } from "../src/utopia/crdt";
+import type { Shown } from "../packages/ai/toolhost";
+import type { RunLink } from "../packages/runtime/runlink";
+import type { Conflict } from "../packages/sync/crdt";
 import { gameEntry } from "../src/games/entry";
-import { CAMERA_KINDS, ENVIRONMENTS, LIGHT_KINDS, NODE_KINDS, PRESETS } from "../src/utopia/scene3d";
+import { CAMERA_KINDS, ENVIRONMENTS, LIGHT_KINDS, NODE_KINDS, PRESETS } from "../packages/blocks/scene3d";
 
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 const obj = z.looseObject;
@@ -42,14 +42,15 @@ export const syncDiag = obj({
 });
 /** data.share-link: what a share QR or link carries after the `utopia-share:` prefix (shared.ts). The code reads the data: only for people you share with. */
 export const shareLink = obj({ relay: z.string().min(1), code: z.string().min(1), app: z.string().min(1), owner: z.string().min(1) });
-/** data.share-members: a shared space's roster (shared.ts `Members`): each member's role and public key. */
-export const shareMembers = z.record(z.string(), obj({ role: z.enum(["owner", "editor", "viewer"]), key: z.string(), name: z.string().optional() }));
+const memberRole = z.enum(["owner", "editor", "viewer", "player", "spectator", "screen", "controller"]);
+/** data.share-members: a shared space's or session's roster (shared.ts `Members`; ADR 0043): each member's role and public key. The roles after viewer are a session's. */
+export const shareMembers = z.record(z.string(), obj({ role: memberRole, key: z.string(), name: z.string().optional(), pass: z.string().optional() })); // `pass`: a guest's capability token, sealed to its key
 /** app.session: the `session` block of an app that runs resumable sessions (session.ts): phases, rounds, players and the two list names. */
 export const sessionDef = obj({
   phases: z.array(obj({ id: z.string(), turns: z.enum(["each", "all", "one"]), label: z.string().optional() })).min(1), rounds: z.number().int().min(1).optional(),
   players: obj({ min: z.number().optional(), max: z.number().optional() }).optional(), lists: obj({ sessions: z.string().optional(), moves: z.string().optional() }).optional(),
 });
-/** app.game: the `game` block of a Game component (src/utopia/gameDef.ts): world, entities, templates, levels, input bindings, rules and sounds. Rule expressions are the app language's own; only gameProblems() knows which functions a game may call. */
+/** app.game: the `game` block of a Game component (packages/blocks/gameDef.ts): world, entities, templates, levels, input bindings, rules and sounds. Rule expressions are the app language's own; only gameProblems() knows which functions a game may call. */
 const sprite = obj({ shape: z.enum(["rect", "circle", "glyph", "path", "svg", "image"]).optional(), fill: z.string().optional(), stroke: z.string().optional(), width: z.number().optional(), glyph: z.string().optional(), size: z.number().optional(), d: z.string().optional(), svg: z.string().optional(), url: z.string().optional(), opacity: z.number().optional() });
 const entity = obj({ id: z.string().optional(), tags: z.array(z.string()).optional(), sprite: sprite.optional(), body: obj({ type: z.enum(["static", "dynamic", "kinematic"]).optional(), sensor: z.boolean().optional() }).optional(), values: z.record(z.string(), z.unknown()).optional() });
 export const gameBlock = obj({
@@ -86,9 +87,9 @@ export const flow = obj({
   id: z.string(), name: z.string().optional(), when: z.string().optional(), on: z.string().optional(), then: z.string().optional(), run: z.string().optional(), enabled: z.boolean().optional(),
   every: z.string().optional(), at: z.string().optional(), days: z.array(z.string()).optional(), topic: z.string().optional(), mode: z.enum(["single", "restart", "queued", "parallel"]).optional(),
 });
-/** app.preset: an app variant kept as a lossless patch of another app (src/utopia/presets.ts). */
+/** app.preset: an app variant kept as a lossless patch of another app (packages/runtime/presets.ts). */
 export const preset = obj({ extends: id, swap: z.array(z.tuple([z.string(), z.string()])).optional(), patch: z.array(obj({ op: z.enum(["replace", "add", "remove"]), path: z.string().regex(/^\//), value: z.unknown().optional(), at: z.number().optional() })) });
-/** tool.manifest: what a plugin (tool pack, extension) declares: only capability ids the host offers, no code or hosts of its own (src/utopia/capabilities.ts). Closed: an unknown key is refused. */
+/** tool.manifest: what a plugin (tool pack, extension) declares: only capability ids the host offers, no code or hosts of its own (packages/runtime/capabilities.ts). Closed: an unknown key is refused. */
 export const toolManifest = z.strictObject({ id: z.string().regex(/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)*$/), version: z.string().regex(/^\d+\.\d+\.\d+$/), capabilities: z.array(z.string()) });
 /** action.pipeline-run: one run of a typed pipeline, as kept in its history (packages/runner/pipeline.ts). */
 export const pipelineRun = obj({
@@ -117,7 +118,7 @@ export const toolpackCompat = obj({ app: z.string(), minApp: z.string(), toolpac
 type Eq<A, B> = [A] extends [B] ? true : false;
 export const ties: [Eq<z.infer<typeof conflict>, Conflict>, Eq<z.infer<typeof toolResult>, Shown>, Eq<z.infer<typeof runLink>, RunLink>, Eq<z.infer<typeof mcpTool>, McpTool>, Eq<z.infer<typeof backup>["utopia"], Backup["utopia"]>] = [true, true, true, true, true];
 
-/** app.scene3d: the props of a `Scene3D` component (src/utopia/scene3d.ts). Each value may instead be a binding to the app's data, so every prop also takes `{"@path": "/x"}`. */
+/** app.scene3d: the props of a `Scene3D` component (packages/blocks/scene3d.ts). Each value may instead be a binding to the app's data, so every prop also takes `{"@path": "/x"}`. */
 const bound = z.looseObject({ "@path": z.string() });
 const may = <T extends z.ZodType>(t: T) => z.union([t, bound]);
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
@@ -142,3 +143,48 @@ export const scene3d = obj({
 
 /** app.web-game: a sealed web game's entry (src/games/entry.ts, docs/decisions/0026-sealed-web-games.md): source and licence, pinned files with their SHA-256, hosts, needs and targets. */
 export const webGame = gameEntry;
+
+// ---- the glue (ADR 0041-0047): declared as contracts first; nothing reads them yet
+const key = z.string().min(1); // a device's public key (devicekeys.ts), hex
+const need = z.enum(["eventual", "turn", "realtime", "nearby"]);
+const callerKind = z.enum(["app", "flow", "ai", "mcp", "link", "guest", "session", "job", "device"]);
+/** capability.descriptor (ADR 0041): action.mcp-tool plus what MCP leaves to the host: the output, the permission, what it changes. Named `<owner>.<name>`. */
+export const capabilityDescriptor = mcpTool.extend({
+  title: z.string().optional(), outputSchema: z.record(z.string(), z.unknown()).optional(), perm: z.string().nullable().optional(),
+  effects: z.array(z.enum(["read", "write", "network", "device", "spend"])).optional(),
+  annotations: obj({ readOnlyHint: z.boolean().optional(), destructiveHint: z.boolean().optional(), idempotentHint: z.boolean().optional(), openWorldHint: z.boolean().optional() }).optional(),
+});
+/** device.descriptor (ADR 0042): what a device is and what it can do, kept in the device ring (as trusted as ring membership). Battery level and online are presence (ADR 0043), never in it. */
+export const deviceDescriptor = obj({
+  id: key, name: z.string(), roles: z.array(z.enum(["screen", "controller", "sensor", "remote", "companion", "node"])).min(1), surfaces: z.array(z.enum(["screen", "glance", "template", "immersive", "headless"])).min(1),
+  compute: obj({ cores: z.number().optional(), memoryMb: z.number().optional(), gpu: z.boolean().optional(), models: z.array(z.string()).optional() }).optional(),
+  screen: obj({ w: z.number(), h: z.number(), ratio: z.number().optional(), touch: z.boolean().optional(), shape: z.enum(["rect", "round"]).optional() }).optional(),
+  input: z.array(z.string()).optional(), sensors: z.array(z.string()).optional(), power: z.enum(["mains", "battery"]).optional(), via: z.enum(["self", "phone", "relay", "nearby"]).optional(), at: z.number().optional(), sig: z.string().optional().describe("unused: descriptors are as trusted as the device ring that holds them"),
+  platform: z.enum(["ios", "android", "web", "macos", "windows", "linux", "watchos", "wearos", "tvos", "androidtv"]).optional(),
+});
+/** session.doc (ADR 0043): one session of any kind. Presence (who is here, cursors) is never part of it. */
+const sessionEvent = obj({ id: z.string().optional(), seq: z.int().min(0), at: z.number(), by: z.string(), kind: z.string(), data: json.optional() });
+export const sessionDoc = obj({
+  v: z.literal(1), id: z.string().min(1), app: id, kind: z.enum(["list", "room", "play", "quest", "handoff", "cast"]), transport: need, owner: key, at: z.number(), max: z.int().min(1).optional(),
+  members: shareMembers, state: z.record(z.string(), json).optional(), log: z.array(sessionEvent).optional(),
+});
+/** session.invite (ADR 0044): what a QR, code, link or nearby advertisement carries once opened. Sealed with the short code on the wire; grants nothing past a knock. */
+export const sessionInvite = obj({
+  v: z.literal(1), id: z.string().min(1), session: z.string().min(1), app: id, role: memberRole, transport: need, relay: z.string().optional(), from: key, name: z.string().optional(),
+  exp: z.number(), uses: z.int().min(1).optional(), sig: z.string(),
+});
+/** job.envelope (ADR 0046): a CloudEvents 1.0 event that carries a pipeline run to a device. `data` for a local event, `sealed` (to the target's key) on the relay. */
+export const jobEnvelope = obj({
+  specversion: z.literal("1.0"), id: z.string().min(1), source: z.string().min(1), type: z.string().regex(/^utopia\.job\.[a-z-]+$/), time: z.string(), subject: z.string().optional(), datacontenttype: z.string().optional(),
+  to: key, idempotencykey: z.string().min(1), attempt: z.int().min(1).optional(), maxattempts: z.int().min(1).optional(), deadline: z.string().optional(), resumefrom: z.int().min(0).optional(),
+  data: json.optional(), sealed: z.string().optional(), sig: z.string().optional(),
+});
+/** auth.token (ADR 0047): a UCAN-style capability token: who grants what to whom, narrowed from its proofs, expiring. */
+export const authToken = obj({
+  v: z.literal(1), iss: key, aud: key, att: z.array(obj({ with: z.string().min(1), can: z.string().min(1), nb: z.record(z.string(), json).optional() })).min(1), exp: z.number(), nbf: z.number().optional(), nnc: z.string().min(1),
+  prf: z.array(z.string()).optional(), sig: z.string(),
+});
+/** egress.entry (ADR 0047): one outbound request, as the wrapped fetch logs it. A host, never a path, query or body. */
+export const egressEntry = obj({
+  at: z.number(), app: z.string(), caller: obj({ kind: callerKind, id: z.string() }), host: z.string(), method: z.string(), out: z.int().min(0), in: z.int().min(0), status: z.int().optional(), allowed: z.boolean(), via: z.string().optional(), why: z.string().optional(),
+});

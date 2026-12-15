@@ -1,4 +1,4 @@
-// R5: platform differences go through src/utopia/platform.ts (`pick`, `isWeb`). The number of direct `Platform.OS` checks only goes down: lower the ceiling when you remove some.
+// R5: platform differences go through packages/device/platform.ts (`pick`, `isWeb`). The number of direct `Platform.OS` checks only goes down: lower the ceiling when you remove some.
 import { execSync } from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
 
@@ -7,7 +7,7 @@ vi.mock("react-native", () => rn);
 
 describe("platform adapters", () => {
   it("picks the exact platform, then native for a phone or desktop app, then web, and says so when none fits", async () => {
-    const { pick, isWeb } = await import("../src/utopia/platform");
+    const { pick, isWeb } = await import("../packages/device/platform");
     const a = { web: "w", native: "n", android: "a" };
     expect([pick(a), isWeb()]).toEqual(["n", false]); // ios: no exact one, so native
     rn.Platform.OS = "android";
@@ -20,7 +20,7 @@ describe("platform adapters", () => {
     expect(pick({ native: "mac" })).toBe("mac");
   });
   it("holds the number of direct Platform.OS checks", () => {
-    const n = Number(execSync(`git grep -n "Platform\\.OS" -- src packages ':!*.gen.ts' ':!src/utopia/platform.ts' | wc -l`, { encoding: "utf8" }));
+    const n = Number(execSync(`git grep -n "Platform\\.OS" -- src packages ':!*.gen.ts' ':!packages/device/platform.ts' | wc -l`, { encoding: "utf8" }));
     expect(n).toBeLessThanOrEqual(92);
   });
 });

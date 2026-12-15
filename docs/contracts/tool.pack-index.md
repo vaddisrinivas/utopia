@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `tool.pack-index` |
 | version | **1.0.0** |
-| owner | `src/utopia/toolload.ts` |
+| owner | `packages/ai/toolload.ts` |
 | carried by | <site>/toolpack/index.json, signed by the publisher |
 | schema | [1.0.0](tool.pack-index/1.0.0.schema.json) · [latest](tool.pack-index/latest.schema.json) · `https://apps.thetechcruise.com/contracts/tool.pack-index/1.0.0.schema.json` |
 | goldens | `contracts/goldens/tool.pack-index/` |

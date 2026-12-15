@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Quick Pad",
  "description": "Jot quick notes with labels, colours, checklists, sketches, photos, text from photos, [[links]], folders, an archive, reminders and locks; pin the ones you need daily.",
  "utopia": {
   "id": "notes-quick-pad",
-  "icon": "📝",
+  "icon": "note-edit-outline",
   "color": "#d97706",
   "category": "Tools",
   "permissions": {
@@ -2392,7 +2393,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 📝 Quick Pad",
+      "text": "# Quick Pad",
       "weight": 1
      },
      {
@@ -2923,7 +2924,7 @@
      {
       "id": "p_dot",
       "component": "Glyph",
-      "name": "mdi:circle",
+      "name": "circle",
       "size": 14,
       "color": {
        "@call": "if",
@@ -2949,7 +2950,7 @@
      {
       "id": "o_dot",
       "component": "Glyph",
-      "name": "mdi:circle",
+      "name": "circle",
       "size": 14,
       "color": {
        "@call": "if",
@@ -3431,7 +3432,7 @@
      {
       "id": "rm_h",
       "component": "Text",
-      "text": "### 🔔 Reminder"
+      "text": "### Reminder"
      },
      {
       "id": "rm_when",
@@ -3500,7 +3501,7 @@
      {
       "id": "ai_h",
       "component": "Text",
-      "text": "### ✨ Tidy up"
+      "text": "### Tidy up"
      },
      {
       "id": "ai_text",

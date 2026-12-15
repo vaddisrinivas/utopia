@@ -1,13 +1,13 @@
 import { Redirect, Stack } from "expo-router";
 import { useRef, useState } from "react";
 import { Platform, ScrollView, Text } from "react-native";
-import { deviceAI, onDevice } from "../utopia/ai";
-import { PROMPTS, TIERS, markdown, runOne, type Run, type Scorecard } from "../utopia/appEval";
+import { deviceAI, onDevice } from "../../packages/ai/ai";
+import { PROMPTS, TIERS, markdown, runOne, type Run, type Scorecard } from "../../packages/ai/appEval";
 import { theme } from "../renderer/theme";
 import { Btn, Muted, Row, page } from "../renderer/ui";
 
 /**
- * /eval: the app-maker benchmark (eval/apps, src/utopia/appEval.ts) on this browser's own model (Chrome's built-in one), for browsers where it
+ * /eval: the app-maker benchmark (eval/apps, packages/ai/appEval.ts) on this browser's own model (Chrome's built-in one), for browsers where it
  * cannot run headless. Pick tiers, run, download the scorecard (markdown and JSON). Nothing leaves the device: the model, the app checks and the
  * judge (the same model, which the scorecard says) all run here. Scores the same as `npm run eval:apps`, except there is no DOM render pass: an app
  * "opens" when every screen builds in the runtime without an error. Chrome: chrome://flags → "Prompt API for Gemini Nano" and "Enable on device model".

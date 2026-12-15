@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as crdt from "../src/utopia/crdt";
-import { seal, space, syncCrdt, type Io } from "../src/utopia/sync";
+import * as crdt from "../packages/sync/crdt";
+import { seal, space, syncCrdt, type Io } from "../packages/sync/sync";
 
 type S = Record<string, any>;
 // every round is its own moment: devices that sync in turn are never in the same millisecond
@@ -151,7 +151,7 @@ describe("migration from the old snapshot model", () => {
     const a = device(lib([{ id: 1, t: "newer here" }, { id: 3, t: "mine" }]), lib([{ id: 1, t: "kept" }, { id: 3, t: "mine" }]));
     await a.sync(box.io);
     expect(notes(a.lib as S)).toEqual(["1:newer here", "2:also", "3:mine"]); // the old side's 2 is added, mine wins on 1
-    const { open } = await import("../src/utopia/sync");
+    const { open } = await import("../packages/sync/sync");
     expect(open(s.key, box.blob!, s.id, box.rev)).toHaveProperty("crdt");
   });
   it("old data left in place: a device whose sync fails keeps the library it had", async () => {

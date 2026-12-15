@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { keygen, verify } from "../src/utopia/sign";
+import { keygen, verify } from "../packages/sync/sign";
 
 const root = resolve(__dirname, "..");
 const read = (f: string) => JSON.parse(readFileSync(f, "utf8"));

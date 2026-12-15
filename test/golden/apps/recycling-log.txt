@@ -31,7 +31,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# ♻️ Recycling Log" weight=1
+      Text#title text="# Recycling Log" weight=1
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Add"
     Card#advice_card
@@ -57,8 +57,8 @@ newer data kept: 2
             Text#r_meta text="Paper · 2.4 kg" variant="caption"
             Text#r_date text="2026-12-05" variant="caption"
           Button#r_edit variant="borderless" action=edit{"date":"2026-12-05","id":"d1","intentionalFut…#5e0342a395
-            Icon#r_edit_t name="edit"
-        … 4 more rows #445ea46c43
+            Icon#r_edit_t name="pencil-outline"
+        … 4 more rows #298a01638e
       action "View" action=open_detail{"id":"d1"}
     Text#empty text="" variant="caption"
     Chart#chart title="This week by material" data=[{"label":"Paper","value":2.4},{"label":"Compost","val…#60bdfb24ef labelKey="label" valueKey="value"

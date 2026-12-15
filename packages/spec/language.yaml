@@ -116,12 +116,18 @@ components:
   Section:
     group: utopia
     doc: 'A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section''s `id`. Put a card List inside and "See all" can open the whole collection.'
+  Widget:
+    group: utopia
+    doc: 'App X''s widget inside any screen (ADR 0060): `app`, `widget` (its id) and `size` (s, m, l, xl). It is drawn in isolation from X''s own data, read-only; the embedding app sees none of it. X must mark the widget `shareable` (Home may show any); a missing app shows an install hint. A tap on its actions runs them in X through the action engine.'
+  BlockPage:
+    group: utopia
+    doc: 'Home''s page of blocks (ADR 0060): `blocks` bound to the stored list, laid on a 4, 8 or 12 column grid by window class; `edit` turns on moving, resizing, removing and adding, each with Undo.'
   AppPreview:
     group: utopia
     doc: 'A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen''s), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed.'
   Glyph:
     group: kit
-    doc: Any icon from the big icon sets, as `set:name` (mdi, md, ion, fa6…); `color` is a colour or a tone (accent, good, warn, bad, muted).
+    doc: Any icon of the one icon set (Material Design Icons), by its name, e.g. `calendar-month-outline`; `color` is a tone (accent, good, warn, bad, muted, text, series0 to series7).
   Plot:
     group: kit
     doc: Line, area, bar, stacked, pie, donut, radar or pyramid chart.
@@ -130,13 +136,13 @@ components:
     doc: Month view with dots on dated items; pick a day. `month` fixes the month shown (a year view is twelve of them).
   TimeGrid:
     group: kit
-    doc: Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize.
+    doc: 'Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize. With `layout: timeline` it is days across and a bar per dated item (`dateKey` its first day, `endKey` its last, `days` shown, `date` the first day shown), in lanes where bars share days: drag a bar to move it, drag an edge to change its first or last day, Alt+arrows from the keyboard; `moved` gets {id, key, date, end, days}, then `onMove` runs.'
   Heatmap:
     group: kit
     doc: Contribution grid of dated items.
   QR:
     group: kit
-    doc: A QR code of a value.
+    doc: 'A QR code of a value. `kind` draws another code instead: code128, code39, ean13, ean8, upca, upce, itf, datamatrix, pdf417 or aztec (`text: true` prints the value under a 1D code).'
   Markdown:
     group: kit
     doc: 'Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action.'
@@ -172,7 +178,7 @@ components:
     doc: Swipeable cards from a list.
   Avatar:
     group: kit
-    doc: Initials or a picture; with `icon` (emoji) or `glyph` and `color`, an app icon on its coloured tile.
+    doc: Initials or a picture; with `glyph` (an icon name) and `color` (a tone), an app icon on its coloured tile.
   Badge:
     group: kit
     doc: A small pill with a tone and icon.

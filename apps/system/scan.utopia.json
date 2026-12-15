@@ -1,8 +1,9 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Scan",
   "description": "Point the camera at a Utopia code: an app, shared data, or a sync pairing.",
-  "utopia": {"id": "sys-scan", "capabilities": ["scan", "scan.allow"], "icon": "📷", "actions": {"allow": [{"op": "native", "name": "sys.scan.allow"}]}},
+  "utopia": {"id": "sys-scan", "capabilities": ["scan", "scan.allow"], "icon": "camera", "actions": {"allow": [{"op": "native", "name": "sys.scan.allow"}]}},
   "messages": [
     {
       "version": "1.0",

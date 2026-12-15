@@ -26,6 +26,7 @@ git archive "$BR" | tar -x -C "$T"
 gitleaks dir "$T" --no-banner --redact -c .gitleaks.toml >/dev/null 2>&1 || die "gitleaks found something: run gitleaks dir on the tree to see it"
 EMAILS=$(grep -rIEoh --exclude-dir=node_modules '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$T" | grep -viE '@(example\.(com|org|net)|anthropic\.com|users\.noreply\.github\.com|[a-z0-9.-]*\.(test|invalid|local|example|ics))$' | grep -vE '^(noreply|no-reply|git|security)@' | grep -vixF -f <(grep -v '^#' .mirror-allow) | sort -u || true)
 [ -z "$EMAILS" ] || { echo "$EMAILS" >&2; die "email addresses above would be published: remove them or add a fake domain"; }
+npm run -s games >/dev/null || die "games build failed (npm run games)" # the engines' pages are build output; the e2e checks below load them
 npx -s tsx scripts/brand-check.mts >/dev/null || die "brand check failed (npm run brand:check)"
 # CI's static job, before the push rather than ~10 minutes after it. It runs on the working tree, so the branch must be the checked-out one: never skipped.
 [ "$(git rev-parse HEAD)" = "$(git rev-parse "$BR")" ] || die "check out $BR first: the static checks run on the working tree and must test what is published"
@@ -39,11 +40,10 @@ git fetch -q origin tools; TOOLS=$(git rev-parse FETCH_HEAD)
 run "tools $TOOLS" sh -c "TOOLS_REF=$TOOLS npm run -s tools:dev && rm -rf public/toolpack && mkdir -p public/toolpack && git archive $TOOLS dist | tar -x -C public/toolpack --strip-components=1"
 run "every test" npx vitest run
 run "web build" sh -c 'npm run -s build:web && cp dist/index.html dist/404.html && scripts/scan-release.sh dist && node scripts/budget.mjs dist public/toolpack && npm run -s bundle:check && rm -rf review/web-debug && EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug >/dev/null && node scripts/pwa.mjs review/web-debug'
-# the browser checks against that build, the debug build and a relay (WebKit is not run on macOS: a keychain prompt; CI runs it on demand)
+# the browser checks against that build (playwright.config.ts starts the web build, the debug build and a relay; WebKit is not run on macOS: a keychain prompt; CI runs it on Linux)
 for p in 8094 8095 8787; do ! lsof -ti tcp:$p -sTCP:LISTEN >/dev/null || die "port $p is in use: the browser checks need it"; done
-node scripts/serve.mjs dist 8094 >/dev/null 2>&1 & node scripts/serve.mjs review/web-debug 8095 >/dev/null 2>&1 & RELAY_DIR=$W/relay npx tsx scripts/relay.mts 8787 >/dev/null 2>&1 &
-for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
-for c in os-check device-check shell-check tabs-check parity-web screens share-check onebox-check apps-check; do run "browser: $c" npx tsx scripts/$c.mts; done
+run "browser checks" npm run -s e2e
+run "browser: every app" npx playwright test --project=apps
 
 # the message: every local commit since the one the last snapshot was made from (its Mirror-Of trailer)
 LAST=; [ -z "$SNAP" ] || LAST=$(git log -1 --format=%B "$SNAP" | sed -n 's/^Mirror-Of: //p')
@@ -54,6 +54,7 @@ for c in $(git log --no-merges --format=%H "$RANGE"); do
   git log -1 --format=%B "$c" | grep -q "no-test-needed" && continue
   git diff-tree --no-commit-id --name-only -r "$c" | grep -qE '^test/|\.test\.' || die "$(git log -1 --format='%h %s' "$c"): a fix comes with a test that failed before it (or say no-test-needed and why in its message)"
 done
+[[ "$RANGE" == *..* ]] && { run "core guard (ADR 0059)" node scripts/core-guard.mts "$RANGE"; } # core is frozen: a commit that changes it links an Accepted ADR
 MSG=$W/msg; { echo "Snapshot $(git rev-parse --short "$BR"): $(git log --no-merges --format=%s "$RANGE" | wc -l | tr -d ' ') changes"; echo
   git log --no-merges -n 200 --format='- %s' "$RANGE"; echo; echo "Mirror-Of: $(git rev-parse "$BR")"; echo "Tools-Of: $TOOLS"; } > "$MSG"
 cat "$MSG"

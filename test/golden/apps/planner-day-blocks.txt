@@ -29,7 +29,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="## 🗓️ Day Blocks" weight=1
+      Text#title text="## Day Blocks" weight=1
       Button#import variant="borderless" action=import{} @accessibility={"label":"Import from phone calendar"}
         Icon#import_i name="download"
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share the day"}
@@ -90,8 +90,8 @@ newer data kept: 2
                   Text#r_meta text="2026-12-07 · 09:00 · 120 min" variant="caption"
                 Badge#r_tag text="Focus" tone="accent"
                 Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit block"}
-                  Icon#r_edit_i name="edit"
-              … 5 more rows #cc61d0e3b7
+                  Icon#r_edit_i name="pencil-outline"
+              … 5 more rows #009eafa40f
           Text#up_e text="" variant="caption"
           Text#tasks_h text="### Open tasks"
           List#tasks item={"view":"r_body"} tap=false
@@ -104,8 +104,8 @@ newer data kept: 2
                   Text#r_meta text="2026-12-07 · 14:00 · 45 min" variant="caption"
                 Badge#r_tag text="Focus" tone="accent"
                 Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit block"}
-                  Icon#r_edit_i name="edit"
-              … 2 more rows #49ebf78db5
+                  Icon#r_edit_i name="pencil-outline"
+              … 2 more rows #d3d44099c0
           Text#tasks_e text="" variant="caption"
           Text#rep_h text="### Repeating"
           List#rep item={"view":"r_body"} tap=false
@@ -118,8 +118,8 @@ newer data kept: 2
                   Text#r_meta text="2026-12-07 · 11:30 · 30 min · 📍 Room 2" variant="caption"
                 Badge#r_tag text="Meeting" tone="accent"
                 Button#r_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit block"}
-                  Icon#r_edit_i name="edit"
-              … 1 more rows #3c86b9c2b1
+                  Icon#r_edit_i name="pencil-outline"
+              … 1 more rows #2a88751882
           Text#rep_e text="" variant="caption"
       tab 3:
         Column#t_month

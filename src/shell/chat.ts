@@ -3,11 +3,11 @@
 import { Chat } from "@ai-sdk/react";
 import { DirectChatTransport, getToolName, isToolUIPart, lastAssistantMessageIsCompleteWithApprovalResponses, type ChatTransport, type UIMessage } from "ai";
 import { router } from "expo-router";
-import { assistant, asking, lastBrain, reversible, type Changed } from "../utopia/agent";
-import { cloudAlways, cloudSet, probeDevice } from "../utopia/brain";
-import { library, native } from "../utopia/device";
-import { meter, meterText, type Meter } from "../utopia/freehand";
-import { addSpend, spendOf, spendText } from "../utopia/spend";
+import { assistant, asking, lastBrain, reversible, type Changed } from "../../packages/ai/agent";
+import { cloudAlways, cloudSet, probeDevice } from "../../packages/ai/brain";
+import { library, native } from "../../packages/device/device";
+import { meter, meterText, type Meter } from "../../packages/ai/freehand";
+import { addSpend, spendOf, spendText } from "../../packages/ai/spend";
 import { howToFix } from "./failure";
 import { createRoute, noteTargets, saveNote } from "./saveAnswer";
 import { toast } from "../renderer/ui";

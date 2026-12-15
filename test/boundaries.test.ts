@@ -7,17 +7,14 @@ import { describe, expect, it } from "vitest";
 
 const files = (glob: string[]) => execFileSync("git", ["ls-files", ...glob], { encoding: "utf8" }).split("\n").filter(Boolean);
 const imports = (f: string) => [...readFileSync(f, "utf8").matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]);
-/** Each relative import as a repo path ("src/utopia/package"), listed when it lands in a place `bad` names. */
+/** Each relative import as a repo path ("packages/runtime/package"), listed when it lands in a place `bad` names. */
 const crossing = (glob: string[], bad: RegExp) => files(glob).flatMap((f) => imports(f).filter((i) => i.startsWith(".")).map((i) => normalize(join(dirname(f), i))).filter((to) => bad.test(to)).map((to) => `${f} -> ${to}`));
 
 describe("boundaries", () => {
   it("the spec package depends on nothing of the shell, apps or games", () => {
     const known = [
       // check() and the checker's helpers still live in the shell; moving them into packages/spec empties this list
-      "packages/spec/bin/utopia-check.mts -> src/utopia/package",
-      "packages/spec/src/format.ts -> src/a2ui", "packages/spec/src/format.ts -> src/utopia/connector", "packages/spec/src/format.ts -> src/renderer/blocks",
-      "packages/spec/src/format.ts -> src/utopia/contributes", "packages/spec/src/format.ts -> src/utopia/model", "packages/spec/src/format.ts -> src/utopia/session",
-      "packages/spec/src/lsp.ts -> src/utopia/package",
+      "packages/spec/src/format.ts -> src/a2ui", "packages/spec/src/format.ts -> src/renderer/blocks",
     ];
     expect(crossing(["packages/spec/**/*.ts", "packages/spec/**/*.mts"], /^(src|apps|games)\//)).toEqual(known);
   });

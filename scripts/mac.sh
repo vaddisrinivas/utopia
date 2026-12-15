@@ -54,7 +54,7 @@ TARGET="$(uname -m)-apple-macos12"
 REGISTRY=$(dirname "$BRAND_SWIFT")/Registry.swift
 { echo "let macOps: [MacOp.Type] = ["; sed -n 's/^enum \([A-Za-z]*\): MacOp.*/  \1.self,/p' desktop/mac/ops/*.swift; echo "]"; } > "$REGISTRY"
 OPS="$REGISTRY desktop/mac/ops/*.swift"
-FRAMEWORKS="-framework Cocoa -framework WebKit -framework Network -framework CoreBluetooth -framework CoreLocation -framework Contacts -framework ContactsUI -framework EventKit -framework CoreSpotlight -framework LocalAuthentication -framework ServiceManagement -framework AVFoundation -framework IOKit -framework Security -framework UserNotifications -framework Vision"
+FRAMEWORKS="-framework Cocoa -framework WebKit -framework Network -framework CoreBluetooth -framework CoreLocation -framework Contacts -framework ContactsUI -framework EventKit -framework CoreSpotlight -framework LocalAuthentication -framework ServiceManagement -framework AVFoundation -framework IOKit -framework Security -framework UserNotifications -framework Vision -framework Photos -framework Speech -framework MediaPlayer"
 
 # First the page ↔ app bridge: the app's page gets answers; iframes and other origins get an error and run nothing.
 CHECK=$(mktemp -d)
@@ -102,6 +102,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>NSLocationWhenInUseUsageDescription</key><string>Apps you allow can use your location, for example to tag a place or show the weather.</string>
   <key>NSCalendarsUsageDescription</key><string>Apps you allow can read your calendar and add events to it.</string>
   <key>NSCalendarsFullAccessUsageDescription</key><string>Apps you allow can read your calendar and add events to it.</string>
+  <key>NSPhotoLibraryAddUsageDescription</key><string>Apps you allow can save a picture you choose to your Photos.</string>
   <key>NSContactsUsageDescription</key><string>Apps you allow can read the contact you pick.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Finds your other devices on this network so they sync with each other directly.</string>
   <key>NSBonjourServices</key><array><string>_utopia._tcp</string></array>

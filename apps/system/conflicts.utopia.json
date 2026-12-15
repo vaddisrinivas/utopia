@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Conflicts",
   "description": "Things two of your devices changed at the same time. Both versions are kept until you choose.",
   "utopia": {
     "id": "sys-conflicts",
     "capabilities": ["conflicts", "conflicts.review", "conflicts.undo"],
-    "icon": "⚖️",
+    "icon": "scale-balance",
     "actions": {
       "review": [{"op": "native", "name": "sys.conflicts.review", "args": {"id": {"@path": "/$event/id"}}}],
       "undo": [{"op": "native", "name": "sys.conflicts.undo", "args": {"id": {"@path": "/$event/id"}}, "into": "/error"}]

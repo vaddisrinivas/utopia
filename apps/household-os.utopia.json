@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Household",
  "description": "The whole home in one place: chores that rotate and earn points, rewards, a shared family board and calendar, shopping and to-do lists, a home inventory with rooms, receipts and warranties, and upkeep schedules. Everyone sees changes live.",
  "utopia": {
   "id": "household-os",
-  "icon": "🏡",
+  "icon": "home-heart",
   "color": "#0f766e",
   "category": "Home",
   "permissions": {
@@ -7153,7 +7154,7 @@
         }
        }
       },
-      "color": "#0f766e"
+      "color": "good"
      },
      {
       "id": "t10",

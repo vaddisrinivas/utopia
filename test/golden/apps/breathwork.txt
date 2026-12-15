@@ -66,14 +66,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🌬️ Breathwork" weight=1
+      Text#title text="# Breathwork" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share my progress"}
         Icon#b_share_i name="share"
       Button#b_new action=newp{} variant="primary"
         Text#b_new_t text="+ Pattern"
     Gradient#hero colors=["#0e7490","#0284c7"]
       Row#hero_row align="center"
-        Ring#ring value=169.1 max=30 label="of goal" size=110 color="#ffffff"
+        Ring#ring value=169.1 max=30 label="of goal" size=110
         Column#hero_col weight=1
           Text#hero_k text="Mindful minutes this week"
           Text#hero_v text="# 169.1 min"
@@ -223,7 +223,7 @@ newer data kept: 2
         Text#run_mode text="Free breathing · 4-4-4-4"
         Text#run_name text="****"
         Row#run_mid align="center"
-          Ring#run_ring value=1 max=8 label="round" size=110 color="#ffffff"
+          Ring#run_ring value=1 max=8 label="round" size=110
           Text#run_ph text="# Inhale" weight=1
         Text#run_cue text="Breathe in through your nose, low into the belly."
         Countdown#run_cd label="Inhale" to="" action=timeup{}

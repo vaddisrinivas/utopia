@@ -1,10 +1,10 @@
 import { router } from "expo-router";
 import { toast } from "../../renderer/ui";
 import { BRAND } from "../../brand";
-import { counts } from "../../utopia/device";
-import { pickBackup, preview, restoreApp, restoreBackup, type Backup } from "../../utopia/backup";
-import { listBackups, openTarget, plan, readBackup, setPlan, TARGETS, targetName, type Target } from "../../utopia/backups";
-import { bakedClient, cloudOn, CLOUDS, connectCloud, forgetCloud, type Cloud } from "../../utopia/clouds";
+import { changesTo, moments, pointAt, restoreAll } from "../../../packages/device/restore";
+import { pickBackup, preview, restoreApp, restoreBackup, type Backup } from "../../../packages/sync/backup";
+import { listBackups, openTarget, plan, readBackup, setPlan, TARGETS, targetName, type Target } from "../../../packages/sync/backups";
+import { bakedClient, cloudOn, CLOUDS, connectCloud, forgetCloud, type Cloud } from "../../../packages/sync/clouds";
 import { command } from "../commands";
 import { tell } from "../undo";
 import { t } from "../strings";
@@ -13,9 +13,9 @@ import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { locale } from "../strings";
+import { one } from "./kit";
 let file: Backup | null = null, sure = false, found: string[] | null = null; // the picked backup, whether Replace was pressed once, the backups listed there
 const first = (e: unknown) => { throw new Error((e as Error).message.split("\n")[0]); }; // toasted: its first line, as before
-const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const when = (at: number) => new Date(at).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
 const dateOf = (name: string) => { const [y, mo, d, h = "000000"] = name.replace(/^utopia-backup-|\.json$/g, "").split("-"); return when(new Date(+y, +mo - 1, +d, +h.slice(0, 2), +h.slice(2, 4)).getTime()); };
 const on = (to: Target) => (to === "file" ? true : to === "folder" ? !!targetName("folder") : cloudOn(to));
@@ -57,7 +57,8 @@ provide("backup", "The backup plan (where, how often, sealed), the backups found
     find: one(p.to !== "file", { ok: on(p.to) }),
     found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: w("Restore the backup from {p1}", { p1: dateOf(n) }) })),
     nothing: one(found && !found.length, {}),
-    file: file ? [{ apps: Object.entries(file.apps).map(([id, a]) => ({ id, label: t("backup.appRow", { name: a.name, items: counts(file!.data[id]).reduce((n, [, k]) => n + k, 0) }) })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
+    moments: moments().slice(0, 8).map((at) => ({ at, label: t("backup.moment", { when: when(at) }) })),
+    file: file ? [{ apps: changesTo(file).map((c) => ({ id: c.id, label: t("backup.change", { name: c.name, added: c.added.length, removed: c.removed.length, changed: c.changed.length }) + ": " + [...c.added, ...c.removed, ...c.changed].slice(0, 5).join(", ") })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
   };
 }, { reset: () => void ((file = null), (sure = false), (found = null)) });
 ops("backup", {
@@ -85,6 +86,13 @@ ops("backup", {
     toast(shut ? t("backup.shut", { n: shut }) : a.how === "replace" ? t("backup.replaced") : t("backup.merged"));
     file = null;
     sure = false;
+    tell();
+  }],
+  moment: ["Pick a time to go back to (from History)", "at:number", (a) => void ((sure = false), (file = pointAt(Number(a.at))))],
+  putback: ["Put every app back as it was in the picked backup or time; History keeps what it replaces", "", () => {
+    const n = restoreAll(file!);
+    file = null;
+    toast(t("backup.backed", { n }));
     tell();
   }],
   sure: ["Mark Replace as pressed once", "on?:boolean", (a) => void (sure = !!a.on)],

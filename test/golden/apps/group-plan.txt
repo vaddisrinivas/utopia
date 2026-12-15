@@ -12,7 +12,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🗳️ Group Plan" weight=1
+      Text#title text="# Group Plan" weight=1
       Button#inv action=invite{} variant="borderless"
         Text#inv_t text="Invite"
       Button#add action=newOption{} variant="primary"

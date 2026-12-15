@@ -2,9 +2,9 @@ import { nm } from "../strings/localize";
 // What a system app module (src/shell/sys/<id>.ts) provides, and the helpers they share.
 import { Platform } from "react-native";
 import type { JsonObject } from "../../a2ui";
-import { library } from "../../utopia/device";
-import { resolveIcon } from "../../utopia/home";
-import type { UtopiaPackage } from "../../utopia/package";
+import { library } from "../../../packages/device/device";
+import { resolveIcon } from "../../../packages/device/home";
+import type { UtopiaPackage } from "../../../packages/runtime/package";
 import { pref } from "../commands";
 import { strings } from "../strings";
 
@@ -38,3 +38,12 @@ export const choose = (key: string, v: string, now: string | null, why: string) 
 
 /** An app's icon as the home screen draws it (its own look if you changed it), for an Avatar: `icon` emoji or `glyph`, `color`, `url`. */
 export const tile = (a: UtopiaPackage) => { const l = resolveIcon(a); return { icon: l.emoji ?? "", glyph: l.glyph ?? "", color: l.color ?? "", url: l.image ?? "" }; };
+
+/** A list of 0 or 1: a template shows `x` when `on`, else nothing. */
+export const one = <T = object>(on: unknown, x: T = {} as T) => (on ? [x] : []);
+/** The first line of a failure as the banner list an op returns (`[]` when it worked). */
+export const banner = (e: unknown) => [{ msg: (e as Error).message.split("\n")[0] }];
+/** A failure as an op's one-line answer (the screen shows ✗ lines red). */
+export const fail = (e: unknown) => `✗ ${(e as Error).message}`;
+/** Runs an op that answers in words: a throw becomes its ✗ line. */
+export const safe = <A extends unknown[]>(f: (...a: A) => unknown) => async (...a: A) => { try { return await f(...a); } catch (e) { return fail(e); } };

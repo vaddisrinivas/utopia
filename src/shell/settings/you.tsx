@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Field, Muted, Section } from "../../renderer/ui";
-import { myName, setMyName } from "../../utopia/profile";
+import { myName, setMyName } from "../../../packages/device/profile";
 import { w } from "../strings/localize";
 import type { SectionProps } from ".";
 

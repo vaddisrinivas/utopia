@@ -92,6 +92,6 @@ Until then: export CSV/OFX/QFX/QIF from the bank's website and import it; re-imp
 
 ## Code
 
-- `src/utopia/bank.ts`: parsers (`parseBankCsv`, `parseOfx`, `parseQif`, `parseStatement`), `BANK_PRESETS`, `markDupes`, `categorize`, `payee`, `upsert`, `monthly`, `worthTrend`, `targets`, `rollover`, `ageOfMoney`. Exposed to apps as functions in `src/utopia/functions.ts`.
+- `packages/blocks/bank.ts`: parsers (`parseBankCsv`, `parseOfx`, `parseQif`, `parseStatement`), `BANK_PRESETS`, `markDupes`, `categorize`, `payee`, `upsert`, `monthly`, `worthTrend`, `targets`, `rollover`, `ageOfMoney`. Exposed to apps as functions in `packages/runtime/functions.ts`.
 - `{"native": "pickFile", "args": {"text": true}}` returns the file's text.
 - Tests: `test/bank.test.ts` (parsers, dedupe, rules, reports), `test/budget-apps.test.ts` (both apps through their own actions).

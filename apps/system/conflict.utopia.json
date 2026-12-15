@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Compare versions",
   "description": "Two versions of one record, field by field. Keep one, combine them, or ask your AI to propose a merge.",
   "utopia": {
     "id": "sys-conflict",
     "capabilities": ["conflict", "conflict.pick", "conflict.combine", "conflict.edit", "conflict.start", "conflict.ask"],
-    "icon": "⚖️",
+    "icon": "scale-balance",
     "actions": {
       "keep": [{"op": "native", "name": "sys.conflict.pick", "args": {"pick": "keep"}, "into": "/error"}],
       "other": [{"op": "native", "name": "sys.conflict.pick", "args": {"pick": "other"}, "into": "/error"}],

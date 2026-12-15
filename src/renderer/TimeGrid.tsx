@@ -5,7 +5,8 @@
 // get "15 minutes earlier/later" and "next/previous day" actions on each block instead of a drag.
 import { useRef, useState } from "react";
 import { Platform, Pressable, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
-import { instant, layoutDay, wall } from "../utopia/calendar";
+import { instant, layoutDay, wall } from "../../packages/blocks/calendar";
+import { Timeline } from "./Timeline";
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { theme } from "./theme";
 
@@ -72,7 +73,7 @@ function Block({ ctx, r, index, date, start, end, col, cols, top, color, drag, s
 }
 
 /** Props: data (list), date (first day shown), value + onDay (tapping a day's name writes it there), days (1–7), zone2 (a second time zone's hours), startHour, endHour, hourHeight, snap (minutes), workStart/workEnd (hours; others shaded), dateKey, timeKey, minsKey, titleKey, colorKey, action, onSlot + slot, onMove + moved. */
-export const TimeGrid: ComponentRenderer = ({ def, node }) => {
+const Hours: ComponentRenderer = ({ def, node }) => {
   const [w, setW] = useState(320), [drag, setDrag] = useState<Drag | null>(null);
   const n = Math.max(1, Math.min(7, Math.round(node.number(def.days) ?? 7))), H = node.number(def.hourHeight) ?? 44, snap = Math.max(5, node.number(def.snap) ?? 15);
   const h0 = Math.max(0, Math.min(23, node.number(def.startHour) ?? 6)), h1 = Math.max(h0 + 1, Math.min(24, node.number(def.endHour) ?? 24));
@@ -150,3 +151,6 @@ export const TimeGrid: ComponentRenderer = ({ def, node }) => {
     </View>
   );
 };
+
+/** Hours down and days across; with `layout: "timeline"`, days across and a bar per dated item (Timeline.tsx). */
+export const TimeGrid: ComponentRenderer = (p) => (p.def.layout === "timeline" ? <Timeline {...p} /> : <Hours {...p} />);

@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { globSync } from "node:fs";
 import compact from "json-stringify-pretty-compact";
 import { execFileSync } from "node:child_process";
-import { apply, diff, type Preset } from "../src/utopia/presets";
+import { apply, diff, type Preset } from "../packages/runtime/presets";
 
 import { arrays, convert, type C } from "../packages/forge/collection";
 const ref = process.env.BASE_REF ?? "HEAD"; // the commit whose presets and bases are the "before" (the pre-migration catalog when re-running)

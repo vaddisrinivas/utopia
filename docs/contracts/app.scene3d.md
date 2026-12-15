@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `app.scene3d` |
 | version | **1.1.0** |
-| owner | `src/utopia/scene3d.ts` |
+| owner | `packages/blocks/scene3d.ts` |
 | carried by | the `Scene3D` component of an app file; lanes for AR, VR, games and 3D in other components build on it |
 | schema | [1.1.0](app.scene3d/1.1.0.schema.json) · [latest](app.scene3d/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.scene3d/1.1.0.schema.json` |
 | goldens | `contracts/goldens/app.scene3d/` |

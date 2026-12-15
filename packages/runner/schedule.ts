@@ -1,10 +1,10 @@
 import { AppState, Platform } from "react-native";
-import { library } from "../../src/utopia/device";
-import { execute } from "./execute";
+import { library } from "../device/device";
+import { run as runCap } from "../runtime/capabilities";
 import { allowed } from "./headless";
-import { installed } from "../../src/utopia/home";
-import { locale, w } from "../../src/utopia/say";
-import { scheduleOf, schedules, type UtopiaPackage } from "../../src/utopia/package";
+import { installed } from "../device/home";
+import { locale, w } from "../runtime/say";
+import { scheduleOf, schedules, type UtopiaPackage } from "../runtime/package";
 
 /**
  * App schedules (`utopia.schedule`): while Utopia is open, each entry due since it last ran runs once through the headless runner, never a backlog
@@ -84,7 +84,7 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
     }
     if (JSON.stringify(next) !== JSON.stringify(last)) globalThis.localStorage.setItem(KEY, JSON.stringify(next)); // claimed before running, so another tab doesn't run it too
     for (const [pkg, s] of due) {
-      const id = pkg.utopia.id, r = await execute("schedule", id, s.run), title = `${pkg.name} schedule`;
+      const id = pkg.utopia.id, r = await runCap({ cap: `${id}.${s.run}`, caller: { kind: "job", id } }), title = `${pkg.name} schedule`;
       record({ flow: title, item: actionName(s.run), ok: r.ok, text: r.text }, id);
       if (!r.ok && !library.inbox().some((n) => n.app === id && n.title === `${title} failed` && n.body === r.text)) library.note({ app: id, title: `${title} failed`, body: r.text }); // once, not every hour
     }
@@ -97,10 +97,12 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
 /** Starts checking (at once, on each return to the foreground, every minute) schedules and the automatic backup (backups.ts); `rec` lists each run (the workflow run list), `also` checks too (workflows' time rules). Returns what stops it. */
 export function startSchedules(rec: Recorder, also?: () => void) {
   record = rec;
-  const tick = () => (void runDue().catch(() => undefined), also?.(), void import("../../src/utopia/backups").then((b) => b.autoBackup()).catch(() => undefined)); // an automatic backup when one is due
+  const tick = () => (void runDue().catch(() => undefined), also?.(), void import("../sync/backups").then((b) => b.autoBackup()).catch(() => undefined)); // an automatic backup when one is due
   tick();
   const every = setInterval(tick, MINUTE), sub = AppState.addEventListener("change", (s) => s === "active" && tick());
-  return () => (clearInterval(every), sub.remove());
+  const sw = globalThis.navigator?.serviceWorker, nudge = (e: MessageEvent) => e.data === "utopia-tick" && tick(); // the web app's service worker wakes (Periodic Background Sync)
+  sw?.addEventListener("message", nudge);
+  return () => (clearInterval(every), sub.remove(), sw?.removeEventListener("message", nudge));
 }
 
 /** An action's name in words: "resetDay" and "reset_day" are "Reset day". */

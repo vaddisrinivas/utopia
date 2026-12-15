@@ -1,0 +1,648 @@
+{
+  "family": "play",
+  "label": "Play, stories and quests",
+  "scope": "Branching stories, mysteries, scavenger hunts and quests, captions, scenarios and party games played in turns.",
+  "studied": [
+    "story-mystery",
+    "lexi-hunt",
+    "side-quest"
+  ],
+  "rivals": [
+    {
+      "name": "GooseChase",
+      "note": "scavenger hunts with photo and QR missions, teams, leaderboard"
+    },
+    {
+      "name": "Geocaching",
+      "note": "find a hidden thing by place and code"
+    },
+    {
+      "name": "Twine",
+      "note": "branching stories with variables and links"
+    },
+    {
+      "name": "AI Dungeon",
+      "note": "open story with a model"
+    },
+    {
+      "name": "Jackbox Games",
+      "note": "party games on phones"
+    },
+    {
+      "name": "Habitica",
+      "note": "quests and a party"
+    },
+    {
+      "name": "Kahoot!",
+      "note": "quiz games with a live scoreboard"
+    },
+    {
+      "name": "Choice of Games",
+      "note": "branching stories with stats"
+    },
+    {
+      "name": "Wordle",
+      "note": "one puzzle a day, shareable result"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Scene with text and choices",
+      "status": "have",
+      "uses": [
+        "component:Card",
+        "component:Button",
+        "function:sessionBranch"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Clue list with locked, found and points",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "function:sessionGate"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Scoreboard of players",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "function:sort",
+        "component:Badge"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Whose turn it is",
+      "status": "have",
+      "uses": [
+        "function:sessionState"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Map of clue places",
+      "status": "have",
+      "uses": [
+        "component:Map"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "History of every step, view any earlier one",
+      "status": "have",
+      "uses": [
+        "function:sessionState",
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Hunt route and legs",
+      "status": "gap",
+      "uses": [
+        "component:Map"
+      ],
+      "gap": "map-layers"
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Daily puzzle with a streak",
+      "status": "config",
+      "uses": [
+        "function:today",
+        "component:Heatmap",
+        "function:random"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "views",
+      "name": "Story graph for the author",
+      "status": "gap",
+      "uses": [
+        "function:linksTo"
+      ],
+      "gap": "graph-layout"
+    },
+    {
+      "n": 10,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Scenes, choices, flags and conditions",
+      "status": "have",
+      "uses": [
+        "function:sessionBranch",
+        "function:sessionGate",
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Story state: inventory, stats, relationship",
+      "status": "config",
+      "uses": [
+        "function:sessionState",
+        "function:sessionMove"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Dice, cards and shuffles from a seed",
+      "status": "have",
+      "uses": [
+        "function:sessionShuffle",
+        "function:sessionRoll",
+        "function:random"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Clue by QR, typed code or photo",
+      "status": "have",
+      "uses": [
+        "native:scan",
+        "native:pickImage",
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Clue found by arriving at a place",
+      "status": "config",
+      "uses": [
+        "trigger:place",
+        "native:location",
+        "doc:docs/guide/workflows.md"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Photo and audio missions",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "native:record"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Timers on a round",
+      "status": "have",
+      "uses": [
+        "component:Countdown"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "fields",
+      "name": "Rich text and images in scenes",
+      "status": "have",
+      "uses": [
+        "component:Markdown",
+        "component:Image",
+        "component:Media"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "capture",
+      "name": "Write or change the story inside the app",
+      "status": "have",
+      "uses": [
+        "component:TextField",
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "capture",
+      "name": "Branch from an earlier step",
+      "status": "have",
+      "uses": [
+        "function:sessionBranch",
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "capture",
+      "name": "Pass and play on one device",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "capture",
+      "name": "Captions and prompts from a deck",
+      "status": "config",
+      "uses": [
+        "function:shuffle",
+        "function:pick"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "capture",
+      "name": "Voice: read the scene aloud",
+      "status": "have",
+      "uses": [
+        "native:speak"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "play",
+      "name": "Shared session, each step kept, merged between devices",
+      "status": "have",
+      "uses": [
+        "op:live.start",
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "play",
+      "name": "Live play with a join code or QR",
+      "status": "have",
+      "uses": [
+        "op:live.start",
+        "component:QR",
+        "doc:docs/guide/web-games.md"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "play",
+      "name": "Teams and per-person contributions",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "play",
+      "name": "Confetti, haptics and sound on a win",
+      "status": "have",
+      "uses": [
+        "component:Confetti",
+        "native:haptic",
+        "native:play"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "play",
+      "name": "Game engine for real-time rules",
+      "status": "have",
+      "uses": [
+        "component:Game",
+        "doc:docs/guide/games.md"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "play",
+      "name": "3D and AR scenes",
+      "status": "have",
+      "uses": [
+        "component:Scene3D",
+        "component:ARScene"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "play",
+      "name": "Gamepad, tilt and keyboard input",
+      "status": "have",
+      "uses": [
+        "component:Game"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "play",
+      "name": "Live activity on the lock screen during a round",
+      "status": "gap",
+      "uses": [
+        "component:Countdown"
+      ],
+      "gap": "live-activity"
+    },
+    {
+      "n": 35,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "devices",
+      "name": "On a big screen, TV or in the car",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/devices.md",
+        "doc:docs/guide/cars.md"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "organize",
+      "name": "Library of stories and hunts to start from",
+      "status": "config",
+      "uses": [
+        "function:folders",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "organize",
+      "name": "Select many rows and act on all of them",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "organize",
+      "name": "Drag to reorder or move between groups",
+      "status": "have",
+      "uses": [
+        "step:reorder",
+        "component:List"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "io",
+      "name": "Export a session as JSON lines",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/sessions.md",
+        "op:library.export"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "io",
+      "name": "Share a hunt as a link, QR or file",
+      "status": "have",
+      "uses": [
+        "op:library.share",
+        "op:library.qr"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "io",
+      "name": "Import a Twine story",
+      "status": "have",
+      "uses": [
+        "native:pickFile",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "io",
+      "name": "Print or save as PDF",
+      "status": "have",
+      "uses": [
+        "native:print",
+        "native:pdf"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "reminders",
+      "name": "Daily reminder to play",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "function:notifyRepeat"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "recurrence",
+      "name": "Repeat by day, week, month or a custom rule, with skip-one",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:skipOne",
+        "function:makeRule",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "reminders",
+      "name": "Remind me when I arrive or leave a place",
+      "status": "have",
+      "uses": [
+        "trigger:place",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "automation",
+      "name": "Daily or weekly background routines (reset, roll over, remind)",
+      "status": "have",
+      "uses": [
+        "native:background",
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "stats",
+      "name": "Score history and personal best",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "function:max"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "stats",
+      "name": "Goals with a progress ring or bar",
+      "status": "have",
+      "uses": [
+        "component:Ring",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "ai",
+      "name": "A story, clue or caption written with the model",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    }
+  ]
+}

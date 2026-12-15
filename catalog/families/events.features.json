@@ -1,0 +1,662 @@
+{
+  "family": "events",
+  "label": "Events, trips and planning",
+  "scope": "Events, trips and itineraries, calendars, schedules, meetings, bookings, parties, birthdays and plans.",
+  "studied": [
+    "travel",
+    "marathon-plan",
+    "planner-event-calendar"
+  ],
+  "rivals": [
+    {
+      "name": "Google Calendar",
+      "note": "views, invites, rooms, tasks, Meet"
+    },
+    {
+      "name": "Fantastical",
+      "note": "natural language, calendar sets, proposals"
+    },
+    {
+      "name": "Apple Calendar",
+      "note": "travel time, locations, Siri"
+    },
+    {
+      "name": "Notion Calendar",
+      "note": "calendars and Notion pages side by side"
+    },
+    {
+      "name": "TripIt",
+      "note": "itinerary from emails, flight alerts"
+    },
+    {
+      "name": "Wanderlog",
+      "note": "map plan, route, budget, collaborate"
+    },
+    {
+      "name": "Partiful",
+      "note": "guest list, RSVP, party page"
+    },
+    {
+      "name": "Doodle",
+      "note": "find a time that fits everyone"
+    },
+    {
+      "name": "Cron",
+      "note": "fast keyboard calendar"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Month calendar with dots on dated items",
+      "status": "have",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Day, 3-day and week grid with drag to move and resize",
+      "status": "have",
+      "uses": [
+        "component:TimeGrid"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Year view with busy days",
+      "status": "have",
+      "uses": [
+        "component:Calendar",
+        "component:Heatmap"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Agenda list of what is next",
+      "status": "have",
+      "uses": [
+        "function:agendaText",
+        "function:occurrences"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Itinerary by day with times and places",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "function:groupCount"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Places on a map",
+      "status": "have",
+      "uses": [
+        "component:Map"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Route and legs on a map",
+      "status": "gap",
+      "uses": [
+        "component:Map"
+      ],
+      "gap": "map-layers"
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Offline map of a trip",
+      "status": "gap",
+      "uses": [
+        "component:Map"
+      ],
+      "gap": "map-offline"
+    },
+    {
+      "n": 9,
+      "area": "views",
+      "name": "Timeline of a trip or project",
+      "status": "have",
+      "uses": [
+        "component:VegaChart",
+        "component:TimeGrid"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "views",
+      "name": "Several calendars shown or hidden",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "views",
+      "name": "Second time zone beside yours",
+      "status": "have",
+      "uses": [
+        "function:hereZone",
+        "function:dateIn",
+        "doc:docs/guide/calendars.md"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Title, place, notes, link, all-day",
+      "status": "have",
+      "uses": [
+        "component:TextField",
+        "component:DateTimeInput"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Start, end and time zone per event",
+      "status": "have",
+      "uses": [
+        "function:dateAt",
+        "function:dateIn",
+        "function:dateDiff"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Guests, RSVP and organiser",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "function:guestList"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Cost, booking reference, confirmation",
+      "status": "config",
+      "uses": [
+        "function:moneySum",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Packing list per trip",
+      "status": "config",
+      "uses": [
+        "component:CheckBox",
+        "step:append"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Budget and spending per trip with split",
+      "status": "config",
+      "uses": [
+        "function:moneySum",
+        "function:groupSum"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "fields",
+      "name": "Weather for the days and place",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "doc:docs/guide/connectors.md"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "fields",
+      "name": "Flight or train status by number",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "native:connector"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "recurrence",
+      "name": "Repeat by day, week, month or a custom rule, with skip-one",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:skipOne",
+        "function:makeRule",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "recurrence",
+      "name": "Repeats by weekday, month position, until a date",
+      "status": "have",
+      "uses": [
+        "function:occurrences",
+        "function:makeRule",
+        "function:skipOne"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "reminders",
+      "name": "Reminders that repeat, replace and cancel",
+      "status": "have",
+      "uses": [
+        "function:notifyRepeat",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "reminders",
+      "name": "Reminder before an event, per event",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "function:nextStart"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "reminders",
+      "name": "Travel-time and leave-now alert",
+      "status": "config",
+      "uses": [
+        "native:location",
+        "native:fetch",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "reminders",
+      "name": "Alarm that rings until acknowledged",
+      "status": "gap",
+      "uses": [
+        "native:notify"
+      ],
+      "gap": "persistent-alarm"
+    },
+    {
+      "n": 26,
+      "area": "reminders",
+      "name": "Remind me when I arrive or leave a place",
+      "status": "have",
+      "uses": [
+        "trigger:place",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "io",
+      "name": "Add to and read the phone calendar; Google Calendar and .ics",
+      "status": "have",
+      "uses": [
+        "native:addEvent",
+        "native:events",
+        "function:toGoogle",
+        "function:fromGoogle",
+        "function:readIcs",
+        "function:writeIcs",
+        "doc:docs/guide/calendars.md"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "io",
+      "name": "Subscribe to a shared calendar by URL",
+      "status": "gap",
+      "uses": [
+        "function:readIcs"
+      ],
+      "gap": "fetch-pages"
+    },
+    {
+      "n": 30,
+      "area": "io",
+      "name": "Send an invite as an .ics file",
+      "status": "have",
+      "uses": [
+        "function:writeIcs",
+        "native:shareFile"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "io",
+      "name": "Import events from an .ics file",
+      "status": "have",
+      "uses": [
+        "function:importIcs",
+        "function:readIcs",
+        "native:pickFile"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "io",
+      "name": "Import a booking from a confirmation email text",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/share-into.md",
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "io",
+      "name": "Import and export the formats rivals use",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "io",
+      "name": "Tickets and boarding passes in the wallet",
+      "status": "gap",
+      "uses": [
+        "component:QR"
+      ],
+      "gap": "wallet-pass"
+    },
+    {
+      "n": 35,
+      "area": "capture",
+      "name": "Find a free time that fits",
+      "status": "have",
+      "uses": [
+        "function:freeSlots",
+        "component:TimeGrid"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "capture",
+      "name": "Open directions to a place",
+      "status": "have",
+      "uses": [
+        "native:navigate"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "capture",
+      "name": "Where I am now",
+      "status": "have",
+      "uses": [
+        "native:location",
+        "native:address"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "sharing",
+      "name": "Group plan everyone edits, with who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "sharing",
+      "name": "Assign an item to a person in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "sharing",
+      "name": "Comments on an item",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "step:append"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "sharing",
+      "name": "Poll for the best date",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:groupCount",
+        "native:invite"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "automation",
+      "name": "Daily or weekly background routines (reset, roll over, remind)",
+      "status": "have",
+      "uses": [
+        "native:background",
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "stats",
+      "name": "Countdown to the day",
+      "status": "have",
+      "uses": [
+        "component:Countdown"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "devices",
+      "name": "Timer on the lock screen while running",
+      "status": "gap",
+      "uses": [
+        "component:Countdown"
+      ],
+      "gap": "live-activity"
+    },
+    {
+      "n": 55,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "devices",
+      "name": "On a big screen, TV or in the car",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/devices.md",
+        "doc:docs/guide/cars.md"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "ai",
+      "name": "Plan a day or a trip from a few words",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "io",
+      "name": "Print or save as PDF",
+      "status": "have",
+      "uses": [
+        "native:print",
+        "native:pdf"
+      ]
+    },
+    {
+      "n": 60,
+      "area": "keyboard",
+      "name": "App shortcuts for new, search and done, with a command palette",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:packages/blocks/hotkeys.ts"
+      ]
+    }
+  ]
+}

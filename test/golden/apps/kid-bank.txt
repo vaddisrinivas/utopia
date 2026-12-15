@@ -28,7 +28,7 @@ newer data kept: 2
         … 1 more rows #f75434d7ea
     Gradient#hero colors=["#22c55e","#0ea5e9"]
       Row#hero_row align="center"
-        Ring#ring value=14 max=60 label="saved" size=110 color="#ffffff"
+        Ring#ring value=14 max=60 label="saved" size=110
         Column#hero_txt weight=1
           Text#h1 text="## Mia's bank"
           Text#h2 text="# 14"
@@ -55,12 +55,12 @@ newer data kept: 2
     List#hist item={"view":"h"}
       rows /view/tx ×4
         Row#h align="center"
-          Glyph#h_ic name="mdi:shopping" size=22
+          Glyph#h_ic name="shopping" size=22
           Column#h_txt weight=1
             Text#h_n text="Slime kit"
             Text#h_d text="3 Dec" variant="caption"
           Badge#h_amt text="-6" tone="warn"
-        … 3 more rows #b2a677bab3
+        … 3 more rows #717cd18416
     Text#hist_e text="" variant="caption"
     Plot#flow variant="bar" title="Money in and out, 30 days" data=[{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3 labelKey="label" valueKey="value"
     Row#acts justify="spaceBetween"
@@ -145,7 +145,7 @@ share button={} native=[["share","💰 Mia has 14 saved — 46 to go for the Rol
 {"@call":"if","args":{"condition":{"@call"…#34747e13ff → "muted"
 {"@call":"if","args":{"condition":{"@call"…#71af6958ee → "💰 Mia has 14 saved — 46 to go for the Roller skates"
 {"@call":"if","args":{"condition":{"@call"…#696c90298a → "46 to go for the **Roller skates**"
-{"@call":"if","args":{"condition":{"@call"…#e05147be24 → "mdi:shopping"
+{"@call":"if","args":{"condition":{"@call"…#e2f2a553e7 → "shopping"
 {"@call":"if","args":{"condition":{"@call"…#4251a1ad92 → "warn"
 {"@call":"if","args":{"condition":{"@call"…#fd68c777a3 → "⭐ 25 chore points this week in Chore Quest"
 {"@call":"if","args":{"condition":{"@call"…#f9226b95fd → "Spent"

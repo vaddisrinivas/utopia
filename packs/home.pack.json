@@ -1,6 +1,6 @@
 {
   "name": "Home",
-  "icon": "🏡",
+  "icon": "home-outline",
   "description": "Groceries, pantry and recipes that see each other's lists, and plants watered on time.",
   "apps": ["grocery-run", "food", "healthy-recipes", "plant-watering", "plant-care"],
   "folder": "Home",

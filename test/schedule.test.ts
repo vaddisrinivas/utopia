@@ -1,6 +1,6 @@
 // App schedules: actions that run on their own while Utopia is open, once per due time (never a backlog), through the headless runner.
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, KEYS, lint, scheduleOf, schedules, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, KEYS, lint, scheduleOf, schedules, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const fg = vi.hoisted(() => ({ on: (_: string) => undefined as unknown }));
@@ -9,12 +9,12 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../src/utopia/device");
-const { perms } = await import("../src/utopia/perms");
+const { library } = await import("../packages/device/device");
+const { perms } = await import("../packages/runtime/perms");
 const { flowRuns, startFlows } = await import("../packages/runner/flows");
 const { onRan, runHeadless } = await import("../packages/runner/headless");
 const { lastDue, runDue, scheduleText, actionName } = await import("../packages/runner/schedule");
-const { SYSTEM } = await import("../src/utopia/prompt");
+const { SYSTEM } = await import("../packages/ai/prompt");
 
 const actions = {
   resetDay: [{ set: "/done", to: 0 }, { inc: "/resets" }, { toast: "New day" }],

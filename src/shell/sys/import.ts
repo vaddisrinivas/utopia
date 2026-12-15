@@ -1,9 +1,9 @@
 import { toast } from "../../renderer/ui";
 import { tell } from "../undo";
-import { library } from "../../utopia/device";
-import { csvLists, parseImport, withItems } from "../../utopia/csv";
+import { library } from "../../../packages/device/device";
+import { csvLists, parseImport, withItems } from "../../../packages/blocks/csv";
 import { toImport, SOURCES, type Import, type ImportRow, type Source } from "../../../packages/import";
-import { pickText } from "../../../packages/native/files";
+import { pickBytes, pickText } from "../../../packages/native/files";
 import app from "../../../apps/system/import.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
@@ -47,9 +47,9 @@ ops("import", {
       const source = SOURCES.find((o) => o.id === a.id)!;
       s.err = "";
       try {
-        const text = await pickText(source.types);
-        if (text === null) return;
-        const rows = source.parse(text);
+        const data = source.bytes ? await pickBytes(source.types) : await pickText(source.types);
+        if (data === null) return;
+        const rows = typeof data === "string" ? source.parse(data) : source.bytes!(data);
         if (!rows.length) return void (s.err = w("That file had nothing to import."));
         s = { src: source, rows, file: w(rows.length === 1 ? "1 item" : "{n} items", { n: rows.length }) };
       } catch (e) {

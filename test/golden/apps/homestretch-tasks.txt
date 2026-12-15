@@ -26,7 +26,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="## 📚 Homework Hub" weight=1
+      Text#title text="## Homework Hub" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share homework"}
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"
@@ -65,8 +65,8 @@ newer data kept: 2
                   Text#r_meta text="English · due 2026-12-07 17:00 " variant="caption"
                 Badge#r_pri text="Low" tone="muted"
                 Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Open assignment"}
-                  Icon#r_edit_i name="edit"
-              … 4 more rows #6a7b33d9cc
+                  Icon#r_edit_i name="pencil-outline"
+              … 4 more rows #adcbd32ef2
           Text#open_e text="" variant="caption"
           Plot#chart variant="donut" title="Open by subject" data=[{"label":"Maths","value":1},{"label":"English","value…#b35fe94b79
       tab 2:
@@ -82,8 +82,8 @@ newer data kept: 2
                   Text#r_meta text="Maths · due 2026-12-08 08:00 #worksheet" variant="caption"
                 Badge#r_pri text="High" tone="bad"
                 Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Open assignment"}
-                  Icon#r_edit_i name="edit"
-              … 5 more rows #f3ba6cf431
+                  Icon#r_edit_i name="pencil-outline"
+              … 5 more rows #ff21f63983
           Text#day_e text="" variant="caption"
       tab 3:
         Column#t_done
@@ -97,7 +97,7 @@ newer data kept: 2
                   Text#r_meta text="Science · due 2026-12-07  #drawing" variant="caption"
                 Badge#r_pri text="Medium" tone="warn"
                 Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Open assignment"}
-                  Icon#r_edit_i name="edit"
+                  Icon#r_edit_i name="pencil-outline"
           Text#done_e text="" variant="caption"
     Confetti#yay when=false
 

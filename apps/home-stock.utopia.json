@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Home Stock",
  "description": "Know what's in the house: scan barcodes (Open Food Facts), photos, rooms, use-by reminders, and used-up things land on a shopping list.",
  "utopia": {
   "id": "home-stock",
-  "icon": "📦",
+  "icon": "package",
   "color": "#0891b2",
   "category": "Home",
   "permissions": {
@@ -635,7 +636,7 @@
      {
       "id": "h1",
       "component": "Text",
-      "text": "## 📦 Home Stock"
+      "text": "## Home Stock"
      },
      {
       "id": "h_row",
@@ -656,7 +657,7 @@
        }
       },
       "tone": "accent",
-      "icon": "mdi:package-variant"
+      "icon": "package-variant"
      },
      {
       "id": "hb2",
@@ -683,7 +684,7 @@
         "else": "good"
        }
       },
-      "icon": "mdi:alert"
+      "icon": "alert"
      },
      {
       "id": "hb3",
@@ -705,7 +706,7 @@
        }
       },
       "tone": "warn",
-      "icon": "mdi:cart"
+      "icon": "cart"
      },
      {
       "id": "soon_h",

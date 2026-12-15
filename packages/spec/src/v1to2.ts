@@ -172,7 +172,7 @@ export const v1to2 = <T extends J>(app: T): J => (app.spec === "2" ? app : { spe
 /** A v2 app as v1, the shape the runtime holds. A v1 app is returned as it is. */
 export const v2to1 = <T extends J>(app: T): J => {
   if (app.spec !== "2") return app;
-  const { spec: _, ...rest } = app;
+  const { spec: _, $schema: __, ...rest } = app; // `$schema` only points an editor at the schema
   return Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, k === "utopia" ? unmeta(v) : v]));
 };
 /** The spec major of a parsed file: "2" or, without `spec`, "1". */

@@ -22,7 +22,7 @@ newer data kept: 2
 
 ## screen home
   Column#root
-    Text#head text="# 🏘️ Neighbourhood Walk"
+    Text#head text="# Neighbourhood Walk"
     Text#tip text="Put a QR where it is safe and public, and agree to st…#37a9205d74 variant="caption"
     List#list item={"view":"srow_b"}
       rows /sessions ×0
@@ -35,7 +35,7 @@ newer data kept: 2
     Button#export action=exportAll{} variant="borderless"
       Text#export_t text="Export everything (JSON lines)"
     Button#clues_edit action=go{"to":"author"} variant="borderless"
-      Text#clues_edit_t text="✏️ Write or change the clues"
+      Text#clues_edit_t text="Write or change the clues"
 
 ## screen play
   Column#root
@@ -58,13 +58,13 @@ newer data kept: 2
             Text#clue_n text="**The start**"
             Text#clue_h text="The corner where the walk begins." variant="caption"
         … 1 more rows #1b9ac2642b
-      primary "📷" action=photo{"id":"n1"}
+      primary "Photo" action=photo{"id":"n1"}
     Text#q_c text="## Found a code?"
     ChoicePicker#q_me label="I am" displayStyle="chips" value=[] options=[]
     TextField#q_code label="Code on the clue" value=""
     Row#q_btns
       Button#q_scan action=scan{}
-        Text#q_scan_t text="🔳 Scan QR"
+        Text#q_scan_t text="Scan QR"
       Button#q_send action=found{} variant="primary"
         Text#q_send_t text="Add"
     Text#q_f text="## Found so far"
@@ -179,18 +179,18 @@ view args={}
 {"@call":"formatString","args":{"value":"${hint}"}} → ""
 {"@call":"formatString","args":{"value":"$…#0fae0626f0 → ".  found "
 {"@call":"formatString","args":{"value":"${players}"}} → ""
+{"@call":"formatString","args":{"value":"$…#ba450ad025 → " (+)"
 {"@call":"formatString","args":{"value":"*…#4e859b5391 → "****  ()"
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
 {"@call":"formatString","args":{"value":"F…#38dd69041b → "Found: "
-{"@call":"formatString","args":{"value":"✓…#4017010027 → "✓  (+)"
 {"@call":"groupCount","args":{"field":"by"…#5768377379 → []
 {"@call":"if","args":{"condition":{"@call"…#95fd749237 → "No hunts yet — start one below."
 {"@call":"if","args":{"condition":{"@call"…#998fe6c710 → "Team"
 {"@call":"if","args":{"condition":{"@call"…#434fd75d16 → ""
-{"@call":"if","args":{"condition":{"@path"…#e47ac7de11 → ""
+{"@call":"if","args":{"condition":{"@path"…#b9949c01fa → ""
 {"@call":"if","args":{"condition":{"@path"…#bfec571294 → "Team: [] · found 0 of 4"
-{"@call":"if","args":{"condition":{"@path"…#1cb144fc8c → ""
+{"@call":"if","args":{"condition":{"@path"…#1102e681b1 → ""
 {"@call":"length","args":{"value":{"@path":"/clues"}}} → 4
 {"@call":"length","args":{"value":{"@path":"/view/found"}}} → 0
 {"@call":"length","args":{"value":{"@path"…#890284ca4e → 0

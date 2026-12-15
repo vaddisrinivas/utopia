@@ -4,26 +4,25 @@
 import app from "../../../apps/system/appframe.utopia.json";
 import { router } from "expo-router";
 import { appColor, theme } from "../../renderer/theme";
-import { WHY } from "../../utopia/aiedit";
-import { canLockHere, isLocked } from "../../utopia/applock";
-import { library } from "../../utopia/device";
-import { archived, iconOverride } from "../../utopia/home";
-import { canUseFace, hasCode, pass } from "../../utopia/lock";
-import { deviceKind } from "../../utopia/platform";
-import { endResume } from "../../utopia/resume";
-import { people } from "../../utopia/shared";
-import { openShell, tint } from "../../utopia/solo";
-import { hereDevices, wontWork } from "../../utopia/targets";
+import { WHY } from "../../../packages/ai/aiedit";
+import { canLockHere, isLocked } from "../../../packages/device/applock";
+import { library } from "../../../packages/device/device";
+import { archived, iconOverride } from "../../../packages/device/home";
+import { canUseFace, hasCode, pass } from "../../../packages/device/lock";
+import { endResume } from "../../../packages/device/resume";
+import { people } from "../../../packages/sync/shared";
+import { openShell, tint } from "../../../packages/device/solo";
+import { hereDevices, wontWork } from "../../../packages/device/targets";
+import { runChrome } from "../../renderer/chrome";
 import { ops, provide, system } from "../capabilities";
 import { t } from "../strings";
 import { localize, nm, w } from "../strings/localize";
 import { tell } from "../undo";
 import "./library";
 import { STATE } from "./sync";
-import { tile } from "./kit";
+import { one, tile } from "./kit";
 
 let face = false;
-const one = (on: unknown, x: object = {}) => (on ? [x] : []);
 const lost = () => w("Then only this device's own check opens it: Face ID, Touch ID or its passcode. Your other devices get its key through sync. If every device holding the key is lost, its data is gone for good: nobody can recover it.");
 
 provide("appframe", "The frame of an app: its name, how its top bar looks, the â‹¯ menu's rows and what each asks first, the notes under the bar (what won't work here, a conflict, who it is shared with, where it was picked up) and the screens for one that can't open; ?id= and part", (p) => {
@@ -32,7 +31,7 @@ provide("appframe", "The frame of an app: its name, how its top bar looks, the â
   const pkg = localize(a), id = pkg.utopia.id, name = nm(pkg), part = p?.part ?? "head", locked = !!p?.locked, solo = !!p?.one && !locked, pins = library.pinned().includes(id), put = archived().includes(id), now = library.dataState(id), crowd = people(library.sharedBase(id), library.shareOf(id));
   const gate = (k: string) => one(p?.gate === k);
   return {
-    id, name, ...tile(pkg), emoji: iconOverride(id)?.emoji ?? "", ink: solo ? tint(pkg.utopia).ink : theme.color.text, swatches: theme.color.series.map((v) => ({ v, fill: appColor(v) })),
+    id, name, extras: (JSON.parse(p?.extra ?? "[]") as { key: string; label: string }[]).map(({ key, label }) => ({ key, label })), ...tile(pkg), emoji: iconOverride(id)?.emoji ?? "", ink: solo ? tint(pkg.utopia).ink : theme.color.text, swatches: theme.color.series.map((v) => ({ v, fill: appColor(v) })),
     open: p?.open ?? "", here: !!p?.here, pinned: pins, archive: !put, face: one(face),
     head: part === "head" ? [{ more: one(!locked), exit: one(locked && hasCode()), gear: one(locked && !hasCode()) }] : [],
     sheet: part === "head" || part === "menu" ? one(!locked || hasCode()) : [], // a locked app's sheet is the exit-code one
@@ -43,7 +42,7 @@ provide("appframe", "The frame of an app: its name, how its top bar looks, the â
       { key: "remove", label: t("menu.remove"), q: t("menu.removeQ", { app: name }), note: t("menu.removeNote"), yes: t("menu.remove") },
     ],
     bar: part === "bar" ? [{
-      wont: wontWork(pkg, hereDevices(deviceKind())).map((text) => ({ text })),
+      wont: wontWork(pkg, hereDevices()).map((text) => ({ text })),
       conflict: one(now.state === "conflicted", { label: `${STATE.conflicted.label()}${now.pending ? ` Â· ${now.pending}` : ""}` }), // the other states only in the menu's Sync
       faces: one(crowd.on, { label: w("Shared with {n} people: see who's in", { n: crowd.count }), members: crowd.members.slice(0, 5).map((m) => ({ name: m.name })) }),
       picked: one(p?.picked, { text: p?.note ? w("Picked up where you left off: {note}", { note: p.note }) : w("Picked up where you left off.") }),
@@ -60,5 +59,6 @@ ops("appframe", {
   }, "string"],
   startOver: ["Start the app over from its first screen, not where it was left", "id:string", (a) => (endResume(String(a.id)), tell())],
   retry: ["Try to open the app again", "", () => tell()],
+  extra: ["Run one of the open app's own header actions (the ones its screen handed up to the â‹¯ menu)", "key:string", (a) => runChrome(String(a.key))],
 });
 export const appframe = system("appframe", app);

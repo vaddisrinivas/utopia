@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import mappings from "./fixtures/accepts.json";
 import { forge } from "../packages/forge/forge";
-import { drop, dropTargets } from "../src/utopia/home";
+import { drop, dropTargets } from "../packages/device/home";
 import { runFlows, testFlow } from "../packages/runner/flows";
-import { acceptsOf, initialData, lint, type UtopiaPackage } from "../src/utopia/package";
+import { acceptsOf, initialData, lint, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>() }));
-vi.mock("../src/utopia/device", () => ({
+vi.mock("../packages/device/device", () => ({
   library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d), flows: () => true, note: () => undefined },
   native: async () => undefined,
 }));

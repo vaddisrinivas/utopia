@@ -1,13 +1,13 @@
 import { router } from "expo-router";
 import { publishOSIndex } from "../../../packages/native/osSearch";
-import { catalog } from "../../utopia/bundled";
-import { hiddenRoute } from "../../utopia/bundle";
-import { library } from "../../utopia/device";
-import { find as findData, installed } from "../../utopia/home";
-import { shownApps } from "../../utopia/modes";
-import { boxHits, type Hit } from "../../utopia/onebox";
-import type { UtopiaPackage } from "../../utopia/package";
-import { buildIndex, osItems } from "../../utopia/search";
+import { catalog } from "../../../packages/device/bundled";
+import { hiddenRoute } from "../../../packages/device/bundle";
+import { library } from "../../../packages/device/device";
+import { find as findData, installed } from "../../../packages/device/home";
+import { shownApps } from "../../../packages/device/modes";
+import { boxHits, type Hit } from "../../../packages/runtime/onebox";
+import type { UtopiaPackage } from "../../../packages/runtime/package";
+import { buildIndex, osItems } from "../../../packages/runtime/search";
 import app from "../../../apps/system/find.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { howToFix } from "../failure";
@@ -34,7 +34,7 @@ const row = (h: Hit): Record<string, unknown> => {
   if (h.kind === "data") return { ...tile(h.hit.app), title: h.hit.text, sub: h.hit.app.name, label: "" };
   if (h.kind === "code") return { glyph: CODE[h.code][0], title: w(CODE[h.code][1]), sub: w(CODE[h.code][2]), label: "" };
   if (h.kind === "go") return { glyph: h.icon, title: h.label, sub: "", label: "" };
-  return h.kind === "ask" ? { glyph: "auto-awesome", title: tr("launch.askQ", { q: q.trim() }), sub: tr("launch.askSub"), label: "" } : { glyph: "add", title: tr("launch.createQ", { q: q.trim() }), sub: tr("launch.createSub"), label: "" };
+  return h.kind === "ask" ? { glyph: "creation", title: tr("launch.askQ", { q: q.trim() }), sub: tr("launch.askSub"), label: "" } : { glyph: "plus", title: tr("launch.createQ", { q: q.trim() }), sub: tr("launch.createSub"), label: "" };
 };
 const pick = async (h?: Hit) => {
   try {

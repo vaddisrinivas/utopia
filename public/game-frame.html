@@ -1,5 +1,14 @@
 <!doctype html><meta charset="utf-8"><title>Game</title><script>
 // The empty shell of a sealed game (src/games/Frame.dom.tsx, ADR 0026). It runs inside <iframe sandbox="allow-scripts">: no storage, no cookies, no access to Utopia.
-// Utopia sends the game's page once (its own content policy first), and it replaces this one.
-addEventListener("message", (e) => { if (e.source === parent && typeof e.data?.utopiaDoc === "string") (document.open(), document.write(e.data.utopiaDoc), document.close()); }, { once: true });
+// It asks its parent for the game's page (its own content policy first) until the page arrives, then replaces itself with it. Asking, not waiting to be told, means no load
+// event, reload or listener that was not yet there can leave it blank: whenever this page runs, it gets the game.
+(function () {
+  var done = false, ask = function () { parent.postMessage({ utopiaShell: 1 }, "*"); }, timer = setInterval(ask, 250);
+  addEventListener("message", function (e) {
+    if (done || e.source !== parent || !e.data || typeof e.data.utopiaDoc !== "string") return;
+    done = true; clearInterval(timer);
+    document.open(); document.write(e.data.utopiaDoc); document.close();
+  });
+  ask();
+})();
 </script>

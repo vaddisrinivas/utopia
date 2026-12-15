@@ -4,8 +4,8 @@ import { appFiles } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { parseV1 as parsePackage } from "./support/v1";
 import { v1to2 } from "../packages/spec/src/v1to2";
-import { MAX_BYTES, reviewApp, signedOff } from "../src/utopia/review";
-import { append, brokenAt, inLog } from "../src/utopia/transparency";
+import { MAX_BYTES, reviewApp, signedOff } from "../packages/runtime/review";
+import { append, brokenAt, inLog } from "../packages/sync/transparency";
 
 const app = (over: object = {}) => parsePackage({ name: "T", description: "d", utopia: { v: 1, id: "t", ...over }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", components: [{ id: "root", component: "Text", text: "hi" }] } }] });
 

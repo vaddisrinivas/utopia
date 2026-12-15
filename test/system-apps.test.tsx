@@ -8,8 +8,8 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), can
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
 const { registered } = await import("../src/shell/capabilities");
-const { gate } = await import("../src/utopia/package"), { checkV1: check, parseV1: parsePackage } = await import("./support/v1");
-const { AppRuntime } = await import("../src/utopia/runtime");
+const { gate } = await import("../packages/runtime/package"), { checkV1: check, parseV1: parsePackage } = await import("./support/v1");
+const { AppRuntime } = await import("../packages/runtime/runtime");
 
 describe.each(Object.entries(SYSTEM))("system app %s", (id, sys) => {
   it("is a valid package", () => expect(check(sys.app, true)).toEqual([]));

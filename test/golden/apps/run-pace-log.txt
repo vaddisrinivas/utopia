@@ -1,7 +1,7 @@
 # run-pace-log — Pace Log
 
 ## data
-start #cc36470d12 runs:[28] cfg:object stats:object draft:object ui:object view:object $me:object
+start #d4408b6a8c runs:[28] cfg:object stats:object draft:object ui:object view:object $me:object
 computed /view/mname = "March"
 computed /view/done = []
 computed /view/runs = []
@@ -61,7 +61,7 @@ computed /view/weeks = [{"km":0,"label":"Jan 18","pace":0},{"km":0,"label":"J…
 computed /view/m1 = "2026-02-01"
 computed /view/m2 = "2026-01-01"
 computed /view/months = [{"km":0,"label":"Jan"},{"km":0,"label":"Feb"},{"km":0,"label":"Mar"}]
-computed /view/badges = [{"got":false,"hint":"Run 5 km or more","icon":"mdi:sh…#3c8649b26d
+computed /view/badges = [{"got":false,"hint":"Run 5 km or more","icon":"shoe-s…#9a3174288f
 computed /view/iv/total = 38
 computed /view/iv/label = "Ready"
 reload same; reopen same
@@ -72,14 +72,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# ⏲️ Pace Log" weight=1
+      Text#title text="# Pace Log" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share my week"}
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Run"
     Gradient#hero colors=["#0284c7","#0e7490"]
       Row#hero_row align="center"
-        Ring#ring value=0 max=40 label="of goal" size=104 color="#ffffff"
+        Ring#ring value=0 max=40 label="of goal" size=104
         Column#hero_col weight=1
           Text#hero_k text="Last 7 days"
           Text#hero_v text="# 0 km"
@@ -115,10 +115,10 @@ newer data kept: 2
                   Text#r_meta text="Sun 18 Oct · 12 km · 75 min · Steady" variant="caption"
                 Badge#r_tag text="6:15 /km" tone="accent"
                 Button#r_edit variant="borderless" action=edit{"id":"r1"} @accessibility={"label":"Edit run"}
-                  Icon#r_edit_i name="edit"
+                  Icon#r_edit_i name="pencil-outline"
                 Button#r_share variant="borderless" action=shareRun{"text":"🏃 Long run · 18 Oct: 12 km in 75 min …#445d91aeb7 @accessibility={"label":"Share run"}
                   Icon#r_share_i name="share"
-              … 27 more rows #232a4516ac
+              … 27 more rows #79cfced742
           Text#ahead_empty text="" variant="caption"
           Text#hist_h text="### History"
           ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#ccb6849d65
@@ -160,7 +160,7 @@ newer data kept: 2
           Text#g3 text="### March challenge"
           Gradient#chal colors=["#0284c7","#0e7490"]
             Row#chal_row align="center"
-              Ring#chal_ring value=0 max=120 label="of goal" size=96 color="#ffffff"
+              Ring#chal_ring value=0 max=120 label="of goal" size=96
               Column#chal_col weight=1
                 Text#chal_v text="# 0 / 120 km"
                 Text#chal_t text="6.7 km a day for the next 18 days to finish"
@@ -183,9 +183,9 @@ newer data kept: 2
           List#badges item={"view":"bd"}
             rows /view/badges ×8
               Row#bd align="center"
-                Badge#bd_badge text="First 5K" tone="muted" icon="mdi:shoe-sneaker"
+                Badge#bd_badge text="First 5K" tone="muted" icon="shoe-sneaker"
                 Text#bd_hint text="Locked · Run 5 km or more" weight=1 variant="caption"
-              … 7 more rows #c1adc484eb
+              … 7 more rows #a8b443e17f
           Text#x_h text="### Cross-training"
           Row#x_row align="center"
             Stat#x_c label="Sessions" value=0

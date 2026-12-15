@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://utopia.dev/spec/v2/triggers.schema.json",
+  "$id": "triggers.schema.json",
   "title": "Utopia triggers (v2)",
   "description": "What starts an action without a tap. `schedule`: an action that runs by itself, repeating as an RFC 5545 RRULE (FREQ HOURLY, DAILY, WEEKLY or MONTHLY; BYDAY, BYHOUR, BYMINUTE). There is no DTSTART: a weekly rule without BYDAY is Mondays, a monthly one the 1st, a time left out 00:00, in the person's own time zone. `events`: named events of other apps this app hears (app.event, app.*). `accepts`: what each list takes from outside (the share sheet, workflows): the field for its text, url, file and date.",
   "type": "object",
@@ -23,7 +23,7 @@
         ]
       }
     },
-    "events": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/subscribes" },
-    "accepts": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/accepts" }
+    "events": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/subscribes" },
+    "accepts": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/accepts" }
   }
 }

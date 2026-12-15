@@ -974,6 +974,24 @@
   ]
  },
  {
+  "id": "set_look",
+  "title": "Look",
+  "about": "The look of Utopia and every app: classic, glass (Calm glass), bento or spatial (Spatial cards).",
+  "params": [
+   {
+    "name": "value",
+    "type": "string",
+    "about": "the look",
+    "enum": [
+     "classic",
+     "glass",
+     "bento",
+     "spatial"
+    ]
+   }
+  ]
+ },
+ {
   "id": "set_theme_pack",
   "title": "Theme pack",
   "about": "An installed theme pack (colours, corners, font); none goes back to the built-in look.",
@@ -1081,7 +1099,8 @@
      "density",
      "font",
      "text_size",
-     "high_contrast"
+     "high_contrast",
+     "look"
     ]
    },
    {

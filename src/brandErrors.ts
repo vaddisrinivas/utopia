@@ -53,7 +53,7 @@ const schema = z.object({
     /** The sync relay new installs fill in. */
     relay: url("bundle.relay: an http(s) link"),
   }, "bundle: an object").refine((n) => !(n.solo && n.lock), "bundle: pick solo or lock, not both").optional(),
-  /** Where crash reports go when a user sends one (src/utopia/crash.ts): a GitHub new-issue link, a mailto:, or an https endpoint with `key`,
+  /** Where crash reports go when a user sends one (packages/device/crash.ts): a GitHub new-issue link, a mailto:, or an https endpoint with `key`,
    *  the x25519 public key (hex) reports are sealed to. Missing: reports stay on the device. */
   crash: z.custom<{ to: string; key?: string }>((k) => !!crashKind(k), CRASH).optional(),
 }).refine((b) => b.id !== b.macId, { message: "macId: must differ from id", path: ["macId"] });
@@ -75,3 +75,6 @@ export function crashKind(k: unknown): "github" | "mailto" | "endpoint" | null {
   if (/^mailto:[^?\s]+$/.test(to)) return "mailto";
   return /^https:\/\/\S+$/.test(to) && typeof key === "string" && /^[0-9a-f]{64}$/i.test(key) ? "endpoint" : null;
 }
+
+/** The address of the app-file schema for a spec major: the contract's published copy on this build's site. Every app file's `$schema`; fork:init rewrites them when the site changes. */
+export const schemaUrlOf = (major: string, b: Pick<Brand, "domain" | "repo">) => `${b.domain ? `https://${b.domain}` : `https://${b.repo.split("/")[0]}.github.io/${b.repo.split("/")[1]}`}/contracts/app.file/v${major}.schema.json`;

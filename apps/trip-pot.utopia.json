@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Trip Pot",
  "description": "A group trip in one place: countdown to take-off, shared costs with who-owes-who, packing per person, the map and a guide.",
  "utopia": {
   "id": "trip-pot",
-  "icon": "✈️",
+  "icon": "airplane",
   "color": "#14b8a6",
   "category": "Travel",
   "permissions": {
@@ -656,7 +657,7 @@
        }
       },
       "tone": "accent",
-      "icon": "mdi:cash"
+      "icon": "cash"
      },
      {
       "id": "hb2",
@@ -668,7 +669,7 @@
        }
       },
       "tone": "good",
-      "icon": "mdi:account-group"
+      "icon": "account-group"
      },
      {
       "id": "hb3",
@@ -680,7 +681,7 @@
        }
       },
       "tone": "muted",
-      "icon": "mdi:bag-suitcase"
+      "icon": "bag-suitcase"
      },
      {
       "id": "tabs",

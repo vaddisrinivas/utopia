@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Import",
   "description": "Bring data in from another app's export into one of your lists.",
   "utopia": {
     "id": "sys-import",
     "capabilities": ["apps", "import", "import.pick", "import.reset", "import.app", "import.list", "import.back", "import.sure", "import.run"],
-    "icon": "📥",
+    "icon": "inbox-arrow-down-outline",
     "data": {
       "computed": {
         "/shown": {"@call": "take", "args": {"list": {"@call": "filter", "args": {"list": {"@path": "/$sys/apps"}, "search": {"@path": "/find"}}}, "n": 8}}
@@ -84,8 +85,8 @@
               "@call": "if",
               "args": {
                 "condition": {"@call": "eq", "args": {"a": {"@path": "id"}, "b": {"@path": "/$sys/import/app"}}},
-                "then": {"@call": "formatString", "args": {"value": "✓ ${icon} ${name}"}},
-                "else": {"@call": "formatString", "args": {"value": "${icon} ${name}"}}
+                "then": {"@call": "formatString", "args": {"value": "✓ ${name}"}},
+                "else": {"@call": "formatString", "args": {"value": "${name}"}}
               }
             }
           },

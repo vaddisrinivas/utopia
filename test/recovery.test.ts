@@ -3,8 +3,8 @@
 // "Lost all your devices". Device A sets up and syncs or backs up; every bit of its local state is wiped; device B restores.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
-import type { Store } from "../src/utopia/folder";
+import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import type { Store } from "../packages/sync/folder";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
@@ -17,8 +17,8 @@ const cloud = vi.hoisted(() => {
   };
   return { google: mem(), folder: mem(), relay: new Map<string, { rev: number; blob: string }>() };
 });
-vi.doMock("../src/utopia/drive", async () => {
-  const real = await vi.importActual<typeof import("../src/utopia/drive")>("../src/utopia/drive");
+vi.doMock("../packages/sync/drive", async () => {
+  const real = await vi.importActual<typeof import("../packages/sync/drive")>("../packages/sync/drive");
   return { ...real, appData: async () => cloud.google.store, storeIo: (s: Store, n?: string) => real.storeIo(s, n, 0) };
 });
 vi.doMock("../packages/native/store", () => ({ openFolder: async () => cloud.folder.store, forgetFolder: async () => undefined }));
@@ -40,10 +40,10 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => keychain.get(n) ?? "", setSecret: (n: string, v: string) => void keychain.set(n, v) }));
 const newDevice = () => ((disk = new Map()), (keychain = new Map()));
 
-const { library } = await import("../src/utopia/device");
-const { backupText, parseBackup, restoreBackup } = await import("../src/utopia/backup");
-const { backupTo, listBackups, readBackup } = await import("../src/utopia/backups");
-const { googleOpens, lockWithPasskey, unlockWithPasskey } = await import("../src/utopia/google");
+const { library } = await import("../packages/device/device");
+const { backupText, parseBackup, restoreBackup } = await import("../packages/sync/backup");
+const { backupTo, listBackups, readBackup } = await import("../packages/sync/backups");
+const { googleOpens, lockWithPasskey, unlockWithPasskey } = await import("../packages/sync/google");
 const { secret, setSecret } = await import("../packages/native/secrets");
 
 const app = (f: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));

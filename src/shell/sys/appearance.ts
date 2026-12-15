@@ -1,10 +1,10 @@
-import { ACCENTS, DENSITIES, FONTS, WALLPAPER_ACCENT_KEY, installThemePack, removeThemePack, resolveAccent, theme, themePacks } from "../../renderer/theme";
+import { ACCENTS, DENSITIES, FONTS, LOOKS, WALLPAPER_ACCENT_KEY, installThemePack, removeThemePack, resolveAccent, theme, themePacks, type LookId } from "../../renderer/theme";
+import { lookThumb } from "./lookThumb";
 import { ops, provide, system } from "../capabilities";
 import { t, type StringKey } from "../strings";
 import app from "../../../apps/system/appearance.utopia.json";
 import { command } from "../commands";
-import { pills } from "./kit";
-import { now } from "./shared";
+import { now, pick } from "./shared";
 
 const ACCENT_IDS = ["default", ...Object.keys(ACCENTS).filter((k) => k !== "default"), "wallpaper"];
 
@@ -12,11 +12,12 @@ const ACCENT_IDS = ["default", ...Object.keys(ACCENTS).filter((k) => k !== "defa
 provide("appearance", "Rows of choices for mode, accent swatches, density, font and theme packs, the chosen one marked", () => {
   const wallpaper = globalThis.localStorage.getItem(WALLPAPER_ACCENT_KEY), accent = now("accent");
   return {
-    mode: pills("mode", ["system", "light", "dark"], now("mode"), (k) => t(`appearance.${k}` as StringKey)),
+    looks: LOOKS.map((id: LookId) => ({ id, what: "look", label: t(`appearance.look.${id}` as StringKey), svg: lookThumb(id, theme.mode), on: now("look") === id, a11y: t(`appearance.look.${id}` as StringKey) })),
+    mode: pick("mode", ["system", "light", "dark"], (k) => t(`appearance.${k}` as StringKey)),
     accents: ACCENT_IDS.map((id) => ({ id, label: t(`appearance.accent.${id}` as StringKey), color: resolveAccent(id, theme.mode, wallpaper).accent, icon: accent === id ? "check-circle" : id === "wallpaper" ? "wallpaper" : "circle", on: accent === id })),
-    density: pills("density", DENSITIES, now("density"), (k) => t(`appearance.${k}` as StringKey)),
-    font: pills("font", Object.keys(FONTS), now("font"), (k) => t(`appearance.font.${k}` as StringKey)),
-    pack: pills("pack", ["none", ...Object.keys(themePacks())], now("pack"), (k) => (k === "none" ? t("appearance.theme.none") : themePacks()[k].name)),
+    density: pick("density", DENSITIES, (k) => t(`appearance.${k}` as StringKey)),
+    font: pick("font", Object.keys(FONTS), (k) => t(`appearance.font.${k}` as StringKey)),
+    pack: pick("pack", ["none", ...Object.keys(themePacks())], (k) => (k === "none" ? t("appearance.theme.none") : themePacks()[k].name)),
     packs: Object.entries(themePacks()).map(([id, p]) => ({ id, label: t("appearance.themeRemove", { name: p.name }) })),
   };
 });

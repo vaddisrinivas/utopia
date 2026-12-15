@@ -1,6 +1,6 @@
 {
   "name": "Money",
-  "icon": "💰",
+  "icon": "cash-multiple",
   "description": "Your budget counts what you owe and are owed from split costs, and invoices pull in your unbilled hours.",
   "apps": ["money", "split-bills", "group-expenses", "billable-hours", "invoice-simple-bills"],
   "folder": "Money",

@@ -3,8 +3,8 @@ import { useEffect, type ReactNode } from "react";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { at, type Point } from "./draw";
 import { useReduceMotion } from "./motion";
-import { isWeb } from "../utopia/platform";
-import { deviceTilt, pointerTilt } from "../utopia/depth";
+import { isWeb } from "../../packages/device/platform";
+import { deviceTilt, pointerTilt } from "../../packages/blocks/depth";
 
 type Listener = (beta: number, gamma: number) => void;
 const listeners = new Set<Listener>();

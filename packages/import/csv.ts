@@ -1,5 +1,5 @@
 // Plain CSV → rows keyed by the header line. Pure. Reuses the RFC-4180 reader the rest of the app uses.
-import { parseCsv } from "../../src/utopia/csvText";
+import { parseCsv } from "../blocks/csvText";
 import type { ImportRow } from ".";
 
 /** First row is column names; each later row becomes an object. Empty cells are dropped so unset fields stay unset. A column named id or externalId is the source's own key for the row. */

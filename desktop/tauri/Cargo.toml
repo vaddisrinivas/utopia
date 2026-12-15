@@ -1,0 +1,52 @@
+[package]
+name = "utopia-desktop"
+version = "2.5.0"
+description = "Utopia for Windows and Linux: the web build in the system web view (WebView2, WebKitGTK), answering the Mac shell's ops"
+homepage = "https://github.com/vaddisrinivas/utopia#readme"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+name = "utopia_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-notification = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-deep-link = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-os = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+serde_json = "1"
+chrono = "0.4"
+tokio = { version = "1", features = ["time"] }
+base64 = "0.22"
+flate2 = "1"
+serialport = { version = "4", default-features = false }
+btleplug = "0.11"
+futures = "0.3"
+uuid = "1"
+tts = "0.26"
+
+[target.'cfg(any(windows, target_os = "linux"))'.dependencies]
+keepawake = "0.5" # not on the Mac: its apple-sys fails to build there, and the Mac has its own shell
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = ["Win32_System_Power"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

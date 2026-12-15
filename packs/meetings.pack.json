@@ -1,6 +1,6 @@
 {
   "name": "Meetings",
-  "icon": "🤝",
+  "icon": "handshake-outline",
   "description": "Agendas and notes, the action items they leave, and a log of what you decided and why.",
   "apps": ["meeting-agenda-notes", "meeting-action-items", "decision-log"],
   "folder": "Meetings",

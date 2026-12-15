@@ -153,7 +153,7 @@ describe("CI and release split", () => {
   });
   it("mirror.sh is the gate: it runs every check before it pushes, and the other workflows run only on demand", () => {
     const m = read("scripts/mirror.sh");
-    for (const c of ["typecheck", "lint", "knip", "actionlint", "npm audit", "npx vitest run", "build:web", "scan-release.sh dist", "apps-check", "share-check"]) expect(m, c).toContain(c);
+    for (const c of ["typecheck", "lint", "knip", "actionlint", "npm audit", "npx vitest run", "build:web", "scan-release.sh dist", "npm run -s e2e", "core-guard"]) expect(m, c).toContain(c);
     expect(m.indexOf("npx vitest run")).toBeLessThan(m.indexOf("git push"));
     for (const f of readdirSync(".github/workflows")) {
       if (f === "release.yml" || f === "pages.yml") continue;

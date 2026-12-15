@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { LIVE_RATE, bridge } from "../src/games/bridge";
 import { liveFor, type LiveUi } from "../src/games/liveHost";
-import { bucket, cleanName, fits, host, join, liveLink, liveMessage, newLiveCode, parseLive, roomOf, showCode, toHost, type GuestEvent, type HostEvent, type Letter, type Mail, MailError } from "../src/utopia/live";
+import { read } from "../packages/sync/invite";
+import { bucket, cleanName, fits, host, join, liveMessage, newLiveCode, parseLive, roomOf, showCode, toHost, type GuestEvent, type HostEvent, type Letter, type Mail, MailError } from "../packages/blocks/live";
 
 const wait = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 const until = async (f: () => unknown) => { for (let i = 0; i < 200 && !f(); i++) await wait(5); expect(f()).toBeTruthy(); };
@@ -81,7 +82,7 @@ describe("codes", () => {
   });
   it("a link or a dashed code reads back; a typo of O, I or L is mended; anything else is not a code", () => {
     const c = "ABCD-EFGH-JKMN";
-    expect(parseLive(liveLink("http://127.0.0.1:8787", "ABCDEFGHJKMN"))).toEqual({ relay: "http://127.0.0.1:8787", code: "ABCDEFGHJKMN" });
+    expect(parseLive("utopia-live:http://127.0.0.1:8787#ABCD-EFGH-JKMN")).toEqual({ relay: "http://127.0.0.1:8787", code: "ABCDEFGHJKMN" });
     expect(parseLive(c)).toEqual({ relay: "", code: "ABCDEFGHJKMN" });
     expect(parseLive(` utopia-live:${c.toLowerCase()} `)?.code).toBe("ABCDEFGHJKMN");
     expect(parseLive("0123-4567-89AB")).toEqual(parseLive("O123-4567-89AB")); // O is 0
@@ -144,6 +145,10 @@ describe("signalling and approval", () => {
     await until(() => p.events.some((e) => e.e === "open"));
     expect(r.h.players()).toEqual([{ id: p.g.id, name: "Sam", seat: 0 }]);
     expect(r.hostEvents.map((e) => e.e)).toEqual(["ask", "join"]);
+    expect(r.h.members()[p.g.id]).toMatchObject({ role: "player", name: "Sam" }); // the room is a session: one roster, one log
+    expect(r.h.log().map((e) => [e.seq, e.kind, e.data])).toEqual([[0, "join", "Sam"]]);
+    r.h.kick(p.g.id);
+    expect(r.h.members()).toEqual({});
   });
   it("a letter sealed under another code is ignored", async () => {
     const a = await room("ABCDEFGHJKMN");
@@ -265,8 +270,9 @@ describe("the shell's side: the game's bridge, events and the host bar", () => {
     const r = await call(op(1, { op: "live.host", layout: { title: "Hi", buttons: [{ id: "go", label: "Go" }] } }));
     const { code, link } = (r as { value: { code: string; link: string } }).value;
     expect(code).toMatch(/^\w{4}-\w{4}-\w{4}$/);
-    expect(link).toBe(`utopia-live:https://relay.test#${code}`);
-    const guest = await join({ mail, rtc, code: parseLive(link)!.code, name: "Pia", on: () => undefined, clock: () => Date.now() });
+    expect(link).toMatch(/^utopia-invite:/); // the one invite (ADR 0044); the old code and link still open (below)
+    expect(read(link)).toMatchObject({ session: code.replace(/-/g, ""), relay: "https://relay.test", transport: "realtime" });
+    const guest = await join({ mail, rtc, code: read(link).session, name: "Pia", on: () => undefined, clock: () => Date.now() });
     await until(() => bars.at(-1)?.asks.length);
     expect(bars.at(-1)).toMatchObject({ code, asks: [{ name: "Pia" }], players: [] });
     ctl.approve(guest.id);

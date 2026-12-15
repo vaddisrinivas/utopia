@@ -1,9 +1,9 @@
 // Shared data types: a registry of common shapes (task, event, contact, note, place) a list names, so any producer and
 // consumer of a type interoperate without a private agreement.
 import { describe, expect, it } from "vitest";
-import { acceptsOf, lint, shapeOf, type UtopiaPackage } from "../src/utopia/package";
+import { acceptsOf, lint, shapeOf, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { TYPES, TYPE_IDS, sharedOfType, typeAccepts, typeOfList, typeShape } from "../src/utopia/types";
+import { TYPES, TYPE_IDS, sharedOfType, typeAccepts, typeOfList, typeShape } from "../packages/blocks/types";
 
 type Row = Record<string, unknown>;
 const make = (dataModel: Row, utopia: Row = {}): UtopiaPackage =>

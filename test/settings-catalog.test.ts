@@ -48,7 +48,7 @@ it("a query that matches nothing yields no sections", () => {
 
 it("byCategory keeps CATEGORIES order and drops empty groups", () => {
   const groups = byCategory(SECTION_META);
-  expect(groups.map((g) => g.id)).toEqual(CAT_IDS); // all six present, in order
+  expect(groups.map((g) => g.id)).toEqual(CAT_IDS); // all groups present, in order
   const flat = groups.flatMap((g) => g.items.map((i) => i.id));
   expect(flat.sort()).toEqual(SECTION_META.map((s) => s.id).sort()); // nothing lost
   // After a narrow search only the matching group survives.

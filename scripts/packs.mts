@@ -1,6 +1,6 @@
 // packs.json for a published catalog (scripts/publish.mts): the checked packs from packs/, beside index.json.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { catalogPacks } from "../src/utopia/pack";
+import { catalogPacks } from "../packages/device/pack";
 
 /** Writes `<out>/packs.json` from `<src>/*.pack.json`, keeping only apps in `have` (the published ids). Returns what was skipped and why. */
 export function writePacks(src: string, out: string, have: Set<string>) {

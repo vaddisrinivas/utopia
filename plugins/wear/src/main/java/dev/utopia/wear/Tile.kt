@@ -17,14 +17,15 @@ import androidx.wear.tiles.TileService
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.PlainComplicationText
+import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceService
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import com.google.common.util.concurrent.ListenableFuture
 
-private fun <T> done(v: T): ListenableFuture<T> = ResolvableFuture.create<T>().apply { set(v) }
+internal fun <T> done(v: T): ListenableFuture<T> = ResolvableFuture.create<T>().apply { set(v) }
 
-/** The tile: how many are left today and the first three; a tap opens the list, "Speak" opens it listening. */
+/** The tile: the glance's one number (`stat`, as a ring when it has a progress) or how many are left today, and the first three; a tap opens the list, "Speak" opens it listening. */
 class TodayTile : TileService() {
   private fun open(id: String, speak: Boolean) = ModifiersBuilders.Clickable.Builder().setId(id).setOnClick(
     ActionBuilders.LaunchAction.Builder().setAndroidActivity(ActionBuilders.AndroidActivity.Builder().setPackageName(packageName).setClassName(Today::class.java.name)
@@ -37,8 +38,9 @@ class TodayTile : TileService() {
   override fun onTileRequest(req: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
     val g = Phone.glance(this)
     val items = Phone.items(g)
+    val stat = Phone.stat(g)
     val col = LayoutElementBuilders.Column.Builder().setWidth(expand())
-      .addContent(text(if (!g.has("at")) "Utopia" else if (items.isEmpty()) "All done today" else "${items.size} left today", 16f, 0xFFFFFFFF.toInt(), bold = true))
+      .addContent(text(if (!g.has("at")) "Utopia" else if (stat.has("pct")) "${stat.optString("value")} ${stat.optString("label")} ${(stat.optDouble("pct") * 100).toInt()}%" else if (stat.optString("label") != "today" && stat.has("value")) "${stat.optString("value")} ${stat.optString("label")}" else if (items.isEmpty()) "All done today" else "${items.size} left today", 16f, 0xFFFFFFFF.toInt(), bold = true))
     items.take(3).forEach { col.addContent(text("${it.optString("icon")} ${it.optString("text")}".trim(), 14f, 0xFFC8CEDA.toInt())) }
     if (!g.has("at")) col.addContent(text("Open it on your phone", 13f, 0xFFA0A8B8.toInt()))
     col.addContent(LayoutElementBuilders.Spacer.Builder().setHeight(androidx.wear.protolayout.DimensionBuilders.dp(8f)).build())
@@ -54,15 +56,23 @@ class TodayTile : TileService() {
     done(ResourceBuilders.Resources.Builder().setVersion("1").build())
 }
 
-/** The complication: how many are left today (a short text), tap opens the list. */
+/** The complication: the glance's one number as a ranged value (a ring) when it has a progress, else as short text; tap opens the list. */
 class TodayCount : ComplicationDataSourceService() {
-  private fun data(n: Int): ComplicationData = ShortTextComplicationData.Builder(PlainComplicationText.Builder("$n").build(), PlainComplicationText.Builder("$n left today in Utopia").build())
-    .setTitle(PlainComplicationText.Builder("today").build())
-    .setTapAction(PendingIntent.getActivity(this, 0, Intent(this, Today::class.java), PendingIntent.FLAG_IMMUTABLE))
-    .build()
+  private fun tap() = PendingIntent.getActivity(this, 0, Intent(this, Today::class.java), PendingIntent.FLAG_IMMUTABLE)
+  private fun plain(s: String) = PlainComplicationText.Builder(s).build()
 
-  override fun onComplicationRequest(request: ComplicationRequest, listener: ComplicationRequestListener) =
-    listener.onComplicationData(if (request.complicationType == ComplicationType.SHORT_TEXT) data(Phone.items(Phone.glance(this)).size) else null)
+  private fun data(type: ComplicationType, value: String, label: String, pct: Double?): ComplicationData? = when {
+    type == ComplicationType.RANGED_VALUE && pct != null -> RangedValueComplicationData.Builder(pct.toFloat() * 100f, 0f, 100f, plain("$value $label in Utopia")).setText(plain(value)).setTitle(plain(label)).setTapAction(tap()).build()
+    type == ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(plain(value), plain("$value $label in Utopia")).setTitle(plain(label)).setTapAction(tap()).build()
+    else -> null
+  }
 
-  override fun getPreviewData(type: ComplicationType) = if (type == ComplicationType.SHORT_TEXT) data(3) else null
+  override fun onComplicationRequest(request: ComplicationRequest, listener: ComplicationRequestListener) {
+    val g = Phone.glance(this)
+    val s = Phone.stat(g)
+    val n = Phone.items(g).size.toString()
+    listener.onComplicationData(data(request.complicationType, s.optString("value", n), s.optString("label", "today"), if (s.has("pct")) s.optDouble("pct") else null))
+  }
+
+  override fun getPreviewData(type: ComplicationType) = data(type, "3", "today", 0.5)
 }

@@ -1,6 +1,6 @@
 # App-maker eval
 
-45 prompts in 6 tiers (`apps/tier1..6.json`; tier 6 is 3D, AR and games, each prompt with its expected app in `eval/3d`, checked by `test/ai3d.test.ts`), each with a checklist of required features. `npm run eval:apps` builds each prompt the way the app does (guided spec and freehand, `src/utopia/ai.ts`), then scores it (`src/utopia/appEval.ts`).
+45 prompts in 6 tiers (`apps/tier1..6.json`; tier 6 is 3D, AR and games, each prompt with its expected app in `eval/3d`, checked by `test/ai3d.test.ts`), each with a checklist of required features. `npm run eval:apps` builds each prompt the way the app does (guided spec and freehand, `packages/ai/ai.ts`), then scores it (`packages/ai/appEval.ts`).
 
 ```bash
 npm run eval:apps -- --dry-run                       # mocked models, no network: what CI runs

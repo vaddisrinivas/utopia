@@ -4,7 +4,7 @@
 // expanded into the plain components it stands for, so the renderer and check() only ever see built-in components. Pure: no React,
 // so package.ts (and scripts/publish.mts through it) and the renderer share one resolver.
 
-import { w as say } from "../utopia/say";
+import { w as say } from "../../packages/runtime/say";
 
 /** One block: a template, `root` the id of its top component, `components` the template (existing catalog components only). */
 export type Block = { root: string; components: Record<string, unknown>[]; props?: string[]; slots?: string[] };
@@ -18,7 +18,7 @@ const said = (v: unknown) => typeof v === "string" && v.trim() !== "";
 // The built-in packs every Utopia ships. Shared, so any app may name one by id without carrying its own copy.
 export const BUILTIN_PACKS: Record<string, ComponentPack> = {
   layout: {
-    id: "layout", name: "Layout blocks", icon: "🧱", description: "Small compositions of built-in components.",
+    id: "layout", name: "Layout blocks", icon: "view-grid-outline", description: "Small compositions of built-in components.",
     blocks: {
       // A label on the left and a value on the right, on one line.
       Field: { root: "r", props: ["label", "value"], components: [
@@ -29,7 +29,7 @@ export const BUILTIN_PACKS: Record<string, ComponentPack> = {
     },
   },
   sharing: {
-    id: "sharing", name: "Sharing blocks", icon: "👥", description: "Kept so apps that name it still open. Who an app is shared with shows as faces under its title, and inviting is in its settings (ADR 0029).",
+    id: "sharing", name: "Sharing blocks", icon: "account-group-outline", description: "Kept so apps that name it still open. Who an app is shared with shows as faces under its title, and inviting is in its settings (ADR 0029).",
     blocks: {
       ShareBar: { root: "r", components: [{ id: "r", component: "Column", children: [] }] }, // draws nothing: the shell shows the faces, and People is on the app's settings page
     },

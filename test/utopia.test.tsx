@@ -8,10 +8,10 @@ const habits = compile(habitsFile);
 import { categorize } from "../scripts/categorize.mts";
 import { forge } from "../packages/forge/forge";
 import { AppView } from "../src/renderer/AppView";
-import { CATEGORIES, LIMITS, categoryOf, lint as lintAll } from "../src/utopia/package";
+import { CATEGORIES, LIMITS, categoryOf, lint as lintAll } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { SYSTEM } from "../src/utopia/prompt";
-import { AppRuntime } from "../src/utopia/runtime";
+import { SYSTEM } from "../packages/ai/prompt";
+import { AppRuntime } from "../packages/runtime/runtime";
 import { toolApps } from "../packages/tools/app";
 
 /** Without the accessibility warnings: bundled apps still have some (fixed app by app); test/a11y.test.ts covers them. */
@@ -140,7 +140,7 @@ describe("runtime + renderer", () => {
     fireEvent.click(screen.getByText("⬜️"));
     await tick();
     expect(rt.data.stats).toEqual({ done: 2, total: 2 });
-    expect(screen.getByText("🔥 3")).toBeTruthy();
+    expect(screen.getByText("3") /* the 🔥 mark is drawn as an icon (baec2c0a) */).toBeTruthy();
 
     fireEvent.click(screen.getByText("New habit"));
     await tick();

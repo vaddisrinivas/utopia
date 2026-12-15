@@ -4,7 +4,7 @@ import { compile } from "../scripts/lib/catalog";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SYSTEM, userPrompt } from "../src/utopia/prompt";
+import { SYSTEM, userPrompt } from "../packages/ai/prompt";
 
 const copied: string[] = [];
 vi.doMock("expo-clipboard", () => ({ setStringAsync: async (t: string) => void copied.push(t) }));

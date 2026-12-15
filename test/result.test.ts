@@ -1,7 +1,7 @@
 // What running an action returns (U066): ok, partial, rejected, cancelled, with the errors.
 import { describe, expect, it } from "vitest";
-import { CATALOG_ID, type UtopiaPackage } from "../src/utopia/package";
-import { AppRuntime } from "../src/utopia/runtime";
+import { CATALOG_ID, type UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 const app = { name: "R", description: "r", utopia: { v: 1, id: "r", permissions: ["web"], model: { items: { unique: [{ fields: ["name"] }] } }, lists: { items: { name: "text" } }, actions: {
   ok: [{ set: "/n", to: 1 }], dup: [{ add: "/items", item: { name: "a" } }], half: [{ native: "wait" }, { add: "/items", item: { name: "a" } }], stop: [{ native: "abort" }], ghost: [{ call: "ok" }] } },

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { formatVersion, runCases, validate as validateFile, type WithCases } from "../scripts/devkit.mts";
 import { v1to2 } from "../packages/spec/src/v1to2";
 const validate = (v1: Record<string, unknown>) => validateFile(v1to2(v1)); // the dev kit checks files (spec 2); this test builds the runtime shape
-import { LEVEL, type UtopiaPackage } from "../src/utopia/package";
+import { LEVEL, type UtopiaPackage } from "../packages/runtime/package";
 
 // A tiny but valid app: a counter with one button, used to drive the runner.
 const app = (cases: WithCases = {}): UtopiaPackage & WithCases => ({

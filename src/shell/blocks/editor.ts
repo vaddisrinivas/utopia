@@ -1,12 +1,12 @@
 /**
  * The visual workflow editor page: runs inside an Embed (offline, in a sandbox) and talks to the Workflows app through window.utopia
- * (src/utopia/bridge.ts). It opens a workflow from `/$apps/$yaml`, edits it as Blockly blocks (model.ts) and applies it with the app's
+ * (packages/runtime/bridge.ts). It opens a workflow from `/$apps/$yaml`, edits it as Blockly blocks (model.ts) and applies it with the app's
  * own `applyYaml` action, so the YAML box, the engine and this editor all read and write the same automation. Layout goes under `ui`.
  */
 import * as Blockly from "blockly/core";
 import * as En from "blockly/msg/en";
 import { fromAutomation as engine } from "../../../packages/runner/automation";
-import { parseText, toYaml } from "../../utopia/yaml";
+import { parseText, toYaml } from "../../../packages/blocks/yaml";
 import { COLOUR, RAW, SPECS, fingerprint, fromAutomation, holes, toAutomation, type Spec } from "./model";
 
 declare global { interface Window { utopia: { get(p: string): Promise<any>; set(p: string, v: unknown): Promise<null>; run(a: string, args?: object): Promise<null> } } }

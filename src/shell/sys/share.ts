@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Platform } from "react-native";
-import { library, readPackage } from "../../utopia/device";
-import { drop, dropTargets, isAppFile, type Shared } from "../../utopia/home";
+import { library, readPackage } from "../../../packages/device/device";
+import { drop, dropTargets, isAppFile, type Shared } from "../../../packages/device/home";
 import app from "../../../apps/system/share.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { take } from "../incoming";
@@ -14,11 +14,13 @@ const shared = (p: Record<string, string> = {}): Shared => ({ text: p.text || un
 /** `/share?text=…&url=…&file=…&name=…`: what another app's Share menu sent (or a link on the web); pick which app keeps it. An app file goes to install instead. */
 provide("share", "What was shared with Utopia and the lists of your apps that can keep it, best fit first", (p) => {
   const s = shared(p), use = library.usage(), nothing = !s.text && !s.url && !s.file;
-  const targets = dropTargets(library.all(), s, (id) => use[id]?.at ?? 0);
+  const targets = nothing ? [] : dropTargets(library.all(), s, (id) => use[id]?.at ?? 0);
   return {
-    none: targets.length ? [] : [{}],
+    none: targets.length || nothing ? [] : [{}],
+    idle: nothing && !bad ? [{ note: Platform.OS === "web" ? w("Install Utopia from Chrome or Edge to share into it from other apps; Safari can't share into web apps.") : w("Share text, a link or a file to Utopia from another app, then pick which app keeps it.") }] : [],
+    has: nothing ? [] : [{}],
     what: { name: s.name ?? "", text: s.text ?? "", url: s.url && s.url !== s.text ? s.url : "", file: s.file?.split("/").pop() ?? "" },
-    note: bad ? [{ text: bad }] : nothing ? [{ text: Platform.OS === "web" ? w("Nothing was shared. Install Utopia from Chrome or Edge to share into it from other apps; Safari can't share into web apps.") : w("Nothing was shared.") }] : [],
+    note: bad ? [{ text: bad }] : [],
     targets: targets.map((t) => ({ app: t.app.utopia.id, key: t.key, title: t.app.name, sub: `${t.key} · ${w(t.n === 1 ? "1 item" : "{n} items", { n: t.n })}`, label: w("Save to {name} {key}", { name: t.app.name, key: t.key }), ...tile(t.app) })),
   };
 }, { reset: (p) => { bad = ""; const s = shared(p); if (isAppFile(s)) void readPackage(s.file!).then((pkg) => take({ pkg }, "replace"), (e: Error) => void (bad = `Not a Utopia app: ${e.message.split("\n")[0]}`)); } });

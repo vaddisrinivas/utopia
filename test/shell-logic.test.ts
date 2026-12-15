@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { AppRuntime } from "../src/utopia/runtime";
-import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { AppRuntime } from "../packages/runtime/runtime";
+import { lint, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { registerTools } from "../src/utopia/toolhost";
-import { answer, bridgedPage } from "../src/utopia/bridge";
+import { registerTools } from "../packages/ai/toolhost";
+import { answer, bridgedPage } from "../packages/runtime/bridge";
 import { runJs } from "../packages/tools/chef-g-p-jsrun";
 
 const ev = (name: string, context = {}) => ({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context } }) as never;

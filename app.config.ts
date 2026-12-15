@@ -13,13 +13,13 @@ type Plugin = string | [string, Record<string, unknown>];
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const drop = JSON.parse(process.env.UTOPIA_DROP ?? "[]") as string[]; // plugins a custom build leaves out (profiles/, scripts/custom.mts)
-  const plugins = (config.plugins as Plugin[] | undefined)?.filter((p) => !drop.includes(Array.isArray(p) ? p[0] : p)).map((p): Plugin => (Array.isArray(p) && p[0] === "expo-widgets" ? [p[0], { ...p[1], groupIdentifier: `group.${b.id}` }] : p));
+  const plugins = (config.plugins as Plugin[] | undefined)?.filter((p) => !drop.includes(Array.isArray(p) ? p[0] : p)).map((p): Plugin => (Array.isArray(p) && p[0] === "expo-widgets" ? [p[0], { ...p[1], groupIdentifier: `group.${b.id}` }] : Array.isArray(p) && p[0] === "expo-build-properties" && process.env.UTOPIA_HEADSET === "1" ? [p[0], { ...p[1], android: { ...(p[1].android as object), minSdkVersion: 34 } }] : p)); // UTOPIA_HEADSET=1: the Android XR build (ADR 0056) needs API 34
   const filters = config.android?.intentFilters?.map((f) => ({ ...f, data: (Array.isArray(f.data) ? f.data : f.data ? [f.data] : []).map((d) => (d.host === "run" ? { ...d, scheme: b.scheme } : d)) }));
   return {
     ...config,
     name: b.name,
     slug: b.slug,
-    scheme: [b.scheme, b.id], // the app id too: Google sends phones back to it after sign-in (src/utopia/googleNative.ts)
+    scheme: [b.scheme, b.id], // the app id too: Google sends phones back to it after sign-in (packages/sync/googleNative.ts)
     ios: { ...config.ios, bundleIdentifier: b.id },
     android: { ...config.android, package: b.id, ...(filters && { intentFilters: filters }) },
     plugins,

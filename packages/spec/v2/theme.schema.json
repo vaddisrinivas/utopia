@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://utopia.dev/spec/v2/theme.schema.json",
+  "$id": "theme.schema.json",
   "title": "Utopia theme tokens (v2)",
   "description": "W3C Design Tokens (DTCG 2025.10) for colours, sizes, spacing and radii: a group holds groups and tokens; a token is {$type, $value}. A color value is {colorSpace, components, alpha?, hex?} (srgb components 0 to 1, hex the #rrggbb fallback); a dimension value is {value, unit}.",
   "type": "object",

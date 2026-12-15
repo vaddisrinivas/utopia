@@ -14,7 +14,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🧩 Toy Rotation" weight=1
+      Text#title text="# Toy Rotation" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share toys"}
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"

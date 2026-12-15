@@ -2,9 +2,10 @@
 // approve a join, remove someone, leave or stop, sync now. A failure throws its message, which is toasted.
 import * as Clipboard from "expo-clipboard";
 import { toast } from "../../renderer/ui";
-import { library } from "../../utopia/device";
-import { can, shareText, type Role } from "../../utopia/shared";
-import { fingerprint, keyOf } from "../../utopia/sign";
+import { library } from "../../../packages/device/device";
+import { can, type Role } from "../../../packages/sync/session";
+import { shareText } from "../../../packages/sync/shared";
+import { fingerprint, keyOf } from "../../../packages/sync/sign";
 import { ops, provide } from "../capabilities";
 import { nm, w } from "../strings/localize";
 import { tell } from "../undo";

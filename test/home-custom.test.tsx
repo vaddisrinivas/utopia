@@ -11,7 +11,7 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() }, u
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear() } });
 
-const home = await import("../src/utopia/home");
+const home = await import("../packages/device/home");
 const { homeCustom, setHomeCustom, gridSize, gridMetrics, showLabels, bigWidgets, homeBackground, folderCover, setFolderCover, onHome } = home;
 const KEY = "utopia:home-custom";
 

@@ -1,8 +1,8 @@
-// Property tests for the CRDT merge (src/utopia/crdt.ts): random edits on random devices, merged in random orders, must converge.
+// Property tests for the CRDT merge (packages/sync/crdt.ts): random edits on random devices, merged in random orders, must converge.
 import { isDeepStrictEqual } from "node:util";
 import fc from "fast-check";
 import { describe, it } from "vitest";
-import * as crdt from "../src/utopia/crdt";
+import * as crdt from "../packages/sync/crdt";
 
 type S = Record<string, any>;
 const BASE: S = { order: ["n"], apps: { n: { name: "Notes" } }, data: { n: { title: "T", count: 0, items: [{ id: 1, t: "a" }], extra: { x: 1 } } } };

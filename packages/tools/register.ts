@@ -1,6 +1,6 @@
-// The built-in tools plug into Utopia here (src/utopia/toolhost.ts). Importing this file is all it takes; leave it out and Utopia has no tools.
+// The built-in tools plug into Utopia here (packages/ai/toolhost.ts). Importing this file is all it takes; leave it out and Utopia has no tools.
 // Only the list (names and inputs, list.json) loads with the app. Tool code loads the first time one runs: on phones inside a hidden WebView (host.native.tsx), on the web and the Mac directly.
-import { registerTools } from "../../src/utopia/toolhost";
+import { registerTools } from "../ai/toolhost";
 import { toolApps } from "./app";
 import list from "./list.json";
 import { runInHost, ToolHostView } from "./host";

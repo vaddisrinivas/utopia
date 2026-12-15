@@ -2,14 +2,14 @@
 // A story or quest is content (scenes and choices, clues), so one spec is a whole app; the screens, sessions, history and export are shared here.
 //   story: branching scenes whose choices set flags that change later scenes and choices (a story, a mystery, interactive training), with an authoring mode.
 //   quest: clues found by QR code, typed code or photo, shared progress and per-person contributions, some clues locked behind others.
-import type { SessionDef } from "../../src/utopia/session";
-import { presetOf, type Preset } from "../../src/utopia/presets";
-import { neededPerms, type UtopiaPackage } from "../../src/utopia/package";
+import type { SessionDef } from "../sync/session";
+import { presetOf, type Preset } from "../runtime/presets";
+import { neededPerms, type UtopiaPackage } from "../runtime/package";
 import { collections } from "./collection";
 
 type Scene = { id: string; title: string; text: string; alt?: string; altIf?: string; choices?: { label: string; to: string; gives?: string; needs?: string }[] };
 type Clue = { id: string; title: string; hint: string; code?: string; needs?: string; points?: number };
-export type PlaySpec = { play: "story" | "quest" | "party"; id: string; name: string; icon: string; color: string; category: string; desc: string; tip: string; players?: string; scenes?: Scene[]; clues?: Clue[]; prompts?: string[]; /** other ways to use this app: the spec with these fields changed, compiled to a preset (src/utopia/presets.ts) */ variants?: (Partial<Omit<PlaySpec, "variants">> & { id: string })[] };
+export type PlaySpec = { play: "story" | "quest" | "party"; id: string; name: string; icon: string; color: string; category: string; desc: string; tip: string; players?: string; scenes?: Scene[]; clues?: Clue[]; prompts?: string[]; /** other ways to use this app: the spec with these fields changed, compiled to a preset (packages/runtime/presets.ts) */ variants?: (Partial<Omit<PlaySpec, "variants">> & { id: string })[] };
 
 const CAT = "https://utopia.dev/catalog/v1";
 const P = (path: string) => ({ "@path": path });
@@ -81,7 +81,7 @@ export function forgePlay(spec: PlaySpec): UtopiaPackage {
   // Home: the sessions (every one kept), a new one, and everything out as JSON lines.
   const home = [
     col("root", ["head", "tip", "list", "empty", "new", "n_name", "n_players", "n_start", "export", ...(story ? ["author"] : ["clues_edit"])]),
-    txt("head", `# ${s.icon} ${s.name}`), txt("tip", s.tip, "caption"),
+    txt("head", `# ${s.name}`), txt("tip", s.tip, "caption"),
     list("list", "/sessions", "srow"), card("srow", "srow_b"), row("srow_b", ["srow_i", "srow_open"]),
     { id: "srow_i", component: "Column", weight: 1, children: ["srow_n", "srow_p"] },
     txt("srow_n", fmt("**${name}**")), txt("srow_p", fmt("${players}"), "caption"),
@@ -92,32 +92,32 @@ export function forgePlay(spec: PlaySpec): UtopiaPackage {
     field("n_players", "Who is playing (names, comma between)", "/draft/players", { placeholder: "Ann, Ben" }),
     ...btn("n_start", "Start", "start", undefined, "primary"),
     ...btn("export", "Export everything (JSON lines)", "exportAll", undefined, "borderless"),
-    ...(story ? btn("author", "✏️ Write or change the story", "go", { to: "author" }, "borderless") : btn("clues_edit", party ? "✏️ Write the prompts" : "✏️ Write or change the clues", "go", { to: "author" }, "borderless")),
+    ...(story ? btn("author", "Write or change the story", "go", { to: "author" }, "borderless") : btn("clues_edit", party ? "Write the prompts" : "Write or change the clues", "go", { to: "author" }, "borderless")),
   ];
 
   // Play: the live screen of one session, with its history below.
   const header = [
     row("bar", ["back", "title"]), ...btn("back", "‹ All", "close", undefined, "borderless"), { ...txt("title", fmt("## ${/view/cur/name}")), weight: 1 },
     txt("who", C("if", { condition: P("/view/s/done"), then: "The end.", else: story
-      ? C("if", { condition: C("gt", { a: C("length", { value: P("/view/s/players") }), b: 1 }), then: fmt("🤝 Pass the device to **${/view/s/player}**"), else: "" })
+      ? C("if", { condition: C("gt", { a: C("length", { value: P("/view/s/players") }), b: 1 }), then: fmt("Pass the device to **${/view/s/player}**"), else: "" })
       : fmt("Team: ${/view/s/players} · found ${/view/nfound} of ${/view/total}") }), "caption"),
-    row("past", ["past_t", "past_b"]), { ...txt("past_t", C("if", { condition: P("/view/past"), then: fmt("👁 Looking at step ${/ui/at} of ${/view/live/step}"), else: "" }), "caption"), weight: 1 },
+    row("past", ["past_t", "past_b"]), { ...txt("past_t", C("if", { condition: P("/view/past"), then: fmt("Looking at step ${/ui/at} of ${/view/live/step}"), else: "" }), "caption"), weight: 1 },
     ...btn("past_b", "Back to now", "now", undefined, "borderless"),
   ];
   const body = story ? [
     txt("s_title", fmt("## ${/view/scene/title}")), txt("s_text", P("/view/text")), list("opts", "/view/opts", "opt"),
     { id: "opt", component: "Button", variant: "primary", child: "opt_t", action: { event: { name: "choose", context: { to: P("to"), gives: P("gives") } } } }, txt("opt_t", P("label")),
-    txt("end", C("if", { condition: P("/view/end"), then: "🏁 That is one ending. Open the history to go back to any step and take another path, or start again.", else: "" })),
+    txt("end", C("if", { condition: P("/view/end"), then: "That is one ending. Open the history to go back to any step and take another path, or start again.", else: "" })),
   ] : [
     { id: "bar_p", component: "Progress", value: P("/view/nfound"), max: P("/view/total"), label: fmt("${/view/nfound} of ${/view/total} found · ${/view/points} points") },
-    txt("cheer", C("if", { condition: P("/view/won"), then: "🎉 Everything found. Well done, team!", else: "" })),
+    txt("cheer", C("if", { condition: P("/view/won"), then: "Everything found. Well done, team!", else: "" })),
     txt("q_h", "## Still to find"), list("todo", "/view/todo", "clue"), card("clue", "clue_b"), row("clue_b", ["clue_i", "clue_photo"]),
     { id: "clue_i", component: "Column", weight: 1, children: ["clue_n", "clue_h"] }, txt("clue_n", fmt("**${title}**")), txt("clue_h", P("hint"), "caption"),
-    ...btn("clue_photo", "📷", "photo", { id: P("id") }),
+    ...btn("clue_photo", "Photo", "photo", { id: P("id") }),
     txt("q_c", "## Found a code?"), { id: "q_me", component: "ChoicePicker", label: "I am", displayStyle: "chips", value: P("/ui/meSel"), options: P("/view/s/players") },
     field("q_code", "Code on the clue", "/draft/code"), { id: "q_btns", component: "Row", children: ["q_scan", "q_send"] },
-    ...btn("q_scan", "🔳 Scan QR", "scan"), ...btn("q_send", "Add", "found", undefined, "primary"),
-    txt("q_f", "## Found so far"), list("done", "/view/found", "dn"), txt("dn", fmt("✓ ${title} (+${points})")),
+    ...btn("q_scan", "Scan QR", "scan"), ...btn("q_send", "Add", "found", undefined, "primary"),
+    txt("q_f", "## Found so far"), list("done", "/view/found", "dn"), txt("dn", fmt("${title} (+${points})")),
     txt("q_w", "## Who found what"), { id: "by", component: "Chart", variant: "columns", title: "Finds by person", data: P("/view/by") },
   ];
   const tail = [
@@ -129,7 +129,7 @@ export function forgePlay(spec: PlaySpec): UtopiaPackage {
   const partyUi = [
     col("root", ["bar", "who", "past", "p_h", "p_prompt", "p_me", "p_cap", "p_send", "p_ballot", "p_res", "p_next", "p_tally", "p_score", "h_h", "hist", "rej", "tools"]),
     txt("who", fmt("Round ${/view/s/round} of ${/view/s/rounds} · ${/view/s/label} · waiting for ${/view/s/waiting}"), "caption"),
-    txt("p_h", "## Caption this"), txt("p_prompt", C("if", { condition: P("/view/s/done"), then: "🏁 That was the last round.", else: P("/view/prompt/text") })),
+    txt("p_h", "## Caption this"), txt("p_prompt", C("if", { condition: P("/view/s/done"), then: "That was the last round.", else: P("/view/prompt/text") })),
     { id: "p_me", component: "ChoicePicker", label: "I am (pass the device to the next player between turns)", displayStyle: "chips", value: P("/ui/meSel"), options: P("/view/s/players") },
     field("p_cap", "Your caption (secret until the reveal)", "/draft/cap"), ...btn("p_send", "Submit caption", "caption", undefined, "primary"),
     list("p_ballot", "/view/ballot", "bal"), card("bal", "bal_b"), row("bal_b", ["bal_t", "bal_v"]), { ...txt("bal_t", P("data")), weight: 1 }, ...btn("bal_v", "Vote", "vote", { for: P("by") }),

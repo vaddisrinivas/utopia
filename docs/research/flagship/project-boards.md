@@ -54,7 +54,7 @@ Sync across devices is Has for both (shell feature), not counted. Estimates show
 
 ## Trello checklist (S1)
 
-The Board block (`src/renderer/board.tsx`, data rules in `src/utopia/board.ts`) against Trello's own guide (https://trello.com/guide/trello-101, https://support.atlassian.com/trello/docs/add-and-customize-cards-and-lists/).
+The Board block (`src/renderer/board.tsx`, data rules in `packages/blocks/board.ts`) against Trello's own guide (https://trello.com/guide/trello-101, https://support.atlassian.com/trello/docs/add-and-customize-cards-and-lists/).
 
 | Trello feature | ksb / ptb | How |
 |---|---|---|

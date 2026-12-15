@@ -11,7 +11,7 @@ newer data kept: 2
 
 ## screen home
   Column#root
-    Text#t text="# 🧮 Tip & Split"
+    Text#t text="# Tip & Split"
     TextField#bill label="Bill" variant="number" value=84
     Slider#tip label="Tip %" min=0 max=30 steps=30 value=18
     Row#presets

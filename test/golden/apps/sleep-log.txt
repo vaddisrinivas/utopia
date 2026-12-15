@@ -116,14 +116,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 😴 Sleep Log" weight=1
+      Text#title text="# Sleep Log" weight=1
       Button#b_share action=share{} variant="borderless" @accessibility={"label":"Share this week"}
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Log"
     Gradient#hero colors=["#6366f1","#8b5cf6"]
       Row#hero_row align="center"
-        Ring#ring value=7.6 max=8 label="of goal" size=110 color="#ffffff"
+        Ring#ring value=7.6 max=8 label="of goal" size=110
         Column#hero_col weight=1
           Text#hk text="Last 7 nights"
           Text#hv text="# 7.6 h avg"
@@ -204,16 +204,16 @@ newer data kept: 2
     Row#head align="center"
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Text#b_back_t text="‹ Back"
-      Text#title text="# 💡 Insights" weight=1
-    Text#cons_h text="### 🕰️ Schedule consistency"
+      Text#title text="# Insights" weight=1
+    Text#cons_h text="### Schedule consistency"
     Row#cons
       Stat#st_bed label="Avg bedtime" value="23:30"
       Stat#st_wake label="Avg wake" value="07:06"
       Stat#st_mid label="Midpoint" value="03:18"
-    Badge#b_type text="🕊️ Intermediate (midpoint 2:30 to 4:30)" tone="accent" icon="mdi:weather-night"
-    Badge#b_steady text="Irregular schedule" tone="bad" icon="mdi:clock-outline"
+    Badge#b_type text="🕊️ Intermediate (midpoint 2:30 to 4:30)" tone="accent" icon="weather-night"
+    Badge#b_steady text="Irregular schedule" tone="bad" icon="clock-outline"
     Text#cons_t text="Bed **23:30**, wake **07:06**, sleep midpoint **03:18…#e6e52444f2
-    Text#fx_h text="### 🔎 What affects your sleep"
+    Text#fx_h text="### What affects your sleep"
     Card#fx_card
       Plot#fx variant="bar" title="Hours gained or lost on nights with each tag" data=[{"label":"☕ Caffeine late","value":-0.4},{"label":"🍷 …#52562ed097
     Text#fx_caffeine text="☕ Caffeine late: **7.3 h** with vs 7.7 h without (-0.4 h)"
@@ -224,9 +224,9 @@ newer data kept: 2
     Text#fx_worst text="Biggest drag on your sleep: **😰 Stress** (-1.1 h). Tr…#5eaf68043b
     Card#byq_card
       Plot#byq variant="donut" title="Nights by quality" data=[{"label":"Fair","value":6},{"label":"Good","value":6}…#60d9a0bd59
-    Text#rt_h text="### 🌙 Evening routine"
+    Text#rt_h text="### Evening routine"
     Text#rt_t text="After a full routine you slept **8 h** (6 nights) vs …#768d4f78bd
-    Text#ch_h text="### 🧠 Coaching"
+    Text#ch_h text="### Coaching"
     Text#tip_debt text="You are **6.5 h** short of your goal this week. Add *…#dcd0b9aeec
     Text#tip_steady text="Your bedtime moves **120 min**. Pick one time and sta…#3e7dddc844
     Button#b_coach action=coach{} variant="primary"
@@ -238,8 +238,8 @@ newer data kept: 2
     Row#head align="center"
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Text#b_back_t text="‹ Back"
-      Text#title text="# 🌬️ Wind down" weight=1
-    Text#br_h text="### 🌬️ Breathing exercise"
+      Text#title text="# Wind down" weight=1
+    Text#br_h text="### Breathing exercise"
     Text#br_sub text="Paced breathing slows your heart rate. Keep this scre…#94ab7e6434 variant="caption"
     ChoicePicker#br_pat label="Pattern" displayStyle="chips" variant="mutuallyExclusive" value=["478"] options=[{"label":"4-7-8","value":"478"},{"label":"Box 4-4-4",…#a0fa924344
     Slider#br_rounds label="Rounds" min=2 max=10 steps=8 value=4
@@ -254,7 +254,7 @@ newer data kept: 2
       Button#br_stop action=breathe_stop{} weight=1
         Text#br_stop_t text="Stop"
     Divider#divider
-    Text#sn_h text="### 🎧 Sleep sounds"
+    Text#sn_h text="### Sleep sounds"
     Text#sn_sub text="Your own file loops with the screen off and stops on the sleep timer." variant="caption"
     Text#sn_name text="No sound picked yet"
     Button#sn_pick action=pick_sound{}
@@ -281,8 +281,8 @@ newer data kept: 2
     Row#head align="center"
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Text#b_back_t text="‹ Back"
-      Text#title text="# 💤 Naps" weight=1
-    Text#np_h text="### ⏱️ Nap timer"
+      Text#title text="# Naps" weight=1
+    Text#np_h text="### Nap timer"
     Text#np_sub text="A short nap (10 to 30 min) refreshes you without wrec…#32066548d8 variant="caption"
     ChoicePicker#np_pick label="Length" displayStyle="chips" variant="mutuallyExclusive" value=["20"] options=[{"label":"10 min","value":"10"},{"label":"20 min","va…#47b8eb347a
     Countdown#np_cd label="No nap running" to="" action=nap_done{}

@@ -7,7 +7,7 @@ Back to the [contributor guide](index.md). Moved from the README.
 | `npm run web` / `ios` / `android` | Run the app (Expo) |
 | `npm test` | Vitest: protocol, runtime, renderer, sync, signing, and **every app in `apps/`** parsed and rendered |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run e2e` | Playwright end-to-end tests against a running web build (`scripts/os-check.mts`, `scripts/device-check.mts`). Expects the app on :8094 and the relay on :8787 |
+| `npm run e2e` | The core Playwright browser suites in `test/e2e/` (`playwright.config.ts` serves `dist/` on :8094, the debug build on :8095 and a relay on :8787). `npx playwright test --project=<name>` runs one suite |
 | `npm run catalog` | Signs every app into `public/catalog/` (index + files) for the web build |
 | `npm run build:web` | `catalog` + `expo export -p web` → `dist/`. The web build loads apps on demand; phones bundle them all and work offline |
 | `npm run forge` | Compiles app specs (`specs/*.jsonl`) into apps |

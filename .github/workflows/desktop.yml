@@ -1,0 +1,58 @@
+name: Desktop
+# The Windows and Linux app (desktop/tauri, ADR 0054): the web export in the system web view, built on each OS because a Tauri app links the OS's web view and tray libraries.
+# Manual only, like devices.yml: scripts/mirror.sh is the gate and a release is built from its commit. Run: gh workflow run desktop.yml
+# Uploads the installers (NSIS and MSI on Windows; deb, rpm and AppImage on Linux) as artifacts; nothing is published or signed here.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Linux libraries (the web view, tray, serial, Bluetooth and speech the shell links)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev libudev-dev libspeechd-dev
+      - run: rustup toolchain install stable --profile minimal
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            desktop/tauri/target
+          key: desktop-${{ matrix.os }}-${{ hashFiles('desktop/tauri/Cargo.lock') }}
+      - run: npm ci
+      - name: Web export (what the window shows)
+        run: npx expo export -p web && node scripts/pwa.mjs
+      - name: Rust checks and tests
+        working-directory: desktop/tauri
+        run: |
+          cargo test --locked
+          cargo clippy --locked -- -D warnings
+      - name: Installers
+        working-directory: desktop/tauri
+        run: |
+          cargo install tauri-cli --version '^2' --locked
+          cargo tauri build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: utopia-desktop-${{ runner.os }}
+          path: desktop/tauri/target/release/bundle/*/*
+          if-no-files-found: error

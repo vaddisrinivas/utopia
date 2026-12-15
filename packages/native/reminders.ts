@@ -1,13 +1,13 @@
 import * as Notifications from "expo-notifications";
 import { Alert, AppState, Linking, Platform } from "react-native";
-import type { Note } from "../../src/utopia/device";
-import { mac, type Mac } from "./mac";
-import { repeatOf, type Repeat } from "../../src/utopia/package";
-import { digestAt, digestOf, NOTICE_DAYS, overCap, urgencyOf, whyNot, type Urgency } from "../../src/utopia/attention";
+import type { Note } from "../device/device";
+import { desktop, type Desktop } from "./desktop";
+import { repeatOf, type Repeat } from "../runtime/package";
+import { digestAt, digestOf, NOTICE_DAYS, overCap, urgencyOf, whyNot, type Urgency } from "../device/attention";
 import { w } from "../../src/shell/strings/localize";
 import { BRAND } from "../../src/brand";
-import { saveFailed } from "../../src/utopia/storage";
-import type { VoiceAsk, VoiceDone } from "../../src/utopia/voice";
+import { saveFailed } from "../sync/storage";
+import type { VoiceAsk, VoiceDone } from "../device/voice";
 
 /**
  * Reminders apps set with {"native": "notify"}. The whole list lives per device in `utopia:reminders` (small, so the web keeps
@@ -109,13 +109,13 @@ const phone: Holder = {
   add: async (s) => Notifications.scheduleNotificationAsync({ identifier: s.id, trigger: s.trigger,
     content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log, urgency: s.r.urgency } } } }),
 };
-const onMac = (m: Mac): Holder => ({
+const shellHolder = (m: Desktop): Holder => ({
   allow: () => m.call("notify", { ask: true }),
   ids: () => m.call("notify", { pending: true }),
   cancel: (id) => m.call("notify", { cancel: id }),
   add: (s) => m.call("notify", { id: s.id, title: s.r.title, body: s.r.body, trigger: s.trigger }),
 });
-const holder = async () => (!web() ? phone : await mac().then((m) => (m?.has("notify") ? onMac(m) : null)));
+const holder = async () => (!web() ? phone : await desktop().then((m) => (m?.has("notify") ? shellHolder(m) : null)));
 
 let inbox: Inbox = () => undefined, timer: ReturnType<typeof setTimeout> | undefined, busy: Promise<unknown> = Promise.resolve();
 /** Phones and the Mac app: makes the OS hold the soonest 64, cancelling only our own. Web: a timer for the next one (the inbox's, on the Mac). One run at a time: OS calls are slow. */
@@ -272,7 +272,7 @@ const categories = () => (ready ??= Promise.resolve().then(() => Promise.all([
 /** Which buttons one gets. */
 export async function category(r: Buttons): Promise<string> {
   await categories();
-  return !r.run ? REMIND : (await import("../../src/utopia/voice")).names(r.run).destructive ? SURE : RUN;
+  return !r.run ? REMIND : (await import("../device/voice")).names(r.run).destructive ? SURE : RUN;
 }
 
 type Remind = Pick<Reminder, "app" | "id" | "title" | "body"> & Buttons;
@@ -297,7 +297,7 @@ async function act(res: Notifications.NotificationResponse, show: (path: string)
   if (b === "snooze") return void remind({ ...r, id: `${r.id}~snooze`, inSeconds: SNOOZE_MIN * 60 }, r.app).catch(() => undefined);
   const ask = askFor(b, r, res.userText);
   if (!ask) return;
-  const d: VoiceDone = await (await import("../../src/utopia/voice")).voice(ask, true).catch((e: Error) => ({ ok: false, text: e.message }));
+  const d: VoiceDone = await (await import("../device/voice")).voice(ask, true).catch((e: Error) => ({ ok: false, text: e.message }));
   if (d.open != null) return void (AppState.currentState === "active" ? show(d.open) : tell(d.text, d.open));
   said(d);
   if (!d.ok) tell(d.text);

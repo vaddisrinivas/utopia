@@ -1,16 +1,18 @@
 import type { StringKey } from "../strings";
 
-/** The groups the Settings landing files sections under, top to bottom. */
-export type Category = "data" | "ai" | "apps" | "privacy" | "look" | "help";
+/** The groups Settings opens with (level 1), top to bottom: at most nine. A group opens its sections (level 2); a section opens its page (level 3). */
+export type Category = "you" | "look" | "access" | "privacy" | "sync" | "apps" | "assistant" | "about";
 
-/** Each group with the string key for its heading. */
-export const CATEGORIES: { id: Category; title: StringKey }[] = [
-  { id: "data", title: "cat.data" },
-  { id: "ai", title: "cat.ai" },
-  { id: "apps", title: "cat.apps" },
-  { id: "privacy", title: "cat.privacy" },
-  { id: "look", title: "cat.look" },
-  { id: "help", title: "cat.help" },
+/** Each group with the string key for its heading and its icon. */
+export const CATEGORIES: { id: Category; title: StringKey; icon: string }[] = [
+  { id: "you", title: "cat.you", icon: "account-circle-outline" },
+  { id: "look", title: "cat.look", icon: "palette-outline" },
+  { id: "access", title: "cat.access", icon: "human" },
+  { id: "privacy", title: "cat.privacy", icon: "shield-lock-outline" },
+  { id: "sync", title: "cat.sync", icon: "cloud-sync-outline" },
+  { id: "apps", title: "cat.apps", icon: "apps" },
+  { id: "assistant", title: "cat.assistant", icon: "creation-outline" },
+  { id: "about", title: "cat.about", icon: "information-outline" },
 ];
 
 /**
@@ -25,36 +27,36 @@ export type SectionMeta = { id: string; title: string; keywords: string; categor
  * Pure data (no components) so it is testable on its own; index.ts pairs each `id` with its component file.
  */
 export const SECTION_META: SectionMeta[] = [
-  { id: "storage", category: "data", icon: "folder", title: "Storage", summary: "Where your apps and data live", keywords: "space disk device folder webdav drive google account sign in client json passkey drime relay nostr sync code pair scan join shared link save location browser storage" },
-  { id: "devices", category: "data", icon: "devices", title: "Devices", summary: "Remove a lost device, add a new one", keywords: "device keys remove lost stolen approve enrol join recovery key per-device sync code security" },
-  { id: "sync", category: "data", icon: "sync", title: "Sync", summary: "Where your data is, and why it is waiting", keywords: "sync status uploaded waiting offline conflict conflicted diagnostics relay reachable pending changes last error copy diagnostics" },
-  { id: "backup", category: "data", icon: "backup", title: "Backup", summary: "Back up and restore", keywords: "export restore copy safety automatic daily weekly onedrive dropbox encrypt seal sync code merge replace import" },
-  { id: "connections", category: "data", icon: "link", title: "Connections", summary: "Your MCP servers", keywords: "accounts link oauth integrations services connectors sign in mcp server composio pipedream nango tailnet relay send through" },
-  { id: "import", category: "data", icon: "file-download", title: "Import", summary: "From Notion, Keep, Todoist or CSV", keywords: "csv spreadsheet load migrate bring in notion todoist keep" },
-  { id: "data", category: "data", icon: "table-chart", title: "Your data", summary: "Every app's data and workflows", keywords: "database records browse manage tables workflows schedules", href: "/data" },
+  { id: "storage", category: "sync", icon: "folder", title: "Storage", summary: "Where your apps and data live", keywords: "space disk device folder webdav drive google account sign in client json passkey drime relay nostr sync code pair scan join shared link save location browser storage" },
+  { id: "you", category: "you", icon: "account-outline", title: "You", summary: "Your name, once, for every app and share", keywords: "name profile me who identity display share default" },
+  { id: "devices", category: "you", icon: "devices", title: "Devices", summary: "Remove a lost device, add a new one", keywords: "device keys remove lost stolen approve enrol join recovery key per-device sync code security" },
+  { id: "sync", category: "sync", icon: "sync", title: "Sync", summary: "Where your data is, and why it is waiting", keywords: "sync status uploaded waiting offline conflict conflicted diagnostics relay reachable pending changes last error copy diagnostics" },
+  { id: "backup", category: "sync", icon: "cloud-upload-outline", title: "Backup", summary: "Back up and restore", keywords: "export restore copy safety automatic daily weekly onedrive dropbox encrypt seal sync code merge replace import" },
+  { id: "connections", category: "assistant", icon: "link", title: "Connections", summary: "Your MCP servers", keywords: "accounts link oauth integrations services connectors sign in mcp server composio pipedream nango tailnet relay send through" },
+  { id: "import", category: "sync", icon: "file-download", title: "Import", summary: "From Notion, Keep, Todoist or CSV", keywords: "csv spreadsheet load migrate bring in notion todoist keep" },
+  { id: "data", category: "sync", icon: "table", title: "Your data", summary: "Every app's data and workflows", keywords: "database records browse manage tables workflows schedules", href: "/data" },
 
-  { id: "ai", category: "ai", icon: "auto-awesome", title: "AI", summary: "Your key, server or this device's AI", keywords: "assistant model chat intelligence llm openrouter litellm ollama lm studio gemini claude openai key server browser" },
+  { id: "ai", category: "assistant", icon: "creation", title: "AI", summary: "Your key, server or this device's AI", keywords: "assistant model chat intelligence llm openrouter litellm ollama lm studio gemini claude openai key server browser" },
 
   { id: "apps", category: "apps", icon: "apps", title: "Apps", summary: "Every app, how much room it takes; open one for its settings", keywords: "installed manage uninstall catalog remove update clear data repair usage storage size space disk memory" },
   { id: "sources", category: "apps", icon: "storefront", title: "App sources", summary: "Where new apps come from", keywords: "catalog registry install feed repository publisher keys" },
-  { id: "home", category: "apps", icon: "grid-view", title: "Home screen", summary: "Layout, grid, background", keywords: "layout grid labels widgets launcher dock wallpaper background start folders covers" },
-  { id: "solo", category: "apps", icon: "filter-1", title: "Show as one app", summary: "An app with its own icon", keywords: "solo merge single launcher standalone child apps of their own home screen" },
+  { id: "home", category: "look", icon: "view-grid-outline", title: "Home screen", summary: "Layout, grid, background", keywords: "layout grid labels widgets launcher dock wallpaper background start folders covers" },
+  { id: "solo", category: "apps", icon: "numeric-1-box-outline", title: "Show as one app", summary: "An app with its own icon", keywords: "solo merge single launcher standalone child apps of their own home screen" },
   { id: "modes", category: "apps", icon: "tune", title: "Modes", summary: "Work, Sleep, Drive: apps, quiet, triggers", keywords: "mode focus do not disturb dnd routine bixby samsung work sleep drive gym driving bedtime wifi bluetooth car headphones nfc quiet" },
-  { id: "features", category: "apps", icon: "smartphone", title: "Phone features", summary: "Try camera, NFC, push, widgets", keywords: "camera nfc tag sensors bluetooth hardware push notification place geofence arrive leave widget background test try" },
-  { id: "you", category: "privacy", icon: "person", title: "You", summary: "Your name, once, for every app and share", keywords: "name profile me who identity display share default" },
+  { id: "features", category: "you", icon: "cellphone", title: "Phone features", summary: "Try camera, NFC, push, widgets", keywords: "camera nfc tag sensors bluetooth hardware push notification place geofence arrive leave widget background test try" },
   { id: "quick", category: "apps", icon: "bolt", title: "Quick actions", summary: "Widget, notification and shortcut buttons", keywords: "widget actions buttons shortcuts routines bixby siri shortcuts launcher notify run" },
-  { id: "shortcuts", category: "apps", icon: "keyboard", title: "Keyboard shortcuts", summary: "Keys for a keyboard", keywords: "keys hotkeys accessibility bindings" },
+  { id: "accessibility", category: "access", icon: "human", title: "Accessibility", summary: "Text size, contrast, motion", keywords: "text size scale high contrast reduce motion vision legible large a11y" },
+  { id: "shortcuts", category: "access", icon: "keyboard", title: "Keyboard shortcuts", summary: "Keys for a keyboard", keywords: "keys hotkeys accessibility bindings" },
 
-  { id: "privacy", category: "privacy", icon: "privacy-tip", title: "Privacy", summary: "What each app may use, read and send", keywords: "permissions revoke allow call log data access tracking dashboard shared locked apps lock again relock" },
+  { id: "privacy", category: "privacy", icon: "shield-account-outline", title: "Privacy", summary: "What each app may use, read and send", keywords: "permissions revoke allow call log data access tracking dashboard shared locked apps lock again relock" },
   { id: "lock", category: "privacy", icon: "lock", title: "One app only", summary: "Lock Utopia to a single app", keywords: "lock kiosk single exit code pin focus child touch id windows hello guided access" },
 
   { id: "appearance", category: "look", icon: "palette", title: "Appearance", summary: "Light or dark, colour, font", keywords: "theme dark light mode accent colour color display font density" },
-  { id: "design", category: "look", icon: "style", title: "Design", summary: "Every colour, size and component", keywords: "style guide tokens components themes high contrast light dark accent typography spacing elevation motion", href: "/design" },
-  { id: "accessibility", category: "look", icon: "accessibility-new", title: "Accessibility", summary: "Text size, contrast, motion", keywords: "text size scale high contrast reduce motion vision legible large a11y" },
+  { id: "design", category: "look", icon: "palette-swatch-outline", title: "Design", summary: "Every colour, size and component", keywords: "style guide tokens components themes high contrast light dark accent typography spacing elevation motion", href: process.env.EXPO_PUBLIC_UTOPIA_DEBUG === "1" ? "/design" : "/settings/appearance" }, // the style guide page exists in debug builds; elsewhere the row opens Appearance, where the Look is picked
   { id: "language", category: "look", icon: "translate", title: "Language", summary: "The language Utopia speaks", keywords: "locale translation region idioma words" },
 
-  { id: "help", category: "help", icon: "help-outline", title: "Help", summary: "The guide, the reference, the intro again", keywords: "docs documentation guide manual support learn how reference welcome onboarding intro tour getting started" },
-  { id: "diagnostics", category: "help", icon: "monitor-heart", title: "Diagnostics", summary: "Version, logs, crash reports", keywords: "logs debug version about system info crash reports errors send automatically" },
+  { id: "help", category: "about", icon: "help-circle-outline", title: "Help", summary: "The guide, the reference, the intro again", keywords: "docs documentation guide manual support learn how reference welcome onboarding intro tour getting started" },
+  { id: "diagnostics", category: "about", icon: "heart-pulse", title: "Diagnostics", summary: "Version, logs, crash reports", keywords: "logs debug version about system info crash reports errors send automatically" },
 ];
 
 /** The sections to list: the system ones the shell profile doesn't leave out, then `extra` (rows apps add, contributes.ts). Never replaces or hides a system one for an app. */
@@ -74,5 +76,5 @@ export const search = <T extends Pick<SectionMeta, "title" | "keywords">>(list: 
   norm(query) ? list.filter((m) => matches(m, query)) : list;
 
 /** The list split into CATEGORIES order; a group with no members is dropped. */
-export const byCategory = <T extends { category: Category }>(list: T[]): { id: Category; title: StringKey; items: T[] }[] =>
+export const byCategory = <T extends { category: Category }>(list: T[]): { id: Category; title: StringKey; icon: string; items: T[] }[] =>
   CATEGORIES.map((cat) => ({ ...cat, items: list.filter((m) => m.category === cat.id) })).filter((g) => g.items.length > 0);

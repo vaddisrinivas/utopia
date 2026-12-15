@@ -1,0 +1,48 @@
+{
+ "kind": "widget",
+ "about": "Milligrams per cup.",
+ "widget": {
+  "id": "caffeine",
+  "title": "Caffeine",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "caffeine-tracker",
+    "paths": [
+     "/cups"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "p"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Caffeine",
+    "variant": "caption"
+   },
+   {
+    "id": "p",
+    "component": "Plot",
+    "variant": "bar",
+    "data": {
+     "@path": "/caffeine-tracker/cups"
+    },
+    "labelKey": "time",
+    "valueKey": "mg"
+   }
+  ]
+ }
+}

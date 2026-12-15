@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { lint, optionsOf, initialData, type UtopiaPackage } from "../src/utopia/package";
+import { lint, optionsOf, initialData, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { getAt, parsePointer, setAt } from "../src/a2ui";
 
@@ -17,12 +17,12 @@ vi.doMock("expo-router", () => ({ router: { push, replace: vi.fn(), back: vi.fn(
 vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear(), key: (i: number) => [...disk.keys()][i] ?? null, get length() { return disk.size; } } });
-const { library } = await import("../src/utopia/device");
-const { optionValue, setOption, clean } = await import("../src/utopia/appsettings");
-const { perms } = await import("../src/utopia/perms");
+const { library } = await import("../packages/device/device");
+const { optionValue, setOption, clean } = await import("../packages/runtime/appsettings");
+const { perms } = await import("../packages/runtime/perms");
 const { asked } = await import("../src/shell/Consent");
 const { SYSTEM } = await import("../src/shell/sys");
-const { AppRuntime } = await import("../src/utopia/runtime");
+const { AppRuntime } = await import("../packages/runtime/runtime");
 const { runHeadless } = await import("../packages/runner/headless");
 
 const file = (id: string) => `apps/${id}.utopia.json`;
@@ -107,7 +107,7 @@ describe("the apps that drew their own settings screen", () => {
     expect(JSON.stringify(pkg.messages)).not.toMatch(/"to":\s*"settings"/);
   });
   it.each(MOVED)("%s: data saved before still reads, at the same paths, and the app sees it", async (id) => {
-    const pkg = load(id), { AppRuntime } = await import("../src/utopia/runtime");
+    const pkg = load(id), { AppRuntime } = await import("../packages/runtime/runtime");
     for (const f of optionsOf(pkg)) {
       const seg = parsePointer(f.path)!, was = sample(f);
       expect(getAt(initialData(pkg), seg), `${id} ${f.path}: the app starts with a value there`).not.toBeUndefined();
@@ -194,7 +194,7 @@ describe("the page", () => {
     const p = page("tiny");
     await p.press("toggle", { what: "perm", key: "camera", on: false });
     expect(perms.isDenied("tiny", "camera")).toBe(true);
-    const { checkNative } = await import("../src/utopia/perms");
+    const { checkNative } = await import("../packages/runtime/perms");
     expect(checkNative("tiny", "scan")).toMatch(/may not use camera/);
     await p.press("toggle", { what: "grant", on: false });
     expect(library.granted("tiny")).toBe(false);

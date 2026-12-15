@@ -13,7 +13,8 @@ Each car platform fixes which kinds of app may run and what a driver may touch. 
 | Audio | Any audio link in any app's lists | The same | The same (audio entitlement) |
 | Notifications read aloud | Yes, with a spoken reply | Not available (Google doesn't allow messaging apps there) | Tap one to hear it (communication entitlement, no spoken reply yet) |
 | Saved places | Yes, any list with a latitude and longitude | Not yet | No (Apple has no place category for this app) |
-| Today's items and quick actions | Yes | Yes (same screens) | No |
+| Today's items and quick actions | Yes | Yes (same screens) | Yes (Today tab) |
+| Every app, from its own glance | Yes (grid, then pane or list) | Yes (same screens) | Yes (grid, then information) |
 | Games and all your apps | **Parked only**, on Android 15 or newer phones | **Parked only**; a passenger's screen when the car allows | Never |
 
 ## Android Auto
@@ -24,6 +25,7 @@ Utopia shows as:
 - **Messages**: new notes in your inbox are read aloud as messaging notifications. Say a reply and it goes to the assistant, as if you had asked Siri or Gemini. The first time Utopia runs, old notes are marked as seen, not read out.
 - **Saved places**: any list whose rows have a name, a `lat` and a `lon` (or `lng`). Tap one for directions in the car's navigation app. Up to six at a time, which is the car's limit.
 - **Today**: today's items and your pinned apps' quick actions, from the car's own list screens ([Devices](devices.md#android-auto)).
+- **Your apps**: every app gets a car view from its own glance, with no code of its own: its name, its numbers (a ring shows as a percent), what is open, and its screen-free actions. A grid of apps opens a pane (one or two actions) or a list (more). The car's own limits cut the lists, lower while driving; nothing takes typing but **Say**, which the car's host turns off while moving.
 - **Parked**: on Android 15 or newer, the whole app can run on the car's screen while the car is still, and Android Auto closes it when the car moves.
 
 Google lists apps in a car only from Google Play, and reviews them by category. Until it is listed, a phone in Android Auto's developer mode can show Utopia once "unknown sources" is allowed.
@@ -39,6 +41,12 @@ The same app, built for the car's own screen. It opens on **Back seat** ([below]
 ## CarPlay
 
 CarPlay has no games, and needs an Apple entitlement for the kind of app. Utopia builds as an **audio** app (the audio links above, in CarPlay's own Now Playing screen) or a **communication** app (your notifications, read aloud when tapped), as chosen when it is built. Build with `UTOPIA_CARPLAY=audio` or `UTOPIA_CARPLAY=communication` to add the entitlement. Without it the app still builds and runs, and CarPlay shows nothing of Utopia. The iPhone simulator can show CarPlay with the entitlement and without Apple's approval.
+
+### Apps in the car
+
+The same glance view feeds Android Auto's Car App Library templates (`GridTemplate`, `PaneTemplate`, `ListTemplate`, `MessageTemplate`; `modules/utopia-voice`, `CarGlance.kt`) and CarPlay's (`CPTabBarTemplate`, `CPListTemplate`, `CPGridTemplate`, `CPInformationTemplate`, `CPNowPlayingTemplate`; `plugins/car/UtopiaCarPlay.swift`). A tap runs the action in the action engine as the caller `car`, like a watch's. An action that deletes or removes something is never run from a car: the car says **On your phone**, and the phone asks. Words on the car's screens come in the person's language (`car.*` in the shell's strings).
+
+Which templates a CarPlay app may use depends on its entitlement category; the owner confirms each in the CarPlay simulator once Apple grants one.
 
 ## Back seat
 

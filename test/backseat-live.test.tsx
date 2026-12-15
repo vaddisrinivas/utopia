@@ -9,14 +9,14 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: nav }));
 vi.doMock("../src/games/store", async (orig) => ({ ...(await orig<object>()), installedGames: () => games.list, backendFor: () => ({ room: { create: games.create } }) }));
-vi.doMock("../src/utopia/tvRoom", () => ({
+vi.doMock("../packages/device/tvRoom", () => ({
   canHost: () => tv.can, asKey: () => null,
   hostRoom: () => (tv.fail ? Promise.reject(new Error(tv.fail)) : Promise.resolve(tv.room)),
 }));
 
 const { SYSTEM } = await import("../src/shell/sys");
-const { parsePackage } = await import("../src/utopia/package");
-const { AppRuntime } = await import("../src/utopia/runtime");
+const { parsePackage } = await import("../packages/runtime/package");
+const { AppRuntime } = await import("../packages/runtime/runtime");
 
 /** A system app on the registry, run headless: its /$sys is read from its declared providers, its natives run through them. */
 const open = (id: string) => {

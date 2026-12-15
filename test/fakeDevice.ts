@@ -1,4 +1,4 @@
-import { gate, type UtopiaMeta } from "../src/utopia/package";
+import { gate, type UtopiaMeta } from "../packages/runtime/package";
 
 /** A phone stand-in: enforces declared permissions like the real host and returns realistic results. */
 export function fakeDevice(perms: string[] = [], hosts: string[] = [], web: Record<string, unknown> = {}, connectors: unknown[] = []) {

@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Language",
   "description": "Utopia's own words: the device's language or one picked here. A change saves and reloads Utopia.",
   "utopia": {
     "id": "sys-language",
     "capabilities": ["language", "t", "language.install", "language.remove", "settings.set"],
-    "icon": "🌐",
+    "icon": "web",
     "actions": {
       "set": [{"op": "native", "name": "sys.settings.set", "args": {"what": {"@path": "/$event/what"}, "v": {"@path": "/$event/v"}}}],
       "install": [{"op": "native", "name": "sys.language.install", "args": {"json": {"@path": "/draft"}}}],

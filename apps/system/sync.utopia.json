@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Sync",
   "description": "Where your data is: saved on this device, uploaded, waiting or in conflict. What to check when sync stops.",
   "utopia": {
     "id": "sys-sync",
     "capabilities": ["sync", "nav.go", "sync.check", "sync.copy", "sync.now"],
-    "icon": "🔄",
+    "icon": "sync",
     "actions": {
       "now": [{"op": "native", "name": "sys.sync.now", "into": "/msg"}],
       "check": [{"op": "native", "name": "sys.sync.check", "into": "/msg"}],
@@ -40,7 +41,7 @@
           {"id": "copy", "component": "Button", "child": "copyText", "action": {"event": {"name": "copy"}}},
           {"id": "copyText", "component": "Text", "text": "Copy diagnostics"},
           {"id": "msg", "component": "Text", "variant": "caption", "text": {"@path": "/msg"}},
-          {"id": "appsHead", "component": "Text", "markdown": true, "text": "**Your apps**"},
+          {"id": "appsHead", "component": "Text", "variant": "h3", "markdown": true, "text": "**Your apps**"},
           {"id": "apps", "component": "Column", "children": {"componentId": "appRow", "path": "/$sys/sync/apps"}},
           {"id": "appRow", "component": "Column", "children": ["appName", "appSub"]},
           {"id": "appName", "component": "Text", "text": {"@path": "name"}},

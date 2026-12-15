@@ -9,7 +9,7 @@ flowchart TB
   subgraph Shell["Shell: Expo / React Native (src/app, src/shell)"]
     Home[Home, Ask bar, Settings, consent]
   end
-  subgraph Core["Core (src/utopia)"]
+  subgraph Core["Runtime (packages/runtime, sync, device, ai, blocks)"]
     Pkg["package.ts: parse + check() + gate()"]
     RT["runtime.ts: actions, computed, data"]
     Ch["channel + registry: actions callable from outside"]
@@ -48,7 +48,7 @@ flowchart TB
 
 ## How an app file becomes a screen
 
-1. **Parse and check.** `parsePackage` reads the JSON; `check()` (in `@utopia/spec`, re-exported by `src/utopia/package.ts`) rejects a bad file before install: unknown component, bad data path, over a limit, a `theme`. Unknown keys warn but never block.
+1. **Parse and check.** `parsePackage` reads the JSON; `check()` (in `@utopia/spec`, re-exported by `packages/runtime/package.ts`) rejects a bad file before install: unknown component, bad data path, over a limit, a `theme`. Unknown keys warn but never block.
 2. **Consent.** The consent screen lists permissions, hosts and cross-app reads; install gates also verify the ed25519 signature and the pinned publisher ([sign.ts](../guide/publisher-keys.md)).
 3. **Run.** `AppRuntime` (`runtime.ts`) holds the data model and runs actions (`set`, `add`, `inc`, `if`, and more), `computed` values and pure functions.
 4. **Describe.** The A2UI processor (`src/a2ui`, no React) turns messages plus data into a component tree and resolves `@path` bindings.
@@ -61,12 +61,13 @@ flowchart TB
 | --- | --- | --- |
 | Protocol | `src/a2ui/` | Nothing of Utopia or React |
 | Presenters | `src/renderer/` | The protocol, themes, libraries |
-| Core | `src/utopia/` | Protocol, spec, native registry |
+| Core (frozen, ADR 0059) | `src/renderer/`, `src/a2ui/`, `src/app/`, `packages/native/registry.ts` | Renderer, protocol, boot, native registry |
+| Runtime | `packages/runtime/`, `sync/`, `device/`, `ai/`, `blocks/` | App format, runtime, library, sync, assistant |
 | Packages | `packages/*` | Core contracts only (the core does not import tools) |
 | Shell | `src/app/`, `src/shell/` | Everything above |
 | Hosts | `desktop/mac`, `modules/`, `plugins/` | Platform APIs |
 
-The tools are optional: `packages/tools/register.ts` plugs in through one hook (`src/utopia/toolhost.ts`) and one import in `src/app/_layout.tsx`. Leave it out and Utopia has no tools. On phones tools run in a hidden web view, off the UI thread; on the web and Mac they run in place. [Tools as glue](../design/tools-glue.md).
+The tools are optional: `packages/tools/register.ts` plugs in through one hook (`packages/ai/toolhost.ts`) and one import in `src/app/_layout.tsx`. Leave it out and Utopia has no tools. On phones tools run in a hidden web view, off the UI thread; on the web and Mac they run in place. [Tools as glue](../design/tools-glue.md).
 
 ## Data and sync
 
@@ -77,7 +78,7 @@ The tools are optional: `packages/tools/register.ts` plugs in through one hook (
 
 ## Outside callers
 
-One typed list of what apps can do, the [action registry](../design/actions.md) (`src/utopia/registry.ts`), feeds action links, workflows, Siri and Shortcuts, Android app actions and the MCP server. Add an action once and every caller sees it. MCP both ways: [design](../design/mcp.md), [ADR 0011](../decisions/0011-mcp-sdk.md).
+One typed list of what apps can do, the [action registry](../design/actions.md) (`packages/runtime/registry.ts`), feeds action links, workflows, Siri and Shortcuts, Android app actions and the MCP server. Add an action once and every caller sees it. MCP both ways: [design](../design/mcp.md), [ADR 0011](../decisions/0011-mcp-sdk.md).
 
 ## Where to read next
 

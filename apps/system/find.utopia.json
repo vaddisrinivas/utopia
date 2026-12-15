@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Search your apps",
   "description": "The one box: type to open an app, get one, find something inside your apps, ask Utopia or make an app.",
   "utopia": {
     "id": "sys-find",
     "capabilities": ["find", "find.type", "find.pick", "find.first"],
-    "icon": "🔎",
+    "icon": "magnify-scan",
     "actions": {
       "type": [{"op": "native", "name": "sys.find.type", "args": {"q": {"@path": "/q"}}}],
       "first": [{"op": "native", "name": "sys.find.first"}],

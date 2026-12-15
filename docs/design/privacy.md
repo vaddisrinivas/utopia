@@ -10,7 +10,7 @@ Everything shown is read from value-free, on-device logs. Nothing here syncs, ba
 
 ## What it read — reuses the existing use log
 
-Reads were already tracked before N15, in `src/utopia/perms.ts`: `checkNative` logs `{app, perm, at}` (no
+Reads were already tracked before N15, in `packages/runtime/perms.ts`: `checkNative` logs `{app, perm, at}` (no
 arguments, no values; capped at 500) on every allowed native call, and `perms.week(id)` counts them per
 permission over the last week. The view reuses the `Permissions` component (`settings/permissions.tsx`): one
 switch per gated permission, plus "used … this week". **Revoke:** turn a permission off (`perms.allow(id, perm,
@@ -18,7 +18,7 @@ false)`) — the host then refuses those native calls.
 
 ## What it called — a new bounded connector/MCP call log
 
-Added to `src/utopia/connectors.ts`, around the one wrapper every call already passes through, `runAs`
+Added to `packages/runtime/connectors.ts`, around the one wrapper every call already passes through, `runAs`
 (both the app path `runConnector` and the Workflows/watch path reach it; `callConnector` dispatches HTTP vs
 MCP underneath, so one wrapper covers both transports):
 
@@ -38,11 +38,11 @@ API: `connCalls(app?)` reads the log (optionally filtered), `forgetCalls(app?)` 
 
 ## Who it shared with — live shares (and publishes)
 
-Live shares are read with `library.shareOf(id)` (`src/utopia/device.ts` / `shared.ts`): the view shows your
+Live shares are read with `library.shareOf(id)` (`packages/device/device.ts` / `shared.ts`): the view shows your
 role, the relay's host, and how many people are on the space. **Revoke:** `library.leave(id)` — the owner
 closes the space, a member leaves; the data stays on the device. This is the same path the Share sheet uses.
 
-Publishes (N10, `src/utopia/publish.ts`) were **not in this branch's base** (master advanced after the cut),
+Publishes (N10, `packages/sync/publish.ts`) were **not in this branch's base** (master advanced after the cut),
 so the view surfaces shares only. Wiring a per-app "published as …" row with an unpublish control is a small
 follow-up once N10 lands — the layout already has a slot for it next to the share row.
 

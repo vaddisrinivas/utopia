@@ -9,7 +9,7 @@ newer data kept: 2
 
 ## screen home
   Column#root
-    Text#title text="# 🎨 Draw gallery"
+    Text#title text="# Draw gallery"
     Text#note variant="caption" text="Every picture here is data: SVG, Vega-Lite, Skia comm…#7b3c7a7be1
     Text#moving text="✨ Level 3" from={"opacity":0,"translateY":12} animate={"opacity":1,"translateY":0} transition={"duration":400,"type":"timing"}
     Text#h1 text="## Svg"

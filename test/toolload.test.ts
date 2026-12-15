@@ -1,9 +1,9 @@
-// The tool loader's contract (src/utopia/toolload.ts): signed family scripts are fetched on first use, checked, kept for offline, and run; anything else is refused.
+// The tool loader's contract (packages/ai/toolload.ts): signed family scripts are fetched on first use, checked, kept for offline, and run; anything else is refused.
 // The tools themselves are tested on the `tools` branch (test/tools*.test.ts there).
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/curves/utils.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cosign, keygen, sign } from "../src/utopia/sign";
+import { cosign, keygen, sign } from "../packages/sync/sign";
 
 const good = keygen(), other = keygen();
 
@@ -27,7 +27,7 @@ beforeEach(async () => {
   });
 });
 afterEach(() => vi.unstubAllGlobals());
-const load = async () => { const m = await import("../src/utopia/toolload"); m.setToolBase("https://site.test"); return m; };
+const load = async () => { const m = await import("../packages/ai/toolload"); m.setToolBase("https://site.test"); return m; };
 
 describe("tool loader", () => {
   it("fetches a signed family, checks it, and runs the tool", async () => {
@@ -170,7 +170,7 @@ describe("scripts/index-sign.mts", () => {
     fs.writeFileSync(path.join(dir, "b"), other.secret);
     const run = (k: string, ...a: string[]) => execFileSync("npx", ["tsx", "scripts/index-sign.mts", f, ...a], { env: { ...process.env, UTOPIA_KEY: path.join(dir, k) } });
     run("a", "--min-app", "9.0.0", "--deny-tool", "x.hello");
-    const { signers } = await import("../src/utopia/sign");
+    const { signers } = await import("../packages/sync/sign");
     let idx = JSON.parse(fs.readFileSync(f, "utf8"));
     expect(idx).toMatchObject({ minApp: "9.0.0", deny: { tools: ["x.hello"] } });
     expect(signers(idx)).toEqual([good.key]);

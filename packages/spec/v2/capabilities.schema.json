@@ -1,5 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://utopia.dev/spec/v2/capabilities.schema.json",
+  "$id": "capabilities.schema.json",
   "$comment": "TODO(capabilities lane, ADR 0036/0037): what a system app may use from the shell, listed like permissions. Stub: accepts anything."
 }

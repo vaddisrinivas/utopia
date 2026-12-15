@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Lexi Hunt",
  "description": "Hunt the hidden five-letter word in six tries, with an on-screen keyboard and streaks.",
  "utopia": {
   "id": "lexi-hunt",
-  "icon": "🔤",
+  "icon": "format-letter-case",
   "color": "#0f766e",
   "category": "Fun",
   "permissions": {

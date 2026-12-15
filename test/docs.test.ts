@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CONNECTORS } from "../packages/connectors/index";
-import { NATIVE, PERMISSIONS } from "../src/utopia/package";
+import { NATIVE, PERMISSIONS } from "../packages/runtime/package";
 import { HELP } from "../src/shell/docs/help";
 import { docHref, resolveLink, searchDocs } from "../src/shell/docs/links";
 import type { DocPage } from "../src/shell/docs/content.gen";

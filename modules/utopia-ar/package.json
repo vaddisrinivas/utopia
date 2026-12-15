@@ -1,0 +1,1 @@
+{ "name": "utopia-ar", "version": "1.0.0", "private": true, "description": "Augmented reality in the app: ARKit and RealityKit on iPhone and iPad, ARCore through SceneView on Android (packages/native/arNative.ts, ADR 0049)" }

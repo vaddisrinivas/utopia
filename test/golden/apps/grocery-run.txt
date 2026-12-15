@@ -22,7 +22,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🛒 Grocery Run" weight=1
+      Text#title text="# Grocery Run" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share what's left to get"}
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
@@ -43,9 +43,9 @@ newer data kept: 2
               Row#add_row align="center"
                 TextField#in_q label="Add an item" variant="shortText" value="" placeholder="e.g. Milk" weight=1
                 Button#b_mic variant="borderless" action=dictate{} @accessibility={"label":"Say an item"}
-                  Icon#b_mic_i name="mic"
+                  Icon#b_mic_i name="microphone-outline"
                 Button#b_scan variant="borderless" action=scan{} @accessibility={"label":"Scan a barcode"}
-                  Icon#b_scan_i name="qr-code-scanner"
+                  Icon#b_scan_i name="qrcode-scan"
               Text#guess text="Type an item — its aisle fills in for you." variant="caption"
               List#sugg direction="horizontal"
                 rows /view/sugg ×0
@@ -67,8 +67,8 @@ newer data kept: 2
                   Text#r_name text="**Sourdough**"
                   Text#r_meta text="Bakery · Market · Sliced" variant="caption"
                 Button#r_edit variant="borderless" action=edit{"aisle":"Bakery","id":"i3","store":"Market"} @accessibility={"label":"Edit item"}
-                  Icon#r_edit_i name="edit"
-              … 6 more rows #4920d3bcd0
+                  Icon#r_edit_i name="pencil-outline"
+              … 6 more rows #9c5ab188f1
           Text#empty text="" variant="caption"
           Row#got_h align="center"
             Text#got_t text="### In trolley · 3" weight=1
@@ -84,8 +84,8 @@ newer data kept: 2
                   Text#r_name text="**Eggs**"
                   Text#r_meta text="Dairy · Market · Free range, dozen" variant="caption"
                 Button#r_edit variant="borderless" action=edit{"aisle":"Dairy","id":"i5","store":"Market"} @accessibility={"label":"Edit item"}
-                  Icon#r_edit_i name="edit"
-              … 2 more rows #c8cbc47011
+                  Icon#r_edit_i name="pencil-outline"
+              … 2 more rows #2d5d991b3a
           Card#aisle_card
             Plot#aisle_plot variant="bar" title="Left to get, by aisle" data=[{"label":"Produce","value":2},{"label":"Bakery","valu…#6442828562
       tab 1:

@@ -17,7 +17,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🧳 Expense Claims" weight=1
+      Text#title text="# Expense Claims" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share claims"}
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"
@@ -45,7 +45,7 @@ newer data kept: 2
 ## screen add
   Column#root
     Text#title text="## New claim"
-    TextField#in_expense label="Expense" variant="shortText" value="" placeholder="e.g. Client lunch" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d3902a3e21
+    TextField#in_expense label="Expense" variant="shortText" value="" placeholder="e.g. Client lunch" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d3902a3e21 suggest=[{"amount":64,"date":"2026-11-27","expense":"Client lu…#18049a356c suggestKey="expense"
     TextField#in_amount label="Amount ($)" variant="number" value=0
     DateTimeInput#in_date label="Spent on" enableDate=true value=""
     CheckBox#in_reimbursed label="Reimbursed" value=false
@@ -58,7 +58,7 @@ newer data kept: 2
 ## screen edit
   Column#root
     Text#title text="## Edit claim"
-    TextField#in_expense label="Expense" variant="shortText" value="" placeholder="e.g. Client lunch" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d3902a3e21
+    TextField#in_expense label="Expense" variant="shortText" value="" placeholder="e.g. Client lunch" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#d3902a3e21 suggest=[{"amount":64,"date":"2026-11-27","expense":"Client lu…#18049a356c suggestKey="expense"
     TextField#in_amount label="Amount ($)" variant="number" value=0
     DateTimeInput#in_date label="Spent on" enableDate=true value=""
     CheckBox#in_reimbursed label="Reimbursed" value=false

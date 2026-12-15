@@ -1,8 +1,8 @@
 // Secrets (AI key, sync code, WebDAV login): the Keychain / Keystore on phones, moved out of localStorage once; never in a snapshot or the sync folder.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Store } from "../src/utopia/folder";
-import { parsePackage } from "../src/utopia/package";
+import type { Store } from "../packages/sync/folder";
+import { parsePackage } from "../packages/runtime/package";
 
 const kc = vi.hoisted(() => ({ m: new Map<string, string>(), broken: false, drops: false, locked: false, opts: [] as unknown[] }));
 vi.mock("expo-secure-store", () => {
@@ -103,7 +103,7 @@ describe("phones: the Keychain / Keystore", () => {
   });
 
   it("a failed save reaches the banner; a locked phone reads a blank and tries again later", async () => {
-    const s = await launch(), { onSaveFailed } = await import("../src/utopia/storage"), seen: unknown[] = [];
+    const s = await launch(), { onSaveFailed } = await import("../packages/sync/storage"), seen: unknown[] = [];
     onSaveFailed((e) => seen.push(e));
     kc.broken = true;
     s.setSecret("key", "sk-new");
@@ -160,7 +160,7 @@ describe("never in a snapshot or the sync folder", () => {
     else vi.doUnmock("../packages/native/secrets");
     old();
     local.set("utopia:data:notes", JSON.stringify({ pages: [{ id: "1", title: "Hi" }] }));
-    const { library } = await import("../src/utopia/device"), { syncFolder } = await import("./folderRound"), { secret } = await import("../packages/native/secrets");
+    const { library } = await import("../packages/device/device"), { syncFolder } = await import("./folderRound"), { secret } = await import("../packages/native/secrets");
     library.install(notes);
     expect(library.key()).toBe("sk-old-key-123");
     expect(library.syncConfig()).toEqual({ relay: "http://relay.test", code: "old-sync-code" });

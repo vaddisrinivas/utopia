@@ -22,9 +22,9 @@ newer data kept: 2
         Text#h1 text="## ✈️ Lisbon long weekend"
         Countdown#cd label="Wheels up in" to="2027-03-12T08:40"
         Row#h_row
-          Badge#hb1 text="€1094.6 spent" tone="accent" icon="mdi:cash"
-          Badge#hb2 text="€273.65 each" tone="good" icon="mdi:account-group"
-          Badge#hb3 text="3 packed" tone="muted" icon="mdi:bag-suitcase"
+          Badge#hb1 text="€1094.6 spent" tone="accent" icon="cash"
+          Badge#hb2 text="€273.65 each" tone="good" icon="account-group"
+          Badge#hb3 text="3 packed" tone="muted" icon="bag-suitcase"
     Tabs#tabs tabs=["Money","Packing","Place"]
       tab 0:
         Column#t_money

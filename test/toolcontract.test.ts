@@ -1,4 +1,4 @@
-// The contract between this app and the built tools pack on the `tools` branch (the loader: src/utopia/toolload.ts; the pack: packages/tools, built into dist/ there).
+// The contract between this app and the built tools pack on the `tools` branch (the loader: packages/ai/toolload.ts; the pack: packages/tools, built into dist/ there).
 // CI serves that build as public/toolpack; locally the same files come from `git show $TOOLS_REF:dist` (default origin/tools). Without either the test skips, except in CI, where it fails.
 // It checks what a release needs: the index's shape, its signature against the key the app ships with, every script's hash and size, and that the ids the app lists are the ids the pack has.
 import { execFileSync } from "node:child_process";
@@ -8,7 +8,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/curves/utils.js";
 import { describe, expect, it } from "vitest";
 import cat from "../packages/tools/catalog.json";
-import { fingerprint, follows, learn, verify, type Signature } from "../src/utopia/sign";
+import { fingerprint, follows, learn, verify, type Signature } from "../packages/sync/sign";
 
 type Family = { file: string; sha256: string; size: number; ids: string[] };
 type Index = { name: string; publisher: string; at: number; families: Record<string, Family>; signature?: Signature };

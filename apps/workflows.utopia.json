@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Workflows",
  "description": "Connect your apps: when an item lands in a list, changes or goes, at a time you pick, when the battery or network changes, something new shows up in a connected service or a webhook arrives, add it to another list, change it, run an app's action, notify you or read it aloud. Runs on your phone, only between apps you allow.",
  "utopia": {
   "id": "workflows",
-  "icon": "⚡",
+  "icon": "flash",
   "color": "#7c3aed",
   "category": "Tools",
   "permissions": {
@@ -1532,8 +1533,7 @@
        }
       },
       "label": "on",
-      "size": 84,
-      "color": "#ffffff"
+      "size": 84
      },
      {
       "id": "hero_txt",
@@ -1634,8 +1634,8 @@
         "condition": {
          "@path": "enabled"
         },
-        "then": "mdi:lightning-bolt",
-        "else": "mdi:pause-circle-outline"
+        "then": "lightning-bolt",
+        "else": "pause-circle-outline"
        }
       },
       "size": 22
@@ -2186,7 +2186,7 @@
         "else": "accent"
        }
       },
-      "icon": "mdi:import"
+      "icon": "import"
      },
      {
       "id": "then_h",
@@ -2317,7 +2317,7 @@
         "else": "good"
        }
       },
-      "icon": "mdi:export"
+      "icon": "export"
      },
      {
       "id": "map_h",
@@ -2848,7 +2848,7 @@
         "else": "accent"
        }
       },
-      "icon": "mdi:eye-outline"
+      "icon": "eye-outline"
      },
      {
       "id": "watch_row",

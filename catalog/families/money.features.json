@@ -1,0 +1,623 @@
+{
+  "family": "money",
+  "label": "Money, budget and bills",
+  "scope": "Budgets, expenses, bills, invoices' totals, savings, net worth, subscriptions, tax and split costs.",
+  "studied": [
+    "money",
+    "split-bills",
+    "invoice-simple-bills"
+  ],
+  "rivals": [
+    {
+      "name": "YNAB",
+      "note": "zero-based envelopes, age of money, targets"
+    },
+    {
+      "name": "Monarch Money",
+      "note": "net worth, shared household, bank sync"
+    },
+    {
+      "name": "Copilot Money",
+      "note": "auto-categorise, recurring, clean charts"
+    },
+    {
+      "name": "Goodbudget",
+      "note": "envelope budgeting shared across phones"
+    },
+    {
+      "name": "Actual Budget",
+      "note": "local-first envelopes, rules, import"
+    },
+    {
+      "name": "Quicken Simplifi",
+      "note": "spending plan, watchlists"
+    },
+    {
+      "name": "PocketGuard",
+      "note": "in-my-pocket, subscription finder"
+    },
+    {
+      "name": "Splitwise",
+      "note": "group balances and settle up"
+    },
+    {
+      "name": "Rocket Money",
+      "note": "subscriptions, bill negotiation"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Accounts with balances and a running list of transactions",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "function:moneySum"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Budget by category with spent, left and a bar",
+      "status": "have",
+      "uses": [
+        "component:Progress",
+        "function:groupSum",
+        "function:rollover"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Net worth over time",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "function:worthTrend"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Spending by category and by month",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "function:groupSum"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Cash-flow and income against spending",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "function:moneySub"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Bills calendar and what is due next",
+      "status": "have",
+      "uses": [
+        "component:Calendar",
+        "function:nextDate"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Year in review report",
+      "status": "config",
+      "uses": [
+        "component:VegaChart",
+        "function:groupSum"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "fields",
+      "name": "Amounts in exact decimal money, any currency, rounded right",
+      "status": "have",
+      "uses": [
+        "function:moneyAdd",
+        "function:moneyMul",
+        "function:moneyRound",
+        "function:moneyFormat",
+        "function:formatCurrency"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Many currencies with live exchange rates",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "function:moneyMul",
+        "function:moneyFormat"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Split a transaction across categories",
+      "status": "config",
+      "uses": [
+        "function:moneySum",
+        "function:moneySub"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Payee, memo, cleared and reconciled marks",
+      "status": "config",
+      "uses": [
+        "function:payee",
+        "component:CheckBox"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Transfers between accounts",
+      "status": "config",
+      "uses": [
+        "function:moneyAdd",
+        "function:moneySub",
+        "step:append"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Attach a receipt photo",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Receipt text read from a photo",
+      "status": "have",
+      "uses": [
+        "native:ocr"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Receipt line items for splitting",
+      "status": "gap",
+      "uses": [
+        "native:ocr"
+      ],
+      "gap": "vision-ask"
+    },
+    {
+      "n": 17,
+      "area": "organize",
+      "name": "Envelope or zero-based budgeting with rollover",
+      "status": "have",
+      "uses": [
+        "function:rollover",
+        "function:targets"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "organize",
+      "name": "Category targets and savings goals",
+      "status": "have",
+      "uses": [
+        "function:targets",
+        "component:Ring"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "organize",
+      "name": "Age of money",
+      "status": "have",
+      "uses": [
+        "function:ageOfMoney"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "organize",
+      "name": "Auto-categorise by payee rules",
+      "status": "have",
+      "uses": [
+        "function:categorize",
+        "function:payee",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "organize",
+      "name": "Find and skip duplicate transactions",
+      "status": "have",
+      "uses": [
+        "function:dedupe"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "organize",
+      "name": "Drag to reorder or move between groups",
+      "status": "have",
+      "uses": [
+        "step:reorder",
+        "component:List"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "organize",
+      "name": "Select many rows and act on all of them",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "recurrence",
+      "name": "Recurring bills and subscriptions with next date",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:monthly"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "reminders",
+      "name": "Reminders that repeat, replace and cancel",
+      "status": "have",
+      "uses": [
+        "function:notifyRepeat",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "reminders",
+      "name": "Bill due reminders",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "function:notifyRepeat"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "io",
+      "name": "Bank statements: CSV with column map, OFX, QFX, QIF",
+      "status": "have",
+      "uses": [
+        "function:statement",
+        "function:statementColumns",
+        "function:bankPresets",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "io",
+      "name": "Live bank feed through your own aggregator account",
+      "status": "config",
+      "uses": [
+        "native:connector",
+        "trigger:connector",
+        "doc:docs/guide/connectors.md"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "io",
+      "name": "Export to CSV and a yearly report for tax",
+      "status": "have",
+      "uses": [
+        "op:library.export",
+        "native:pdf"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "io",
+      "name": "YNAB and Mint exports",
+      "status": "config",
+      "uses": [
+        "op:import.csv",
+        "function:statementColumns"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "io",
+      "name": "Import and export the formats rivals use",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "sharing",
+      "name": "Household budget with a partner, merged without loss",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "sharing",
+      "name": "Split costs and settle up by simplest payments",
+      "status": "have",
+      "uses": [
+        "function:groupSum",
+        "function:targets",
+        "native:share"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "sharing",
+      "name": "Payment request as a QR (UPI, EPC, payment link)",
+      "status": "config",
+      "uses": [
+        "component:QR",
+        "native:share"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "stats",
+      "name": "Debt payoff plan (snowball, avalanche)",
+      "status": "config",
+      "uses": [
+        "function:moneySum",
+        "function:sort",
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "stats",
+      "name": "Subscriptions total per month and year",
+      "status": "config",
+      "uses": [
+        "function:monthly",
+        "function:moneySum"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "stats",
+      "name": "Goals with a progress ring or bar",
+      "status": "have",
+      "uses": [
+        "component:Ring",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "stats",
+      "name": "Charts of the data over time",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "component:Chart",
+        "component:VegaChart"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "ai",
+      "name": "Ask your data (where did the money go?)",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "privacy",
+      "name": "Lock with Face ID, fingerprint or a code",
+      "status": "have",
+      "uses": [
+        "native:unlock",
+        "op:lock.lockTo"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "history",
+      "name": "Two edits to one item are both kept and merged, never lost",
+      "status": "have",
+      "uses": [
+        "op:conflicts.review",
+        "doc:docs/guide/conflicts.md"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "io",
+      "name": "CSV import and export",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "op:library.export",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "io",
+      "name": "Print or save as PDF",
+      "status": "have",
+      "uses": [
+        "native:print",
+        "native:pdf"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "keyboard",
+      "name": "Arrow-key navigation through lists and tables",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "keyboard",
+      "name": "App shortcuts for new, search and done, with a command palette",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:packages/blocks/hotkeys.ts"
+      ]
+    }
+  ]
+}

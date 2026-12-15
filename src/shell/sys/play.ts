@@ -12,8 +12,8 @@ import { theme } from "../../renderer/theme";
 import { asks, parseEntry } from "../../games/entry";
 import { isPinned, listed, openParams, progressFor, queuePick, togglePin, type Progress } from "../../games/hub";
 import { addGame, agree, backendFor, fromCatalog, gameOf, held, installedGames, relay, removeGame } from "../../games/store";
-import { parseLive } from "../../utopia/live";
-import { asKey, canHost, hostRoom, type Room } from "../../utopia/tvRoom";
+import { parseLive } from "../../../packages/blocks/live";
+import { asKey, canHost, hostRoom, type Room } from "../../../packages/device/tvRoom";
 import { ops, provide, system } from "../capabilities";
 import { readCar } from "../car";
 import { w } from "../strings/localize";
@@ -24,19 +24,24 @@ const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0];
 
 // ---- Games: the hub (every game of every engine) and what is installed here
 let prog = new Map<string, Progress>();
-provide("games", "Every game of every engine with its best score, an unfinished game and its home pin (list), and the games added on this device (mine)", () => ({
-  list: listed().map((g) => {
+/** The value most games share: a row shows only what differs from it (the page says what all of them do), so a catalog of games that all run in 2D, 3D, AR and VR doesn't repeat that on every row. */
+const common = <T>(xs: T[]): T | undefined => [...new Set(xs)].sort((a, b) => xs.filter((x) => x === b).length - xs.filter((x) => x === a).length)[0];
+provide("games", "Every game of every engine with its best score, an unfinished game and its home pin (list), and the games added on this device (mine)", () => {
+  const all = listed(), kinds = common(all.map((g) => g.kinds.join(" · "))), how = common(all.map((g) => g.engine.name)), online = common(all.map((g) => !!g.online));
+  return {
+  list: all.map((g) => {
     const p = prog.get(g.key);
     return {
       key: g.key, name: g.name, tagline: g.tagline ?? "", accent: g.accent ?? theme.color.accent,
-      meta: `${g.kinds.join(" · ")} · ${g.players.min}–${g.players.max} ${w("players")}${g.online ? ` · ${w("online")}` : ""} · ${g.engine.name}`,
+      meta: [g.kinds.join(" · ") !== kinds && g.kinds.join(" · "), `${g.players.min === g.players.max ? g.players.max : `${g.players.min}–${g.players.max}`} ${w("players")}`, !!g.online && !online && w("online"), g.engine.name !== how && g.engine.name].filter(Boolean).join(" · "),
       played: p?.games ? `${w("Played")} ${p.games} · ${w("won")} ${p.wins}${p.best ? ` · ${w("best")} ${p.best}` : ""}` : "",
       resume: p?.unfinished ? [{ key: g.key }] : [], playKind: p?.unfinished ? "default" : "primary",
       pin: isPinned(g.key) ? w("Unpin from home") : w("Pin to home"),
     };
   }),
   mine: installedGames().map((g) => ({ id: g.id, name: String(g.entry.name ?? g.id) })),
-}), { warm: () => progressFor(listed()).then((p) => void (prog = p)) });
+  };
+}, { warm: () => progressFor(listed()).then((p) => void (prog = p)) });
 ops("games", {
   open: ["Open a catalog game in its engine (Continue and Play are the same)", "key:string", async (a) => {
     const g = listed().find((x) => x.key === a.key);

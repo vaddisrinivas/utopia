@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "My Day",
  "description": "Tasks, reminders and your day plan in one place: quick add in plain words, Today, Inbox and Upcoming, repeats, lists, priorities, subtasks, a time-blocking day planner, stats, and sharing with assigned tasks.",
  "utopia": {
   "id": "my-day",
-  "icon": "🌅",
+  "icon": "weather-sunset",
   "color": "#d9480f",
   "category": "Tools",
   "permissions": {
@@ -6592,7 +6593,7 @@
      {
       "id": "gly16",
       "component": "Glyph",
-      "name": "mdi:plus",
+      "name": "plus",
       "color": "onFill",
       "size": 22
      },
@@ -6669,8 +6670,8 @@
         "condition": {
          "@path": "done"
         },
-        "then": "mdi:check-circle",
-        "else": "mdi:circle-outline"
+        "then": "check-circle",
+        "else": "circle-outline"
        }
       },
       "color": {
@@ -6930,8 +6931,8 @@
         "condition": {
          "@path": "focus"
         },
-        "then": "mdi:star",
-        "else": "mdi:star-outline"
+        "then": "star",
+        "else": "star-outline"
        }
       },
       "color": {
@@ -6976,7 +6977,7 @@
      {
       "id": "gly30",
       "component": "Glyph",
-      "name": "mdi:chevron-right",
+      "name": "chevron-right",
       "color": "muted",
       "size": 22
      },
@@ -7156,7 +7157,7 @@
      {
       "id": "gly47",
       "component": "Glyph",
-      "name": "mdi:check-circle",
+      "name": "check-circle",
       "color": "good",
       "size": 22
      },
@@ -8762,7 +8763,7 @@
      {
       "id": "gly8",
       "component": "Glyph",
-      "name": "mdi:plus",
+      "name": "plus",
       "color": "onFill",
       "size": 22
      },
@@ -8839,8 +8840,8 @@
         "condition": {
          "@path": "done"
         },
-        "then": "mdi:check-circle",
-        "else": "mdi:circle-outline"
+        "then": "check-circle",
+        "else": "circle-outline"
        }
       },
       "color": {
@@ -9100,8 +9101,8 @@
         "condition": {
          "@path": "focus"
         },
-        "then": "mdi:star",
-        "else": "mdi:star-outline"
+        "then": "star",
+        "else": "star-outline"
        }
       },
       "color": {
@@ -9146,7 +9147,7 @@
      {
       "id": "gly22",
       "component": "Glyph",
-      "name": "mdi:chevron-right",
+      "name": "chevron-right",
       "color": "muted",
       "size": 22
      },
@@ -9201,8 +9202,8 @@
         "condition": {
          "@path": "done"
         },
-        "then": "mdi:check-circle",
-        "else": "mdi:circle-outline"
+        "then": "check-circle",
+        "else": "circle-outline"
        }
       },
       "color": {
@@ -9462,8 +9463,8 @@
         "condition": {
          "@path": "focus"
         },
-        "then": "mdi:star",
-        "else": "mdi:star-outline"
+        "then": "star",
+        "else": "star-outline"
        }
       },
       "color": {
@@ -9508,7 +9509,7 @@
      {
       "id": "gly41",
       "component": "Glyph",
-      "name": "mdi:chevron-right",
+      "name": "chevron-right",
       "color": "muted",
       "size": 22
      },
@@ -9814,8 +9815,8 @@
         "condition": {
          "@path": "done"
         },
-        "then": "mdi:check-circle",
-        "else": "mdi:circle-outline"
+        "then": "check-circle",
+        "else": "circle-outline"
        }
       },
       "color": {
@@ -10075,8 +10076,8 @@
         "condition": {
          "@path": "focus"
         },
-        "then": "mdi:star",
-        "else": "mdi:star-outline"
+        "then": "star",
+        "else": "star-outline"
        }
       },
       "color": {
@@ -10121,7 +10122,7 @@
      {
       "id": "gly16",
       "component": "Glyph",
-      "name": "mdi:chevron-right",
+      "name": "chevron-right",
       "color": "muted",
       "size": 22
      },
@@ -10254,8 +10255,8 @@
         "condition": {
          "@path": "done"
         },
-        "then": "mdi:check-circle",
-        "else": "mdi:circle-outline"
+        "then": "check-circle",
+        "else": "circle-outline"
        }
       },
       "color": {
@@ -10515,8 +10516,8 @@
         "condition": {
          "@path": "focus"
         },
-        "then": "mdi:star",
-        "else": "mdi:star-outline"
+        "then": "star",
+        "else": "star-outline"
        }
       },
       "color": {
@@ -10561,7 +10562,7 @@
      {
       "id": "gly35",
       "component": "Glyph",
-      "name": "mdi:chevron-right",
+      "name": "chevron-right",
       "color": "muted",
       "size": 22
      },
@@ -10768,7 +10769,7 @@
      {
       "id": "gly8",
       "component": "Glyph",
-      "name": "mdi:chevron-left",
+      "name": "chevron-left",
       "color": "text",
       "size": 22
      },
@@ -10789,7 +10790,7 @@
      {
       "id": "gly10",
       "component": "Glyph",
-      "name": "mdi:chevron-right",
+      "name": "chevron-right",
       "color": "text",
       "size": 22
      },
@@ -11410,8 +11411,8 @@
         "condition": {
          "@path": "done"
         },
-        "then": "mdi:check-circle",
-        "else": "mdi:circle-outline"
+        "then": "check-circle",
+        "else": "circle-outline"
        }
       },
       "color": {
@@ -11671,8 +11672,8 @@
         "condition": {
          "@path": "focus"
         },
-        "then": "mdi:star",
-        "else": "mdi:star-outline"
+        "then": "star",
+        "else": "star-outline"
        }
       },
       "color": {
@@ -11717,7 +11718,7 @@
      {
       "id": "gly33",
       "component": "Glyph",
-      "name": "mdi:chevron-right",
+      "name": "chevron-right",
       "color": "muted",
       "size": 22
      },
@@ -12162,7 +12163,7 @@
      {
       "id": "gly15",
       "component": "Glyph",
-      "name": "mdi:check-circle",
+      "name": "check-circle",
       "color": "good",
       "size": 22
      },
@@ -12693,8 +12694,8 @@
         "condition": {
          "@path": "done"
         },
-        "then": "mdi:check-circle",
-        "else": "mdi:circle-outline"
+        "then": "check-circle",
+        "else": "circle-outline"
        }
       },
       "color": {
@@ -13015,7 +13016,7 @@
      {
       "id": "gly65",
       "component": "Glyph",
-      "name": "mdi:trash-can-outline",
+      "name": "trash-can-outline",
       "color": "muted",
       "size": 22
      },
@@ -13131,7 +13132,7 @@
      {
       "id": "gly2",
       "component": "Glyph",
-      "name": "mdi:trash-can-outline",
+      "name": "trash-can-outline",
       "color": "muted",
       "size": 22
      },

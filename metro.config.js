@@ -4,9 +4,12 @@ const { getDefaultConfig } = require("expo/metro-config");
 const config = getDefaultConfig(__dirname);
 const resolve = config.resolver.resolveRequest;
 const STUB = (process.env.UTOPIA_STUB ?? "").split(",").filter(Boolean); // libraries a profile leaves out (src/profile.ts); each becomes scripts/off.cjs
-const CONDITIONS = { "@anthropic-ai/sdk": ["require", "react-native", "browser"], "jsonpath-plus": ["browser"] };
+// Apple TV (scripts/tv.mts, ADR 0055): libraries with no tvOS build are not linked, so the tvOS bundle gets an inert stand-in (scripts/tv-off.cjs) for each
+const TVOS_OFF = process.env.EXPO_TV === "1" ? require("./scripts/tvos-off.json") : [];
+const CONDITIONS = { "@anthropic-ai/sdk": ["require", "react-native", "browser"], "jsonpath-plus": ["browser"], "bwip-js": ["browser"] }; // bwip-js: its react-native build imports react-zlib-js, which is not installed
 config.resolver.resolveRequest = (ctx, name, platform) => {
   if (STUB.some((s) => name === s || name.startsWith(`${s}/`))) return { type: "sourceFile", filePath: require("path").join(__dirname, "scripts/off.cjs") }; // a custom build leaves this library out
+  if (platform === "ios" && TVOS_OFF.some((s) => name === s || name.startsWith(`${s}/`))) return { type: "sourceFile", filePath: require("path").join(__dirname, "scripts/tv-off.cjs") };
   if (name.startsWith("cyberchef/src/")) return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules", name) }; // tools: single CyberChef ops (packages/tools/cc.ts)
   // tools on web/DOM: tslib 1's UMD wrapper loses its exports there (pdf-lib, tsyringe); tslib 2's ES build has the same helpers.
   if (name === "tslib" && platform === "web") return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules/tslib/tslib.es6.mjs") };

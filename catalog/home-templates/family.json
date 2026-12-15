@@ -1,0 +1,38 @@
+{
+ "id": "family",
+ "name": "Family",
+ "about": "What the house needs, together.",
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Family"
+  },
+  {
+   "type": "widget",
+   "app": "chore-wheel",
+   "widget": "glance",
+   "size": "m"
+  },
+  {
+   "type": "widget",
+   "app": "bin-day",
+   "widget": "glance",
+   "size": "s"
+  },
+  {
+   "type": "widget",
+   "app": "birthday-tracker",
+   "widget": "glance",
+   "size": "m"
+  },
+  {
+   "type": "text",
+   "text": "Notes for the house"
+  },
+  {
+   "type": "links",
+   "items": []
+  }
+ ],
+ "fill": 4
+}

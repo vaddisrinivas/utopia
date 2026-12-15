@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.conflict` |
 | version | **1.1.0** |
-| owner | `src/utopia/crdt.ts` |
+| owner | `packages/sync/crdt.ts` |
 | carried by | table `k` of the sync store; the list in Settings › Sync status |
 | schema | [1.1.0](data.conflict/1.1.0.schema.json) · [latest](data.conflict/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.conflict/1.1.0.schema.json` |
 | goldens | `contracts/goldens/data.conflict/` |

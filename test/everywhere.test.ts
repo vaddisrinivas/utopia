@@ -2,11 +2,11 @@
 // your own Google client JSON (drive.ts). docs/design/everywhere.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Event, Filter } from "nostr-tools";
-import { newCode, seal, space, type Vault } from "../src/utopia/sync";
+import { newCode, seal, space, type Vault } from "../packages/sync/sync";
 import { mergeSnapshots, syncOnce } from "./folderRound";
-import { vaultIn, vaultOut } from "../src/utopia/vault";
-import { nostrIo, type Pool } from "../src/utopia/nostr";
-import { myGoogleClient, parseGoogleClient, setGoogleClient } from "../src/utopia/drive";
+import { vaultIn, vaultOut } from "../packages/sync/vault";
+import { nostrIo, type Pool } from "../packages/sync/nostr";
+import { myGoogleClient, parseGoogleClient, setGoogleClient } from "../packages/sync/drive";
 import { secret, setSecret } from "../packages/native/secrets";
 
 // Secrets follow `device(n)`: a stand-in keeping them in that device's storage (the real web one keeps them in memory or sealed).

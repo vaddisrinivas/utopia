@@ -38,7 +38,7 @@ function browser(files: string[] = [], version = "utopia-v1", store = new Map<st
   const wait = async (type: string) => { let p: Promise<unknown> = Promise.resolve(); handlers[type]({ waitUntil: (x: Promise<unknown>) => (p = x) }); await p; };
   const get = async (url: string, mode = "cors"): Promise<Response | undefined> => {
     let out: Promise<Response> | undefined;
-    handlers.fetch({ request: { url, method: "GET", mode }, respondWith: (p: Promise<Response>) => (out = p) });
+    handlers.fetch({ request: { url, method: "GET", mode }, respondWith: (p: Promise<Response>) => (out = p), waitUntil: () => undefined });
     return out && (await out);
   };
   return { install: () => wait("install"), activate: () => wait("activate"), get, go: (v: boolean) => (online = v), net, fetched, store };
@@ -61,6 +61,22 @@ describe("offline web app", () => {
     b.go(false);
     expect(await (await b.get(`${ORIGIN}/catalog/apps/notes.json`))!.text()).toBe("{}");
     await expect(b.get(`${ORIGIN}/catalog/apps/never.json`)).rejects.toThrow();
+  });
+  it("a return visit gets the page from the device at once; the network's copy is kept for the next one (ADR 0063)", async () => {
+    const b = browser(["a.js"]);
+    await b.install();
+    b.net.set(`${ORIGIN}/settings`, "<html>newer</html>"); // the network now has a different page
+    expect(await (await b.get(`${ORIGIN}/settings`, "navigate"))!.text()).toBe("<html>shell</html>"); // not waiting for it
+    await new Promise((r) => setTimeout(r, 0));
+    b.go(false);
+    expect(await (await b.get(`${ORIGIN}/settings`, "navigate"))!.text()).toBe("<html>newer</html>"); // the refreshed copy, offline
+  });
+  it("hashed files never ask the network again once cached", async () => {
+    const b = browser(["_expo/static/js/entry.js"]);
+    await b.install();
+    b.fetched.length = 0;
+    await (await b.get(`${ORIGIN}/_expo/static/js/entry.js`))!.text();
+    expect(b.fetched).toEqual([]);
   });
   it("a new release replaces the old cache", async () => {
     const store = new Map<string, Map<string, Response>>();

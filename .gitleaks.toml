@@ -11,3 +11,6 @@ paths = [
   '''public/tools/openpgp\.min\.mjs''',          # the OpenPGP library's own "BEGIN PRIVATE KEY" armour strings
   '''test/(crash|log|secrets\.web)\.test\.ts''', # fake secrets these tests prove are redacted
 ]
+# the first-class matrix names each platform's API as `api: "a=VibrationEffect;i=UIImpactFeedbackGenerator;..."`: class names, not keys
+regexTarget = "line"
+regexes = ['''api: "a=[A-Za-z]''']

@@ -1,12 +1,12 @@
 // Workflow triggers (`when`: added, changed, removed, time, battery, network, and kinds added with addWhen) and steps (`then`, `set`, `run`).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
+import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, AppState: { addEventListener: () => ({ remove() {} }) } }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), notes: [] as { title: string; body: string }[], runs: [] as unknown[][], told: [] as string[], flows: new Set<string>(),
   gate: null as null | Promise<void>, power: null as null | { level: number; charging: boolean }, net: { online: true, wifi: true }, heard: [] as (() => void)[] }));
-vi.mock("../src/utopia/device", () => ({
+vi.mock("../packages/device/device", () => ({
   library: {
     get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], ids: () => [...mem.apps.keys()], data: (id: string) => mem.data.get(id), flows: (id: string) => mem.flows.has(id),
     note: (n: { title: string; body: string }) => void mem.notes.push(n), inbox: () => [], onSave: () => () => undefined, onSynced: () => () => undefined,
@@ -25,12 +25,13 @@ vi.mock("../packages/runner/headless", () => ({
   allowed: () => true, onRan: () => () => undefined, told: (id: string) => void mem.told.push(id),
   runHeadless: async (...a: unknown[]) => (mem.runs.push(a), a[1] === "slow" && await mem.gate, a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
 }));
-const { AppRuntime } = await import("../src/utopia/runtime");
+const { AppRuntime } = await import("../packages/runtime/runtime");
 const { resetBudgets } = await import("../packages/runner/guard");
-const { consent } = await import("../packages/runner/execute");
+const { consent } = await import("../packages/runtime/capabilities");
+const by = (kind: "app" | "flow" | "ai" | "link") => ({ kind, id: "x" });
 const { addWhen, checkWhens, flowRuns, runFlows, startFlows, testFlow } = await import("../packages/runner/flows");
 const { backgroundRun } = await import("../packages/runner/background");
-const { library } = await import("../src/utopia/device");
+const { library } = await import("../packages/device/device");
 
 type Row = Record<string, unknown>;
 const app = (id: string, data: Row, actions: Row = {}) => ({ name: id[0].toUpperCase() + id.slice(1), description: "", utopia: { v: 1, id, actions }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "x", dataModel: data, components: [] } }] }) as unknown as UtopiaPackage;
@@ -553,20 +554,20 @@ describe("workflow safety (guard.ts): review, irreversible steps, all-or-nothing
   });
 });
 
-describe("one engine, consent per caller (execute.ts)", () => {
-  it("a tap always runs; the AI and outside callers need a yes for what takes something away", () => {
-    expect(consent("tap", "tasks", "delete_all").ok).toBe(true);
-    expect(consent("ai", "tasks", "delete_all").ok).toBe(false);
-    expect(consent("ai", "tasks", "delete_all", { approved: true }).ok).toBe(true);
-    expect(consent("outside", "tasks", "add_task").ok).toBe(true);
-    expect(consent("outside", "tasks", "clear_done").ok).toBe(false);
+describe("one engine, consent per caller (capabilities.run)", () => {
+  it("an app always runs; the AI and outside callers need a yes for what takes something away", () => {
+    expect(consent(by("app"), "tasks.delete_all").ok).toBe(true);
+    expect(consent(by("ai"), "tasks.delete_all").ok).toBe(false);
+    expect(consent(by("ai"), "tasks.delete_all", { approved: true }).ok).toBe(true);
+    expect(consent(by("link"), "tasks.add_task").ok).toBe(true);
+    expect(consent(by("link"), "tasks.clear_done").ok).toBe(false);
   });
   it("an outside caller runs only what the app declares callable", () => {
-    expect(consent("outside", "tasks", "private_thing", {}, false).ok).toBe(false);
+    expect(consent(by("link"), "tasks.private_thing", {}, false).ok).toBe(false);
   });
   it("a workflow needs its standing approval for steps that can't be undone", () => {
-    expect(consent("workflow", "mailer", "send_email").ok).toBe(false);
-    expect(consent("workflow", "mailer", "send_email", { standing: true }).ok).toBe(true);
-    expect(consent("workflow", "tasks", "add_task").ok).toBe(true);
+    expect(consent(by("flow"), "mailer.send_email").ok).toBe(false);
+    expect(consent(by("flow"), "mailer.send_email", { standing: true }).ok).toBe(true);
+    expect(consent(by("flow"), "tasks.add_task").ok).toBe(true);
   });
 });

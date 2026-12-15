@@ -79,6 +79,13 @@ Every change is checked against these before merge:
 - **The relay is never trusted.** Sync or storage changes answer encryption, authorisation, revocation and recovery together ([ADR 0020](docs/decisions/0020-relay-never-trusted.md)).
 - **Apps stay data-only.** New capabilities are typed, permission-checked and never generated code ([ADR 0021](docs/decisions/0021-apps-stay-data-only.md)).
 
-## License of contributions
+## Contributor License Agreement
 
-By sending a contribution you license it under this repository's [LICENSE](LICENSE) and also allow the copyright holder to include it in commercially licensed versions of Utopia.
+By sending a contribution (code, apps, games, designs, words, docs or anything else) you agree that:
+
+1. You wrote it, or have the right to give it under these terms, and it carries no one else's restrictions.
+2. You grant Srinivas Vaddi a perpetual, worldwide, irrevocable, royalty-free license to use, change, sublicense and license it under any terms, including commercial licenses, and a matching patent license for any patent claims you can license that it reads on.
+3. It is also available to others under this repository's [LICENSE](LICENSE) (PolyForm Noncommercial 1.0.0).
+4. You get no payment and no right to use the Utopia name ([COMMERCIAL.md](COMMERCIAL.md)).
+
+A pull request is your signature.

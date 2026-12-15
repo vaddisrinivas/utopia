@@ -15,7 +15,7 @@ const mount = async (list: Record<string, unknown>, width: number) => {
   win.width = width;
   const { A2uiSurface } = await import("../src/renderer/Surface");
   const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { CATALOG_ID, utopiaCatalogSpec } = await import("../src/utopia/package");
+  const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
   const components = [
     { id: "root", component: "Page", children: ["sec"] },
     { id: "sec", component: "Section", title: "Games", action: { event: { name: "seeAll", context: { id: "games" } } }, children: ["list"] },
@@ -81,7 +81,7 @@ describe("Page and Section", () => {
     win.width = 1440;
     const { A2uiSurface } = await import("../src/renderer/Surface");
     const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { CATALOG_ID, utopiaCatalogSpec } = await import("../src/utopia/package");
+    const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, components: [{ id: "root", component: "Section", title: "Packs", children: ["t"] }, { id: "t", component: "Text", text: "x" }], dataModel: {} } }]);
     render(createElement(A2uiSurface, { processor, surfaceId: "s", catalogs: [utopiaRendererCatalog], onAction: () => undefined }));
@@ -94,7 +94,7 @@ describe("a List with select and keys", () => {
   const picked = async () => {
     const { A2uiSurface } = await import("../src/renderer/Surface");
     const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { CATALOG_ID, utopiaCatalogSpec } = await import("../src/utopia/package");
+    const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
     const components = [
       { id: "root", component: "List", keys: true, select: { "@path": "/chosen" }, children: { componentId: "card", path: "/apps" } },
       { id: "card", component: "Button", child: "name", action: { event: { name: "pick", context: { id: { "@path": "id" } } } } },

@@ -108,7 +108,7 @@ describe("web secrets", () => {
     const warned = vi.fn();
     local.set("utopia:dav", "old-plain");
     const s = await launch();
-    (await import("../src/utopia/storage")).onSaveFailed(warned);
+    (await import("../packages/sync/storage")).onSaveFailed(warned);
     expect(await s.openSecrets()).toBe(false);
     expect(s.takeSecretsUnsealed()).toBe(true);
     expect(s.takeSecretsUnsealed()).toBe(false); // once

@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Kid Bank",
  "description": "A family bank for kids: balances, saving goals with a ring, allowance day for everyone, interest that teaches patience, chore points from Chore Quest, confetti at the goal.",
  "utopia": {
   "id": "kid-bank",
-  "icon": "🐷",
+  "icon": "pig-variant-outline",
   "color": "#22c55e",
   "category": "Family",
   "permissions": {
@@ -940,8 +941,7 @@
        "@path": "/view/kid/goal"
       },
       "label": "saved",
-      "size": 110,
-      "color": "#ffffff"
+      "size": 110
      },
      {
       "id": "hero_txt",
@@ -1242,8 +1242,8 @@
           "b": 0
          }
         },
-        "then": "mdi:piggy-bank",
-        "else": "mdi:shopping"
+        "then": "piggy-bank",
+        "else": "shopping"
        }
       },
       "size": 22

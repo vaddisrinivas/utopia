@@ -87,7 +87,7 @@ The runner reaches a **closed phone** by sending an Expo push. The seam is `pack
 - `pushNative(sender)` — adapts a firing rule's `native("notify" | "speak", …)` into a `send()`.
 - `logSender` — the fallback used until a token exists.
 
-**Where the tokens come from.** On a phone, Settings registers an Expo push token (`registerPush()` in `src/utopia/device.ts`)
+**Where the tokens come from.** On a phone, Settings registers an Expo push token (`registerPush()` in `packages/device/device.ts`)
 and keeps it in the end-to-end-encrypted sync snapshot (`library.push`, localStorage key `utopia:push`). The runner shares the
 sync code, so after a sync its store holds every device's token; `scripts/runner.mts` reads them straight from `utopia:push`.
 The relay never sees a token.
@@ -111,3 +111,18 @@ The store saves by writing a new file and renaming it over the old one; a file i
 ## Pipelines
 
 `packages/runner/pipeline.ts` runs tool steps in order with typed hand-offs (each step names a guard for its input and result), progress, cancel (an `AbortSignal`), run history (last 50) and resume after a restart (`interrupted()`, then `runPipeline(name, steps, input, { resume: id })`). It is a layer workflows call, not a second engine: no triggers or consent here. Steps get a copy of their input; the saved run keeps the original, so cancel or failure loses nothing. An outside send goes through `ctx.once(key, send)`: a done-marker is saved, and `send` receives `<runId>:<key>` to pass on as an idempotency key, so a retry or resume never sends twice (a crash between the send and its marker can repeat one send; the key lets the other end drop it). Tests: `test/pipeline.test.ts`.
+
+## The runner as one of your devices (jobs on "my machine")
+
+The runner joins your device ring like a phone does (`packages/runner/node.ts`; no new keys, no new relay endpoint):
+
+```sh
+UTOPIA_RELAY=https://relay.yourdomain npx tsx scripts/runner.mts pair <your sync code>   # prints "Waiting ... code 123-456"
+# on a phone: Settings > Devices, compare the code, Approve. Then run it again: "Paired".
+UTOPIA_RELAY=https://relay.yourdomain UTOPIA_INTERVAL=120 npx tsx scripts/runner.mts     # now takes jobs
+```
+
+- Its device state (its secret key and the content key once approved) is one entry, `utopia:runner:ring`, in the data file at `UTOPIA_STORE`; it is never printed. The code can also come from `UTOPIA_CODE`. Needs device keys on (Settings > Devices).
+- Each pass it follows the ring, publishes its descriptor (role `node`, surface `headless`, platform from the OS, cores and memory), drains its own mailbox, runs each job through the action engine (caller `job`) and sends a sealed reply. A letter that is not sealed for it, not from a device in the ring, changed, or past its deadline is refused and logged. `/health` shows `jobs`: queued, running and dead letters.
+- A sender picks it with `nodes(state)` (`packages/sync/jobs.ts`, devices whose descriptor has role `node`) and `send(state, mail, id, job)`. Settings > Devices shows "Takes jobs" on those lines.
+- **Mailbox lifetime.** The relay drops a mailbox letter after 15 minutes idle, so a job sent to an offline or slow runner can be lost. The runner only polls every `UTOPIA_INTERVAL` seconds (default 900): set it under 10 minutes (120 is fine) when it takes jobs. A sender that needs the job to happen sends it again with the same `key` (`Job.key`, the idempotency key) on its next sync round; if the first one did arrive, the repeat runs nothing.

@@ -9,7 +9,7 @@
 # `gh release upload <tag> <file>`; a store build needs your Apple team (APPLE_TEAM_ID).
 name: Release
 on:
-  push: { tags: ["v*"] }
+  # manual only: releases are built on the maintainer's Mac (docs/maintainer/release.md); this stays to build one on GitHub when wanted
   workflow_dispatch: { inputs: { tag: { description: "Tag to release, e.g. v1.2.0", required: true } } }
 permissions: {} # every job declares what it needs
 concurrency: { group: release, cancel-in-progress: false }

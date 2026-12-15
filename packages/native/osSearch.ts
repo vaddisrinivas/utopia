@@ -1,8 +1,8 @@
 // The native boundary that offers the search index to the OS: iOS Core Spotlight, Android on-device app search.
-// The payload is built in src/utopia/search.ts (osItems) so it stays pure and unit-testable; this file only hands it
+// The payload is built in packages/runtime/search.ts (osItems) so it stays pure and unit-testable; this file only hands it
 // to a native indexer. None is linked in a worktree (no android/, ios/), so it is a no-op until the phone builds
 // (P17 iOS, P18 Android) register one with registerOSIndexer. That keeps this compile-ready everywhere.
-import type { OSItem } from "../../src/utopia/search";
+import type { OSItem } from "../runtime/search";
 
 export type OSIndexer = { set(items: OSItem[]): void | Promise<void>; clear?(): void | Promise<void> };
 let indexer: OSIndexer | null = null;

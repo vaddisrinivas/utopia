@@ -1,7 +1,7 @@
 // Spreadsheet → proposed app: `npx tsx scripts/sheet-app.mts books.csv "My books"` writes my-books.utopia.json and prints the proposal's fields.
 // Edit the printed spec (or the file) and forge again; the proposal is a starting point, not a final app.
 import { readFileSync, writeFileSync } from "node:fs";
-import { check, lint, type UtopiaPackage } from "../src/utopia/package";
+import { check, lint, type UtopiaPackage } from "../packages/runtime/package";
 import { proposeApp } from "../packages/import/propose";
 import { v1to2 } from "../packages/spec/src/v1to2";
 

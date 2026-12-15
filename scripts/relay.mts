@@ -12,8 +12,8 @@ import { cors } from "hono/cors";
 import { rateLimiter } from "hono-rate-limiter";
 import { Agent, fetch as pinnedFetch } from "undici";
 import { CONNECTORS } from "../packages/connectors";
-import { blockedAddress, fwdRefusal } from "../src/utopia/connector";
-import { type Format, type Published, mime, render, served } from "../src/utopia/feed";
+import { blockedAddress, fwdRefusal } from "../packages/runtime/connector";
+import { type Format, type Published, mime, render, served } from "../packages/sync/feed";
 import { lockOf, sealTo } from "../packages/runner/hookbox";
 
 const port = Number(process.argv[2] ?? 8787), dir = process.env.RELAY_DIR ?? process.argv[3] ?? "relay-data", MAX = 8 << 20;

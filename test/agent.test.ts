@@ -1,18 +1,18 @@
 // The chat assistant's tools: a mock model asks, the tool changes the app, Undo puts it back; removals wait for a tap.
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../src/utopia/package";
+import { parsePackage } from "../packages/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../src/utopia/lock", () => ({ lockedApp: () => null }));
-vi.mock("../src/utopia/bundled", () => ({ catalog: async () => [] }));
+vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
+vi.mock("../packages/device/bundled", () => ({ catalog: async () => [] }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("../packages/native/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../src/utopia/device");
-const { tools } = await import("../src/utopia/agent");
+const { library } = await import("../packages/device/device");
+const { tools } = await import("../packages/ai/agent");
 const opts = { toolCallId: "t", messages: [] } as never;
 
 describe("assistant tools", () => {
@@ -59,9 +59,9 @@ describe("assistant tools", () => {
 });
 
 describe("one-tool assistant (Settings → AI → One tool)", async () => {
-  const { registerTools } = await import("../src/utopia/toolhost");
+  const { registerTools } = await import("../packages/ai/toolhost");
   const { runJs } = await import("../packages/tools/chef-g-p-jsrun");
-  const { leanTools, risky } = await import("../src/utopia/freehand");
+  const { leanTools, risky } = await import("../packages/ai/freehand");
   registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy) => runJs(code, { globals, busy }) });
   type Out = { ok: boolean; text: string; undo?: { app: string; at: number } };
   const run = async (code: string) => (await leanTools().run.execute!({ code }, opts)) as Out;

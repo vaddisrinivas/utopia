@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Healthy Recipes",
  "description": "Easy, nourishing recipes with ingredients you can scale, calories and protein, a week planner, a shopping list and a cook-mode timer.",
  "utopia": {
   "id": "healthy-recipes",
-  "icon": "🍲",
+  "icon": "pot-steam-outline",
   "color": "#ef6c00",
   "category": "Food",
   "permissions": {
@@ -1557,7 +1558,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🍲 Healthy Recipes",
+      "text": "# Healthy Recipes",
       "weight": 1
      },
      {
@@ -1994,7 +1995,7 @@
      {
       "id": "shop_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "shop_list",
@@ -2002,7 +2003,8 @@
       "children": {
        "componentId": "s_row",
        "path": "/shopping"
-      }
+      },
+      "drag": true
      },
      {
       "id": "s_row",
@@ -2050,7 +2052,7 @@
      {
       "id": "gr_h",
       "component": "Text",
-      "text": "### 🛒 Still to get on Grocery Run"
+      "text": "### Still to get on Grocery Run"
      },
      {
       "id": "gr_text",
@@ -2154,7 +2156,7 @@
      {
       "id": "pa_h",
       "component": "Text",
-      "text": "### 🥫 In your pantry"
+      "text": "### In your pantry"
      },
      {
       "id": "pa_text",
@@ -2197,7 +2199,7 @@
      {
       "id": "ai_h",
       "component": "Text",
-      "text": "### ✨ Ideas"
+      "text": "### Ideas"
      },
      {
       "id": "ai_text",
@@ -2394,7 +2396,7 @@
      {
       "id": "serves_less_i",
       "component": "Icon",
-      "name": "remove"
+      "name": "minus"
      },
      {
       "id": "serves_more",
@@ -2413,7 +2415,7 @@
      {
       "id": "serves_more_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "ing_h",
@@ -2608,7 +2610,7 @@
      {
       "id": "pl_h",
       "component": "Text",
-      "text": "### 📅 Plan it"
+      "text": "### Plan it"
      },
      {
       "id": "pl_days",
@@ -2688,7 +2690,7 @@
      {
       "id": "cook_h",
       "component": "Text",
-      "text": "### 👩‍🍳 Cook mode"
+      "text": "### Cook mode"
      },
      {
       "id": "cook_timer",
@@ -3129,7 +3131,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 📖 Cookbook"
+      "text": "## Cookbook"
      },
      {
       "id": "about",

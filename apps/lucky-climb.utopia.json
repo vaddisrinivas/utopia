@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Lucky Climb",
  "description": "Push-your-luck dice for two: keep rolling to climb, bank before a 1 sends you sliding.",
  "utopia": {
   "id": "lucky-climb",
-  "icon": "🎲",
+  "icon": "dice-multiple-outline",
   "color": "#f59e0b",
   "category": "Fun",
   "permissions": {

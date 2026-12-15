@@ -2,7 +2,7 @@
 // The sealed frame (docs/decisions/0026-sealed-web-games.md). On the web this is an ordinary component; on phones and the Mac's WebView it is an Expo DOM component, like the tool host
 // (packages/tools/host.dom.tsx). Either way the game is an <iframe sandbox="allow-scripts"> and its messages reach `call` (the bridge) only from that frame.
 // Delivery: a phone's WebView has no content policy of its own, so the page is a blob. The web app's policy (scripts only from this site) would be inherited by a blob, and block
-// the game, so on the web the frame is `shell`, an empty page of this site (public/game-frame.html) that takes the game's page by postMessage once, and replaces itself with it.
+// the game, so on the web the frame is `shell`, an empty page of this site (public/game-frame.html) that asks for the game's page by postMessage until it has it (a one-shot send at load left it blank when load came early, twice or again), and replaces itself with it.
 // Play together live (ADR 0032): the connections live here, beside the frame, so a game has no network and input goes straight to it. The host bar (code, QR, who asks, who is in) is this
 // page's own, outside the frame: a game can't draw over it or let anyone in.
 import type { DOMProps } from "expo/dom";
@@ -19,7 +19,7 @@ const DARK: Colors = { bg: "#0b0f17", surface: "#141a26", border: "#2a3445", tex
 type Props = { doc: string; allow: string; shell?: string; call: (m: unknown) => Promise<unknown>; relay?: string; name?: string; stun?: string; colors?: Colors; dom?: DOMProps };
 
 export default function Frame({ doc, allow, shell, call, relay = "", name = "", stun = "", colors = DARK }: Props) {
-  const ref = useRef<HTMLIFrameElement>(null), given = useRef(""), old = useRef("");
+  const ref = useRef<HTMLIFrameElement>(null), old = useRef("");
   const [ui, setUi] = useState<LiveUi | null>(null), [pick, setPick] = useState<{ code: string; show: boolean }>(), [qr, setQr] = useState(""), [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const blob = useMemo(() => (shell ? "" : URL.createObjectURL(new Blob([doc], { type: "text/html" }))), [doc, shell]);
   const emit = useCallback((live: Record<string, unknown>) => frame?.contentWindow?.postMessage({ utopia: 1, live }, "*"), [frame]);
@@ -33,19 +33,15 @@ export default function Frame({ doc, allow, shell, call, relay = "", name = "", 
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (!fromFrame(e, ref.current?.contentWindow)) return;
+      if (shell && e.data?.utopiaShell === 1) return void (e.source as Window).postMessage({ utopiaDoc: doc }, "*"); // the shell asks (public/game-frame.html), on every load, until it has the game
       const handle = typeof e.data?.op === "string" && e.data.op.startsWith("live.") ? liveCall : call;
       void handle(e.data).then((r) => r && (e.source as Window).postMessage(r, "*"), () => undefined); // a sandboxed frame has an opaque origin: "*" is the only target, and only that frame is answered
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
-  }, [call, liveCall]);
+  }, [call, liveCall, shell, doc]);
   useEffect(() => { void (ui?.link ? QRCode.toString(ui.link, { type: "svg", margin: 2, errorCorrectionLevel: "L" }) : Promise.resolve("")).then(setQr, () => setQr("")); }, [ui?.link]);
   const joined = ui?.players.length ?? 0, invite = pick && pick.code === ui?.code ? pick.show : joined === 0; // open until someone is in; the bar's button toggles it
-  const give = () => {
-    if (!shell || given.current === doc) return;
-    given.current = doc;
-    ref.current?.contentWindow?.postMessage({ utopiaDoc: doc }, "*");
-  }; // once: closing the shell's document fires load again
   const c = colors, font = "system-ui, sans-serif";
   const btn = (on?: boolean): CSSProperties => ({ font: `600 14px ${font}`, padding: "6px 12px", minHeight: 36, borderRadius: 8, border: `1px solid ${on ? c.accent : c.border}`, background: on ? c.accent : "transparent", color: on ? c.accentText : c.text, cursor: "pointer" });
   return (
@@ -68,7 +64,7 @@ export default function Frame({ doc, allow, shell, call, relay = "", name = "", 
         </div>
       )}
       <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
-        <iframe ref={(el) => { ref.current = el; setFrame(el); }} title="Game" src={shell || blob} sandbox={SANDBOX} allow={allow} onLoad={give} style={{ width: "100%", height: "100%", border: 0, background: "#000", display: "block" }} />
+        <iframe ref={(el) => { ref.current = el; setFrame(el); }} title="Game" src={shell || blob} sandbox={SANDBOX} allow={allow} style={{ width: "100%", height: "100%", border: 0, background: "#000", display: "block" }} />
         {ui && invite && (
           <div style={{ position: "absolute", top: 12, right: 12, width: 248, padding: 12, borderRadius: 12, background: c.surface, color: c.text, border: `1px solid ${c.border}`, font: `14px ${font}`, textAlign: "center", boxSizing: "border-box" }}>
             <div role="img" aria-label={w("QR code to join this game")} style={{ width: 200, height: 200, margin: "0 auto", background: "#fff", borderRadius: 8, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: qr }} />

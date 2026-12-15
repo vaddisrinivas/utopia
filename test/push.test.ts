@@ -6,7 +6,7 @@ const plat = vi.hoisted(() => ({ OS: "ios" as string }));
 const notif = vi.hoisted(() => ({ perm: { granted: true }, asked: { granted: true }, token: "ExponentPushToken[abc]", gotPerm: 0, reqPerm: 0, gotToken: [] as unknown[] }));
 const consts = vi.hoisted(() => ({ projectId: "proj-123" as string | undefined }));
 
-vi.mock("../src/utopia/runtime", () => ({ AppRuntime: class {} }));
+vi.mock("../packages/runtime/runtime", () => ({ AppRuntime: class {} }));
 vi.mock("react-native", () => ({ Platform: plat, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: {}, Alert: {} }));
 vi.mock("expo-constants", () => ({ default: { get expoConfig() { return { extra: { eas: { projectId: consts.projectId } } }; }, easConfig: null } }));
 vi.mock("expo-notifications", () => ({
@@ -37,7 +37,7 @@ vi.mock("react-native-markdown-display", () => ({ MarkdownIt: () => ({}) }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
 
-const { library, registerPush } = await import("../src/utopia/device");
+const { library, registerPush } = await import("../packages/device/device");
 const reg = () => JSON.parse(store.get("utopia:push") ?? "{}") as Record<string, { platform: string; at: number }>;
 
 beforeEach(() => {

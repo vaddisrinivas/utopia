@@ -21,7 +21,7 @@ newer data kept: 2
     tab 0:
       Column#t_journal
         Row#head align="center"
-          Text#title text="# 🙂 Mood Journal" weight=1
+          Text#title text="# Mood Journal" weight=1
           Button#add action=new{} variant="primary"
             Text#add_t text="+ Entry"
         Text#tip text="Pick the mood first, explain later." variant="caption"
@@ -38,7 +38,7 @@ newer data kept: 2
             Text#mq_Low_t text="😞\nLow"
         Card#prompt_card
           Column#pr_col
-            Text#pr_h text="### 💭 Prompt"
+            Text#pr_h text="### Prompt"
             Text#pr_text text="_What made today different from yesterday?_"
             Row#pr_row
               Button#pr_write action=from_prompt{} variant="primary"
@@ -82,19 +82,19 @@ newer data kept: 2
         Heatmap#heat title="Writing days" data=[{"body":"Laughed a lot. Should do this **every month*…#91d7e2dc54 dateKey="date" weeks=12
         Card#ago_card
           Column#ago_col
-            Text#ago_h text="### 🕰 On this day last year"
+            Text#ago_h text="### On this day last year"
             List#ago_list item={"view":"r_col"}
               rows /view/yearAgo ×0
             Text#ago_empty text="Nothing from this day last year yet. Keep writing: it'll be here." variant="caption"
         Card#ai_week
           Column#aw_col
-            Text#aw_h text="### ✨ Your week"
+            Text#aw_h text="### Your week"
             Text#aw_text text="The AI reads your last seven entries and names one pattern."
             Button#aw_btn action=week_ai{}
               Text#aw_btn_t text="Look back"
         Card#remind_card
           Column#rm_col
-            Text#rm_h text="### 🔔 Writing reminder"
+            Text#rm_h text="### Writing reminder"
             DateTimeInput#rm_when label="When" enableDate=true enableTime=true value=""
             Button#rm_btn action=remind{}
               Text#rm_btn_t text="Remind me"
@@ -115,7 +115,7 @@ newer data kept: 2
         Text#b_pdf_t text="📄 PDF"
     Card#v_ai
       Column#ai_col
-        Text#ai_h text="### ✨ Reflect"
+        Text#ai_h text="### Reflect"
         Text#ai_text text="A kind reflection and one question, from the AI."
         Button#ai_btn action=reflect{}
           Text#ai_btn_t text="Reflect"

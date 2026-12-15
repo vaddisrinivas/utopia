@@ -25,7 +25,8 @@ for item in "$@"; do
   tmp=$(mktemp -d)
   if [ -d "$item" ]; then scan_tree "$item" "$item"; rm -rf "$tmp"; continue; fi
   case "$item" in
-    *.apk|*.aab|*.ipa|*.zip) if unzip -q "$item" -d "$tmp"; then scan_tree "$tmp" "$item"; else fail "$item: not a readable zip"; fi
+    # unzip -B: names differing only in case (R8 resources) are kept apart on macOS, not asked about
+    *.apk|*.aab|*.ipa|*.zip) if unzip -qB "$item" -d "$tmp"; then scan_tree "$tmp" "$item"; else fail "$item: not a readable zip"; fi
       if [[ "$item" == *.apk ]]; then
         if A=$(aapt2); then
           if out=$("$A" dump badging "$item"); then echo "$out" | grep -q 'application-debuggable' && fail "$item: the APK is debuggable"

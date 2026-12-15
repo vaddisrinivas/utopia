@@ -1,0 +1,1 @@
+{ "id": "ab12cd34", "name": "Galaxy Watch", "roles": ["controller", "sensor", "companion"], "surfaces": ["glance"], "screen": { "w": 450, "h": 450, "shape": "round", "touch": true }, "input": ["touch", "rotary"], "sensors": ["heart-rate", "motion"], "power": "battery", "via": "phone", "at": 1797200000000 }

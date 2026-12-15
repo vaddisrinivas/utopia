@@ -1,19 +1,20 @@
-// The glance (src/utopia/glance.ts): what the Wear OS app and Android Auto draw of today's items, numbers and quick actions.
+// The glance (packages/device/glance.ts): what the Wear OS app and Android Auto draw of today's items, numbers and quick actions.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mem = vi.hoisted(() => ({ inbox: [] as { app: string; title: string; body?: string; at: number; info?: true }[], pinned: [] as string[], data: new Map<string, Record<string, unknown>>(), apps: [] as { name: string; utopia: { id: string; icon?: string } }[] }));
-vi.mock("../src/utopia/home", () => ({
+vi.mock("../packages/device/home", () => ({
   day: () => "2026-12-10",
   installed: () => mem.apps,
   lists: (p: { utopia: { id: string } }) => Object.entries(mem.data.get(p.utopia.id) ?? {}).filter(([, v]) => Array.isArray(v)),
   widget: (p: { utopia: { id: string } }) => (p.utopia.id === "water" ? { stats: [{ label: "glasses", value: "3", pct: 0.5 }] } : null),
 }));
-vi.mock("../src/utopia/device", () => ({ library: { pinned: () => mem.pinned, inbox: () => mem.inbox } }));
+vi.mock("../packages/device/device", () => ({ library: { pinned: () => mem.pinned, inbox: () => mem.inbox } }));
+vi.mock("../packages/runtime/registry", () => ({ risky: (a: string) => /^(delete|remove|clear)/.test(a) }));
 vi.mock("../src/brand", () => ({ BRAND: { name: "Utopia" } }));
-vi.mock("../src/utopia/voice", () => ({
-  voiceIndex: () => ({ v: 1, apps: mem.apps.filter((p) => p.utopia.id !== "vault").map((p) => ({ id: p.utopia.id, name: p.name, actions: p.utopia.id === "water" ? [{ id: "water_up", name: "Water up", args: [] }, { id: "log", name: "Log", args: ["ml"] }] : [] })) }),
+vi.mock("../packages/device/voice", () => ({
+  voiceIndex: () => ({ v: 1, apps: mem.apps.filter((p) => p.utopia.id !== "vault").map((p) => ({ id: p.utopia.id, name: p.name, actions: p.utopia.id === "water" ? [{ id: "water_up", name: "Water up", args: [] }, { id: "log", name: "Log", args: ["ml"] }, { id: "clear_log", name: "Clear log", args: [] }] : [] })) }),
 }));
-const { glance } = await import("../src/utopia/glance");
+const { glance } = await import("../packages/device/glance");
 
 beforeEach(() => {
   mem.pinned = [];
@@ -40,8 +41,37 @@ describe("glance", () => {
   });
   it("shows the pinned apps' numbers and screen-free actions that need no value", () => {
     mem.pinned = ["water"];
-    expect(glance()).toMatchObject({ items: [{ key: "tasks/2" }, { key: "tasks/1" }], apps: [{ id: "water", name: "Water log", icon: "💧", stats: [{ label: "glasses", value: "3" }], actions: [{ id: "water_up", name: "Water up" }] }] });
+    expect(glance()).toMatchObject({ items: [{ key: "tasks/2" }, { key: "tasks/1" }], apps: [{ id: "water", name: "Water log", icon: "💧", stats: [{ label: "glasses", value: "3" }], actions: [{ id: "water_up", name: "Water up" }, { id: "clear_log", name: "Clear log" }] }] });
     expect(glance().apps[0].stats[0]).not.toHaveProperty("pct");
+  });
+  it("gives every app a glance view from its own data: text, ring, stats, a short list and buttons that run its actions", () => {
+    mem.pinned = ["water", "tasks"];
+    const [water, tasks] = glance().apps;
+    expect(water.view).toEqual([
+      { t: "text", text: "Water log" },
+      { t: "ring", pct: 0.5, label: "glasses" },
+      { t: "stat", label: "glasses", value: "3" },
+      { t: "input", label: "Log", app: "water", action: "log" },
+      { t: "button", label: "Water up", app: "water", action: "water_up" },
+      { t: "button", label: "Clear log", app: "water", action: "clear_log", risky: true }, // a car holds this one for the phone (ADR 0035)
+    ]);
+    expect(tasks.view).toEqual([{ t: "text", text: "Tasks" }, { t: "list", items: ["Old thing", "Buy milk"], keys: ["tasks/2", "tasks/1"] }]);
+  });
+  it("gives a wrist more than reading: a chart of the first number series, the first saved place, and one-value actions as a stepper (numbers) or an input (text)", () => {
+    mem.pinned = ["water", "tasks"];
+    mem.data.set("water", { log: [{ id: 1, ml: 200 }, { id: 2, ml: 250 }, { id: 3, ml: 300 }] });
+    mem.data.set("tasks", { tasks: [], spots: [{ id: 1, name: "Cafe", lat: 12.5, lon: 77 }] });
+    const [water, tasks] = glance().apps;
+    expect(water.view).toContainEqual({ t: "chart", label: "log · ml", points: [200, 250, 300] });
+    expect(water.view).toContainEqual({ t: "stepper", label: "Log", value: 300, step: 1, app: "water", action: "log" });
+    mem.data.set("water", { log: [{ id: 1, note: "a" }] });
+    expect(glance().apps[0].view).toContainEqual({ t: "input", label: "Log", app: "water", action: "log" });
+    expect(tasks.view).toContainEqual({ t: "map", name: "Cafe", lat: 12.5, lon: 77 });
+  });
+  it("names the one number the tile and complication show: the first pinned app's, else what is open today", () => {
+    expect(glance().stat).toEqual({ label: "today", value: "2" });
+    mem.pinned = ["water"];
+    expect(glance().stat).toEqual({ label: "glasses", value: "3", pct: 0.5 });
   });
   it("without pins, shows the apps that have something today", () => {
     expect(glance().apps.map((a) => a.id)).toEqual(["tasks"]);

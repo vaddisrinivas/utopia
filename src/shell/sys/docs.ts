@@ -5,11 +5,11 @@ import app from "../../../apps/system/docs.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { docHref, resolveLink, searchDocs } from "../docs/links";
 import { w } from "../strings/localize";
+import { one } from "./kit";
 
 type Content = typeof import("../docs/content.gen");
 // The pages and screenshots are one chunk of their own, fetched the first time Help opens (and cached with the rest for offline use).
 let content: Content | undefined, failed = false, q = "";
-const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const src = (md: string, images: Content["IMAGES"]) => md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (m, alt, s) => (images[s] ? `![${alt}](${Asset.fromModule(images[s].src).uri})` : m)); // a screenshot comes from the bundle
 
 /** `/docs` and `/docs/<slug>` (guide) or `/docs/reference/<slug>`: Help, rendered from docs/ (bundled, so it works offline and in the Mac app). */

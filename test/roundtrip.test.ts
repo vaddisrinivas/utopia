@@ -5,8 +5,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { canonical, rename } from "../packages/spec/src/refactor";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { parsePack } from "../src/utopia/pack";
-import { isExtensionKey } from "../src/utopia/authoring";
+import { parsePack } from "../packages/device/pack";
+import { isExtensionKey } from "../packages/runtime/authoring";
 
 const jobs = compile(JSON.parse(readFileSync("apps/client-jobs.utopia.json", "utf8")));
 const ext = fc.stringMatching(/^x-[a-z]{1,6}-[a-z]{1,8}$/), dns = fc.stringMatching(/^[a-z]{2,6}\.[a-z]{2,6}\.[a-z]{2,8}$/);

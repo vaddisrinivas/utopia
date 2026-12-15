@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Simple Invoices",
  "description": "Invoices and estimates with items, tax and currencies: send a PDF, remind clients, bill tracked time and expenses.",
  "utopia": {
   "id": "invoice-simple-bills",
-  "icon": "🧾",
+  "icon": "receipt",
   "color": "#0284c7",
   "category": "Money",
   "permissions": {
@@ -6844,7 +6845,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🧾 Simple Invoices",
+      "text": "# Simple Invoices",
       "weight": 1
      },
      {

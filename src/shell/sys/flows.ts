@@ -2,18 +2,17 @@ import { flowRuns, heldFlows, revokeFlow, testFlow, type Flow } from "../../../p
 import { approve, held, reviewLines, standing } from "../../../packages/runner/guard";
 import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
 import { summary } from "../../../packages/runner/trace";
-import { library } from "../../utopia/device";
-import { schedules } from "../../utopia/package";
-import { links } from "../../utopia/perms";
-import { callable, linksOn } from "../../utopia/runlink";
+import { library } from "../../../packages/device/device";
+import { schedules } from "../../../packages/runtime/package";
+import { links } from "../../../packages/runtime/perms";
+import { callable, linksOn } from "../../../packages/runtime/runlink";
 import app from "../../../apps/system/flows.utopia.json";
-import { tile } from "./kit";
+import { one, tile } from "./kit";
 import { ops, provide, system } from "../capabilities";
 
 import { w, nm } from "../strings/localize";
 import { locale } from "../strings";
 const tried: Record<string, string> = {}; // each rule's last dry run, shown under it
-const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const rules = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter((f) => f && typeof f === "object");
 
 /** `/data`: where your data flows (what each app shares, reads from others, and whether workflows and links may use it), your workflow rules with a dry-run Test each, your apps' schedules, and the last runs. */
@@ -26,7 +25,7 @@ provide("flows", "What each app shares and reads, your workflow rules with their
           id, name: nm(a), ...tile(a),
           workflows: library.flows(id) ? w("Workflows can use it") : w("Workflows can't use it"),
           shares: one(u.shares?.length, { text: w("Shares: {keys}", { keys: u.shares?.join(", ") }) }),
-          uses: (u.uses ?? []).map((x) => ({ text: `${w("Reads")} ${x.split("/").map((p, i) => (i ? p : nm(library.get(p), p))).join(" › ")}${off.includes(x) ? ` · ${w("off")}` : ""}` })),
+          uses: one((u.uses ?? []).length, { text: w("Reads from {apps}", { apps: [...new Set((u.uses ?? []).map((x) => x.split("/")[0]))].map((p) => nm(library.get(p), p.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase()))).join(", ") }) + (off.length ? ` · ${w("{n} off", { n: off.length })}` : "") }), // one plain line, the app names (never ids or arrows); each read is switched on the app's own page
           links: one(callable([a]).length, { text: linksOn(id) ? w("Links can run its actions") : w("Links can't run its actions") }),
         };
       }),

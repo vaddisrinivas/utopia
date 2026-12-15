@@ -17,7 +17,7 @@ const mount = async (list: Record<string, unknown>, width = 1200, data: unknown 
   win.width = width;
   const { A2uiSurface } = await import("../src/renderer/Surface");
   const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { CATALOG_ID, utopiaCatalogSpec } = await import("../src/utopia/package");
+  const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
   const components = [{ id: "root", component: "List", children: { path: "/rows" }, item: { title: "name", meta: [{ field: "price", label: "Price" }] }, ...list }];
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
   const errors = processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, components, dataModel: { rows: data } } }]);
@@ -114,7 +114,7 @@ describe("Escape in a list with a selection", () => {
     win.width = 1200;
     const { A2uiSurface } = await import("../src/renderer/Surface");
     const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-    const { CATALOG_ID, utopiaCatalogSpec } = await import("../src/utopia/package");
+    const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
     const components = [{ id: "root", component: "List", children: { componentId: "row", path: "/rows" }, select: { "@path": "/picked" } }, { id: "row", component: "Text", text: { "@path": "name" } }];
     const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
     processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, components, dataModel: { rows: ROWS, picked: ["a"] } } }]);

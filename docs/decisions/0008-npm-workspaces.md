@@ -9,7 +9,7 @@ The repo grew optional, heavy or reusable parts: the built-in tools (1,115, with
 
 ## Decision
 
-Root `package.json` declares `workspaces`: `packages/spec` (`@utopia/spec`: the JSON Schema, format constants, types and the `utopia-check` CLI) and `packages/tools` (`@utopia/tools`: the tools, with the dependencies only they use). Both are private; nothing is published to npm. `src/utopia/package.ts` re-exports the spec so its many importers do not change.
+Root `package.json` declares `workspaces`: `packages/spec` (`@utopia/spec`: the JSON Schema, format constants, types and the `utopia-check` CLI) and `packages/tools` (`@utopia/tools`: the tools, with the dependencies only they use). Both are private; nothing is published to npm. `packages/runtime/package.ts` re-exports the spec so its many importers do not change.
 
 ## Why
 

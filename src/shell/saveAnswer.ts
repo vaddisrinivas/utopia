@@ -1,6 +1,6 @@
-import { library } from "../utopia/device";
-import { drop, dropTargets } from "../utopia/home";
-import { acceptsOf, initialData, type UtopiaPackage } from "../utopia/package";
+import { library } from "../../packages/device/device";
+import { drop, dropTargets } from "../../packages/device/home";
+import { acceptsOf, initialData, type UtopiaPackage } from "../../packages/runtime/package";
 
 /** The idea Create starts from: what was asked and what came back. Kept short enough for a route param. */
 export const ideaOf = (q: string, a: string) => `Make an app for this.\n\nI asked: ${q.trim()}\n\nThe answer: ${a.trim()}`.slice(0, 1500);

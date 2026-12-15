@@ -1,0 +1,1 @@
+{ "v": 1, "iss": "ab12cd34", "aud": "ef56ab78", "att": [ { "with": "session:s-7f3a", "can": "session/view" }, { "with": "cap:notes.add", "can": "cap/call", "nb": { "max": 3 } } ], "exp": 1797204000000, "nnc": "r4nd0m", "prf": [], "sig": "c0ffee" }

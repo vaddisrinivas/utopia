@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://utopia.dev/spec/v2/data.schema.json",
+  "$id": "data.schema.json",
   "title": "Utopia data (v2)",
   "description": "The app's data. `schema` is a JSON Schema (2020-12) of the lists: each list a property that is an array of objects, each field typed by `type` and `format` (text: string; number; bool: boolean; date: string, format date; url: string, format uri; image: string, contentMediaType image/*). Utopia-only hints are x-utopia-* keywords: x-utopia-multiline (longtext), x-utopia-choice (a field of one of a few values; the values are the screen's), x-utopia-id (an identifier, never a number), x-utopia-type (a field type this version does not know). `settings` are the app's own options, each a JSON Schema at a JSON Pointer path in the data (choice: enum or oneOf of const+title).",
   "type": "object",
@@ -26,17 +26,17 @@
         ]
       }
     },
-    "computed": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/computed" },
-    "model": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/model" },
-    "types": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/types" },
-    "shares": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/shares" },
-    "uses": { "$ref": "https://utopia.dev/spec/utopia-v1.schema.json#/$defs/utopia/properties/uses" },
+    "computed": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/computed" },
+    "model": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/model" },
+    "types": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/types" },
+    "shares": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/shares" },
+    "uses": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/uses" },
     "version": { "type": "integer", "minimum": 0, "description": "The shape of the saved data, raised by an update that reshapes it (see migrations)." },
     "migrations": {
       "type": "object",
       "propertyNames": { "pattern": "^[1-9][0-9]*$" },
       "description": "Version -> steps that turn the version before's saved data into this one's; each runs once per device, in order.",
-      "additionalProperties": { "$ref": "https://utopia.dev/spec/v2/actions.schema.json#/$defs/steps" }
+      "additionalProperties": { "$ref": "actions.schema.json#/$defs/steps" }
     }
   },
   "$defs": {

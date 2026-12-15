@@ -4,29 +4,30 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../src/utopia/package";
+import { parsePackage } from "../packages/runtime/package";
 
 vi.mock("expo", () => ({ reloadAppAsync: async () => undefined }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../src/utopia/lock", () => ({ lockedApp: () => null, settingsOpen: () => true, showAll: () => undefined, lockTo: () => undefined }));
-vi.mock("../src/utopia/bundled", () => ({ catalog: async () => [] }));
+vi.mock("../packages/device/lock", () => ({ lockedApp: () => null, settingsOpen: () => true, showAll: () => undefined, lockTo: () => undefined }));
+vi.mock("../packages/device/bundled", () => ({ catalog: async () => [] }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("../packages/native/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../src/utopia/device");
+const { library } = await import("../packages/device/device");
 const { COMMANDS, command } = await import("../src/shell/commands");
-const { tools, pick, asking, assistant, CORE } = await import("../src/utopia/agent");
-const { voice, voiceIndex, SHELL } = await import("../src/utopia/voice");
-const { route, brain, setDeviceReady, DEVICE_CHARS, setCloud } = await import("../src/utopia/brain");
-const { overBudget, MAX_STEPS } = await import("../src/utopia/budget");
-const { deviceModel, parseStep } = await import("../src/utopia/deviceModel");
+const { tools, pick, asking, assistant, CORE } = await import("../packages/ai/agent");
+const { voice, voiceIndex, SHELL } = await import("../packages/device/voice");
+const { route, brain, setDeviceReady, DEVICE_CHARS, setCloud } = await import("../packages/ai/brain");
+const { overBudget, MAX_STEPS } = await import("../packages/runtime/budget");
+const { deviceModel, parseStep } = await import("../packages/ai/deviceModel");
 const opts = { toolCallId: "t", messages: [] } as never;
 library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
 
 // --- coverage: a state-changing call in a shell screen is a command, or says here why a person must do it themselves ---
 const VERB = /^(set|install|remove|reset|clear|forget|lock|unlock|show|stop|start|pair|backup|restore|sign|connect|toggle|move|new|delete|rename|allow|publish|import|grant|revoke|join|sync|pin|keep|save|update|use|run|share|export|apply|enable|disable)/;
 const MANUAL: Record<string, string> = {
+  restoreAll: "putting everything back to a time replaces many apps at once: the person reads the preview at Settings → Backup first, never an assistant call",
   removeMany: "Settings → Apps' bulk remove: each app goes the way the remove-app command already takes it, with one Undo for all",
   resetMany: "Settings → Apps' bulk reset: each app empties the way the clear-data command already does, with one Undo for all",
   settingsOf: "reads the rows installed apps add to Settings; it changes nothing",
@@ -91,7 +92,7 @@ describe("every manual action is a command", () => {
 // --- surfaces: every command is reachable from the assistant, Siri / Shortcuts (its own typed action), Android (AppFunctions, links, launcher
 // shortcuts), the Actions widget and notification buttons, or says in NOT_QUICK why a fixed button can't do it ---
 describe("every command reaches every surface", async () => {
-  const { NOT_QUICK, addQuick, askOf, linkOf, quick, removeQuick, runTapped } = await import("../src/utopia/quick");
+  const { NOT_QUICK, addQuick, askOf, linkOf, quick, removeQuick, runTapped } = await import("../packages/device/quick");
   const { askFor, category } = await import("../packages/native/reminders");
   const { commandsSwift } = (await import("../plugins/voice.js")).default as unknown as { commandsSwift: (c: unknown) => string };
   const manifest = COMMANDS.map((c) => ({ id: c.id, title: c.title, about: c.about, ...(c.destructive && { destructive: true }),
@@ -218,7 +219,7 @@ describe("the brain", () => {
     expect(overBudget([step(200_000)])).toBe(true);
   });
   it("keeps Claude's system prompt and tools cached", () => {
-    const src = readFileSync("src/utopia/agent.ts", "utf8");
+    const src = readFileSync("packages/ai/agent.ts", "utf8");
     expect(src).toMatch(/anthropic: \{ cacheControl: \{ type: "ephemeral" \} \}/);
   });
 });

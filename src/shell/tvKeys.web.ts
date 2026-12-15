@@ -1,8 +1,9 @@
 // A remote on the web (docs/decisions/0034-tv.md): arrows move focus to the nearest control that way, Back goes back, a held Select (or Menu) opens the focused item's menu.
 // Only on a TV (`isTV`), so a desktop's arrows keep scrolling. A phone acting as the remote calls `tvKey` with the same seven keys.
 import { router } from "expo-router";
+import type { ReactNode } from "react";
 import { theme } from "../renderer/theme";
-import { isTV, nearest, type TvKey } from "../utopia/tv";
+import { isTV, nearest, type TvKey } from "../../packages/device/tv";
 
 const CAN = 'a[href],button,input,textarea,select,[tabindex]:not([tabindex="-1"]),[role="button"],[role="link"],[role="tab"],[role="switch"],[role="checkbox"],[role="radio"]';
 const typing = (e: Element | null) => !!e && /^(INPUT|TEXTAREA)$/.test(e.tagName);
@@ -45,12 +46,18 @@ export function tvKey(k: TvKey) {
 const ARROWS: Record<string, "up" | "down" | "left" | "right"> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const BACKS = ["Backspace", "BrowserBack", "GoBack", "XF86Back"]; // Escape is Settings' own (shell/keys.web.ts)
 /** Starts listening (on a TV only); returns a stop function. */
+/** The web has no focus guide: the screen as it is. */
+export const TVRoot = ({ children }: { children: ReactNode }): ReactNode => children;
+
 export function installTV() {
-  if (!isTV()) return () => undefined;
+  const ring = document.createElement("style"); // a ring where the keyboard is, never after a click or a tap (:focus-visible), in the accent
+  ring.textContent = `:focus:not(:focus-visible){outline:none}:focus-visible{outline:${theme.focus.ring}px solid ${theme.color.accent};outline-offset:${theme.focus.offset}px}`;
+  document.head.append(ring);
+  if (!isTV()) return () => ring.remove();
   const root = document.documentElement;
   root.dataset.tv = "1";
   const css = document.createElement("style");
-  css.textContent = `[data-tv] :focus{outline:4px solid ${theme.color.accent};outline-offset:3px;border-radius:${theme.round.md}px}[data-tv] *{scrollbar-width:none}`;
+  css.textContent = `[data-tv] :focus{outline:${theme.focus.ring}px solid ${theme.color.accent};outline-offset:${theme.focus.offset}px;border-radius:${theme.round.md}px;transform:scale(${theme.focus.scale});z-index:2;transition:transform ${theme.motion.fast}ms ${theme.motion.easing}}[data-tv] *{scrollbar-width:none}`; // every focusable: a ring and a lift, from the tokens
   document.head.append(css);
   let held = 0, menu = false;
   const down = (e: KeyboardEvent) => {
@@ -74,5 +81,5 @@ export function installTV() {
     const all = reachable(), f = all.find((e) => e.hasAttribute("data-tv-first")) ?? all.find((e) => !typing(e));
     if (f) put(f);
   }, 400);
-  return () => (window.removeEventListener("keydown", down, true), window.removeEventListener("keyup", up, true), clearInterval(timer), css.remove(), delete root.dataset.tv);
+  return () => (window.removeEventListener("keydown", down, true), window.removeEventListener("keyup", up, true), clearInterval(timer), css.remove(), ring.remove(), delete root.dataset.tv);
 }

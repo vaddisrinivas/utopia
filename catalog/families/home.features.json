@@ -1,0 +1,663 @@
+{
+  "family": "home",
+  "label": "Home, pets and garden",
+  "scope": "Chores, maintenance, repairs, appliances, cars and bikes, plants, pets, garden, moving and household admin.",
+  "studied": [
+    "household-os",
+    "fuel-log",
+    "car-care"
+  ],
+  "rivals": [
+    {
+      "name": "HomeZada",
+      "note": "home inventory, maintenance, projects, docs"
+    },
+    {
+      "name": "Planta",
+      "note": "plant care schedule, light meter, identify"
+    },
+    {
+      "name": "Greg",
+      "note": "plant care and watering plan"
+    },
+    {
+      "name": "Tody",
+      "note": "cleaning schedule by urgency"
+    },
+    {
+      "name": "Sweepy",
+      "note": "chore rotation, points"
+    },
+    {
+      "name": "Fuelly",
+      "note": "fuel economy log"
+    },
+    {
+      "name": "Drivvo",
+      "note": "vehicle costs, service, fuel"
+    },
+    {
+      "name": "11pets",
+      "note": "pet profiles, vaccines, vet"
+    },
+    {
+      "name": "Centriq",
+      "note": "appliance manuals and warranties"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Today: what is due around the house",
+      "status": "config",
+      "uses": [
+        "function:today",
+        "function:filter",
+        "function:sort"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Rooms or zones, each with its tasks",
+      "status": "config",
+      "uses": [
+        "function:groupCount",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Service history of a vehicle or appliance",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Fuel economy and cost over time",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "function:avg"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Plants or pets as cards with photo",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Image",
+        "component:Avatar"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Garden beds on a plan or map",
+      "status": "have",
+      "uses": [
+        "component:Map",
+        "component:Sketch"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Month calendar of care and chores",
+      "status": "have",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Chore board by person",
+      "status": "have",
+      "uses": [
+        "component:Board"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Vehicle: odometer, plate, VIN, insurance",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "function:idCheck"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Fill-up: litres, price, full tank, economy",
+      "status": "config",
+      "uses": [
+        "function:moneyMul",
+        "function:avg",
+        "function:sub"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Service: what, km, cost, next due by date or km",
+      "status": "config",
+      "uses": [
+        "function:moneySum",
+        "function:dateAdd",
+        "function:gt"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Pet: vaccines, weight, vet, medication",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "function:dateAdd"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Plant: species, light, water interval, last watered",
+      "status": "config",
+      "uses": [
+        "function:daysBetween",
+        "function:addDays"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Appliance: model, serial, warranty, manual",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "native:pickFile"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Contractors and who to call",
+      "status": "config",
+      "uses": [
+        "native:call",
+        "native:pickContact",
+        "component:List"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Photos before and after",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "fields",
+      "name": "Warranty and receipt kept with the item",
+      "status": "have",
+      "uses": [
+        "native:pickFile",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "attachments",
+      "name": "Open and mark up a PDF inside the app",
+      "status": "gap",
+      "uses": [
+        "native:pickFile"
+      ],
+      "gap": "doc-viewer"
+    },
+    {
+      "n": 20,
+      "area": "fields",
+      "name": "Identify a plant or a pest from a photo",
+      "status": "gap",
+      "uses": [
+        "native:pickImage"
+      ],
+      "gap": "vision-ask"
+    },
+    {
+      "n": 21,
+      "area": "fields",
+      "name": "Plant care facts from a reference dataset",
+      "status": "gap",
+      "uses": [
+        "native:mediaSearch"
+      ],
+      "gap": "data-packs"
+    },
+    {
+      "n": 22,
+      "area": "fields",
+      "name": "Money in exact decimals",
+      "status": "have",
+      "uses": [
+        "function:moneySum",
+        "function:moneyFormat"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "recurrence",
+      "name": "Repeat by day, week, month or a custom rule, with skip-one",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:skipOne",
+        "function:makeRule",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "recurrence",
+      "name": "Interval from last done (every 10 days after watering)",
+      "status": "config",
+      "uses": [
+        "function:nextDate",
+        "function:daysBetween"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "recurrence",
+      "name": "Due by distance or date, whichever first",
+      "status": "config",
+      "uses": [
+        "function:gt",
+        "function:or",
+        "function:dateAdd"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "reminders",
+      "name": "Reminders that repeat, replace and cancel",
+      "status": "have",
+      "uses": [
+        "function:notifyRepeat",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "reminders",
+      "name": "Service, insurance and warranty reminders",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "function:notifyRepeat"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "reminders",
+      "name": "Remind me when I arrive or leave a place",
+      "status": "have",
+      "uses": [
+        "trigger:place",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "reminders",
+      "name": "Alarm that rings until acknowledged",
+      "status": "gap",
+      "uses": [
+        "native:notify"
+      ],
+      "gap": "persistent-alarm"
+    },
+    {
+      "n": 31,
+      "area": "reminders",
+      "name": "Weather-aware watering and frost alerts",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "native:notify",
+        "trigger:time"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "capture",
+      "name": "Fill-up photo of the pump or odometer read",
+      "status": "have",
+      "uses": [
+        "native:ocr",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "capture",
+      "name": "Scan a QR on an appliance or box",
+      "status": "have",
+      "uses": [
+        "native:scan",
+        "doc:docs/guide/barcodes.md"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "capture",
+      "name": "Write an NFC tag on the plant pot or fuse box",
+      "status": "gap",
+      "uses": [
+        "native:nfc"
+      ],
+      "gap": "nfc-write"
+    },
+    {
+      "n": 35,
+      "area": "capture",
+      "name": "Log a trip's distance in the background",
+      "status": "gap",
+      "uses": [
+        "native:location"
+      ],
+      "gap": "location-track"
+    },
+    {
+      "n": 36,
+      "area": "capture",
+      "name": "Meter and sensor readings over Bluetooth",
+      "status": "have",
+      "uses": [
+        "native:bleScan",
+        "native:bleRead",
+        "permission:bluetooth"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "organize",
+      "name": "Chore rotation, points and rewards",
+      "status": "config",
+      "uses": [
+        "function:sort",
+        "function:groupSum",
+        "component:Ring"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "sharing",
+      "name": "Assign an item to a person in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "sharing",
+      "name": "Comments on an item",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "step:append"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "sharing",
+      "name": "Household shared with who is home, kids included",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "io",
+      "name": "Annual cost and maintenance report as PDF",
+      "status": "have",
+      "uses": [
+        "native:pdf",
+        "native:print"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "io",
+      "name": "Calendar feed of care tasks",
+      "status": "have",
+      "uses": [
+        "function:writeIcs",
+        "native:shareFile",
+        "native:addEvent"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "io",
+      "name": "Import and export the formats rivals use",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "stats",
+      "name": "Cost per km, per month, per room",
+      "status": "have",
+      "uses": [
+        "function:groupSum",
+        "function:div",
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "stats",
+      "name": "Charts of the data over time",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "component:Chart",
+        "component:VegaChart"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "stats",
+      "name": "Goals with a progress ring or bar",
+      "status": "have",
+      "uses": [
+        "component:Ring",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "automation",
+      "name": "Daily or weekly background routines (reset, roll over, remind)",
+      "status": "have",
+      "uses": [
+        "native:background",
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "ai",
+      "name": "Diagnose from a description or photo",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "devices",
+      "name": "On a big screen, TV or in the car",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/devices.md",
+        "doc:docs/guide/cars.md"
+      ]
+    },
+    {
+      "n": 60,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    }
+  ]
+}

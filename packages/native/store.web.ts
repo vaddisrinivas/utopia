@@ -1,7 +1,7 @@
 import { del, get, set } from "idb-keyval";
-import { driveOn, forgetDrive, openDrive } from "../../src/utopia/drive";
-import { drimeOn, forgetDrime, openDrime } from "../../src/utopia/drime";
-import { openDav, type Store } from "../../src/utopia/folder";
+import { driveOn, forgetDrive, openDrive } from "../sync/drive";
+import { drimeOn, forgetDrime, openDrime } from "../sync/drime";
+import { openDav, type Store } from "../sync/folder";
 import { secret, setSecret } from "./secrets";
 
 /** Web: a real folder on this computer (Chrome/Edge) — e.g. inside Google Drive, OneDrive or Dropbox for desktop — WebDAV, Google Drive itself (drive.ts) or Drime (drime.ts). */

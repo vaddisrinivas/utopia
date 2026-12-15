@@ -1,10 +1,11 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Home",
   "description": "Your apps, what is coming up, and the way to search, ask and make.",
   "utopia": {
     "id": "sys-start",
-    "icon": "🏠",
+    "icon": "home-outline",
     "capabilities": [
       "apps",
       "folders",
@@ -184,26 +185,26 @@
           {
             "id": "root",
             "component": "Page",
+            "wide": true,
             "children": [
               "menu",
               "head",
-              "searchBtn",
+              "searchL",
               "cmdTitle",
               "backRow",
               "away",
               "parkedList",
-              "cardsList",
-              "spring",
-              "soonSec",
-              "favsSec",
-              "indexAll",
-              "recentSec",
-              "gridAll",
-              "tail"
+              "pageBlocks",
+              "phoneBody",
+              "wideBody"
             ]
           },
-          {"id": "head", "component": "Column", "children": ["headText", "headBtns"]},
-          {"id": "headText", "component": "Column", "children": ["day", "dayNote", "syncBtn"]},
+          {"id": "pageBlocks", "component": "BlockPage"},
+          {"id": "head", "component": "Column", "children": ["headText", "tvBtnsL"]},
+          {"id": "tvBtnsL", "component": "Column", "children": {"componentId": "headBtns", "path": "/$sys/feed/tvRow"}},
+          {"id": "headText", "component": "Column", "children": ["day", "noteL", "syncL"]},
+          {"id": "noteL", "component": "Column", "children": {"componentId": "dayNote", "path": "/$sys/feed/note"}},
+          {"id": "syncL", "component": "Column", "children": {"componentId": "syncBtn", "path": "/$sys/syncStatus/warn"}},
           {"id": "day", "component": "Text", "text": {"@path": "/$sys/feed/day"}, "variant": "h2"},
           {
             "id": "dayNote",
@@ -244,8 +245,8 @@
               "@call": "if",
               "args": {
                 "condition": {"@call": "gt", "args": {"a": {"@path": "/$sys/feed/news"}, "b": 0}},
-                "then": "notifications-active",
-                "else": "notifications-none"
+                "then": "bell-ring-outline",
+                "else": "bell-outline"
               }
             },
             "size": 22,
@@ -259,7 +260,7 @@
             "variant": "borderless",
             "@accessibility": {"label": "Back seat"}
           },
-          {"id": "carBtnG", "component": "Glyph", "name": "directions-car", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "carBtnG", "component": "Glyph", "name": "car", "size": 22, "@accessibility": {"hidden": true}},
           {
             "id": "setBtn",
             "component": "Button",
@@ -268,7 +269,8 @@
             "variant": "borderless",
             "@accessibility": {"label": "Settings"}
           },
-          {"id": "setBtnG", "component": "Glyph", "name": "settings", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "setBtnG", "component": "Glyph", "name": "cog-outline", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "searchL", "component": "Column", "children": {"componentId": "searchBtn", "path": "/$sys/feed/compact"}},
           {
             "id": "searchBtn",
             "component": "Button",
@@ -277,7 +279,7 @@
             "@accessibility": {"label": "Search your apps, get one, ask Utopia, or make an app"}
           },
           {"id": "searchRow", "component": "Row", "align": "center", "children": ["searchG", "searchT"]},
-          {"id": "searchG", "component": "Glyph", "name": "search", "size": 20, "@accessibility": {"hidden": true}},
+          {"id": "searchG", "component": "Glyph", "name": "magnify", "size": 20, "@accessibility": {"hidden": true}},
           {"id": "searchT", "component": "Text", "text": "Search your apps, get one, ask Utopia, or make an app"},
           {"id": "cmdTitle", "component": "Column", "children": {"componentId": "cmdText", "path": "/command"}},
           {"id": "cmdText", "component": "Text", "text": "What do you want to do?", "variant": "h2"},
@@ -365,7 +367,7 @@
           {
             "id": "gameAv",
             "component": "Avatar",
-            "glyph": "sports-esports",
+            "glyph": "gamepad-variant-outline",
             "color": {"@path": "accent"},
             "size": {"@path": "/$sys/feed/icon"},
             "@accessibility": {"hidden": true}
@@ -448,8 +450,7 @@
             "child": "rowR",
             "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}},
             "variant": "borderless",
-            "hold": {"event": {"name": "hold", "context": {"id": {"@path": "id"}}}},
-            "@accessibility": {"label": {"@path": "name"}}
+            "hold": {"event": {"name": "hold", "context": {"id": {"@path": "id"}}}}
           },
           {"id": "rowR", "component": "Row", "align": "center", "children": ["rowAv", "rowT", "rowAgo"]},
           {
@@ -469,7 +470,7 @@
           {"id": "recentBody", "component": "Section", "title": "Recent", "children": ["recentList"]},
           {"id": "recentList", "component": "Column", "children": {"componentId": "rowBtn", "path": "/$sys/feed/recent"}},
           {"id": "gridAll", "component": "Column", "children": {"componentId": "gridBody", "path": "/grid"}},
-          {"id": "gridBody", "component": "Column", "children": ["gridFolders", "gridApps"]},
+          {"id": "gridBody", "component": "Section", "title": "Apps", "children": ["gridFolders", "gridApps"]},
           {"id": "gridFolders", "component": "List", "direction": "horizontal", "children": {"componentId": "folderTile", "path": "/$sys/folders"}},
           {"id": "gridApps", "component": "List", "direction": "horizontal", "children": {"componentId": "tile", "path": "/loose"}},
           {"id": "tail", "component": "List", "direction": "horizontal", "children": ["gamesBtn", "getBtn"]},
@@ -482,7 +483,7 @@
             "width": 96
           },
           {"id": "gamesCol", "component": "Column", "align": "center", "children": ["gamesAv", "gamesT"]},
-          {"id": "gamesAv", "component": "Avatar", "glyph": "sports-esports", "size": {"@path": "/$sys/feed/icon"}, "@accessibility": {"hidden": true}},
+          {"id": "gamesAv", "component": "Avatar", "glyph": "gamepad-variant-outline", "size": {"@path": "/$sys/feed/icon"}, "@accessibility": {"hidden": true}},
           {"id": "gamesT", "component": "Text", "text": "Games", "variant": "caption"},
           {
             "id": "getBtn",
@@ -493,8 +494,55 @@
             "width": 96
           },
           {"id": "getCol", "component": "Column", "align": "center", "children": ["getAv", "getT"]},
-          {"id": "getAv", "component": "Avatar", "glyph": "add", "size": {"@path": "/$sys/feed/icon"}, "@accessibility": {"hidden": true}},
+          {"id": "getAv", "component": "Avatar", "glyph": "plus", "size": {"@path": "/$sys/feed/icon"}, "@accessibility": {"hidden": true}},
           {"id": "getT", "component": "Text", "text": "Get more", "variant": "caption"},
+          {"id": "phoneBody", "component": "Column", "children": {"componentId": "phoneCol", "path": "/$sys/feed/narrow"}},
+          {"id": "phoneCol", "component": "Column", "children": ["soonSec", "favsSec", "indexAll", "recentSec", "gridAll", "tail"]},
+          {"id": "wideBody", "component": "Column", "children": {"componentId": "wideRow", "path": "/$sys/feed/wideOn"}},
+          {"id": "wideRow", "component": "Column", "children": ["wideCols"]},
+          {"id": "wideCols", "component": "Row", "align": "start", "children": ["wideMain", "wideMid", "wideSide"]},
+          {"id": "wideMain", "component": "Column", "weight": 1, "children": ["wSoonSec", "wRecentSec"]},
+          {"id": "wideMid", "component": "Column", "weight": 1, "children": ["favsSec", "gridAll", "tail"]},
+          {"id": "wideSide", "component": "Column", "weight": 1, "children": ["wStartL", "wSuggestL"]},
+          {"id": "glanceSec", "component": "Section", "title": "Today", "children": ["glanceList"]},
+          {"id": "glanceList", "component": "List", "direction": "horizontal", "children": {"componentId": "glanceBtn", "path": "/$sys/feed/glances"}},
+          {"id": "glanceBtn", "component": "Button", "child": "widgetStat", "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}, "width": 170},
+          {"id": "wSoonSec", "component": "Section", "title": "Coming up", "children": ["wSoonList", "soonNoneL"]},
+          {"id": "wSoonList", "component": "Column", "children": {"componentId": "soonBtn", "path": "/$sys/feed/soonW"}},
+          {"id": "soonNoneL", "component": "Column", "children": {"componentId": "soonNone", "path": "/$sys/feed/soonNone"}},
+          {"id": "soonNone", "component": "Text", "variant": "caption", "text": "Nothing dated in the next few days."},
+          {"id": "wRecentSec", "component": "Section", "title": "Continue where you left off", "children": ["wRecentList", "wRecentNoneL"]},
+          {"id": "wRecentList", "component": "Column", "children": {"componentId": "rowBtn", "path": "/$sys/feed/recent"}},
+          {"id": "wRecentNoneL", "component": "Column", "children": {"componentId": "wRecentNone", "path": "/$sys/feed/recentNone"}},
+          {"id": "wRecentNone", "component": "Text", "variant": "caption", "text": "Apps you open show up here."},
+          {"id": "wStartL", "component": "Column", "children": {"componentId": "wStart", "path": "/$sys/feed/fresh"}},
+          {"id": "wStart", "component": "Section", "title": "Get started", "children": ["wsAsk", "wsMake", "wsGet", "wsImport"]},
+          {"id": "wsAsk", "component": "Button", "variant": "borderless", "child": "wsAskR", "action": {"event": {"name": "nav", "context": {"to": "/chat"}}}},
+          {"id": "wsAskR", "component": "Row", "align": "center", "children": ["wsAskG", "wsAskT"]},
+          {"id": "wsAskG", "component": "Glyph", "name": "creation-outline", "size": 22, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "wsAskT", "component": "Text", "text": "Ask Utopia anything"},
+          {"id": "wsMake", "component": "Button", "variant": "borderless", "child": "wsMakeR", "action": {"event": {"name": "nav", "context": {"to": "/create"}}}},
+          {"id": "wsMakeR", "component": "Row", "align": "center", "children": ["wsMakeG", "wsMakeT"]},
+          {"id": "wsMakeG", "component": "Glyph", "name": "plus-circle-outline", "size": 22, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "wsMakeT", "component": "Text", "text": "Make an app"},
+          {"id": "wsGet", "component": "Button", "variant": "borderless", "child": "wsGetR", "action": {"event": {"name": "nav", "context": {"to": "/discover"}}}},
+          {"id": "wsGetR", "component": "Row", "align": "center", "children": ["wsGetG", "wsGetT"]},
+          {"id": "wsGetG", "component": "Glyph", "name": "apps", "size": 22, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "wsGetT", "component": "Text", "text": "Get more apps"},
+          {"id": "wsImport", "component": "Button", "variant": "borderless", "child": "wsImportR", "action": {"event": {"name": "nav", "context": {"to": "/settings/import"}}}},
+          {"id": "wsImportR", "component": "Row", "align": "center", "children": ["wsImportG", "wsImportT"]},
+          {"id": "wsImportG", "component": "Glyph", "name": "file-download", "size": 22, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "wsImportT", "component": "Text", "text": "Bring your data in"},
+          {"id": "wSuggestL", "component": "Column", "children": {"componentId": "wSuggestSec", "path": "/$sys/feed/suggestOn"}},
+          {"id": "wSuggestSec", "component": "Section", "title": "Suggested apps", "children": ["wSuggestList"]},
+          {"id": "wSuggestList", "component": "Column", "children": {"componentId": "sugBtn", "path": "/$sys/feed/suggest"}},
+          {"id": "sugBtn", "component": "Button", "variant": "borderless", "child": "sugR", "action": {"event": {"name": "nav", "context": {"to": "/discover"}}}},
+          {"id": "sugR", "component": "Row", "align": "center", "children": ["sugAv", "sugCol", "sugGet"]},
+          {"id": "sugAv", "component": "Avatar", "icon": {"@path": "icon"}, "glyph": {"@path": "glyph"}, "color": {"@path": "color"}, "url": {"@path": "url"}, "name": {"@path": "name"}, "size": 36, "@accessibility": {"hidden": true}},
+          {"id": "sugCol", "component": "Column", "weight": 1, "children": ["sugName", "sugLine"]},
+          {"id": "sugName", "component": "Text", "text": {"@path": "name"}},
+          {"id": "sugLine", "component": "Text", "variant": "caption", "maxLines": 1, "text": {"@path": "line"}},
+          {"id": "sugGet", "component": "Text", "variant": "caption", "text": "Get"},
           {"id": "menu", "component": "Modal", "open": {"@path": "/menu/on"}, "onClose": {"event": {"name": "close"}}, "content": "menuBody"},
           {"id": "menuBody", "component": "Column", "children": ["appMenu", "moveMenu", "folderMenu"]},
           {"id": "appMenu", "component": "Column", "children": {"componentId": "appBody", "path": "/menuApp"}},

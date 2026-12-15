@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The app's own window. Everything the page asks for goes through the one `bridge` command (src/lib.rs), which refuses any other window.",
+  "windows": ["main"],
+  "permissions": ["core:default", "core:window:allow-set-focus", "core:window:allow-show", "notification:default", "dialog:default", "clipboard-manager:allow-read-text", "clipboard-manager:allow-write-text", "opener:default", "os:default"]
+}

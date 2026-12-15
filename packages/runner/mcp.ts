@@ -1,5 +1,5 @@
 // Utopia as an MCP server (docs/design/mcp.md): it offers this device's apps, their data, and their registered actions
-// (src/utopia/registry.ts `actions()`) to an outside agent — e.g. Claude. Thin and data-only: it maps the registry to MCP tools and
+// (packages/runtime/registry.ts `actions()`) to an outside agent — e.g. Claude. Thin and data-only: it maps the registry to MCP tools and
 // runs an action only through the same path a link uses. This file is the tool list and the calls (the assistant in the app uses
 // them directly, on phones too); the wire protocol is the official SDK, mounted over node:http in ./mcpHttp.ts.
 // The always-on runner (packages/runner/README.md) hosts it on the Pi, reachable through your relay or over Tailscale. No keys live
@@ -7,7 +7,7 @@
 //
 // Consent, like a connector: nothing is offered until the owner opts an app in (`allowed`), and every request must carry the
 // bearer token the owner set (`token`). With no token the server answers nothing — off by default, same as a fresh connector.
-import type { Action, ArgType } from "../../src/utopia/registry"; // types only; registry.ts is read-only
+import type { Action, ArgType } from "../runtime/registry"; // types only; registry.ts is read-only
 
 /** What the MCP server needs. The runner wires these to the live registry, headless library, and run path; tests pass fakes. */
 export type McpDeps = {
@@ -15,10 +15,8 @@ export type McpDeps = {
   apps: () => { id: string; name: string; icon?: string }[];
   /** The registered actions (registry.actions), all apps or one. */
   actions: (app?: string) => Action[];
-  /** A caller's input shaped into an `$event`, or null when the action isn't callable here (registry.validate). */
-  validate: (app: string, action: string, input: Record<string, unknown>) => Record<string, unknown> | null;
-  /** Run an action and return its result (headless.runHeadless). */
-  run: (app: string, action: string, event: Record<string, unknown>) => Promise<{ ok: boolean; text: string }>;
+  /** Run an action with the caller's raw input and return its result (capabilities.run: shapes the input, checks consent, runs headless). */
+  run: (app: string, action: string, input: Record<string, unknown>) => Promise<{ ok: boolean; text: string }>;
   /** Read one app's data (its lists), for `read_app`. Omit to not offer that tool. */
   read?: (app: string) => unknown;
   /** Put an event on the data channel (channel.ts `inbound("mcp", …)`): only into an allowed app's event topic, never over its lists. Omit to not offer that tool. */
@@ -37,7 +35,7 @@ export type McpTool = { name: string; description: string; inputSchema: Record<s
 export type McpContent = { content: { type: "text"; text: string }[]; isError?: boolean };
 
 /** A registry arg type → a JSON Schema type (best effort; most land as strings). */
-const JSON_TYPE: Record<ArgType, string> = { text: "string", longtext: "string", number: "number", choice: "string", bool: "boolean", date: "string", image: "string", url: "string", id: "string" };
+export const JSON_TYPE: Record<ArgType, string> = { text: "string", longtext: "string", number: "number", choice: "string", bool: "boolean", date: "string", image: "string", url: "string", id: "string" };
 const text = (s: string): McpContent => ({ content: [{ type: "text", text: s }] });
 const toolError = (s: string): McpContent => ({ content: [{ type: "text", text: s }], isError: true });
 
@@ -77,9 +75,7 @@ export function makeMcpServer(deps: McpDeps) {
     if (dot < 1) return toolError(`No tool ${name}.`);
     const app = name.slice(0, dot), action = name.slice(dot + 1);
     if (!deps.allowed(app)) return toolError(`${app} isn't shared over MCP.`);
-    const event = deps.validate(app, action, args);
-    if (!event) return toolError(`${app} has no action ${action} that can run here.`);
-    const ran = await deps.run(app, action, event);
+    const ran = await deps.run(app, action, args);
     return ran.ok ? text(ran.text || "Done.") : toolError(ran.text || "That action failed.");
   };
 

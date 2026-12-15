@@ -3,9 +3,9 @@ import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo";
 import * as Clipboard from "expo-clipboard";
 import { Btn, Field, Muted, Row, Section } from "../../renderer/ui";
-import { actions } from "../../utopia/registry";
-import { addQuick, linkOf, onQuick, quick, quickable, removeQuick, runQuick, type Quick } from "../../utopia/quick";
-import { SHELL, type VoiceAsk } from "../../utopia/voice";
+import { actions } from "../../../packages/runtime/registry";
+import { addQuick, linkOf, onQuick, quick, quickable, removeQuick, runQuick, type Quick } from "../../../packages/device/quick";
+import { SHELL, type VoiceAsk } from "../../../packages/device/voice";
 import { COMMANDS } from "../commands";
 import type { SectionProps } from ".";
 
@@ -18,7 +18,7 @@ const pickable = (): Pickable[] => [
   ...actions().map((a) => ({ title: `${a.name} · ${a.appName}`, sub: a.args.map((x) => x.name).join(", "), ask: { do: "run" as const, app: a.app, action: a.action }, params: a.args.slice(0, 1).map((x) => [x.name, { about: x.name, optional: true as const }] as Pickable["params"][number]) })),
 ];
 
-/** Quick actions (src/utopia/quick.ts): the Actions widget's buttons, Android's launcher shortcuts and links that run like a tap. */
+/** Quick actions (packages/device/quick.ts): the Actions widget's buttons, Android's launcher shortcuts and links that run like a tap. */
 export function QuickActions({ say }: SectionProps) {
   const [list, setList] = useState(quick), [q, setQ] = useState(""), [chosen, setChosen] = useState<Pickable | null>(null), [vals, setVals] = useState<Record<string, string>>({});
   useEffect(() => onQuick(() => setList(quick())), []);
@@ -39,7 +39,7 @@ export function QuickActions({ say }: SectionProps) {
         <Row key={x.key} title={x.label} sub={Object.entries(x.ask.args ?? {}).map(([k, v]) => `${k}: ${v}`).join(", ") || x.ask.text} onPress={() => void run(x)}
           right={<>
             <Btn small kind="ghost" icon="link" a11y={`Copy ${x.label}'s link`} onPress={() => void Clipboard.setStringAsync(linkOf(x)).then(() => say(w("Link copied: it runs this on this device only")))} />
-            {pin ? <Btn small kind="ghost" icon="add-to-home-screen" a11y={`${x.label} on the home screen`} onPress={() => void pin(x.key, x.label, linkOf(x))} /> : null}
+            {pin ? <Btn small kind="ghost" icon="cellphone-arrow-down" a11y={`${x.label} on the home screen`} onPress={() => void pin(x.key, x.label, linkOf(x))} /> : null}
             <Btn small kind="ghost" icon="close" a11y={`Remove ${x.label}`} onPress={() => removeQuick(x.key)} />
           </>} />
       ))}

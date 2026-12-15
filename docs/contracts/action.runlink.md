@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `action.runlink` |
 | version | **1.0.0** |
-| owner | `src/utopia/runlink.ts` |
+| owner | `packages/runtime/runlink.ts` |
 | carried by | <scheme>://run/<app>/<action>?<event> (scheme from brand.json); shortcuts, widgets, NFC, QR |
 | schema | [1.0.0](action.runlink/1.0.0.schema.json) · [latest](action.runlink/latest.schema.json) · `https://apps.thetechcruise.com/contracts/action.runlink/1.0.0.schema.json` |
 | goldens | `contracts/goldens/action.runlink/` |

@@ -3,7 +3,7 @@ import WatchConnectivity
 
 /// The iPhone end of the Apple Watch companion (src/shell/watch.ts; docs/decisions/0033-watch-companions.md). It carries text and parses
 /// none of it: what the watch sends (`{"json": ...}`, live messages only, since stale input is worthless) goes to JS as a "message" event,
-/// and what JS sends goes to the watch as application context, so the watch always has the latest session and layout. An iPad, or an
+/// and what JS sends goes to the watch as application context, so the watch always has the latest session, layout and glance. An iPad, or an
 /// iPhone with no paired watch, never activates the link and nothing happens.
 public class UtopiaWatchModule: Module {
   private let link = Link()
@@ -27,7 +27,7 @@ final class Link: NSObject, WCSessionDelegate {
     WCSession.default.activate()
   }
 
-  /// One entry per message type (`session`, `layout`), so the last of each is what a watch that wakes up later reads.
+  /// One entry per message type (`session`, `layout`, `glance`, `done`), so the last of each is what a watch that wakes up later reads.
   func send(_ json: String) {
     guard WCSession.isSupported(), WCSession.default.activationState == .activated, WCSession.default.isWatchAppInstalled,
           let t = (try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])?["t"] as? String else { return }
@@ -38,6 +38,10 @@ final class Link: NSObject, WCSessionDelegate {
 
   func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
     if let json = message["json"] as? String { DispatchQueue.main.async { self.onMessage?(json) } }
+  }
+  /// What the watch asked while the phone was away (`transferUserInfo` queues it until now: an offline watch's button taps and dictation).
+  func session(_ session: WCSession, didReceiveUserInfo info: [String: Any] = [:]) {
+    if let json = info["json"] as? String { DispatchQueue.main.async { self.onMessage?(json) } }
   }
   func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {}
   func sessionDidBecomeInactive(_ session: WCSession) {}

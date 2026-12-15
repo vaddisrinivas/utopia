@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Games",
   "description": "Every game in one place. Board games run in 2D, 3D and AR, alone, with friends on one screen, or in an online room.",
   "utopia": {
     "id": "sys-games",
     "capabilities": ["games", "games.open", "games.pin"],
-    "icon": "🎮",
+    "icon": "gamepad-variant-outline",
     "data": {
       "computed": {
         "/shown": {"@call": "filter", "args": {"list": {"@path": "/$sys/games/list"}, "search": {"@path": "/q"}}},
@@ -47,7 +48,7 @@
           {"id": "onText", "component": "Text", "text": "Online"},
           {"id": "none", "component": "Column", "children": {"componentId": "noneBox", "path": "/none"}},
           {"id": "noneBox", "component": "Column", "align": "center", "children": ["noneIcon", "noneTitle", "noneNote"]},
-          {"id": "noneIcon", "component": "Glyph", "name": "sports-esports", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "noneIcon", "component": "Glyph", "name": "gamepad-variant-outline", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "noneTitle", "component": "Text", "text": "No games match"},
           {"id": "noneNote", "component": "Text", "variant": "caption", "text": "Try fewer filters."},
           {

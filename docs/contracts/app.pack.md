@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `app.pack` |
 | version | **1.0.0** |
-| owner | `src/utopia/pack.ts` |
+| owner | `packages/device/pack.ts` |
 | carried by | packs/*.pack.json |
 | schema | [1.0.0](app.pack/1.0.0.schema.json) · [latest](app.pack/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.pack/1.0.0.schema.json` |
 | goldens | `contracts/goldens/app.pack/` |

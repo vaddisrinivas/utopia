@@ -1,4 +1,5 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Fitness",
  "description": "Strength, HIIT, running, steps and yoga in one place: guided workouts with rest and interval timers, programs, personal records, pace and distance, daily steps, flows, streaks and weekly charts.",
@@ -12,7 +13,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 💪 Fitness",
+      "text": "# Fitness",
       "weight": 1
      },
      {
@@ -70,8 +71,7 @@
        "@path": "/settings/activeMinutes"
       },
       "label": "min",
-      "size": 104,
-      "color": "#ffffff"
+      "size": 104
      },
      {
       "id": "hero_k",
@@ -587,7 +587,7 @@
      {
       "id": "pr_h",
       "component": "Text",
-      "text": "### 🎮 Pulse Run"
+      "text": "### Pulse Run"
      },
      {
       "id": "pr_s",
@@ -627,7 +627,7 @@
      {
       "id": "hr_h",
       "component": "Text",
-      "text": "### ❤️ Heart rate"
+      "text": "### Heart rate"
      },
      {
       "id": "hr_plot",
@@ -697,7 +697,7 @@
      {
       "id": "co_h",
       "component": "Text",
-      "text": "### 🤖 Coach"
+      "text": "### Coach"
      },
      {
       "id": "co_b_t",
@@ -6043,7 +6043,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🏋️ Lift Log",
+      "text": "# Lift Log",
       "weight": 1
      },
      {
@@ -6109,8 +6109,7 @@
        "@path": "/settings/liftDays"
       },
       "label": "trained",
-      "size": 104,
-      "color": "#ffffff"
+      "size": 104
      },
      {
       "id": "hero_col",
@@ -6633,7 +6632,7 @@
      {
       "id": "coach_h",
       "component": "Text",
-      "text": "### 🤖 Coach"
+      "text": "### Coach"
      },
      {
       "id": "coach_b_t",
@@ -7599,7 +7598,7 @@
      {
       "id": "b_back_i",
       "component": "Icon",
-      "name": "arrow-back"
+      "name": "arrow-left"
      },
      {
       "id": "b_back",
@@ -9632,7 +9631,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# ⚡ HIIT Circuits",
+      "text": "# HIIT Circuits",
       "weight": 1
      },
      {
@@ -9698,8 +9697,7 @@
        "@path": "/settings/hiitMinutes"
       },
       "label": "min / week",
-      "size": 104,
-      "color": "#ffffff"
+      "size": 104
      },
      {
       "id": "hero_col",
@@ -10767,7 +10765,7 @@
      {
       "id": "ex_btn_t",
       "component": "Text",
-      "text": "📈 Progress for one weighted move"
+      "text": "Progress for one weighted move"
      },
      {
       "id": "ex_btn",
@@ -11126,7 +11124,7 @@
      {
       "id": "b_back_i",
       "component": "Icon",
-      "name": "arrow-back"
+      "name": "arrow-left"
      },
      {
       "id": "b_back",
@@ -13202,7 +13200,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# ⏲️ Pace Log",
+      "text": "# Pace Log",
       "weight": 1
      },
      {
@@ -13268,8 +13266,7 @@
        "@path": "/settings/runWeekKm"
       },
       "label": "of goal",
-      "size": 104,
-      "color": "#ffffff"
+      "size": 104
      },
      {
       "id": "hero_col",
@@ -14154,7 +14151,7 @@
      {
       "id": "r_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "r_share",
@@ -14528,8 +14525,7 @@
        "@path": "/settings/runMonthKm"
       },
       "label": "of goal",
-      "size": 96,
-      "color": "#ffffff"
+      "size": 96
      },
      {
       "id": "chal_col",
@@ -14922,7 +14918,7 @@
      {
       "id": "b_back_i",
       "component": "Icon",
-      "name": "arrow-back"
+      "name": "arrow-left"
      },
      {
       "id": "b_back",
@@ -15966,7 +15962,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 👟 Steps",
+      "text": "# Steps",
       "weight": 1
      },
      {
@@ -16007,7 +16003,7 @@
      {
       "id": "b_back_i",
       "component": "Icon",
-      "name": "arrow-back"
+      "name": "arrow-left"
      },
      {
       "id": "b_back",
@@ -16044,8 +16040,7 @@
        "@path": "/settings/stepGoal"
       },
       "label": "of goal",
-      "size": 104,
-      "color": "#ffffff"
+      "size": 104
      },
      {
       "id": "hk",
@@ -16353,7 +16348,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🧘 Yoga and mobility",
+      "text": "# Yoga and mobility",
       "weight": 1
      },
      {
@@ -16394,7 +16389,7 @@
      {
       "id": "b_back_i",
       "component": "Icon",
-      "name": "arrow-back"
+      "name": "arrow-left"
      },
      {
       "id": "b_back",
@@ -16431,8 +16426,7 @@
        "@path": "/settings/yogaMinutes"
       },
       "label": "min",
-      "size": 104,
-      "color": "#ffffff"
+      "size": 104
      },
      {
       "id": "hk",
@@ -17449,7 +17443,7 @@
  ],
  "utopia": {
   "id": "fitness",
-  "icon": "💪",
+  "icon": "arm-flex-outline",
   "color": "#e11d48",
   "category": "Fitness",
   "permissions": {
@@ -22421,7 +22415,7 @@
     "/run_view/badges": [
      {
       "name": "First 5K",
-      "icon": "mdi:shoe-sneaker",
+      "icon": "shoe-sneaker",
       "hint": "Run 5 km or more",
       "got": {
        "@call": "gt",
@@ -22443,7 +22437,7 @@
      },
      {
       "name": "10K finisher",
-      "icon": "mdi:medal",
+      "icon": "medal",
       "hint": "Run 10 km or more",
       "got": {
        "@call": "gt",
@@ -22465,7 +22459,7 @@
      },
      {
       "name": "Long hauler",
-      "icon": "mdi:run-fast",
+      "icon": "run-fast",
       "hint": "A single run of 15 km or more",
       "got": {
        "@call": "gt",
@@ -22487,7 +22481,7 @@
      },
      {
       "name": "Half marathon",
-      "icon": "mdi:trophy",
+      "icon": "trophy",
       "hint": "Run 21.1 km in one go",
       "got": {
        "@call": "gt",
@@ -22509,7 +22503,7 @@
      },
      {
       "name": "Race day",
-      "icon": "mdi:flag-checkered",
+      "icon": "flag-checkered",
       "hint": "Log a run typed Race",
       "got": {
        "@call": "gt",
@@ -22531,7 +22525,7 @@
      },
      {
       "name": "6-day streak",
-      "icon": "mdi:fire",
+      "icon": "fire",
       "hint": "Be active 6 days in a row",
       "got": {
        "@call": "not",
@@ -22550,7 +22544,7 @@
      },
      {
       "name": "Cross-trainer",
-      "icon": "mdi:bike",
+      "icon": "bike",
       "hint": "Log 3 cross-training sessions",
       "got": {
        "@call": "not",
@@ -22569,7 +22563,7 @@
      },
      {
       "name": "Challenge crushed",
-      "icon": "mdi:star-circle",
+      "icon": "star-circle",
       "hint": "Hit this month's distance challenge",
       "got": {
        "@call": "not",
@@ -23035,7 +23029,7 @@
     "/hub/badges": [
      {
       "name": "3-day streak",
-      "icon": "mdi:fire",
+      "icon": "fire",
       "hint": "Train three days in a row",
       "got": {
        "@call": "gt",
@@ -23049,7 +23043,7 @@
      },
      {
       "name": "7-day streak",
-      "icon": "mdi:calendar-check",
+      "icon": "calendar-check",
       "hint": "A full week without a gap",
       "got": {
        "@call": "gt",
@@ -23063,7 +23057,7 @@
      },
      {
       "name": "Heavy week",
-      "icon": "mdi:dumbbell",
+      "icon": "dumbbell",
       "hint": "Lift 5,000 kg in 7 days",
       "got": {
        "@call": "gt",
@@ -23077,7 +23071,7 @@
      },
      {
       "name": "First 10K run",
-      "icon": "mdi:medal",
+      "icon": "medal",
       "hint": "Run 10 km or more",
       "got": {
        "@call": "gt",
@@ -23099,7 +23093,7 @@
      },
      {
       "name": "Step master",
-      "icon": "mdi:shoe-sneaker",
+      "icon": "shoe-sneaker",
       "hint": "Reach your step goal 5 days in a week",
       "got": {
        "@call": "gt",
@@ -23113,7 +23107,7 @@
      },
      {
       "name": "Zen week",
-      "icon": "mdi:meditation",
+      "icon": "meditation",
       "hint": "Three yoga flows in 7 days",
       "got": {
        "@call": "gt",

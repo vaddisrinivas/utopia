@@ -1,0 +1,49 @@
+{
+ "id": "focus",
+ "name": "Focus",
+ "about": "A quiet page: today, your tasks, one quote.",
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Today"
+  },
+  {
+   "type": "widget",
+   "app": "action-items",
+   "widget": "glance",
+   "size": "l"
+  },
+  {
+   "type": "widget",
+   "app": "deep-focus",
+   "widget": "glance",
+   "size": "m"
+  },
+  {
+   "type": "quote",
+   "text": "One thing at a time."
+  },
+  {
+   "type": "checklist",
+   "title": "Top three",
+   "items": [
+    {
+     "id": "a",
+     "text": "",
+     "done": false
+    },
+    {
+     "id": "b",
+     "text": "",
+     "done": false
+    },
+    {
+     "id": "c",
+     "text": "",
+     "done": false
+    }
+   ]
+  }
+ ],
+ "fill": 4
+}

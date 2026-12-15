@@ -7,9 +7,9 @@ import { ScrollView } from "react-native";
 import { AppView } from "../../renderer/AppView";
 import { PlainText } from "../../renderer/basicCatalog";
 import { page, toast } from "../../renderer/ui";
-import { native } from "../../utopia/device";
-import { parsePackage } from "../../utopia/package";
-import { AppRuntime } from "../../utopia/runtime";
+import { native } from "../../../packages/device/device";
+import { parsePackage } from "../../../packages/runtime/package";
+import { AppRuntime } from "../../../packages/runtime/runtime";
 import { listen } from "../undo";
 import { lang } from "../strings";
 import { localize, nm, w } from "../strings/localize";
@@ -66,8 +66,9 @@ import { sections } from "./sections";
 import { applist } from "./applist";
 import { appsettings } from "./appsettings";
 import { appframe } from "./appframe";
+import { navbar } from "./navbar";
 
-export const SYSTEM: Record<string, Sys> = { lock, discover, inbox, history, conflicts, conflict, removed, flows, find, features, import: imports, appearance, accessibility, language, shortcuts, help, data, diagnostics, sources, ai, connections, home, start, consent, locked, solo, privacy, backup, storage, devices, sync, games, backseat, game, live, car, play, sections, applist, appsettings, appframe, publish, share, open, oauth, notfound: onRegistry("notfound", notfoundApp), run, voice: voiceApp, docs, chat, create, intro, scan };
+export const SYSTEM: Record<string, Sys> = { lock, discover, inbox, history, conflicts, conflict, removed, flows, find, features, import: imports, appearance, accessibility, language, shortcuts, help, data, diagnostics, sources, ai, connections, home, start, consent, locked, solo, privacy, backup, storage, devices, sync, games, backseat, game, live, car, play, sections, applist, appsettings, appframe, navbar, publish, share, open, oauth, notfound: onRegistry("notfound", notfoundApp), run, voice: voiceApp, docs, chat, create, intro, scan };
 
 const PARAMS = new WeakMap<object, Params>(); // a whole screen's route params (`/history?id=…`), per running app
 

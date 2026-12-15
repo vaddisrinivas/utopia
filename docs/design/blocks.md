@@ -255,7 +255,7 @@ Wave 5 · Lane device · Size M · Needs O5 to check on phones
 - **Done when:** tests (mocked expo-notifications, fake timers) for replace by id, each repeat kind, cancel, the 64 cap and web catch-up; a repeat fires on the Android emulator.
 
 ### P3 · Recurring dates in formulas
-Wave 5 · Lane package (with `src/utopia/functions.ts`) · Size S
+Wave 5 · Lane package (with `packages/runtime/functions.ts`) · Size S
 - **Do:** `nextDate(date, every, from?)` (`every`: day, week, month, year, `"2 weeks"`, or a weekday list), `startOf(date, "week"|"month"|"year")`, `weekday(date)`, `formatDate(date, "short"|"long"|"time")`, all in local time; month ends clamp (31 Jan + 1 month = end of Feb). A line each in the `SYSTEM` prompt and the README.
 - **Done when:** tests under three time zones, across a daylight-saving change and a leap day.
 

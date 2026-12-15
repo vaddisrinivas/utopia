@@ -1,7 +1,7 @@
 // The catalog by family, and the near-duplicate pairs still worth a look. Prints markdown (the table for docs/roadmap/reports/P4-U1.md).
 //   npx tsx scripts/families.mts            families and counts
 //   npx tsx scripts/families.mts --pairs    near-duplicate pairs: the same list fields (Jaccard 0.8 or more) or very close names, by family
-import { FAMILIES, OTHER, byFamily } from "../src/utopia/families";
+import { FAMILIES, OTHER, byFamily } from "../packages/device/families";
 import { catalogApps } from "./lib/catalog";
 
 const apps = catalogApps();

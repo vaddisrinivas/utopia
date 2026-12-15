@@ -1,0 +1,48 @@
+{
+ "kind": "widget",
+ "about": "What each budget bucket has spent.",
+ "widget": {
+  "id": "spending-buckets",
+  "title": "Spending buckets",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "budget-buckets",
+    "paths": [
+     "/buckets"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "p"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Spending buckets",
+    "variant": "caption"
+   },
+   {
+    "id": "p",
+    "component": "Plot",
+    "variant": "bar",
+    "data": {
+     "@path": "/budget-buckets/buckets"
+    },
+    "labelKey": "name",
+    "valueKey": "spent"
+   }
+  ]
+ }
+}

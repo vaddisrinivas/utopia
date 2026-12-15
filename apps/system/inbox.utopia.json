@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Inbox",
   "description": "One inbox for every app: reminders they set, and what your workflows did.",
   "utopia": {
     "id": "sys-inbox",
     "capabilities": ["inbox", "inbox.clear", "nav.go"],
-    "icon": "🔔",
+    "icon": "bell",
     "actions": {
       "conflicts": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/conflicts"}}],
       "open": [{"op": "native", "name": "sys.nav.go", "args": {"to": {"@call": "formatString", "args": {"value": "/app/${/$event/app}"}}}}],
@@ -33,7 +34,7 @@
           {"id": "clearText", "component": "Text", "text": "Clear the inbox"},
           {"id": "empty", "component": "Column", "children": {"componentId": "emptyBox", "path": "/$sys/inbox/empty"}},
           {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"]},
-          {"id": "emptyIcon", "component": "Glyph", "name": "notifications-none", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "emptyIcon", "component": "Glyph", "name": "bell-outline", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {
             "id": "emptyText",
             "component": "Text",
@@ -52,7 +53,7 @@
           {"id": "noteWhyText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "comingBox", "component": "Column", "children": {"componentId": "comingBlock", "path": "/$sys/inbox/coming"}},
           {"id": "comingBlock", "component": "Column", "children": ["comingHead", "comingWhy"]},
-          {"id": "comingHead", "component": "Text", "text": {"@path": "head"}},
+          {"id": "comingHead", "component": "Text", "variant": "h3", "text": {"@path": "head"}},
           {"id": "comingWhy", "component": "Column", "children": {"componentId": "comingWhyText", "path": "lines"}},
           {"id": "comingWhyText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "noteAgo", "component": "Text", "variant": "caption", "text": {"@path": "ago"}},

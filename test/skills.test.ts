@@ -2,7 +2,7 @@
 // loaded on need by read_skill; and the developer skill's examples and the user skill's commands are real.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, lint, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, lint, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
 // @ts-expect-error tsx-only script path
 import { LAYERS as GEN_LAYERS, stale, want } from "../scripts/skills.mts";
@@ -12,17 +12,17 @@ const ON_TOOLS_BRANCH = new Set(["scripts/tools-licences.mts", "scripts/build-to
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../src/utopia/lock", () => ({ lockedApp: () => null }));
-vi.mock("../src/utopia/bundled", () => ({ catalog: async () => [] }));
+vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
+vi.mock("../packages/device/bundled", () => ({ catalog: async () => [] }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("../packages/native/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { SKILLS } = await import("../src/utopia/skills.gen");
-const { LAYERS, readSkill, skillIndex } = await import("../src/utopia/skills");
-const { tools, pick, CORE, assistant } = await import("../src/utopia/agent");
+const { SKILLS } = await import("../packages/ai/skills.gen");
+const { LAYERS, readSkill, skillIndex } = await import("../packages/ai/skills");
+const { tools, pick, CORE, assistant } = await import("../packages/ai/agent");
 const { COMMANDS } = await import("../src/shell/commands");
-const { PROMPT } = await import("../src/utopia/freehand");
+const { PROMPT } = await import("../packages/ai/freehand");
 const opts = { toolCallId: "t", messages: [] } as never;
 const md = (layer: string): string => want()[`.claude/skills/utopia-${layer}/SKILL.md`]; // the whole skill: the building blocks' own sections are in it
 
@@ -65,9 +65,9 @@ describe("the assistant knows its skills", () => {
     expect(PROMPT).toContain(skillIndex());
   });
   it("lets the lean assistant read one from its sandbox", async () => {
-    const { registerTools } = await import("../src/utopia/toolhost");
+    const { registerTools } = await import("../packages/ai/toolhost");
     const { runJs } = await import("../packages/tools/chef-g-p-jsrun");
-    const { leanTools } = await import("../src/utopia/freehand");
+    const { leanTools } = await import("../packages/ai/freehand");
     registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy) => runJs(code, { globals, busy }) });
     const r = (await leanTools().run.execute!({ code: "skill('maintainer').slice(0, 40)" }, opts)) as { ok: boolean; text: string };
     expect(r.text).toContain("# Utopia, keeping it shippable");
@@ -108,7 +108,7 @@ describe("developer skill: app families", () => {
     for (const id of md("developer").match(/apps\/[a-z0-9-]+/g)!) if (!/story-|quest-|party-caption|presets/.test(id)) expect(existsSync(`${id}.utopia.json`), id).toBe(true);
   });
   it("has a compact variant from the same source, small enough for the built-in model", async () => {
-    const { FAMILIES_COMPACT } = await import("../src/utopia/skills.gen");
+    const { FAMILIES_COMPACT } = await import("../packages/ai/skills.gen");
     expect(FAMILIES_COMPACT.length).toBeLessThan(7000);
     expect(FAMILIES_COMPACT).not.toContain("Mistakes");
     expect(FAMILIES_COMPACT.match(/^## /gm)).toHaveLength(families.length);

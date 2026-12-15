@@ -1,8 +1,9 @@
+import { banner } from "./kit";
 import { router } from "expo-router";
 import { Dimensions } from "react-native";
-import { library } from "../../utopia/device";
-import { compare, draft, marked, propose, value, type Field } from "../../utopia/conflicts";
-import type { Conflict } from "../../utopia/crdt";
+import { library } from "../../../packages/device/device";
+import { compare, draft, marked, propose, value, type Field } from "../../../packages/sync/conflicts";
+import type { Conflict } from "../../../packages/sync/crdt";
 import app from "../../../apps/system/conflicts.utopia.json";
 import one from "../../../apps/system/conflict.utopia.json";
 import { ops, provide, system } from "../capabilities";
@@ -15,7 +16,6 @@ const who = (name: string | undefined, at: number | undefined, gone?: boolean) =
 const appName = (c: Conflict) => library.get(c.app)?.name ?? (c.app === "utopia" ? w("Home folders") : c.app);
 const open = () => library.conflicts().filter((c) => !c.done);
 const find = (id: string | undefined) => open().find((c) => c.id === id);
-const fail = (e: unknown) => [{ msg: (e as Error).message.split("\n")[0] }];
 
 /** `/conflicts` (all) or `/conflicts?app=…`: what is still to settle, and what was settled lately (each with Undo). */
 provide("conflicts", "What is still to settle between devices, and what was settled lately; /conflicts?app=<id> narrows to one app", (p = {}) => {
@@ -31,7 +31,7 @@ provide("conflicts", "What is still to settle between devices, and what was sett
 ops("conflicts", {
   review: ["Open the comparison of one conflict", "id:string", (a) => router.push({ pathname: "/conflict", params: { id: String(a.id) } })],
   undo: ["Take back a settled conflict; returns an error line if it cannot", "id:string", (a) => {
-    try { library.settle(String(a.id), "undo"); } catch (e) { return fail(e); }
+    try { library.settle(String(a.id), "undo"); } catch (e) { return banner(e); }
     return [];
   }, "array"],
 });
@@ -55,7 +55,7 @@ ops("conflict", {
   pick: ["Settle the open conflict by keeping one version, then go back", "pick:string", (a, p = {}) => {
     try {
       library.settle(String(p.id), a.pick as "keep" | "other");
-    } catch (e) { return fail(e); }
+    } catch (e) { return banner(e); }
     router.back();
     return [];
   }, "array"],
@@ -64,7 +64,7 @@ ops("conflict", {
     try {
       if (!c) throw new Error(w("That one is settled already."));
       library.settle(c.id!, "merge", value(c, String(a.text || draft(c))));
-    } catch (e) { return fail(e); }
+    } catch (e) { return banner(e); }
     router.back();
     return [];
   }, "array"],

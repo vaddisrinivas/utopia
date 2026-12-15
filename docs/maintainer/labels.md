@@ -25,5 +25,5 @@ Ready to post once the labels exist (each is `good first issue` plus an area lab
 4. **A unit test for an untested op:** pick an op in `packages/spec` with no case in the tests, add one. *area:apps*
 5. **Tighten one ESLint warning class:** `npx expo lint` lists warnings; fix one rule's across the repo in one PR. *area:shell*
 6. **A tool for the tool pack:** add one small text tool on the `tools` branch following its README, with a test. *area:tools*
-7. **Accessibility pass on one screen:** run the axe check (`scripts/shell-check.mts`) on a screen, fix one finding. *area:shell*
+7. **Accessibility pass on one screen:** run the axe check (`test/e2e/shell.spec.ts`) on a screen, fix one finding. *area:shell*
 8. **Add a `fix`-PR example to CONTRIBUTING:** a worked fix whose first commit is the failing test. *area:docs*

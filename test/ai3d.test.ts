@@ -5,18 +5,18 @@ import { compile } from "../scripts/lib/catalog";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { Game } from "../src/utopia/game";
-import type { GameDef } from "../src/utopia/gameDef";
-import { PROMPTS, structural } from "../src/utopia/appEval";
-import { generate, type AI } from "../src/utopia/ai";
-import { callConnector, connectorProblems } from "../src/utopia/connector";
-import { blocksFor, guideFor } from "../src/utopia/guide";
-import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { Game } from "../packages/blocks/game";
+import type { GameDef } from "../packages/blocks/gameDef";
+import { PROMPTS, structural } from "../packages/ai/appEval";
+import { generate, type AI } from "../packages/ai/ai";
+import { callConnector, connectorProblems } from "../packages/runtime/connector";
+import { blocksFor, guideFor } from "../packages/ai/guide";
+import { lint, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { SYSTEM } from "../src/utopia/prompt";
-import { MAX_MODEL_BYTES } from "../src/utopia/scene3d";
-import { derive, trimTargets } from "../src/utopia/targets";
-import { fileHostOk, modelExt, textTo3D, TEXT_TO_3D, withConnector, withModel } from "../src/utopia/text3d";
+import { SYSTEM } from "../packages/ai/prompt";
+import { MAX_MODEL_BYTES } from "../packages/blocks/scene3d";
+import { derive, trimTargets } from "../packages/device/targets";
+import { fileHostOk, modelExt, textTo3D, TEXT_TO_3D, withConnector, withModel } from "../packages/ai/text3d";
 
 type Obj = Record<string, any>;
 const load = (id: string) => compile(JSON.parse(readFileSync(`eval/3d/${id}.utopia.json`, "utf8")));
@@ -233,7 +233,7 @@ describe("text-to-3D: words → model → download → the app's file → a Scen
 
 describe("a remix shows what it changed", () => {
   it("a tweak that keeps every name is still listed, so the person sees it before approving", async () => {
-    const { changes } = await import("../src/utopia/about");
+    const { changes } = await import("../packages/runtime/about");
     const lamp = load("lamp-viewer"), tweaked = structuredClone(lamp) as UtopiaPackage;
     (tweaked.messages[0] as Obj).createSurface.components.find((c: Obj) => c.id === "title").text = "# Blue lamp";
     expect(changes(lamp, tweaked)).toEqual(["Changes screens: home"]);

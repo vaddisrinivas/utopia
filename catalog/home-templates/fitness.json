@@ -1,0 +1,33 @@
+{
+ "id": "fitness",
+ "name": "Fitness",
+ "about": "Training, rides and habits.",
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Fitness"
+  },
+  {
+   "type": "widget",
+   "app": "fit-workout-streak",
+   "widget": "glance",
+   "size": "m"
+  },
+  {
+   "type": "widget",
+   "app": "bike-weekly-miles",
+   "widget": "glance",
+   "size": "m"
+  },
+  {
+   "type": "widget",
+   "app": "habits",
+   "widget": "glance",
+   "size": "s"
+  },
+  {
+   "type": "divider"
+  }
+ ],
+ "fill": 4
+}

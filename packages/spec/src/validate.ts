@@ -25,10 +25,10 @@ export function schemasV2(): [object, string?][] {
   return all;
 }
 
-/** The app schema as one document: every part and A2UI's schemas embedded under `$defs` by their ids, so a published copy needs nothing else (contract app.file, /spec/v2.json). */
+/** The app schema as one document: every part and A2UI's schemas embedded under `$defs` by their ids, so a published copy needs nothing else (contract app.file). */
 export function bundleV2(): object {
   const all = schemasV2().map(([s, id]) => ({ ...(s as { $id: string }), $id: id ?? (s as { $id: string }).$id }));
-  const app = all.find((s) => s.$id === "https://utopia.dev/spec/v2/app.schema.json")!;
+  const app = all.find((s) => s.$id === "app.schema.json")!;
   return { ...app, $defs: { ...(app as { $defs?: object }).$defs, ...Object.fromEntries(all.filter((s) => s !== app).map((s) => [s.$id, s])) } };
 }
 
@@ -36,6 +36,6 @@ export function bundleV2(): object {
 export function validatorV2(): (app: unknown) => string[] {
   const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
   for (const [s, id] of schemasV2()) ajv.addSchema(s, id);
-  const check = ajv.getSchema("https://utopia.dev/spec/v2/app.schema.json")!;
+  const check = ajv.getSchema("app.schema.json")!;
   return (app) => (check(app) ? [] : (check.errors ?? []).map((e) => `schema ${e.instancePath || "/"}: ${e.message}`));
 }

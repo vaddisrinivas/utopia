@@ -1,0 +1,48 @@
+{
+ "kind": "widget",
+ "about": "Water temperature of each plunge.",
+ "widget": {
+  "id": "cold-plunge",
+  "title": "Cold plunges",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "cold-plunge",
+    "paths": [
+     "/plunges"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "p"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Cold plunges",
+    "variant": "caption"
+   },
+   {
+    "id": "p",
+    "component": "Plot",
+    "variant": "line",
+    "data": {
+     "@path": "/cold-plunge/plunges"
+    },
+    "labelKey": "date",
+    "valueKey": "temp"
+   }
+  ]
+ }
+}

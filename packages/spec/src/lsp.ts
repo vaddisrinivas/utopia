@@ -3,15 +3,17 @@
 // bin/utopia-lsp.mts speaks LSP over stdio; an editor runs it for *.utopia.json.
 import { findNodeAtLocation, findNodeAtOffset, getNodePath, parseTree, type Node } from "jsonc-parser";
 import { getLanguageService, TextDocument, type Diagnostic, type Position } from "vscode-json-languageservice";
-import { check, lint, type UtopiaPackage } from "../../../src/utopia/package";
+import { check, lint, type UtopiaPackage } from "../../runtime/package";
 import { v2to1 } from "./v1to2";
 import { schemasV2 } from "./validate";
 
 // The app schema is spec 2's (packages/spec/v2/app.schema.json); the parts it points at are served from memory by their ids.
-const docs = new Map(schemasV2().map(([s, id]) => [id ?? (s as { $id: string }).$id, JSON.stringify(s)]));
-const SCHEMA_URI = "https://utopia.dev/spec/v2/app.schema.json";
-const service = getLanguageService({ schemaRequestService: async (uri) => docs.get(uri.split("#")[0]) ?? Promise.reject(new Error(`no schema ${uri}`)) });
-service.configure({ allowComments: false, schemas: [{ uri: SCHEMA_URI, fileMatch: ["*.utopia.json", "*"], schema: JSON.parse(docs.get(SCHEMA_URI)!) }] });
+// Ids are bundle-local (`ui.schema.json`), so the editor reads them under one made-up scheme and resolves the parts' relative `$ref`s against it.
+const BASE = "utopia-spec:/", at = (id: string) => (/^[a-z][\w+.-]*:/i.test(id) ? id : BASE + id);
+const docs = new Map(schemasV2().map(([s, id]) => [at(id ?? (s as { $id: string }).$id), JSON.stringify(s)]));
+const SCHEMA_URI = at("app.schema.json");
+const service = getLanguageService({ schemaRequestService: async (uri) => docs.get(uri.split("#")[0]) ?? Promise.reject(new Error(`no schema ${uri}`)), workspaceContext: { resolveRelativePath: (rel, base) => new URL(rel, base).href } });
+service.configure({ allowComments: false, schemas: [{ uri: SCHEMA_URI, fileMatch: ["*.utopia.json", "*"] }] });
 
 export const open = (text: string, uri = "file:///app.utopia.json") => TextDocument.create(uri, "json", 1, text);
 

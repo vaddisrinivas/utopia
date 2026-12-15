@@ -1,8 +1,8 @@
 import { router } from "expo-router";
-import { fromLink, incoming, library, receive, type Shared } from "../utopia/device";
-import { newId } from "../utopia/id";
-import { parseLive } from "../utopia/live";
-import { codeOf } from "../utopia/onebox";
+import { fromLink, incoming, library, receive, type Shared } from "../../packages/device/device";
+import { newId } from "../../packages/runtime/id";
+import { read } from "../../packages/sync/invite";
+import { codeOf } from "../../packages/runtime/onebox";
 
 /** Shared things waiting on /open?k=…: kept in memory, never in the URL. */
 const held = new Map<string, Shared>();
@@ -30,8 +30,8 @@ export async function openCode(text: string, nav: "push" | "replace" = "push"): 
     const c = await library.join(x);
     router[nav]({ pathname: "/app/[id]", params: { id: c.app } });
   } else if (kind === "live") {
-    const l = parseLive(x)!;
-    router[nav]({ pathname: "/play/[code]", params: { code: l.code, ...(l.relay ? { relay: l.relay } : {}) } } as never);
+    const l = read(x);
+    router[nav]({ pathname: "/play/[code]", params: { code: l.session, ...(l.relay ? { relay: l.relay } : {}) } } as never);
   } else if (kind === "app") take(fromLink(x), nav);
   return !!kind;
 }

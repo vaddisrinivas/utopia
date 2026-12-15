@@ -6,6 +6,7 @@ import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile }
 import { AppPage } from "../src/renderer/AppView";
 import { A2uiSurface } from "../src/renderer/Surface";
 import { basicRendererCatalog } from "../src/renderer/basicCatalog";
+vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false })); // Home's widgets reach the device library, whose lock imports expo; its entry starts Metro's hot reload in a window
 
 afterEach(cleanup);
 

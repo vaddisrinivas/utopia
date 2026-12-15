@@ -5,15 +5,18 @@
 import { loadConfig } from "../packages/runner/config";
 import { health, serveHealth } from "../packages/runner/health";
 import { makeRunner } from "../packages/runner/loop";
+import { nodeJobs, pair } from "../packages/runner/node";
 import { expoPush, pushNative } from "../packages/runner/push";
 import { fileStore } from "../packages/runner/store";
 
 const config = loadConfig();
 const log = (l: string) => console.log(l);
+const arg = process.argv.slice(2);
 
 // The headless store the device code reads and writes (storage.ts expects a synchronous globalThis.localStorage).
 const store = fileStore(config.store);
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: store });
+if (arg[0] === "pair") { log(await pair(store, config.relay, arg[1] ?? process.env.UTOPIA_CODE)); process.exit(0); } // join the device ring; approve it on a phone in Devices
 
 // Push (N7): the tokens come from the synced snapshot (library.push, key `utopia:push`), so the runner reaches every phone that
 // registered. expoPush POSTs to Expo's push service; with no token yet it logs. A token Expo says is gone is dropped from the
@@ -43,8 +46,9 @@ async function background(): Promise<(now: number) => Promise<unknown>> {
   }
 }
 
-const runner = makeRunner(config, { runBackground: await background(), log });
-const up = Date.now(), probe = config.health ? serveHealth(config.health, () => health(runner.stats, config, Date.now(), up)) : null;
+const jobs = nodeJobs(store, config.relay, log); // jobs other devices sent (ADR 0046), once paired: /health lists the queue and dead letters
+const runner = makeRunner(config, { runBackground: await background(), runJobs: jobs.run, log });
+const up = Date.now(), probe = config.health ? serveHealth(config.health, () => health(runner.stats, config, Date.now(), up, jobs.diag())) : null;
 for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => (log(`\n[runner] ${sig}, stopping`), runner.stop()));
 await runner.start();
 probe?.close();

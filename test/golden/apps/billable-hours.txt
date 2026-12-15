@@ -36,7 +36,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# ⏱️ Billable Hours" weight=1
+      Text#title text="# Billable Hours" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share the last 7 days"}
         Icon#b_share_i name="share"
       Button#b_new action=newEntry{} variant="primary"

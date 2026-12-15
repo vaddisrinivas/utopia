@@ -1,4 +1,4 @@
-import { CATALOG_ID, type UtopiaPackage } from "../../src/utopia/package";
+import { CATALOG_ID, type UtopiaPackage } from "../runtime/package";
 import type { Field, Group, ToolInfo } from "./kit";
 import list from "./list.json";
 
@@ -56,4 +56,4 @@ export function toolApp(t: ToolInfo): UtopiaPackage {
 let apps: UtopiaPackage[] | undefined;
 /** One app per tool, built on first use from the list (no tool code loads for this). */
 export const toolApps = () => (apps ??= (list as ToolInfo[]).map(toolApp));
-export { isToolApp, refreshToolApps } from "../../src/utopia/toolhost";
+export { isToolApp, refreshToolApps } from "../ai/toolhost";

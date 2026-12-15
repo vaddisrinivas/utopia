@@ -3,7 +3,7 @@
 // stubbed here; the phone vision path and real thumbnails are on-device checks (no emulator fakes a camera).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ocrImage, search, searchText, thumbnail, tokens } from "../packages/native/media";
-import { gate, type UtopiaMeta } from "../src/utopia/package";
+import { gate, type UtopiaMeta } from "../packages/runtime/package";
 
 describe("the on-device media index", () => {
   const items = [

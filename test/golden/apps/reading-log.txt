@@ -31,14 +31,14 @@ newer data kept: 2
     tab 0:
       Column#t_books
         Row#head align="center"
-          Text#title text="# 📖 Reading Log" weight=1
+          Text#title text="# Reading Log" weight=1
           Button#log_btn action=log{} variant="primary"
             Text#log_btn_t text="⏱ Log"
         Text#tip text="Shelve your books, log what you read, keep the streak." variant="caption"
         Row#b_head align="center"
           Text#b_h text="## Shelves" weight=1
           Button#b_find variant="borderless" action=go{"to":"find"} @accessibility={"label":"Find a book"}
-            Icon#b_find_i name="search"
+            Icon#b_find_i name="magnify"
           Button#b_add action=book_new{} variant="primary"
             Text#b_add_t text="+ Book"
         ChoicePicker#b_shelves displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Want to read","v…#da72951a89
@@ -74,7 +74,7 @@ newer data kept: 2
         Text#l_empty text="" variant="caption"
         Card#remind_card
           Column#rm_col
-            Text#rm_h text="### 🔔 Reading reminder"
+            Text#rm_h text="### Reading reminder"
             DateTimeInput#rm_when label="When" enableDate=true enableTime=true value=""
             Button#rm_btn action=remind{}
               Text#rm_btn_t text="Remind me"
@@ -91,7 +91,7 @@ newer data kept: 2
               Text#y_share_t text="Share my year"
         Card#g_card
           Column#g_col
-            Text#g_h text="### 🎯 Goals"
+            Text#g_h text="### Goals"
             Progress#g_prog value=2 max=24 label="2 of 24 books this year"
             Row#g_row
               TextField#g_books label="Books a year" value=24 variant="number" weight=1
@@ -99,14 +99,14 @@ newer data kept: 2
         Chart#shelf_chart variant="pie" title="Books by shelf" data=[{"label":"Read","value":2},{"label":"Reading","value"…#9a903c016d
         Card#recs_card
           Column#rc_col
-            Text#rc_h text="### ✨ What to read next"
+            Text#rc_h text="### What to read next"
             Text#rc_text text="Picks based on the books you rated 4 or 5."
             Button#rc_btn action=recs{}
               Text#rc_btn_t text="Recommend"
 
 ## screen log
   Column#root
-    Text#t text="## ⏱ Log reading"
+    Text#t text="## Log reading"
     Text#picks_h text="Reading now:" variant="caption"
     List#picks
       rows /view/reading ×2
@@ -205,7 +205,7 @@ newer data kept: 2
 
 ## screen find
   Column#root
-    Text#t text="## 🔍 Find a book"
+    Text#t text="## Find a book"
     Text#about text="Search Open Library's catalog of millions of books. A…#e017727d22 variant="caption"
     Row#q_row align="end"
       TextField#q label="Title or author" value="" placeholder="e.g. Ursula Le Guin" weight=1

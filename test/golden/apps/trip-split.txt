@@ -12,7 +12,7 @@ newer data kept: 2
 
 ## screen home
   Column#root
-    Text#t text="# 🧳 Lisbon trip"
+    Text#t text="# Lisbon trip"
     Row#stats
       Stat#s1 label="Total" value="$552.50"
       Stat#s2 label="Fair share" value="$184.17" caption="3 people"

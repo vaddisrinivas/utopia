@@ -1,13 +1,13 @@
-import { ask } from "../../src/utopia/ai";
-import { smallAI } from "../../src/utopia/brain";
-import { checkBudget } from "../../src/utopia/budget";
-import { library, native } from "../../src/utopia/device";
-import { asksAny, open } from "../../src/utopia/channel";
-import { linked } from "../../src/utopia/home";
-import { log } from "../../src/utopia/log";
-import { gate, needsScreen, ownData, SCREEN, type Op, type UtopiaPackage } from "../../src/utopia/package";
-import { checkNative } from "../../src/utopia/perms";
-import { AppRuntime } from "../../src/utopia/runtime";
+import { ask } from "../ai/ai";
+import { smallAI } from "../ai/brain";
+import { checkBudget } from "../runtime/budget";
+import { library, native } from "../device/device";
+import { asksAny, open } from "../sync/channel";
+import { linked } from "../device/home";
+import { log } from "../device/log";
+import { needsScreen, ownData, SCREEN, type Op, type UtopiaPackage } from "../runtime/package";
+import { run } from "../runtime/capabilities";
+import { AppRuntime } from "../runtime/runtime";
 
 /**
  * One action of an installed app, run without its screen: a schedule (schedule.ts), and later a notification button, a link or a workflow step.
@@ -43,10 +43,11 @@ export async function runHeadless(id: string, action: string, event: Record<stri
       return ask(smallAI(p.length)!, p);
     } : undefined,
     linked: () => open(id).linked(),
-    native: (kind, args) => {
-      const refused = (SCREEN.includes(kind) ? `can't use ${kind} without its screen` : null) ?? gate(pkg.utopia, kind, args) ?? checkNative(id, kind) ?? checkBudget(id, kind);
-      if (refused) throw new Error(`${pkg.name} ${refused}`);
-      return native(kind, kind === "notify" ? { title: pkg.name, ...(args as object) } : args, id);
+    native: async (kind, args) => {
+      if (SCREEN.includes(kind)) throw new Error(`${pkg.name} can't use ${kind} without its screen`);
+      const r = await run({ cap: `device.${kind}`, args, caller: { kind: "app", id }, meta: pkg.utopia, exec: (a) => native(kind, kind === "notify" ? { title: pkg.name, ...(a as object) } : a, id) });
+      if (!r.ok) throw new Error(`${pkg.name} ${r.text}`);
+      return r.value;
     },
   });
   if (!failed) await rt.run(ops as Op[], event); // a migration that failed opens nothing

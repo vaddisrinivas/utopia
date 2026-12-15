@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Help",
   "description": "The user guide and the reference, bundled so it works offline: search, contents, previous and next.",
   "utopia": {
     "id": "sys-docs",
     "capabilities": ["docs", "docs.search", "docs.link", "nav.go"],
-    "icon": "❓",
+    "icon": "help-circle-outline",
     "actions": {
       "search": [{"op": "native", "name": "sys.docs.search", "args": {"q": {"@path": "/q"}}}],
       "link": [{"op": "native", "name": "sys.docs.link", "args": {"href": {"@path": "/href"}}}],

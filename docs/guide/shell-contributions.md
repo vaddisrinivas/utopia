@@ -54,4 +54,4 @@ A profile is a list of what the shell leaves out, as data. The default shows eve
 "bundle": { "profile": "slim", "hide": ["discover", "settings/ai", "/scan"] }
 ```
 
-`hide` takes `create`, `chat`, `discover`, `settings/<section>`, `home/comingUp` or a route like `/scan`. Settings, Help and the home screen can't be left out. A fork adds its own profile as a file in `packages/profiles/` and a line in `PROFILES` in `src/utopia/bundle.ts`.
+`hide` takes `create`, `chat`, `discover`, `settings/<section>`, `home/comingUp` or a route like `/scan`. Settings, Help and the home screen can't be left out. A fork adds its own profile as a file in `packages/profiles/` and a line in `PROFILES` in `packages/device/bundle.ts`.

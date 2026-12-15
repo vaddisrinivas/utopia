@@ -1,21 +1,19 @@
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { Platform } from "react-native";
-import { askLines } from "../../utopia/channel";
-import { counts, fromLink, incoming, library, receive, type Choice, type Shared } from "../../utopia/device";
-import { deviceKind } from "../../utopia/platform";
-import { hereDevices, wontWork } from "../../utopia/targets";
-import { why } from "../../utopia/why";
+import { askLines } from "../../../packages/sync/channel";
+import { counts, fromLink, incoming, library, receive, type Choice, type Shared } from "../../../packages/device/device";
+import { hereDevices, wontWork } from "../../../packages/device/targets";
+import { why } from "../../../packages/runtime/why";
 import app from "../../../apps/system/open.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { howToFix } from "../failure";
 import { heldFor } from "../incoming";
 import { w } from "../strings/localize";
-import { tile } from "./kit";
+import { one, tile } from "./kit";
 
 type Cur = { got?: Shared; app?: Choice["app"]; warned: boolean; error: string };
 let cur: Cur = { warned: false, error: "" };
-const one = <T>(on: unknown, x: T) => (on ? [x] : []);
 const what = () => { try { return incoming(cur.got!.pkg); } catch (e) { return e as Error; } };
 const stepOf = () => { const x = what(); return x instanceof Error ? "error" : x.kind === "other" && !cur.app ? "app" : x.breaks.length && x.kind !== "other" && !cur.warned ? "breaks" : cur.got!.data ? "data" : "go"; };
 const finish = (how: Choice) => { try { router.replace({ pathname: "/app/[id]", params: { id: receive(cur.got!, how) } }); } catch (e) { cur.error = howToFix(e); } };
@@ -29,7 +27,7 @@ provide("open", "The app being opened (from a link, file, QR or Create), what it
   const asks = [...more.permissions.map((p) => why(p)), ...(more.hosts.length ? [w("Load content from {hosts}", { hosts: more.hosts.join(", ") })] : []), ...more.connectors.map((c) => w("Use your {c} account", { c })), ...more.uses.map((u) => w("Read your {app} › {key}", { app: library.get(u.split("/")[0])?.name ?? u.split("/")[0], key: u.split("/")[1] })), ...askLines(more)];
   const here = cur.app === "both" ? undefined : library.data(pkg.utopia.id), mine = new Map(counts(here)), lists = counts(data), extra = Object.keys(data ?? {}).length - lists.length;
   return {
-    head: [{ ...tile(pkg), name: pkg.name, description: pkg.description, wont: wontWork(pkg, hereDevices(deviceKind())).map((text) => ({ text })) }],
+    head: [{ ...tile(pkg), name: pkg.name, description: pkg.description, wont: wontWork(pkg, hereDevices()).map((text) => ({ text })) }],
     app: one(step === "app" && have, {
       why: x.replace ? w("You already have {name} under the same id, and this isn't an update from its publisher, so it may be a different app.", { name: have?.name }) : w("You have {name} from a publisher, and this isn't from them, so it can't replace it.", { name: have?.name }),
       asks: asks.length ? asks.map((text) => ({ text: `• ${text}` })) : [{ text: w("Nothing more.") }],

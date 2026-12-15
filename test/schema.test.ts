@@ -7,7 +7,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { CONNECTORS } from "./fixtures/connectors";
-import { CATEGORIES, EVERY, FIELD_TYPES, KEYS, NATIVE, OPS, PERMISSIONS, ROLES, DATA_OPS, check } from "../src/utopia/package";
+import { CATEGORIES, EVERY, FIELD_TYPES, KEYS, NATIVE, OPS, PERMISSIONS, ROLES, DATA_OPS, check } from "../packages/runtime/package";
 
 type S = Record<string, any>;
 const schema: S = JSON.parse(readFileSync("packages/spec/utopia-v1.schema.json", "utf8"));

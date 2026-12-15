@@ -27,7 +27,7 @@ import org.json.JSONObject
  * Google Assistant and Gemini's way into Utopia's apps (src/shell/voice.ts; docs/guide/voice.md): writes the index of apps and actions to
  * the app's files (Gemini's AppFunctions read it), pushes one dynamic shortcut per app ("Hey Google, open Habits in Utopia", the launcher's
  * long-press), and hands what an AppFunction asks to JS and the answer back (VoiceBridge). It is also the assistant's on-device brain:
- * Gemini Nano through ML Kit's Prompt API (AICore), where the phone has it (src/utopia/ai.ts' device AI).
+ * Gemini Nano through ML Kit's Prompt API (AICore), where the phone has it (packages/ai/ai.ts' device AI).
  */
 class UtopiaVoiceModule : Module() {
   private var ringed = java.lang.ref.WeakReference<android.app.Activity>(null)
@@ -98,7 +98,7 @@ class UtopiaVoiceModule : Module() {
     }
   }
 
-  /** A quick action (src/utopia/quick.ts) as a shortcut: its link carries this device's key, so it runs like a tap. */
+  /** A quick action (packages/device/quick.ts) as a shortcut: its link carries this device's key, so it runs like a tap. */
   private fun quick(ctx: Context, key: String, label: String, url: String) = ShortcutInfoCompat.Builder(ctx, "quick:$key")
     .setShortLabel(label.take(25)).setLongLabel(label)
     .setIntent(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(ctx.packageName))
@@ -127,7 +127,7 @@ class UtopiaVoiceModule : Module() {
         .build()
       ShortcutManagerCompat.pushDynamicShortcut(ctx, s)
     }
-    // quick actions (src/utopia/quick.ts): the launcher's long-press, Samsung Routines and Assistant list them
+    // quick actions (packages/device/quick.ts): the launcher's long-press, Samsung Routines and Assistant list them
     val qs = index.optJSONArray("quick") ?: JSONArray()
     for (i in 0 until qs.length()) {
       val q = qs.getJSONObject(i)

@@ -51,15 +51,17 @@ Back to the [developer guide](index.md). Moved from the README; the generated [a
 }
 ```
 
+Start the file with `"$schema": "https://<your site>/contracts/app.file/v2.schema.json"` (every app in `apps/` does; `npm run fork:init` keeps it on your site) and any editor that follows JSON Schema, VS Code included, completes keys, shows each key's description and flags a wrong value as you type. Utopia ignores the line when the app runs.
+
 Save it as `water.utopia.json` and open it in Utopia. That's the whole app. Data lives in the app's data model and stays on the device. Actions are a small fixed set of operations: `set`, `add`, `remove`, `patch`, `toggle`, `inc`, `reset`, `go`, `back`, `if`, `each`, `toast`, `ask` and `native`. Expressions call a fixed list of pure functions, such as `count`, `sum`, `filter`, `daily`, `formatDate` and `formatCurrency`. Dates are local time: `nextDate(date, every, from?)` steps a date by `day`, `week`, `month`, `year`, `"2 weeks"` or a weekday list (31 Jan + 1 month is the end of Feb), `startOf(date, "week"|"month"|"year")` (weeks start Monday), `weekday(date)`, and `formatDate(value, "short"|"long"|"time")` as well as patterns.
 
-Utopia refuses a file over 512 KB, with over 200 KB of starting data, over 200 actions or ops nested over 8 deep (`KEYS` and `LIMITS` in `src/utopia/package.ts`), or with a data path whose first key is in neither the starting data nor `computed` (a list op must meet a list or nothing yet), or with computed values that read each other in a loop. It warns about likely mistakes, such as an action no button triggers, a key or category it doesn't know (with the nearest one) or a starting item that doesn't fit its list's shape (`lint()`): a newer app file still opens on an older Utopia.
+Utopia refuses a file over 512 KB, with over 200 KB of starting data, over 200 actions or ops nested over 8 deep (`KEYS` and `LIMITS` in `packages/runtime/package.ts`), or with a data path whose first key is in neither the starting data nor `computed` (a list op must meet a list or nothing yet), or with computed values that read each other in a loop. It warns about likely mistakes, such as an action no button triggers, a key or category it doesn't know (with the nearest one) or a starting item that doesn't fit its list's shape (`lint()`): a newer app file still opens on an older Utopia.
 
 An optional `lists` block names each top-level list's fields and their types (`text`, `longtext`, `number`, `choice`, `bool`, `date`, `image`, `url`), for example `"lists": { "expenses": { "name": "text", "amount": "number", "date": "date" } }`; a list without one is read from its first starting item (`shapeOf()`).
 
 An optional `accepts` block says which field of a list takes a thing shared from another app or sent by a workflow, by role (`text`, `url`, `file`, `date`), for example `"accepts": { "links": { "text": "title", "url": "url" } }`. The share screen offers those lists first; a list without one gets fields guessed from their names. `lint()` warns about a list or field that isn't there, with the nearest name.
 
-An optional `types` block names a shared data type for a list (`task`, `event`, `contact`, `note`, `place`), for example `"types": { "items": "task" }`. The type is DATA — a registry of common field maps in `packages/types/*.json`, loaded by `src/utopia/types.ts` — so a Task-producing app and a Task-consuming app interoperate without a private agreement: `shapeOf()` fills the list's shape from the type (with any `lists` fields over it) and `acceptsOf()` inherits its share-sheet roles (a typed list needs its own `accepts` only to override them). A shared list of a type is discoverable by type (`sharedOfType()`); an unknown type is a `lint()` warning, so a newer app still opens.
+An optional `types` block names a shared data type for a list (`task`, `event`, `contact`, `note`, `place`), for example `"types": { "items": "task" }`. The type is DATA — a registry of common field maps in `packages/types/*.json`, loaded by `packages/blocks/types.ts` — so a Task-producing app and a Task-consuming app interoperate without a private agreement: `shapeOf()` fills the list's shape from the type (with any `lists` fields over it) and `acceptsOf()` inherits its share-sheet roles (a typed list needs its own `accepts` only to override them). A shared list of a type is discoverable by type (`sharedOfType()`); an unknown type is a `lint()` warning, so a newer app still opens.
 
 `lint()` also warns about a button that shows only an icon with no `@accessibility` label, and an `Image` with no `description` (an empty one marks it decorative). An optional whole number `needs` names the least format level an app wants (`LEVEL` in `package.ts`, 1 today, raised only when the format gains something older Utopias can't run); an older Utopia refuses a higher one with "This app needs a newer Utopia". A bad `needs` is only a warning.
 
@@ -72,7 +74,7 @@ An optional `settings` declares the app's own options, so you never draw a setti
 
 An optional `category` files the app in Discover: `Home`, `Food`, `Money`, `Health`, `Fitness`, `Work`, `Study`, `Travel`, `Family`, `Hobbies`, `Social`, `Fun`, `Games`, `3D & AR` or `Tools`. One this Utopia doesn't know yet reads as Other (`categoryOf()`).
 
-A pack gets several apps at once: `packs/<id>.pack.json` is `{ "name", "icon", "description", "apps": [app ids], "folder": "Meetings", "rules": [Workflows rules] }` (`rules` optional, each a Workflows rule: `{ "id", "name", "when", "on": "app/list", "then": "app/list" | "notify" | "speak", "item", "text", "set", "run" }` and the trigger keys above). Get pack installs each app as one Get would, files them in that folder (yours of that name if you have one) and adds the rules to Workflows switched off; each app still asks for what it needs when first opened. `parsePack()` (`src/utopia/pack.ts`) names every problem in plain words and warns about keys it doesn't know; `publish.mts` writes the checked packs to `packs.json` beside `index.json`, skipping apps the catalog lacks.
+A pack gets several apps at once: `packs/<id>.pack.json` is `{ "name", "icon", "description", "apps": [app ids], "folder": "Meetings", "rules": [Workflows rules] }` (`rules` optional, each a Workflows rule: `{ "id", "name", "when", "on": "app/list", "then": "app/list" | "notify" | "speak", "item", "text", "set", "run" }` and the trigger keys above). Get pack installs each app as one Get would, files them in that folder (yours of that name if you have one) and adds the rules to Workflows switched off; each app still asks for what it needs when first opened. `parsePack()` (`packages/device/pack.ts`) names every problem in plain words and warns about keys it doesn't know; `publish.mts` writes the checked packs to `packs.json` beside `index.json`, skipping apps the catalog lacks.
 
 ## Write your own generator
 
@@ -87,7 +89,7 @@ Any program can write Utopia apps: it only has to emit the JSON above. Two thing
 
 A small dev kit (`scripts/`, nothing to install beyond this repo's deps) gives you the loop a generator or a person editing by hand both want:
 
-- `npm run dev <file.utopia.json>` watches the file and, on every save, runs `check()` + `lint()` and then the file's own examples and tests against the real headless runtime (`src/utopia/runtime.ts`), printing errors, warnings and each case's result. Leave it running beside your editor.
+- `npm run dev <file.utopia.json>` watches the file and, on every save, runs `check()` + `lint()` and then the file's own examples and tests against the real headless runtime (`packages/runtime/runtime.ts`), printing errors, warnings and each case's result. Leave it running beside your editor.
 - `npm run test:app <file.utopia.json>…` does the same once and exits non-zero on any check error or failing case, for CI. It loads the file exactly as the device does (`parsePackage` → `check()` → `lint()`).
 - `npm run format:app [file]` prints the format stamp: `utopia-v1`, the format `level` this Utopia speaks (an app installs when its `needs` ≤ that level), and the file's own `needs` and `dataVersion`. `npm run format:app -- --migrate` explains how to move saved data across a format change (migrations live in the app file and run on the device; see `dataVersion`/`migrations` above).
 
@@ -110,7 +112,7 @@ An `examples` entry opens the app on its `data` (or empty) and passes if nothing
 
 ## Augmented reality
 
-`ARScene` puts nodes in the room through the phone's camera (ARKit on iPhone, ARCore on Android; ViroReact underneath). The app declares the permission `ar`, which the consent screen shows as camera use. Nodes sit on a plane the person taps, or on a picture the camera recognises. Drag moves a node, pinch scales it, a twist rotates it, and a node's `onTap` runs one of the app's actions with the node's `id` in `/$event/id`. Props can be bound to app values.
+`ARScene` is a Scene3D with "View in your room" on, drawn by the same three.js engine (ADR 0049). the iPhone, iPad and Android apps open a native AR view (ARKit and RealityKit, ARCore) that places the nodes on a surface the person taps, at real size, with move, twist and pinch (`gestures`), tracks `images` (a node with `anchor: "image:<id>"` sits on that picture) and runs a node's `onTap`; Android Chrome and Quest start a WebXR AR session; Safari on an iPhone opens AR Quick Look; anywhere else it stays a 3D view. The app declares the permission `ar`, which the consent screen shows as camera use. A node's `onTap` runs one of the app's actions with the node's `id` in `/$event/id`. Props can be bound to app values.
 
 ```json
 {
@@ -161,5 +163,5 @@ An `examples` entry opens the app on its `data` (or empty) and passes if nothing
 - `nodes`: `{id, kind: box|sphere|plane|cylinder|text|model, size, text, src, position, rotation, scale, material, animation, anchor, onTap}`. Sizes and positions are metres, rotation is degrees. A cylinder is drawn as a box on phones for now.
 - `anchor`: `"plane"` (the default) or `"image:<id>"`. `images` lists the pictures to track: `[{id, src, width}]`, `width` being the printed width in metres.
 - A `model` is a `.glb` or `.gltf` file, at most 25 MB, held by the app or on a host in `hosts` (with permission `web`). Apps never carry scripts or shaders; `material` takes a preset or a colour.
-- On the web, the Mac and Windows, and on a phone without ARKit or ARCore, the block shows one line saying AR needs a supported phone.
+- Where there is no WebXR and no system viewer (Mac and Windows browsers, iPhone without a `usdz`), the block stays a 3D view with no AR button.
 - A phone can't run AR on a simulator. Check it on a real phone.

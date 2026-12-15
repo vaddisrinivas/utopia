@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "From your assistant",
   "description": "Your assistant or a link asked Utopia to do something: say yes to a change.",
   "utopia": {
     "id": "sys-voice",
     "capabilities": ["voice", "voice.go", "nav.home"],
-    "icon": "🎙️",
+    "icon": "microphone-outline",
     "actions": {"yes": [{"op": "native", "name": "sys.voice.go"}], "no": [{"op": "native", "name": "sys.nav.home"}]}
   },
   "messages": [

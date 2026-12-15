@@ -13,7 +13,7 @@ const dir = `review/corpus-tmp/${tag}`; // inside the repo so node_modules resol
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
 execFileSync("sh", ["-c", `git archive ${tag === "legacy" ? "v1.3.0" : tag} src/utopia | tar -x -C ${dir}`]);
-const sync = await import(`../${dir}/src/utopia/sync.ts`), crdt = await import(`../${dir}/src/utopia/crdt.ts`).catch(() => null);
+const sync = await import(`../${dir}/packages/sync/sync.ts`), crdt = await import(`../${dir}/packages/sync/crdt.ts`).catch(() => null);
 const v1 = sync.space(CODE), v2 = sync.space2?.(CODE);
 const store = crdt?.seed(SNAPSHOT);
 const out = tag === "legacy" ? { format: "legacy", payload: SNAPSHOT, blob: sync.seal(v1.key, SNAPSHOT) } // before blobs carried a tag: nonce + ciphertext, no associated data

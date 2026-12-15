@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Settings",
   "description": "Everything you can change, by group, with search.",
   "utopia": {
     "id": "sys-sections",
     "capabilities": ["sections", "sections.type", "apps", "t", "nav.go"],
-    "icon": "⚙️",
+    "icon": "cog-outline",
     "data": {
       "computed": {
         "/hitRows": {
@@ -59,9 +60,45 @@
             "else": []
           }
         },
+        "/groupRows": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}},
+                  {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/groups"}}}}}
+                ]
+              }
+            },
+            "then": [{}],
+            "else": []
+          }
+        },
+        "/itemRows": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@call": "and",
+              "args": {
+                "values": [
+                  {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}},
+                  {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/items"}}}}}
+                ]
+              }
+            },
+            "then": [{}],
+            "else": []
+          }
+        },
         "/groups": {
           "@call": "if",
           "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}, "then": {"@path": "/$sys/sections/groups"}, "else": []}
+        },
+        "/items": {
+          "@call": "if",
+          "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}, "then": {"@path": "/$sys/sections/items"}, "else": []}
         }
       }
     },
@@ -75,7 +112,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"q": ""},
         "components": [
-          {"id": "root", "component": "Page", "children": ["search", "browse", "hits", "apps", "none"]},
+          {"id": "root", "component": "Page", "children": ["search", "browse", "level2", "hits", "apps", "none"]},
           {
             "id": "search",
             "component": "TextField",
@@ -84,10 +121,12 @@
             "action": {"event": {"name": "type"}},
             "@accessibility": {"label": {"@path": "/$sys/t/settings.search"}}
           },
-          {"id": "browse", "component": "Column", "children": {"componentId": "group", "path": "/groups"}},
-          {"id": "group", "component": "Section", "title": {"@path": "title"}, "children": ["groupCard"]},
-          {"id": "groupCard", "component": "Card", "child": "groupList"},
-          {"id": "groupList", "component": "List", "children": {"componentId": "row", "path": "items"}},
+          {"id": "browse", "component": "Column", "children": {"componentId": "browseCard", "path": "/groupRows"}},
+          {"id": "browseCard", "component": "Card", "child": "groupList"},
+          {"id": "groupList", "component": "List", "children": {"componentId": "row", "path": "/groups"}},
+          {"id": "level2", "component": "Column", "children": {"componentId": "level2Card", "path": "/itemRows"}},
+          {"id": "level2Card", "component": "Card", "child": "itemList"},
+          {"id": "itemList", "component": "List", "children": {"componentId": "row", "path": "/items"}},
           {"id": "hits", "component": "Column", "children": {"componentId": "hitsSection", "path": "/hitRows"}},
           {"id": "hitsSection", "component": "Section", "title": "Settings", "children": ["hitsCard"]},
           {"id": "hitsCard", "component": "Card", "child": "hitsList"},

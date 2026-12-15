@@ -1,16 +1,16 @@
 // T044: when a tool fails the same way twice the assistant gets no more tools, says what it is missing, and stops; a model that ignores that is stopped after four.
 import { describe, expect, it, vi } from "vitest";
-import { stuck } from "../src/utopia/budget";
+import { stuck } from "../packages/runtime/budget";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
-vi.mock("../src/utopia/lock", () => ({ lockedApp: () => null }));
-vi.mock("../src/utopia/bundled", () => ({ catalog: async () => [] }));
+vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
+vi.mock("../packages/device/bundled", () => ({ catalog: async () => [] }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("../packages/native/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { assistant } = await import("../src/utopia/agent");
+const { assistant } = await import("../packages/ai/agent");
 
 const fail = (toolName: string, text: string) => ({ content: [{ type: "tool-result", toolName, output: { ok: false, text } }] });
 const threw = (toolName: string, message: string) => ({ content: [{ type: "tool-error", toolName, error: new Error(message) }] });

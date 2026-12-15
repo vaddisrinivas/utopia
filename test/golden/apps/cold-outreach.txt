@@ -29,7 +29,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 📡 Cold Outreach" weight=1
+      Text#title text="# Cold Outreach" weight=1
       Button#add action=new{} variant="primary"
         Text#add_t text="Log batch"
     Text#date_line text="Today is 2026-03-14"

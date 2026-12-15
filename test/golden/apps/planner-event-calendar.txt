@@ -105,8 +105,8 @@ newer data kept: 2
                 Button#but44 action=tick{"done":false,"id":"s1","task":false} variant="borderless" @accessibility={"label":"Mark done"}
                   Text#tex43 text=""
                 Button#but46 variant="borderless" action=edit{"id":"s1","occ":"2026-03-16"} @accessibility={"label":"Edit event"}
-                  Icon#ico45 name="edit"
-              … 89 more rows #971356efc5
+                  Icon#ico45 name="pencil-outline"
+              … 89 more rows #36f3d3cec5
           Text#tex58 text="" variant="caption"
       tab 4:
         Column#t_plan
@@ -143,8 +143,8 @@ newer data kept: 2
                 Button#but44 action=tick{"done":false,"id":"s4","task":true} variant="borderless" @accessibility={"label":"Mark done"}
                   Text#tex43 text="⬜️"
                 Button#but46 variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit event"}
-                  Icon#ico45 name="edit"
-              … 2 more rows #994b59584f
+                  Icon#ico45 name="pencil-outline"
+              … 2 more rows #2abb9d8be7
           Text#tex83 text="" variant="caption"
           Text#tex84 text="### Done"
           List#lis85 item={"view":"row47"} tap=false
@@ -196,8 +196,8 @@ newer data kept: 2
                 Button#but44 action=tick{"done":false,"id":"s6","task":false} variant="borderless" @accessibility={"label":"Mark done"}
                   Text#tex43 text=""
                 Button#but46 variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit event"}
-                  Icon#ico45 name="edit"
-              … 4 more rows #fcf27f8eae
+                  Icon#ico45 name="pencil-outline"
+              … 4 more rows #760df5e59b
           Text#tex125 text="" variant="caption"
 
 ## screen event

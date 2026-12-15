@@ -10,7 +10,7 @@ Goal: whatever devices are *yours* hold the same apps, data, connected accounts 
 
 ## What travels
 
-One CRDT store (`src/utopia/crdt.ts`, TinyBase `MergeableStore`), built from the library: apps, data, grants, folders, locks, push tokens, plus `vault`: your secrets and connector settings, each sealed separately with the code's key (so a folder, Drive or backup holding the content sees only ciphertext):
+One CRDT store (`packages/sync/crdt.ts`, TinyBase `MergeableStore`), built from the library: apps, data, grants, folders, locks, push tokens, plus `vault`: your secrets and connector settings, each sealed separately with the code's key (so a folder, Drive or backup holding the content sees only ciphertext):
 
 - secrets: AI key, connected accounts (`conn`), WebDAV, Drime, webhook key, shared-app codes, your Google OAuth client (`google`)
 - settings: AI server and model, which apps may use each account
@@ -53,7 +53,7 @@ Phase 2: Trystero (WebRTC, found through public Nostr/BitTorrent signalling) sen
 
 ## Nearby (phase 2, phones and the Mac app)
 
-Your devices find each other on the local network or by Bluetooth LE and sync directly (`src/utopia/nearby.ts`, the radios in `modules/utopia-nearby`, `nearbyHere.ts` between them). Apple's Multipeer and Google's Nearby Connections don't talk to each other, so it is Bonjour/mDNS plus Bluetooth LE on both.
+Your devices find each other on the local network or by Bluetooth LE and sync directly (`packages/sync/nearby.ts`, the radios in `modules/utopia-nearby`, `nearbyHere.ts` between them). Apple's Multipeer and Google's Nearby Connections don't talk to each other, so it is Bonjour/mDNS plus Bluetooth LE on both.
 
 - **Tag:** `nonce(4) ‖ HMAC-SHA256(sha256(key ‖ 3), window ‖ nonce)[:12]`, 16 bytes, window = 10 minutes; the windows either side match too. A new nonce, Bonjour name and tag every window, so a stranger sees unrelated random bytes, even between two of your devices.
 - **Local network:** Bonjour `_utopia._tcp`, the tag in TXT `t`, a TCP socket of JSON lines. Of two devices whose tags match, the larger tag connects. Both send their device id sealed with the key first (proving the code), then the connecting side runs `syncCrdt` through `lanIo` (an `Io` like `nostrIo`): `get` is the other device's content sealed for a random per-connection revision, `put` merges against what was served, so changes made there meanwhile survive and a put can't be replayed into another connection. Each device keeps a base per peer (`utopia:nearBase:<peer>`); the relay's base stays as it was, so the next relay round still sees these changes as this device's.

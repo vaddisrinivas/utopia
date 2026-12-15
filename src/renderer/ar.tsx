@@ -1,23 +1,20 @@
-// ARScene: augmented reality as data (ADR 0023). Every prop is plain JSON bound to the app's values; ViroReact loads the first time a screen uses it,
-// and where AR can't run (web, Mac, Windows, a phone without ARKit or ARCore) the scene says so in one line.
-import { lazy, Suspense, useContext, useEffect, useMemo, useState, type ComponentType } from "react";
-import { Text, View } from "react-native";
-import type { ARProps } from "../../packages/native/ARPlayer";
-import { parseImages, parseLights, parseNodes, srcBlocked } from "../utopia/scene3d";
-import { withCtx } from "./draw";
-import { Guard } from "./Guard";
+// ARScene: augmented reality as data (ADR 0023, ADR 0049). It is a Scene3D with "View in your room" on: the one three.js engine draws it, and AR is the native view in the phone apps (modules/utopia-ar: ARKit + RealityKit, ARCore + SceneView, fed files by the same engine),
+// WebXR (Android Chrome, Quest, headsets), AR Quick Look (Safari on iPhone and iPad) or Scene Viewer. No second engine; where none of those exist the scene still shows in 3D.
+import { useContext, useEffect, useMemo, useState } from "react";
+import { Text } from "react-native";
+import { parseImages, parseNodes, srcBlocked } from "../../packages/blocks/scene3d";
+import { DRAW } from "./draw";
 import { KitBridge, KitHosts } from "./kit";
 import type { ComponentRenderer } from "./Surface";
 import { theme } from "./theme";
 
-const ARPlayer = lazy(() => import("../../packages/native/ARPlayer") as Promise<{ default: ComponentType<ARProps> }>);
 const Note = ({ children }: { children: string }) => <Text style={{ color: theme.color.muted }}>{children}</Text>;
 
-/** ARScene: `nodes` placed on a tapped plane or on a tracked picture (`images`), moved, rotated and scaled by touch; a node's `onTap` runs the app's action (context `id`). The host's gate (permission `ar`, declared hosts, the 25 MB cap) runs through the native `arStart`. */
+/** ARScene: the same `nodes`, `lights` and `onTap` as Scene3D (metres), placed in the room by the native view (phone apps) or the system viewer; `images`, `anchor` and `gestures` are real in the native view. The host's gate (permission `ar`, declared hosts, the 25 MB cap) runs through the native `arStart`. */
 const ARScene: ComponentRenderer = ({ def, node }) => {
-  const rt = useContext(KitBridge), hosts = useContext(KitHosts), [w, h] = [node.number(def.width) ?? 320, node.number(def.height) ?? 400];
-  const key = JSON.stringify([node.resolve(def.nodes), node.resolve(def.images), node.resolve(def.lights)]);
-  const { nodes, images, lights } = useMemo(() => { const [n, i, l] = JSON.parse(key); return { nodes: parseNodes(n), images: parseImages(i), lights: parseLights(l) }; }, [key]);
+  const rt = useContext(KitBridge), hosts = useContext(KitHosts), Scene = DRAW.Scene3D;
+  const key = JSON.stringify([node.resolve(def.nodes), node.resolve(def.images)]);
+  const { nodes, images } = useMemo(() => { const [n, i] = JSON.parse(key); return { nodes: parseNodes(n), images: parseImages(i) }; }, [key]);
   const blocked = srcBlocked(nodes, images, hosts);
   const [state, setState] = useState<{ ok?: boolean; note?: string }>({});
   useEffect(() => {
@@ -29,16 +26,6 @@ const ARScene: ComponentRenderer = ({ def, node }) => {
   }, [key, rt]); // eslint-disable-line react-hooks/exhaustive-deps
   if (blocked.length) return <Note>{`AR blocked: ${new URL(blocked[0], "file:///").hostname || "that file"} isn't in this app's hosts`}</Note>;
   if (state.note) return <Note>{state.note}</Note>;
-  const planes = ["horizontal", "vertical"].includes(node.string(def.planes)) ? (node.string(def.planes) as "horizontal" | "vertical") : "both";
-  return (
-    <View style={[{ width: w, height: h }, node.style]} {...node.a11y}>
-      {state.ok && (
-        <Guard note="AR isn't available here"><Suspense fallback={null}>
-          <ARPlayer nodes={nodes} lights={lights} images={images} planes={planes} gestures={def.gestures !== false} size={[w, h]}
-            onTap={(id) => { const t = nodes.find((n) => n.id === id)?.onTap; if (t) node.dispatch(withCtx(t, { id })); }} onError={(note) => setState({ note })} />
-        </Suspense></Guard>
-      )}
-    </View>
-  );
+  return state.ok ? <Scene def={{ ...def, height: def.height ?? 400, viewInRoom: true }} node={node} /> : null;
 };
 export const AR = { ARScene };

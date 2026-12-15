@@ -127,7 +127,7 @@ newer data kept: 2
           Stat#st16 label="Mature cards" value=3 caption="of 32" weight=1
     Card#card61 visible=false
       Column#col60
-        Text#t55 text="🎓" align="center"
+        Glyph#t55 name="school-outline" align="center"
         Text#t56 text="## Make your first deck" align="center"
         Text#t57 text="A deck is a pile of cards: a word and its meaning, a …#a3bd7f03ef variant="caption" align="center"
         Text#t58 text="Learning Lab brings each one back just before you would forget it." variant="caption" align="center"
@@ -184,7 +184,7 @@ newer data kept: 2
     TextField#tf11 label="Search decks" placeholder="Spanish, capitals, exam…" value=""
     Card#card31 visible=false
       Column#col30
-        Text#t26 text="📚" align="center"
+        Glyph#t26 name="bookshelf" align="center"
         Text#t27 text="## No decks yet" align="center"
         Text#t28 text="Start from a ready-made deck below, paste a list from…#7c591a71b5 variant="caption" align="center"
         Row#row29 justify="center"
@@ -249,7 +249,7 @@ newer data kept: 2
               Text#t54 text="Paste a list"
           Card#card51 visible=false
             Column#col50
-              Text#t45 text="🃏" align="center"
+              Glyph#t45 name="cards-playing-outline" align="center"
               Text#t46 text="## No cards in this deck yet" align="center"
               Text#t47 text="Type a front and a back above and tap Add." variant="caption" align="center"
               Text#t48 text="Or tap New card for pictures and fill-in-the-blank cards." variant="caption" align="center"
@@ -276,7 +276,7 @@ newer data kept: 2
           Text#t74 text="3 of 5 lessons done" variant="caption"
           Card#card73 visible=false
             Column#col72
-              Text#t68 text="📖" align="center"
+              Glyph#t68 name="book-open-page-variant-outline" align="center"
               Text#t69 text="## No lessons yet" align="center"
               Text#t70 text="Lessons are short notes that sit beside the cards. Ad…#af441db6d7 variant="caption" align="center"
               Row#row71 justify="center"
@@ -296,7 +296,7 @@ newer data kept: 2
         Column#col99
           Card#card96 visible=false
             Column#col95
-              Text#t90 text="✅" align="center"
+              Glyph#t90 name="check-circle-outline" align="center"
               Text#t91 text="## No quizzes yet" align="center"
               Text#t92 text="A quiz is a set of multiple-choice questions that scores itself." variant="caption" align="center"
               Text#t93 text="Or tap Test above to quiz yourself from this deck's cards." variant="caption" align="center"
@@ -381,7 +381,7 @@ newer data kept: 2
     Card#card58 visible=true
       Column#col57
         Confetti#cf43 when=false
-        Text#t44 text="🎉" visible=false align="center"
+        Glyph#t44 name="party-popper" visible=false align="center"
         Text#t45 text="## Nothing due right now" align="center"
         Text#t46 text="Come back tomorrow, or study a week ahead." variant="caption" align="center"
         Text#t47 text="Next cards are due in 273 days." variant="caption" align="center"
@@ -416,7 +416,7 @@ newer data kept: 2
     Card#card31 visible=false
       Column#col30
         Confetti#cf19 when=false
-        Text#t20 text="🎯" align="center"
+        Glyph#t20 name="bullseye-arrow" align="center"
         Text#t21 text="## Round complete" align="center"
         Text#t22 text="You went through 0 cards and missed 0 on the first try." variant="caption" align="center"
         Row#row29 justify="center"
@@ -428,7 +428,7 @@ newer data kept: 2
             Text#t27 text="Done"
     Card#card39 visible=true
       Column#col38
-        Text#t34 text="🃏" align="center"
+        Glyph#t34 name="cards-playing-outline" align="center"
         Text#t35 text="## Learn needs at least two cards" align="center"
         Text#t36 text="Add a few cards to this deck, then come back." variant="caption" align="center"
         Row#row37 justify="center"
@@ -455,7 +455,7 @@ newer data kept: 2
     Card#card32 visible=false
       Column#col31
         Confetti#cf20 when=false
-        Text#t21 text="🧩" align="center"
+        Glyph#t21 name="puzzle-outline" align="center"
         Text#t22 text="## All matched" align="center"
         Text#t23 text="0 pairs with 0 misses." variant="caption" align="center"
         Row#row30 justify="center"
@@ -467,7 +467,7 @@ newer data kept: 2
             Text#t28 text="Done"
     Card#card40 visible=true
       Column#col39
-        Text#t35 text="🧩" align="center"
+        Glyph#t35 name="puzzle-outline" align="center"
         Text#t36 text="## Match needs at least two cards" align="center"
         Text#t37 text="Add a few cards to this deck, then come back." variant="caption" align="center"
         Row#row38 justify="center"
@@ -496,7 +496,7 @@ newer data kept: 2
     Text#t6 text="Multiple-choice quizzes that score themselves. Pick o…#6a60e6fbe4 variant="caption"
     Card#card25 visible=false
       Column#col24
-        Text#t20 text="✅" align="center"
+        Glyph#t20 name="check-circle-outline" align="center"
         Text#t21 text="## No quizzes yet" align="center"
         Text#t22 text="A quiz is a few questions with four choices each. It …#3420489fa9 variant="caption" align="center"
         Row#row23 justify="center"
@@ -535,7 +535,7 @@ newer data kept: 2
       Text#t9 text="Submit answers"
     Card#card18 visible=true
       Column#col17
-        Text#t13 text="❔" align="center"
+        Glyph#t13 name="help-circle-outline" align="center"
         Text#t14 text="## This quiz has no questions" align="center"
         Text#t15 text="Add questions in the quiz editor." variant="caption" align="center"
         Row#row16 justify="center"
@@ -708,7 +708,7 @@ newer data kept: 2
     Text#t2 text="# Progress"
     Card#card57 visible=false
       Column#col56
-        Text#t52 text="📈" align="center"
+        Glyph#t52 name="chart-line" align="center"
         Text#t53 text="## Nothing to chart yet" align="center"
         Text#t54 text="Study a few cards and your streak, retention and fore…#073a772730 variant="caption" align="center"
         Row#row55 justify="center"

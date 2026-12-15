@@ -1,4 +1,4 @@
-// unlock { reason } → true when Touch ID (or the login password) passed. The app lock and the unlock op use it (src/utopia/applock.ts).
+// unlock { reason } → true when Touch ID (or the login password) passed. The app lock and the unlock op use it (packages/device/applock.ts).
 import Foundation
 import LocalAuthentication
 

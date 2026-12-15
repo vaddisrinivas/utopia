@@ -1,17 +1,68 @@
-import { Appearance, Platform } from "react-native";
+import { Appearance } from "react-native";
+import { isIOS, isWeb } from "../../packages/device/platform";
 import tokenFile from "../../packages/spec/v2/theme.tokens.json";
-import { fromDtcg } from "./dtcg";
+import { colorIn, fromDtcg } from "./dtcg";
 import { settleTrial } from "./trialStore";
-import { isTV } from "../utopia/tv";
+import { isTV } from "../../packages/device/tv";
 
 /** Design tokens. Branding lives here, not in A2UI messages (v1.0 removed `theme`). The shell uses only these (test/style.test.ts). The values are the W3C Design Tokens file packages/spec/v2/theme.tokens.json. */
+export type Extras = { edge: string; accentSoft: string; solidSurface: string; solidRaised: string; barFill: string; barInk: string; barOn: string; hard: string };
 export type Palette = { bg: string; surface: string; raised: string; border: string; text: string; muted: string; accent: string; accentText: string; danger: string; good: string; warn: string; white: string; black: string; scrim: string; series: string[] };
 const tokens = fromDtcg(tokenFile)!; // colours light and dark, radii; sizes and spacing are read below
 // dark: marks on a coloured fill (white), behind video (black), the scrim behind a sheet, six-digit hex series for charts and avatars. light: text and accents at 4.5:1 or more on bg, surface and raised (scripts/contrast.mts checks app icons; owner item O4).
 const dark = tokens.dark as Palette, light = tokens.light as Palette;
-const dim = (group: "size" | "space" | "radius", key: string) => (tokenFile as unknown as Record<string, Record<string, { $value: { value: number } }>>)[group][key].$value.value;
+type Tok<T> = { $value: T };
+const file = tokenFile as unknown as Record<string, Record<string, Record<string, Tok<unknown>> & Tok<{ value: number }>>>;
+/** A dimension token of the file in px, by group and key: `dim("size", "lg")`. */
+const dim = (group: string, key: string) => (file[group][key] as unknown as Tok<{ value: number }>).$value.value;
+/** A number token (a factor, a ratio, milliseconds), by group path: `num("type", "factor", "tv")`. */
+const num = (...path: string[]) => path.reduce<unknown>((g, k) => (g as Record<string, unknown>)[k], tokenFile) as unknown as Tok<number>;
+/** A dimension token by group path, in px. */
+const dimAt = (...path: string[]) => (path.reduce<unknown>((g, k) => (g as Record<string, unknown>)[k], tokenFile) as Tok<{ value: number }>).$value.value;
+const tk = (...path: string[]) => num(...path).$value;
+/** The colours of a token group as CSS strings. */
+const colors = (g: Record<string, Tok<unknown>>) => Object.fromEntries(Object.entries(g).filter(([k]) => !k.startsWith("$")).map(([k, v]) => [k, colorIn(v.$value)]));
 export const palettes = { dark, light };
 export type Mode = keyof typeof palettes;
+
+/** The tokens of a DTCG group as plain data: colours as CSS strings, dimensions as numbers, the rest as written. */
+const plain = (g: unknown): unknown => {
+  if (!g || typeof g !== "object") return g;
+  const o = g as Record<string, unknown>;
+  if ("$value" in o) return o.$type === "color" ? colorIn(o.$value) : o.$type === "dimension" ? (o.$value as { value: number }).value : o.$value;
+  return Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith("$")).map(([k, v]) => [k, plain(v)]));
+};
+/** One shadow layer of an elevation level (offsets, blur and spread in px; `inset` 1 for an inner edge). */
+type Layer = { x: number; y: number; blur: number; spread: number; color: string; inset: number };
+type Surf = { fill: string; border: string; shadow: 0 | 1 | 2 | 3; blur: number; saturate: number };
+/** A complete look (ADR 0061): `look.<id>` of the tokens file, read as plain data. */
+export type LookTokens = {
+  name: string;
+  color: Record<"light" | "dark", Partial<Palette & Extras>>;
+  ambient?: Record<"light" | "dark", { base: string; layers: Record<string, { x: number; y: number; rx: number; ry: number; stop: number; color: string }> }>;
+  round: { sm: number; md: number; lg: number; widget: number };
+  size?: Record<"xs" | "sm" | "md" | "lg" | "xl" | "h3" | "h2" | "h1" | "title", number>;
+  type: { family: string; numFamily: string; labelFamily: string; weight: Record<"body" | "strong" | "head" | "num" | "label" | "title", number>; tracking: Record<"head" | "num" | "label", number>; label: { upper: number; size: string } };
+  elevation?: Record<"light" | "dark", Record<string, Record<string, Layer>>>;
+  surface: Record<"card" | "raised" | "glass", Surf>;
+  icon: { radius: number; gradient: number; lift: number; gloss: number; ring: number; hard: number; layer: number; glow: number };
+  motion: { fast: number; base: number; slow: number; easing: string; wiggle: number };
+  nav: { inset: number; radius: "sm" | "md" | "lg"; tab: { inset: number; height: number; radius: string; fill: string } };
+  accent: { widget: "surface" | "mix" | "tint"; mix: number };
+};
+export const LOOKS = ["classic", "glass", "bento", "spatial"] as const;
+export type LookId = (typeof LOOKS)[number];
+/** The look a fresh install has: the one closest to the approved first mockups (Calm glass). "classic" stays one tap away in Settings. */
+export const DEFAULT_LOOK: LookId = "glass";
+/** The saved look if known, else the default. */
+export const pickLook = (saved: string | null | undefined): LookId => ((LOOKS as readonly string[]).includes(saved ?? "") ? (saved as LookId) : DEFAULT_LOOK);
+/** Every look's tokens, by id (the Look picker draws its thumbnails from them). */
+export const lookSets = Object.fromEntries(LOOKS.map((id) => [id, plain((tokenFile as unknown as { look: Record<string, unknown> }).look[id]) as LookTokens])) as Record<LookId, LookTokens>;
+/** A look's palette for a mode: the base palette with the look's colours over it and the colours only looks have, filled from the palette where the look says nothing (classic). */
+export const lookPalette = (id: LookId, mode: Mode): Palette & Extras => {
+  const p = { ...palettes[mode], ...lookSets[id].color[mode] } as Palette & Extras;
+  return { ...p, edge: lookSets[id].color[mode].edge ?? p.border, accentSoft: lookSets[id].color[mode].accentSoft ?? p.raised, solidSurface: lookSets[id].color[mode].solidSurface ?? p.surface, solidRaised: lookSets[id].color[mode].solidRaised ?? p.raised, barFill: lookSets[id].color[mode].barFill ?? p.bg, barInk: lookSets[id].color[mode].barInk ?? p.muted, barOn: lookSets[id].color[mode].barOn ?? p.accent, hard: lookSets[id].color[mode].hard ?? p.border };
+};
 
 /** WCAG contrast of two #rrggbb colours, 1 to 21: test/style.test.ts holds the palettes to it, scripts/contrast.mts the app icons. */
 export const contrast = (a: string, b: string) => {
@@ -54,6 +105,8 @@ export const DENSITY_KEY = "utopia:density";
 /** The installed theme pack to use ("" or an unknown id: none). Packs live as JSON under THEME_PACKS_KEY. */
 export const THEME_PACK_KEY = "utopia:themePack";
 const THEME_PACKS_KEY = "utopia:themePacks";
+/** An id from LOOKS: the look of the shell and every app (ADR 0061). */
+export const LOOK_KEY = "utopia:look";
 /** An id from FONTS: the base text family. */
 export const FONT_KEY = "utopia:font";
 /** A #rrggbb a later feature (U4 wallpaper) may sample; "wallpaper" accent uses it, else falls back to the default. */
@@ -76,7 +129,7 @@ export const pick = (saved: string | null | undefined, system: string | null | u
 /** Curated accents: one hue anchor each; `null` keeps the palette's own. Each is nudged to the mode's palette at resolveAccent, so one hex serves both. */
 export const ACCENTS: Record<string, string | null> = { default: null, blue: "#3d6fff", violet: "#8a5cf6", teal: "#0ea5a0", green: "#1f9e63", amber: "#d99200", rose: "#f0426a", slate: "#6b7a99" };
 /** A small, honest set: platform-safe generic families, so none need bundling. `system` is the default (undefined = inherit). */
-export const FONTS: Record<string, string | undefined> = { system: undefined, serif: Platform.OS === "ios" ? "Georgia" : "serif", mono: Platform.OS === "ios" ? "Menlo" : "monospace" };
+export const FONTS: Record<string, string | undefined> = { system: undefined, serif: isIOS() ? "Georgia" : "serif", mono: isIOS() ? "Menlo" : "monospace" };
 /** The two densities; `comfortable` is the current spacing. */
 export const DENSITIES = ["comfortable", "compact"] as const;
 export type Density = (typeof DENSITIES)[number];
@@ -89,7 +142,7 @@ export const pickDensity = (saved: string | null | undefined): Density => (saved
 /** The saved font id if known, else "system". */
 export const pickFont = (saved: string | null | undefined): string => (saved && saved in FONTS ? saved : "system");
 /** The spacing step a density drives: comfortable keeps 4 (space(3) === 12), compact tightens to 3. */
-export const densityStep = (d: Density): number => (d === "compact" ? 3 : dim("space", "step"));
+export const densityStep = (d: Density): number => tk("space", "density", d);
 
 /** Named text sizes, each a multiplier on the five base sizes; "default" is 1. Spacing is untouched. */
 export const TEXT_SCALES = ["small", "default", "large", "larger", "largest"] as const;
@@ -111,23 +164,24 @@ export const pickFlag = (saved: string | null | undefined): boolean => saved ===
 /** The saved minimum target size: 44 (the default, WCAG 2.5.8 asks for 24), 48 or 56. */
 const TARGET_SIZES = [44, 48, 56] as const;
 export const pickTarget = (saved: string | null | undefined): number => TARGET_SIZES.find((n) => String(n) === saved) ?? 44;
-/** E-ink: one ink on one paper. No surface tints, a firm border, every accent black; status stays readable because it carries text or an icon, never colour alone. */
-export const einkColors = { bg: "#ffffff", surface: "#ffffff", raised: "#ffffff", border: "#000000", text: "#000000", muted: "#333333", accent: "#000000", accentText: "#ffffff", danger: "#000000", good: "#000000", warn: "#000000", scrim: "rgba(255,255,255,0.95)" };
+/** E-ink: one ink on one paper (the `color.eink` tokens): no surface tints, a firm border, every accent black; status stays readable because it carries text or an icon, never colour alone. */
+export const einkColors = colors(file.color.eink as never) as Pick<Palette, "bg" | "surface" | "raised" | "border" | "text" | "muted" | "accent" | "accentText" | "danger" | "good" | "warn" | "scrim">;
 
 /** High contrast: pure text, and muted text and borders pushed to a firm ratio (hue kept). Layered over the palette only when on. */
 export const boostContrast = (p: Palette, mode: Mode): { text: string; muted: string; border: string } => ({
-  text: mode === "dark" ? "#ffffff" : "#000000",
-  muted: readable(p.muted, p.bg, 7),
-  border: readable(p.border, p.surface, 3),
+  text: colors((file.color.highContrast as never)[mode]).text,
+  muted: readable(p.muted, p.bg, tk("contrast", "highMuted")),
+  border: readable(p.border, p.surface, tk("contrast", "highBorder")),
 });
 
+const lookPal = (mode: Mode) => lookPalette(lookId, mode);
 /** The accent fill and the text/marks on it for a mode: "default" and an absent wallpaper colour keep the palette's own pair; a curated hue is nudged to clear 4.5:1 on the palette's surfaces and gets black or white text, whichever contrasts more. */
 export const resolveAccent = (id: string, mode: Mode, wallpaper?: string | null): { accent: string; accentText: string } =>
   accentOf(id === "wallpaper" ? (okHex(wallpaper) ? wallpaper : null) : ACCENTS[id] ?? null, mode);
 /** The same for a colour itself (a pack's accent), or the palette's own pair for null. */
 const accentOf = (base: string | null, mode: Mode): { accent: string; accentText: string } => {
-  if (!base) return { accent: palettes[mode].accent, accentText: palettes[mode].accentText };
-  const accent = readable(base, palettes[mode].raised, 4.5); // raised is the hardest of bg/surface/raised in either mode
+  if (!base) return { accent: lookPal(mode).accent, accentText: lookPal(mode).accentText };
+  const accent = readable(base, lookPal(mode).solidRaised, 4.5); // raised is the hardest of bg/surface/raised in either mode
   return { accent, accentText: contrast("#ffffff", accent) >= contrast("#000000", accent) ? "#ffffff" : "#000000" };
 };
 
@@ -198,40 +252,112 @@ const read = (key: string): string | null => {
 
 try { if (globalThis.localStorage) settleTrial(globalThis.localStorage); } catch { /* no storage: nothing to settle */ } // a look tried and not kept goes back before anything reads it
 // A web page without matchMedia (tests, a server render) can't know the device: react-native-web would say light.
-const mode = pick(read(THEME_KEY), Platform.OS === "web" && !globalThis.matchMedia ? null : Appearance.getColorScheme());
+const mode = pick(read(THEME_KEY), isWeb() && !globalThis.matchMedia ? null : Appearance.getColorScheme());
 /** The chosen theme pack, if installed: it is the base, and an explicit accent, density or font choice in Settings goes over it. */
 const pack: ThemePack | undefined = themePacks()[read(THEME_PACK_KEY) ?? ""];
 const density = read(DENSITY_KEY) ? pickDensity(read(DENSITY_KEY)) : pack?.density ?? "comfortable";
 /** The base text family (undefined = the system font); the kit spreads it onto its Text. */
-const fontFamily = read(FONT_KEY) && pickFont(read(FONT_KEY)) !== "system" ? FONTS[pickFont(read(FONT_KEY))] : pack?.font?.family ?? FONTS.system;
+const fontFamily = read(FONT_KEY) && pickFont(read(FONT_KEY)) !== "system" ? FONTS[pickFont(read(FONT_KEY))] : pack?.font?.family ?? (isWeb() && lookSets[pickLook(read(LOOK_KEY))].type.family !== "system" ? lookSets[pickLook(read(LOOK_KEY))].type.family : FONTS.system);
 if (pack?.font?.file) void import("expo-font").then((f) => f.loadAsync({ [pack.font!.family]: pack.font!.file! })).catch(() => undefined); // a font file: drawn in the system font until it arrives
 /** The saved text scale and whether high contrast is on (both read once, like the appearance keys). */
 const textScale = pickScale(read(TEXT_SCALE_KEY));
 const highContrast = pickFlag(read(HIGH_CONTRAST_KEY));
-/** One object for the life of the app, the chosen palette with the chosen accent laid over it, then a high-contrast boost if on: `const c = theme.color` stays current. */
+/** One object for the life of the app, the chosen palette with the look's colours and the chosen accent laid over it, then a high-contrast boost if on: `const c = theme.color` stays current. */
 const accentId = pickAccent(read(ACCENT_KEY));
-const color = Object.assign({}, palettes[mode], pack?.[mode], accentId === "default" && pack?.accent ? accentOf(pack.accent, mode) : resolveAccent(accentId, mode, read(WALLPAPER_ACCENT_KEY)));
-if (highContrast) Object.assign(color, boostContrast(color, mode));
+const lookId: LookId = pickLook(read(LOOK_KEY)), L = lookSets[lookId];
+/** Whether translucency, blur and the ambient layer are off and the solid colours used: high contrast, e-ink, or the OS asking for reduced transparency (the web knows it now; a phone's Surface asks `useSolid`). */
 const eink = pickFlag(read(EINK_KEY));
-if (eink) Object.assign(color, einkColors);
+const solid = highContrast || eink || (isWeb() && typeof matchMedia === "function" && matchMedia("(prefers-reduced-transparency: reduce)").matches);
+const color = Object.assign({}, lookPal(mode), pack?.[mode], accentId === "default" && pack?.accent ? accentOf(pack.accent, mode) : resolveAccent(accentId, mode, read(WALLPAPER_ACCENT_KEY))) as Palette & Extras;
+if (solid) Object.assign(color, { surface: color.solidSurface, raised: color.solidRaised, edge: color.border, barFill: color.solidSurface, hard: color.border });
+if (highContrast) Object.assign(color, boostContrast(color, mode));
+if (eink) Object.assign(color, einkColors, { edge: einkColors.border, accentSoft: einkColors.raised, solidSurface: einkColors.surface, solidRaised: einkColors.raised, barFill: einkColors.bg, barInk: einkColors.text, barOn: einkColors.text, hard: einkColors.border });
 /** The least touch target in points (a Settings choice; e-ink panels lag, so they get the larger one too). */
-const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink ? 48 : 0, isTV() ? 56 : 0); // a TV is read from the sofa and aimed with arrows
+const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink ? dim("target", "watch") : 0, isTV() ? dim("target", "tv") : 0); // a TV is read from the sofa and aimed with arrows
 
 /** Five text sizes: icon labels, notes, controls and lists, reading and fields, headings. The home clock is the one exception. Each is scaled by the text-scale choice. */
-const px = (n: number) => Math.round(n * scaleFactor(textScale) * (isTV() ? 1.3 : 1)); // the 10-foot scale on a TV (docs/decisions/0034-tv.md)
-const size = { xs: px(dim("size", "xs")), sm: px(dim("size", "sm")), md: px(dim("size", "md")), lg: px(dim("size", "lg")), xl: px(dim("size", "xl")) };
+const px = (n: number) => Math.round(n * scaleFactor(textScale) * tk("type", "factor", isTV() ? "tv" : "phone")); // the 10-foot scale on a TV (docs/decisions/0034-tv.md)
+const sz = (k: keyof NonNullable<LookTokens["size"]>) => L.size?.[k] ?? dim("size", k); // a look may set its own scale; classic keeps the file's
+const size = { xs: px(sz("xs")), sm: px(sz("sm")), md: px(sz("md")), lg: px(sz("lg")), xl: px(sz("xl")) };
 const step = densityStep(density);
-const round = { ...(tokens.round as { sm: number; md: number; lg: number; pill: number }), ...pack?.round };
+const round = { ...(tokens.round as { sm: number; md: number; lg: number; pill: number }), sm: L.round.sm, md: L.round.md, lg: L.round.lg, ...pack?.round };
 
-/** Motion: three durations (ms) and the easing, all zero when reduced motion is asked for (renderer/motion.ts reads it live; these are the nominal values). */
-const motion = { fast: 120, base: 220, slow: 400, easing: "ease-out" } as const;
-/** Elevation: four levels (0 flat, 1 card, 2 raised, 3 sheet). Shadow on iOS and web, `elevation` on Android; shadows are always the palette's black. */
-const elevation = (level: 0 | 1 | 2 | 3) => (level === 0 ? {} : { shadowColor: color.black, shadowOpacity: [0, 0.12, 0.18, 0.28][level], shadowRadius: [0, 3, 8, 16][level], shadowOffset: { width: 0, height: level }, elevation: [0, 1, 3, 8][level] });
+/** Motion: three durations (ms) and the easing, all zero when reduced motion is asked for (renderer/motion.ts reads it live; these are the nominal values). The look sets them. */
+const motion = { fast: L.motion.fast, base: L.motion.base, slow: L.motion.slow, easing: L.motion.easing } as const;
+/** One shadow layer as CSS (`inset 0 1px 0 0 rgba(...)`) and as React Native's boxShadow object. */
+const css = (l: Layer) => `${l.inset ? "inset " : ""}${l.x}px ${l.y}px ${l.blur}px ${l.spread}px ${l.color}`;
+const rn = (l: Layer) => ({ offsetX: l.x, offsetY: l.y, blurRadius: l.blur, spreadDistance: l.spread, color: l.color, ...(l.inset ? { inset: true } : {}) });
+/** Elevation: four levels (0 flat, 1 card, 2 raised, 3 sheet). A look's shadow layers (several, some inset, as `boxShadow`) when it has them, else the file's: shadow on iOS and web, `elevation` on Android; shadows are always the palette's black. */
+const elevation = (level: 0 | 1 | 2 | 3) => {
+  const own = L.elevation?.[mode][String(Math.min(level, 2))];
+  if (level === 0) return {};
+  if (own) { const ls = Object.values(own); return ls.length ? { boxShadow: isWeb() ? ls.map(css).join(",") : ls.map(rn) } : {}; }
+  return { shadowColor: color.black, shadowOpacity: tk("elevation", "opacity", String(level)), shadowRadius: dimAt("elevation", "radius", String(level)), shadowOffset: { width: 0, height: dimAt("elevation", "offset", String(level)) }, elevation: tk("elevation", "android", String(level)) };
+};
+/** The ambient background as a style (a base colour and radial gradients over it): none when the look has none or transparency is off. Web: `backgroundImage`; phones: `experimental_backgroundImage` (React Native 0.88). */
+const ambient = (() => {
+  const a = L.ambient?.[mode], layers = a ? Object.values(a.layers) : [];
+  if (!a || !layers.length || solid) return null;
+  const image = layers.map((g) => `radial-gradient(${g.rx}% ${g.ry}% at ${g.x}% ${g.y}%, ${g.color}, transparent ${g.stop}%)`).join(", ");
+  return { backgroundColor: a.base, ...(isWeb() ? { backgroundImage: image } : { experimental_backgroundImage: image }) } as const;
+})();
+/** A font weight as the platform takes it: any value on the web, a hundred on a phone. */
+const weight = (n: number) => (isWeb() ? String(n) : String(Math.floor((n + 49) / 100) * 100)) as "400";
+/** The look's type: weights, tracking (em), numerals, the label style (a short line over a figure, uppercase in some looks), and its families where the platform has them (the web stacks; a phone keeps its system font, mono for a label). */
+const web = isWeb(), stack = (f: string) => (web && f !== "system" ? f : undefined);
+const look = {
+  id: lookId,
+  name: L.name,
+  solid,
+  /** The page behind everything: a style for the root view and each screen, or null for the plain `color.bg`. */
+  ambient,
+  /** Corner of a widget or card, and of the sidebar and tab bar. */
+  widget: L.round.widget,
+  surface: L.surface,
+  icon: L.icon,
+  nav: L.nav,
+  accent: L.accent,
+  wiggle: L.motion.wiggle,
+  type: {
+    family: stack(L.type.family),
+    num: stack(L.type.numFamily),
+    label: web ? (L.type.labelFamily === "system" ? undefined : L.type.labelFamily) : L.type.labelFamily === "system" ? undefined : isIOS() ? "Menlo" : "monospace",
+    weight: { body: weight(L.type.weight.body), strong: weight(L.type.weight.strong), head: weight(L.type.weight.head), num: weight(L.type.weight.num), label: weight(L.type.weight.label), title: weight(L.type.weight.title) },
+    /** Letter spacing in points for a size: `track("head", 28)`. */
+    track: (k: "head" | "num" | "label", fontSize: number) => Math.round(L.type.tracking[k] * fontSize * 100) / 100,
+    upper: L.type.label.upper === 1,
+    labelSize: L.type.label.size,
+  },
+  /** Which colour the pair surface variant `v` fills and edges with, its shadow level, and its blur (0 when transparency is off). */
+  variant: (v: "card" | "raised" | "glass") => { const x = L.surface[v]; return { fill: color[x.fill as keyof typeof color] as string, border: color[x.border as keyof typeof color] as string, shadow: x.shadow, blur: solid ? 0 : x.blur, saturate: x.saturate }; },
+};
 /** The four palettes the Design page shows: each mode with and without high contrast (the same boost the Accessibility setting layers on). */
 export const variants = () => (["light", "dark"] as const).flatMap((m) => [{ id: m as string, palette: palettes[m] }, { id: `${m}-high-contrast`, palette: { ...palettes[m], ...boostContrast(palettes[m], m) } }]);
 
+/** Several shadow layers as one `boxShadow` value: a CSS string on the web, objects on a phone. */
+export const boxShadow = (layers: { x: number; y: number; blur: number; spread: number; color: string; inset?: boolean }[]) => (isWeb() ? layers.map((l) => css({ ...l, inset: l.inset ? 1 : 0 })).join(",") : layers.map((l) => rn({ ...l, inset: l.inset ? 1 : 0 })));
+const rgbaOf = (c: string): [number, number, number, number] => {
+  const h = /^#([0-9a-f]{6})$/i.exec(c);
+  if (h) return [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)).concat(1) as [number, number, number, number];
+  const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(c);
+  return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : [0, 0, 0, 1];
+};
+const fromHsl = (h: number, s: number, l: number): [number, number, number] => { const k = (n: number) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return [f(0) * 255, f(8) * 255, f(4) * 255]; };
+const css4 = ([r, g, b, a]: number[]) => `${"rgba"}(${Math.round(r)},${Math.round(g)},${Math.round(b)},${Math.round(a * 1000) / 1000})`;
+/** What an app's colour does to a widget or card under this look (`accent.widget`): nothing, a share of the colour mixed into the surface, or its pale tone as the fill. Text stays `color.text`, which clears AA on all of them. */
+export const toneFill = (hex: string): string => {
+  const [r, g, b] = rgbaOf(readable(hex, color.solidSurface, 1)), [h] = toHsl([r / 255, g / 255, b / 255]), how = L.accent.widget, base = rgbaOf(color.surface);
+  if (how === "surface") return color.surface;
+  if (how === "tint") return css4([...fromHsl(h, mode === "dark" ? 0.32 : 0.9, mode === "dark" ? 0.14 : 0.9), 1]);
+  const t = fromHsl(h, 0.85, 0.6), m = L.accent.mix;
+  return css4([base[0] * (1 - m) + t[0] * m, base[1] * (1 - m) + t[1] * m, base[2] * (1 - m) + t[2] * m, base[3]]);
+};
+/** A hex colour lightened toward white by `by` (0 to 1): the first stop of an icon tile's gradient. */
+export const lighten = (hex: string, by: number): string => { const [r, g, b] = rgbaOf(hex); return `#${[r, g, b].map((v) => Math.round(v + (255 - v) * by).toString(16).padStart(2, "0")).join("")}`; };
+
 export const theme = {
   mode,
+  look,
   density,
   textScale,
   highContrast,
@@ -245,18 +371,27 @@ export const theme = {
   /** Spacing in steps the density sets: comfortable space(3) is 12, compact is 9. */
   space: (n: number) => n * step,
   /** A Page: the widest it grows (points) and its side padding in steps. */
-  page: { max: dim("space", "page"), gutter: (tokenFile.space.gutter as { $value: number }).$value },
+  page: { max: dim("space", "page"), wide: dim("space", "pageWide"), gutter: (tokenFile.space.gutter as { $value: number }).$value },
   // The app renderer's own (basicCatalog, kit): scaled with the shell, so apps follow the text-size choice too.
   radius: round.md,
   motion,
   elevation,
+  /** Icon sizes (`glyph(name, theme.icon.md)`): beside small text, in a button or row, in a bar, on a hero. */
+  icon: { sm: dim("icon", "sm"), md: dim("icon", "md"), lg: dim("icon", "lg"), xl: dim("icon", "xl") },
+  /** A focused control (a TV remote, a keyboard): ring width and offset in points, and how much it grows. */
+  focus: { ring: dim("focus", "ring"), offset: dim("focus", "offset"), scale: (tokenFile as unknown as { focus: { scale: { $value: number } } }).focus.scale.$value },
+  /** The window widths where the layout changes, the side rail's width, and the bottom tab bar's height. */
+  breakpoint: { medium: dim("breakpoint", "medium"), expanded: dim("breakpoint", "expanded") },
+  nav: { rail: dim("nav", "rail"), tab: dim("nav", "tab"), title: dim("nav", "title") },
   /** Whether Cards tip toward the pointer or the phone's tilt unless one says otherwise: only when the theme pack opts in. */
   depth: pack?.depth === true,
-  font: { body: size.lg, caption: size.sm, /** the app's own page title */ title: px(dim("size", "title")), /** a big figure */ h1: px(dim("size", "h1")), /** a section heading, and the title of a chart */ h2: px(dim("size", "h2")), h3: px(dim("size", "h3")) },
+  font: { body: size.lg, caption: size.sm, /** the app's own page title */ title: px(sz("title")), /** a big figure */ h1: px(sz("h1")), /** a section heading, and the title of a chart */ h2: px(sz("h2")), h3: px(sz("h3")) },
 } as const;
 
 /** An app's colour as drawn on the current surface (icon tiles, widget bars): 3:1 or better, whichever palette is on. */
-export const appColor = (hex: string) => readable(hex, color.surface);
+/** `hex` with an alpha channel of `a` (0 to 1). */
+export const alpha = (hex: string, a: number) => hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, "0");
+export const appColor = (hex: string) => readable(hex, color.solidSurface);
 
 /** An app's own accent from its `color`, nudged to 4.5:1 on the palette's surfaces with black or white text on it; nothing when the person chose an accent, a theme pack brings one, e-ink is on, or the colour isn't #rrggbb (those keep the palette's own). */
 export const tinted = (hex?: string): { accent: string; accentText: string } | null =>

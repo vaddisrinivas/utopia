@@ -1,0 +1,52 @@
+{
+ "kind": "widget",
+ "about": "Quotes you saved from books.",
+ "widget": {
+  "id": "quote-of-the-day",
+  "title": "Quotes",
+  "sizes": [
+   "m",
+   "l"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "book-quotes",
+    "paths": [
+     "/quotes"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "l"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Quotes",
+    "variant": "caption"
+   },
+   {
+    "id": "l",
+    "component": "List",
+    "children": {
+     "componentId": "r",
+     "path": "/book-quotes/quotes"
+    }
+   },
+   {
+    "id": "r",
+    "component": "Text",
+    "text": {
+     "@path": "quote"
+    }
+   }
+  ]
+ }
+}

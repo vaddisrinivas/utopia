@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Book Notes",
  "description": "Capture searchable quotes and thoughts from what you read, with shelves, page progress, ratings, goals and a daily review.",
  "utopia": {
   "id": "book-notes",
-  "icon": "📚",
+  "icon": "bookshelf",
   "color": "#7a6cf0",
   "category": "Hobbies",
   "permissions": {
@@ -1788,7 +1789,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 📚 Book Notes",
+      "text": "# Book Notes",
       "weight": 1
      },
      {
@@ -2055,7 +2056,7 @@
      {
       "id": "n_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "n_del",
@@ -2184,7 +2185,7 @@
      {
       "id": "b_find_i",
       "component": "Icon",
-      "name": "search"
+      "name": "magnify"
      },
      {
       "id": "b_add",
@@ -2498,7 +2499,7 @@
      {
       "id": "fav_h",
       "component": "Text",
-      "text": "### ★ Favourites"
+      "text": "### Favourites"
      },
      {
       "id": "f_list",
@@ -2606,7 +2607,7 @@
      {
       "id": "rm_h",
       "component": "Text",
-      "text": "### 🔔 Review reminder"
+      "text": "### Review reminder"
      },
      {
       "id": "rm_when",
@@ -2720,7 +2721,7 @@
      {
       "id": "g_h",
       "component": "Text",
-      "text": "### 🎯 Goals"
+      "text": "### Goals"
      },
      {
       "id": "g_prog",
@@ -2800,7 +2801,7 @@
      {
       "id": "rc_h",
       "component": "Text",
-      "text": "### ✨ What to read next"
+      "text": "### What to read next"
      },
      {
       "id": "rc_text",
@@ -4265,7 +4266,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 🔍 Find a book"
+      "text": "## Find a book"
      },
      {
       "id": "about",

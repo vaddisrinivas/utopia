@@ -9,14 +9,14 @@ const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () 
 vi.doMock("expo-router", () => ({ router }));
 const asked: string[] = [];
 let answer = '{"merged":"Buy milk and eggs and bread"}';
-vi.doMock("../src/utopia/brain", () => ({ smallAI: () => ({ name: "t", reply: async (m: { content: string }[]) => (asked.push(m[0].content), answer) }) }));
+vi.doMock("../packages/ai/brain", () => ({ smallAI: () => ({ name: "t", reply: async (m: { content: string }[]) => (asked.push(m[0].content), answer) }) }));
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage } = await import("../src/utopia/package");
-const { AppRuntime } = await import("../src/utopia/runtime");
-const { library } = await import("../src/utopia/device");
-const crdt = await import("../src/utopia/crdt");
-const { compare, draft, marked, propose, value } = await import("../src/utopia/conflicts");
+const { parsePackage } = await import("../packages/runtime/package");
+const { AppRuntime } = await import("../packages/runtime/runtime");
+const { library } = await import("../packages/device/device");
+const crdt = await import("../packages/sync/crdt");
+const { compare, draft, marked, propose, value } = await import("../packages/sync/conflicts");
 
 type S = Record<string, never[] & Record<string, unknown>[]>;
 const open = (id: string, p: Record<string, string> = {}) => {

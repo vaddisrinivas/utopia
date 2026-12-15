@@ -18,7 +18,7 @@ newer data kept: 2
         Column#hero_col weight=1
           Text#h_t text="## 🔥 0 streak"
           Text#h_s text="Question 0/10 · score 0"
-          Badge#h_b text="Best 4" tone="warn" icon="mdi:fire"
+          Badge#h_b text="Best 4" tone="warn" icon="fire"
     Card#q_card
       Column#q_col
         Text#q_text text="### Which planet has the most moons?"

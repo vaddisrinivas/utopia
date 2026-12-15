@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Family Board",
  "description": "The family's week on one calendar: pickups, lessons and parties, who it's for, who's driving, the day's homework, 30-minute reminders, directions in one tap.",
  "utopia": {
   "id": "family-board",
-  "icon": "📅",
+  "icon": "calendar",
   "color": "#0ea5e9",
   "category": "Family",
   "permissions": {
@@ -897,7 +898,7 @@
         "else": "good"
        }
       },
-      "icon": "mdi:car-clock"
+      "icon": "car-clock"
      },
      {
       "id": "h4",
@@ -1063,7 +1064,7 @@
      {
       "id": "hw_h",
       "component": "Text",
-      "text": "### 📚 Homework due"
+      "text": "### Homework due"
      },
      {
       "id": "hw",
@@ -1282,7 +1283,7 @@
         "else": "good"
        }
       },
-      "icon": "mdi:car"
+      "icon": "car"
      },
      {
       "id": "b_today",
@@ -1522,7 +1523,7 @@
         "else": "good"
        }
       },
-      "icon": "mdi:car"
+      "icon": "car"
      },
      {
       "id": "acts",

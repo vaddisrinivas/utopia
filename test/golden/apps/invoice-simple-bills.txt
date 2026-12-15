@@ -37,7 +37,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🧾 Simple Invoices" weight=1
+      Text#title text="# Simple Invoices" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share unpaid invoices"}
         Icon#b_share_i name="share"
       Button#b_new action=newInvoice{"kind":"Invoice"} variant="primary"

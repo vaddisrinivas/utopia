@@ -20,7 +20,7 @@ newer data kept: 2
 
 ## screen home
   Column#root
-    Text#head text="# 🕵️ Who Took the Cake"
+    Text#head text="# Who Took the Cake"
     Text#tip text="Take turns choosing. Clues you collect unlock questions later on." variant="caption"
     List#list item={"view":"srow_b"}
       rows /sessions ×0
@@ -33,7 +33,7 @@ newer data kept: 2
     Button#export action=exportAll{} variant="borderless"
       Text#export_t text="Export everything (JSON lines)"
     Button#author action=go{"to":"author"} variant="borderless"
-      Text#author_t text="✏️ Write or change the story"
+      Text#author_t text="Write or change the story"
 
 ## screen play
   Column#root
@@ -197,9 +197,9 @@ view args={}
 {"@call":"if","args":{"condition":{"@call"…#fbd2789c5e → "No stories yet — start one below."
 {"@call":"if","args":{"condition":{"@call"…#d183373d2d → "Ann, Ben"
 {"@call":"if","args":{"condition":{"@call"…#434fd75d16 → ""
-{"@call":"if","args":{"condition":{"@path"…#80dfa60e55 → ""
-{"@call":"if","args":{"condition":{"@path"…#e47ac7de11 → ""
-{"@call":"if","args":{"condition":{"@path"…#a0b52fd8d5 → ""
+{"@call":"if","args":{"condition":{"@path"…#7b738f517b → ""
+{"@call":"if","args":{"condition":{"@path"…#b9949c01fa → ""
+{"@call":"if","args":{"condition":{"@path"…#44eb67c3fb → ""
 {"@call":"isEmpty","args":{"value":{"@path":"/view/opts"}}} → false
 {"@call":"length","args":{"value":{"@call"…#6a1efac6fe → 1
 {"@call":"length","args":{"value":{"@path"…#890284ca4e → 0

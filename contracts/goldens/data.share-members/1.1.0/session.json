@@ -1,0 +1,1 @@
+{ "m1": { "role": "owner", "key": "k1", "name": "Ann" }, "m2": { "role": "player", "key": "k2" }, "m3": { "role": "controller", "key": "k3", "name": "Watch" }, "m4": { "role": "screen", "key": "k4" } }

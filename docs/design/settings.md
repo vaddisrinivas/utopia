@@ -1,6 +1,6 @@
-# Settings: categories + search (U3)
+# Settings: groups, sections, search (U3, D5)
 
-Settings grew to ~18 sections stacked in one long scroll. U3 keeps every section's body as it was and changes only how they are listed: a search box at the top, and the sections grouped into five categories with a cleaner landing.
+U3 grouped the sections under search; D5 put the groups first and the sections one level down (below).
 
 ## Shape
 
@@ -12,20 +12,24 @@ Settings grew to ~18 sections stacked in one long scroll. U3 keeps every section
 - `src/shell/settings/index.ts` pairs each `id` with its component (`COMPONENTS`) to build `SECTIONS: SectionEntry[]`, and re-exports the catalog helpers. It throws at load if an id has no component.
 - `src/app/settings/index.tsx` is the landing: a `Field` search box over the grouped section rows. Blank query shows all groups; a query filters to matching sections and collapses to the groups that still have members; no match shows an `Empty` state (`settings.none`).
 
-## Categories
+## Three levels (D5)
 
-The landing is short rows (icon, title, one line of what's inside) under six headings; a row opens its section on its own page, `/settings/<id>` (`src/app/settings/[id].tsx`), with its Learn more link.
+Settings opens as eight groups (level 1), a group opens its sections (level 2), a section opens its page (level 3; its "More" is the details). Never deeper. The groups are `CATEGORIES` in `catalog.ts`: icon, heading (`cat.*`) and a line of state (Look says "Dark · English"; the others name their first sections).
 
-| Category (`cat.*`) | Sections |
+| Group | Sections |
 | --- | --- |
-| You | Home screen, Appearance, Accessibility, Language |
-| Apps & AI | AI, Apps, App sources, One app only, Show as one app |
-| This device | Phone features, Keyboard shortcuts |
-| Data & storage | Storage, Data, Import, Backup |
-| Connections & privacy | Connections, Privacy |
-| Help & about | Help, Welcome, Diagnostics |
+| You & devices | You, Devices, Phone features |
+| Look & language | Home screen, Appearance, Design, Language |
+| Accessibility | Accessibility, Keyboard shortcuts |
+| Privacy & security | Privacy, One app only |
+| Sync & backup | Storage, Sync, Backup, Import, Your data |
+| Apps | Apps, App sources, Show as one app, Modes, Quick actions |
+| Assistant | AI, Connections |
+| About & help | Help, Diagnostics |
 
-Phone features (`/settings/features`) is grouped too. Its first group, "Needs a real phone", checks NFC (read, and write a tag that opens this page), push from outside, place triggers, the home-screen widget and background runs, and each ✗ says what to change. Row labels are the device scripts' test ids (`test:<label>`): keep them.
+- Routes: `/settings` (groups), `/settings/g/<group>` (sections), `/settings/<id>` (the page). The first two are the system app `sections` (`?group=`); search sits on both and jumps straight to any section, from any group.
+- A window of 1000 or more shows the groups as a column on the left of every Settings page (`SettingsFrame`, like System Settings or the macOS sidebar); `/settings` then opens the first group on the right. A phone draws no column: its landing is the group list.
+- `test/settings-tree.test.ts` holds the old flat list (`test/fixtures/settings-before.json`): every section stays reachable at depth 3, every word it matched still matches, every capability and action of its app is still declared.
 
 ## Search
 

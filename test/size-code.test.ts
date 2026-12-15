@@ -6,8 +6,8 @@ import { area, lines, measure } from "../scripts/size-code.mts";
 describe("size:code", () => {
   it("sorts files into areas, leaving out generated files, lockfiles, schemas, docs and built output", () => {
     const of = (f: string) => area(f);
-    expect(["src/utopia/sync.ts", "packages/runner/mcp.ts", "scripts/os-check.mts", "apps/habits.utopia.json", "desktop/mac/ops/Op.swift", "vitest.config.mts", ".github/workflows/ci.yml"].map(of)).toEqual(["src", "packages", "scripts", "apps", "native shells", "config", "config"]);
-    expect(["src/shell/docs/content.gen.ts", "src/utopia/skills.gen.ts", "packages/spec/utopia-v1.schema.json", "package-lock.json", "docs/guide/x.md", "public/sw.js", "assets/icon.png"].map(of)).toEqual(Array(7).fill("skip"));
+    expect(["src/renderer/kit.tsx", "packages/runner/mcp.ts", "scripts/utopia.mts", "apps/habits.utopia.json", "desktop/mac/ops/Op.swift", "vitest.config.mts", ".github/workflows/ci.yml"].map(of)).toEqual(["src", "packages", "scripts", "apps", "native shells", "config", "config"]);
+    expect(["src/shell/docs/content.gen.ts", "packages/ai/skills.gen.ts", "packages/spec/utopia-v1.schema.json", "package-lock.json", "docs/guide/x.md", "public/sw.js", "assets/icon.png"].map(of)).toEqual(Array(7).fill("skip"));
     expect(["test/sync.test.ts", "test/golden/apps/a.txt", "test/corpus/blobs/x.json", "src/a.test.ts"].map(of)).toEqual(Array(4).fill("tests"));
   });
   it("counts non-blank lines, and tests never reach the total", () => {

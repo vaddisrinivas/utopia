@@ -9,7 +9,7 @@ Utopia runs apps that strangers share. [ADR 0002](0002-json-apps-not-code.md) ma
 
 ## Decision
 
-- New capabilities reach apps only through **typed, permission-checked interfaces**: a named op, a declared permission, a host list, and a gate check ([ADR 0002](0002-json-apps-not-code.md), `gate()` in `src/utopia/package.ts`).
+- New capabilities reach apps only through **typed, permission-checked interfaces**: a named op, a declared permission, a host list, and a gate check ([ADR 0002](0002-json-apps-not-code.md), `gate()` in `packages/runtime/package.ts`).
 - Apps never ship or receive generated or executable JavaScript: not as code, not as a string evaluated at run time, not as a template that becomes code. A capability is added in the shell and exposed as data, never as code inside the app.
 - A plugin or extension API is accepted only if it declares its capabilities in a manifest that the consent screen shows.
 

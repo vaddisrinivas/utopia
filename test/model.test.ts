@@ -2,11 +2,11 @@
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { evaluate, ROOT_SCOPE } from "../src/a2ui";
-import { CATALOG_ID, coerce, lint, utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, coerce, lint, utopiaCatalogSpec, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
+import { AppRuntime } from "../packages/runtime/runtime";
 import { readFileSync } from "node:fs";
-import { csvLists, exportCsv, parseImport } from "../src/utopia/csv";
+import { csvLists, exportCsv, parseImport } from "../packages/blocks/csv";
 
 type O = Record<string, any>;
 const base = (): O => ({

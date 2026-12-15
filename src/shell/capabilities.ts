@@ -3,7 +3,7 @@
 // its own description, so packages/spec/v2/capabilities.json is generated from here (test/capabilities.test.ts keeps them equal).
 // An app lists what it uses in `utopia.capabilities`; anything else is refused when its host is built and again on every call,
 // and a privileged capability (the default) runs only for a system app.
-// Lives in src/shell, not src/utopia: it is the shell's reach into the device (library, sync, storage); src/utopia/capabilities.ts is the unrelated plugin manifest check.
+// Lives in src/shell, not src/utopia: it is the shell's reach into the device (library, sync, storage); packages/runtime/capabilities.ts is the unrelated plugin manifest check.
 import { Platform } from "react-native";
 import { seeded, type Args, type Params, type Sys } from "./sys/kit";
 import { strings } from "./strings";

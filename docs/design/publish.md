@@ -4,7 +4,7 @@ Utopia can put one list's data behind a public link, read-only. The link serves 
 
 - a **web page** (HTML) — a plain, no-index page listing the items;
 - an **RSS feed** — one `<item>` per row;
-- an **ICS calendar feed** — one `VEVENT` per row, offered **only** for lists whose shared type (`src/utopia/types.ts`) is `event`;
+- an **ICS calendar feed** — one `VEVENT` per row, offered **only** for lists whose shared type (`packages/blocks/types.ts`) is `event`;
 - a **JSON** link — the rows as data.
 
 Each format is turned on or off on its own. The data flows one way, outward: anyone with the link can read it, nobody can write back to your app through it, and there is no account, no sign-in, nothing collected. The UI (Your data → Publish a list, `src/app/publish.tsx`) says this plainly on the screen and on the page itself.
@@ -13,8 +13,8 @@ Each format is turned on or off on its own. The data flows one way, outward: any
 
 It reuses the existing encrypted relay (`scripts/relay.mts`) — the same relay you set for sync (Settings → Storage). Nothing new to run.
 
-- **`src/utopia/feed.ts`** — pure renderers. `Published` is the payload the device pushes: `{ title, type, updated, fields, items, formats }`. `toHtml` / `toRss` / `toIcs` / `toJson` turn it into each format; `served(pub, fmt)` says whether a format is on (and refuses ICS unless `type === "event"`). No React Native imports, so the relay can import it.
-- **`src/utopia/publish.ts`** — device side. Each published list gets a **random public id** (32 hex, the relay's id shape) and a **write key** kept only on this device (localStorage, `utopia:publish:<app>/<key>`). `setFormat` toggles a format and pushes; `push` re-pushes current rows; `revoke` takes the whole link down and forgets the id and key.
+- **`packages/sync/feed.ts`** — pure renderers. `Published` is the payload the device pushes: `{ title, type, updated, fields, items, formats }`. `toHtml` / `toRss` / `toIcs` / `toJson` turn it into each format; `served(pub, fmt)` says whether a format is on (and refuses ICS unless `type === "event"`). No React Native imports, so the relay can import it.
+- **`packages/sync/publish.ts`** — device side. Each published list gets a **random public id** (32 hex, the relay's id shape) and a **write key** kept only on this device (localStorage, `utopia:publish:<app>/<key>`). `setFormat` toggles a format and pushes; `push` re-pushes current rows; `revoke` takes the whole link down and forgets the id and key.
 - **`scripts/relay.mts`** — the `/p/<id>` routes (below).
 
 ## Relay routes

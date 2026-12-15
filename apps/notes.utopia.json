@@ -1,4 +1,5 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Notes",
  "description": "Notes, checklists and books in one place: rich text, folders and tags, pins, search, [[links]], templates, attachments, a Trash, quick capture and a shelf of book highlights.",
@@ -328,7 +329,7 @@
      {
       "id": "vw_x_g",
       "component": "Glyph",
-      "name": "mdi:close",
+      "name": "close",
       "size": 16
      },
      {
@@ -403,7 +404,7 @@
      {
       "id": "pin_h",
       "component": "Text",
-      "text": "### 📌 Pinned"
+      "text": "### Pinned"
      },
      {
       "id": "pinned",
@@ -460,7 +461,7 @@
         }
        }
       },
-      "name": "mdi:circle",
+      "name": "circle",
       "size": 12
      },
      {
@@ -649,8 +650,8 @@
         "condition": {
          "@path": "pinned"
         },
-        "then": "mdi:pin",
-        "else": "mdi:pin-outline"
+        "then": "pin",
+        "else": "pin-outline"
        }
       },
       "size": 18
@@ -1566,7 +1567,7 @@
      {
       "id": "p_back_g",
       "component": "Glyph",
-      "name": "mdi:arrow-left",
+      "name": "arrow-left",
       "size": 20
      },
      {
@@ -1592,8 +1593,8 @@
         "condition": {
          "@path": "/view/page/pinned"
         },
-        "then": "mdi:pin",
-        "else": "mdi:pin-outline"
+        "then": "pin",
+        "else": "pin-outline"
        }
       },
       "size": 20
@@ -1802,7 +1803,7 @@
      {
       "id": "ck_del_g",
       "component": "Glyph",
-      "name": "mdi:close",
+      "name": "close",
       "size": 16
      },
      {
@@ -2062,7 +2063,7 @@
      {
       "id": "bl_h",
       "component": "Text",
-      "text": "### 🔗 Linked from"
+      "text": "### Linked from"
      },
      {
       "id": "bl_list",
@@ -2121,7 +2122,7 @@
      {
       "id": "rm_h",
       "component": "Text",
-      "text": "### 🔔 Reminder"
+      "text": "### Reminder"
      },
      {
       "id": "rm_when",
@@ -2191,7 +2192,7 @@
      {
       "id": "ai_h",
       "component": "Text",
-      "text": "### ✨ Summary"
+      "text": "### Summary"
      },
      {
       "id": "ai_text",
@@ -2794,7 +2795,7 @@
      {
       "id": "t_back_g",
       "component": "Glyph",
-      "name": "mdi:arrow-left",
+      "name": "arrow-left",
       "size": 20
      },
      {
@@ -2814,7 +2815,7 @@
      {
       "id": "t_title",
       "component": "Text",
-      "text": "# 📋 Templates",
+      "text": "# Templates",
       "weight": 1
      },
      {
@@ -2919,7 +2920,7 @@
      {
       "id": "tp_del_g",
       "component": "Glyph",
-      "name": "mdi:delete-outline",
+      "name": "delete-outline",
       "size": 18
      },
      {
@@ -2977,7 +2978,7 @@
      {
       "id": "g_back_g",
       "component": "Glyph",
-      "name": "mdi:arrow-left",
+      "name": "arrow-left",
       "size": 20
      },
      {
@@ -2997,7 +2998,7 @@
      {
       "id": "g_title",
       "component": "Text",
-      "text": "# 🏷 Tags",
+      "text": "# Tags",
       "weight": 1
      },
      {
@@ -3076,7 +3077,7 @@
      {
       "id": "g_del_g",
       "component": "Glyph",
-      "name": "mdi:delete-outline",
+      "name": "delete-outline",
       "size": 18
      },
      {
@@ -3134,7 +3135,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🗑 Trash",
+      "text": "# Trash",
       "weight": 1
      },
      {
@@ -3383,7 +3384,7 @@
      {
       "id": "tr_del_g",
       "component": "Glyph",
-      "name": "mdi:delete-forever-outline",
+      "name": "delete-forever-outline",
       "size": 20
      },
      {
@@ -3442,7 +3443,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 📚 Books",
+      "text": "# Books",
       "weight": 1
      },
      {
@@ -3630,7 +3631,7 @@
      {
       "id": "rv_h",
       "component": "Text",
-      "text": "### ✨ Remember this"
+      "text": "### Remember this"
      },
      {
       "id": "rv_q",
@@ -4009,8 +4010,8 @@
         "condition": {
          "@path": "fav"
         },
-        "then": "mdi:star",
-        "else": "mdi:star-outline"
+        "then": "star",
+        "else": "star-outline"
        }
       },
       "size": 20
@@ -4045,7 +4046,7 @@
      {
       "id": "qt_edit_g",
       "component": "Glyph",
-      "name": "mdi:pencil-outline",
+      "name": "pencil-outline",
       "size": 20
      },
      {
@@ -4075,7 +4076,7 @@
      {
       "id": "qt_share_g",
       "component": "Glyph",
-      "name": "mdi:share-variant-outline",
+      "name": "share-variant-outline",
       "size": 20
      },
      {
@@ -4211,7 +4212,7 @@
      {
       "id": "v_back_g",
       "component": "Glyph",
-      "name": "mdi:arrow-left",
+      "name": "arrow-left",
       "size": 20
      },
      {
@@ -4822,7 +4823,7 @@
      {
       "id": "vn_edit_g",
       "component": "Glyph",
-      "name": "mdi:pencil-outline",
+      "name": "pencil-outline",
       "size": 20
      },
      {
@@ -5425,7 +5426,7 @@
      {
       "id": "f_back_g",
       "component": "Glyph",
-      "name": "mdi:arrow-left",
+      "name": "arrow-left",
       "size": 20
      },
      {
@@ -5445,7 +5446,7 @@
      {
       "id": "f_title",
       "component": "Text",
-      "text": "## 🔍 Find a book",
+      "text": "## Find a book",
       "weight": 1
      },
      {
@@ -5618,7 +5619,7 @@
  ],
  "utopia": {
   "id": "notes",
-  "icon": "📝",
+  "icon": "note-edit-outline",
   "color": "#8b5cf6",
   "category": "Tools",
   "permissions": {

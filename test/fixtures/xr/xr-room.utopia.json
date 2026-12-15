@@ -1,7 +1,7 @@
 {
   "spec": "2",
   "name": "XR Room",
-  "description": "Test fixture for scripts/xr-check.mts: a 3D scene with VR and View in your room, and a tappable box.",
+  "description": "Test fixture for test/e2e/xr.spec.ts: a 3D scene with VR and View in your room, and a tappable box.",
   "utopia": {
     "id": "xr-room",
     "icon": "🥽",

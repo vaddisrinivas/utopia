@@ -6,12 +6,12 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { A2UI_VERSION, ROOT_SCOPE, evaluate, getAt, resolvePath, tryEvaluate, type ComponentDef, type EvalContext, type JsonObject, type Scope } from "../../src/a2ui";
-import { resetBudgets } from "../../src/utopia/budget";
-import { library } from "../../src/utopia/device";
+import { resetBudgets } from "../../packages/runtime/budget";
+import { library } from "../../packages/device/device";
 import { runHeadless } from "../../packages/runner/headless";
-import { initialData, surfaces, utopiaCatalogSpec, type UtopiaPackage } from "../../src/utopia/package";
-import { actions as registryActions, validate } from "../../src/utopia/registry";
-import { AppRuntime } from "../../src/utopia/runtime";
+import { initialData, surfaces, utopiaCatalogSpec, type UtopiaPackage } from "../../packages/runtime/package";
+import { actions as registryActions, validate } from "../../packages/runtime/registry";
+import { AppRuntime } from "../../packages/runtime/runtime";
 import { fakeDevice } from "../fakeDevice";
 import { frozen } from "../parity/replay";
 

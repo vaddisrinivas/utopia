@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- an automation is whatever YAML a person wrote: it is read defensively, and flows.ts runs the typed result */
-import { newId } from "../../src/utopia/id";
-import { parseText, toYaml } from "../../src/utopia/yaml";
+import { newId } from "../runtime/id";
+import { parseText, toYaml } from "../blocks/yaml";
 import type { Flow, Step } from "./flows";
 
 /**

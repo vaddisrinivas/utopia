@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Quiz Streak",
  "description": "Trivia rounds of ten: keep the streak alive, beat your best, confetti for records.",
  "utopia": {
   "id": "quiz-streak",
-  "icon": "🧠",
+  "icon": "brain",
   "color": "#7c3aed",
   "category": "Fun",
   "permissions": {
@@ -706,7 +707,7 @@
        }
       },
       "tone": "warn",
-      "icon": "mdi:fire"
+      "icon": "fire"
      },
      {
       "id": "q_card",

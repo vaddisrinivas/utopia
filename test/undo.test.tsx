@@ -3,13 +3,13 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
-import { keygen, sign } from "../src/utopia/sign";
+import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { keygen, sign } from "../packages/sync/sign";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
-const { library } = await import("../src/utopia/device");
+const { library } = await import("../packages/device/device");
 const { startFlows } = await import("../packages/runner/flows");
-const { checkNative, perms } = await import("../src/utopia/perms");
+const { checkNative, perms } = await import("../packages/runtime/perms");
 const { removeApp, resetData } = await import("../src/shell/undo");
 const { Menu, Toasts, toast, UNDO_MS } = await import("../src/renderer/ui");
 

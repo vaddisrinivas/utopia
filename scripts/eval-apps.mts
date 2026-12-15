@@ -1,4 +1,4 @@
-// The app-maker benchmark (eval/apps/tier*.json): each prompt through the real maker, guided and freehand, scored (src/utopia/appEval.ts).
+// The app-maker benchmark (eval/apps/tier*.json): each prompt through the real maker, guided and freehand, scored (packages/ai/appEval.ts).
 //   npm run eval:apps -- --model gpt-6-luna --tier 1      keys from OPENAI_API_KEY / ANTHROPIC_API_KEY / GEMINI_API_KEY (the judge is claude-haiku-4-5)
 //   flags: --tier <1-6|all>  --mode guided|freehand|both  --attempts 2 (model calls per prompt)  --limit <n> (prompts per tier)  --prompt <id>
 //          --judge <model>  --price <in>,<out> ($ per million tokens)  --out eval/results  --dry-run (mocked models, no network: what CI runs)

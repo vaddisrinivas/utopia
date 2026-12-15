@@ -19,7 +19,7 @@ newer data kept: 2
 
 ## screen home
   Column#root
-    Text#h1 text="## 🔁 Audio Loop"
+    Text#h1 text="## Audio Loop"
     Text#intro text="Play sounds over and over: songs, recordings, rain or…#6d03803c92
     Card#now
       Column#now_c

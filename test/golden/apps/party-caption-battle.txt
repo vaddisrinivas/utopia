@@ -21,7 +21,7 @@ newer data kept: 2
 
 ## screen home
   Column#root
-    Text#head text="# 💬 Caption Battle"
+    Text#head text="# Caption Battle"
     Text#tip text="Pick who you are, write your caption, then pass the d…#570856f9d5 variant="caption"
     List#list item={"view":"srow_b"}
       rows /sessions ×0
@@ -34,7 +34,7 @@ newer data kept: 2
     Button#export action=exportAll{} variant="borderless"
       Text#export_t text="Export everything (JSON lines)"
     Button#clues_edit action=go{"to":"author"} variant="borderless"
-      Text#clues_edit_t text="✏️ Write the prompts"
+      Text#clues_edit_t text="Write the prompts"
 
 ## screen play
   Column#root
@@ -171,8 +171,8 @@ vote args={} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#8b5626fc6e → "Ann, Ben, Cy"
 {"@call":"if","args":{"condition":{"@call"…#434fd75d16 → ""
 {"@call":"if","args":{"condition":{"@call"…#90e39ca3ec → []
-{"@call":"if","args":{"condition":{"@path"…#e47ac7de11 → ""
-{"@call":"if","args":{"condition":{"@path"…#b6dbafd548 → "Caption this: a robot learning to dance."
+{"@call":"if","args":{"condition":{"@path"…#b9949c01fa → ""
+{"@call":"if","args":{"condition":{"@path"…#5edde79dac → "Caption this: a robot learning to dance."
 {"@call":"length","args":{"value":{"@path"…#890284ca4e → 0
 {"@call":"neq","args":{"a":{"@path":"/$eve…#c7e27cf9ea → true
 {"@call":"not","args":{"value":{"@call":"i…#98d6f0b565 → false

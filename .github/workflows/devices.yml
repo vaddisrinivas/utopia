@@ -182,11 +182,9 @@ jobs:
           PW_CHANNEL: ${{ matrix.browser == 'msedge' && 'msedge' || '' }}
           BROWSER: ${{ matrix.browser }}
         run: |
-          node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 &
-          for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && break; sleep 1; done
           a=0; b=0 # `|| x=1` keeps going past a failure (bash -e would stop at the first and skip the rest)
-          npx tsx scripts/parity-web.mts || a=1
-          if [ "$BROWSER" = msedge ]; then npx tsx scripts/screens.mts || b=1; fi
+          npx playwright test --project=parity || a=1
+          if [ "$BROWSER" = msedge ]; then npx playwright test --project=screens || b=1; fi
           exit $((a | b))
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

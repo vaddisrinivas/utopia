@@ -25,9 +25,9 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# ✈️ Trip Itinerary" weight=1
+      Text#title text="# Trip Itinerary" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share the itinerary"}
-        Glyph#share_i name="mdi:share-variant" size=20
+        Glyph#share_i name="share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Stop"
     Card#hero
@@ -60,7 +60,7 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×7
         Row#r_body align="center"
-          Glyph#r_icon name="mdi:airplane" size=22 @accessibility={"label":"Flight"}
+          Glyph#r_icon name="airplane" size=22 @accessibility={"label":"Flight"}
           Column#r_info weight=1
             Text#r_title text="**Flight to Lisbon**"
             Text#r_meta text="Sun Dec 20 · 08:30 · $320" variant="caption"
@@ -68,8 +68,8 @@ newer data kept: 2
           Button#r_book action=book{"id":"s1","v":true} variant="borderless" @accessibility={"label":"Booked; tap to mark not booked"}
             Text#r_book_t text="✓ Booked"
           Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit stop"}
-            Glyph#r_edit_i name="mdi:pencil-outline" size=20
-        … 6 more rows #80e118a5de
+            Glyph#r_edit_i name="pencil-outline" size=20
+        … 6 more rows #c3b8d74453
     Text#empty text="" variant="caption"
     Row#ai_row align="center" justify="spaceBetween"
       Button#ai_plan action=plan_ai{}
@@ -249,7 +249,7 @@ weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"ht
 {"@call":"groupCount","args":{"field":"whe…#692bbcb03a → [{"label":"Pocket","value":2},{"label":"Backpa…#824062b239
 {"@call":"groupSum","args":{"by":"kind","f…#d3d7f591ee → [{"label":"Flight","value":610},{"label":"Stay…#6034a78cb5
 {"@call":"gt","args":{"a":{"@path":"/view/…#9d97f6c9da → false
-{"@call":"if","args":{"condition":{"@call"…#0c3c573849 → "mdi:map-marker-outline"
+{"@call":"if","args":{"condition":{"@call"…#b4f45ba033 → "mdi:map-marker-outline"
 {"@call":"if","args":{"condition":{"@call"…#0d5842f12c → "Still to pack: Boarding pass, Phone charger, …#92aeb0f99e
 {"@call":"if","args":{"condition":{"@call"…#049eddbd2e → "https://maps.google.com/?q=,"
 {"@call":"if","args":{"condition":{"@call"…#79018536ab → ""

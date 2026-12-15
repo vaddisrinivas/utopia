@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Open",
   "description": "A shared app before it is taken in: what it asks for, and whether to replace, keep both or bring its data.",
   "utopia": {
     "id": "sys-open",
     "capabilities": ["open", "open.choose", "open.accept", "open.data", "nav.back"],
-    "icon": "📨",
+    "icon": "email-arrow-left-outline",
     "actions": {
       "replace": [{"op": "native", "name": "sys.open.choose", "args": {"how": "replace"}}],
       "both": [{"op": "native", "name": "sys.open.choose", "args": {"how": "both"}}],

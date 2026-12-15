@@ -5,7 +5,7 @@
 
 ## Context
 
-Utopia is under the Utopia Sustainable Use License (fair-code). The `openpgp` library is LGPL-3.0-or-later, which asks that the library stay replaceable. Everything else in the tools bundle is permissive (MIT, BSD, Apache, ISC) or MPL-2.0.
+Utopia is under PolyForm Noncommercial 1.0.0 (see COMMERCIAL.md). The `openpgp` library is LGPL-3.0-or-later, which asks that the library stay replaceable. Everything else in the tools bundle is permissive (MIT, BSD, Apache, ISC) or MPL-2.0.
 
 ## Decision
 

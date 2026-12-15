@@ -77,6 +77,7 @@
       "expo-status-bar",
       "expo-sqlite",
       "expo-sharing",
+      "expo-quick-actions",
       "react-native-webgpu",
       [
         "expo-image-picker",
@@ -158,15 +159,6 @@
           "background": false
         }
       ],
-      "./plugins/ar.js",
-      [
-        "@reactvision/react-viro",
-        {
-          "provider": "none",
-          "telemetry": false,
-          "android": { "xRMode": ["AR"] }
-        }
-      ],
       [
         "expo-build-properties",
         {
@@ -243,6 +235,19 @@
               }
             },
             {
+              "name": "Utopia",
+              "displayName": "Utopia",
+              "description": "The widgets on your Utopia Home, in any size, on the home or lock screen.",
+              "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge", "systemExtraLarge", "accessoryRectangular", "accessoryCircular", "accessoryInline"],
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            },
+            {
               "name": "UtopiaPinned",
               "displayName": "Pinned apps",
               "description": "Your pinned apps' numbers. Tap one to open it.",
@@ -262,7 +267,23 @@
       "./plugins/voice.js",
       "./plugins/modes.js",
       "./plugins/nearby.js",
+      "./plugins/ar.js",
+      "./plugins/headset.js",
       "./plugins/surfaces.js",
+      [
+        "@react-native-tvos/config-tv",
+        {
+          "appleTVImages": {
+            "iconSmallLayers": { "front": "./assets/tv/icon-small-front.png", "back": "./assets/tv/icon-small-back.png" },
+            "iconSmall2xLayers": { "front": "./assets/tv/icon-small2x-front.png", "back": "./assets/tv/icon-small2x-back.png" },
+            "iconLayers": { "front": "./assets/tv/icon-front.png", "back": "./assets/tv/icon-back.png" },
+            "topShelf": "./assets/tv/top-shelf.png",
+            "topShelf2x": "./assets/tv/top-shelf-2x.png",
+            "topShelfWide": "./assets/tv/top-shelf-wide.png",
+            "topShelfWide2x": "./assets/tv/top-shelf-wide-2x.png"
+          }
+        }
+      ],
       "@bacons/apple-targets",
       "./plugins/car.js"
     ],

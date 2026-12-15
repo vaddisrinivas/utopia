@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bindSvg, cleanSvg, drawBlocked, hostOk, parseDraw, vegaSpec } from "../src/utopia/draw";
-import { vegaSvg } from "../src/utopia/vega";
+import { bindSvg, cleanSvg, drawBlocked, hostOk, parseDraw, vegaSpec } from "../packages/blocks/draw";
+import { vegaSvg } from "../packages/blocks/vega";
 
 describe("cleanSvg", () => {
   const dirty = `<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x "y">]><svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(1)</script><foreignObject><div/></foreignObject>

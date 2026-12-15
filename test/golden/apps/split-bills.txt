@@ -77,7 +77,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 💸 Split" weight=1
+      Text#title text="# Split" weight=1
       Button#b_groups @accessibility={"label":"Manage groups and people"} action=groups{} variant="borderless"
         Text#b_groups_t text="Groups"
       Button#b_new action=new{} variant="primary"
@@ -260,7 +260,7 @@ newer data kept: 2
     List#photoL item={"view":"photo_col"}
       rows /view/photoOn ×0
     Button#b_photo action=photo{} variant="borderless"
-      Text#b_photo_t text="🧾 Add or change the receipt photo"
+      Text#b_photo_t text="Add or change the receipt photo"
     Text#rep_h text="**Repeat**"
     ChoicePicker#repeat @accessibility={"label":"Repeat"} direction="horizontal" displayStyle="chips" options=[{"label":"Never","value":""},{"label":"Every week","v…#1d78f151b3 value="" variant="mutuallyExclusive"
     Text#err color="danger" text="" variant="caption"
@@ -317,7 +317,7 @@ newer data kept: 2
 ## screen settle
   Column#root
     Row#head align="center"
-      Text#title text="# ⚖️ Settle up" weight=1
+      Text#title text="# Settle up" weight=1
       Button#b_done action=done{} variant="borderless"
         Text#b_done_t text="Done"
     Text#sub text="Lisbon trip · fewest payments" variant="caption"
@@ -368,8 +368,8 @@ newer data kept: 2
             Text#g_name text="**Lisbon trip**"
             Text#g_meta text="Trip · EUR · 4 people" variant="caption"
           Button#g_edit @accessibility={"label":"Edit this group"} action=group_edit{"id":"g1"} variant="borderless"
-            Icon#g_edit_i name="edit"
-        … 2 more rows #9604485d44
+            Icon#g_edit_i name="pencil-outline"
+        … 2 more rows #010e0e7399
       primary "Open" action=group_open{"v":"Lisbon trip"}
     Button#b_new action=group_new{} variant="primary"
       Text#b_new_t text="+ New group"

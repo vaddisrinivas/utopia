@@ -1,5 +1,5 @@
 // Shared logic for the app-builder dev kit (scripts/dev.mts, scripts/test-app.mts, scripts/format.mts).
-// It only reads the core: parsePackage/check/lint from src/utopia/package and the headless AppRuntime.
+// It only reads the core: parsePackage/check/lint from packages/runtime/package and the headless AppRuntime.
 // Convention for the two optional top-level keys an app file may declare (siblings of name/description/messages/utopia,
 // so they are never a lint warning — lint() only knows utopia.* keys, and check() ignores extra top-level keys):
 //   "examples": [{ "name": "…", "data"?: <saved data> }]            opens the app on that data; passes if nothing fails
@@ -9,10 +9,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { getAt, parsePointer } from "../src/a2ui/pointer";
 import { A2UI_VERSION, type JsonObject } from "../src/a2ui/types";
-import { CAPABILITIES, check, LEVEL, lacking, lint, parsePackage, type UtopiaPackage } from "../src/utopia/package";
-import { parseText } from "../src/utopia/yaml";
+import { CAPABILITIES, check, LEVEL, lacking, lint, parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { parseText } from "../packages/blocks/yaml";
 import { majorOf, v2to1 } from "../packages/spec/src/v1to2";
-import { AppRuntime } from "../src/utopia/runtime";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 export type RunStep = string | { action: string; event?: Record<string, unknown> };
 export type AppTest = { name?: string; data?: JsonObject; run?: RunStep[]; expect?: Record<string, unknown> };
@@ -81,7 +81,7 @@ export async function runCases(file: UtopiaPackage & WithCases): Promise<{ resul
 export function formatVersion(input: unknown) {
   const p = isObj(input) && isObj((input as UtopiaPackage).utopia) ? compiled(input as UtopiaPackage) : undefined;
   return {
-    format: "utopia-v1", // packages/spec/utopia-v1.schema.json ($id https://utopia.dev/spec/utopia-v1.schema.json)
+    format: "utopia-v1", // packages/spec/utopia-v1.schema.json ($id utopia-v1.schema.json, bundle-local)
     level: LEVEL, // the format level this Utopia speaks; an app's utopia.needs must be ≤ this to install
     needs: p ? p.utopia.needs ?? 0 : undefined, // a level (number) or the feature names the app can't run without
     wants: p?.utopia.wants, // feature names it would like but works without
@@ -95,7 +95,7 @@ export function formatVersion(input: unknown) {
 export const MIGRATE_HINT =
   "Data migrations are declared in the app file and run on the device when the app opens, not from this kit.\n" +
   "Raise utopia.dataVersion and add utopia.migrations[<new version>] = [ops] that reshape the saved data (see N12,\n" +
-  "src/utopia/runtime.ts migrate()). Run `test-app` with an `examples` entry carrying old-shape data to check they apply.";
+  "packages/runtime/runtime.ts migrate()). Run `test-app` with an `examples` entry carrying old-shape data to check they apply.";
 
 /** Try parsePackage so a hard failure (check errors) reads the same everywhere. */
 export const parseOrThrow = (input: unknown) => parsePackage(input);

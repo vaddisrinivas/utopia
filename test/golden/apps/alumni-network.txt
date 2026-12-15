@@ -23,7 +23,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🎓 Alumni Network" weight=1
+      Text#title text="# Alumni Network" weight=1
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Add alum"
     Text#help text="Reach out, track notes, and keep warm alumni relationships active."

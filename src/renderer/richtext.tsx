@@ -1,10 +1,10 @@
 // RichText and Sketch: the writing blocks any app can use (notes, journal, book notes). The text is Markdown and a sketch is plain text
-// (src/utopia/richtext.ts), so both sync, search, export and diff like every other field. Nothing here is notes-only.
+// (packages/blocks/richtext.ts), so both sync, search, export and diff like every other field. Nothing here is notes-only.
 import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View, type GestureResponderEvent } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { format, NOTE_SCHEME, onNewline, parseSketch, segments, SKETCH_H, SKETCH_W, sketchText, strokePath, toggleTask, withLinks, type Format, type Sel, type Stroke } from "../utopia/richtext";
-import { md } from "./kit";
+import { format, NOTE_SCHEME, onNewline, parseSketch, segments, SKETCH_H, SKETCH_W, sketchText, strokePath, toggleTask, withLinks, type Format, type Sel, type Stroke } from "../../packages/blocks/richtext";
+import { glyph, md } from "./kit";
 import type { ComponentRenderer, NodeApi } from "./Surface";
 import { theme } from "./theme";
 import { track } from "../shell/strings";
@@ -16,12 +16,21 @@ const tools = (): [Format, string, string][] => [
   ["bold", "B", tw("Bold")], ["italic", "I", tw("Italic")], ["strike", "S", tw("Strikethrough")], ["h1", "H1", tw("Title")], ["h2", "H2", tw("Heading")], ["h3", "H3", tw("Subheading")],
   ["check", "☑", tw("Checklist")], ["bullet", "•", tw("Bulleted list")], ["number", "1.", tw("Numbered list")], ["quote", "❝", tw("Quote")], ["code", "</>", tw("Code")], ["link", "🔗", tw("Link")], ["wiki", "[[ ]]", tw("Link to a note")],
 ];
-const Tool = ({ text, name, onPress, on }: { text: string; name: string; onPress: () => void; on?: boolean }) => (
+/** Toolbar marks that are drawn as icons of the one set (ADR 0053), never as platform emoji. */
+const TOOL_ICONS: Record<string, string> = { "☑": "checkbox-marked-outline", "•": "format-list-bulleted", "❝": "format-quote-close", "🔗": "link-variant", "📷": "camera-outline", "↶": "undo", "</>": "code-tags" };
+const LEAD_MARK = /^(?:\p{Extended_Pictographic}\uFE0F?)\s*/u;
+const Tool = ({ text: raw, name, onPress, on }: { text: string; name: string; onPress: () => void; on?: boolean }) => {
+  const mark = LEAD_MARK.test(raw) ? (raw.startsWith("✏") ? "pencil-outline" : "eye-outline") : TOOL_ICONS[raw], text = LEAD_MARK.test(raw) ? raw.replace(LEAD_MARK, "") : mark ? "" : raw, ink = on ? c.accentText : c.text; // a translated "✏️ Edit" keeps its words, not its emoji
+  return (
   <Pressable role="button" aria-label={name} accessibilityLabel={name} onPress={onPress} hitSlop={4}
     style={{ minWidth: 36, height: 34, paddingHorizontal: 8, borderRadius: theme.round.sm, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.accent : c.raised }}>
-    <Text style={{ color: on ? c.accentText : c.text, fontWeight: text === "B" ? "800" : "600", fontStyle: text === "I" ? "italic" : "normal", textDecorationLine: text === "S" ? "line-through" : "none" }}>{text}</Text>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+      {mark ? glyph(mark, 18, ink) : null}
+      {text ? <Text style={{ color: ink, fontWeight: text === "B" ? "800" : "600", fontStyle: text === "I" ? "italic" : "normal", textDecorationLine: text === "S" ? "line-through" : "none" }}>{text}</Text> : null}
+    </View>
   </Pressable>
-);
+  );
+};
 
 /** A tapped link in rendered text: a [[note]] writes its title to `link` and runs `linkAction`; true when handled, so web links still open as usual. */
 export const noteLink = (node: Pick<NodeApi, "write" | "dispatch">, def: { link?: unknown; linkAction?: unknown }, url: string) => {
@@ -42,7 +51,7 @@ const Reading = ({ def, node, text }: { def: Record<string, unknown>; node: Node
         <View key={i} style={{ flexDirection: "row", alignItems: "flex-start", gap: 10, paddingLeft: s.depth * 20, paddingVertical: 2 }}>
           <Pressable role="checkbox" aria-checked={s.done} accessibilityLabel={s.text || tw("Checklist item")} accessibilityState={{ checked: s.done }} onPress={() => tick(s.line)} hitSlop={8}
             style={{ width: 22, height: 22, marginTop: 1, borderRadius: 6, borderWidth: 2, borderColor: s.done ? c.accent : c.muted, backgroundColor: s.done ? c.accent : "transparent", alignItems: "center", justifyContent: "center" }}>
-            {s.done ? <Text style={{ color: c.accentText, fontSize: theme.size.md, fontWeight: "800", lineHeight: 16 }}>✓</Text> : null}
+            {s.done ? glyph("check", 16, c.accentText) : null}
           </Pressable>
           <View style={{ flex: 1, opacity: s.done ? 0.55 : 1 }}>{md(withLinks(s.done ? `~~${s.text}~~` : s.text || " "), undefined, onLink)}</View>
         </View>
@@ -54,7 +63,7 @@ const Reading = ({ def, node, text }: { def: Record<string, unknown>; node: Node
 /**
  * RichText: a Markdown field with a formatting toolbar (bold, italic, strike, headings, checklist, bullets, numbers, quote, code, link, [[note link]]).
  * Lists carry on when you press Return. `mode: "view"` shows it read-only with tappable boxes and [[links]]; the editor has a Preview switch too.
- * Props: value (bound Markdown), label, placeholder, mode, link (bound: the tapped [[title]]), linkAction, changeAction (after a box is ticked), imageAction (adds a 📷 button).
+ * Props: value (bound Markdown), label, placeholder, mode, link (bound: the tapped [[title]]), linkAction, changeAction (after a box is ticked), imageAction (adds a camera button).
  */
 export const RichText: ComponentRenderer = ({ def, node }) => {
   const text = node.string(def.value), [sel, setSel] = useState<Sel>({ start: text.length, end: text.length });

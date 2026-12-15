@@ -32,7 +32,7 @@ newer data kept: 2
     tab 0:
       Column#t_notes
         Row#head align="center"
-          Text#title text="# 📚 Book Notes" weight=1
+          Text#title text="# Book Notes" weight=1
           Button#add action=new{} variant="primary"
             Text#add_t text="+ Add"
         Text#guide text="Capture the line and why it matters. Search later by …#b1af3e3713 variant="caption"
@@ -57,19 +57,19 @@ newer data kept: 2
                 Button#n_fav action=fav{"fav":true,"id":"s1"} variant="borderless" @accessibility={"label":"Favourite"}
                   Text#n_fav_t text="★"
                 Button#n_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit note"}
-                  Icon#n_edit_i name="edit"
+                  Icon#n_edit_i name="pencil-outline"
                 Button#n_del variant="borderless" action=delete_note{"id":"s1"} @accessibility={"label":"Delete note"}
                   Icon#n_del_i name="delete"
               Text#n_note text="“Fear is the mind-killer. I want to remember this as …#d46f33a718
               Text#n_date text="Quote · Dec 5" variant="caption"
-            … 4 more rows #ddac243936
+            … 4 more rows #3913afed96
         Text#empty text="" variant="caption"
     tab 1:
       Column#t_books
         Row#b_head align="center"
           Text#b_h text="## Shelves" weight=1
           Button#b_find variant="borderless" action=go{"to":"find"} @accessibility={"label":"Find a book"}
-            Icon#b_find_i name="search"
+            Icon#b_find_i name="magnify"
           Button#b_add action=book_new{} variant="primary"
             Text#b_add_t text="+ Book"
         ChoicePicker#b_shelves displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Want to read","v…#da72951a89
@@ -94,7 +94,7 @@ newer data kept: 2
             Text#rv_meta text=" · p. " variant="caption"
         Button#rv_btn action=shuffle{} variant="primary"
           Text#rv_btn_t text="🔀 Shuffle"
-        Text#fav_h text="### ★ Favourites"
+        Text#fav_h text="### Favourites"
         List#f_list item={"view":"fv_col"}
           rows /view/favs ×2
             Column#fv_col
@@ -106,7 +106,7 @@ newer data kept: 2
         Text#fav_empty text="" variant="caption"
         Card#remind_card
           Column#rm_col
-            Text#rm_h text="### 🔔 Review reminder"
+            Text#rm_h text="### Review reminder"
             DateTimeInput#rm_when label="When" enableDate=true enableTime=true value=""
             Button#rm_btn action=remind{}
               Text#rm_btn_t text="Remind me"
@@ -121,7 +121,7 @@ newer data kept: 2
               Stat#y_rating label="Avg rating" value=4.5 caption="of 5"
         Card#g_card
           Column#g_col
-            Text#g_h text="### 🎯 Goals"
+            Text#g_h text="### Goals"
             Progress#g_prog value=2 max=24 label="2 of 24 books this year"
             Row#g_row
               TextField#g_books label="Books a year" value=24 variant="number" weight=1
@@ -130,7 +130,7 @@ newer data kept: 2
         Chart#book_chart title="Notes per book" data=[{"label":"Dune","value":2},{"label":"Piranesi","value…#df81f3c17c
         Card#recs_card
           Column#rc_col
-            Text#rc_h text="### ✨ What to read next"
+            Text#rc_h text="### What to read next"
             Text#rc_text text="Picks based on the books you rated 4 or 5."
             Button#rc_btn action=recs{}
               Text#rc_btn_t text="Recommend"
@@ -244,7 +244,7 @@ newer data kept: 2
 
 ## screen find
   Column#root
-    Text#t text="## 🔍 Find a book"
+    Text#t text="## Find a book"
     Text#about text="Search Open Library's catalog of millions of books. A…#e017727d22 variant="caption"
     Row#q_row align="end"
       TextField#q label="Title or author" value="" placeholder="e.g. Ursula Le Guin" weight=1

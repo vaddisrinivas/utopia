@@ -4,20 +4,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { bridge, ROOM_PEOPLE } from "../src/games/bridge";
+import { joinShare } from "../packages/sync/shared";
 import { gameId, isGameApp, parseEntry } from "../src/games/entry";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.mock("../packages/native/secrets", () => ({ secret: (n: string) => globalThis.localStorage.getItem(`utopia:${n}`) ?? "", setSecret: (n: string, v: string) => (v ? globalThis.localStorage.setItem(`utopia:${n}`, v) : globalThis.localStorage.removeItem(`utopia:${n}`)) }));
 let relay = "";
-vi.mock("../src/utopia/bundle", async (orig) => ({ ...(await orig<object>()), defaultRelay: () => relay }));
+vi.mock("../packages/device/bundle", async (orig) => ({ ...(await orig<object>()), defaultRelay: () => relay }));
 vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] }); // no debounced whole-library sync; Date moves only when a test moves it
 
 const devices: Record<string, Map<string, string>> = { a: new Map() };
 let store = devices.a;
 const on = (d: string) => (store = devices[d] ??= new Map());
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../src/utopia/device");
+const { library } = await import("../packages/device/device");
 const games = await import("../src/games/store");
 
 const demo = JSON.parse(readFileSync("games/demo/entry.json", "utf8"));
@@ -93,7 +94,7 @@ describe("saves and scores", () => {
     two.save({ level: 9 }), two.flush();
     expect(one.load()).toEqual({ level: 3 });
     expect(library.ids().filter(isGameApp).sort()).toEqual(["wg-orb-1", "wg-orb-2"]);
-    const { installed } = await import("../src/utopia/home");
+    const { installed } = await import("../packages/device/home");
     expect(installed().map((p) => p.utopia.id)).toEqual([]); // hidden from home
     expect(library.snapshot(false).apps["wg-orb-1"]).toBeTruthy(); // but in sync and backup
   });
@@ -133,8 +134,9 @@ describe("rooms and shared scores", () => {
   it("a room is a shared space: the host creates it, a friend joins by invite, both read and write its state, and it stays within its game", async () => {
     on("a");
     const A = games.backendFor("orb-1"), invite = await A.room.create();
-    expect(invite).toMatch(/^utopia-share:/);
-    expect(await A.room.create()).toBe(invite); // one room per game at a time
+    expect(invite).toMatch(/^utopia-invite:/);
+    const same = (t: string) => { const c = joinShare(t); return `${c.owner}.${c.code}`; };
+    expect(same(await A.room.create())).toBe(same(invite)); // one room per game at a time (each invite is freshly signed)
     on("b");
     const B = games.backendFor("orb-1");
     await expect(games.backendFor("orb-2").join("room", invite)).rejects.toThrow(/another game/);

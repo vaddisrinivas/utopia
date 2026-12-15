@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Billable Hours",
  "description": "Timer and time log per client and project, with rates and budgets; turn unbilled hours and expenses into invoices.",
  "utopia": {
   "id": "billable-hours",
-  "icon": "⏱️",
+  "icon": "timer-outline",
   "color": "#1f7a8c",
   "category": "Work",
   "permissions": {
@@ -6574,7 +6575,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# ⏱️ Billable Hours",
+      "text": "# Billable Hours",
       "weight": 1
      },
      {

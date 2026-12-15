@@ -1,6 +1,6 @@
 import { catalogApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { asksMore, lint, neededPerms, type UtopiaPackage } from "../src/utopia/package";
+import { asksMore, lint, neededPerms, type UtopiaPackage } from "../packages/runtime/package";
 
 const app = (utopia: Record<string, unknown>, actions: Record<string, unknown[]> = {}) =>
   ({ name: "P", description: "", utopia: { v: 1, id: "p", actions, ...utopia }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: {}, components: [{ id: "root", component: "Text", text: "x" }] } }] }) as unknown as UtopiaPackage;

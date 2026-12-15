@@ -1,4 +1,5 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Create",
   "description": "Make an app by talking, from a template, or with any chatbot. The draft shows live; install when it's right.",
@@ -19,7 +20,7 @@
       "create.fix",
       "nav.go"
     ],
-    "icon": "✨",
+    "icon": "creation",
     "actions": {
       "blank": [{"op": "native", "name": "sys.create.blank"}],
       "family": [{"op": "native", "name": "sys.create.family", "args": {"id": {"@path": "/$event/id"}}}],
@@ -106,7 +107,7 @@
           {"id": "appChangeText", "component": "Text", "text": "Change it with AI"},
           {"id": "gate", "component": "Column", "align": "center", "children": {"componentId": "gateCol", "path": "/$sys/create/gate"}},
           {"id": "gateCol", "component": "Column", "align": "center", "children": ["gateIcon", "gateTitle", "gateNote", "gateKey", "gateBot"]},
-          {"id": "gateIcon", "component": "Glyph", "name": "auto-awesome", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "gateIcon", "component": "Glyph", "name": "creation", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "gateTitle", "component": "Text", "variant": "h2", "text": "Create an app"},
           {
             "id": "gateNote",
@@ -171,7 +172,7 @@
           {"id": "errors", "component": "Column", "children": {"componentId": "problems", "path": "errors"}},
           {"id": "warnings", "component": "Column", "children": {"componentId": "problems", "path": "warnings"}},
           {"id": "problems", "component": "Column", "children": ["problemHead", "bullets"]},
-          {"id": "problemHead", "component": "Text", "text": {"@path": "head"}},
+          {"id": "problemHead", "component": "Text", "variant": "h3", "text": {"@path": "head"}},
           {"id": "fix", "component": "Column", "children": {"componentId": "fixBtn", "path": "fix"}},
           {"id": "fixBtn", "component": "Button", "variant": "borderless", "child": "fixText", "action": {"event": {"name": "fix"}}},
           {"id": "fixText", "component": "Text", "text": "Copy fix request"},
@@ -259,7 +260,7 @@
             "@accessibility": {"label": "Send"},
             "action": {"event": {"name": "send"}}
           },
-          {"id": "composeSendText", "component": "Glyph", "name": "arrow-upward", "size": 20, "color": "white"},
+          {"id": "composeSendText", "component": "Glyph", "name": "arrow-up", "size": 20, "color": "white"},
           {"id": "install", "component": "Column", "children": {"componentId": "installBtn", "path": "install"}},
           {"id": "other", "component": "Column", "children": {"componentId": "otherBtn", "path": "bot"}},
           {

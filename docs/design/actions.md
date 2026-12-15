@@ -5,12 +5,12 @@ An app's `utopia.actions` is a map of event name → ops the local agent runs. S
 Shortcuts App Intent, an Android app action, the MCP server (N5). Each of those callers needs the same facts —
 which actions exist, which need no screen, what arguments they take — and each used to re-derive them.
 
-The registry is that one list. It is **thin**: it surfaces and types what `callable()` in `src/utopia/runlink.ts`
+The registry is that one list. It is **thin**: it surfaces and types what `callable()` in `packages/runtime/runlink.ts`
 already finds. It adds no new runtime and no new gate.
 
 ## API
 
-`src/utopia/registry.ts`:
+`packages/runtime/registry.ts`:
 
 ```ts
 type ArgType = FieldType;                                  // text | longtext | number | choice | bool | date | image | url

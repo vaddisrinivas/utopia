@@ -1,11 +1,11 @@
 // The native registry (packages/native/registry.ts) and the hardware natives: Bluetooth LE (web and phone backends, faked), USB serial and where they refuse.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { NATIVE, PERMISSIONS, gate } from "../src/utopia/package";
+import { NATIVE, PERMISSIONS, gate } from "../packages/runtime/package";
 
 const os = vi.hoisted(() => ({ OS: "web", Version: 34 }));
 const sent = vi.hoisted(() => ({ publish: vi.fn() }));
 vi.mock("react-native", () => ({ Platform: os, PermissionsAndroid: { PERMISSIONS: { BLUETOOTH_SCAN: "scan", BLUETOOTH_CONNECT: "connect", ACCESS_FINE_LOCATION: "fine" }, requestMultiple: async (l: string[]) => Object.fromEntries(l.map((p) => [p, "granted"])) } }));
-vi.mock("../src/utopia/channel", () => ({ open: () => ({ publish: sent.publish }) }));
+vi.mock("../packages/sync/channel", () => ({ open: () => ({ publish: sent.publish }) }));
 
 const { natives } = await import("../packages/native/registry");
 const { driver, uuid } = await import("../packages/native/ble");

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { theme } from "../../renderer/theme";
 import { Btn, Field, Muted, Row, Section } from "../../renderer/ui";
-import { library } from "../../utopia/device";
-import { activeMode, modes, onMode, type Mode } from "../../utopia/modes";
+import { library } from "../../../packages/device/device";
+import { activeMode, modes, onMode, type Mode } from "../../../packages/device/modes";
 import { command } from "../commands";
 import type { SectionProps } from ".";
 

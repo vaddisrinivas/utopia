@@ -52,7 +52,7 @@ An app can carry its own words: a `strings` block in its `utopia` section, `{ "e
 
 In Telugu, Hindi, Marathi, Kannada and Tamil every screen, setting, dialog, toast, system app and starter app (My Day, Food, Habits, Business Card, Money, Notes, Showcase) speaks the language, except proper nouns (Utopia, Google, Face ID) and your own data. Clock, dates and relative times ("5 minutes ago") follow the language's locale. The other languages show English where they have no word yet.
 
-For people building Utopia: write a shell string in English at the place it is shown, `w("Saved to {app}", { app })` (from `src/shell/strings/localize.ts`), and add its English to `words/more.json` plus a translation in each `words/<code>.json`. Shell code under `src/utopia` and `packages` says it through `src/utopia/say.ts`, which the app wires to the same tables. `npx vitest run test/untranslated.test.ts` fails on a bare English literal in a screen and on a system or starter app string with no word in an Indian language.
+For people building Utopia: write a shell string in English at the place it is shown, `w("Saved to {app}", { app })` (from `src/shell/strings/localize.ts`), and add its English to `words/more.json` plus a translation in each `words/<code>.json`. Shell code under `src/utopia` and `packages` says it through `packages/runtime/say.ts`, which the app wires to the same tables. `npx vitest run test/untranslated.test.ts` fails on a bare English literal in a screen and on a system or starter app string with no word in an Indian language.
 
 ## Add or fix a language
 

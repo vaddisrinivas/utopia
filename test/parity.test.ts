@@ -1,5 +1,5 @@
 // Parity step 1 (docs/design/parity.md): replay ~20 catalog apps' recorded actions in three time zones and compare each result's hash with the committed one.
-// The /debug screen and scripts/parity-web.mts check other engines against the same hashes. An app in the list changed on purpose?
+// The /debug screen and test/e2e/parity.spec.ts check other engines against the same hashes. An app in the list changed on purpose?
 //   PARITY_UPDATE=1 npx vitest run test/parity.test.ts
 import { writeFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

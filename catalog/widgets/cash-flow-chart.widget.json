@@ -1,0 +1,48 @@
+{
+ "kind": "widget",
+ "about": "Money in and out by date.",
+ "widget": {
+  "id": "cash-flow-chart",
+  "title": "Cash flow",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "cash-flow",
+    "paths": [
+     "/entries"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "p"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Cash flow",
+    "variant": "caption"
+   },
+   {
+    "id": "p",
+    "component": "Plot",
+    "variant": "line",
+    "data": {
+     "@path": "/cash-flow/entries"
+    },
+    "labelKey": "date",
+    "valueKey": "amount"
+   }
+  ]
+ }
+}

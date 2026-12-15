@@ -43,7 +43,7 @@ Native builds: `npm run ios`, `npm run android`. `ios/` and `android/` are gener
 
 - **Least code, reuse first.** Prefer a maintained library to hand-written code, wrapped thin. [Why](../decisions/0009-libraries-over-handwritten-code.md). Research and plan before building anything non-trivial.
 - **No lost features.** A refactor or library swap must keep behaviour; the golden and app tests are the judge.
-- **Public APIs stay.** `src/utopia/package.ts` has more than a hundred importers; move code behind it and re-export.
+- **Public APIs stay.** `packages/runtime/package.ts` has more than a hundred importers; move code behind it and re-export.
 - **Never commit** keys, tokens or `.utopia-key` (the publisher signing key), or personal data.
 - **Docs move with code.** A new op, component, native op, permission, trigger, connector, shared type or app-file field with no line in `docs/reference-text.yaml` makes `npm run docs` fail on purpose.
 - **Expo changes fast.** Check the matching docs for the installed SDK before touching Expo or React Native APIs ([AGENTS.md](../../AGENTS.md)).

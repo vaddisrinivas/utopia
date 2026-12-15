@@ -16,7 +16,7 @@ A **contract** is any format another program, device or release depends on. Ther
 
 1. Change the owner file and its shape (`contracts/schemas.ts`, or the schema file for the app format).
 2. Bump the version in `contracts/registry.ts` (app format: `packages/spec/package.json`).
-3. `npm run contracts:update` writes the new schema, pages, index and `src/utopia/contracts.gen.ts`.
+3. `npm run contracts:update` writes the new schema, pages, index and `packages/runtime/contracts.gen.ts`.
 4. Add a golden under `contracts/goldens/<id>/<version>/`. Keep the old ones: they must keep validating against their own version.
 5. `npm run contracts:check` (CI, blocking). It fails if the schema changed without a version, if a minor version removes or narrows anything, if a golden stops validating, or if a retired major has no migration and test.
 

@@ -9,10 +9,10 @@ const run = vi.fn(async (op: string, form: Record<string, unknown>) => {
   if (op === "embed") return { ok: true, files: [], text: JSON.stringify((JSON.parse(String(form.texts)) as string[]).map((t) => VEC[t] ?? [0, 0.1])) };
   return { ok: true, files: [], text: op === "run" ? JSON.stringify({ out: 1 }) : "" };
 });
-vi.doMock("../src/utopia/toolload", () => ({ loadFamily: async () => { if (!tool) throw new Error("offline"); return { ids: [], run }; } }));
-vi.doMock("../src/utopia/device", () => ({ library: { data: () => ({}), all: () => [], get: () => undefined } }));
-const { closest, embed } = await import("../src/utopia/embed");
-const { modelRunner, phone, web, NOT_YET } = await import("../src/utopia/modelrunner");
+vi.doMock("../packages/ai/toolload", () => ({ loadFamily: async () => { if (!tool) throw new Error("offline"); return { ids: [], run }; } }));
+vi.doMock("../packages/device/device", () => ({ library: { data: () => ({}), all: () => [], get: () => undefined } }));
+const { closest, embed } = await import("../packages/ai/embed");
+const { modelRunner, phone, web, NOT_YET } = await import("../packages/ai/modelrunner");
 
 describe("embed", () => {
   it("ranks by meaning, unit vectors, each text fetched once", async () => {

@@ -2,8 +2,8 @@
 // widget (another process) can read; the app's own cache it can't. Drawn again only when the drawing changes.
 import { Directory, File } from "expo-file-system";
 import { widgetsDirectory } from "expo-widgets";
-import type { WidgetSnapshot } from "../../src/utopia/home";
-import { library } from "../../src/utopia/device";
+import type { WidgetSnapshot } from "../device/home";
+import { library } from "../device/device";
 import { makePicture } from "./picture";
 
 const name = (s: string) => `pic-${[...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36)}-${s.length}.png`;

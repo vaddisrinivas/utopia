@@ -1,0 +1,657 @@
+{
+  "family": "fun",
+  "label": "Games, media and hobbies",
+  "scope": "Movies, shows, books, music, podcasts, photos, art, crafts, puzzles, sports, hobbies and small games.",
+  "studied": [
+    "pair-up",
+    "audio-loop",
+    "fantasy-picks"
+  ],
+  "rivals": [
+    {
+      "name": "Letterboxd",
+      "note": "films watched, ratings, lists, diary"
+    },
+    {
+      "name": "Goodreads",
+      "note": "shelves, progress, reviews, challenge"
+    },
+    {
+      "name": "The StoryGraph",
+      "note": "reading stats, moods, recommendations"
+    },
+    {
+      "name": "Trakt",
+      "note": "shows and movies tracking, calendar"
+    },
+    {
+      "name": "Discogs",
+      "note": "collection, wantlist, release data"
+    },
+    {
+      "name": "Untappd",
+      "note": "check-ins, ratings, badges"
+    },
+    {
+      "name": "Pocket Casts",
+      "note": "podcast queue, download, speed"
+    },
+    {
+      "name": "AniList",
+      "note": "anime and manga tracking"
+    },
+    {
+      "name": "Plex",
+      "note": "library of media and playback"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Shelves: want, doing, done",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Grid of covers and posters",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Carousel",
+        "component:Image"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Diary of what I watched, read or played",
+      "status": "have",
+      "uses": [
+        "component:Calendar",
+        "component:List"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Yearly stats: counts, hours, top genres",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "function:groupCount",
+        "function:sum"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Lists and rankings I make",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "function:sort"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Calendar of releases and episodes",
+      "status": "have",
+      "uses": [
+        "component:Calendar",
+        "function:nextDate"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Photo gallery with albums",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Image",
+        "native:thumbnail"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "fields",
+      "name": "Rating in stars, half stars and notes",
+      "status": "config",
+      "uses": [
+        "component:Slider",
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Progress: page, minute, episode",
+      "status": "config",
+      "uses": [
+        "component:Progress",
+        "function:percent"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Cover or poster",
+      "status": "have",
+      "uses": [
+        "component:Image",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Creator, year, genre, tags",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Review and spoiler text",
+      "status": "config",
+      "uses": [
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "ISBN checked",
+      "status": "have",
+      "uses": [
+        "function:idCheck"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Where it is: platform, shelf, format",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "capture",
+      "name": "Look up a title in an open database",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "doc:docs/guide/connectors.md"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "capture",
+      "name": "Scan a barcode or ISBN to add",
+      "status": "have",
+      "uses": [
+        "native:scan",
+        "native:fetch",
+        "doc:docs/guide/barcodes.md"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "capture",
+      "name": "Add from a link shared from another app",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/share-into.md"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "capture",
+      "name": "Podcast and show feeds (RSS)",
+      "status": "gap",
+      "uses": [
+        "component:AudioPlayer"
+      ],
+      "gap": "fetch-pages"
+    },
+    {
+      "n": 20,
+      "area": "capture",
+      "name": "Photo with place and date",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "native:location"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "capture",
+      "name": "Sketch or draw",
+      "status": "have",
+      "uses": [
+        "component:Sketch",
+        "doc:docs/guide/drawing.md"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "capture",
+      "name": "Record a voice or sound",
+      "status": "have",
+      "uses": [
+        "native:record"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "attachments",
+      "name": "Photos on an item, synced to your other devices",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "playback",
+      "name": "Play audio, video and links in the app",
+      "status": "have",
+      "uses": [
+        "component:Media",
+        "component:AudioPlayer",
+        "component:Video"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "playback",
+      "name": "Loop a track or playlist, screen off",
+      "status": "have",
+      "uses": [
+        "native:loop",
+        "native:play"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "playback",
+      "name": "Playback speed and sleep timer",
+      "status": "config",
+      "uses": [
+        "native:loop",
+        "component:Countdown"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "playback",
+      "name": "Download for offline listening",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "native:pickFile",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "playback",
+      "name": "Read an ebook or PDF in the app",
+      "status": "gap",
+      "uses": [
+        "native:pickFile"
+      ],
+      "gap": "doc-viewer"
+    },
+    {
+      "n": 32,
+      "area": "playback",
+      "name": "Cast to a TV or big screen",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "devices",
+      "name": "On a big screen, TV or in the car",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/devices.md",
+        "doc:docs/guide/cars.md"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "play",
+      "name": "Small games from a rules file with scores",
+      "status": "have",
+      "uses": [
+        "component:Game",
+        "doc:docs/guide/games.md"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "play",
+      "name": "Turn-based and party games on one device",
+      "status": "have",
+      "uses": [
+        "function:sessionState",
+        "function:sessionMove",
+        "doc:docs/guide/sessions.md"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "play",
+      "name": "Live games with friends on their own phones",
+      "status": "have",
+      "uses": [
+        "op:live.start",
+        "doc:docs/guide/web-games.md"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "play",
+      "name": "Leaderboards and weekly picks in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "function:sort",
+        "function:groupSum"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "play",
+      "name": "Badges, challenges and goals",
+      "status": "config",
+      "uses": [
+        "component:Badge",
+        "component:Confetti",
+        "component:Ring"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "organize",
+      "name": "Custom lists and rankings",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "function:sort"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "sharing",
+      "name": "Shared lists with friends, recommendations",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "sharing",
+      "name": "Comments on an item",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "step:append"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "io",
+      "name": "Import from Goodreads, Letterboxd, Trakt and CSV",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "io",
+      "name": "Import from CSV",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "io",
+      "name": "Export a list as CSV, a card or a link",
+      "status": "have",
+      "uses": [
+        "op:library.export",
+        "native:shareFile",
+        "component:QR"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "reminders",
+      "name": "Release and due-back reminders",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "function:notifyRepeat"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "recurrence",
+      "name": "Repeat by day, week, month or a custom rule, with skip-one",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:skipOne",
+        "function:makeRule",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "automation",
+      "name": "Daily or weekly background routines (reset, roll over, remind)",
+      "status": "have",
+      "uses": [
+        "native:background",
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "stats",
+      "name": "Charts of the data over time",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "component:Chart",
+        "component:VegaChart"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "stats",
+      "name": "Goals with a progress ring or bar",
+      "status": "have",
+      "uses": [
+        "component:Ring",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "stats",
+      "name": "Calendar heatmap of activity",
+      "status": "have",
+      "uses": [
+        "component:Heatmap"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "ai",
+      "name": "Recommend something from what I liked",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 60,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    }
+  ]
+}

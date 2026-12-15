@@ -3,8 +3,8 @@
 // over a fixture index like the published one, with entries from other sources that lack a category, a score or a date; and the app sheet's links.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import type { Listing } from "../src/utopia/device";
-import type { UtopiaPackage } from "../src/utopia/package";
+import type { Listing } from "../packages/device/device";
+import type { UtopiaPackage } from "../packages/runtime/package";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync: vi.fn() }));
@@ -22,14 +22,14 @@ const INDEX = [
   app("odd", "Oddity", { category: "Gardening", score: "high", updated: "yesterday" }), // a newer Utopia's category, junk values
 ];
 // the fixture apps are the curated ones here; the real list is checked below
-vi.doMock("../src/utopia/curated.json", () => ({ default: { ids: ["tea", "budget", "bills", "runs", "old", "bare", "odd"] } }));
-vi.doMock("../src/utopia/bundled", () => ({ catalog: async () => INDEX }));
+vi.doMock("../packages/device/curated.json", () => ({ default: { ids: ["tea", "budget", "bills", "runs", "old", "bare", "odd"] } }));
+vi.doMock("../packages/device/bundled", () => ({ catalog: async () => INDEX }));
 const { discover, fresh, links, rank } = await import("../src/shell/sys/discover");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage, utopiaCatalogSpec } = await import("../src/utopia/package");
+const { parsePackage, utopiaCatalogSpec } = await import("../packages/runtime/package");
 const { evaluate, ROOT_SCOPE } = await import("../src/a2ui");
-const { AppRuntime } = await import("../src/utopia/runtime");
-const { WHY } = await import("../src/utopia/why");
+const { AppRuntime } = await import("../packages/runtime/runtime");
+const { WHY } = await import("../packages/runtime/why");
 
 /** The app as it opens, and what typing a search or picking a chip shows. */
 const open = async () => {
@@ -41,7 +41,7 @@ const open = async () => {
   const set = (k: string, v: unknown) => rt.processor.setData("home", `/${k}`, v);
   const ids = () => (rt.data.found as { id: string }[]).map((r) => r.id);
   const label = (v: unknown) => String(evaluate(v, { data: rt.data, scope: ROOT_SCOPE, functions: utopiaCatalogSpec.functions }));
-  const chips = () => Object.fromEntries((rt.data.$sys as { discover: { chips: { value: string; label: unknown }[] } }).discover.chips.map((c) => [c.value, Number(label(c.label).split(" · ")[1])]));
+  const chips = (q?: string) => (q !== undefined && set("q", q), Object.fromEntries((rt.data.$sys as { discover: { chips: { value: string; label: unknown }[] } }).discover.chips.map((c) => [c.value, Number(label(c.label).split(" · ")[1])])));  // a chip's count shows only while searching (ADR 0027): pass a search to read counts
   return { rt, set, ids, chips };
 };
 
@@ -57,10 +57,10 @@ describe("Discover", () => {
 
   it("files an unknown or missing category under Other, and shows that chip only when it has apps", async () => {
     const { chips, set, ids, rt } = await open();
-    expect(chips()).toMatchObject({ All: 7, Money: 2, Food: 1, Fitness: 1, Work: 1, Other: 2 });
+    expect(chips("about")).toMatchObject({ All: 7, Money: 2, Food: 1, Fitness: 1, Work: 1, Other: 2 });
     expect(Object.keys(chips()).slice(0, 3)).toEqual(["All", "Food", "Money"]);
     expect(Object.keys(chips())).toEqual(["All", "Food", "Money", "Fitness", "Work", "Other"]);
-    set("cat", ["Other"]);
+    set("q", ""); set("cat", ["Other"]);
     expect(ids()).toEqual(["bare", "odd"]);
     expect(rt.data.heading).toBe("Other · 2");
   });
@@ -76,7 +76,7 @@ describe("Discover", () => {
     const { chips } = await open();
     expect(chips()).not.toHaveProperty("Games");
     INDEX.push({ ...app("orbit", "Orbit", { category: "Fun" }), url: "https://games.example/games/orbit/entry.json" } as Listing);
-    try { expect((await open()).chips()).toMatchObject({ Games: 1, All: 7 }); } finally { INDEX.pop(); }
+    try { expect((await open()).chips("about")).toMatchObject({ Games: 1, All: 8 }); } finally { INDEX.pop(); }
   });
 
   it("groups by family: a second row of chips narrows the category's list, and the two combine", async () => {
@@ -168,7 +168,7 @@ describe("Discover", () => {
 
 describe("Thirty apps (ADR 0027)", () => {
   it("the real list is thirty distinct apps that all ship, and browse over the whole catalog shows 30", () => {
-    const ids: string[] = JSON.parse(readFileSync("src/utopia/curated.json", "utf8")).ids, list = new Set(ids);
+    const ids: string[] = JSON.parse(readFileSync("packages/device/curated.json", "utf8")).ids, list = new Set(ids);
     expect(list.size).toBe(30);
     const all = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => JSON.parse(readFileSync(`apps/${f}`, "utf8")) as Listing);
     expect(all.filter((p) => list.has(p.utopia.id))).toHaveLength(30);
@@ -179,7 +179,7 @@ describe("Thirty apps (ADR 0027)", () => {
     try {
       const { ids, set, chips } = await open();
       expect(ids()).not.toContain("extra");
-      expect(chips().All).toBe(7);
+      expect(chips("about").All).toBe(8); // a search counts every app it finds, browsed or not
       set("q", "zebra");
       expect(ids()).toEqual(["extra"]);
       expect(chips().All).toBe(1);

@@ -1,7 +1,7 @@
 // Size and start-up budgets (CI, after the web build): node scripts/budget.mjs [dist=dist] [toolpack=public/toolpack]  ·  --update rewrites scripts/budget.json
 // Fails when a measure grows more than `growth` % over its committed baseline (sizes) or `slowdown` times (the timing, which varies with the machine).
 // Measures: the web app's JavaScript, gzipped (total, and its biggest file = the start-up bundle); the biggest tool family, gzipped; and the time to
-// hash and compile that family, which is what a first tool run waits for (src/utopia/toolload.ts).
+// hash and compile that family, which is what a first tool run waits for (packages/ai/toolload.ts).
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

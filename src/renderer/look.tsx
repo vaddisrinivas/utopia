@@ -2,12 +2,15 @@
 // Apps never carry any of this; the renderer applies it, so a new app gets it too.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
-import { glyph } from "./kit";
+import { EMOJI_GLYPHS } from "./emojiGlyphs";
+import { glyph } from "./glyph";
 import { theme, tinted } from "./theme";
 import { useWindowClass, type WindowClass } from "./layout";
 
 const c = theme.color;
 
+/** Set by a widget around what it draws: the box it fills, so a Stat there is a large figure on the widget's own card instead of a card of its own (ADR 0061). */
+export const InWidget = createContext<{ w: number; h: number } | null>(null);
 /** The open app's name and its own accent (from its `color`; the palette's when the person chose an accent, a theme pack sets one, or e-ink is on). */
 export type Look = { name: string; accent: string; accentText: string };
 const AppLook = createContext<Look | null>(null);
@@ -20,6 +23,8 @@ export const useAccent = () => {
   const look = useContext(AppLook);
   return { accent: look?.accent ?? c.accent, accentText: look?.accentText ?? c.accentText };
 };
+/** The colours of marks and words on a bar that has its own fill (a look's tab bar): the tones `text`, `muted` and `accent` mean these inside it. */
+export const Ink = createContext<{ text: string; muted: string; accent: string } | null>(null);
 /** The open app's name, to tell its own title from a heading. */
 export const useAppName = () => useContext(AppLook)?.name ?? "";
 
@@ -27,14 +32,10 @@ export const useAppName = () => useContext(AppLook)?.name ?? "";
 const LEAD = /^(\p{Extended_Pictographic}(?:️|⃣|[\u{1F3FB}-\u{1F3FF}]|‍\p{Extended_Pictographic}️?)*)\s*([^]*)$/u;
 /** One plain space: names stay the same to screen readers and tests. */
 const GAP = "\x20";
-/** Emoji the shell's icon set has a drawing for: in a button or chip they become that icon (one weight, one size, the text's colour). */
-const ICONS: Record<string, string> = {
-  "☕": "local-cafe", "🍜": "restaurant", "🍽": "restaurant", "🍴": "restaurant", "🍔": "lunch-dining", "🍕": "local-pizza", "🛒": "shopping-cart", "🛍": "shopping-bag", "🚇": "train", "🚆": "train", "🚌": "directions-bus", "🚗": "directions-car", "⛽": "local-gas-station", "🚲": "directions-bike", "✈": "flight",
-  "🧾": "receipt-long", "📊": "bar-chart", "📈": "trending-up", "📌": "push-pin", "📍": "place", "📅": "event", "📆": "calendar-month", "🗓": "calendar-month", "📝": "edit-note", "📓": "menu-book", "📖": "menu-book", "📚": "menu-book", "📁": "folder", "📂": "folder", "📄": "description", "📋": "checklist", "📦": "inventory-2", "🗒": "description",
-  "✅": "check-circle", "☑": "check-circle", "⭐": "star", "🌟": "stars", "❤": "favorite", "💰": "payments", "💵": "payments", "💳": "credit-card", "🏦": "account-balance", "🎯": "flag", "🏷": "sell", "🔔": "notifications", "⏰": "schedule", "⏱": "timer", "🔒": "lock", "⚙": "settings", "🔍": "search",
-  "👥": "group", "👤": "person", "🐾": "pets", "💊": "medication", "🏥": "local-hospital", "💧": "water-drop", "🌱": "eco", "🌳": "park", "🏠": "home", "💡": "lightbulb", "🎓": "school", "🔬": "science", "💼": "work", "🔧": "build", "🧹": "cleaning-services", "🎵": "music-note", "🎤": "mic", "📷": "camera-alt", "🎬": "movie", "🎨": "palette", "🌐": "language", "🏆": "emoji-events", "✨": "auto-awesome", "🚀": "rocket-launch", "🗺": "map", "🏋": "fitness-center", "🏃": "directions-run", "😴": "bedtime",
-};
+/** An emoji as the table keys it: no variation selector, no keycap mark. */
 const bare = (e: string) => e.replace(/[️⃣]/g, "");
+/** Whether a short text starts with an emoji the one icon set has a drawing for (see Lead). */
+export const hasIcon = (text: string): boolean => { const m = text.length <= 32 ? LEAD.exec(text) : null; return !!m && !!m[2] && !!EMOJI_GLYPHS[bare(m[1])]; };
 /** Text with its leading emoji set apart by a fixed gap ("☕Coffee" and "☕ Coffee" read the same). */
 export const spaced = (text: string): string => {
   const m = LEAD.exec(text);
@@ -43,7 +44,7 @@ export const spaced = (text: string): string => {
 
 /** A short label that starts with an emoji the icon set knows: the icon beside the words, in `color`. Anything else is the text, emoji gap set. */
 export const Lead = ({ text, style, icons, lines }: { text: string; style: StyleProp<TextStyle>; icons?: boolean; lines?: number }) => {
-  const m = icons && text.length <= 32 ? LEAD.exec(text) : null, name = m && m[2] ? ICONS[bare(m[1])] : undefined;
+  const m = icons && hasIcon(text) ? LEAD.exec(text) : null, name = m && EMOJI_GLYPHS[bare(m[1])];
   if (!name || !m) return <Text numberOfLines={lines} style={style}>{spaced(text)}</Text>;
   const flat = (Array.isArray(style) ? Object.assign({}, ...style.flat(9).filter(Boolean)) : style ?? {}) as TextStyle;
   const size = typeof flat.fontSize === "number" ? flat.fontSize : theme.font.body;
@@ -80,4 +81,18 @@ export const TileGrid = ({ kids, style, a11y }: { kids: ReactNode[]; style?: Sty
       </View>
     </TileSizes.Provider>
   );
+};
+
+/**
+ * Copy that reads naturally, for the shared text path (ring and stat subtitles are lines of facts joined by " · "): a zero streak says nothing, so it goes;
+ * "212 of 150 min" (past the goal) reads "212 min · goal 150". Every other segment is left as the app wrote it.
+ */
+export const tidy = (text: string, goal: string): string => {
+  if (!text.includes(" · ") && !/^\d[\d,.]* of \d/.test(text) && !/^0[\s-]?days?\b/i.test(text)) return text;
+  const out = text.split(" · ").flatMap((seg) => {
+    if (/^(best )?0[\s-]?(days?[\s-]?)?(streak)?$/i.test(seg.trim()) && /streak|best/i.test(seg)) return [];
+    const m = /^(\d[\d,.]*) of (\d[\d,.]*) (\p{L}{1,8})$/u.exec(seg.trim()), num = (v: string) => Number(v.replace(/,/g, ""));
+    return m && num(m[1]) > num(m[2]) && !/^(done|left|today)$/i.test(m[3]) ? [`${m[1]} ${m[3]}`, `${goal.toLowerCase()} ${m[2]}`] : [seg];
+  });
+  return out.join(" · ");
 };

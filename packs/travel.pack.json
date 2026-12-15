@@ -1,6 +1,6 @@
 {
   "name": "Travel",
-  "icon": "✈️",
+  "icon": "airplane",
   "description": "An itinerary and a packing list that know about each other, and a car's fuel and services kept in step.",
   "apps": ["planner-trip-itinerary", "carry-on-check", "fuel-log", "car-care"],
   "folder": "Travel",

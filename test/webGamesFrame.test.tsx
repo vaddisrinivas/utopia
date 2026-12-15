@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // The frame itself (src/games/Frame.dom.tsx): the iframe's exact attributes, and that only its own frame is answered.
+import { readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Frame from "../src/games/Frame.dom";
@@ -34,15 +35,45 @@ describe("the game's iframe", () => {
     expect(call).toHaveBeenCalledWith({ utopia: 1, id: 2, op: "load" });
     expect(post).toHaveBeenCalledWith({ utopia: 1, id: 1, value: "ok" }, "*");
   });
-  it("on the web is an empty page of this site that is handed the game once (the site's own policy would block a blob)", async () => {
+  it("on the web is an empty page of this site that asks for the game and is handed it on every load (the site's own policy would block a blob)", async () => {
     const { frame } = await open(undefined, "", "/game-frame.html");
     expect(frame.getAttribute("src")).toBe("/game-frame.html");
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
-    const post = vi.fn();
-    Object.defineProperty(frame.contentWindow!, "postMessage", { value: post });
+    const post = vi.fn(), mine = frame.contentWindow!;
+    Object.defineProperty(mine, "postMessage", { value: post });
+    fireEvent.load(frame); // a load before the shell is listening must not use up the one delivery (this was the blank game)
     fireEvent.load(frame);
-    fireEvent.load(frame); // closing the shell's document fires load again
+    expect(post).not.toHaveBeenCalled();
+    const ask = (source: unknown, origin = "null") => act(async () => void window.dispatchEvent(new MessageEvent("message", { source: source as Window, origin, data: { utopiaShell: 1 } })));
+    await ask(mine);
     expect(post).toHaveBeenCalledTimes(1);
     expect(post).toHaveBeenCalledWith({ utopiaDoc: "<p>hi</p>" }, "*");
+    await ask(mine); // the frame reloaded: the empty shell asks again and gets the game again
+    expect(post).toHaveBeenCalledTimes(2);
+    await ask(window); // not our frame
+    await ask({}, "null");
+    await ask(mine, "https://evil.example");
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+  it("the shell page keeps asking until the game arrives, then becomes it, once", () => {
+    const html = readFileSync("public/game-frame.html", "utf8"), code = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
+    vi.useFakeTimers();
+    const asks = vi.fn(), write = vi.fn();
+    const listeners: ((e: unknown) => void)[] = [];
+    const fake = { parent: { postMessage: asks }, addEventListener: (_: string, f: (e: unknown) => void) => void listeners.push(f), setInterval, clearInterval, document: { open: vi.fn(), write, close: vi.fn() } };
+    new Function(...Object.keys(fake), code)(...Object.values(fake));
+    expect(asks).toHaveBeenCalledWith({ utopiaShell: 1 }, "*");
+    vi.advanceTimersByTime(1000);
+    expect(asks.mock.calls.length).toBeGreaterThan(3); // an early ask that nobody heard is repeated
+    listeners[0]({ source: {}, data: { utopiaDoc: "bad" } }); // not from the parent
+    expect(write).not.toHaveBeenCalled();
+    listeners[0]({ source: fake.parent, data: { utopiaDoc: "<p>game</p>" } });
+    listeners[0]({ source: fake.parent, data: { utopiaDoc: "<p>again</p>" } });
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(write).toHaveBeenCalledWith("<p>game</p>");
+    const n = asks.mock.calls.length;
+    vi.advanceTimersByTime(1000);
+    expect(asks.mock.calls.length).toBe(n); // and stops asking
+    vi.useRealTimers();
   });
 });

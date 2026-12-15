@@ -1,14 +1,12 @@
 import type { ComponentType } from "react";
 import { listed, SECTION_META, type SectionMeta } from "./catalog";
-import { contributing } from "../../utopia/home";
-import { settingsOf } from "../../utopia/contributes";
-import { hidden } from "../../utopia/bundle";
+import { contributing } from "../../../packages/device/home";
+import { settingsOf } from "../../../packages/runtime/contributes";
+import { hidden } from "../../../packages/device/bundle";
 import { system } from "../sys";
 import { Modes } from "./modes";
 import { QuickActions } from "./quick";
 import { You } from "./you";
-
-export { byCategory, search } from "./catalog";
 
 /** What each section gets: `say` shows a toast; `changed` redraws every section after one changes what others show (a sync brings apps). */
 export type SectionProps = { say: (m: string) => void; changed: () => void };
@@ -57,4 +55,4 @@ export const SECTIONS: SectionEntry[] = SECTION_META.map((m) => {
 });
 
 /** The sections to list now: the system ones the shell profile shows (utopia/bundle.ts), then one row per installed, allowed app that adds a screen (`contributes.settings`). */
-export const sections = (): SectionMeta[] => listed(settingsOf(contributing()), hidden);
+const sections = (): SectionMeta[] => listed(settingsOf(contributing()), hidden);

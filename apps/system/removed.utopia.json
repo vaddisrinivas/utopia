@@ -1,4 +1,5 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Recently removed",
   "description": "Removed apps are kept here, with their data, on this device for 30 days. Then they are deleted for good.",
@@ -11,7 +12,7 @@
         "/some": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/removed/items"}}}, "then": [], "else": [{}]}}
       }
     },
-    "icon": "🗑️",
+    "icon": "delete-outline",
     "actions": {
       "restore": [{"op": "native", "name": "sys.removed.restore", "args": {"at": {"@path": "/$event/at"}}, "into": "/error"}],
       "empty": [{"op": "native", "name": "sys.removed.empty"}]

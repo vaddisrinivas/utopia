@@ -3,13 +3,19 @@
 // It needs the `background` permission, so install shows it. {run, every?, at?, days?} asks; {run, off: true} stops; no `run` lists the asks.
 import { defineNative, type Call } from "./registry";
 
+type Periodic = { periodicSync?: { register(tag: string, o: { minInterval: number }): Promise<void> } };
+/** An installed Chromium web app: the browser wakes the service worker about hourly (Periodic Background Sync), which nudges an open window to run what is due. No-op elsewhere. */
+const wake = async () => void (await (globalThis.navigator?.serviceWorker?.ready as Promise<Periodic> | undefined)?.then((r) => r.periodicSync?.register("utopia-schedule", { minInterval: 3_600_000 })).catch(() => undefined));
+
 defineNative("background", { permission: "background", run: async ({ a, app }: Call) => {
   const { asked, ask, scheduleText } = await import("../runner/schedule");
   if (a.run == null) return asked(app).map(scheduleText);
-  const run = String(a.run), { library } = await import("../../src/utopia/device"), { needsScreen } = await import("../../src/utopia/package");
+  const run = String(a.run), { library } = await import("../device/device"), { needsScreen } = await import("../runtime/package");
   const ops = library.get(app)?.utopia.actions?.[run];
   if (!a.off && !Array.isArray(ops)) throw new Error(`This app has no action ${run}`);
   const screen = a.off ? undefined : needsScreen(ops);
   if (screen) throw new Error(`${run} can't run in the background: it uses ${screen}, which needs the screen`);
-  return ask(app, { run, every: a.every, at: a.at, days: a.days }, a.off === true).map(scheduleText);
+  const set = ask(app, { run, every: a.every, at: a.at, days: a.days }, a.off === true);
+  if (!a.off) await wake();
+  return set.map(scheduleText);
 } });

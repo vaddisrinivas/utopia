@@ -16,7 +16,9 @@ A release does not test: it ships a commit `scripts/mirror.sh` already proved. m
    - **smoke-tests each artifact** (`scripts/smoke-release.sh`): the APK parses as the right app and version and verifies under signature scheme v2/v3, the AAB is intact, the DMG mounts with the right version and a valid signature, the live site answers with its service worker and tool pack index. Installing and launching on devices was the device matrix's job on CI, for this same commit;
    - scans the files (`scripts/scan-release.sh`), writes `SHA256SUMS` (signed keyless with cosign), attests every file (SLSA), adds the tool pack this version shipped with (`*-toolpack.tar.gz`, `toolpack-compat.json`), and publishes the GitHub release.
 5. Check the live site, install the APK, open the DMG.
-6. iOS is built on a Mac with `scripts/release-ios.sh` ([store checklist](../STORE-CHECKLIST.md)); nothing uploads to a store automatically. There is no EAS.
+6. The Windows and Linux app (`desktop/tauri`, [ADR 0054](../decisions/0054-tauri-for-windows-and-linux.md)) is built by the manual `desktop.yml` workflow (`gh workflow run desktop.yml`): NSIS, MSI, deb, rpm and AppImage as artifacts, unsigned, no updater. Locally on a Mac, `npx expo export -p web && cd desktop/tauri && cargo build` needs Rust 1.92 or newer; `UTOPIA_AT=x,y` puts its window on a virtual display. Not yet attached to the release.
+7. Headsets ([ADR 0056](../decisions/0056-native-headsets.md)): Vision Pro runs the iPad build; the Android APK runs as a window on Galaxy XR and Quest. `UTOPIA_HEADSET=1` before the Android build adds the SceneCore scene view and sets minSdk 34. Not in the release workflow.
+8. iOS is built on a Mac with `scripts/release-ios.sh` ([store checklist](../STORE-CHECKLIST.md)); nothing uploads to a store automatically. There is no EAS.
 
 ## Verify a release
 
@@ -90,6 +92,18 @@ After a branch or worktree is merged, `scripts/clean-merged.sh` lists the merged
 ## iPhone and iPad (no developer account)
 
 `scripts/release-ios.sh` on a Mac, with no `APPLE_TEAM_ID`, makes `dist-native/ios/Utopia-unsigned.ipa`. Attach it: `gh release upload vX.Y.Z Utopia-X.Y.Z-ios-unsigned.ipa`. People install it with SideStore or AltStore (on the device) or Sideloadly (from a computer), which sign it with their free Apple ID; it lasts 7 days and SideStore re-signs it by itself. It is not in `SHA256SUMS`, which CI signs before it is attached.
+
+## TV builds (Apple TV and Android TV)
+
+`npm run build:tv -- ios|android [--build]` makes a TV build in `.tv-build/` (`--dir` to choose): a copy of the repo whose `react-native` is `react-native-tvos@0.88.1-0` ([ADR 0055](../decisions/0055-react-native-tvos.md)), prebuilt with `EXPO_TV=1`. The working tree and the phone release never use the fork. When `react-native` moves a patch or a minor, check `npm view react-native-tvos dist-tags` and change `TVOS` in `scripts/tv.mts`. The tvOS build is not part of `mirror.sh` or the release tag: it compiles (`xcodebuild -sdk appletvsimulator`), but needs the tvOS simulator runtime or an Apple TV to run it. The Android TV build installs on the `utopia-tv` emulator (`scripts/tv-check.mts`).
+
+## Checking AR (modules/utopia-ar)
+
+The native AR views compile in CI-less local builds (`./gradlew :utopia-ar:compileDebugKotlin`, `xcodebuild -scheme UtopiaAr` for the simulator) but ARKit and ARCore only run on hardware or the ARCore emulator, so check by hand before a release:
+
+- iPhone or iPad (A12 or newer): open an app with an `ARScene`, tap View in your room, allow the camera, move until the coaching overlay goes, tap a floor: the scene stands at real size; drag, twist and pinch it; tap a node with an `onTap`; with `images`, point at the printed picture.
+- Android phone with ARCore: same steps; on a phone without Google Play Services for AR the button still shows and the view offers the install.
+- Android emulator: create an AVD from the `android-36` `google_apis_playstore` image with the Virtual Scene camera as back camera (AVD Manager, Show Advanced Settings, Camera Back: VirtualScene), start it, install Google Play Services for AR from the Play Store, then run the steps above (move with Alt and the mouse, WASD).
 
 ## After the release
 

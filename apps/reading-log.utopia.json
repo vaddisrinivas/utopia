@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Reading Log",
  "description": "Shelves, page progress, ratings and reviews, reading time with streaks and goals, ISBN scan and Open Library search.",
  "utopia": {
   "id": "reading-log",
-  "icon": "📖",
+  "icon": "book-open-page-variant-outline",
   "color": "#0284c7",
   "category": "Study",
   "permissions": {
@@ -1679,7 +1680,7 @@
      {
       "id": "b_find_i",
       "component": "Icon",
-      "name": "search"
+      "name": "magnify"
      },
      {
       "id": "b_add",
@@ -1906,7 +1907,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 📖 Reading Log",
+      "text": "# Reading Log",
       "weight": 1
      },
      {
@@ -2115,7 +2116,7 @@
      {
       "id": "rm_h",
       "component": "Text",
-      "text": "### 🔔 Reading reminder"
+      "text": "### Reading reminder"
      },
      {
       "id": "rm_when",
@@ -2245,7 +2246,7 @@
      {
       "id": "g_h",
       "component": "Text",
-      "text": "### 🎯 Goals"
+      "text": "### Goals"
      },
      {
       "id": "g_prog",
@@ -2317,7 +2318,7 @@
      {
       "id": "rc_h",
       "component": "Text",
-      "text": "### ✨ What to read next"
+      "text": "### What to read next"
      },
      {
       "id": "rc_text",
@@ -2382,7 +2383,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## ⏱ Log reading"
+      "text": "## Log reading"
      },
      {
       "id": "picks_h",
@@ -3497,7 +3498,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 🔍 Find a book"
+      "text": "## Find a book"
      },
      {
       "id": "about",

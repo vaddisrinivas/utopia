@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { UtopiaPackage } from "../src/utopia/package";
-import { AppRuntime, type RuntimeHost } from "../src/utopia/runtime";
+import type { UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime, type RuntimeHost } from "../packages/runtime/runtime";
 
 const ev = (name: string) => ({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context: { id: "a" } } }) as never;
 type O = Record<string, unknown>;
@@ -120,7 +120,7 @@ describe("step budget and ids", () => {
     expect(rt.data.num).toBe(1);
   });
   it("10,000 ids are unique, 16 hex characters", async () => {
-    const { newId } = await import("../src/utopia/id");
+    const { newId } = await import("../packages/runtime/id");
     const ids = new Set(Array.from({ length: 10000 }, newId));
     expect(ids.size).toBe(10000);
     for (const i of ids) expect(i).toMatch(/^[0-9a-f]{16}$/);

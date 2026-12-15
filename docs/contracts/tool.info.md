@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `tool.info` |
 | version | **1.0.0** |
-| owner | `src/utopia/toolhost.ts` |
+| owner | `packages/ai/toolhost.ts` |
 | carried by | ToolHost.info(): the offline catalog the assistant reads |
 | schema | [1.0.0](tool.info/1.0.0.schema.json) · [latest](tool.info/latest.schema.json) · `https://apps.thetechcruise.com/contracts/tool.info/1.0.0.schema.json` |
 | goldens | `contracts/goldens/tool.info/` |

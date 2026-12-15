@@ -1,10 +1,11 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Allow an app",
   "description": "What an app would like to use before it first opens, or what an update added.",
   "utopia": {
     "id": "sys-consent",
-    "icon": "🔑",
+    "icon": "key",
     "capabilities": ["consent", "consent.allow"],
     "actions": {"allow": [{"op": "native", "name": "sys.consent.allow", "args": {"id": {"@path": "/$sys/consent/id"}}}]}
   },

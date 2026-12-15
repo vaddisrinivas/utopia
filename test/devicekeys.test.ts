@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fc from "fast-check";
-import * as crdt from "../src/utopia/crdt";
-import { addRecovery, approve, check, codeBits, codeLevel, devices, enable, hasRecovery, recover, requests, retire, revoke, round, status, type Keep, type Rooms, type State } from "../src/utopia/devicekeys";
-import { codeMaster, open, seal, setRoot, space2, syncCrdt, type Io } from "../src/utopia/sync";
+import * as crdt from "../packages/sync/crdt";
+import { addRecovery, approve, check, codeBits, codeLevel, devices, enable, hasRecovery, recover, requests, retire, revoke, round, status, type Keep, type Rooms, type State } from "../packages/sync/devicekeys";
+import { codeMaster, open, seal, setRoot, space2, syncCrdt, type Io } from "../packages/sync/sync";
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: 1_800_000_000_000 }));
 afterEach(() => void vi.useRealTimers());
@@ -247,3 +247,33 @@ function room(label: string) {
   const m = codeMaster(CODE);
   return { id: bytesToHex(hkdf(sha256, m, undefined, enc.encode(`utopia/devices/v1/${label}/id`), 16)), key: hkdf(sha256, m, undefined, enc.encode(`utopia/devices/v1/${label}/key`), 32) };
 }
+
+describe("device descriptors (ADR 0042)", () => {
+  const facts = { id: "local", name: "Phone", roles: ["screen" as const, "controller" as const], surfaces: ["screen" as const], input: ["touch"], screen: { w: 800, h: 400 } };
+  it("keeps each device's descriptor in the ring and lists them only while the ring's MAC holds", async () => {
+    const { descriptors, publish } = await import("../packages/sync/devicekeys");
+    const r = relay(), a = keep(), b = keep();
+    await enable(a, CODE, r.io, "Mac");
+    await join(a, b, r, "Phone");
+    expect(await publish(a, r.io, { ...facts, name: "Mac" })).toBe(true);
+    expect(await publish(a, r.io, { ...facts, name: "Mac" })).toBe(false); // same facts: nothing written
+    expect(await publish(b, r.io, facts)).toBe(true);
+    await round(a, CODE, r.io, "Mac");
+    const all = descriptors(a.s), ids = Object.keys(all);
+    expect(ids.length).toBe(2);
+    expect(Object.values(all).map((d) => d.name).sort()).toEqual(["Mac", "Phone"]);
+    const bad = structuredClone(a.s!);
+    bad.ring!.devices[ids[0]].desc!.roles = ["node"]; // altered without the ring key: the ring MAC no longer holds
+    expect(descriptors(bad)).toEqual({});
+  });
+  it("is a device.descriptor, with no presence in it", async () => {
+    const { deviceDescriptor } = await import("../contracts/schemas");
+    const { descriptors, publish } = await import("../packages/sync/devicekeys");
+    const r = relay(), a = keep();
+    await enable(a, CODE, r.io, "Mac");
+    await publish(a, r.io, facts);
+    const d = Object.values(descriptors(a.s))[0];
+    expect(deviceDescriptor.safeParse(d).success).toBe(true);
+    expect(Object.keys(d).filter((k) => /battery|online|level/i.test(k))).toEqual([]);
+  });
+});

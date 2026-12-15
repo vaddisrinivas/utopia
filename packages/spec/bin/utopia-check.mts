@@ -7,7 +7,7 @@
 // (packages/spec/v2/app.schema.json: it installs, the catalog gate refuses). Exit 1 on any error.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { check, lint, type UtopiaPackage } from "../../../src/utopia/package";
+import { check, lint, type UtopiaPackage } from "../../runtime/package";
 import { canonical, graph, parseRename, rename, whereFrom } from "../src/refactor";
 import { majorOf, v1to2, v2to1 } from "../src/v1to2";
 import { validatorV2 } from "../src/validate";

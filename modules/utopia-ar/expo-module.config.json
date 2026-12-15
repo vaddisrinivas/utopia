@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["UtopiaArModule"] },
+  "android": { "modules": ["expo.modules.utopiaar.UtopiaArModule"] }
+}

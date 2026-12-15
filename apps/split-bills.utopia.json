@@ -1,4 +1,5 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Split",
  "description": "Share costs with friends, flatmates and trips: split equally, by shares, percent or exact amounts, in any currency, see who owes whom, settle up with the fewest payments, and keep it live on everyone's phone.",
@@ -36,7 +37,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 💸 Split",
+      "text": "# Split",
       "weight": 1
      },
      {
@@ -4213,7 +4214,7 @@
      {
       "id": "b_photo_t",
       "component": "Text",
-      "text": "🧾 Add or change the receipt photo"
+      "text": "Add or change the receipt photo"
      },
      {
       "id": "b_photo",
@@ -4920,7 +4921,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# ⚖️ Settle up",
+      "text": "# Settle up",
       "weight": 1
      },
      {
@@ -5622,7 +5623,7 @@
      {
       "id": "g_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "g_edit",
@@ -6280,7 +6281,7 @@
  ],
  "utopia": {
   "id": "split-bills",
-  "icon": "💸",
+  "icon": "cash-fast",
   "color": "#0f766e",
   "category": "Money",
   "permissions": {

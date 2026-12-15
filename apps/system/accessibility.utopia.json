@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Accessibility",
   "description": "Text size, high contrast and reduce motion. A change saves and reloads Utopia.",
   "utopia": {
     "id": "sys-accessibility",
     "capabilities": ["accessibility", "t", "settings.set"],
-    "icon": "♿",
+    "icon": "wheelchair-accessibility",
     "actions": {"set": [{"op": "native", "name": "sys.settings.set", "args": {"what": {"@path": "/$event/what"}, "v": {"@path": "/$event/v"}}}]}
   },
   "messages": [
@@ -21,15 +22,15 @@
             "component": "Column",
             "children": ["scaleHead", "scale", "targetHead", "target", "contrastHead", "contrast", "einkHead", "eink", "motionHead", "motion", "note"]
           },
-          {"id": "scaleHead", "component": "Text", "text": {"@path": "/$sys/t/accessibility.textScale"}},
+          {"id": "scaleHead", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/t/accessibility.textScale"}},
           {"id": "scale", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/scale"}},
-          {"id": "targetHead", "component": "Text", "text": {"@path": "/$sys/t/accessibility.target"}},
+          {"id": "targetHead", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/t/accessibility.target"}},
           {"id": "target", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/target"}},
-          {"id": "einkHead", "component": "Text", "text": {"@path": "/$sys/t/accessibility.eink"}},
+          {"id": "einkHead", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/t/accessibility.eink"}},
           {"id": "eink", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/eink"}},
-          {"id": "contrastHead", "component": "Text", "text": {"@path": "/$sys/t/accessibility.contrast"}},
+          {"id": "contrastHead", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/t/accessibility.contrast"}},
           {"id": "contrast", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/contrast"}},
-          {"id": "motionHead", "component": "Text", "text": {"@path": "/$sys/t/accessibility.motion"}},
+          {"id": "motionHead", "component": "Text", "variant": "h3", "text": {"@path": "/$sys/t/accessibility.motion"}},
           {"id": "motion", "component": "List", "direction": "horizontal", "children": {"componentId": "pill", "path": "/$sys/accessibility/motion"}},
           {"id": "note", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/accessibility.note"}},
           {"id": "pill", "component": "Row", "children": ["pillOn", "pillOff"]},

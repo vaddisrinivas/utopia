@@ -21,9 +21,9 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 📇 Contact Book" weight=1
+      Text#title text="# Contact Book" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share who to reach out to"}
-        Glyph#share_i name="mdi:share-variant" size=20
+        Glyph#share_i name="share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Contact"
     Row#stats align="center"
@@ -117,8 +117,8 @@ newer data kept: 2
                 Text#h_when text="Fri Dec 4 2026 · Email" variant="caption"
                 Text#h_text text="Sent pricing sheet."
               Button#h_del variant="borderless" action=log_del{"id":"t2"} @accessibility={"label":"Remove this entry"}
-                Glyph#h_del_i name="mdi:close" size=20
-            … 3 more rows #fb862831ec
+                Glyph#h_del_i name="close" size=20
+            … 3 more rows #d5f04bb1fe
         Text#hist_empty text="" variant="caption"
     Card#note_card
       Column#note_col

@@ -1,4 +1,4 @@
-// Your devices nearby (src/utopia/nearbyHere.ts): Bonjour _utopia._tcp with the rotating tag in its TXT record, a TCP listener
+// Your devices nearby (packages/sync/nearbyHere.ts): Bonjour _utopia._tcp with the rotating tag in its TXT record, a TCP listener
 // carrying JSON lines, and Bluetooth LE advertising the Utopia service UUID plus the tag as a second UUID (iOS can't advertise
 // service data). Holds no keys and reads nothing: the tag and every line are opaque here. Shared by the iOS module
 // (UtopiaNearbyModule.swift) and the Mac app (desktop/mac/bridge.swift, built in by scripts/mac.sh).

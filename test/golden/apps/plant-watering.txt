@@ -26,7 +26,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Column#head
-      Text#title text="## 🪴 Plant Watering"
+      Text#title text="## Plant Watering"
       Row#head_btns align="center" justify="end"
         Button#wx_btn variant="borderless" action=weather{} @accessibility={"label":"Today's weather"}
           Icon#wx_btn_i name="cloud"
@@ -61,8 +61,8 @@ newer data kept: 2
                   Text#r_title text="**Monstera Deliciosa**"
                   Text#r_meta text="Living room · every 7 d · next 2026-12-04" variant="caption"
                 Button#r_edit variant="borderless" action=edit{"id":"p1"} @accessibility={"label":"Open plant"}
-                  Icon#r_edit_i name="edit"
-              … 4 more rows #1f77d5b844
+                  Icon#r_edit_i name="pencil-outline"
+              … 4 more rows #e3348c9739
             primary "💧" action=water{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
             action "🌱" action=feed{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
           Text#empty text="Nothing to water today. 🌿" variant="caption"
@@ -81,8 +81,8 @@ newer data kept: 2
                   Text#r_title text="**Monstera Deliciosa**"
                   Text#r_meta text="Living room · every 7 d · next 2026-12-04" variant="caption"
                 Button#r_edit variant="borderless" action=edit{"id":"p1"} @accessibility={"label":"Open plant"}
-                  Icon#r_edit_i name="edit"
-              … 4 more rows #1f77d5b844
+                  Icon#r_edit_i name="pencil-outline"
+              … 4 more rows #e3348c9739
             primary "💧" action=water{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
             action "🌱" action=feed{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
           Text#lempty text="" variant="caption"

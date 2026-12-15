@@ -3,7 +3,7 @@
 // Like test-app.mts but it stays open and re-runs on change; it never writes, builds or uploads.
 import { watch } from "node:fs";
 import { formatVersion, loadApp, runCases, validate, type WithCases } from "./devkit.mts";
-import type { UtopiaPackage } from "../src/utopia/package";
+import type { UtopiaPackage } from "../packages/runtime/package";
 
 const file = process.argv[2];
 if (!file) {

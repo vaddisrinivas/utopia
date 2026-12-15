@@ -27,7 +27,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#top_bar align="center"
-      Text#title text="# 🎲 Pick'em" weight=1
+      Text#title text="# Pick'em" weight=1
       Button#add variant="primary" action=new{}
         Text#add_t text="+ Pick"
     Card#league_card

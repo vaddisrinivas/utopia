@@ -1,13 +1,13 @@
 // Taking in a shared app: what it is next to what's installed, what the person must choose, and what a link's data may do.
-import { append as tAppend } from "../src/utopia/transparency";
+import { append as tAppend } from "../packages/sync/transparency";
 import { readFileSync } from "node:fs";
 import { deflateSync, strToU8 } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type UtopiaPackage } from "../src/utopia/package";
+import { type UtopiaPackage } from "../packages/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
 import { v1to2 } from "../packages/spec/src/v1to2";
-import { keygen, moveNote, recoveryNote, rev, revOf, sign, type KeyNote } from "../src/utopia/sign";
-import type { Snapshot } from "../src/utopia/folder";
+import { keygen, moveNote, recoveryNote, rev, revOf, sign, type KeyNote } from "../packages/sync/sign";
+import type { Snapshot } from "../packages/sync/folder";
 import { mergeSnapshots } from "./folderRound";
 // @ts-expect-error tsx-only script path
 import { loadApp } from "../scripts/devkit.mts";
@@ -18,7 +18,7 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 Object.defineProperty(globalThis, "location", { configurable: true, value: { origin: "https://u.test" } }); // links are made on the web
-const { counts, fromLink, incoming, library, linkFor, receive, STOLEN } = await import("../src/utopia/device");
+const { counts, fromLink, incoming, library, linkFor, receive, STOLEN } = await import("../packages/device/device");
 
 const habits = (): UtopiaPackage => parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const other = (more: Partial<UtopiaPackage["utopia"]> = {}): UtopiaPackage => ({ ...habits(), name: "Not Habits", description: "Something else entirely", utopia: { ...habits().utopia, ...more } });
@@ -362,7 +362,7 @@ describe("synced apps pass the same gate", () => {
 
 describe("YAML is read wherever JSON is", () => {
   it("parseText reads JSON first, then YAML; toYaml and back is the same app", async () => {
-    const { parseText, toYaml } = await import("../src/utopia/yaml");
+    const { parseText, toYaml } = await import("../packages/blocks/yaml");
     expect(parseText('{"a": [1, 2]}')).toEqual({ a: [1, 2] });
     expect(parseText("a:\n  - 1\n  - two\n")).toEqual({ a: [1, "two"] });
     expect(() => parseText('{"a": ')).toThrow(/^Not JSON or YAML/);
@@ -371,9 +371,9 @@ describe("YAML is read wherever JSON is", () => {
   });
 
   it("an app pasted as YAML, or at an address, opens like a link; a file name ending in .yaml or .yml is an app file", async () => {
-    const { toYaml } = await import("../src/utopia/yaml");
-    const { fromAny } = await import("../src/utopia/device");
-    const { isAppFile } = await import("../src/utopia/home");
+    const { toYaml } = await import("../packages/blocks/yaml");
+    const { fromAny } = await import("../packages/device/device");
+    const { isAppFile } = await import("../packages/device/home");
     const yaml = toYaml(v1to2(habits()) as never);
     expect((await fromAny(yaml)).pkg.utopia.id).toBe("habits");
     expect((await fromAny(JSON.stringify(v1to2(habits())))).pkg.utopia.id).toBe("habits");
@@ -393,7 +393,7 @@ describe("YAML is read wherever JSON is", () => {
   it("the dev tools read a .utopia.yaml", async () => {
     const { mkdtempSync, writeFileSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
-    const { toYaml } = await import("../src/utopia/yaml");
+    const { toYaml } = await import("../packages/blocks/yaml");
     const f = `${mkdtempSync(`${tmpdir()}/utopia-yaml-`)}/habits.utopia.yaml`;
     writeFileSync(f, toYaml(v1to2(habits()) as never));
     expect(loadApp(f)).toEqual(v1to2(habits()));

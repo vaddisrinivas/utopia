@@ -1,6 +1,6 @@
 # Accessibility statement (draft)
 
-**Status: draft. The owner signs off before publication.** Based on the in-repo checks: [accessibility design](accessibility.md), the axe checks in `scripts/shell-check.mts`, and `test/accessibility.test.tsx`.
+**Status: draft. The owner signs off before publication.** Based on the in-repo checks: [accessibility design](accessibility.md), the axe checks in `test/e2e/shell.spec.ts`, and `test/accessibility.test.tsx`.
 
 ## Scope
 
@@ -12,7 +12,7 @@ WCAG 2.2 level AA, the goal. This statement does not claim conformance until the
 
 ## What is checked automatically
 
-- axe checks on the shell (`scripts/shell-check.mts`).
+- axe checks on the shell (`test/e2e/shell.spec.ts`).
 - Unit tests for text scale, high contrast and reduced motion ([accessibility design](accessibility.md)).
 
 ## What still needs a person

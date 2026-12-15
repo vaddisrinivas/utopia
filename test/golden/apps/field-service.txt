@@ -18,7 +18,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🛠️ Field Service" weight=1
+      Text#title text="# Field Service" weight=1
       Button#add_c action=newCustomer{} variant="primary"
         Text#add_c_t text="+ Customer"
     Text#summary text="1 new · 1 scheduled · 0 on site" variant="caption"

@@ -9,9 +9,9 @@ const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () 
 vi.doMock("expo-router", () => ({ router }));
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage } = await import("../src/utopia/package");
-const { AppRuntime } = await import("../src/utopia/runtime");
-const { library } = await import("../src/utopia/device");
+const { parsePackage } = await import("../packages/runtime/package");
+const { AppRuntime } = await import("../packages/runtime/runtime");
+const { library } = await import("../packages/device/device");
 
 type S = Record<string, never[] & Record<string, unknown>[]>;
 /** A system app with route params, and a way to press its buttons. */
@@ -81,7 +81,7 @@ it("find: the one box finds items inside apps as the query changes", async () =>
 it("connections: adds an MCP server through the screen, edits it, and removes it", async () => {
   const { act: wait, cleanup, fireEvent, render, screen } = await import("@testing-library/react");
   const { SysApp } = await import("../src/shell/sys");
-  const { myServers } = await import("../src/utopia/connectors");
+  const { myServers } = await import("../packages/runtime/connectors");
   const settle = () => wait(() => new Promise((r) => setTimeout(r, 30)));
   const press = async (name: string) => (fireEvent.click(screen.getByRole("button", { name })), settle());
   const type = async (label: string, value: string) => (fireEvent.change(screen.getByLabelText(label), { target: { value } }), settle());

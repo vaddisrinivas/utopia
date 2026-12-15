@@ -1,7 +1,7 @@
 import { w } from "./strings/localize";
 import { router } from "expo-router";
-import { lockedApp } from "../utopia/lock";
-import { soloApp } from "../utopia/solo";
+import { lockedApp } from "../../packages/device/lock";
+import { soloApp } from "../../packages/device/solo";
 import { railIds } from "./Folders";
 import { composing } from "../renderer/ime";
 

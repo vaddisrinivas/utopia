@@ -1,4 +1,5 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Discover",
   "description": "Every app you can get, best first: search, browse by category, new and updated, packs, and what an app asks for before you get it.",
@@ -16,7 +17,7 @@
       "discover.paste",
       "discover.scan"
     ],
-    "icon": "🧭",
+    "icon": "compass",
     "data": {
       "computed": {
         "/found": {
@@ -266,7 +267,7 @@
             "action": {"event": {"name": "typed"}},
             "@accessibility": {"label": "Search apps"}
           },
-          {"id": "tools", "component": "List", "direction": "horizontal", "children": ["fileBtn", "linkBtn", "scanBtn"]},
+          {"id": "tools", "component": "List", "direction": "horizontal", "children": ["fileBtn", "linkBtn", "scanBtn", "toolsBtn"]},
           {"id": "fileBtn", "component": "Button", "child": "fileBtnRow", "action": {"event": {"name": "file"}}},
           {"id": "fileBtnRow", "component": "Row", "align": "center", "children": ["fileBtnGlyph", "fileText"]},
           {"id": "fileBtnGlyph", "component": "Glyph", "name": "folder-open", "size": 18, "@accessibility": {"hidden": true}},
@@ -277,12 +278,16 @@
           {"id": "linkText", "component": "Text", "text": "Paste link"},
           {"id": "scanBtn", "component": "Button", "child": "scanBtnRow", "action": {"event": {"name": "scan"}}},
           {"id": "scanBtnRow", "component": "Row", "align": "center", "children": ["scanBtnGlyph", "scanText"]},
-          {"id": "scanBtnGlyph", "component": "Glyph", "name": "qr-code-scanner", "size": 18, "@accessibility": {"hidden": true}},
+          {"id": "scanBtnGlyph", "component": "Glyph", "name": "qrcode-scan", "size": 18, "@accessibility": {"hidden": true}},
           {"id": "scanText", "component": "Text", "text": "Scan"},
+          {"id": "toolsBtn", "component": "Button", "child": "toolsBtnRow", "action": {"event": {"name": "seeAll", "context": {"id": "Tools"}}}},
+          {"id": "toolsBtnRow", "component": "Row", "align": "center", "children": ["toolsBtnGlyph", "toolsText"]},
+          {"id": "toolsBtnGlyph", "component": "Glyph", "name": "hammer-wrench", "size": 18, "@accessibility": {"hidden": true}},
+          {"id": "toolsText", "component": "Text", "text": "Tools"},
           {"id": "fileFail", "component": "Column", "children": {"componentId": "banner", "path": "/$sys/discover/fail/file"}},
           {"id": "banner", "component": "Card", "child": "bannerRow"},
           {"id": "bannerRow", "component": "Row", "children": ["bannerIcon", "bannerText"]},
-          {"id": "bannerIcon", "component": "Icon", "name": "error"},
+          {"id": "bannerIcon", "component": "Icon", "name": "alert-circle"},
           {"id": "bannerText", "component": "Text", "weight": 1, "text": {"@path": "msg"}},
           {"id": "linkRow", "component": "Column", "children": {"componentId": "linkForm", "path": "/linkRows"}},
           {"id": "linkForm", "component": "Row", "children": ["linkField", "pasteBtn"]},
@@ -427,7 +432,7 @@
           {"id": "bad", "component": "Column", "children": {"componentId": "banner", "path": "bad"}},
           {"id": "banner", "component": "Card", "child": "bannerRow"},
           {"id": "bannerRow", "component": "Row", "children": ["bannerIcon", "bannerText"]},
-          {"id": "bannerIcon", "component": "Icon", "name": "error"},
+          {"id": "bannerIcon", "component": "Icon", "name": "alert-circle"},
           {"id": "bannerText", "component": "Text", "weight": 1, "text": {"@path": "msg"}},
           {"id": "publisher", "component": "Text", "variant": "caption", "text": {"@path": "publisher"}},
           {"id": "buttons", "component": "Row", "justify": "end", "children": ["cancel", "get"]},

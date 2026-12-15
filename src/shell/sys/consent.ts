@@ -2,9 +2,9 @@
 import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
 import consentApp from "../../../apps/system/consent.utopia.json";
 import lockedApp from "../../../apps/system/locked.utopia.json";
-import { canCheck, unlock } from "../../utopia/applock";
-import { library, STOLEN } from "../../utopia/device";
-import { schedules } from "../../utopia/package";
+import { canCheck, unlock } from "../../../packages/device/applock";
+import { library, STOLEN } from "../../../packages/device/device";
+import { schedules } from "../../../packages/runtime/package";
 import { Platform } from "react-native";
 import { ops, provide, system } from "../capabilities";
 import { asked, publisher } from "../Consent";

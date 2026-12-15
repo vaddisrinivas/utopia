@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Field Service",
  "description": "Jobs for a small repair or install crew: customers, visits by technician and slot, a job that moves new → scheduled → on site → done → invoiced.",
  "utopia": {
   "id": "field-service",
-  "icon": "🛠️",
+  "icon": "tools",
   "color": "#e8590c",
   "category": "Work",
   "data": {
@@ -808,7 +809,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🛠️ Field Service",
+      "text": "# Field Service",
       "weight": 1
      },
      {

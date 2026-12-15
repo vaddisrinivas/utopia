@@ -14,6 +14,11 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   @Published var live = false
   @Published var bpm = 0
   @Published var reachable = false
+  /// The glance the phone sent last, kept across launches (GlanceStore), and the phone's last answer to an ask.
+  let store = GlanceStore()
+  let notes = Notes()
+  /// The relay mailbox for when the iPhone is out of reach (Mailbox.swift).
+  let mailbox = Mailbox()
 
   private let motion = CMMotionManager()
   private let health = HKHealthStore()
@@ -27,6 +32,8 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
     guard WCSession.isSupported() else { return }
     WCSession.default.delegate = self
     WCSession.default.activate()
+    notes.start(self)
+    mailbox.start(self)
     timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
       Task { @MainActor in
         guard let self else { return }
@@ -55,7 +62,32 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   private func take(_ context: [String: Any]) {
     if let l = context["layout"] as? String, let o = Self.object(l), let p = o["parts"] as? [String] { parts = p.filter { Self.all.contains($0) } }
     if let s = context["session"] as? String, let o = Self.object(s) { apply(on: o["on"] as? Bool ?? false, hr: o["hr"] as? Bool ?? false) }
+    if let g = context["glance"] as? String { store.keep(g) }
+    if let m = context["mailbox"] as? String { mailbox.keep(m) }
+    if let d = context["done"] as? String, let o = Self.object(d), let text = o["text"] as? String, d != lastDone { lastDone = d; store.said = text; buzz() }
   }
+  private var lastDone = ""
+
+  /// An ask for the phone (`run` an action, `check` an item, `say` what was dictated): live when it is in reach, else queued by the system and
+  /// delivered when it is back, so an offline watch keeps what you tapped.
+  func ask(_ fields: [String: Any]) {
+    let m = ["v": 1, "t": "ask", "id": String(Int(Date().timeIntervalSince1970 * 1000))].merging(fields) { a, _ in a } as [String: Any]
+    guard WCSession.default.activationState == .activated, let data = try? JSONSerialization.data(withJSONObject: m), let json = String(data: data, encoding: .utf8) else { return }
+    buzz()
+    if mailbox.paired != nil, !WCSession.default.isReachable, let id = m["id"] as? String { mailbox.send(id: id, json: json) } // no iPhone near: through the relay (the phone ignores a repeat by id)
+    if WCSession.default.isReachable { WCSession.default.sendMessage(["json": json], replyHandler: nil) { _ in WCSession.default.transferUserInfo(["json": json]) } }
+    else { WCSession.default.transferUserInfo(["json": json]); store.said = "Queued: it runs when your iPhone is back" }
+  }
+
+  /// Asks the iPhone to pair this watch's key for the relay mailbox (Mailbox.swift).
+  func pair() {
+    guard WCSession.default.activationState == .activated, let d = try? JSONSerialization.data(withJSONObject: mailbox.request), let json = String(data: d, encoding: .utf8) else { return }
+    if WCSession.default.isReachable { WCSession.default.sendMessage(["json": json], replyHandler: nil) { _ in WCSession.default.transferUserInfo(["json": json]) } } else { WCSession.default.transferUserInfo(["json": json]) }
+    mailbox.status = "Asking your iPhone"
+  }
+
+  /// Heart rate on its own, outside a live game: the readout shows it and nothing leaves the watch (the phone drops a reading with no session).
+  func pulse(_ on: Bool) { if on { beginHR() } else { endHR(); bpm = 0 } }
 
   private static func object(_ json: String) -> [String: Any]? {
     (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any]

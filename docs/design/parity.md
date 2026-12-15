@@ -11,7 +11,7 @@ Point 1 can be checked by a machine. Point 2 can only be looked at; a machine ca
 
 ## What already gives parity for free
 
-- **One runtime.** `src/utopia/runtime.ts` (`AppRuntime`) is plain TypeScript. Every platform runs the same ops, paths and computed values. Anything that touches the device is a `native` op behind `host.native`.
+- **One runtime.** `packages/runtime/runtime.ts` (`AppRuntime`) is plain TypeScript. Every platform runs the same ops, paths and computed values. Anything that touches the device is a `native` op behind `host.native`.
 - **jsdom gate.** `test/apps.test.tsx` renders every file in `apps/` (1,023 today), presses every button and fails on any runtime error. It proves the apps work on one engine (Node's V8) with a fake device (`test/fakeDevice.ts`).
 - **Web through Playwright.** `os-check`, `device-check`, `shell-check` and `tabs-check` drive the real web build in Chromium; CI already installs Chromium and runs them (`.github/workflows/ci.yml`, 15-minute limit, Linux).
 - The renderer is one set of React Native components; web uses react-native-web. The jsdom gate therefore says little about native layout.
@@ -21,7 +21,7 @@ Point 1 can be checked by a machine. Point 2 can only be looked at; a machine ca
 | Area | Why it can differ |
 | --- | --- |
 | `native` ops (notifications, health, NFC, camera, files) | Different modules per platform; web has fallbacks or none. Permissions differ (`app.json` lists Android ones only). |
-| Storage | Phones: expo-sqlite's localStorage. Web: IndexedDB behind an in-memory copy, plus real localStorage for small keys (`src/utopia/storage.ts`). Same interface, different limits, ordering and failure modes. |
+| Storage | Phones: expo-sqlite's localStorage. Web: IndexedDB behind an in-memory copy, plus real localStorage for small keys (`packages/sync/storage.ts`). Same interface, different limits, ordering and failure modes. |
 | JS engine | Phones run Hermes; web and Node run V8. Likely gaps: `Intl` (number, date and plural formats), `toLocaleString`, time zones and DST, regex features (lookbehind, named groups, unicode property escapes), `localeCompare` sorting, float formatting. These hit the date helpers, `functions.ts` and any format op. |
 | Layout and text | Font metrics, safe areas, keyboard, scroll. Only screenshots show this. |
 | Time and locale | Each device or simulator has its own time zone and locale. |
@@ -67,8 +67,8 @@ Rough total: 4 to 6 days of work, near $0 for steps 1 to 4, about $2 per iOS run
 ## What is built (E7)
 
 - **Step 1.** `test/parity/recordings.json`: 21 catalog apps (dates, money, sorting, text formatting), each an action sequence plus the expected hash per time zone. `test/parity/replay.ts` replays one on a fresh `AppRuntime` with a fixed clock, seeded ids and the fake device, and hashes the saved data, screen, toasts and native calls (sorted keys, SHA-256). `test/parity.test.ts` runs them in New York, Kolkata and Auckland. An app changed on purpose: `PARITY_UPDATE=1 npx vitest run test/parity.test.ts`.
-- **Step 2.** `src/app/debug.tsx` runs the same replayer in the app and shows each hash against Node's. It exists only in builds made with `EXPO_PUBLIC_UTOPIA_DEBUG=1`; elsewhere the flag folds the code away and `/debug` goes home. `scripts/parity-web.mts` opens it in Chromium in each zone, and checks that the Pages build has no such screen.
-- **Step 4.** `scripts/screens.mts` shoots the shell screens and Showcase at 390 and 1440 px, dark and light, and compares them with `test/baselines/<os>/` through `scripts/pixeldiff.mts` (per-pixel threshold plus a changed-pixel ratio). `--update` rewrites them. Baselines are per OS; CI (Linux) writes its own on the first run and uploads them as the `screens` artifact to commit.
+- **Step 2.** `src/app/debug.tsx` runs the same replayer in the app and shows each hash against Node's. It exists only in builds made with `EXPO_PUBLIC_UTOPIA_DEBUG=1`; elsewhere the flag folds the code away and `/debug` goes home. `test/e2e/parity.spec.ts` opens it in Chromium in each zone, and checks that the Pages build has no such screen.
+- **Step 4.** `test/e2e/screens.spec.ts` shoots the shell screens and Showcase at 390 and 1440 px, dark and light, and compares them with `test/baselines/<os>/` through `scripts/pixeldiff.mts` (per-pixel threshold plus a changed-pixel ratio). `E2E_UPDATE=1` rewrites them. Baselines are per OS; CI (Linux) writes its own on the first run and uploads them as the `screens` artifact to commit.
 - Both scripts run in `npm run e2e` and in CI; the debug build is served on port 8095 beside the Pages build on 8094.
 
 ## Devices (E12)
@@ -81,7 +81,7 @@ One command per platform. On phones and simulators the journeys are [Maestro](ht
 | `scripts/devices/android.sh --profile lowmem` | AVD `utopia-lowmem`: API 31, 2 GB, 128 MB heap (Moto G60) | same | same | same |
 | `scripts/devices/ios.sh --device "iPhone 17 Pro Max"` (or `"iPad Pro 13-inch (M5)"`) | its own simulator `utopia-<device>`, headless | all three zones (`SIMCTL_CHILD_TZ`) | same | location (`simctl location`), notification (allowed, shown on the home screen), a `simctl push` in Notification Center, Face ID (`notifyutil` enrol and match) |
 | `npx tsx scripts/devices/mac.mts` (after `sh scripts/vmac.sh start`) | the Mac app around the debug web build (`review/mac-debug`, bundle id `dev.utopia.mac.parity`) | the Mac's zone (Node replays it if it isn't recorded) | 5 screens × 390/1440 × dark/light | none |
-| `.github/workflows/devices.yml`, Windows job | Chromium and Edge on `windows-latest` | `scripts/parity-web.mts` (`PW_CHANNEL=msedge` for Edge) | `scripts/screens.mts` in Edge → `test/baselines/win32` | none |
+| `.github/workflows/devices.yml`, Windows job | Chromium and Edge on `windows-latest` | `npx playwright test --project=parity` (`PW_CHANNEL=msedge` for Edge) | `--project=screens` in Edge → `test/baselines/win32` | none |
 
 - **Images.** Android picks the AVD image with Google Play services first (`google_apis_playstore`, then `google_apis`, then `default`): expo-location asks Play services for a fix, so on a plain `default` image the location check is skipped, not failed. This Mac has a Play image for API 36 only; `lowmem` runs on `android-31;default` until `system-images;android-31;google_apis;arm64-v8a` is installed. CI uses `google_apis` for both. Nothing is downloaded by the scripts.
 - **Hashes.** `src/app/debug.tsx` logs one line, `parity-result {json}`, when every replay is done and keeps it on screen; a Release build drops `console.log`, so the phones read it off the screen (Maestro's `copyTextFrom`) and the Mac app off the page (every 2 s), and compare it with `test/parity/recordings.json` (or a Node replay in the device's zone, `scripts/devices/lib.mts --node-hashes`).

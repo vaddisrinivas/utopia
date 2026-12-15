@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Group Expenses",
  "description": "A group ledger: who paid what, split equally or by shares in any currency, balances and the fewest payments to settle up.",
  "utopia": {
   "id": "group-expenses",
-  "icon": "💸",
+  "icon": "cash-fast",
   "color": "#d6516b",
   "category": "Money",
   "permissions": {
@@ -3638,7 +3639,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 💸 Group Expenses",
+      "text": "# Group Expenses",
       "weight": 1
      },
      {
@@ -5258,7 +5259,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## ⚖️ Settle up"
+      "text": "## Settle up"
      },
      {
       "id": "sub",

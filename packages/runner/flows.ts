@@ -1,21 +1,23 @@
 // @ts-expect-error json-logic-js ships no types
 import jsonLogic from "json-logic-js";
 import { ROOT_SCOPE, evaluate, toBoolean, type Json, type JsonObject } from "../../src/a2ui";
-import { inbound, open, startChannel, USER, type Msg } from "../../src/utopia/channel";
-import { accountOf, builtIn, parseTarget, runAs, watchOnce, workflowTargets } from "../../src/utopia/connectors";
-import { library, native, net, onNet, onPower, power } from "../../src/utopia/device";
+import { inbound, open, startChannel, USER, type Msg } from "../sync/channel";
+import { accountOf, builtIn, parseTarget, runAs, watchOnce, workflowTargets } from "../runtime/connectors";
+import { library, native, net, onNet, onPower, power } from "../device/device";
 import { drainCrossings, syncPlaces } from "../native/geofence";
-import { execute } from "./execute";
+import { run as runCap } from "../runtime/capabilities";
 import { told } from "./headless";
-import { newId } from "../../src/utopia/id";
-import { log } from "../../src/utopia/log";
-import { cast, changed, fill, stamp } from "../../src/utopia/rules";
-import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec } from "../../src/utopia/package";
+import { newId } from "../runtime/id";
+import { log } from "../device/log";
+import { cast, changed, fill, stamp } from "../runtime/rules";
+import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec } from "../runtime/package";
 import { actionName, lastDue, runDue, startSchedules } from "./schedule";
 import { applyYaml, flowsYaml, fromAutomation, isAutomation } from "./automation";
 import { drainHooks, hookAddress } from "./webhooks";
 import { Meter, adopt, allow, approve, held, irreversible, needs, revoke, standing } from "./guard";
 import { firstRun, explain, finish, labelOf, newTrace, retry, type Trace } from "./trace";
+import { netFetch } from "../net/fetch";
+const fetch = netFetch("flow", { kind: "flow" });
 
 /**
  * Workflows are written in Home Assistant's automation format (automation.ts, docs/guide/workflows.md): `alias`, `id`, `mode`, `triggers`, `conditions`,
@@ -278,7 +280,7 @@ async function step(f: Flow, s: Step, item: Row, out: { v?: unknown }): Promise<
     const what = runnable(s.run), [app, action] = s.run.split("/");
     depth++;
     try {
-      const r = await execute("workflow", app, action, s.args ? Object.fromEntries(Object.entries(s.args).map(([k, v]) => [k, fill(v, item)])) : item, { standing: own });
+      const r = await runCap({ cap: `${app}.${action}`, args: s.args ? Object.fromEntries(Object.entries(s.args).map(([k, v]) => [k, fill(v, item)])) : item, caller: { kind: "flow", id: f.id }, standing: own });
       if (!r.ok) throw new Error(r.text);
       out.v = { ok: true, text: r.text };
     } finally {
@@ -552,7 +554,7 @@ function runStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => voi
   const [app, action] = (f.run ?? "").split("/"), what = runnable(f.run ?? "");
   if (dry) return `Would run ${what}`;
   depth++; // what the run saves is one more hop
-  void execute("workflow", app, action, item, { standing: standing((all().find((x) => x.id === baseId(f)) ?? f) as never) }).then((r) => { if (!r.ok) throw new Error(r.text); }).catch(onError).finally(() => depth--);
+  void runCap({ cap: `${app}.${action}`, args: item, caller: { kind: "flow", id: f.id }, standing: standing((all().find((x) => x.id === baseId(f)) ?? f) as never) }).then((r) => { if (!r.ok) throw new Error(r.text); }).catch(onError).finally(() => depth--);
   return `Ran ${what}`;
 }
 
@@ -597,7 +599,7 @@ function thenStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => vo
 export const targets = () => [
   ...library.all().filter((p) => library.flows(p.utopia.id) && p.utopia.id !== "workflows").flatMap((p) =>
     Object.entries(library.data(p.utopia.id) ?? initialData(p)).filter(([k, v]) => Array.isArray(v) && !SKIP.includes(k) && !k.startsWith("$"))
-      .map(([k]) => ({ label: `${p.utopia.icon ?? ""} ${p.name} › ${k}`, value: `${p.utopia.id}/${k}` }))),
+      .map(([k]) => ({ label: `${p.name} › ${k}`, value: `${p.utopia.id}/${k}` }))),
   ...workflowTargets((a) => library.get(a)?.utopia.connectors),
 ];
 /** What a `when: "connector"` rule can watch ("<account>/<op>"), and this device's webhook address ("" without a relay). */
@@ -606,7 +608,7 @@ export { hookAddress, revoke as revokeFlow };
 
 /** The actions a rule may `run`: opted-in apps' actions that need no screen, by name. */
 export const actionTargets = () => library.all().filter((p) => library.flows(p.utopia.id) && p.utopia.id !== "workflows").flatMap((p) =>
-  Object.entries(p.utopia.actions ?? {}).filter(([, ops]) => !needsScreen(ops)).map(([a]) => ({ label: `${p.utopia.icon ?? ""} ${p.name} › ${actionName(a)}`, value: `${p.utopia.id}/${a}` })));
+  Object.entries(p.utopia.actions ?? {}).filter(([, ops]) => !needsScreen(ops)).map(([a]) => ({ label: `${p.name} › ${actionName(a)}`, value: `${p.utopia.id}/${a}` })));
 
 /** Rules worth suggesting from what's installed (opted in or not): each list that takes text into each other app's list that takes it, not already a rule. */
 export const recipes = (): Flow[] => {
@@ -626,7 +628,7 @@ export async function draftFlow(ai: { reply: (m: { role: "user"; content: string
     "Leave out what you don't need. {field} is the item's field; {steps.N.field} is step N's output. Other actions: speak, set_field (data: the item's new fields), command, connector.",
     `Lists (entity_id and add_item's target are app/list): ${lists.join(", ") || "none"}. Actions for run_action: ${acts.join(", ") || "none"}.`,
   ].join("\n"));
-  const { extractJson } = await import("../../src/utopia/prompt"), f = extractJson(text) as Flow | null;
+  const { extractJson } = await import("../ai/prompt"), f = extractJson(text) as Flow | null;
   if (!f || typeof f !== "object" || Array.isArray(f)) throw new Error("The AI didn't make a rule from that: try saying it another way.");
   return { ...f, id: newId(), device: deviceId(), enabled: true };
 }

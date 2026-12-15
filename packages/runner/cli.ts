@@ -6,7 +6,7 @@
 import { bytesToHex, randomBytes } from "@noble/ciphers/utils.js";
 import type { Json, JsonObject } from "../../src/a2ui/types";
 
-/** The part of the device library (src/utopia/device.ts) the command uses. Tests pass the real one. */
+/** The part of the device library (packages/device/device.ts) the command uses. Tests pass the real one. */
 export type Lib = {
   join(text: string, name?: string): Promise<{ app: string; role: string }>;
   shares(): Record<string, { role: string; relay: string }>;

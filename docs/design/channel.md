@@ -1,6 +1,6 @@
 # The data channel
 
-Every app's data, the settings apps may see, and events all pour into one channel. Each app fishes out its own data and what it was granted. The shell enforces the walls; an app can't step around them. Code: `src/utopia/channel.ts`. Hostile-app test: `test/channel.test.ts`.
+Every app's data, the settings apps may see, and events all pour into one channel. Each app fishes out its own data and what it was granted. The shell enforces the walls; an app can't step around them. Code: `packages/sync/channel.ts`. Hostile-app test: `test/channel.test.ts`.
 
 The channel is not a second store. It is a permission-checked layer in front of `library.data` / `library.save`. Every save is published, one message per list that changed. Storage, sync and history are unchanged.
 

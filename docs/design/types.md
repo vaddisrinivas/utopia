@@ -7,7 +7,7 @@ calendar app that both speak `task` interoperate without either naming the other
 
 ## A type is data
 
-The types are a registry, not code: one JSON file per shape in `packages/types/`, loaded by `src/utopia/types.ts`
+The types are a registry, not code: one JSON file per shape in `packages/types/`, loaded by `packages/blocks/types.ts`
 (the same pattern as `packages/connectors/`). No app code ever runs.
 
 ```json
@@ -50,5 +50,5 @@ tasks without naming it. Because both ends draw their field names from the regis
 - An unknown type name (a type a newer Utopia knows) is a `lint()` warning, never an install error — an older Utopia
   still opens the file, it just doesn't resolve the common shape. This matches the format's rule that unknown keys
   never block install.
-- Adding a type: drop a JSON file in `packages/types/` and list it in `src/utopia/types.ts`. Keep field names stable;
+- Adding a type: drop a JSON file in `packages/types/` and list it in `packages/blocks/types.ts`. Keep field names stable;
   they are the contract every app of that type relies on.

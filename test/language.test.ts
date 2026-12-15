@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { LANGUAGE } from "../scripts/language.mjs";
 import { DATA_OPS, KEYS, KIT_COMPONENTS, OPS, UTOPIA_COMPONENTS } from "../packages/spec/src/format";
-import { utopiaCatalogSpec } from "../src/utopia/package";
+import { utopiaCatalogSpec } from "../packages/runtime/package";
 
 describe("language.yaml", () => {
   it("the generated files are current (run npx tsx scripts/language.mts)", () => {

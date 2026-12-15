@@ -1,0 +1,14 @@
+{
+ "id": "minimal",
+ "name": "Minimal",
+ "about": "Just a few numbers.",
+ "blocks": [
+  {
+   "type": "widget",
+   "app": "habits",
+   "widget": "glance",
+   "size": "m"
+  }
+ ],
+ "fill": 3
+}

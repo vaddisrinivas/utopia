@@ -55,7 +55,7 @@ From `apps/tip-and-split.utopia.json`, an action: set a value, then buzz:
 
 ## The action registry
 
-An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the `/$event/<name>` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: `src/utopia/registry.ts` (`actions()`, `findAction()`, `validate()`) over `callable()` in `src/utopia/runlink.ts`.
+An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the `/$event/<name>` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: `packages/runtime/registry.ts` (`actions()`, `findAction()`, `validate()`) over `callable()` in `packages/runtime/runlink.ts`.
 
 Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`, `bleScan`, `serialOpen`, `arStart`.
 

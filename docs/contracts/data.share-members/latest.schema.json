@@ -12,13 +12,20 @@
         "enum": [
           "owner",
           "editor",
-          "viewer"
+          "viewer",
+          "player",
+          "spectator",
+          "screen",
+          "controller"
         ]
       },
       "key": {
         "type": "string"
       },
       "name": {
+        "type": "string"
+      },
+      "pass": {
         "type": "string"
       }
     },
@@ -28,5 +35,5 @@
     ],
     "additionalProperties": {}
   },
-  "$id": "https://apps.thetechcruise.com/contracts/data.share-members/1.0.0.schema.json"
+  "$id": "https://apps.thetechcruise.com/contracts/data.share-members/1.1.0.schema.json"
 }

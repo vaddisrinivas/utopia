@@ -1,0 +1,3 @@
+{ "v": 1, "id": "s-7f3a", "app": "chess", "kind": "play", "transport": "turn", "owner": "ab12cd34", "at": 1797200000000, "max": 2,
+  "members": { "m1": { "role": "owner", "key": "ab12cd34", "name": "Ann" }, "m2": { "role": "player", "key": "ef56ab78" } },
+  "state": { "turn": "m1" }, "log": [ { "seq": 0, "at": 1797200000000, "by": "m1", "kind": "move", "data": { "from": "e2", "to": "e4" } } ] }

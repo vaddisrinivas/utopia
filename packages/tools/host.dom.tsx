@@ -3,8 +3,8 @@
 // Jobs come in through an imperative handle (JSON); results and the file reads/writes a tool asks for go out through async function props.
 import { useDOMImperativeHandle, type DOMImperativeFactory, type DOMProps } from "expo/dom";
 import { useEffect, type Ref } from "react";
-import { b64, unb64, type Shown } from "../../src/utopia/toolhost";
-import { runRemote } from "../../src/utopia/toolload";
+import { b64, unb64, type Shown } from "../ai/toolhost";
+import { runRemote } from "../ai/toolload";
 
 export type Job = { id: number; tool: string; form: Record<string, unknown> };
 export type Reply = { shown?: Shown; error?: string; ms: number };
@@ -26,7 +26,7 @@ export default function ToolEngine({ ref, ready, done, read, write }: Props) {
 async function exec(j: Job, read: Props["read"], write: Props["write"]): Promise<Reply> {
   const t0 = performance.now();
   try {
-    const run = runRemote(j.tool, j.form, { read: async (uri) => unb64(await read(j.id, uri)), write: (f) => write(j.id, f.name, f.mime, b64(f.data)) }); // the family's signed script, fetched on first use (src/utopia/toolload.ts)
+    const run = runRemote(j.tool, j.form, { read: async (uri) => unb64(await read(j.id, uri)), write: (f) => write(j.id, f.name, f.mime, b64(f.data)) }); // the family's signed script, fetched on first use (packages/ai/toolload.ts)
     if (!run) throw new Error(`No tool ${j.tool}`);
     return { shown: await run, ms: performance.now() - t0 };
   } catch (e) {

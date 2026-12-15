@@ -2,11 +2,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID, KIT_COMPONENTS } from "../src/utopia/package";
+import { CATALOG_ID, KIT_COMPONENTS } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
-import { MAX_TILT, deviceTilt, pointerTilt } from "../src/utopia/depth";
-import { MAX_POINTS, plot3dProblems, plotScene, type PlotColors, type PlotOptions } from "../src/utopia/plot3d";
+import { AppRuntime } from "../packages/runtime/runtime";
+import { MAX_TILT, deviceTilt, pointerTilt } from "../packages/blocks/depth";
+import { MAX_POINTS, plot3dProblems, plotScene, type PlotColors, type PlotOptions } from "../packages/blocks/plot3d";
 import { REDUCE_MOTION_KEY, themePackProblems } from "../src/renderer/theme";
 
 afterEach(() => { cleanup(); localStorage.clear(); });

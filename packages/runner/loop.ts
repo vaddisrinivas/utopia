@@ -7,6 +7,8 @@ import type { RunnerConfig } from "./config";
 export type RunnerDeps = {
   /** One pass of the device background path. Throwing is fine: the loop logs it and keeps its schedule. */
   runBackground: (now: number) => Promise<unknown>;
+  /** Jobs other devices sent (queue.ts): one pass fetches and runs what is due. Its failure is the pass's failure. */
+  runJobs?: (now: number) => Promise<unknown>;
   now?: () => number;
   log?: (line: string) => void;
   setTimer?: (fn: () => void, ms: number) => unknown;
@@ -29,6 +31,7 @@ export function makeRunner(config: RunnerConfig, deps: RunnerDeps) {
     stats.lastAt = at;
     try {
       await deps.runBackground(at);
+      await deps.runJobs?.(at);
       stats.lastError = null;
     } catch (e) {
       stats.failures++;

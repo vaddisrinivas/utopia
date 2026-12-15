@@ -5,11 +5,11 @@
       "id": "app.file",
       "surface": "app",
       "title": "App file (.utopia.json)",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "owner": "packages/spec/src/format.ts",
       "carries": "apps/*.utopia.json, the catalog, share and install, backups",
-      "schema": "docs/contracts/app.file/2.0.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/app.file/2.0.0.schema.json",
+      "schema": "docs/contracts/app.file/2.1.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.file/2.1.0.schema.json",
       "published": [
         "1.6.1",
         "1.7.0",
@@ -21,7 +21,8 @@
         "1.13.0",
         "1.14.0",
         "1.15.0",
-        "2.0.0"
+        "2.0.0",
+        "2.1.0"
       ],
       "compat": {
         "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
@@ -41,7 +42,7 @@
       "surface": "app",
       "title": "App pack (packs/<id>.pack.json)",
       "version": "1.0.0",
-      "owner": "src/utopia/pack.ts",
+      "owner": "packages/device/pack.ts",
       "carries": "packs/*.pack.json",
       "schema": "docs/contracts/app.pack/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/app.pack/1.0.0.schema.json",
@@ -61,7 +62,7 @@
       "surface": "app",
       "title": "App preset (apps/presets/<id>.preset.json)",
       "version": "1.0.0",
-      "owner": "src/utopia/presets.ts",
+      "owner": "packages/runtime/presets.ts",
       "carries": "apps/presets/*.preset.json, \"Other ways to use this\", Start from a template, Forge variants",
       "schema": "docs/contracts/app.preset/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/app.preset/1.0.0.schema.json",
@@ -81,7 +82,7 @@
       "surface": "app",
       "title": "Session block (resumable sessions)",
       "version": "1.0.0",
-      "owner": "src/utopia/session.ts",
+      "owner": "packages/sync/session.ts",
       "carries": "the `session` definition of an app: phases, rounds, players, list names",
       "schema": "docs/contracts/app.session/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/app.session/1.0.0.schema.json",
@@ -101,7 +102,7 @@
       "surface": "app",
       "title": "Scene3D props (3D as data)",
       "version": "1.1.0",
-      "owner": "src/utopia/scene3d.ts",
+      "owner": "packages/blocks/scene3d.ts",
       "carries": "the `Scene3D` component of an app file; lanes for AR, VR, games and 3D in other components build on it",
       "schema": "docs/contracts/app.scene3d/1.1.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/app.scene3d/1.1.0.schema.json",
@@ -122,7 +123,7 @@
       "surface": "app",
       "title": "Game block (the Game component's `game`)",
       "version": "1.0.0",
-      "owner": "src/utopia/gameDef.ts",
+      "owner": "packages/blocks/gameDef.ts",
       "carries": "the `game` prop of a Game component in games/*.utopia.json and any app",
       "schema": "docs/contracts/app.game/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/app.game/1.0.0.schema.json",
@@ -162,7 +163,7 @@
       "surface": "game",
       "title": "Live play messages (controllers and the screen)",
       "version": "1.0.0",
-      "owner": "src/utopia/live.ts",
+      "owner": "packages/blocks/live.ts",
       "carries": "every message on a live-play data channel (ADR 0032): from a controller to the screen (btn, tap, pick, tilt, motion, hr, say, ping) and back (layout, players, tell, bye, pong); the shape a watch companion sends through its phone",
       "schema": "docs/contracts/game.live/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/game.live/1.0.0.schema.json",
@@ -283,7 +284,7 @@
       "surface": "data",
       "title": "Sync content (TinyBase CRDT wire)",
       "version": "3.0.0",
-      "owner": "src/utopia/crdt.ts",
+      "owner": "packages/sync/crdt.ts",
       "carries": "what `wire` hands another device, inside the sealed ut* blob; old snapshots with no `crdt` are filled in",
       "schema": "docs/contracts/data.sync.snapshot/3.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/data.sync.snapshot/3.0.0.schema.json",
@@ -313,7 +314,7 @@
       "surface": "data",
       "title": "Backup file",
       "version": "1.0.0",
-      "owner": "src/utopia/backup.ts",
+      "owner": "packages/sync/backup.ts",
       "carries": "Settings › Storage export and import, scheduled backups",
       "schema": "docs/contracts/data.backup/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/data.backup/1.0.0.schema.json",
@@ -333,7 +334,7 @@
       "surface": "data",
       "title": "Sealed backup file",
       "version": "1.0.0",
-      "owner": "src/utopia/backup.ts",
+      "owner": "packages/sync/backup.ts",
       "carries": "the same backup with its content sealed by the sync key",
       "schema": "docs/contracts/data.backup.sealed/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/data.backup.sealed/1.0.0.schema.json",
@@ -353,7 +354,7 @@
       "surface": "data",
       "title": "Conflict record",
       "version": "1.1.0",
-      "owner": "src/utopia/crdt.ts",
+      "owner": "packages/sync/crdt.ts",
       "carries": "table `k` of the sync store; the list in Settings › Sync status",
       "schema": "docs/contracts/data.conflict/1.1.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/data.conflict/1.1.0.schema.json",
@@ -374,7 +375,7 @@
       "surface": "data",
       "title": "Removed app (trash)",
       "version": "1.0.0",
-      "owner": "src/utopia/device.ts",
+      "owner": "packages/device/device.ts",
       "carries": "utopia:trash in the local store: an app removed from this device, kept 30 days with its data and history",
       "schema": "docs/contracts/data.trash/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/data.trash/1.0.0.schema.json",
@@ -394,7 +395,7 @@
       "surface": "data",
       "title": "Sync status facts",
       "version": "1.0.0",
-      "owner": "src/utopia/syncStatus.ts",
+      "owner": "packages/sync/syncStatus.ts",
       "carries": "utopia:syncDiag; Settings › Sync status and Diagnostics",
       "schema": "docs/contracts/data.sync-diag/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/data.sync-diag/1.0.0.schema.json",
@@ -414,7 +415,7 @@
       "surface": "data",
       "title": "Shared-space link",
       "version": "1.0.0",
-      "owner": "src/utopia/shared.ts",
+      "owner": "packages/sync/shared.ts",
       "carries": "`utopia-share:` + this JSON, in a QR or a copied link",
       "schema": "docs/contracts/data.share-link/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/data.share-link/1.0.0.schema.json",
@@ -433,13 +434,14 @@
       "id": "data.share-members",
       "surface": "data",
       "title": "Shared-space roster",
-      "version": "1.0.0",
-      "owner": "src/utopia/shared.ts",
+      "version": "1.1.0",
+      "owner": "packages/sync/session.ts",
       "carries": "the `members` of a shared space's slice",
-      "schema": "docs/contracts/data.share-members/1.0.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/data.share-members/1.0.0.schema.json",
+      "schema": "docs/contracts/data.share-members/1.1.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/data.share-members/1.1.0.schema.json",
       "published": [
-        "1.0.0"
+        "1.0.0",
+        "1.1.0"
       ],
       "compat": {
         "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
@@ -454,7 +456,7 @@
       "surface": "tool",
       "title": "Tool pack index (toolpack/index.json)",
       "version": "1.0.0",
-      "owner": "src/utopia/toolload.ts",
+      "owner": "packages/ai/toolload.ts",
       "carries": "<site>/toolpack/index.json, signed by the publisher",
       "schema": "docs/contracts/tool.pack-index/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/tool.pack-index/1.0.0.schema.json",
@@ -494,7 +496,7 @@
       "surface": "tool",
       "title": "Tool result",
       "version": "1.0.0",
-      "owner": "src/utopia/toolhost.ts",
+      "owner": "packages/ai/toolhost.ts",
       "carries": "what runTool resolves to; the host protocol's reply",
       "schema": "docs/contracts/tool.result/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/tool.result/1.0.0.schema.json",
@@ -514,7 +516,7 @@
       "surface": "tool",
       "title": "Tool catalog entry",
       "version": "1.0.0",
-      "owner": "src/utopia/toolhost.ts",
+      "owner": "packages/ai/toolhost.ts",
       "carries": "ToolHost.info(): the offline catalog the assistant reads",
       "schema": "docs/contracts/tool.info/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/tool.info/1.0.0.schema.json",
@@ -534,7 +536,7 @@
       "surface": "tool",
       "title": "Plugin capability manifest",
       "version": "1.0.0",
-      "owner": "src/utopia/capabilities.ts",
+      "owner": "packages/runtime/capabilities.ts",
       "carries": "a tool pack or extension's manifest",
       "schema": "docs/contracts/tool.manifest/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/tool.manifest/1.0.0.schema.json",
@@ -554,7 +556,7 @@
       "surface": "action",
       "title": "Run link",
       "version": "1.0.0",
-      "owner": "src/utopia/runlink.ts",
+      "owner": "packages/runtime/runlink.ts",
       "carries": "<scheme>://run/<app>/<action>?<event> (scheme from brand.json); shortcuts, widgets, NFC, QR",
       "schema": "docs/contracts/action.runlink/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/action.runlink/1.0.0.schema.json",
@@ -630,11 +632,151 @@
       "goldens": "contracts/goldens/action.pipeline-run"
     },
     {
+      "id": "capability.descriptor",
+      "surface": "capability",
+      "title": "Capability descriptor (MCP-style tool)",
+      "version": "1.0.0",
+      "owner": "packages/runtime/capabilities.ts",
+      "carries": "the registry the one action engine runs: system parts and every app's actions as `<owner>.<name>`",
+      "schema": "docs/contracts/capability.descriptor/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/capability.descriptor/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional argument, field, tool or trigger.",
+        "major": "Remove or retype an argument or field; rename an action, tool or link path; change what a run does."
+      },
+      "deprecation": "2 minor releases; a removed name answers with a message that says what replaced it.",
+      "migrations": [],
+      "goldens": "contracts/goldens/capability.descriptor"
+    },
+    {
+      "id": "device.descriptor",
+      "surface": "device",
+      "title": "Device descriptor",
+      "version": "1.0.0",
+      "owner": "packages/device/targets.ts",
+      "carries": "what a device publishes to its sessions and sync: roles, surface families, compute, screen, input, sensors",
+      "schema": "docs/contracts/device.descriptor/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/device.descriptor/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
+        "major": "Anything an existing reader would misread or lose. The old format stays readable forever (local data always migrates forward without loss); a sync format may refuse the other side with `Newer`."
+      },
+      "deprecation": "A format is never removed from the reader: the writer moves on, the reader keeps the migration. Sync between builds that differ by a major is refused with a message, never merged wrong.",
+      "migrations": [],
+      "goldens": "contracts/goldens/device.descriptor"
+    },
+    {
+      "id": "session.doc",
+      "surface": "session",
+      "title": "Session document",
+      "version": "1.0.0",
+      "owner": "packages/sync/session.ts",
+      "carries": "shared lists, rooms, live play, quests, hand-off and casting: members, state document, event log, transport need",
+      "schema": "docs/contracts/session.doc/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/session.doc/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
+        "major": "Anything an existing reader would misread or lose. The old format stays readable forever (local data always migrates forward without loss); a sync format may refuse the other side with `Newer`."
+      },
+      "deprecation": "A format is never removed from the reader: the writer moves on, the reader keeps the migration. Sync between builds that differ by a major is refused with a message, never merged wrong.",
+      "migrations": [],
+      "goldens": "contracts/goldens/session.doc"
+    },
+    {
+      "id": "session.invite",
+      "surface": "session",
+      "title": "Session invite",
+      "version": "1.0.0",
+      "owner": "packages/sync/invite.ts",
+      "carries": "a QR, short code, link or nearby advertisement, sealed with the code",
+      "schema": "docs/contracts/session.invite/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/session.invite/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
+        "major": "Anything an existing reader would misread or lose. The old format stays readable forever (local data always migrates forward without loss); a sync format may refuse the other side with `Newer`."
+      },
+      "deprecation": "A format is never removed from the reader: the writer moves on, the reader keeps the migration. Sync between builds that differ by a major is refused with a message, never merged wrong.",
+      "migrations": [],
+      "goldens": "contracts/goldens/session.invite"
+    },
+    {
+      "id": "job.envelope",
+      "surface": "job",
+      "title": "Portable job (CloudEvents envelope)",
+      "version": "1.0.0",
+      "owner": "packages/runner/pipeline.ts",
+      "carries": "a pipeline run sent to another of the person's devices through the relay, sealed to its key",
+      "schema": "docs/contracts/job.envelope/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/job.envelope/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional argument, field, tool or trigger.",
+        "major": "Remove or retype an argument or field; rename an action, tool or link path; change what a run does."
+      },
+      "deprecation": "2 minor releases; a removed name answers with a message that says what replaced it.",
+      "migrations": [],
+      "goldens": "contracts/goldens/job.envelope"
+    },
+    {
+      "id": "auth.token",
+      "surface": "auth",
+      "title": "Capability token (UCAN-style)",
+      "version": "1.0.0",
+      "owner": "packages/runtime/perms.ts",
+      "carries": "guests, sessions and devices: scoped, expiring, signed, narrowed from its proofs",
+      "schema": "docs/contracts/auth.token/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/auth.token/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
+        "major": "Anything an existing reader would misread or lose. The old format stays readable forever (local data always migrates forward without loss); a sync format may refuse the other side with `Newer`."
+      },
+      "deprecation": "A format is never removed from the reader: the writer moves on, the reader keeps the migration. Sync between builds that differ by a major is refused with a message, never merged wrong.",
+      "migrations": [],
+      "goldens": "contracts/goldens/auth.token"
+    },
+    {
+      "id": "egress.entry",
+      "surface": "egress",
+      "title": "Egress log entry",
+      "version": "1.0.0",
+      "owner": "packages/runtime/policy.ts",
+      "carries": "the local log of every outbound request, written by the one wrapped fetch; Settings › what leaves this device",
+      "schema": "docs/contracts/egress.entry/1.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/egress.entry/1.0.0.schema.json",
+      "published": [
+        "1.0.0"
+      ],
+      "compat": {
+        "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
+        "major": "Anything an existing reader would misread or lose. The old format stays readable forever (local data always migrates forward without loss); a sync format may refuse the other side with `Newer`."
+      },
+      "deprecation": "A format is never removed from the reader: the writer moves on, the reader keeps the migration. Sync between builds that differ by a major is refused with a message, never merged wrong.",
+      "migrations": [],
+      "goldens": "contracts/goldens/egress.entry"
+    },
+    {
       "id": "build.eval-scorecard",
       "surface": "build",
       "title": "App-generation eval scorecard",
       "version": "1.0.0",
-      "owner": "src/utopia/appEval.ts",
+      "owner": "packages/ai/appEval.ts",
       "carries": "the scorecard scripts/eval-apps.mts writes",
       "schema": "docs/contracts/build.eval-scorecard/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/build.eval-scorecard/1.0.0.schema.json",

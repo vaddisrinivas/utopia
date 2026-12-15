@@ -24,7 +24,7 @@ newer data kept: 2
         Text#h1 text="## Family Board"
         Text#h2 text="Next: **🏊 Swim lesson** · Mia"
         Countdown#cd to="2026-12-08T16:30"
-        Badge#h3 text="4 upcoming need a driver" tone="warn" icon="mdi:car-clock"
+        Badge#h3 text="4 upcoming need a driver" tone="warn" icon="car-clock"
         Text#h4 text="🧹 5 chores left in Chore Quest"
     List#me direction="horizontal"
       rows /members ×4
@@ -37,7 +37,7 @@ newer data kept: 2
     Text#day_h text="### Saturday 14 March"
     List#day item={"view":"dr_r"}
       rows /view/dayList ×0
-    Text#hw_h text="### 📚 Homework due"
+    Text#hw_h text="### Homework due"
     List#hw
       rows /view/hw ×0
     Text#hw_e text="No homework due this day." variant="caption"
@@ -53,8 +53,8 @@ newer data kept: 2
             Row#ur_s align="center"
               Avatar#ur_av name="Mia" size=22
               Text#ur_w text="Mia · Tue 8 Dec, 16:30 · Leisure Centre" variant="caption"
-            Badge#ur_d text="Needs a driver" tone="warn" icon="mdi:car"
-        … 5 more rows #5890820046
+            Badge#ur_d text="Needs a driver" tone="warn" icon="car"
+        … 5 more rows #246f392de2
       action "I'll take it" action=claim{"id":"e0"}
       action "Directions" action=drive{"place":"Leisure Centre"}
       action "✕" action=remove{"id":"e0"}

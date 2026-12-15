@@ -6,7 +6,8 @@ import { Empty, page, useToast } from "../../renderer/ui";
 import { HELP } from "../../shell/docs/help";
 import { docHref } from "../../shell/docs/links";
 import { SECTIONS } from "../../shell/settings";
-import { hidden } from "../../utopia/bundle";
+import { SettingsFrame } from "../../shell/settings/Frame";
+import { hidden } from "../../../packages/device/bundle";
 import { t, type StringKey } from "../../shell/strings";
 import { en } from "../../shell/strings/en";
 import { word } from "../../shell/strings/localize";
@@ -22,11 +23,12 @@ export default function SettingsSection() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [toast, say] = useToast(), [, changed] = useReducer((n: number) => n + 1, 0);
   const e = SECTIONS.find((s) => s.id === id && !hidden(`settings/${s.id}`));
-  if (!e) return <><Stack.Screen options={{ title: w("Settings") }} /><Empty icon="search-off" title={t("settings.none", { q: String(id) })} /></>; // not the route's own name, settings/[id]
+  if (!e) return <><Stack.Screen options={{ title: w("Settings") }} /><Empty icon="magnify-close" title={t("settings.none", { q: String(id) })} /></>; // not the route's own name, settings/[id]
   return (
+    <SettingsFrame group={e.category}>
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: title(e.id, e.title) }} />
-      <ScrollView contentContainerStyle={[page, { alignSelf: "flex-start", paddingHorizontal: theme.space(4), paddingBottom: theme.space(20) }]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[page, { alignSelf: "flex-start", paddingBottom: theme.space(20) }]} keyboardShouldPersistTaps="handled">
         <e.Component say={say} changed={changed} />
         {e.id !== "help" && HELP[e.id] ? (
           <Pressable onPress={() => router.push(docHref(HELP[e.id]) as never)} accessibilityRole="link" accessibilityLabel={w("Learn more about {title}", { title: title(e.id, e.title) })} hitSlop={8} style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center" }}>
@@ -36,5 +38,6 @@ export default function SettingsSection() {
       </ScrollView>
       {toast}
     </View>
+    </SettingsFrame>
   );
 }

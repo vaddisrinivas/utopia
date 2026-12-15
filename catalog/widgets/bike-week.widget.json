@@ -1,0 +1,48 @@
+{
+ "kind": "widget",
+ "about": "Distance of each ride.",
+ "widget": {
+  "id": "bike-week",
+  "title": "Bike week",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "bike-weekly-miles",
+    "paths": [
+     "/rides"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "p"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Bike week",
+    "variant": "caption"
+   },
+   {
+    "id": "p",
+    "component": "Plot",
+    "variant": "bar",
+    "data": {
+     "@path": "/bike-weekly-miles/rides"
+    },
+    "labelKey": "date",
+    "valueKey": "km"
+   }
+  ]
+ }
+}

@@ -2,13 +2,13 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { fresh } from "./env";
-import { parsePackage } from "../../src/utopia/package";
+import { parsePackage } from "../../packages/runtime/package";
 
-const { library } = await import("../../src/utopia/device");
-const crdt = await import("../../src/utopia/crdt");
-const { makeBackup, parseBackup, restoreBackup } = await import("../../src/utopia/backup");
+const { library } = await import("../../packages/device/device");
+const crdt = await import("../../packages/sync/crdt");
+const { makeBackup, parseBackup, restoreBackup } = await import("../../packages/sync/backup");
 const { removeApp, resetData } = await import("../../src/shell/undo");
-const { backupTo, listBackups } = await import("../../src/utopia/backups");
+const { backupTo, listBackups } = await import("../../packages/sync/backups");
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const MINE = { habits: [{ id: "a", name: "Run" }, { id: "b", name: "Read" }] };
 beforeEach(() => { fresh(); library.install(app("habits")); library.grant("habits"); library.save("habits", MINE); library.install(app("bird-sightings")); });

@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Phone features",
   "description": "What apps can use on this device, grouped, each tried for real with Test.",
   "utopia": {
     "id": "sys-features",
     "capabilities": ["features", "os", "features.busy", "features.play", "features.test"],
-    "icon": "📱",
+    "icon": "cellphone",
     "actions": {
       "test": [
         {"op": "native", "name": "sys.features.busy", "args": {"label": {"@path": "/$event/label"}}},
@@ -26,9 +27,9 @@
               "title": "Needs a real phone",
               "rows": [
                 {"kind": "nfc", "icon": "nfc", "label": "NFC tag"},
-                {"icon": "edit", "label": "Write a test NFC tag", "note": "Tapping the tag later opens this page."},
-                {"icon": "campaign", "label": "Push from outside", "note": "Your runner or a webhook reaches this phone while Utopia is closed."},
-                {"icon": "place", "label": "Place triggers (arrive / leave)", "note": "Checks the phone can watch places for Workflows rules."},
+                {"icon": "pencil-outline", "label": "Write a test NFC tag", "note": "Tapping the tag later opens this page."},
+                {"icon": "bullhorn-outline", "label": "Push from outside", "note": "Your runner or a webhook reaches this phone while Utopia is closed."},
+                {"icon": "map-marker-outline", "label": "Place triggers (arrive / leave)", "note": "Checks the phone can watch places for Workflows rules."},
                 {
                   "icon": "widgets",
                   "label": "Home-screen widget",
@@ -43,84 +44,84 @@
               "rows": [
                 {
                   "kind": "notify",
-                  "icon": "notifications",
+                  "icon": "bell",
                   "label": "Reminder in 5 s, then daily",
                   "args": {"id": "test", "title": "Utopia", "body": "Reminders work. Cancel the daily one in Settings.", "inSeconds": 5, "repeat": "day"}
                 },
-                {"kind": "notify", "icon": "notifications-off", "label": "Cancel the daily reminder", "args": {"cancel": "test"}},
-                {"kind": "badge", "icon": "circle-notifications", "label": "App badge 3", "args": 3}
+                {"kind": "notify", "icon": "bell-off-outline", "label": "Cancel the daily reminder", "args": {"cancel": "test"}},
+                {"kind": "badge", "icon": "bell-circle-outline", "label": "App badge 3", "args": 3}
               ]
             },
             {
               "title": "Camera & media",
               "rows": [
-                {"kind": "pickImage", "icon": "photo-camera", "label": "Camera & photos", "args": {"camera": true}},
-                {"kind": "pickVideo", "icon": "videocam", "label": "Video", "args": {"camera": true, "seconds": 10}},
-                {"kind": "scan", "icon": "qr-code-scanner", "label": "QR / barcode scan"},
-                {"kind": "record", "icon": "fiber-manual-record", "label": "Voice note (tap again to stop)"},
-                {"kind": "dictate", "icon": "mic", "label": "Dictation (speech → text)"},
-                {"kind": "speak", "icon": "volume-up", "label": "Speak", "args": "Hello from Utopia"},
-                {"kind": "pickFile", "icon": "description", "label": "Files"},
+                {"kind": "pickImage", "icon": "camera-outline", "label": "Camera & photos", "args": {"camera": true}},
+                {"kind": "pickVideo", "icon": "video-outline", "label": "Video", "args": {"camera": true, "seconds": 10}},
+                {"kind": "scan", "icon": "qrcode-scan", "label": "QR / barcode scan"},
+                {"kind": "record", "icon": "record", "label": "Voice note (tap again to stop)"},
+                {"kind": "dictate", "icon": "microphone-outline", "label": "Dictation (speech → text)"},
+                {"kind": "speak", "icon": "volume-high", "label": "Speak", "args": "Hello from Utopia"},
+                {"kind": "pickFile", "icon": "file-document-outline", "label": "Files"},
                 {
                   "kind": "print",
-                  "icon": "print",
+                  "icon": "printer",
                   "label": "Print",
                   "args": {"title": "Utopia", "text": "**Printing** works.\n\n- from any app\n- markdown in, paper out"}
                 },
-                {"kind": "pdf", "icon": "picture-as-pdf", "label": "PDF", "args": {"title": "Utopia", "text": "A *PDF* made on this device."}}
+                {"kind": "pdf", "icon": "file-pdf-box", "label": "PDF", "args": {"title": "Utopia", "text": "A *PDF* made on this device."}}
               ]
             },
             {
               "title": "Location & motion",
               "rows": [
-                {"kind": "location", "icon": "location-on", "label": "GPS location"},
+                {"kind": "location", "icon": "map-marker-outline", "label": "GPS location"},
                 {"kind": "address", "icon": "home", "label": "Address from GPS"},
-                {"kind": "heading", "icon": "explore", "label": "Compass"},
-                {"kind": "steps", "icon": "directions-walk", "label": "Steps today"},
+                {"kind": "heading", "icon": "compass-outline", "label": "Compass"},
+                {"kind": "steps", "icon": "walk", "label": "Steps today"},
                 {"kind": "motion", "icon": "screen-rotation", "label": "Shake within 5 s", "args": {"shake": 5}},
                 {"kind": "pressure", "icon": "terrain", "label": "Pressure & altitude"},
                 {"kind": "openUrl", "icon": "map", "label": "Open maps", "args": "https://maps.google.com/?q=47.6062,-122.3321"},
-                {"kind": "navigate", "icon": "directions", "label": "Directions", "args": {"to": "Space Needle, Seattle"}}
+                {"kind": "navigate", "icon": "directions-fork", "label": "Directions", "args": {"to": "Space Needle, Seattle"}}
               ]
             },
             {
               "title": "Calendar, contacts & health",
               "rows": [
-                {"kind": "addEvent", "icon": "event", "label": "Calendar event", "args": {"title": "Utopia test", "minutes": 15}},
+                {"kind": "addEvent", "icon": "calendar-outline", "label": "Calendar event", "args": {"title": "Utopia test", "minutes": 15}},
                 {"kind": "events", "icon": "calendar-month", "label": "Next 7 days in your calendar", "args": {"days": 7}},
                 {"kind": "pickContact", "icon": "contacts", "label": "Contacts"},
-                {"kind": "health", "icon": "favorite", "label": "Sleep, last 7 nights", "args": {"type": "sleep", "days": 7}}
+                {"kind": "health", "icon": "heart-outline", "label": "Sleep, last 7 nights", "args": {"type": "sleep", "days": 7}}
               ]
             },
             {
               "title": "Calls & messages",
               "rows": [
                 {"kind": "call", "icon": "phone", "label": "Phone call", "args": "+15550100"},
-                {"kind": "sms", "icon": "sms", "label": "Text message", "args": {"phone": "+15550100", "text": "Hi from Utopia"}},
+                {"kind": "sms", "icon": "message-text-outline", "label": "Text message", "args": {"phone": "+15550100", "text": "Hi from Utopia"}},
                 {"kind": "email", "icon": "email", "label": "Email", "args": {"subject": "Utopia", "text": "Email works"}},
-                {"kind": "smsCode", "icon": "password", "label": "Code from your next text (Android)"},
-                {"kind": "share", "icon": "ios-share", "label": "Share sheet", "args": "Shared from Utopia"}
+                {"kind": "smsCode", "icon": "form-textbox-password", "label": "Code from your next text (Android)"},
+                {"kind": "share", "icon": "export-variant", "label": "Share sheet", "args": "Shared from Utopia"}
               ]
             },
             {
               "title": "Security & feel",
               "rows": [
                 {"kind": "unlock", "icon": "fingerprint", "label": "Face ID / fingerprint", "args": {"reason": "Test unlock"}},
-                {"kind": "haptic", "icon": "vibration", "label": "Haptics"},
-                {"kind": "awake", "icon": "wb-sunny", "label": "Keep screen on"},
+                {"kind": "haptic", "icon": "vibrate", "label": "Haptics"},
+                {"kind": "awake", "icon": "white-balance-sunny", "label": "Keep screen on"},
                 {"kind": "brightness", "icon": "brightness-6", "label": "Brightness to 80%", "args": 80}
               ]
             },
             {
               "title": "This device",
               "rows": [
-                {"kind": "battery", "icon": "battery-full", "label": "Battery"},
-                {"kind": "device", "icon": "smartphone", "label": "This device"},
+                {"kind": "battery", "icon": "battery", "label": "Battery"},
+                {"kind": "device", "icon": "cellphone", "label": "This device"},
                 {"kind": "network", "icon": "wifi", "label": "Network"},
-                {"kind": "locale", "icon": "language", "label": "Language & region"},
+                {"kind": "locale", "icon": "translate", "label": "Language & region"},
                 {"kind": "clipboard", "icon": "content-copy", "label": "Copy", "args": "Copied by Utopia"},
                 {"kind": "paste", "icon": "content-paste", "label": "Paste"},
-                {"kind": "settings", "icon": "settings", "label": "Open system settings"}
+                {"kind": "settings", "icon": "cog-outline", "label": "Open system settings"}
               ]
             }
           ]
@@ -160,7 +161,7 @@
             "action": {"event": {"name": "play"}},
             "@accessibility": {"label": "Play the recording"}
           },
-          {"id": "playIcon", "component": "Icon", "name": "play-arrow"},
+          {"id": "playIcon", "component": "Icon", "name": "play"},
           {
             "id": "rowTest",
             "component": "Button",

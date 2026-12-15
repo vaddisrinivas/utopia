@@ -1,7 +1,7 @@
-import { DEVICE, ask, client, defaultModel, onDevice } from "../../utopia/ai";
-import { cloudAlways, cloudSet } from "../../utopia/brain";
+import { DEVICE, ask, client, defaultModel, onDevice } from "../../../packages/ai/ai";
+import { cloudAlways, cloudSet } from "../../../packages/ai/brain";
 import { command } from "../commands";
-import { library } from "../../utopia/device";
+import { library } from "../../../packages/device/device";
 import app from "../../../apps/system/ai.utopia.json";
 import { ops, provide, system } from "../capabilities";
 

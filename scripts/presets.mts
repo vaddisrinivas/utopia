@@ -5,12 +5,12 @@
 // The hash is of the original file's exact JSON (key order too, which the screens print), so "nothing was lost" stays provable after the original is gone.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { canonical, expand, presetOf } from "../src/utopia/presets";
-import type { UtopiaPackage } from "../src/utopia/package";
+import { canonical, expand, presetOf } from "../packages/runtime/presets";
+import type { UtopiaPackage } from "../packages/runtime/package";
 import { fullFiles, presetFiles } from "./lib/catalog";
 
 const HASHES = "test/fixtures/preset-originals.json";
-const sha = (p: unknown) => createHash("sha256").update(JSON.stringify(p)).digest("hex");
+const sha = (p: unknown) => createHash("sha256").update(JSON.stringify({ ...(p as object), $schema: undefined })) /* the stamp is no part of the app */.digest("hex");
 const read = (): Record<string, string> => (existsSync(HASHES) ? JSON.parse(readFileSync(HASHES, "utf8")) : {});
 const [cmd, ...args] = process.argv.slice(2);
 

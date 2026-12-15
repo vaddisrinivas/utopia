@@ -31,7 +31,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 💪 Push-ups" weight=1
+      Text#title text="# Push-ups" weight=1
       Button#add action=new{} variant="primary"
         Text#add_t text="Log set"
     Card#hero

@@ -1,14 +1,14 @@
-// The action registry (src/utopia/registry.ts): the typed list of callable actions every outside caller shares.
+// The action registry (packages/runtime/registry.ts): the typed list of callable actions every outside caller shares.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" } }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>() }));
-vi.mock("../src/utopia/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
+vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
 vi.mock("../packages/runner/headless", () => ({ allowed: () => true, runHeadless: async () => ({ ok: true, text: "" }) }));
-vi.mock("../src/utopia/lock", () => ({ lockedApp: () => null }));
+vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
-const { actions, findAction, validate } = await import("../src/utopia/registry");
+const { actions, findAction, validate } = await import("../packages/runtime/registry");
 
 // one surface with starting data, so shapeOf/typeOf can type the args
 const surface = (dataModel: Record<string, unknown>) => ({ createSurface: { surfaceId: "main", catalogId: "https://utopia.dev/catalog/v1", dataModel, components: { root: { id: "root", component: "Column" } } } });

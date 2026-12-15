@@ -2,8 +2,8 @@
 // and proof that data from the build before it, and from the apps it replaces, still opens.
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
-import { AppRuntime } from "../src/utopia/runtime";
+import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const pkg = load("learning-lab");

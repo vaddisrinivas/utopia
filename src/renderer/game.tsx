@@ -2,8 +2,8 @@
 import { lazy, Suspense, useContext, useMemo } from "react";
 import { Text, View } from "react-native";
 import { skiaReady } from "../../packages/native/skiaReady";
-import { gameProblems, type GameDef } from "../utopia/gameDef";
-import { isWeb } from "../utopia/platform";
+import { gameProblems, type GameDef } from "../../packages/blocks/gameDef";
+import { isWeb } from "../../packages/device/platform";
 import { Guard } from "./Guard";
 import { KitHosts, useLoadable } from "./kit";
 import { useReduceMotion } from "./motion";

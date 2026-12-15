@@ -1,7 +1,7 @@
 import { CameraView, type BarcodeType } from "expo-camera";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { webScan } from "../../src/utopia/device";
+import { webScan } from "../device/device";
 import { theme } from "../../src/renderer/theme";
 import { Btn, Muted, Sheet } from "../../src/renderer/ui";
 import "./zxing";

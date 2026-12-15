@@ -1,8 +1,8 @@
 // An app file in the person's language: its labels, titles, toasts and empty states, never its data or logic.
 // Common words come from the shipped tables (words/<lang>.json); the rest from "Translate this app", which asks the person's own AI once and keeps the answer on this device.
-import type { AI } from "../../utopia/ai";
-import type { UtopiaPackage } from "../../utopia/package";
-import { extractJson } from "../../utopia/prompt";
+import type { AI } from "../../../packages/ai/ai";
+import type { UtopiaPackage } from "../../../packages/runtime/package";
+import { extractJson } from "../../../packages/ai/prompt";
 import { fill, lang, langName } from ".";
 import { LANGUAGES, type Words } from "./tables";
 

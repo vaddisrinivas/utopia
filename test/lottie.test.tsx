@@ -2,9 +2,9 @@
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID } from "../src/utopia/package";
+import { CATALOG_ID } from "../packages/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 const { destroy, loadAnimation } = vi.hoisted(() => { const destroy = vi.fn(); return { destroy, loadAnimation: vi.fn(() => ({ destroy })) }; });
 vi.mock("lottie-web/build/player/lottie_light", () => ({ default: { loadAnimation } }));
@@ -26,7 +26,7 @@ describe("Lottie on the web", () => {
     const { unmount } = show(["a.test"]);
     await waitFor(() => expect(loadAnimation).toHaveBeenCalledTimes(1));
     expect(loadAnimation).toHaveBeenCalledWith(expect.objectContaining({ renderer: "svg", loop: true, animationData: { v: "5", layers: [] } }));
-    expect(f).toHaveBeenCalledWith("https://a.test/x.json");
+    expect(f).toHaveBeenCalledWith("https://a.test/x.json", expect.objectContaining({ signal: expect.anything() })); // net timeouts (ADR 0063)
     unmount();
     expect(destroy).toHaveBeenCalled();
   });

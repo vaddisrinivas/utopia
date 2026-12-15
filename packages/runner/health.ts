@@ -5,9 +5,9 @@ import type { RunnerConfig } from "./config";
 import type { RunnerStats } from "./loop";
 
 /** Late = no pass for three intervals (and at least a minute, for a short test interval). */
-export const health = (s: RunnerStats, c: Pick<RunnerConfig, "intervalMs" | "once">, now = Date.now(), started = now) => {
+export const health = (s: RunnerStats, c: Pick<RunnerConfig, "intervalMs" | "once">, now = Date.now(), started = now, jobs?: unknown) => {
   const late = s.lastAt === null ? now - started > Math.max(3 * c.intervalMs, 60_000) : now - s.lastAt > Math.max(3 * c.intervalMs, 60_000);
-  return { ok: !late && s.lastError === null, ...s, late };
+  return { ok: !late && s.lastError === null, ...s, late, ...(jobs !== undefined && { jobs }) };
 };
 
 export const serveHealth = (port: number, get: () => ReturnType<typeof health>): Server =>

@@ -110,7 +110,7 @@ newer data kept: 2
             Column#tn_col
               Text#tn_h text="### Today's nutrition"
               Row#tn_r align="start"
-                Ring#tn_ring value=0 max=2000 size=96 color="#2e9e6b" label="of daily goal"
+                Ring#tn_ring value=0 max=2000 size=96 color="good" label="of daily goal"
                 Column#tn_m weight=1
                   Text#tn_t text="**0** of 2000 kcal"
                   Text#tn_l text="2000 kcal left" variant="caption"
@@ -162,13 +162,13 @@ newer data kept: 2
         List#rc_list item={"view":"rr_row"} tap=false
           rows /view/recipes ×8
             Row#rr_row align="center"
-              Avatar#rr_av name="Banana oat cookies" icon="🍪" size=48 color="#c8451f"
+              Avatar#rr_av name="Banana oat cookies" icon="🍪" size=48 color="danger"
               Column#rr_in weight=1
                 Text#rr_m text="Dessert · 25 min · 110 kcal · serves 12" variant="caption"
                 Text#rr_t text="Vegan · Kid-friendly · Batch-cook" variant="caption"
               Button#rr_fav variant="borderless" action=fav{"fav":false,"id":"r8"} @accessibility={"label":"Favourite Banana oat cookies"}
-                Icon#rr_fav_i name="starOff"
-            … 7 more rows #707fe96280
+                Icon#rr_fav_i name="star-off-outline"
+            … 7 more rows #80b7e3cc9b
           action "Banana oat cookies" action=open_recipe{"id":"r8"}
         Card#re_f animate={"opacity":1} from={"opacity":0} visible=false
           Text#re_f_t text="No recipe matches. Try another word, or clear the filters above." variant="caption"
@@ -185,12 +185,12 @@ newer data kept: 2
       Column#t_plan
         Row#pl_nav align="center"
           Button#pl_prev variant="borderless" action=wk_prev{} @accessibility={"label":"Previous week"}
-            Icon#pl_prev_i name="chevronLeft"
+            Icon#pl_prev_i name="chevron-left"
           Column#pl_m weight=1
             Text#pl_l text="Mar 9 - Mar 15" align="center"
             Text#pl_c text="0 meals planned" variant="caption" align="center"
           Button#pl_next variant="borderless" action=wk_next{} @accessibility={"label":"Next week"}
-            Icon#pl_next_i name="chevronRight"
+            Icon#pl_next_i name="chevron-right"
         Button#pl_now action=wk_now{} variant="borderless" animate={"opacity":1} from={"opacity":0} visible=false
           Text#pl_now_t text="Back to this week"
         Card#pl_e animate={"opacity":1} from={"opacity":0} visible=true
@@ -205,7 +205,7 @@ newer data kept: 2
                 Badge#pd0_today text="Today" tone="accent" animate={"opacity":1} from={"opacity":0} visible=false
                 Text#pd0_k text="0 kcal" variant="caption"
                 Button#pd0_add variant="borderless" action=plan_open{"date":"2026-03-09"} @accessibility={"label":"Add a meal"}
-                  Icon#pd0_add_i name="add"
+                  Icon#pd0_add_i name="plus"
               List#pd0_l item={"view":"pm_row"} tap=false
                 rows /view/day0 ×0
               Text#pd0_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
@@ -216,7 +216,7 @@ newer data kept: 2
                 Badge#pd1_today text="Today" tone="accent" animate={"opacity":1} from={"opacity":0} visible=false
                 Text#pd1_k text="0 kcal" variant="caption"
                 Button#pd1_add variant="borderless" action=plan_open{"date":"2026-03-10"} @accessibility={"label":"Add a meal"}
-                  Icon#pd1_add_i name="add"
+                  Icon#pd1_add_i name="plus"
               List#pd1_l item={"view":"pm_row"} tap=false
                 rows /view/day1 ×0
               Text#pd1_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
@@ -227,7 +227,7 @@ newer data kept: 2
                 Badge#pd2_today text="Today" tone="accent" animate={"opacity":1} from={"opacity":0} visible=false
                 Text#pd2_k text="0 kcal" variant="caption"
                 Button#pd2_add variant="borderless" action=plan_open{"date":"2026-03-11"} @accessibility={"label":"Add a meal"}
-                  Icon#pd2_add_i name="add"
+                  Icon#pd2_add_i name="plus"
               List#pd2_l item={"view":"pm_row"} tap=false
                 rows /view/day2 ×0
               Text#pd2_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
@@ -238,7 +238,7 @@ newer data kept: 2
                 Badge#pd3_today text="Today" tone="accent" animate={"opacity":1} from={"opacity":0} visible=false
                 Text#pd3_k text="0 kcal" variant="caption"
                 Button#pd3_add variant="borderless" action=plan_open{"date":"2026-03-12"} @accessibility={"label":"Add a meal"}
-                  Icon#pd3_add_i name="add"
+                  Icon#pd3_add_i name="plus"
               List#pd3_l item={"view":"pm_row"} tap=false
                 rows /view/day3 ×0
               Text#pd3_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
@@ -249,7 +249,7 @@ newer data kept: 2
                 Badge#pd4_today text="Today" tone="accent" animate={"opacity":1} from={"opacity":0} visible=false
                 Text#pd4_k text="0 kcal" variant="caption"
                 Button#pd4_add variant="borderless" action=plan_open{"date":"2026-03-13"} @accessibility={"label":"Add a meal"}
-                  Icon#pd4_add_i name="add"
+                  Icon#pd4_add_i name="plus"
               List#pd4_l item={"view":"pm_row"} tap=false
                 rows /view/day4 ×0
               Text#pd4_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
@@ -260,7 +260,7 @@ newer data kept: 2
                 Badge#pd5_today text="Today" tone="accent" animate={"opacity":1} from={"opacity":0} visible=true
                 Text#pd5_k text="0 kcal" variant="caption"
                 Button#pd5_add variant="borderless" action=plan_open{"date":"2026-03-14"} @accessibility={"label":"Add a meal"}
-                  Icon#pd5_add_i name="add"
+                  Icon#pd5_add_i name="plus"
               List#pd5_l item={"view":"pm_row"} tap=false
                 rows /view/day5 ×0
               Text#pd5_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
@@ -271,7 +271,7 @@ newer data kept: 2
                 Badge#pd6_today text="Today" tone="accent" animate={"opacity":1} from={"opacity":0} visible=false
                 Text#pd6_k text="0 kcal" variant="caption"
                 Button#pd6_add variant="borderless" action=plan_open{"date":"2026-03-15"} @accessibility={"label":"Add a meal"}
-                  Icon#pd6_add_i name="add"
+                  Icon#pd6_add_i name="plus"
               List#pd6_l item={"view":"pm_row"} tap=false
                 rows /view/day6 ×0
               Text#pd6_n text="Nothing planned" variant="caption" animate={"opacity":1} from={"opacity":0} visible=true
@@ -285,7 +285,7 @@ newer data kept: 2
           Button#pl_clear action=plan_clear_ask{} animate={"opacity":1} from={"opacity":0} visible=false
             Text#pl_clear_t text="Clear week"
         Column#gr_col
-          Text#gr_h text="### 🛒 Still to get on Grocery Run"
+          Text#gr_h text="### Still to get on Grocery Run"
           Text#gr_text text="Bananas, Spinach, Sourdough, Milk, Pasta, Sparkling water, Coffee"
         Row#pl_cf align="center" animate={"opacity":1} from={"opacity":0} visible=false
           Text#pl_q text="Remove 0 meals from this week?"
@@ -298,7 +298,7 @@ newer data kept: 2
         Row#sh_new align="end"
           TextField#sh_f label="Need" value="" placeholder="Add an item" weight=1
           Button#sh_add variant="primary" action=add_shop{} @accessibility={"label":"Add to shopping"}
-            Icon#sh_add_i name="add"
+            Icon#sh_add_i name="plus"
         Progress#sh_p value=1 max=8 label="1 of 8 in the basket"
         List#sh_list item={"view":"sr_row"} tap=false
           rows /view/shop ×8
@@ -340,15 +340,15 @@ newer data kept: 2
       Column#t_log
         Row#lg_nav align="center"
           Button#lg_prev variant="borderless" action=lo_prev{} @accessibility={"label":"Previous day"}
-            Icon#lg_prev_i name="chevronLeft"
+            Icon#lg_prev_i name="chevron-left"
           Text#lg_l text="Today" align="center" weight=1
           Button#lg_next variant="borderless" action=lo_next{} @accessibility={"label":"Next day"}
-            Icon#lg_next_i name="chevronRight"
+            Icon#lg_next_i name="chevron-right"
         Button#lg_today action=lo_today{} variant="borderless" animate={"opacity":1} from={"opacity":0} visible=false
           Text#lg_today_t text="Back to today"
         Card#lg_sum
           Row#lg_r align="start"
-            Ring#lg_ring value=0 max=2000 size=96 color="#2e9e6b" label="of daily goal"
+            Ring#lg_ring value=0 max=2000 size=96 color="good" label="of daily goal"
             Column#lg_m weight=1
               Text#lg_t text="**0** of 2000 kcal"
               Text#lg_lf text="2000 kcal left" variant="caption"
@@ -389,7 +389,7 @@ newer data kept: 2
     List#ph
       rows /view/photoRows ×0
     Row#hd align="center"
-      Avatar#hd_av name=∅ icon=∅ size=56 color="#c8451f"
+      Avatar#hd_av name=∅ icon=∅ size=56 color="danger"
       Column#hd_i weight=1
         Text#hd_n text="# "
         Text#hd_m text=" ·  min · cooked  times" variant="caption"
@@ -420,10 +420,10 @@ newer data kept: 2
       Column#sv_c
         Row#sv justify="start" align="center"
           Button#sv_m variant="borderless" action=serves_less{} @accessibility={"label":"Fewer servings"}
-            Icon#sv_m_i name="remove"
+            Icon#sv_m_i name="minus"
           Text#sv_n text="**2** servings" align="center"
           Button#sv_p variant="borderless" action=serves_more{} @accessibility={"label":"More servings"}
-            Icon#sv_p_i name="add"
+            Icon#sv_p_i name="plus"
           Button#sv_r action=serves_reset{} variant="borderless" animate={"opacity":1} from={"opacity":0} visible=true
             Text#sv_r_t text="Reset"
         ChoicePicker#un displayStyle="chips" value=[""] options=[{"label":"My units","value":""},{"label":"Metric","va…#adb230a882 variant="mutuallyExclusive"
@@ -600,10 +600,10 @@ newer data kept: 2
     ChoicePicker#p_slot displayStyle="chips" value=["Dinner"] options=[{"label":"Breakfast","value":"Breakfast"},{"label":"L…#a8d18b8500 variant="mutuallyExclusive" label="Meal"
     Row#p_srv justify="start" align="center"
       Button#p_m variant="borderless" action=psrv_less{} @accessibility={"label":"Fewer servings"}
-        Icon#p_m_i name="remove"
+        Icon#p_m_i name="minus"
       Text#p_n text="**1** servings" align="center"
       Button#p_p variant="borderless" action=psrv_more{} @accessibility={"label":"More servings"}
-        Icon#p_p_i name="add"
+        Icon#p_p_i name="plus"
     List#pc_l item={"view":"pc_c"}
       rows /view/planned ×0
     TextField#p_q label="Search recipes" value="" placeholder="name, ingredient or tag"
@@ -1319,7 +1319,7 @@ wk_prev button={}
 {"@call":"if","args":{"condition":{"@path"…#e9c2a38523 → [{"carbs":3,"cooked":12,"emoji":"🍳","fat":24,"…#f617184244
 {"@call":"if","args":{"condition":{"@path"…#f12bbe9042 → "Next step"
 {"@call":"if","args":{"condition":{"@path"…#011eae8ce3 → "2000 kcal left"
-{"@call":"if","args":{"condition":{"@path"…#3881b4fbbc → "starOff"
+{"@call":"if","args":{"condition":{"@path"…#2bfb6e2874 → "star-off-outline"
 {"@call":"isEmpty","args":{"value":{"@path…#fbc3d52915 → true
 {"@call":"isEmpty","args":{"value":{"@path…#5e1d024eb9 → true
 {"@call":"isEmpty","args":{"value":{"@path…#73af83430f → true

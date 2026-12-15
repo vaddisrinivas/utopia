@@ -1,0 +1,48 @@
+{
+ "kind": "widget",
+ "about": "Minutes focused per session.",
+ "widget": {
+  "id": "focus-sessions",
+  "title": "Focus sessions",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "deep-focus",
+    "paths": [
+     "/sessions"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "p"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Focus sessions",
+    "variant": "caption"
+   },
+   {
+    "id": "p",
+    "component": "Plot",
+    "variant": "bar",
+    "data": {
+     "@path": "/deep-focus/sessions"
+    },
+    "labelKey": "date",
+    "valueKey": "mins"
+   }
+  ]
+ }
+}

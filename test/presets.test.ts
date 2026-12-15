@@ -3,9 +3,9 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { check, initialData, parsePackage, type UtopiaPackage } from "../src/utopia/package";
-import { apply, canonical, diff, expand, presetOf, withPresets } from "../src/utopia/presets";
-import { rev } from "../src/utopia/sign";
+import { check, initialData, parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { apply, canonical, diff, expand, presetOf, withPresets } from "../packages/runtime/presets";
+import { rev } from "../packages/sync/sign";
 import { fullFiles, presetFiles } from "../scripts/lib/catalog";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
@@ -13,9 +13,9 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 Object.defineProperty(globalThis, "location", { configurable: true, value: { origin: "https://u.test" } });
-const { incoming, library } = await import("../src/utopia/device");
+const { incoming, library } = await import("../packages/device/device");
 
-const sha = (p: unknown) => createHash("sha256").update(JSON.stringify(p)).digest("hex");
+const sha = (p: unknown) => createHash("sha256").update(JSON.stringify({ ...(p as object), $schema: undefined })) /* the stamp is no part of the app */.digest("hex");
 const originals: Record<string, string> = JSON.parse(readFileSync("test/fixtures/preset-originals.json", "utf8"));
 const full = fullFiles(), presets = presetFiles();
 const expanded = withPresets(full.map((f) => f.pkg), presets.map((p) => p.preset));

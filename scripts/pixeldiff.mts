@@ -3,7 +3,7 @@
 import { createRequire } from "node:module";
 
 type Img = { width: number; height: number; data: Buffer };
-const { PNG } = createRequire(import.meta.url)("pngjs") as { PNG: { new (o: { width: number; height: number }): Img; sync: { read(b: Buffer): Img; write(i: Img, o?: { deflateLevel?: number }): Buffer } } };
+const { PNG } = createRequire(`${process.cwd()}/`)("pngjs") as { PNG: { new (o: { width: number; height: number }): Img; sync: { read(b: Buffer): Img; write(i: Img, o?: { deflateLevel?: number }): Buffer } } };
 
 export const decode = (b: Buffer) => PNG.sync.read(b);
 export const encode = (i: Img) => PNG.sync.write(i, { deflateLevel: 9 });

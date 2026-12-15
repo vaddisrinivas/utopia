@@ -19,11 +19,11 @@ newer data kept: 2
   Column#root
     Gradient#hero colors=["#f59e0b","#ef4444"]
       Row#hero_row align="center"
-        Ring#ring value=2 max=7 label="done" size=96 color="#ffffff"
+        Ring#ring value=2 max=7 label="done" size=96
         Column#hero_txt weight=1
           Text#h1 text="## Chore Quest"
           Text#h2 text="🏆 **Mia** leads · 25 pts"
-          Badge#h3 text="70 pts this week" tone="good" icon="mdi:star"
+          Badge#h3 text="70 pts this week" tone="good" icon="star"
     List#me direction="horizontal"
       rows /members ×4
         Button#me_b action=pickMe{"name":"Mia"} variant="borderless" @accessibility={"label":"Pick person"}
@@ -72,8 +72,8 @@ newer data kept: 2
         Row#lb_r align="center"
           Avatar#lb_av name="Mia" size=40
           Text#lb_n text="**Mia**" weight=1
-          Badge#lb_p text="25 pts" tone="accent" icon="mdi:trophy-outline"
-        … 3 more rows #8f38b80cc6
+          Badge#lb_p text="25 pts" tone="accent" icon="trophy-outline"
+        … 3 more rows #1c4635fce4
     Plot#chart variant="bar" title="Points per day" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d labelKey="label" valueKey="value"
     Heatmap#heat title="Chore days" data=[{"date":"2026-12-01","id":"l0","pts":5,"title":"Feed …#97d626a7bf dateKey="date" weeks=8
 

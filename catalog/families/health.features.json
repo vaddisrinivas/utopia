@@ -1,0 +1,688 @@
+{
+  "family": "health",
+  "label": "Health, habits and fitness",
+  "scope": "Habits, workouts, running, sleep, mood, medication, symptoms, cycle, vitals, nutrition and mindfulness.",
+  "studied": [
+    "fitness",
+    "gym-lift-log",
+    "hiit-circuits"
+  ],
+  "rivals": [
+    {
+      "name": "Streaks",
+      "note": "12 habits, streak rings, Health link"
+    },
+    {
+      "name": "Habitica",
+      "note": "habits as a game, party quests"
+    },
+    {
+      "name": "Loop Habit Tracker",
+      "note": "open source, scores, charts"
+    },
+    {
+      "name": "Habitify",
+      "note": "habits, mood, Health, widgets"
+    },
+    {
+      "name": "Apple Health",
+      "note": "single store for all health data"
+    },
+    {
+      "name": "Strava",
+      "note": "runs, rides, routes, segments, social"
+    },
+    {
+      "name": "Strong",
+      "note": "sets, reps, PRs, plates, rest timer"
+    },
+    {
+      "name": "Fitbod",
+      "note": "adaptive plans from history"
+    },
+    {
+      "name": "MyFitnessPal",
+      "note": "food diary and calories"
+    },
+    {
+      "name": "Sleep Cycle",
+      "note": "sleep stages, smart alarm"
+    },
+    {
+      "name": "Medisafe",
+      "note": "medication reminders, interactions"
+    },
+    {
+      "name": "Clue",
+      "note": "cycle and symptom prediction"
+    },
+    {
+      "name": "Headspace",
+      "note": "guided meditation"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Today's habits with a tick, count or timer",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:CheckBox",
+        "function:today"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Week and month grid of habits",
+      "status": "have",
+      "uses": [
+        "component:Heatmap",
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Streaks and best streak",
+      "status": "config",
+      "uses": [
+        "function:daysBetween",
+        "function:count",
+        "component:Ring"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Workout log by day, with sets, reps and weight",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Body and lift charts over time",
+      "status": "have",
+      "uses": [
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Run route on a map",
+      "status": "gap",
+      "uses": [
+        "component:Map"
+      ],
+      "gap": "map-layers"
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Sleep chart with bedtime and wake time",
+      "status": "have",
+      "uses": [
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Medication schedule for the day",
+      "status": "config",
+      "uses": [
+        "function:occurrences",
+        "component:List"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "fields",
+      "name": "Habit target: times per day, per week, a quantity",
+      "status": "config",
+      "uses": [
+        "component:Slider",
+        "function:sum"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Skip, pause and vacation days that keep the streak",
+      "status": "config",
+      "uses": [
+        "function:skipOne",
+        "component:CheckBox"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Exercise library with muscles and tags",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Sets, reps, weight, RPE and personal records",
+      "status": "have",
+      "uses": [
+        "component:TextField",
+        "function:max",
+        "function:avg"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "One-rep-max, volume and plate maths",
+      "status": "config",
+      "uses": [
+        "function:mul",
+        "function:round",
+        "function:unitConvert"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Units: kg and lb, km and mi, kcal",
+      "status": "have",
+      "uses": [
+        "function:unitConvert",
+        "function:unitFormat"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Mood, energy, pain and symptom scales",
+      "status": "config",
+      "uses": [
+        "component:Slider",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Dose, unit, with food, pills left",
+      "status": "config",
+      "uses": [
+        "function:count",
+        "function:sub"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Calories, protein, carbs, fat and water diary",
+      "status": "config",
+      "uses": [
+        "function:sum",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "fields",
+      "name": "Food from a scanned barcode",
+      "status": "config",
+      "uses": [
+        "native:scan",
+        "native:fetch",
+        "doc:docs/guide/barcodes.md"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "fields",
+      "name": "Food search in an offline nutrition dataset",
+      "status": "gap",
+      "uses": [
+        "native:mediaSearch"
+      ],
+      "gap": "data-packs"
+    },
+    {
+      "n": 20,
+      "area": "fields",
+      "name": "Drug interaction check",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "step:ask"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "fields",
+      "name": "Cycle length, period and fertile-window prediction",
+      "status": "config",
+      "uses": [
+        "function:dateAdd",
+        "function:avg",
+        "function:dateDiff"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "recurrence",
+      "name": "Repeat by day, week, month or a custom rule, with skip-one",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:skipOne",
+        "function:makeRule",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "recurrence",
+      "name": "Different days of the week for a routine",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:weekday",
+        "function:makeRule"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "reminders",
+      "name": "Reminders that repeat, replace and cancel",
+      "status": "have",
+      "uses": [
+        "function:notifyRepeat",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "reminders",
+      "name": "Alarm that rings until acknowledged",
+      "status": "gap",
+      "uses": [
+        "native:notify"
+      ],
+      "gap": "persistent-alarm"
+    },
+    {
+      "n": 26,
+      "area": "reminders",
+      "name": "Reminder only if not done yet today",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "trigger:time",
+        "doc:docs/guide/workflows.md"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "reminders",
+      "name": "Remind me when I arrive or leave a place",
+      "status": "have",
+      "uses": [
+        "trigger:place",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "capture",
+      "name": "Rest timer, interval timer and phase timer that keep running",
+      "status": "config",
+      "uses": [
+        "component:Countdown",
+        "native:awake",
+        "native:speak",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "devices",
+      "name": "Timer on the lock screen while running",
+      "status": "gap",
+      "uses": [
+        "component:Countdown"
+      ],
+      "gap": "live-activity"
+    },
+    {
+      "n": 31,
+      "area": "capture",
+      "name": "Haptic and spoken cues",
+      "status": "have",
+      "uses": [
+        "native:haptic",
+        "native:speak"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "capture",
+      "name": "Steps, distance, sleep, heart rate, weight and workouts from Health",
+      "status": "have",
+      "uses": [
+        "native:health",
+        "native:steps",
+        "permission:health",
+        "doc:docs/guide/health.md"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "capture",
+      "name": "HRV, blood pressure, glucose, water, mindful minutes; write workouts back",
+      "status": "gap",
+      "uses": [
+        "native:health"
+      ],
+      "gap": "health-more"
+    },
+    {
+      "n": 36,
+      "area": "capture",
+      "name": "Heart rate from a Bluetooth strap or band",
+      "status": "have",
+      "uses": [
+        "native:bleScan",
+        "native:bleSubscribe",
+        "permission:bluetooth"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "capture",
+      "name": "Record a GPS route in the background",
+      "status": "gap",
+      "uses": [
+        "native:location"
+      ],
+      "gap": "location-track"
+    },
+    {
+      "n": 38,
+      "area": "capture",
+      "name": "Workout on the watch with live heart rate",
+      "status": "gap",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ],
+      "gap": "watch-sensors"
+    },
+    {
+      "n": 39,
+      "area": "capture",
+      "name": "Guided audio: sleep sounds, breathing, meditation",
+      "status": "config",
+      "uses": [
+        "native:loop",
+        "native:play",
+        "component:AudioPlayer",
+        "component:Media"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "stats",
+      "name": "Weekly and monthly summaries",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "function:groupSum",
+        "function:avg"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "stats",
+      "name": "Heatmap of activity",
+      "status": "have",
+      "uses": [
+        "component:Heatmap"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "stats",
+      "name": "Training load and weekly volume by muscle",
+      "status": "config",
+      "uses": [
+        "function:groupSum",
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "stats",
+      "name": "Goals with a progress ring or bar",
+      "status": "have",
+      "uses": [
+        "component:Ring",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "organize",
+      "name": "Programs and plans: weeks of workouts or a race plan",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "function:addDays",
+        "step:append"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "sharing",
+      "name": "Friends, challenges and leaderboards in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "function:sort",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "sharing",
+      "name": "Party quests and rewards (game layer)",
+      "status": "config",
+      "uses": [
+        "component:Confetti",
+        "component:Ring",
+        "native:haptic"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "io",
+      "name": "Export a doctor's report as PDF",
+      "status": "have",
+      "uses": [
+        "native:pdf",
+        "native:print"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "io",
+      "name": "Import a GPX, FIT or TCX workout",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/importers.md",
+        "native:pickFile",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "io",
+      "name": "CSV import and export",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "op:library.export",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "glance",
+      "name": "Siri, Shortcuts, launcher shortcuts and action links",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/voice.md",
+        "doc:docs/guide/action-links.md"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "ai",
+      "name": "Plan a workout or read trends",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "privacy",
+      "name": "Lock with Face ID, fingerprint or a code",
+      "status": "have",
+      "uses": [
+        "native:unlock",
+        "op:lock.lockTo"
+      ]
+    },
+    {
+      "n": 60,
+      "area": "privacy",
+      "name": "Health data never leaves the device unless you share it",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/privacy.md"
+      ]
+    }
+  ]
+}

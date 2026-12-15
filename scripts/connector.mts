@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { load } from "js-yaml";
-import { connectorProblems, type Connector, type Op } from "../src/utopia/connector";
+import { connectorProblems, type Connector, type Op } from "../packages/runtime/connector";
 
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 

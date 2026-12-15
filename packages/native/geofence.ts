@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { log } from "../../src/utopia/log";
+import { log } from "../device/log";
 import type { Flow } from "../runner/flows";
 
 /**
@@ -89,7 +89,7 @@ if (n) {
   n.TM.defineTask(GEOFENCE_TASK, async ({ data, error }) => {
     if (error || !data?.region?.identifier) return;
     try {
-      const { openStorage } = await import("../../src/utopia/storage");
+      const { openStorage } = await import("../sync/storage");
       await openStorage();
       enqueue({ id: data.region.identifier, type: data.eventType === n.Loc.GeofencingEventType.Enter ? "arrive" : "leave", at: Date.now() });
       const { checkWhens } = await import("../runner/flows");

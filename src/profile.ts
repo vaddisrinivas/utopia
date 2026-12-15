@@ -1,14 +1,14 @@
 // The build profile: one JSON file in profiles/ that says what a custom build is (docs/guide/custom-builds.md). This file is the whole
 // contract: the schema (profiles/profile.schema.json is made from it), the feature registry, and how a profile turns into what a build
-// needs (a brand.json overlay, config plugins to drop, libraries to leave out, and the manifest the app enforces, src/utopia/build.ts).
+// needs (a brand.json overlay, config plugins to drop, libraries to leave out, and the manifest the app enforces, packages/runtime/build.ts).
 // A profile can only take things away or add declared options: nothing here can switch off signing, encryption or the permission gate.
 // Run by tsx (scripts/custom.mts) and tests; app.config.ts and metro.config.js only read the environment the CLI sets.
 import { z } from "zod";
 import { brandErrors, type Brand } from "./brandErrors";
-import { ROUTES } from "./utopia/routes";
-import { CAP_BUILD } from "./capabilities";
+import { ROUTES } from "../packages/sync/routes";
+import { CAP_BUILD } from "../packages/capabilities";
 import { PERMISSIONS } from "../packages/spec/src/format";
-import type { Manifest } from "./utopia/build";
+import type { Manifest } from "../packages/runtime/build";
 
 export const PLATFORMS = ["android-apk", "android-aab", "mac-dmg", "ios", "web"] as const;
 /** The AI providers a build can include: a key's prefix picks one (ai.ts), `device` is the browser's own model, `custom` any server address. */
@@ -26,7 +26,7 @@ export const NATIVES: Record<string, { plugins: string[]; stub?: string[]; perm?
   calendar: { plugins: ["expo-calendar"], perm: "calendar" },
   camera: { plugins: ["expo-camera"], perm: "camera" },
   biometrics: { plugins: ["expo-local-authentication"], perm: "biometrics" },
-  ...CAP_BUILD, // a building block's own entry (src/capabilities/<name>/manifest.ts)
+  ...CAP_BUILD, // a building block's own entry (packages/capabilities/<name>/manifest.ts)
 };
 /** Sync transports and the libraries only they use. */
 const SYNC_STUB: Record<string, string[]> = { nostr: ["nostr-tools"] };
@@ -104,7 +104,7 @@ function brandOf(p: Profile, brand: Brand): Brand {
 /** The names a feature group lists, and which of them the profile leaves out (all of them when the group is absent: nothing is left out). */
 const left = (all: readonly string[], on?: string[]) => (on ? all.filter((x) => !on.includes(x)) : []);
 
-/** What a build needs from a profile. `manifest` is unsigned: scripts/custom.mts signs it and the app reads it (src/utopia/build.ts). */
+/** What a build needs from a profile. `manifest` is unsigned: scripts/custom.mts signs it and the app reads it (packages/runtime/build.ts). */
 export function planOf(p: Profile, brand: Brand) {
   const f = p.features ?? {}, offNatives = left(Object.keys(NATIVES), f.natives), offSync = left(ROUTES, f.sync), offAi = left(AI, f.ai);
   const drop = offNatives.flatMap((n) => NATIVES[n].plugins);

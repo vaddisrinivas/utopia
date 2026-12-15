@@ -1,6 +1,9 @@
 // The shell's side of "play together live" (docs/decisions/0032-play-together-live.md): it holds the host's room or the game's own place in another room, turns what happens
 // into events for the sealed game (`{ utopia: 1, live: { e, … } }`) and into the state the host bar shows. The game itself has no network: it only calls `Backend["live"]`.
-import { host as startHost, httpMail, join as joinRoom, liveLink, newLiveCode, parseLive, showCode, type Guest, type GuestEvent, type Host, type HostEvent, type Player, type Mail, type Rtc } from "../utopia/live";
+import { host as startHost, httpMail, join as joinRoom, type Guest, type GuestEvent, type Host, type HostEvent, type Player, type Mail, type Rtc } from "../../packages/blocks/live";
+import { make, newLiveCode, read, showCode } from "../../packages/sync/invite";
+import { keygen } from "../../packages/sync/sign";
+import { carrier } from "../../packages/sync/carrier";
 import type { Backend } from "./bridge";
 
 /** What the host bar shows: the code and link to share, who is asking, who is in, and the last thing that went wrong. */
@@ -18,6 +21,9 @@ export type LiveOptions = {
   mail?: (relay: string, code: string) => Mail;
 };
 
+/** A live room's code and relay from a link or a typed code (old or new), or null. */
+const live_ = (t: string) => { try { const i = read(t); return i.transport === LIVE ? { code: i.session, relay: i.relay ?? "" } : null; } catch { return null; } };
+const LIVE = "realtime" as const; // a live room declares the realtime need; carrier() says whether this device can carry it
 const NO_RELAY = "Playing together needs a relay: set up Sync in Settings first";
 const NO_RTC = "This device can't play live: it has no WebRTC";
 const ice = (stun?: string): RTCIceServer[] => (stun && /^stuns?:[\w.:[\]-]+$/.test(stun) ? [{ urls: stun }] : []);
@@ -29,7 +35,8 @@ export function liveFor(o: LiveOptions) {
   const stop = () => { h?.close(); g?.close(); h = g = base = undefined; note = ""; show(); };
   const live: NonNullable<Backend["live"]> = {
     async host({ layout, max }) {
-      if (!o.relay) throw new Error(NO_RELAY);
+      const c = carrier(LIVE, { relay: !!o.relay, rtc: !!(o.rtc ?? (globalThis as { RTCPeerConnection?: Rtc }).RTCPeerConnection) });
+      if (!c.carrier) throw new Error(o.relay ? NO_RTC : NO_RELAY);
       stop();
       const code = newLiveCode(), r = rtc();
       const room = await startHost({
@@ -44,12 +51,12 @@ export function liveFor(o: LiveOptions) {
         },
       });
       h = room;
-      base = { code: showCode(code), link: liveLink(o.relay, code) };
+      base = { code: showCode(code), link: make({ secret: keygen().secret, session: code, app: "live", role: "player", transport: LIVE, relay: o.relay, code, ttl: 6 * 36e5 }).text };
       show();
       return { ...base };
     },
     async join(text) {
-      const l = parseLive(text), relay = l?.relay || o.relay;
+      const l = live_(text), relay = l?.relay || o.relay;
       if (!l) throw new Error("That isn't a live game code");
       if (!relay) throw new Error(NO_RELAY);
       stop();

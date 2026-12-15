@@ -1,7 +1,7 @@
 import AVFoundation
 import ExpoModulesCore
 
-/// The iPhone's own modes for Utopia's modes and workflows (src/utopia/osModes.ts; docs/guide/modes.md). A Focus with Utopia's filter
+/// The iPhone's own modes for Utopia's modes and workflows (packages/device/osModes.ts; docs/guide/modes.md). A Focus with Utopia's filter
 /// (plugins/modes/UtopiaFocus.swift) leaves the mode it picked in the App Group, read here; Bluetooth is what audio plays through
 /// (headphones, the car), the only connected devices iOS tells an app about. "change" fires on either while Utopia runs.
 public class UtopiaModesModule: Module {

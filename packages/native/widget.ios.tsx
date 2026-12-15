@@ -4,9 +4,11 @@ import { Button, HStack, Image, Link, ProgressView, Spacer, Text, VStack } from 
 import { aspectRatio, buttonStyle, containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, resizable, tint, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import { AppState } from "react-native";
-import { library } from "../../src/utopia/device";
+import { library } from "../device/device";
 import { withPictures } from "./widgetPics";
-import { onHome, widgetSnapshot, type WidgetSnapshot } from "../../src/utopia/home";
+import { widgetsSnapshot, type WidgetsSnapshot } from "../device/widgetNodes";
+import { page } from "../device/page";
+import { onHome, widgetSnapshot, type WidgetSnapshot } from "../device/home";
 import { palettes } from "../../src/renderer/theme";
 import { link } from "../../src/brand";
 import { NAME, startActions, type ActionProps, type Tap } from "../../src/shell/actionWidget";
@@ -73,6 +75,35 @@ const Actions = (p: ActProps, env: WidgetEnvironment) => {
 const actions = createWidget<ActProps>(NAME, Actions, { items: [], tapped: [], said: "", look, home: link() });
 const tapsOnIos = async (): Promise<Tap[]> => ((await actions.getTimeline()).at(-1)?.props.tapped ?? []);
 
+
+// The "Utopia" widget (ADR 0060): draws the page's widgets as nodes (text, stat, ring, list, chart) in every size, lock screen included. Which one a placed widget shows:
+// expo-widgets has no App Intents configuration, so the closest is the order on Home (the first widget fills a small one, more fill larger ones); the person reorders them in Home.
+type UProps = WidgetsSnapshot & { look: typeof look; home: string };
+const Utopia = (p: UProps, env: WidgetEnvironment) => {
+  "widget";
+  const c = p.look[env.colorScheme === "dark" ? "dark" : "light"], fam = env.widgetFamily as string, bg = containerBackground(c.bg, "widget");
+  const fill = frame({ maxWidth: 1000, maxHeight: 1000, alignment: "topLeading" });
+  const lock = fam.startsWith("accessory"), n = lock || fam === "systemSmall" ? 1 : fam === "systemMedium" ? 2 : fam === "systemLarge" ? 3 : 4, ws = (p.widgets ?? []).slice(0, n);
+  if (!ws.length) return <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted), bg, widgetURL(p.home)]}>Add widgets to Home in Utopia.</Text>;
+  const draw = (w: UProps["widgets"][number], rows: number) => (
+    <VStack key={w.key} alignment="leading" spacing={3} modifiers={[fill, widgetURL(w.url)]}>
+      <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(c.muted), lineLimit(1)]}>{w.title}</Text>
+      {w.nodes.slice(0, rows).map((x, i) => x.t === "stat" ? (
+        <VStack key={i} alignment="leading" spacing={1}><Text modifiers={[font({ size: lock ? 16 : 24, weight: "bold", design: "rounded" }), foregroundStyle(c.text), lineLimit(1), minimumScaleFactor(0.5)]}>{x.value}</Text><Text modifiers={[font({ size: 11 }), foregroundStyle(c.muted), lineLimit(1)]}>{x.label}</Text></VStack>
+      ) : x.t === "ring" ? <ProgressView key={i} value={x.pct} /> : x.t === "list" ? (
+        <VStack key={i} alignment="leading" spacing={2}>{x.items.slice(0, lock ? 2 : 4).map((it, j) => <Text key={j} modifiers={[font({ size: 13 }), foregroundStyle(c.text), lineLimit(1)]}>{`• ${it}`}</Text>)}</VStack>
+      ) : x.t === "chart" ? <Text key={i} modifiers={[font({ size: 11 }), foregroundStyle(c.muted), lineLimit(1)]}>{x.points.join(" · ")}</Text>
+        : <Text key={i} modifiers={[font({ size: 13 }), foregroundStyle(c.text), lineLimit(2)]}>{x.text}</Text>)}
+      <Spacer />
+    </VStack>
+  );
+  const rows = lock ? 2 : fam === "systemSmall" ? 3 : 5;
+  return <VStack spacing={10} modifiers={[fill, bg]}>{ws.length > 1 && !lock ? <HStack spacing={10} alignment="top">{ws.slice(0, 2).map((w) => draw(w, rows))}</HStack> : draw(ws[0], rows)}{ws.length > 2 && !lock ? <HStack spacing={10} alignment="top">{ws.slice(2, 4).map((w) => draw(w, rows))}</HStack> : null}</VStack>;
+};
+const utopia = createWidget<UProps>("Utopia", Utopia, { v: 1, at: 0, widgets: [], look, home: link() });
+let lastW = "";
+const pushWidgets = () => { const s = widgetsSnapshot(), key = JSON.stringify(s.widgets); if (key !== lastW) { lastW = key; void utopia.updateSnapshot({ ...s, look, home: link() }); } };
+
 let last = "", timer: ReturnType<typeof setTimeout> | undefined;
 /** Writes the pinned apps' numbers when they changed (WidgetKit limits reloads, so the same numbers aren't sent twice). */
 const push = () => {
@@ -84,11 +115,12 @@ const push = () => {
 
 /** Keeps the widget current: on start, after saves (debounced; a pinned app may read another's data), a pin or unpin, and on leaving Utopia (formulas read today()). */
 export function startWidget() {
-  const soon = () => (clearTimeout(timer), (timer = setTimeout(push, 1500)));
+  const soon = () => (clearTimeout(timer), (timer = setTimeout(() => (push(), pushWidgets()), 1500)));
   const offSave = library.onSave(() => void (library.pinned().length && soon()));
   const offHome = onHome(soon);
   const away = AppState.addEventListener("change", (s) => void (s === "background" && push()));
-  push();
+  push(); pushWidgets();
+  const offPage = page.on(() => setTimeout(pushWidgets, 1500));
   const offActions = startActions((a) => actions.updateSnapshot({ ...a, look, home: link() }), tapsOnIos);
-  return () => (offSave(), offHome(), away.remove(), offActions(), clearTimeout(timer));
+  return () => (offPage(), offSave(), offHome(), away.remove(), offActions(), clearTimeout(timer));
 }

@@ -18,7 +18,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /**
- * The phone's own modes for Utopia's modes and workflows (src/utopia/osModes.ts; docs/guide/modes.md): Do Not Disturb's interruption
+ * The phone's own modes for Utopia's modes and workflows (packages/device/osModes.ts; docs/guide/modes.md): Do Not Disturb's interruption
  * filter (any app may read it; Samsung's Modes and Android's Modes that silence the phone show here, though not by name) and the
  * connected Bluetooth devices' names. "change" fires while Utopia runs: the system sends these broadcasts only to receivers registered
  * at runtime, so a closed Utopia catches up in its background run.

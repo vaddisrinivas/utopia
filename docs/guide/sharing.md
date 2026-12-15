@@ -128,3 +128,18 @@ To review or turn off a link later, open **Settings → Data → Your data & wor
 - Names in a share are what each person typed. Check the device code to know who it really is.
 - Open shared apps pull changes every 20 seconds, not instantly.
 - Boards: dragging needs a hold first; the board doesn't scroll by itself while you drag, so drop, scroll, and drag again for far columns.
+
+## Passes for guests, sessions and devices
+
+A pass is a short-lived, signed permission that one of your devices hands to a guest, a live session, a job or another device: "this holder may run these actions, in this app or session, until this time". It lasts a day unless you choose otherwise and never more than seven days. A holder can pass a smaller piece of it on, never a bigger one. Withdraw a pass on one device and every device refuses it, and anything made from it, after the next sync.
+
+What a pass does:
+
+- Lets Utopia refuse, in plain words, a call that is expired, withdrawn, changed, meant for someone else, outside its app or session, or not signed by one of your devices. Each refusal shows in the permission log.
+
+What it does not do:
+
+- It is a key, not a lock on data: anyone who gets the text of a pass can use it as its named holder until it ends or you withdraw it. Send it only over a channel you trust.
+- It does not undo what a call already did, and it does not replace asking you before an action that takes something away.
+- It is only as safe as the device key that signed it. A lost device is handled by removing it from Your devices.
+- A call that carries no pass is judged by the same rules as before; per-app permissions are unchanged.

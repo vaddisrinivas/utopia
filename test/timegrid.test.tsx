@@ -4,9 +4,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID } from "../src/utopia/package";
+import { CATALOG_ID } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 afterEach(cleanup);
 const EVENTS = [

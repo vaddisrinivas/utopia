@@ -1,8 +1,8 @@
 // Explain a number: the rows behind a total, what was left out, what a missing value counted as, where it comes from, a what-if that saves nothing, rows that look off.
 import { expect, it } from "vitest";
-import { explainValue, oddRows, sourceLines, sources, whatIf } from "../src/utopia/explain";
-import type { UtopiaPackage } from "../src/utopia/package";
-import { AppRuntime } from "../src/utopia/runtime";
+import { explainValue, oddRows, sourceLines, sources, whatIf } from "../packages/runtime/explain";
+import type { UtopiaPackage } from "../packages/runtime/package";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 const items = [
   { id: "a", title: "Rent", amount: 900, kind: "fixed" },

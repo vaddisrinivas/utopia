@@ -1,0 +1,2 @@
+{ "specversion": "1.0", "id": "e-1", "source": "device/ab12cd34", "type": "utopia.job.run", "time": "2026-12-14T10:00:00Z", "subject": "export-photos", "datacontenttype": "application/json",
+  "to": "ef56ab78", "idempotencykey": "export-photos-2026-12-14", "attempt": 1, "maxattempts": 5, "sealed": "u1Zm9v..." }

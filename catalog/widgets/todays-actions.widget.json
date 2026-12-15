@@ -1,0 +1,53 @@
+{
+ "kind": "widget",
+ "about": "Your action items.",
+ "widget": {
+  "id": "todays-actions",
+  "title": "Open actions",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "action-items",
+    "paths": [
+     "/actions"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "l"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Open actions",
+    "variant": "caption"
+   },
+   {
+    "id": "l",
+    "component": "List",
+    "children": {
+     "componentId": "r",
+     "path": "/action-items/actions"
+    }
+   },
+   {
+    "id": "r",
+    "component": "Text",
+    "text": {
+     "@path": "action"
+    }
+   }
+  ]
+ }
+}

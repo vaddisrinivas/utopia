@@ -3,8 +3,8 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as crdt from "../src/utopia/crdt";
-import { NATIVE, parsePackage, type UtopiaPackage } from "../src/utopia/package";
+import * as crdt from "../packages/sync/crdt";
+import { NATIVE, parsePackage, type UtopiaPackage } from "../packages/runtime/package";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
@@ -13,7 +13,7 @@ vi.doMock("../packages/native/secrets", () => ({ secret: (n: string) => secrets.
 vi.doMock("../packages/native/store", () => ({ openFolder: async () => null }));
 const ls = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
-const { library } = await import("../src/utopia/device");
+const { library } = await import("../packages/device/device");
 
 // ---- an aged store: devices that edit, delete, sync and compact over years --------------------------------------------------------------------------
 type S = Record<string, any>;
@@ -115,7 +115,7 @@ const app = (id: string): UtopiaPackage => { const p = parsePackage(JSON.parse(r
 beforeEach(() => { ls.clear(); secrets.clear(); });
 
 describe("a sync round in flight", () => {
-  it("does not take an app installed meanwhile away (it was dropped when the round applied what it had pulled: found by scripts/os-check.mts)", async () => {
+  it("does not take an app installed meanwhile away (it was dropped when the round applied what it had pulled: found by test/e2e/os.spec.ts)", async () => {
     library.setSync({ relay: "http://relay.test", code: "race-test-code-0001" });
     library.install(app("habits-one"), "");
     let release!: () => void, started!: () => void;
@@ -136,7 +136,7 @@ describe("a sync round in flight", () => {
 // ---- permissions over time: granted, revoked, re-granted ---------------------------------------------------------------------------------------------
 const camera = Object.keys(NATIVE).find((k) => NATIVE[k] === "camera")!;
 describe("permissions over time", async () => {
-  const { perms, checkNative } = await import("../src/utopia/perms");
+  const { perms, checkNative } = await import("../packages/runtime/perms");
   const asks = (id: string, permissions: string[]) => { const p = app(id); p.utopia.permissions = ["share", ...permissions] as never; return p; /* habits shares: an app must declare what it uses */ };
 
   it("granted, switched off, switched on again: each state is clear and the data never moves", () => {
@@ -236,7 +236,7 @@ describe("partly loaded data", () => {
   });
 
   it("a truncated or damaged sync blob is refused with an error, at every cut, and the CRDT store is untouched", async () => {
-    const { seal, open } = await import("../src/utopia/sync");
+    const { seal, open } = await import("../packages/sync/sync");
     const key = new Uint8Array(32).fill(7), blob = seal(key, JSON.parse(JSON.stringify(crdt.wire(crdt.seed(BASE), T0))), "id", 1);
     const cuts = [0, 1, 5, 20, Math.floor(blob.length / 2), blob.length - 1];
     for (const n of cuts) expect(() => open(key, blob.slice(0, n), "id", 1)).toThrow();

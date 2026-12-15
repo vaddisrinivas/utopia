@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { catalogApps, compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { lint, type UtopiaPackage } from "../packages/runtime/package";
 
 // An app's look is the platform theme plus an optional accent (a lint warning: the renderer ignores these keys, so an older app that has them still opens): components carry no type, spacing, corner or fill of their own.
 const app = (extra: object) => (() => {

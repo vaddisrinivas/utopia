@@ -1,7 +1,7 @@
-// Calendar math (src/utopia/calendar.ts): repeat rules, time zones, the time grid's columns, .ics, Google's shape and the sync merge.
+// Calendar math (packages/blocks/calendar.ts): repeat rules, time zones, the time grid's columns, .ics, Google's shape and the sync merge.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { describeRule, freeSlots, fromGoogle, instant, layoutDay, makeRule, mergeSync, moveOne, notifyRepeat, occurrences, readIcs, ruleDates, parseRule, skipOne, toGoogle, wall, writeIcs, addLink } from "../src/utopia/calendar";
-import { utopiaFunctions as U } from "../src/utopia/functions";
+import { describeRule, freeSlots, fromGoogle, instant, layoutDay, makeRule, mergeSync, moveOne, notifyRepeat, occurrences, readIcs, ruleDates, parseRule, skipOne, toGoogle, wall, writeIcs, addLink } from "../packages/blocks/calendar";
+import { utopiaFunctions as U } from "../packages/runtime/functions";
 
 const zone = process.env.TZ;
 beforeAll(() => { process.env.TZ = "America/New_York"; });
@@ -160,7 +160,7 @@ describe("Google Calendar and the sync merge", () => {
 
 describe("a connector op with a text body (CalDAV)", () => {
   it("sends .ics as it is, with its own content type", async () => {
-    const { callConnector, connectorProblems } = await import("../src/utopia/connector");
+    const { callConnector, connectorProblems } = await import("../packages/runtime/connector");
     const dav = { id: "caldav", name: "CalDAV", base: "ask", auth: { type: "basic" as const }, ops: { put: { method: "PUT" as const, path: "/{file}", body: "{ics}", type: "text/calendar" } } };
     expect(connectorProblems(dav)).toEqual([]);
     expect(connectorProblems({ ...dav, ops: { put: { ...dav.ops.put, type: "calendar" } } })).toEqual(["connector caldav.put: type must be a content type like text/calendar"]);
@@ -175,19 +175,19 @@ describe("a connector op with a text body (CalDAV)", () => {
 
 describe("forms, guests and .ics imports", () => {
   it("turns a rule into the form and back, keeping one it can't show", async () => {
-    const { ruleForm } = await import("../src/utopia/calendar");
+    const { ruleForm } = await import("../packages/blocks/calendar");
     expect(ruleForm({ date: "2026-12-25", rule: "FREQ=MONTHLY;BYDAY=-1FR;COUNT=6" })).toMatchObject({ repeat: ["month"], nth: ["-1"], count: "6", raw: "" });
     expect(ruleForm({ date: "2026-12-07", rule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH" })).toMatchObject({ repeat: ["week"], every: 2, days: ["mon", "thu"], raw: "" });
     expect(ruleForm({ date: "2026-12-31", rule: "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1" }).raw).toBe("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1");
   });
   it("reads typed guests and keeps their answers", async () => {
-    const { guestList } = await import("../src/utopia/calendar");
+    const { guestList } = await import("../packages/blocks/calendar");
     expect(guestList("Sam <sam@example.com>, kim@example.com; nope", [{ email: "kim@example.com", status: "yes" }])).toEqual([
       { email: "sam@example.com", name: "Sam", status: "" }, { email: "kim@example.com", name: "", status: "yes" },
     ]);
   });
   it("takes in an invite, then a reply onto its guests, then its cancellation", async () => {
-    const { importIcs } = await import("../src/utopia/calendar");
+    const { importIcs } = await import("../packages/blocks/calendar");
     const mine = { id: "m", title: "Mine", date: "2026-12-12", time: "10:00", guests: [{ email: "sam@example.com", name: "Sam", status: "" }], uid: "mine@utopia" };
     const invite = writeIcs([{ id: "p", uid: "party@x", title: "Party", date: "2026-12-19", time: "19:00", mins: 180 }], { method: "REQUEST", organizer: "host@example.com" });
     let r = importIcs([mine], invite, "America/New_York");

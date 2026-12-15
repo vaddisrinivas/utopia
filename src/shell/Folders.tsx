@@ -7,11 +7,11 @@ import { Image } from "expo-image";
 import { glyph } from "../renderer/kit";
 import { theme } from "../renderer/theme";
 import { Icon, Row } from "../renderer/ui";
-import type { HomeFolder } from "../utopia/folder";
-import { library } from "../utopia/device";
-import { folderCover, folders, installed, opened, toggleOpen } from "../utopia/home";
-import type { UtopiaPackage } from "../utopia/package";
-import { toolGroup as hostGroup } from "../utopia/toolhost";
+import type { HomeFolder } from "../../packages/sync/folder";
+import { library } from "../../packages/device/device";
+import { folderCover, folders, installed, opened, toggleOpen } from "../../packages/device/home";
+import type { UtopiaPackage } from "../../packages/runtime/package";
+import { toolGroup as hostGroup } from "../../packages/ai/toolhost";
 
 import { w } from "./strings/localize";
 const { color: c, size: t, space: s } = theme;
@@ -45,7 +45,7 @@ export function railIds(): string[] {
 }
 
 /** A folder as one icon: your cover image when set, else its first four apps, small (an empty one shows a folder). */
-export function FolderIcon({ f, size = 56 }: { f: Shelf; size?: number }) {
+function FolderIcon({ f, size = 56 }: { f: Shelf; size?: number }) {
   const cover = folderCover(f.id);
   if (cover) return <Image source={{ uri: cover }} accessibilityIgnoresInvertColors style={{ width: size, height: size, borderRadius: size * 0.28 }} contentFit="cover" />;
   if (!f.list.length) return <Icon size={size}>{glyph("folder", size * 0.5, c.text)}</Icon>;

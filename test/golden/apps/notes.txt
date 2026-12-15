@@ -88,11 +88,11 @@ newer data kept: 2
             Button#vw_b action=view_use{"folder":"","q":"","tag":"Work"}
               Text#vw_b_t text="🔎 #Work"
             Button#vw_x @accessibility={"label":"Remove the saved view 🔎 #Work"} action=view_del{"id":"v1"} variant="borderless"
-              Glyph#vw_x_g name="mdi:close" size=16
+              Glyph#vw_x_g name="close" size=16
       Button#b_view action=view_save{} variant="borderless"
         Text#b_view_t text="＋ Save this view"
       CheckBox#f_arch label="🗄 Archived" value=false
-    Text#pin_h text="### 📌 Pinned"
+    Text#pin_h text="### Pinned"
     List#pinned empty="Pin a note and it waits for you here." item={"view":"r_row"} tap=false
       rows /view/pinned ×4
         Column#r_row
@@ -101,12 +101,12 @@ newer data kept: 2
               Text#r_title text="👋  **Welcome to Notes**"
               Text#r_prev markdown=false text="Notes is for everything you want to keep.\n\n## Try t…#f2b0607690 variant="caption"
           Row#r_foot align="center"
-            Glyph#r_dot @accessibility={"label":"Colour"} color="#8b5cf6" name="mdi:circle" size=12
+            Glyph#r_dot @accessibility={"label":"Colour"} color="#8b5cf6" name="circle" size=12
             Text#r_meta text="Dec 12 · Ideas" variant="caption"
             Text#r_meta_sp text="" weight=1
             Button#r_pin @accessibility={"label":"Pin or unpin Welcome to Notes"} action=pin_row{"id":"p0","pinned":true} variant="borderless"
-              Glyph#r_pin_g name="mdi:pin" size=18
-        … 3 more rows #da98446256
+              Glyph#r_pin_g name="pin" size=18
+        … 3 more rows #5f63388a3b
     Text#rest_h text="### All notes"
     List#rest empty="A blank page. Tap + Note, or jot something down above." scope="" item={"view":"r_row"} tap=false
       rows /view/rest ×9
@@ -116,12 +116,12 @@ newer data kept: 2
               Text#r_title text="📞  **Call the plumber**"
               Text#r_prev markdown=false text="Ask about Tuesday morning and a quote for the tap." variant="caption"
           Row#r_foot align="center"
-            Glyph#r_dot @accessibility={"label":"Colour"} color="#00000000" name="mdi:circle" size=12
+            Glyph#r_dot @accessibility={"label":"Colour"} color="#00000000" name="circle" size=12
             Text#r_meta text="Dec 12 · Quick · 📁 Quick" variant="caption"
             Text#r_meta_sp text="" weight=1
             Button#r_pin @accessibility={"label":"Pin or unpin Call the plumber"} action=pin_row{"id":"p11","pinned":false} variant="borderless"
-              Glyph#r_pin_g name="mdi:pin-outline" size=18
-        … 8 more rows #16d7676564
+              Glyph#r_pin_g name="pin-outline" size=18
+        … 8 more rows #4f457fecff
     Text#heat_h text="### Writing days"
     Heatmap#heat data=[{"archived":false,"at":"2026-12-12T08:00:00","body":"…#1065e42be6 dateKey="updated" title="Writing days" weeks=12
     Row#foot justify="spaceBetween"
@@ -134,10 +134,10 @@ newer data kept: 2
   Column#root
     Row#p_nav align="center"
       Button#p_back @accessibility={"label":"Back to notes"} action=back{} variant="borderless"
-        Glyph#p_back_g name="mdi:arrow-left" size=20
+        Glyph#p_back_g name="arrow-left" size=20
       Text#p_sp text="" weight=1
       Button#p_pin @accessibility={"label":"Pin or unpin this note"} action=pin{} variant="borderless"
-        Glyph#p_pin_g name="mdi:pin-outline" size=20
+        Glyph#p_pin_g name="pin-outline" size=20
       Button#p_edit action=edit{} variant="primary"
         Text#p_edit_t text="✏️ Edit"
     Text#p_title text="#  "
@@ -157,8 +157,8 @@ newer data kept: 2
                 Text#ck_tog_t text="⬜️"
               Text#ck_text text="Oat milk" weight=1
               Button#ck_del @accessibility={"label":"Remove Oat milk"} action=check_del{"id":"c1"} variant="borderless"
-                Glyph#ck_del_g name="mdi:close" size=16
-            … 6 more rows #3586e50b62
+                Glyph#ck_del_g name="close" size=16
+            … 6 more rows #85fc201a8e
         Row#ck_new align="end"
           TextField#ck_field label="New item" placeholder="e.g. Call the plumber" value="" weight=1
           Button#ck_add action=check_add{}
@@ -181,19 +181,19 @@ newer data kept: 2
             Text#b_rec_t text="🎙 Record"
     Card#p_links
       Column#bl_col
-        Text#bl_h text="### 🔗 Linked from"
+        Text#bl_h text="### Linked from"
         List#bl_list empty="No other note links here. Write [[this note's title]] in another note."
           rows /view/backlinks ×0
     Card#p_remind
       Column#rm_col
-        Text#rm_h text="### 🔔 Reminder"
+        Text#rm_h text="### Reminder"
         DateTimeInput#rm_when enableDate=true enableTime=true label="When" value=""
         Button#rm_btn action=remind{}
           Text#rm_btn_t text="Remind me"
         Text#rm_set text="" variant="caption"
     Card#p_ai
       Column#ai_col
-        Text#ai_h text="### ✨ Summary"
+        Text#ai_h text="### Summary"
         Text#ai_text text="Ask the AI for a three-line summary and a next step."
         Button#ai_btn action=summarize{}
           Text#ai_btn_t text="Summarize"
@@ -256,8 +256,8 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Button#t_back @accessibility={"label":"Back to notes"} action=back{} variant="borderless"
-        Glyph#t_back_g name="mdi:arrow-left" size=20
-      Text#t_title text="# 📋 Templates" weight=1
+        Glyph#t_back_g name="arrow-left" size=20
+      Text#t_title text="# Templates" weight=1
     Text#sub text="Start a note from a ready-made shape. Open any note a…#6c80e6073c variant="caption"
     List#list empty="No templates yet. Open a note and choose Save as template." item={"view":"tp_row"} tap=false
       rows /templates ×10
@@ -267,16 +267,16 @@ newer data kept: 2
             Text#tp_n text="**To-do**"
             Text#tp_d text="A checklist for the day" variant="caption"
           Button#tp_del @accessibility={"label":"Delete the To-do template"} action=tpl_del{"id":"tp1"} variant="borderless"
-            Glyph#tp_del_g name="mdi:delete-outline" size=18
-        … 9 more rows #6c449602f2
+            Glyph#tp_del_g name="delete-outline" size=18
+        … 9 more rows #544b8ccc65
       primary "Use" action=tpl{"body":"- [ ] \n- [ ] \n- [ ] ","day":"2026-0…#d645042a54
 
 ## screen tags
   Column#root
     Row#head align="center"
       Button#g_back @accessibility={"label":"Back to notes"} action=back{} variant="borderless"
-        Glyph#g_back_g name="mdi:arrow-left" size=20
-      Text#g_title text="# 🏷 Tags" weight=1
+        Glyph#g_back_g name="arrow-left" size=20
+      Text#g_title text="# Tags" weight=1
     Text#sub text="Tags you can put on a note. Removing one here keeps i…#e243b10dac variant="caption"
     Row#new_row align="end"
       TextField#g_new label="New tag" placeholder="e.g. Recipes" value="" weight=1
@@ -287,13 +287,13 @@ newer data kept: 2
         Row#g_row align="center"
           Text#g_n text="**Work**" weight=1
           Button#g_del @accessibility={"label":"Remove the tag Work"} action=tag_del{"id":"t1"} variant="borderless"
-            Glyph#g_del_g name="mdi:delete-outline" size=18
-        … 6 more rows #718da207fa
+            Glyph#g_del_g name="delete-outline" size=18
+        … 6 more rows #0af48a807e
 
 ## screen trash
   Column#root
     Row#head align="center"
-      Text#title text="# 🗑 Trash" weight=1
+      Text#title text="# Trash" weight=1
       Button#b_empty @accessibility={"label":"Delete everything in the Trash for good"} action=empty_trash{} variant="borderless"
         Text#b_empty_t text="Empty Trash"
     Text#sub text="Deleted notes wait here. Restore one, or delete it for good." variant="caption"
@@ -312,13 +312,13 @@ newer data kept: 2
             Text#tr_t text="✉️  **Draft: holiday card**"
             Text#tr_m text="Deleted Dec 11" variant="caption"
           Button#tr_del @accessibility={"label":"Delete Draft: holiday card for good"} action=purge{"id":"p14"} variant="borderless"
-            Glyph#tr_del_g name="mdi:delete-forever-outline" size=20
+            Glyph#tr_del_g name="delete-forever-outline" size=20
       primary "Restore" action=restore{"id":"p14"}
 
 ## screen books
   Column#root
     Row#head align="center"
-      Text#title text="# 📚 Books" weight=1
+      Text#title text="# Books" weight=1
       Button#b_find @accessibility={"label":"Find a book online"} action=find_go{}
         Text#b_find_t text="🔍 Find"
       Button#b_new @accessibility={"label":"Add a book"} action=book_new{} variant="primary"
@@ -336,7 +336,7 @@ newer data kept: 2
         Text#nav_trash_t text="Trash (1)"
     Card#rev
       Column#rv_col
-        Text#rv_h text="### ✨ Remember this"
+        Text#rv_h text="### Remember this"
         Text#rv_q text="Tap Shuffle for a highlight you saved. A little look …#3b0d5dcff6
         Button#rv_btn action=quote_shuffle{}
           Text#rv_btn_t text="🔀 Shuffle"
@@ -365,12 +365,12 @@ newer data kept: 2
             Text#qt_m text="Dune, p. 8 · Quote" variant="caption"
           Row#qt_btns
             Button#qt_fav @accessibility={"label":"Favourite the highlight from Dune"} action=quote_fav{"fav":true,"id":"s1"} variant="borderless"
-              Glyph#qt_fav_g name="mdi:star" size=20
+              Glyph#qt_fav_g name="star" size=20
             Button#qt_edit @accessibility={"label":"Edit the highlight from Dune"} action=quote_edit{"id":"s1"} variant="borderless"
-              Glyph#qt_edit_g name="mdi:pencil-outline" size=20
+              Glyph#qt_edit_g name="pencil-outline" size=20
             Button#qt_share @accessibility={"label":"Share the highlight from Dune"} action=quote_share{"book":"Dune","note":"Fear is the mind-killer…#bed2b1f3ed variant="borderless"
-              Glyph#qt_share_g name="mdi:share-variant-outline" size=20
-        … 3 more rows #32b52b8ef2
+              Glyph#qt_share_g name="share-variant-outline" size=20
+        … 3 more rows #582cc1b30e
     Card#recs
       Column#rc_col
         Text#rc_h text="### Next reads"
@@ -382,7 +382,7 @@ newer data kept: 2
   Column#root
     Row#v_nav align="center"
       Button#v_back @accessibility={"label":"Back to books"} action=back{} variant="borderless"
-        Glyph#v_back_g name="mdi:arrow-left" size=20
+        Glyph#v_back_g name="arrow-left" size=20
       Text#v_sp text="" weight=1
       Button#v_edit action=book_edit{} variant="primary"
         Text#v_edit_t text="✏️ Edit"
@@ -426,8 +426,8 @@ newer data kept: 2
         Row#vn align="center"
           Text#vn_t text="“Fear is the mind-killer. I want to remember this as …#362a0ee79f weight=1
           Button#vn_edit @accessibility={"label":"Edit the highlight on page 8"} action=quote_edit{"id":"s1"} variant="borderless"
-            Glyph#vn_edit_g name="mdi:pencil-outline" size=20
-        … 3 more rows #4185aa1948
+            Glyph#vn_edit_g name="pencil-outline" size=20
+        … 3 more rows #4ed86764b3
     Row#v_actions
       Button#v_share action=book_share{} variant="borderless"
         Text#v_share_t text="Share"
@@ -480,8 +480,8 @@ newer data kept: 2
   Column#root
     Row#head align="center"
       Button#f_back @accessibility={"label":"Back to books"} action=back{} variant="borderless"
-        Glyph#f_back_g name="mdi:arrow-left" size=20
-      Text#f_title text="## 🔍 Find a book" weight=1
+        Glyph#f_back_g name="arrow-left" size=20
+      Text#f_title text="## Find a book" weight=1
     Text#about text="Search Open Library's catalogue of millions of books.…#d963ff10b8 variant="caption"
     Row#q_row align="end"
       TextField#q label="Title or author" placeholder="e.g. Ursula Le Guin" value="" weight=1
@@ -938,12 +938,12 @@ view_use button={"folder":"","q":"","tag":"Work"}
 {"@call":"if","args":{"condition":{"@path"…#5cba43b264 → "Unlocked"
 {"@call":"if","args":{"condition":{"@path"…#c447ada884 → "🔒 Lock"
 {"@call":"if","args":{"condition":{"@path"…#4efce6fff5 → "Unpinned"
-{"@call":"if","args":{"condition":{"@path"…#2ed35649e0 → "mdi:pin-outline"
+{"@call":"if","args":{"condition":{"@path"…#3576fca131 → "pin-outline"
 {"@call":"if","args":{"condition":{"@path"…#07a2fd6e6c → 7
 {"@call":"if","args":{"condition":{"@path"…#9efede2980 → "⬜️"
-{"@call":"if","args":{"condition":{"@path"…#aa9dc1eb3d → "mdi:star-outline"
+{"@call":"if","args":{"condition":{"@path"…#bc492c8d1d → "star-outline"
 {"@call":"if","args":{"condition":{"@path"…#2ecab5c200 → 1
-{"@call":"if","args":{"condition":{"@path"…#38789ab65a → "mdi:pin-outline"
+{"@call":"if","args":{"condition":{"@path"…#44aae3c3a0 → "pin-outline"
 {"@call":"isEmpty","args":{"value":{"@call…#8769231272 → true
 {"@call":"isEmpty","args":{"value":{"@call…#1afed633b7 → true
 {"@call":"isEmpty","args":{"value":{"@call…#393947d612 → true

@@ -1,7 +1,7 @@
 # studio-os — Studio OS
 
 ## data
-start #ed4f9cdea0 settings:object rates:[5] clients:[4] contacts:[4] deals:[6] projects:[3] tasks:[8] entries:[14] docs:[5] lines:[8] payments:[2] columns:[5] nav:[10] timer:object draft:object ui:object doc:object $me:object $model:object view:object clientOpts:[4] projectOpts:[3]
+start #04cbde54ae settings:object rates:[5] clients:[4] contacts:[4] deals:[6] projects:[3] tasks:[8] entries:[14] docs:[5] lines:[8] payments:[2] columns:[5] nav:[10] timer:object draft:object ui:object doc:object $me:object $model:object view:object clientOpts:[4] projectOpts:[3]
 computed /view/s/overdue = 0
 computed /view/s/owedUsd = 3507.79
 computed /view/s/owed = 3507.79
@@ -232,6 +232,7 @@ newer data kept: 2
     Button#button16 variant="primary" action=new_project{}
       Text#text15 text="New project"
     Text#text17 text="" variant="caption"
+    TimeGrid#tl_projects layout="timeline" days=35 data=[{"budgetHours":120,"client":"c3","cname":"Kestrel Fre…#d2a6a0370f date="2026-03-07" dateKey="start" endKey="due" titleKey="name" colorKey="status" action=open_project{} moved={} onMove={"event":{"name":"project_dates"}} @accessibility={"label":"Project timeline"}
     List#list9 item={"view":"column7"}
       rows /view/projects ×3
         Column#column7
@@ -937,6 +938,8 @@ pdf_text args={}
   headless ok "Done" #5884028c31
 print button={} native=[["print",{"text":"# Invoice INV-1002\nFernhill Cafe, total 1490.4 USD\n","title":"INV-1002"}]]
   /ui/md = "# Invoice INV-1002\nFernhill Cafe, total 1490.4 USD\n"
+project_dates args={}
+  headless ok "Done" #81bc50f9af
 recalc args={}
   headless ok "Done" #81bc50f9af
 remind_due_soon button={}
@@ -1078,9 +1081,10 @@ to_invoice button={} toast=["Invoice made from the quote"]
 win_deal button={"id":""} toast=["Marked won"]
   headless ok "Marked won" #81bc50f9af
 
-## expressions ×204
+## expressions ×205
 {"@call":"add","args":{"a":{"@call":"add",…#916283ad98 → 3
 {"@call":"add","args":{"a":{"@call":"count…#256a4fb615 → 6
+{"@call":"addDays","args":{"date":{"@call"…#417d84382a → "2026-03-07"
 {"@call":"addDays","args":{"date":{"@call"…#f84618ae4e → "2026-03-28"
 {"@call":"addDays","args":{"date":{"@call"…#36f73445fc → "2026-04-13"
 {"@call":"and","args":{"values":[{"@call":…#810d2046e1 → false

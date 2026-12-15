@@ -15,7 +15,7 @@ vi.mock("idb-keyval", () => {
     clear: () => Promise.resolve(idb.m.clear()),
   };
 });
-const { big, mirror, onChanged, onSaveFailed, saveFailed, storageUsed } = await import("../src/utopia/storage");
+const { big, mirror, onChanged, onSaveFailed, saveFailed, storageUsed } = await import("../packages/sync/storage");
 
 /** BroadcastChannel between mirrors in one process: never back to the sender, a task later, or held to arrive late. */
 let open: Channel[] = [], held: (() => void)[] | null = null;

@@ -1,11 +1,11 @@
 // The play families (packages/forge/play.ts): a story and a quest run end to end through the real runtime, offline, with every step kept.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { AppRuntime } from "../src/utopia/runtime";
-import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { AppRuntime } from "../packages/runtime/runtime";
+import { lint, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
 import { forgePlay, type PlaySpec } from "../packages/forge/play";
-import { withPresets } from "../src/utopia/presets";
+import { withPresets } from "../packages/runtime/presets";
 import { compile, fullFiles, presetFiles } from "../scripts/lib/catalog";
 
 const catalog = withPresets(fullFiles().map((f) => f.pkg), presetFiles().map((p) => p.preset)).map(compile);

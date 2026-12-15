@@ -1,8 +1,8 @@
 // Sync you can see: the four states (device, uploaded, waiting, conflicted), plain errors, pending counts, and diagnostics with nothing secret in them.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../src/utopia/package";
-import { changes, note, plain, report, stateOf, type Diag } from "../src/utopia/syncStatus";
+import { parsePackage } from "../packages/runtime/package";
+import { changes, note, plain, report, stateOf, type Diag } from "../packages/sync/syncStatus";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
@@ -20,7 +20,7 @@ vi.stubGlobal("fetch", async (url: string, init?: { method?: string; body?: stri
   relay.set(id, { rev: rev + 1, blob });
   return { ok: true, status: 200 };
 });
-const { library } = await import("../src/utopia/device");
+const { library } = await import("../packages/device/device");
 
 const NOW = 1e12, MIN = 6e4;
 describe("the state, from facts", () => {

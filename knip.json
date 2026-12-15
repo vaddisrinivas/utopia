@@ -13,10 +13,10 @@
         "vitest.mutation.config.mts"
       ]
     },
-    "packages/tools": { "entry": ["*.{ts,tsx}", "**/*.{ts,tsx}"], "ignoreDependencies": [".*"] }
+    "packages/tools": { "entry": ["*.{ts,tsx}", "**/*.{ts,tsx}"] }
   },
-  "ignore": ["public/**", "scripts/off.cjs", "games/**", "src/games/utopia-game.js", "test/tools-*.test.ts", "test/toolHarness.ts"],
-  "ignoreDependencies": ["@ai-sdk/provider", "@iwer/sem", "@jsquash/webp", "@typescript-eslint/parser", "babel-preset-expo", "buffer", "cyberchef", "cyberchef-grunt", "esbuild", "expo-modules-core", "expo-text-extractor", "expo-updates", "iwer", "js-yaml", "jsonpath-plus", "markdown-it", "tslib", "zxing-wasm"],
+  "ignore": ["public/**", "scripts/off.cjs", "scripts/tv-off.cjs", "games/**", "src/games/utopia-game.js", "test/tools-*.test.ts"],
+  "ignoreDependencies": ["@ai-sdk/provider", "@iwer/sem", "@typescript-eslint/parser", "babel-preset-expo", "buffer", "cyberchef", "cyberchef-grunt", "esbuild", "expo-modules-core", "expo-text-extractor", "expo-updates", "iwer", "js-yaml", "jsonpath-plus", "tslib", "zxing-wasm"],
   "ignoreBinaries": ["ffmpeg", "adb"],
   "rules": { "exports": "warn", "types": "warn", "files": "warn" }
 }

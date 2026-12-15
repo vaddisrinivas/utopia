@@ -1,0 +1,666 @@
+{
+  "family": "work",
+  "label": "Work and projects",
+  "scope": "Projects, boards, sprints, time tracking, clients, invoices, hiring, tickets, sales leads and field work.",
+  "studied": [
+    "studio-os",
+    "field-notebook",
+    "business-card"
+  ],
+  "rivals": [
+    {
+      "name": "Linear",
+      "note": "cycles, roadmap, keyboard-first issues"
+    },
+    {
+      "name": "Trello",
+      "note": "boards, cards, power-ups, automation"
+    },
+    {
+      "name": "Asana",
+      "note": "tasks, timeline, portfolios"
+    },
+    {
+      "name": "Jira",
+      "note": "issues, sprints, workflows"
+    },
+    {
+      "name": "ClickUp",
+      "note": "views, docs, goals"
+    },
+    {
+      "name": "Toggl Track",
+      "note": "timer, projects, reports"
+    },
+    {
+      "name": "Harvest",
+      "note": "time, expenses, invoices"
+    },
+    {
+      "name": "FreshBooks",
+      "note": "invoices, expenses, reports"
+    },
+    {
+      "name": "HubSpot",
+      "note": "pipeline and deals"
+    },
+    {
+      "name": "Notion",
+      "note": "docs and databases"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Board with columns, WIP limits and drag",
+      "status": "have",
+      "uses": [
+        "component:Board"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "List grouped by status, owner or project",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "function:groupCount"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Month calendar with dots on dated items",
+      "status": "have",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Timeline or roadmap (read-only)",
+      "status": "config",
+      "uses": [
+        "component:VegaChart",
+        "function:dateDiff"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Timeline you can drag and stretch",
+      "status": "have",
+      "uses": [
+        "component:TimeGrid"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Sprint or cycle view with burn-down",
+      "status": "config",
+      "uses": [
+        "component:Plot",
+        "function:groupSum",
+        "function:daysBetween"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Dashboards and reports",
+      "status": "have",
+      "uses": [
+        "component:Stat",
+        "component:Plot",
+        "component:VegaChart"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "views",
+      "name": "Map of sites or visits",
+      "status": "have",
+      "uses": [
+        "component:Map"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Status, priority, assignee, due and estimate",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "component:DateTimeInput",
+        "function:sort"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Labels, epics and projects",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Dependencies and blocked by",
+      "status": "config",
+      "uses": [
+        "function:find",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Checklists and sub-issues",
+      "status": "config",
+      "uses": [
+        "step:append",
+        "step:toggle"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "organize",
+      "name": "Nested items to any depth, collapsible",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:tree"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Custom fields and forms",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Rich description with images",
+      "status": "have",
+      "uses": [
+        "component:RichText",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Money in exact decimals, per client currency",
+      "status": "have",
+      "uses": [
+        "function:moneySum",
+        "function:moneyMul",
+        "function:moneyFormat"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "fields",
+      "name": "Signature and photos on a job",
+      "status": "have",
+      "uses": [
+        "component:Sketch",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "capture",
+      "name": "Start and stop a timer",
+      "status": "config",
+      "uses": [
+        "function:now",
+        "function:daysBetween",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "devices",
+      "name": "Timer on the lock screen while running",
+      "status": "gap",
+      "uses": [
+        "component:Countdown"
+      ],
+      "gap": "live-activity"
+    },
+    {
+      "n": 21,
+      "area": "capture",
+      "name": "Log time by hand and by day",
+      "status": "config",
+      "uses": [
+        "function:sum",
+        "component:DateTimeInput"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "capture",
+      "name": "Create from the share sheet or a scan",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/share-into.md",
+        "native:scan"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "capture",
+      "name": "Scan a paper business card",
+      "status": "have",
+      "uses": [
+        "native:ocr",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "capture",
+      "name": "Voice note on a job",
+      "status": "have",
+      "uses": [
+        "native:record",
+        "native:dictate"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "capture",
+      "name": "Record and transcribe a meeting",
+      "status": "gap",
+      "uses": [
+        "native:record"
+      ],
+      "gap": "audio-transcribe"
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "recurrence",
+      "name": "Repeat by day, week, month or a custom rule, with skip-one",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:skipOne",
+        "function:makeRule",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "recurrence",
+      "name": "Recurring invoices and retainers on a schedule",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "trigger:time",
+        "native:background"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "reminders",
+      "name": "Reminders that repeat, replace and cancel",
+      "status": "have",
+      "uses": [
+        "function:notifyRepeat",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "reminders",
+      "name": "Due-date and overdue reminders",
+      "status": "have",
+      "uses": [
+        "native:notify"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "reminders",
+      "name": "Remind me when I arrive or leave a place",
+      "status": "have",
+      "uses": [
+        "trigger:place",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "reminders",
+      "name": "Notify me on arrival at a site",
+      "status": "have",
+      "uses": [
+        "trigger:place",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "organize",
+      "name": "Automations on a move: assign, tag, notify",
+      "status": "have",
+      "uses": [
+        "component:Board",
+        "doc:docs/guide/workflows.md"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "organize",
+      "name": "Drag to reorder or move between groups",
+      "status": "have",
+      "uses": [
+        "step:reorder",
+        "component:List"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "organize",
+      "name": "Archive instead of delete",
+      "status": "config",
+      "uses": [
+        "step:merge",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "sharing",
+      "name": "Assign an item to a person in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "sharing",
+      "name": "Comments on an item",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "step:append"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "sharing",
+      "name": "Clients or teammates in a shared space with roles",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "sharing",
+      "name": "Activity feed of who changed what",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "trigger:changed",
+        "step:append"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "io",
+      "name": "Invoice as PDF and share",
+      "status": "have",
+      "uses": [
+        "native:pdf",
+        "native:shareFile",
+        "native:print"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "io",
+      "name": "Payment link or QR on an invoice",
+      "status": "config",
+      "uses": [
+        "component:QR"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "io",
+      "name": "Import from Trello, Linear, Jira, Asana",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "io",
+      "name": "Import CSV and export reports",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "op:library.export",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "io",
+      "name": "Push to a CRM or tracker through a connector",
+      "status": "config",
+      "uses": [
+        "native:connector",
+        "trigger:connector",
+        "doc:docs/guide/connectors.md"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "io",
+      "name": "Calendar sync and meeting invites",
+      "status": "have",
+      "uses": [
+        "native:addEvent",
+        "function:toGoogle",
+        "doc:docs/guide/calendars.md"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "stats",
+      "name": "Time and revenue by client, project and month",
+      "status": "have",
+      "uses": [
+        "function:groupSum",
+        "component:Plot",
+        "component:Heatmap"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "stats",
+      "name": "Budget burn against hours",
+      "status": "config",
+      "uses": [
+        "function:sum",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "stats",
+      "name": "Charts of the data over time",
+      "status": "have",
+      "uses": [
+        "component:Plot",
+        "component:Chart",
+        "component:VegaChart"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "ai",
+      "name": "Summarise a project, draft an update, break down a task",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "automation",
+      "name": "Daily or weekly background routines (reset, roll over, remind)",
+      "status": "have",
+      "uses": [
+        "native:background",
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 60,
+      "area": "keyboard",
+      "name": "App shortcuts for new, search and done, with a command palette",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:packages/blocks/hotkeys.ts"
+      ]
+    }
+  ]
+}

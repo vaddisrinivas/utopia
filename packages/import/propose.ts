@@ -1,8 +1,8 @@
 // Spreadsheet → a proposed app (U077). Pure: a CSV's header and rows become a forge Spec (fields with inferred types, the rows as starting data),
 // which forge lays out as a working app. The Spec is the proposal the author edits (rename a field, change a type, drop a column) and forges again.
 import { forge, type Field, type Spec } from "../forge/forge";
-import { parseCsv } from "../../src/utopia/csvText";
-import { newId } from "../../src/utopia/id";
+import { parseCsv } from "../blocks/csvText";
+import { newId } from "../runtime/id";
 
 type Cell = string;
 const DATE = /^\d{4}-\d{2}-\d{2}$/, BOOL = /^(true|false|yes|no)$/i, NUM = /^-?\d+(\.\d+)?$/;

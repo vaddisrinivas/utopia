@@ -2,8 +2,8 @@
 // devices with its key wrapped by the sync key, merges field by field there, and other apps, flows and search read nothing from it.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Store } from "../src/utopia/folder";
-import { parsePackage, type UtopiaPackage } from "../src/utopia/package";
+import type { Store } from "../packages/sync/folder";
+import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
 
 const m = vi.hoisted(() => ({ os: { OS: "web" }, pass: true, level: 2, app: [] as ((s: string) => void)[] }));
 vi.mock("react-native", () => ({ Platform: m.os, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: (_: string, f: (s: string) => void) => (m.app.push(f), { remove() {} }) } }));
@@ -21,12 +21,12 @@ vi.doMock("../packages/native/store", () => ({ openFolder: async () => folder })
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => cur.store.get(k) ?? null, setItem: (k: string, v: string) => void cur.store.set(k, String(v)), removeItem: (k: string) => void cur.store.delete(k), clear: () => cur.store.clear() } });
 globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof fetch;
 
-const { library, native } = await import("../src/utopia/device");
-const { sealedStore, storeKey } = await import("../src/utopia/sealed");
+const { library, native } = await import("../packages/device/device");
+const { sealedStore, storeKey } = await import("../packages/sync/sealed");
 const plain = async (n: string) => sealedStore(folder, storeKey(library.vaultCode())).read(n); // what the folder holds, opened
-const { isLocked, isSealed, isShut, relock, setRelockMin, unlock, unseal } = await import("../src/utopia/applock");
-const { makeBackup, parseBackup, restoreBackup } = await import("../src/utopia/backup");
-const { find, linkProblems, linked } = await import("../src/utopia/home");
+const { isLocked, isSealed, isShut, relock, setRelockMin, unlock, unseal } = await import("../packages/device/applock");
+const { makeBackup, parseBackup, restoreBackup } = await import("../packages/sync/backup");
+const { find, linkProblems, linked } = await import("../packages/device/home");
 const { startFlows } = await import("../packages/runner/flows");
 const { reminders } = await import("../packages/native/reminders");
 library.syncSoon = (() => undefined) as never; // rounds run by hand here

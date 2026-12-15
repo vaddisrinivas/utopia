@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Envelopes",
  "description": "Zero-based envelopes: give income a job, log spending into envelopes, pay bills, grow goals and track net worth; bank statement import, payee rules, splits, transfers, bills that log themselves, goals by date and reports.",
  "utopia": {
   "id": "envelope-budget",
-  "icon": "✉️",
+  "icon": "email-outline",
   "color": "#3d8361",
   "category": "Money",
   "permissions": {
@@ -5824,7 +5825,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# ✉️ Envelopes",
+      "text": "# Envelopes",
       "weight": 1
      },
      {
@@ -6384,7 +6385,7 @@
      {
       "id": "r_spend_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "r_edit",
@@ -6408,7 +6409,7 @@
      {
       "id": "r_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "r_bar",
@@ -6601,7 +6602,7 @@
      {
       "id": "tx_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "tx_empty",
@@ -7340,7 +7341,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 🧾 Bills",
+      "text": "## Bills",
       "weight": 1
      },
      {
@@ -7628,7 +7629,7 @@
      {
       "id": "r_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "empty",
@@ -7915,7 +7916,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 🎯 Goals",
+      "text": "## Goals",
       "weight": 1
      },
      {
@@ -8149,7 +8150,7 @@
      {
       "id": "r_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "r_bar",
@@ -8274,7 +8275,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 🏦 Net worth",
+      "text": "## Net worth",
       "weight": 1
      },
      {
@@ -8475,7 +8476,7 @@
      {
       "id": "r_edit_i",
       "component": "Icon",
-      "name": "edit"
+      "name": "pencil-outline"
      },
      {
       "id": "empty",
@@ -8738,7 +8739,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 🏦 Import a statement"
+      "text": "## Import a statement"
      },
      {
       "id": "sub",
@@ -9205,7 +9206,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 🏷️ Payee rules"
+      "text": "## Payee rules"
      },
      {
       "id": "sub",
@@ -9387,7 +9388,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## 📊 Reports"
+      "text": "## Reports"
      },
      {
       "id": "f_rng",
@@ -9544,7 +9545,7 @@
      {
       "id": "house",
       "component": "Text",
-      "text": "👪 Budget together: open the menu → Share data live, and add your household. Everyone sees and edits the same budget, end-to-end encrypted.",
+      "text": "Budget together: open the menu → Share data live, and add your household. Everyone sees and edits the same budget, end-to-end encrypted.",
       "variant": "caption"
      },
      {
@@ -9604,7 +9605,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## ↔️ Move money"
+      "text": "## Move money"
      },
      {
       "id": "sub",
@@ -9797,7 +9798,7 @@
      {
       "id": "t",
       "component": "Text",
-      "text": "## ✂️ Split"
+      "text": "## Split"
      },
      {
       "id": "sub",

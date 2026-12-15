@@ -113,18 +113,33 @@ See also [Background Runs](background-runs.md) and [Storage](storage.md).
 
 The Android build also runs on a Wear OS watch, an Android TV or Google TV, and in Android Auto, and the iPhone build carries an Apple Watch app. Apple TV shows what a phone or Mac sends it, and cars (CarPlay included) are on the [Cars](cars.md) page. How to install each: [Install on a TV, a watch or a car](install-devices.md).
 
+### Apple Watch
+
+The Apple Watch app (watchOS 10, from your iPhone) draws the same glance: **Today** is the number your first pinned app shows, today's items, and a row per app that opens its glance (name, ring, numbers, a short list, action buttons). **Tools** has **Speak** (the system's dictation: "add milk to groceries" adds, anything else asks the assistant), timers with **+1 min** and **Done** on the notification, and heart rate through a workout session that is never saved to Health. The **complication** (circular, corner, rectangular and inline) shows the same number. The watch keeps the last glance, and a button you tap while the phone is away is queued by the system and runs when it is back. Running an action goes through Utopia on the phone as the caller "watch", with the same consent as Siri: an action that takes something away asks on the phone.
+
 ### Wear OS watch
 
 A small watch app that shows your day. It needs Utopia on the paired phone: the phone sends what to show and does every change.
 
-- **Tile**: how many items are left today and the first three. Tap to open the list, or **Speak**.
-- **Complication**: the count left today, on any watch face slot that takes short text.
-- **List**: today's items (tap one to check it off), then each pinned app's numbers and its quick actions, like **Water up** or **Start timer**.
+- **Tile**: the number your first pinned app shows (a ring when it has a progress), else how many items are left today, and the first three. Tap to open the list, or **Speak**.
+- **Complication**: the same number, as a ring or as short text, on any watch face slot that takes either.
+- **List**: today's items (tap one to check it off), then a row per pinned app. A row opens that app's glance: its name, a ring, its numbers, what is open and its quick actions as buttons, like **Water up** or **Start timer**. Every app has one, made from its own data.
 - **Speak**: say "add milk to groceries" to add to a list. Anything else goes to the assistant, and the answer shows on the watch.
+- **Timer and heart rate**: a timer that taps your wrist (with **+1 min** and **Done** on its notification), and a heart-rate readout that runs only while you leave it on and never leaves the watch outside a live game. Every answer from the phone is a tap on the wrist.
+- **Away from the phone**: the watch keeps the last glance, and a button you tap is queued and runs when the phone is back.
 
 Today's items are open items dated today or earlier, plus unchecked to-dos, from every app (not one that is locked and closed). The numbers and quick actions are your pinned apps', or, with none pinned, those of the apps with something today. Checking off or running an action needs the app opened and allowed once, as with Siri. The watch keeps the last list it got, so the tile still shows it when the phone is away. Utopia must have run on the phone since it started; if not, the watch says "Open Utopia on your phone once".
 
 The watch app is a separate install with the same app id and signing key as the phone app. A store listing ships both.
+
+### What the watch does by itself
+
+Both watches go past mirroring the phone (ADR 0057). Each app's glance has **check rows** (tap an open item to check it off), a small **chart** of its first number series, its first saved **place** (Apple Watch: a map; Wear OS: the distance and heading, and the system's map on a tap, because a map view needs a key of your own), and any action that takes one value: a **stepper** you turn on the Digital Crown or rotary bezel when the value is a number, or a **text box** you speak, Scribble or type.
+
+- **Workout** (Tools on Apple Watch, the 🏃 row on Wear OS): Run, Walk, Cycle or Other, with GPS route, heart rate, distance and energy. It stays on the watch. **Save** puts it in Health with its route on Apple Watch (a GPX file in the app on Wear OS); **Discard** throws it away.
+- **Alarm and timer** (the crown or bezel sets the minutes), **Now playing** (the remote for the music playing on your phone), notifications with **Done**, **Snooze** and **Stop**.
+- **Smart Stack and tiles**: on Apple Watch a widget per app (choose it in the Smart Stack's editor; every app is offered); on Wear OS a tile for each of the first six apps.
+- **Without the phone**: on a watch with its own network, **Without iPhone** (Apple Watch Tools) or **Use without phone** (Wear OS) pairs once while the phone is near. After that the watch reads the glance from, and sends what you tap to, your relay, sealed so only the two of them can read it. It needs a relay you run over https (not Nostr or Google), Utopia running on the phone to answer, and on Wear OS version 4 or newer. A tap that is not answered is kept and sent again.
 
 ### Watch as a game controller
 
@@ -159,7 +174,7 @@ On the web, open the app with `?tv=1` after its address (`?tv=0` turns it off) t
 
 ### Apple TV
 
-There is no installed Apple TV app yet. Show Utopia on the TV from an iPhone, iPad or Mac with AirPlay, open it with `?tv=1`, and play on the big screen with phones as controllers. A native Apple TV app waits for a tvOS simulator and a build profile that doesn't touch the phone builds (see ADR 0034 (`docs/decisions/0034-tv.md`)).
+Utopia has a native Apple TV build, made on a Mac with `npm run build:tv -- ios --build` (a copy of the repo on `react-native-tvos`; phone builds are unchanged: ADR 0055 (`docs/decisions/0055-react-native-tvos.md`)). The remote's arrows and Select use the tvOS focus engine and Menu goes back. Features that need a camera, sensors, notifications, a web view or the clipboard are left out on Apple TV. Until a tvOS simulator or an Apple TV has run it, the build is only proven to compile; you can still show Utopia on the TV from an iPhone, iPad or Mac with AirPlay, open with `?tv=1`.
 
 ### Android Auto
 

@@ -23,12 +23,12 @@ newer data kept: 2
           Column#px align="center"
             Avatar#px_av name="Ana" size=52
             Text#px_n text="**Ana** · X"
-            Badge#px_s text="3 wins" tone="accent" icon="mdi:trophy"
+            Badge#px_s text="3 wins" tone="accent" icon="trophy"
           Text#vs text="### 1 draws"
           Column#po align="center"
             Avatar#po_av name="Ben" size=52
             Text#po_n text="**Ben** · O"
-            Badge#po_s text="2 wins" tone="muted" icon="mdi:trophy"
+            Badge#po_s text="2 wins" tone="muted" icon="trophy"
     Card#board_card
       Column#board
         Row#br0 justify="spaceBetween"

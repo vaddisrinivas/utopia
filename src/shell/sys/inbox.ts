@@ -1,7 +1,7 @@
 import { diagnose, reminders } from "../../../packages/native/reminders";
-import { DAY_CAP, type Source } from "../../utopia/attention";
-import { library } from "../../utopia/device";
-import { hushed } from "../../utopia/modes";
+import { DAY_CAP, type Source } from "../../../packages/device/attention";
+import { library } from "../../../packages/device/device";
+import { hushed } from "../../../packages/device/modes";
 import app from "../../../apps/system/inbox.utopia.json";
 import { ops, provide, system } from "../capabilities";
 

@@ -1,6 +1,6 @@
 // Test data: the REST connectors Utopia once had built in (now only MCP servers you add). They still exercise the REST transport,
 // sign-in and relay paths that an app's own connector uses.
-import type { Connector } from "../../../src/utopia/connector";
+import type { Connector } from "../../../packages/runtime/connector";
 import drime from "./drime.json";
 import github from "./github.json";
 import googleBooks from "./google-books.json";

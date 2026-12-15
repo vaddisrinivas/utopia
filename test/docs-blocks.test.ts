@@ -4,8 +4,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { connectorProblems } from "../src/utopia/connector";
-import { check } from "../src/utopia/package";
+import { connectorProblems } from "../packages/runtime/connector";
+import { check } from "../packages/runtime/package";
 // @ts-expect-error tsx-only script path
 import { runCases, validate } from "../scripts/devkit.mts";
 

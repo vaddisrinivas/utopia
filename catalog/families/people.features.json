@@ -1,0 +1,632 @@
+{
+  "family": "people",
+  "label": "People and contacts",
+  "scope": "Contacts, CRM, friends and family, guests, members, volunteers, alumni and follow-ups.",
+  "studied": [
+    "crm-contact-book",
+    "alumni-network",
+    "family-table"
+  ],
+  "rivals": [
+    {
+      "name": "Clay",
+      "note": "timeline, reminders, enrichment, import everything"
+    },
+    {
+      "name": "Monica",
+      "note": "personal CRM: notes, gifts, debts, activities"
+    },
+    {
+      "name": "Dex",
+      "note": "reach-out reminders, LinkedIn"
+    },
+    {
+      "name": "Covve",
+      "note": "business cards, reminders"
+    },
+    {
+      "name": "HubSpot CRM",
+      "note": "deals, pipeline, email log"
+    },
+    {
+      "name": "Google Contacts",
+      "note": "labels, merge duplicates"
+    },
+    {
+      "name": "Apple Contacts",
+      "note": "groups, linked cards"
+    },
+    {
+      "name": "Folk",
+      "note": "groups, pipeline, shared"
+    },
+    {
+      "name": "Pipedrive",
+      "note": "deal pipeline"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Contact list with photo, company and last contact",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Avatar"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Contact card with every way to reach them",
+      "status": "have",
+      "uses": [
+        "component:Card",
+        "native:call",
+        "native:sms",
+        "native:email"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Timeline of every interaction with a person",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "component:List"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Pipeline board by stage",
+      "status": "have",
+      "uses": [
+        "component:Board"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Groups and circles",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:groupCount"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Birthdays and anniversaries this month",
+      "status": "config",
+      "uses": [
+        "component:Calendar",
+        "function:nextDate"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "People on a map",
+      "status": "have",
+      "uses": [
+        "component:Map"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Family tree or relationship graph",
+      "status": "gap",
+      "uses": [
+        "function:linksTo"
+      ],
+      "gap": "graph-layout"
+    },
+    {
+      "n": 9,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Phone, email, address, social handles",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "function:phoneParse",
+        "function:phoneFormat",
+        "function:email"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Phone numbers checked and formatted per country",
+      "status": "have",
+      "uses": [
+        "function:phoneValid",
+        "function:phoneFormat",
+        "function:phoneCheck"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Birthday, anniversary and partial dates",
+      "status": "have",
+      "uses": [
+        "function:dateKind",
+        "function:nextDate"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Company, role, how we met",
+      "status": "config",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Relationships between people",
+      "status": "config",
+      "uses": [
+        "function:find",
+        "function:linksTo"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Notes, gift ideas, things to remember",
+      "status": "config",
+      "uses": [
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Custom fields per contact",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "fields",
+      "name": "Photo and a card image",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "component:Avatar"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "fields",
+      "name": "Deal value and stage",
+      "status": "config",
+      "uses": [
+        "function:moneySum",
+        "function:groupSum"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "recurrence",
+      "name": "Stay-in-touch cadence (every N weeks)",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:dateAdd",
+        "trigger:time"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "recurrence",
+      "name": "Repeat by day, week, month or a custom rule, with skip-one",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences",
+        "function:skipOne",
+        "function:makeRule",
+        "function:describeRule"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "reminders",
+      "name": "Reminders that repeat, replace and cancel",
+      "status": "have",
+      "uses": [
+        "function:notifyRepeat",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "reminders",
+      "name": "Birthday and follow-up reminders",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "function:notifyRepeat"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "reminders",
+      "name": "Remind me when I arrive or leave a place",
+      "status": "have",
+      "uses": [
+        "trigger:place",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Pick a contact from the phone",
+      "status": "have",
+      "uses": [
+        "native:pickContact",
+        "permission:contacts"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "capture",
+      "name": "Import the whole address book, find duplicates, write back",
+      "status": "gap",
+      "uses": [
+        "native:pickContact"
+      ],
+      "gap": "contacts-bulk"
+    },
+    {
+      "n": 28,
+      "area": "capture",
+      "name": "Scan a paper business card",
+      "status": "have",
+      "uses": [
+        "native:ocr",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "capture",
+      "name": "Scan a QR or NFC card",
+      "status": "have",
+      "uses": [
+        "native:scan",
+        "native:nfc",
+        "doc:docs/guide/barcodes.md"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "capture",
+      "name": "Write an NFC tag with my card",
+      "status": "gap",
+      "uses": [
+        "native:nfc"
+      ],
+      "gap": "nfc-write"
+    },
+    {
+      "n": 31,
+      "area": "capture",
+      "name": "Log a call, text or meeting in one tap",
+      "status": "have",
+      "uses": [
+        "native:call",
+        "native:sms",
+        "native:email",
+        "step:append"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "sharing",
+      "name": "Share my card as a QR or a vCard file",
+      "status": "config",
+      "uses": [
+        "component:QR",
+        "native:shareFile"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "sharing",
+      "name": "Shared contact book for a team or family",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "sharing",
+      "name": "Assign an item to a person in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "sharing",
+      "name": "Comments on an item",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "step:append"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "io",
+      "name": "Import contacts from CSV",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "io",
+      "name": "Import and export vCard and Google or Outlook files",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "io",
+      "name": "Push to another CRM through a connector",
+      "status": "config",
+      "uses": [
+        "native:connector",
+        "doc:docs/guide/connectors.md"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "io",
+      "name": "Add a date to the phone calendar",
+      "status": "have",
+      "uses": [
+        "native:addEvent",
+        "permission:calendar"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "io",
+      "name": "CSV import and export",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "op:library.export",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "organize",
+      "name": "Select many rows and act on all of them",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "automation",
+      "name": "Daily or weekly background routines (reset, roll over, remind)",
+      "status": "have",
+      "uses": [
+        "native:background",
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "automation",
+      "name": "Remind me when a contact has gone quiet",
+      "status": "config",
+      "uses": [
+        "trigger:time",
+        "function:daysBetween",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "io",
+      "name": "Business card as a wallet pass",
+      "status": "gap",
+      "uses": [
+        "component:QR"
+      ],
+      "gap": "wallet-pass"
+    },
+    {
+      "n": 52,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "ai",
+      "name": "Summarise a relationship, draft a message",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "stats",
+      "name": "Who I have not talked to, and how often",
+      "status": "config",
+      "uses": [
+        "function:daysBetween",
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "keyboard",
+      "name": "Arrow-key navigation through lists and tables",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    }
+  ]
+}

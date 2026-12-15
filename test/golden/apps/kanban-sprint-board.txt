@@ -34,9 +34,9 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🗂️ Sprint Cards" weight=1
+      Text#title text="# Sprint Cards" weight=1
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share this sprint"}
-        Glyph#share_i name="mdi:share-variant" size=20
+        Glyph#share_i name="share-variant" size=20
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Card"
     Card#cyc
@@ -115,8 +115,8 @@ newer data kept: 2
                 Text#ck_tick_t text="✓"
               Text#ck_text text="~~Form layout~~" weight=1
               Button#ck_del variant="borderless" action=check_del{"id":"k1"} @accessibility={"label":"Remove step"}
-                Glyph#ck_del_i name="mdi:close" size=20
-            … 3 more rows #66e200efe5
+                Glyph#ck_del_i name="close" size=20
+            … 3 more rows #736a072e7a
         Text#ck_empty text="" variant="caption"
         Row#ck_add align="center"
           TextField#ck_in label="New step" variant="shortText" value="" placeholder="e.g. Write tests" weight=1

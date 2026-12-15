@@ -7,32 +7,32 @@ import { secret, setSecret } from "../../../packages/native/secrets";
 import { keepStorage, storageState } from "../../../packages/native/persist";
 import { webPasskeySupported } from "../../../packages/native/webPasskey";
 import { BRAND } from "../../brand";
-import { connectorProblems, type Connector } from "../../utopia/connector";
-import { defaultRelay } from "../../utopia/bundle";
-import type { DavSecret } from "../../utopia/folder";
-import { library, pickText } from "../../utopia/device";
-import { plan } from "../../utopia/backups";
-import { isNostr } from "../../utopia/nostr";
-import { relayWarnings } from "../../utopia/syncWarn";
-import { connectDrive, driveOn, forgetDrive, googleClientId, googleOn, myGoogleClient, parseGoogleClient, setGoogleClient, signInGoogle } from "../../utopia/drive";
-import { connectDrime, drimeOn, forgetDrime } from "../../utopia/drime";
-import { googleKeys, googleOpens, lockWithPasskey, unlockWithPasskey } from "../../utopia/google";
-import { radio, startNearby } from "../../utopia/nearbyHere";
-import { readable, setReadable } from "../../utopia/sealed";
-import { codeBits, codeLevel } from "../../utopia/devicekeys";
-import { newCode } from "../../utopia/sync";
+import { connectorProblems, type Connector } from "../../../packages/runtime/connector";
+import { defaultRelay } from "../../../packages/device/bundle";
+import type { DavSecret } from "../../../packages/sync/folder";
+import { library, pickText } from "../../../packages/device/device";
+import { plan } from "../../../packages/sync/backups";
+import { isNostr } from "../../../packages/sync/nostr";
+import { relayWarnings } from "../../../packages/sync/syncWarn";
+import { connectDrive, driveOn, forgetDrive, googleClientId, googleOn, myGoogleClient, parseGoogleClient, setGoogleClient, signInGoogle } from "../../../packages/sync/drive";
+import { connectDrime, drimeOn, forgetDrime } from "../../../packages/sync/drime";
+import { googleKeys, googleOpens, lockWithPasskey, unlockWithPasskey } from "../../../packages/sync/google";
+import { radio, startNearby } from "../../../packages/sync/nearbyHere";
+import { readable, setReadable } from "../../../packages/sync/sealed";
+import { codeBits, codeLevel } from "../../../packages/sync/devicekeys";
+import { newCode } from "../../../packages/sync/sync";
 import { command } from "../commands";
 import app from "../../../apps/system/storage.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { ago, locale, t } from "../strings";
+import { fail, safe } from "./kit";
 const ls = () => globalThis.localStorage, web = Platform.OS === "web";
 const s = (v: unknown) => String(v ?? "").trim(), one = (on: unknown, x: object = {}) => (on ? [x] : []);
 const dav = () => JSON.parse(secret("dav") || "null") as DavSecret | null;
 const folderName = () => ls().getItem("utopia:folderName") ?? (dav() ? new URL(dav()!.url).host : "");
 const synced = () => w("✓ Synced {length} apps · {p2}", { length: library.ids().length, p2: new Date().toLocaleTimeString(locale()) });
-const fail = (e: unknown) => `✗ ${(e as Error).message}`;
 const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(0.1, n / 1e6).toFixed(1)} MB`);
 const kept = { text: "" }; // what the browser says about keeping it, once asked
 const keptText = () => kept.text || (web ? w("Checking…") : w("On this device. The system keeps it until you delete the app."));
@@ -60,15 +60,11 @@ const warnings = () => {
 };
 
 /** A sync round with the folder now; its outcome is the panel's status line. Once a folder is in use the relay steps aside. */
-const folderNow = async () => {
-  try {
-    const on = await library.syncFolder(true);
-    if (on) library.setSync(null);
-    return on ? w("✓ {length} apps in sync · {p2}", { length: library.ids().length, p2: new Date().toLocaleTimeString(locale()) }) : w(w("Not connected"));
-  } catch (e) {
-    return fail(e);
-  }
-};
+const folderNow = safe(async () => {
+  const on = await library.syncFolder(true);
+  if (on) library.setSync(null);
+  return on ? w("✓ {length} apps in sync · {p2}", { length: library.ids().length, p2: new Date().toLocaleTimeString(locale()) }) : w(w("Not connected"));
+});
 /** Another folder steps in: the others step aside, then it syncs. */
 const into = (connect: () => Promise<unknown>) => connect().then(folderNow, fail);
 /** The same for an account sign-in, saying whether it connected: what was typed for it is cleared only then. */
@@ -175,13 +171,7 @@ ops("storage", {
     forgetDrive();
     void forgetFolder();
     const weak = codeLevel(code) === "weak" ? ` · ${w("This sync code is easy to guess (about {bits} bits). Anyone who guesses it can read your synced data. Use Make a code, or a long phrase.", { bits: codeBits(code) })}` : ""; // a typed code only warns: a pairing link is never refused
-    try {
-      await library.sync();
-      tell();
-      return synced() + weak;
-    } catch (e) {
-      return fail(e) + weak;
-    }
+    return (await safe(async () => (await library.sync(), tell(), synced()))()) + weak; // a failure keeps its warning too
   }, "string"],
   pair: ["The pairing link for a relay and code", "relay:string code:string", (a) => `utopia-sync:${JSON.stringify({ relay: s(a.relay), code: s(a.code) })}`, "string"],
   nearby: ["Find other devices nearby, or stop", "on:boolean", async (a) => void (await command("nearby", { on: !!a.on }))],

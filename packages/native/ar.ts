@@ -1,16 +1,11 @@
-// In-app AR (native arStart; ARScene in src/renderer/ar.tsx): the camera is the permission "ar". Phones with ARKit or ARCore only; the web and the desktop shells say so.
-import { MAX_MODEL_BYTES } from "../../src/utopia/scene3d";
+// The AR gate (native arStart; ARScene in src/renderer/ar.tsx): the permission "ar" and the model size cap. The viewing itself is the one 3D engine (WebXR) or the system viewer (ADR 0049).
+import { MAX_MODEL_BYTES } from "../blocks/scene3d";
 import { defineNative, type Call } from "./registry";
+import { netFetch } from "../net/fetch";
+const fetch = netFetch("shell");
 
-const unavailable = async () => {
-  const { pick } = await import("../../src/utopia/platform");
-  if (!pick({ ios: true, android: true }, false)) return "AR needs the phone app on a phone with ARKit or ARCore";
-  const ok = await import("./arSupport").then((m) => m.arSupported()).catch(() => false);
-  return ok ? null : "This phone doesn't support AR (it needs ARKit or ARCore)";
-};
-
-/** Asks to start an AR session: `models` lists the files it will load (the gate already refused a host the app didn't declare); a remote one over 25 MB is refused. */
-defineNative("arStart", { permission: "ar", available: unavailable, run: async ({ a }: Call) => {
+/** Asks to show a scene in AR: `models` lists the files it will load (the gate already refused a host the app didn't declare); a remote one over 25 MB is refused. */
+defineNative("arStart", { permission: "ar", run: async ({ a }: Call) => {
   for (const m of Array.isArray(a.models) ? a.models.map(String) : []) {
     if (!/^https:/i.test(m)) continue;
     const n = Number((await fetch(m, { method: "HEAD" })).headers.get("content-length"));

@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Pair Up",
  "description": "Memory pairs on a 4×4 board: fewest moves wins, shuffled every game.",
  "utopia": {
   "id": "pair-up",
-  "icon": "🃏",
+  "icon": "cards-playing-outline",
   "color": "#f472b6",
   "category": "Fun",
   "permissions": {

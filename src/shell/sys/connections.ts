@@ -1,14 +1,15 @@
 import { Platform } from "react-native";
-import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "../../utopia/connectors";
-import { library } from "../../utopia/device";
-import { forgetGoogle, googleAccess, googleClientId } from "../../utopia/drive";
-import { redirectUri, signIn } from "../../utopia/oauth";
+import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "../../../packages/runtime/connectors";
+import { library } from "../../../packages/device/device";
+import { forgetGoogle, googleAccess, googleClientId } from "../../../packages/sync/drive";
+import { redirectUri, signIn } from "../../../packages/runtime/oauth";
 import { command } from "../commands";
 import app from "../../../apps/system/connections.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import type { Args } from "./kit";
 
 import { w } from "../strings/localize";
+import { fail } from "./kit";
 type Account = Use & { by: string[] };
 let list: Account[] | null = null, open = ""; // every account there is to connect (null: loading); the one opened
 let adding = false, editing = "", preset = ""; // the MCP server form: adding one, or editing yours with this key; the preset tapped
@@ -121,7 +122,7 @@ ops("connections", {
       await load();
       return w("{name}: {n} tools", { name: u.def.name, n });
     } catch (e) {
-      return `✗ ${(e as Error).message}`;
+      return fail(e);
     }
   }, "string"],
   remove: ["Remove one of your MCP servers", "key:string", async (a) => {
@@ -164,7 +165,7 @@ ops("connections", {
       await load();
       return w("{name} connected", { name: u.def.name });
     } catch (e) {
-      return `✗ ${(e as Error).message}`;
+      return fail(e);
     }
   }, "string"],
 });

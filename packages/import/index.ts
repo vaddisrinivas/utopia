@@ -2,14 +2,15 @@
 // The file picker and the Import screen live in shell/settings/import.tsx; nothing here touches storage.
 // TODO(N1): when shared types land, map the normalised keys below (title/text/done/due/created/priority/url/labels) to the shared type for each app instead of the app's own list fields.
 import type { JsonObject } from "../../src/a2ui";
-import { newId } from "../../src/utopia/id";
-import { coerce, type UtopiaPackage } from "../../src/utopia/package";
-import { columns, keepRaw } from "../../src/utopia/csv";
+import { newId } from "../runtime/id";
+import { coerce, type UtopiaPackage } from "../runtime/package";
+import { columns, keepRaw } from "../blocks/csv";
 import { parseCsvRows } from "./csv";
 import { parseNotion } from "./notion";
 import { parseTodoist } from "./todoist";
 import { parseKeep } from "./keep";
 import { parseAppleNotes } from "./apple";
+import { FORMATS } from "./formats";
 
 /** One item from an export, keyed by a normalised field name (below). Values are strings unless a parser knows a number/bool/array. */
 export type ImportRow = Record<string, unknown>;
@@ -24,6 +25,9 @@ const ALIASES: Record<string, string[]> = {
   created: ["created", "createdat", "added", "date", "at"],
   priority: ["priority", "pri", "importance", "level"],
   url: ["url", "link", "href", "source"],
+  minutes: ["minutes", "mins", "duration"],
+  question: ["question", "front"],
+  answer: ["answer", "back"],
   labels: ["labels", "label", "tags", "tag"],
 };
 
@@ -61,13 +65,25 @@ export function toImport(pkg: UtopiaPackage, data: JsonObject | undefined, list:
   });  return { mapped, unknown, lost: [...(source?.lost ?? []), ...unknown.map((k) => `column ${k} (kept with each item in $raw)`)], items };
 }
 
-/** A source of data to import: id, label, a hint, the file types its picker offers, and its pure parser. */
-export type Source = { id: string; label: string; hint: string; types: string[]; parse: (text: string) => ImportRow[]; lost: string[] };
+/** A source of data to import: id, label, a hint, the file types its picker offers, and its pure parser (`bytes` instead of `parse` for a binary file: the picker then reads bytes, not text). */
+export type Source = { id: string; label: string; hint: string; types: string[]; parse: (text: string) => ImportRow[]; bytes?: (data: Uint8Array) => ImportRow[]; lost: string[] };
+
+const HINTS: Record<string, string> = {
+  vcard: "Contacts exported as a .vcf file.", ical: "A calendar exported as a .ics file.", gpx: "A route or waypoints as a .gpx file.", markdown: "Notes with front matter (Obsidian, Bear).",
+  fit: "A workout recorded as a .fit file (Garmin, Wahoo, Strava).",
+  apkg: "A deck exported from Anki as an .apkg file, with how well you know each card.",
+  enex: "Notes exported from Evernote as an .enex file.",
+  tcx: "A workout exported as a .tcx file (Garmin, Strava).",
+  things: "Things 3 to-dos, projects and areas as JSON.",
+  ticktick: "Tasks from a TickTick backup, as CSV.",
+  trello: "A board exported as JSON.", linear: "Issues exported as JSON.", anki: "A deck exported as plain text.", goodreads: "Your library exported as CSV.", letterboxd: "Your diary exported as CSV.", recipe: "A recipe as schema.org JSON-LD or a web page.",
+};
 
 export const SOURCES: Source[] = [
   { id: "notion", label: "Notion", hint: "A database exported as CSV, or a single page exported as Markdown.", types: ["text/csv", "text/markdown", "text/plain"], parse: parseNotion, lost: ["page images and files", "relations and rollups", "formatting beyond plain text"] },
   { id: "todoist", label: "Todoist", hint: "A backup or template as CSV, or a Sync-API export as JSON.", types: ["text/csv", "application/json", "text/plain"], parse: parseTodoist, lost: ["projects and sections", "sub-task nesting", "recurring due rules", "comments and attachments"] },
   { id: "keep", label: "Google Keep", hint: "A note (or array of notes) from Google Takeout JSON.", types: ["application/json", "text/plain"], parse: parseKeep, lost: ["images, drawings and audio", "note colour and pinning", "reminders"] },
   { id: "apple", label: "Apple Notes", hint: "A note exported as plain text or HTML.", types: ["text/plain", "text/html"], parse: parseAppleNotes, lost: ["attachments and images", "formatting beyond plain text", "folders"] },
+  ...Object.values(FORMATS).map((f): Source => ({ id: f.id, label: f.label, hint: HINTS[f.id], types: [f.mime, "text/plain"], parse: (t) => f.read(t), ...(f.binary ? { bytes: (b: Uint8Array) => f.read(b) } : {}), lost: [] })), // formats.ts: one entry per readable format
   { id: "csv", label: "Plain CSV", hint: "Any CSV whose first row is the column names.", types: ["text/csv", "text/plain"], parse: parseCsvRows, lost: [] },
 ];

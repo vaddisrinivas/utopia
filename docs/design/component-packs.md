@@ -1,6 +1,6 @@
 # Component packs — custom building blocks as data (N14)
 
-Status: implemented. `src/renderer/blocks.ts`, wired through `src/utopia/package.ts` and `src/utopia/runtime.ts`.
+Status: implemented. `src/renderer/blocks.ts`, wired through `packages/runtime/package.ts` and `packages/runtime/runtime.ts`.
 
 ## The problem
 
@@ -55,7 +55,7 @@ Blocks are resolved and expanded **before anything renders or is checked**, so t
 
 - `blockMap(utopia.blocks)` → `{ BlockName: template }` (built-in packs by id from `BUILTIN_PACKS`, the app's own inline; a bad inline pack is left out).
 - `expandMessages(messages, blocks)` rewrites every `createSurface` / `updateComponents`. Each block instance becomes the plain components of its template: template ids are made unique (`<instanceId>__<templateId>`), the **root takes the instance's own id** (so other components still reference it), and the instance's `weight` and `@accessibility` ride on the root. Internal references (`child`, `trigger`, `content`, `children`, `tabs[].child`) are remapped; a slot value points at a real surface component and is left alone.
-- `src/utopia/runtime.ts` expands once, when it builds the surface (`this.processor.process(expandMessages(…))`).
+- `packages/runtime/runtime.ts` expands once, when it builds the surface (`this.processor.process(expandMessages(…))`).
 - `check()` (`package.ts`) expands the same way before `MessageProcessor.process`, so a dangling template reference or an unknown component surfaces as an ordinary A2UI error against the expanded screen.
 
 ## Validation

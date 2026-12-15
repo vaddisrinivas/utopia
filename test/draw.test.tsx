@@ -3,9 +3,9 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID, KIT_COMPONENTS } from "../src/utopia/package";
+import { CATALOG_ID, KIT_COMPONENTS } from "../packages/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 const xmls = () => screen.queryAllByTestId("svg").map((e) => e.textContent ?? "");
 vi.mock("moti", () => ({ AnimatePresence: ({ children }: { children: unknown }) => children, MotiView: ({ children, animate }: { children: unknown; animate: unknown }) => createElement("div", { "data-testid": "moti", "data-animate": JSON.stringify(animate) }, children as never) }));

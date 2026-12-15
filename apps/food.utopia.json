@@ -1,4 +1,5 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Food",
  "description": "Recipes you can scale and cook step by step, a weekly meal plan that builds your shopping list, and a food diary with nutrition.",
@@ -133,7 +134,7 @@
        "@path": "/settings/kcal"
       },
       "size": 96,
-      "color": "#2e9e6b",
+      "color": "good",
       "label": "of daily goal"
      },
      {
@@ -812,7 +813,7 @@
        "@path": "emoji"
       },
       "size": 48,
-      "color": "#c8451f"
+      "color": "danger"
      },
      {
       "id": "rr_m",
@@ -858,7 +859,7 @@
          "@path": "fav"
         },
         "then": "star",
-        "else": "starOff"
+        "else": "star-off-outline"
        }
       }
      },
@@ -1124,7 +1125,7 @@
      {
       "id": "pl_prev_i",
       "component": "Icon",
-      "name": "chevronLeft"
+      "name": "chevron-left"
      },
      {
       "id": "pl_prev",
@@ -1172,7 +1173,7 @@
      {
       "id": "pl_next_i",
       "component": "Icon",
-      "name": "chevronRight"
+      "name": "chevron-right"
      },
      {
       "id": "pl_next",
@@ -1343,7 +1344,7 @@
      {
       "id": "pd0_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "pd0_add",
@@ -1492,7 +1493,7 @@
      {
       "id": "pd1_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "pd1_add",
@@ -1641,7 +1642,7 @@
      {
       "id": "pd2_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "pd2_add",
@@ -1790,7 +1791,7 @@
      {
       "id": "pd3_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "pd3_add",
@@ -1939,7 +1940,7 @@
      {
       "id": "pd4_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "pd4_add",
@@ -2088,7 +2089,7 @@
      {
       "id": "pd5_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "pd5_add",
@@ -2237,7 +2238,7 @@
      {
       "id": "pd6_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "pd6_add",
@@ -2604,7 +2605,7 @@
      {
       "id": "sh_add_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "sh_add",
@@ -3067,7 +3068,7 @@
      {
       "id": "lg_prev_i",
       "component": "Icon",
-      "name": "chevronLeft"
+      "name": "chevron-left"
      },
      {
       "id": "lg_prev",
@@ -3095,7 +3096,7 @@
      {
       "id": "lg_next_i",
       "component": "Icon",
-      "name": "chevronRight"
+      "name": "chevron-right"
      },
      {
       "id": "lg_next",
@@ -3162,7 +3163,7 @@
        "@path": "/settings/kcal"
       },
       "size": 96,
-      "color": "#2e9e6b",
+      "color": "good",
       "label": "of daily goal"
      },
      {
@@ -3666,7 +3667,7 @@
      {
       "id": "gr_h",
       "component": "Text",
-      "text": "### 🛒 Still to get on Grocery Run"
+      "text": "### Still to get on Grocery Run"
      },
      {
       "id": "gr_text",
@@ -5181,7 +5182,7 @@
        "@path": "/sel/emoji"
       },
       "size": 56,
-      "color": "#c8451f"
+      "color": "danger"
      },
      {
       "id": "hd_n",
@@ -5567,7 +5568,7 @@
      {
       "id": "sv_m_i",
       "component": "Icon",
-      "name": "remove"
+      "name": "minus"
      },
      {
       "id": "sv_m",
@@ -5597,7 +5598,7 @@
      {
       "id": "sv_p_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "sv_p",
@@ -7799,7 +7800,7 @@
      {
       "id": "p_m_i",
       "component": "Icon",
-      "name": "remove"
+      "name": "minus"
      },
      {
       "id": "p_m",
@@ -7829,7 +7830,7 @@
      {
       "id": "p_p_i",
       "component": "Icon",
-      "name": "add"
+      "name": "plus"
      },
      {
       "id": "p_p",
@@ -8601,7 +8602,7 @@
  ],
  "utopia": {
   "id": "food",
-  "icon": "🍲",
+  "icon": "pot-steam-outline",
   "color": "#c8451f",
   "category": "Food",
   "permissions": {

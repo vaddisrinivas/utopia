@@ -2,7 +2,7 @@
 // Without --cosign: sets the policy (min app, kill switch) and signs as the primary publisher (key: .utopia-key, or the file in UTOPIA_KEY). Policy edits drop every earlier signature.
 // With --cosign: adds this key's signature over the index as it is, for a second signer on another device. docs/guide/publisher-keys.md has the runbook.
 import { readFileSync, writeFileSync } from "node:fs";
-import { cosign, fingerprint, keyOf, sign } from "../src/utopia/sign";
+import { cosign, fingerprint, keyOf, sign } from "../packages/sync/sign";
 
 const [file, ...a] = process.argv.slice(2);
 if (!file) throw new Error("usage: index-sign.mts <index.json> [--min-app v] [--deny-tool id] [--deny-family f] [--deny-catalog id] [--allow-all] [--cosign]");

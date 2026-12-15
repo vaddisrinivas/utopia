@@ -1,8 +1,8 @@
-import { driveStore, storeIo } from "../src/utopia/drive";
-import * as crdt from "../src/utopia/crdt";
-import { open, space } from "../src/utopia/sync";
+import { driveStore, storeIo } from "../packages/sync/drive";
+import * as crdt from "../packages/sync/crdt";
+import { open, space } from "../packages/sync/sync";
 import { syncOnce } from "./folderRound";
-import { type Snapshot } from "../src/utopia/folder";
+import { type Snapshot } from "../packages/sync/folder";
 import { DIR, drive, type F } from "./fakes";
 import { syncFolder } from "./folderRound";
 
@@ -111,7 +111,7 @@ describe("Google Drive folder", () => {
     vi.stubGlobal("localStorage", { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => void local.set(k, v), removeItem: (k: string) => void local.delete(k) });
     vi.stubGlobal("document", { createElement: () => ({ remove() {} }), head: { appendChild: (s: { src: string; onload: () => void }) => (expect(s.src).toBe("https://accounts.google.com/gsi/client"), s.onload()) } });
     vi.stubGlobal("google", { accounts: { oauth2: { hasGrantedAllScopes: () => true, initTokenClient: (c: (typeof asks)[0] & Parameters<typeof answer>[0]) => ({ requestAccessToken: () => (asks.push({ client_id: c.client_id, scope: c.scope, prompt: c.prompt }), answer(c)) }) } } });
-    const { connectDrive, openDrive, driveOn, forgetDrive } = await import("../src/utopia/drive");
+    const { connectDrive, openDrive, driveOn, forgetDrive } = await import("../packages/sync/drive");
     local.set("utopia:folderBase", "{}");
     await connectDrive("cid");
     expect(asks).toEqual([{ client_id: "cid", scope: "https://www.googleapis.com/auth/drive.file", prompt: "" }]);
@@ -197,7 +197,7 @@ describe("one Google token for Drive, sync and the Google connectors", () => {
     vi.stubGlobal("document", { createElement: () => ({ remove() {} }), head: { appendChild: (x: { onload: () => void }) => x.onload() } });
     vi.stubGlobal("google", { accounts: { oauth2: { hasGrantedAllScopes: () => true, initTokenClient: (c: { scope: string; callback: (r: object) => void }) => ({ requestAccessToken: () => (asks.push(c.scope), c.callback({ access_token: "tok", expires_in: 3599, scope: `${c.scope} openid` })) }) } } });
     vi.resetModules();
-    const d = await import("../src/utopia/drive"), CAL = "https://www.googleapis.com/auth/calendar.events";
+    const d = await import("../packages/sync/drive"), CAL = "https://www.googleapis.com/auth/calendar.events";
     await d.signInGoogle("cid");
     expect([d.googleOn(), asks]).toEqual([true, [`${d.APPDATA} ${d.SCOPE}`]]);
     expect(await d.appData()).not.toBeNull();

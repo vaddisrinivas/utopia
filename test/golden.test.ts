@@ -9,14 +9,14 @@ vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, Linking: {}
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 // the headless path's device natives are the fake device too, gated by the app's own permissions
-vi.mock("../src/utopia/device", async (orig) => {
-  const real = await orig<typeof import("../src/utopia/device")>(), { fakeDevice } = await import("./fakeDevice");
+vi.mock("../packages/device/device", async (orig) => {
+  const real = await orig<typeof import("../packages/device/device")>(), { fakeDevice } = await import("./fakeDevice");
   return { ...real, native: (kind: string, args: unknown, app = "") => { const p = real.library.get(app); return fakeDevice(p?.utopia.permissions, p?.utopia.hosts, {}, p?.utopia.connectors).native(kind, args); } };
 });
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { fnNames, golden } = await import("./golden/harness");
-const { parsePackage, utopiaCatalogSpec } = await import("../src/utopia/package");
+const { parsePackage, utopiaCatalogSpec } = await import("../packages/runtime/package");
 const { pinned } = await import("./golden/pin");
 
 const catalog = new Map(catalogApps().map((p) => [p.utopia.id, p]));

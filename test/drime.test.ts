@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { load } from "js-yaml";
 import { BASE, drime } from "../packages/drime/client";
 import { drimeStore, drimeUser } from "../packages/drime/store";
-import { type Snapshot } from "../src/utopia/folder";
+import { type Snapshot } from "../packages/sync/folder";
 import { API, fake, type E } from "./fakes";
 import { syncFolder } from "./folderRound";
 
@@ -119,7 +119,7 @@ describe("Drime folder", () => {
     const local = new Map<string, string>();
     vi.stubGlobal("localStorage", { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => void local.set(k, v), removeItem: (k: string) => void local.delete(k) });
     vi.stubGlobal("fetch", d.fetch);
-    const { connectDrime, drimeOn, forgetDrime, openDrime } = await import("../src/utopia/drime");
+    const { connectDrime, drimeOn, forgetDrime, openDrime } = await import("../packages/sync/drime");
     expect([drimeOn(), await openDrime()]).toEqual([false, null]);
     await expect(connectDrime("  ")).rejects.toThrow("access token");
     await expect(connectDrime("wrong")).rejects.toThrow("401");

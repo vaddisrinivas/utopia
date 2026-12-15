@@ -1,0 +1,53 @@
+{
+ "kind": "widget",
+ "about": "The bills in Bill calendar, as they are listed.",
+ "widget": {
+  "id": "next-bills",
+  "title": "Next bills",
+  "sizes": [
+   "m",
+   "l",
+   "xl"
+  ],
+  "refresh": "change",
+  "sources": [
+   {
+    "app": "bill-calendar",
+    "paths": [
+     "/bills"
+    ]
+   }
+  ],
+  "components": [
+   {
+    "id": "root",
+    "component": "Column",
+    "children": [
+     "t",
+     "l"
+    ]
+   },
+   {
+    "id": "t",
+    "component": "Text",
+    "text": "Next bills",
+    "variant": "caption"
+   },
+   {
+    "id": "l",
+    "component": "List",
+    "children": {
+     "componentId": "r",
+     "path": "/bill-calendar/bills"
+    }
+   },
+   {
+    "id": "r",
+    "component": "Text",
+    "text": {
+     "@path": "name"
+    }
+   }
+  ]
+ }
+}

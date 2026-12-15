@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `app.game` |
 | version | **1.0.0** |
-| owner | `src/utopia/gameDef.ts` |
+| owner | `packages/blocks/gameDef.ts` |
 | carried by | the `game` prop of a Game component in games/*.utopia.json and any app |
 | schema | [1.0.0](app.game/1.0.0.schema.json) · [latest](app.game/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.game/1.0.0.schema.json` |
 | goldens | `contracts/goldens/app.game/` |

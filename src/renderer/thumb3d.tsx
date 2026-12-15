@@ -7,7 +7,7 @@ import { tokens } from "./draw";
 import { glyph, KitHosts } from "./kit";
 import type { ComponentRenderer } from "./Surface";
 import { theme } from "./theme";
-import { parseScene, srcBlocked } from "../utopia/scene3d";
+import { parseScene, srcBlocked } from "../../packages/blocks/scene3d";
 import { w as tw } from "../shell/strings/localize";
 
 const c = theme.color;
@@ -30,7 +30,7 @@ const Thumb3D: ComponentRenderer = ({ def, node }) => {
   if (blocked) return <Text style={{ color: c.muted }}>{tw("3D model blocked: its host isn't in this app's hosts")}</Text>;
   return (
     <View style={[{ width: w, height: h, borderRadius: theme.radius, backgroundColor: c.raised, overflow: "hidden", alignItems: "center", justifyContent: "center" }, node.style]} role="img" aria-label={node.string(def.label)} {...node.a11y}>
-      {uri ? <Image source={{ uri }} style={{ width: w, height: h }} contentFit="contain" /> : glyph("mdi:cube-outline", Math.min(w, h) * 0.45, c.muted)}
+      {uri ? <Image source={{ uri }} style={{ width: w, height: h }} contentFit="contain" /> : glyph("cube-outline", Math.min(w, h) * 0.45, c.muted)}
     </View>
   );
 };

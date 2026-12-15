@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Habits",
  "description": "Daily habits with streaks, days of the week, goals you count up to, notes, skip and pause, a history heatmap and levels.",
  "utopia": {
   "id": "habits",
-  "icon": "🔥",
+  "icon": "fire",
   "color": "#e8590c",
   "category": "Health",
   "permissions": {

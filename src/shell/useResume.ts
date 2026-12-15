@@ -1,9 +1,9 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect } from "react";
 import { AppState } from "react-native";
-import { surfaces } from "../utopia/package";
-import { restorable, resumeOf, saveResume, type Resume } from "../utopia/resume";
-import type { AppRuntime } from "../utopia/runtime";
+import { surfaces } from "../../packages/runtime/package";
+import { restorable, resumeOf, saveResume, type Resume } from "../../packages/device/resume";
+import type { AppRuntime } from "../../packages/runtime/runtime";
 
 /** Puts a freshly built runtime back on the screens it was left on (resume.ts); returns what it used, for the "picked up where you left off" line. */
 export function restoreInto(id: string, rt: AppRuntime): Resume | null {

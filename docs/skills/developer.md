@@ -190,7 +190,7 @@ Errors: bad JSON; missing `root`; wrong `catalogId`; a child, `go` target or `ca
 
 Pattern notes: a `bool` field with a `CheckBox` bound to relative `done` toggles in place; `Remove` passes the item `id` through `context`; `remove` with `all: true` is intentional emptying and should be a `danger` button; `shares` exposes the list to other apps only after the person allows it.
 
-<!-- capability skills: generated from src/capabilities/*/skill.md by scripts/skills.mts -->
+<!-- capability skills: generated from packages/capabilities/*/skill.md by scripts/skills.mts -->
 
 ## App families (pick the family first, then a template)
 

@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `data.sync.snapshot` |
 | version | **3.0.0** |
-| owner | `src/utopia/crdt.ts` |
+| owner | `packages/sync/crdt.ts` |
 | carried by | what `wire` hands another device, inside the sealed ut* blob; old snapshots with no `crdt` are filled in |
 | schema | [3.0.0](data.sync.snapshot/3.0.0.schema.json) · [latest](data.sync.snapshot/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.sync.snapshot/3.0.0.schema.json` |
 | goldens | `contracts/goldens/data.sync.snapshot/` |

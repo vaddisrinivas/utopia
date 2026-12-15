@@ -1,4 +1,5 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Storage",
   "description": "Where your apps and data live: this device, all your devices (encrypted sync), your Google account, or a folder. One place at a time.",
@@ -34,7 +35,7 @@
       "storage.clientFile",
       "storage.clientDrop"
     ],
-    "icon": "💾",
+    "icon": "content-save-outline",
     "data": {
       "computed": {
         "/deviceOn": {"@call": "filter", "args": {"list": {"@path": "/deviceMode"}, "where": {"id": {"@path": "/pick"}}}},
@@ -205,8 +206,8 @@
               "@call": "if",
               "args": {
                 "condition": {"@call": "eq", "args": {"a": {"@path": "id"}, "b": {"@path": "/pick"}}},
-                "then": "radio-button-checked",
-                "else": "radio-button-unchecked"
+                "then": "radiobox-marked",
+                "else": "radiobox-blank"
               }
             }
           },
@@ -301,7 +302,7 @@
             "id": "relayMoreGlyph",
             "component": "Glyph",
             "size": 22,
-            "name": {"@call": "if", "args": {"condition": {"@path": "/rmore"}, "then": "expand-less", "else": "expand-more"}}
+            "name": {"@call": "if", "args": {"condition": {"@path": "/rmore"}, "then": "chevron-up", "else": "chevron-down"}}
           },
           {"id": "relayMoreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "relayRest", "component": "Column", "children": {"componentId": "relayExtra", "path": "/rmoreOn"}},
@@ -431,7 +432,7 @@
             "id": "gmoreBtnGlyph",
             "component": "Glyph",
             "size": 22,
-            "name": {"@call": "if", "args": {"condition": {"@path": "/gmore"}, "then": "expand-less", "else": "expand-more"}}
+            "name": {"@call": "if", "args": {"condition": {"@path": "/gmore"}, "then": "chevron-up", "else": "chevron-down"}}
           },
           {"id": "gmoreBtnText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "gmoreBody", "component": "Column", "children": {"componentId": "client", "path": "/gmoreOn"}},
@@ -483,7 +484,7 @@
             "action": {"event": {"name": "clientFile"}},
             "@accessibility": {"label": "Pick the Google client JSON file"}
           },
-          {"id": "clientFileIcon", "component": "Glyph", "size": 22, "name": "upload-file"},
+          {"id": "clientFileIcon", "component": "Glyph", "size": 22, "name": "file-upload-outline"},
           {"id": "folderPanel", "component": "Column", "children": {"componentId": "folder", "path": "/folderOn"}},
           {
             "id": "folder",
@@ -545,7 +546,7 @@
             "id": "folderMoreGlyph",
             "component": "Glyph",
             "size": 22,
-            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "expand-less", "else": "expand-more"}}
+            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "chevron-up", "else": "chevron-down"}}
           },
           {"id": "folderMoreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "folderRest", "component": "Column", "children": {"componentId": "folderExtra", "path": "/moreOn"}},

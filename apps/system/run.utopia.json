@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Run from a link",
   "description": "A link asked Utopia to run an app's action: say yes once and links run it from then on.",
   "utopia": {
     "id": "sys-run",
     "capabilities": ["run", "run.go", "nav.home"],
-    "icon": "⚡",
+    "icon": "flash",
     "actions": {"yes": [{"op": "native", "name": "sys.run.go"}], "no": [{"op": "native", "name": "sys.nav.home"}]}
   },
   "messages": [

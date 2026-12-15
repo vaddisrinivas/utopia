@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "roles": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "screen",
+          "controller",
+          "sensor",
+          "remote",
+          "companion",
+          "node"
+        ]
+      }
+    },
+    "surfaces": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "screen",
+          "glance",
+          "template",
+          "immersive",
+          "headless"
+        ]
+      }
+    },
+    "compute": {
+      "type": "object",
+      "properties": {
+        "cores": {
+          "type": "number"
+        },
+        "memoryMb": {
+          "type": "number"
+        },
+        "gpu": {
+          "type": "boolean"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "screen": {
+      "type": "object",
+      "properties": {
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "ratio": {
+          "type": "number"
+        },
+        "touch": {
+          "type": "boolean"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "rect",
+            "round"
+          ]
+        }
+      },
+      "required": [
+        "w",
+        "h"
+      ],
+      "additionalProperties": {}
+    },
+    "input": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sensors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "power": {
+      "type": "string",
+      "enum": [
+        "mains",
+        "battery"
+      ]
+    },
+    "via": {
+      "type": "string",
+      "enum": [
+        "self",
+        "phone",
+        "relay",
+        "nearby"
+      ]
+    },
+    "at": {
+      "type": "number"
+    },
+    "sig": {
+      "description": "unused: descriptors are as trusted as the device ring that holds them",
+      "type": "string"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "ios",
+        "android",
+        "web",
+        "macos",
+        "windows",
+        "linux",
+        "watchos",
+        "wearos",
+        "tvos",
+        "androidtv"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "roles",
+    "surfaces"
+  ],
+  "additionalProperties": {},
+  "$id": "https://apps.thetechcruise.com/contracts/device.descriptor/1.0.0.schema.json"
+}

@@ -1,5 +1,7 @@
 # Theme & appearance tokens
 
+> The whole design language (tokens, the one icon set, navigation by size, menus, states) is in [language.md](language.md) and ADR 0053. This page is the Settings side: the four appearance choices and what the kit reads.
+
 All branding lives in `src/renderer/theme.ts`. The shell (screens, Settings, the `ui.tsx` kit) takes every colour,
 text size, corner radius and gap from `theme`, so one scale holds and a change reaches everything. Apps render through
 the rest of `src/renderer` (A2UI); their colours come from the same palette. U2–U5 style against the tokens here — do

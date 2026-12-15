@@ -66,7 +66,7 @@ class CarReply : Service() {
     val say = if (i?.action == CarMessages.REPLY) RemoteInput.getResultsFromIntent(i)?.getCharSequence(CarMessages.KEY)?.toString() else null
     if (say.isNullOrBlank()) { stopSelf(startId); return START_NOT_STICKY }
     CoroutineScope(Dispatchers.Default).launch {
-      val r = Glance.ask(JSONObject().put("do", "say").put("text", say))
+      val r = Glance.ask(JSONObject().put("do", "say").put("text", say).put("via", "car"))
       CarMessages.show(this@CarReply, id + 2, "Utopia", "Utopia", r.optString("text").ifBlank { "Done" })
       stopSelf(startId)
     }

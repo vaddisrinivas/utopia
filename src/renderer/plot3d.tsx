@@ -1,12 +1,12 @@
-// Plot3D: a list as a 3D scatter, bars or surface on the one Scene3D engine (src/utopia/plot3d.ts lays it out). Where 3D can't run it is the 2D Plot of the same data.
+// Plot3D: a list as a 3D scatter, bars or surface on the one Scene3D engine (packages/blocks/plot3d.ts lays it out). Where 3D can't run it is the 2D Plot of the same data.
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { withCtx, SceneView } from "./draw";
 import { KIT } from "./kit";
 import type { ComponentRenderer } from "./Surface";
 import { theme } from "./theme";
-import { PLOT3D_KINDS, plotScene } from "../utopia/plot3d";
-import { isWeb } from "../utopia/platform";
+import { PLOT3D_KINDS, plotScene } from "../../packages/blocks/plot3d";
+import { isWeb } from "../../packages/device/platform";
 import { w as tw } from "../shell/strings/localize";
 
 const c = theme.color;

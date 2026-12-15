@@ -31,6 +31,10 @@ Point it at a Utopia code. It handles:
 
 The in-app scanner reads QR codes only. For other barcodes, use an app that asks for a scan (below).
 
+## Draw a barcode in an app
+
+The `barcode` function draws a code as SVG, offline, for the Svg component: `{"component": "Svg", "svg": {"@call": "barcode", "args": {"kind": "code128", "value": {"@path": "/item/sku"}}}, "width": 240, "height": 100}`. Kinds are `qr`, `code128`, `ean13`, `ean8`, `upca`, `upce`, `code39`, `itf`, `datamatrix`, `pdf417` and `aztec`. Add `"text": true` to print the value under a 1D code. A value the kind cannot hold (an EAN-13 with a wrong check digit, letters in a UPC) gives an empty picture, so check it with a field first.
+
 ## Scan inside an app
 
 An app can ask Utopia to scan. It needs the **camera** permission, which you grant when you open the app. The scanner reads:

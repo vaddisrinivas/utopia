@@ -8,10 +8,10 @@ import fc from "fast-check";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { evaluate, formatString, ROOT_SCOPE, type EvalContext } from "../src/a2ui/expressions";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { utopiaFunctions } from "../src/utopia/functions";
-import { canon, keygen, sign, verify } from "../src/utopia/sign";
-import { open, seal, space2 } from "../src/utopia/sync";
-import { parseText } from "../src/utopia/yaml";
+import { utopiaFunctions } from "../packages/runtime/functions";
+import { canon, keygen, sign, verify } from "../packages/sync/sign";
+import { open, seal, space2 } from "../packages/sync/sync";
+import { parseText } from "../packages/blocks/yaml";
 
 const runs = Number(process.env.FC_RUNS) || 300;
 const slow = Math.max(20, Math.round(runs / 5)); // ed25519 and AES-GCM cost real time per case

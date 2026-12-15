@@ -4,22 +4,23 @@ export const SideNav = createContext(false);
 import { useReduceMotion } from "./motion";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import QRCode from "react-native-qrcode-svg";
-import { qrFrames } from "../utopia/qr";
-import { glyph } from "./kit";
-import { appColor, palettes, theme } from "./theme";
+import { qrFrames } from "../../packages/blocks/qr";
+import { glyph, looksLikeGlyph } from "./glyph";
+import { palettes, readable, appColor, theme } from "./theme";
+import { IconTile, Panel } from "./panel";
 import { lh } from "../shell/strings";
-import { isTV } from "../utopia/tv";
+import { isTV } from "../../packages/device/tv";
 
 import { w } from "../shell/strings/localize";
 /**
  * The shell's one kit (apps themselves render through A2UI). Screens build from these and the tokens in theme.ts.
  * Feedback, one rule: `toast` says something is done (with Undo when it took something away); a field's error is
  * text under that field; a failure that needs you is a `Banner` where it happened. Destructive actions ask first (`ask`).
- * Icons are Material, through `glyph`; emoji only ever as app icons.
+ * Icons are one set (Material Design Icons), through `glyph`; emoji only ever as a person's own words.
  */
 const { color: c, size: t, round: r, space: s, fontFamily: f } = theme;
 
-/** A pill button: optional Material icon (e.g. "settings") and/or label. `small` for chips. */
+/** A pill button: optional icon (e.g. "settings") and/or label. `small` for chips. */
 /** `a11y` names a button that shows only an icon (or an emoji) for screen readers. */
 export const Btn = ({ label = "", icon, a11y, onPress, kind = "default", disabled, small, testID }: { label?: string; icon?: string; a11y?: string; onPress: () => void; kind?: "primary" | "default" | "ghost" | "danger"; disabled?: boolean; small?: boolean; testID?: string }) => {
   const color = kind === "primary" ? c.accentText : kind === "danger" ? c.danger : c.text, still = useReduceMotion();
@@ -38,6 +39,7 @@ export const Btn = ({ label = "", icon, a11y, onPress, kind = "default", disable
       gap: s(2),
       opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
       ...(pressed && !still && { transform: [{ scale: 0.97 }] }), // a press you can feel; none with reduced motion
+      minHeight: theme.minTarget, // a small one is small in look, never in reach
       paddingVertical: s(small ? 2 : 3),
       paddingHorizontal: s(small ? 3 : 4),
       paddingLeft: s((small ? 3 : 4) - (icon && label ? 1 : 0)), // an icon reads as space: a little less on its side
@@ -48,17 +50,19 @@ export const Btn = ({ label = "", icon, a11y, onPress, kind = "default", disable
     })}
   >
     {icon ? glyph(icon, small ? 16 : 18, color) : null}
-    {label ? <Text style={{ color, fontFamily: f, fontSize: small ? t.sm : t.md, fontWeight: "600", textAlign: "center" }}>{label}</Text> : null}
+    {label ? <Text style={{ color, fontFamily: f, fontSize: small ? t.sm : t.md, fontWeight: theme.look.type.weight.strong, textAlign: "center" }}>{label}</Text> : null}
   </Pressable>
   );
 };
 
 /** A button in a screen's header (the web header has no side margins of its own). */
-export const HeadBtn = (p: Parameters<typeof Btn>[0]) => <View style={{ marginHorizontal: Platform.OS === "web" ? s(3) : 0 }}><Btn kind="ghost" {...p} /></View>;
+export const HeadBtn = ({ icon, label, a11y, onPress, ...rest }: Parameters<typeof Btn>[0]) => (
+  <View style={{ marginHorizontal: Platform.OS === "web" ? s(2) : 0 }}>{icon && !label ? <IconBtn icon={icon} label={a11y || icon} onPress={onPress} size={theme.icon.lg} /> : <Btn kind="ghost" icon={icon} label={label} a11y={a11y} onPress={onPress} {...rest} />}</View> // a bare icon is a plain icon button, not an outlined circle
+);
 
-/** A bare Material icon you can press, with an optional count; `on` marks where you are. */
-export const IconBtn = ({ icon, label, onPress, badge = 0, on, size = 22 }: { icon: string; label: string; onPress: () => void; badge?: number; on?: boolean; size?: number }) => (
-  <Pressable role="button" onPress={onPress} accessibilityLabel={label} hitSlop={s(1)} style={({ pressed }) => ({ padding: s(2), borderRadius: r.sm, opacity: pressed ? 0.7 : 1, backgroundColor: on ? c.raised : "transparent" })}>
+/** A bare icon you can press, with an optional count; `on` marks where you are. */
+const IconBtn = ({ icon, label, onPress, badge = 0, on, size = 22 }: { icon: string; label: string; onPress: () => void; badge?: number; on?: boolean; size?: number }) => (
+  <Pressable role="button" onPress={onPress} accessibilityLabel={label} hitSlop={s(1)} style={({ pressed }) => ({ padding: s(2), minWidth: theme.minTarget, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center", borderRadius: r.sm, opacity: pressed ? 0.7 : 1, backgroundColor: on ? c.raised : "transparent" })}>
     {glyph(icon, size, c.text)}
     {badge > 0 && (
       <View style={{ position: "absolute", top: 0, right: 0, minWidth: s(4), minHeight: s(4), borderRadius: r.pill, backgroundColor: c.danger, alignItems: "center", justifyContent: "center", paddingHorizontal: s(1) }}>
@@ -76,14 +80,14 @@ export const Field = (p: TextInputProps) => (
   />
 );
 
-export const H = ({ children }: { children: ReactNode }) => <Text style={{ color: c.text, fontFamily: f, fontSize: t.xl, fontWeight: "700" }}>{children}</Text>;
+export const H = ({ children }: { children: ReactNode }) => <Text style={{ color: c.text, fontFamily: f, fontSize: t.xl, fontWeight: theme.look.type.weight.title }}>{children}</Text>;
 export const Muted = ({ children }: { children: ReactNode }) => <Text style={{ color: c.muted, fontFamily: f, fontSize: t.sm, lineHeight: lh(19) }}>{children}</Text>;
 
-/** An app's icon: its emoji on its colour, in a rounded square that scales with `size`. Children replace the emoji (a Material glyph); `dashed` draws an empty slot. */
+/** An app's icon on its colour, in a rounded square that scales with `size`: `icon` is a name of the icon set (drawn white, nudged to read on the colour) or an emoji a person chose. Children replace it; `dashed` draws an empty slot. */
 export const Icon = ({ icon, color, size = 56, dashed, children }: { icon?: string; color?: string; size?: number; dashed?: boolean; children?: ReactNode }) => (
-  <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: dashed ? "transparent" : color ? appColor(color) : c.raised, borderWidth: dashed ? 1 : 0, borderColor: c.border, borderStyle: "dashed", alignItems: "center", justifyContent: "center" }}>
-    {children ?? <Text style={{ fontSize: size * 0.5 }}>{icon ?? "✨"}</Text>}
-  </View>
+  <IconTile color={color} size={size} dashed={dashed}>
+    {children ?? (looksLikeGlyph(icon) ? glyph(icon, size * 0.5, color ? readable(c.white, appColor(color), 3) : c.text) : icon ? <Text style={{ fontSize: size * 0.5 }}>{icon}</Text> : glyph("shape-outline", size * 0.5, c.muted))}
+  </IconTile>
 );
 
 type Key = { nativeEvent: { key: string; shiftKey: boolean }; preventDefault(): void }; // a DOM KeyboardEvent on the web, RN's KeyEvent elsewhere
@@ -95,7 +99,7 @@ export const held = (f?: () => void) => (f ? {
 } : {});
 
 /** An app on a home grid: its icon (the children) with its name under it. `onLongPress` opens its menu (see `held`). */
-export const Tile = ({ label, width, onPress, onLongPress, dim, accessibilityLabel, children }: { label: string; width: number; onPress: () => void; onLongPress?: () => void; dim?: boolean; accessibilityLabel?: string; children: ReactNode }) => (
+const Tile = ({ label, width, onPress, onLongPress, dim, accessibilityLabel, children }: { label: string; width: number; onPress: () => void; onLongPress?: () => void; dim?: boolean; accessibilityLabel?: string; children: ReactNode }) => (
   <Pressable onPress={onPress} {...held(onLongPress)} accessibilityLabel={accessibilityLabel ?? label} style={{ width, alignItems: "center", gap: s(1), paddingVertical: s(2) }}>
     {children}
     {/* two lines, so a longer word in another language is never cut */}
@@ -104,8 +108,8 @@ export const Tile = ({ label, width, onPress, onLongPress, dim, accessibilityLab
 );
 
 /** A raised group of controls. */
-export const Card = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
-  <View style={[{ backgroundColor: c.surface, borderRadius: r.lg, padding: s(4), gap: s(3), borderWidth: 1, borderColor: c.border }, style]}>{children}</View>
+export const Card = ({ children, style, variant = "card" }: { children: ReactNode; style?: StyleProp<ViewStyle>; variant?: "card" | "raised" }) => (
+  <Panel variant={variant} radius={r.lg} style={[{ padding: s(4), gap: s(3) }, style]}>{children}</Panel>
 );
 
 /**
@@ -117,7 +121,7 @@ export const Card = ({ children, style }: { children: ReactNode; style?: StylePr
 export const Row = ({ left, title, sub, right, side, onPress, onLongPress, line, on, checked, expanded, accessibilityLabel, children }: { left?: ReactNode; title?: string; sub?: ReactNode; right?: ReactNode; side?: ReactNode; onPress?: () => void; onLongPress?: () => void; line?: boolean; on?: boolean; checked?: boolean; expanded?: boolean; accessibilityLabel?: string; children?: ReactNode }) => {
   if (children) return <View style={{ flexDirection: "row", alignItems: "center", gap: s(2) }}>{children}</View>;
   const nav = on !== undefined;
-  const base: ViewStyle = { flexDirection: "row", alignItems: "center", gap: s(3), ...(line && { paddingVertical: s(2), borderBottomWidth: 1, borderBottomColor: c.border }), ...(nav && { padding: s(2), borderRadius: r.sm }) };
+  const base: ViewStyle = { flexDirection: "row", alignItems: "center", gap: s(3), ...(line && { paddingVertical: s(2), borderBottomWidth: 1, borderBottomColor: c.border }), ...(nav && { padding: s(2), minHeight: theme.minTarget, borderRadius: r.sm }) };
   const lead = (
     <>
       {left}
@@ -159,7 +163,7 @@ const SheetBody = ({ open, onClose, panel, children }: { open: boolean; onClose:
   <Modal transparent visible={open} animationType={useReduceMotion() ? "none" : "fade"} onRequestClose={onClose}>
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: s(6) }}>
       <Pressable role="button" onPress={onClose} tabIndex={isTV() ? -1 : undefined} accessibilityLabel={w("Close")} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />{/* a remote closes with Back, and the scrim would swallow its focus */}
-      {panel ? <Card style={{ width: "100%", maxWidth: 420 }}>{children}</Card> : children}
+      {panel ? <Card variant="raised" style={{ width: "100%", maxWidth: 420 }}>{children}</Card> : children}
     </View>
   </Modal>
 );
@@ -286,7 +290,7 @@ export const page = { padding: s(5), gap: s(4), maxWidth: 760, width: "100%", al
 export const wide = { ...page, maxWidth: 1200 } as const;
 
 /** Shows any text as QR: one code, or a loop of codes the Utopia scanner stitches back together. */
-export const QRSheet = ({ text, title, onClose }: { text: string; title: string; onClose: () => void }) => {
+const QRSheet = ({ text, title, onClose }: { text: string; title: string; onClose: () => void }) => {
   const frames = useMemo(() => (text ? qrFrames(text) : []), [text]), [i, setI] = useState(0);
   useEffect(() => {
     setI(0);

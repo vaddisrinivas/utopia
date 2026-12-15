@@ -3,10 +3,10 @@
 import { readFileSync } from "node:fs";
 import { appFiles } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { columns, csvLists, exportCsv, parseImport } from "../src/utopia/csv";
-import { initialData, parsePackage } from "../src/utopia/package";
-import { parseCsv } from "../src/utopia/csvText";
-import { writeIcs } from "../src/utopia/calendar";
+import { columns, csvLists, exportCsv, parseImport } from "../packages/blocks/csv";
+import { initialData, parsePackage } from "../packages/runtime/package";
+import { parseCsv } from "../packages/blocks/csvText";
+import { writeIcs } from "../packages/blocks/calendar";
 
 const apps = appFiles().map((f) => [f, parsePackage(JSON.parse(readFileSync(f, "utf8")))] as const);
 

@@ -6,7 +6,7 @@ Back to the [contributor guide](index.md).
 | --- | --- | --- |
 | `src/a2ui/` | A2UI v1.0 protocol core: types, message processor, JSON Pointer, expressions, basic functions | No React. See [ADR 0018](../decisions/0018-a2ui-web-core-engine.md) |
 | `src/renderer/` | The surface, the basic catalog, Utopia's components, the kit (`kit.tsx`), theme, motion | Presenters only |
-| `src/utopia/` | Package format re-exports and validation, runtime, device bridge (`device.ts`), signing, sync (`crdt.ts`, `sync.ts`, `nostr.ts`), folder sync, workflows (`flows.ts`), registry, agent, AI client, MCP and OAuth glue | `package.ts` has the highest fan-in |
+| `packages/runtime/`, `sync/`, `device/`, `ai/`, `blocks/` (was `src/utopia`) | Package format re-exports and validation, runtime, device bridge (`device.ts`), signing, sync (`crdt.ts`, `sync.ts`, `nostr.ts`), folder sync, workflows (`flows.ts`), registry, agent, AI client, MCP and OAuth glue | `package.ts` has the highest fan-in |
 | `src/app/` | expo-router screens: home, app, create, chat, settings, open, scan, share, discover, inbox, data, docs | Routes only; non-route code lives elsewhere |
 | `src/shell/` | Shell components and logic: chat, folders, settings catalog, system apps (`sys`), the docs viewer (`docs/`) | |
 | `packages/spec/` | `@utopia/spec` workspace: JSON Schema, format constants (`src/format.ts`), types, the `utopia-check` CLI | [ADR 0008](../decisions/0008-npm-workspaces.md) |

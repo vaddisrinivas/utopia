@@ -15,7 +15,7 @@ Utopia is a small project with a single maintainer today. This file says how dec
 
 ## Security-sensitive areas
 
-Changes to signing (`src/utopia/sign.ts`), sync (`src/utopia/sync.ts`), the permission gate (`src/utopia/package.ts`), the workflows and the release process need a maintainer's review ([CODEOWNERS](.github/CODEOWNERS)). The [threat model](docs/THREAT-MODEL.md) says what they protect.
+Changes to signing (`packages/sync/sign.ts`), sync (`packages/sync/sync.ts`), the permission gate (`packages/runtime/package.ts`), the workflows and the release process need a maintainer's review ([CODEOWNERS](.github/CODEOWNERS)). The [threat model](docs/THREAT-MODEL.md) says what they protect.
 
 ## Releases and compatibility
 

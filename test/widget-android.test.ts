@@ -3,7 +3,7 @@
 //   1. the snapshot + shell colours are written to the widget unchanged (updateSnapshot payload),
 //   2. a tapped Button's interaction target maps back to that app's deep link.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { WidgetSnapshot } from "../src/utopia/home";
+import type { WidgetSnapshot } from "../packages/device/home";
 
 const snapshot: WidgetSnapshot = {
   v: 1,
@@ -30,8 +30,8 @@ vi.mock("expo-widgets", () => ({
 vi.mock("../src/shell/actionWidget", () => ({ NAME: "UtopiaActions", startActions: () => () => undefined }));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.mock("react-native", () => ({ AppState: { addEventListener: () => ({ remove: vi.fn() }) }, Linking: { openURL } }));
-vi.mock("../src/utopia/device", () => ({ library: { onSave: (cb: () => void) => ((saveCb = cb), () => undefined), pinned: () => ["todo", "water_intake"] } }));
-vi.mock("../src/utopia/home", () => ({ widgetSnapshot: widgetSnapshotMock, onHome: () => () => undefined }));
+vi.mock("../packages/device/device", () => ({ library: { onSave: (cb: () => void) => ((saveCb = cb), () => undefined), pinned: () => ["todo", "water_intake"] } }));
+vi.mock("../packages/device/home", () => ({ widgetSnapshot: widgetSnapshotMock, onHome: () => () => undefined }));
 vi.mock("../src/renderer/theme", () => ({ palettes: { light: { bg: "#fff", text: "#000", muted: "#888" }, dark: { bg: "#000", text: "#fff", muted: "#aaa" } }, theme: { size: { xs: 11, sm: 13, md: 14, lg: 16, xl: 22 }, round: { md: 12 } } }));
 
 const { appUrlForTarget, startWidget } = await import("../packages/native/widget.android");

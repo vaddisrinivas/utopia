@@ -1,6 +1,6 @@
 ---
 title: Importing Your Data
-summary: Bring notes, tasks and spreadsheets from Notion, Todoist, Google Keep, Apple Notes or any CSV into your apps, and bank statements into your budget.
+summary: Bring notes, tasks, flashcards, workouts and spreadsheets from Notion, Todoist, Google Keep, Apple Notes, Anki, Evernote, Things, TickTick, Garmin or any CSV into your apps, and bank statements into your budget.
 ---
 
 # Importing Your Data
@@ -32,6 +32,11 @@ If a file has nothing to import, you get "That file had nothing to import."
 | Todoist | A backup or template as CSV, or a Sync API export as JSON | Projects and labels in JSON are ignored. |
 | Google Keep | A note, or a list of notes, from Google Takeout as JSON | Checklists become `[ ]` and `[x]` lines. |
 | Apple Notes | One note saved as plain text or HTML | Apple Notes has no export, so you save each note as a file. One note per import. |
+| Anki (.apkg) | A deck: File, Export, Anki Deck Package, with “Support older Anki versions” ticked | One row per card: question, answer, deck, tags and how well you know it (due date, stability, difficulty, reviews, lapses), so spaced repetition carries on. Pictures and sounds come along as files. |
+| Evernote (.enex) | A notebook or notes, File, Export as ENEX | Body as Markdown (to-dos become `- [ ]`), tags, dates, source link and attachments as files. |
+| Garmin / Strava (.tcx) | A workout as TCX | Sport, start, minutes, kilometres, calories, heart rate, laps and the route. |
+| Things 3 | To-dos as JSON (the Things URL-scheme shape, or a `things:///json?data=` link) | To-dos, projects and areas, checklists, due (deadline) and scheduled (when), tags. |
+| TickTick | Backup as CSV | List, tags, priority, repeat, checklist items, done, parent task. |
 | Plain CSV | Any CSV whose first row is column names | The catch-all for spreadsheets and other apps. |
 
 ## How fields are matched
@@ -41,7 +46,8 @@ Utopia reads each row and matches it to the list's fields by name. It understand
 - Each source column goes to at most one field.
 - Columns with no matching field are skipped. The preview lists them.
 - Empty cells leave the field unset.
-- Every row gets a new id.
+- A file that gives each item its own id (an Anki card, a Things to-do, a TickTick task) keeps it: importing the file again updates those items in place and adds nothing. Anything else gets a new id.
+- What the file says that the list has no field for is kept with the item, in `$raw`.
 
 If nothing matches, rename the columns in the file to match the list's field names, then try again.
 
@@ -86,6 +92,10 @@ Other budget tools in both apps:
 - **📊 Reports**: spending by category, by month, income, income less spending, net worth over six months, and age of money.
 - A goal with a date says how much to put aside each month.
 - To budget with your household, use the app's menu → **Share data live**. See [Sharing](sharing.md).
+
+## More formats, in and out
+
+One registry (`packages/import/formats.ts`) reads and writes the files other apps use: vCard (`.vcf`), iCalendar (`.ics`), GPX, FIT, Markdown with front matter (Obsidian, Bear), Trello and Linear JSON, Anki text, Goodreads and Letterboxd CSV, and schema.org Recipe (JSON-LD, or a web page that holds it). The readable ones are in Settings → Import. An app uses them with two functions: `readFile(format, text)` gives rows to `add` to a list, and `writeFile(format, list)` gives the file's text (base64 for FIT, which is binary). `fileFormats` lists the ids as picker options. FIT is read and written as one track (position, altitude, time); Markdown keeps one note per document, several joined by a form-feed line.
 
 ## Undo
 

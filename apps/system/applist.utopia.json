@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Apps",
   "description": "Every app, how much room it takes; open one for its settings, or select several to remove or clear.",
   "utopia": {
     "id": "sys-applist",
     "capabilities": ["library", "t", "library.removeMany", "library.clear", "nav.go"],
-    "icon": "📦",
+    "icon": "package",
     "data": {
       "computed": {
         "/shown": {

@@ -1,0 +1,659 @@
+{
+  "family": "learning",
+  "label": "Study and learning",
+  "scope": "Courses, flashcards, languages, quizzes, exams, homework, reading lists, lessons and practice.",
+  "studied": [
+    "learning-lab",
+    "flashcards",
+    "lingolane-words"
+  ],
+  "rivals": [
+    {
+      "name": "Anki",
+      "note": "spaced repetition, add-ons, decks, cloze"
+    },
+    {
+      "name": "Quizlet",
+      "note": "study sets, learn, test, match"
+    },
+    {
+      "name": "Brainscape",
+      "note": "confidence-based repetition"
+    },
+    {
+      "name": "RemNote",
+      "note": "notes and flashcards in one"
+    },
+    {
+      "name": "Duolingo",
+      "note": "language lessons, streaks, XP"
+    },
+    {
+      "name": "Notion",
+      "note": "notes, databases, course trackers"
+    },
+    {
+      "name": "Google Classroom",
+      "note": "assignments, grades"
+    },
+    {
+      "name": "Khan Academy",
+      "note": "lessons, exercises, mastery"
+    },
+    {
+      "name": "Obsidian",
+      "note": "linked notes for study"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Deck and course list with due counts",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Badge"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Card review screen: front, flip, rate",
+      "status": "have",
+      "uses": [
+        "component:Card",
+        "component:Button"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Lesson page with text, audio and video",
+      "status": "have",
+      "uses": [
+        "component:Markdown",
+        "component:Media",
+        "component:AudioPlayer"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Course progress and next lesson",
+      "status": "have",
+      "uses": [
+        "component:Progress",
+        "component:Ring"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Streak and study calendar",
+      "status": "have",
+      "uses": [
+        "component:Heatmap",
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Gradebook with weighted averages",
+      "status": "config",
+      "uses": [
+        "function:avg",
+        "function:groupSum",
+        "component:List"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Exam countdown and study plan",
+      "status": "have",
+      "uses": [
+        "component:Countdown",
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "fields",
+      "name": "Front and back, hint, tags",
+      "status": "have",
+      "uses": [
+        "component:TextField",
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Cloze deletions (fill in the blank)",
+      "status": "config",
+      "uses": [
+        "component:Text",
+        "function:regex"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Images and audio on cards",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "native:record",
+        "component:AudioPlayer"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Card types: basic, reversed, typed answer, multiple choice",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Word, meaning, example, level, gender",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Pronunciation read aloud in the language",
+      "status": "config",
+      "uses": [
+        "native:speak",
+        "native:locale"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Handwriting and drawing",
+      "status": "have",
+      "uses": [
+        "component:Sketch"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Math and formulas",
+      "status": "config",
+      "uses": [
+        "component:Svg",
+        "component:Markdown"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "recurrence",
+      "name": "Spaced repetition with ease, interval and lapses",
+      "status": "config",
+      "uses": [
+        "function:addDays",
+        "function:daysBetween",
+        "function:sort"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "recurrence",
+      "name": "Modern FSRS scheduling",
+      "status": "have",
+      "uses": [
+        "function:addDays",
+        "function:fsrs",
+        "function:fsrsNext"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "recurrence",
+      "name": "Daily new-card and review limits",
+      "status": "config",
+      "uses": [
+        "function:take",
+        "function:count"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "recurrence",
+      "name": "Study sessions on a schedule",
+      "status": "have",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "reminders",
+      "name": "Reminders that repeat, replace and cancel",
+      "status": "have",
+      "uses": [
+        "function:notifyRepeat",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "reminders",
+      "name": "Daily study reminder, only if not done",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "trigger:time"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "reminders",
+      "name": "Remind me when I arrive or leave a place",
+      "status": "have",
+      "uses": [
+        "trigger:place",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "capture",
+      "name": "Make cards from a photo of a page",
+      "status": "have",
+      "uses": [
+        "native:ocr",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Make cards from a note or a highlight",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai",
+        "step:append"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "capture",
+      "name": "Dictate a word or answer",
+      "status": "have",
+      "uses": [
+        "native:dictate"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "capture",
+      "name": "Import a web article or lecture page",
+      "status": "gap",
+      "uses": [
+        "native:openUrl"
+      ],
+      "gap": "fetch-pages"
+    },
+    {
+      "n": 29,
+      "area": "capture",
+      "name": "Transcribe a lecture recording",
+      "status": "gap",
+      "uses": [
+        "native:record"
+      ],
+      "gap": "audio-transcribe"
+    },
+    {
+      "n": 30,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "organize",
+      "name": "Decks and sub-decks",
+      "status": "have",
+      "uses": [
+        "function:folders",
+        "function:tree"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "organize",
+      "name": "Suspend, bury and flag cards",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:merge"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "organize",
+      "name": "Drag to reorder or move between groups",
+      "status": "have",
+      "uses": [
+        "step:reorder",
+        "component:List"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "organize",
+      "name": "Select many rows and act on all of them",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "io",
+      "name": "Import cards from CSV",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "io",
+      "name": "Import an Anki deck (.apkg, with its schedule) or a Quizlet set",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "doc:docs/guide/importers.md",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "io",
+      "name": "Export cards as CSV, PDF or print",
+      "status": "have",
+      "uses": [
+        "op:library.export",
+        "native:pdf",
+        "native:print"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "attachments",
+      "name": "Open and mark up a PDF inside the app",
+      "status": "gap",
+      "uses": [
+        "native:pickFile"
+      ],
+      "gap": "doc-viewer"
+    },
+    {
+      "n": 44,
+      "area": "attachments",
+      "name": "Photos on an item, synced to your other devices",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "attachments",
+      "name": "Files and PDFs on an item",
+      "status": "have",
+      "uses": [
+        "native:pickFile",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "sharing",
+      "name": "Shared deck or class, with who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "sharing",
+      "name": "Assign an item to a person in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "stats",
+      "name": "Retention, reviews per day and forecast",
+      "status": "config",
+      "uses": [
+        "function:groupCount",
+        "function:avg",
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "stats",
+      "name": "Goals with a progress ring or bar",
+      "status": "have",
+      "uses": [
+        "component:Ring",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "other",
+      "name": "Quiz mode: random questions and a score",
+      "status": "config",
+      "uses": [
+        "function:shuffle",
+        "function:random",
+        "function:count"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "ai",
+      "name": "Explain a card, write a quiz, check an answer",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "automation",
+      "name": "Daily or weekly background routines (reset, roll over, remind)",
+      "status": "have",
+      "uses": [
+        "native:background",
+        "doc:docs/guide/background-runs.md"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "keyboard",
+      "name": "Arrow-key navigation through lists and tables",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 60,
+      "area": "keyboard",
+      "name": "App shortcuts for new, search and done, with a command palette",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:packages/blocks/hotkeys.ts"
+      ]
+    }
+  ]
+}

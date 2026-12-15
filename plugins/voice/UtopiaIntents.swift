@@ -1,5 +1,5 @@
 // Siri, Shortcuts and Spotlight for every app inside Utopia (docs/guide/voice.md). Four generic intents take the app and the action as
-// parameters, read from the index the JS side writes (src/utopia/voice.ts → modules/utopia-voice), so no app has native code of its own.
+// parameters, read from the index the JS side writes (packages/device/voice.ts → modules/utopia-voice), so no app has native code of its own.
 // plugins/voice.js copies this file into the app target (App Intents are found only there). A request goes to JS through the module
 // (a notification with two callbacks, so neither imports the other) and runs in the background; when Utopia's JS isn't up in time,
 // or the answer is a screen, Utopia opens at `<scheme>://<path>`.

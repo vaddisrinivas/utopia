@@ -1,6 +1,6 @@
 import ExpoModulesCore
 
-/// Nearby.swift to JS (src/utopia/nearbyHere.ts): every event comes as "nearby" with its kind.
+/// Nearby.swift to JS (packages/sync/nearbyHere.ts): every event comes as "nearby" with its kind.
 public class UtopiaNearbyModule: Module {
   let core = Nearby()
   public func definition() -> ModuleDefinition {

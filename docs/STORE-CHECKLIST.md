@@ -36,4 +36,4 @@ Suggested from the code as of 2026-12-08; confirm before you submit.
 
 ## 5. Store listing (you write these)
 
-Name, subtitle, description, keywords, category (Productivity), age rating questionnaire, support URL, screenshots per device size (`scripts/screens.mts` makes web ones), and for Play a feature graphic.
+Name, subtitle, description, keywords, category (Productivity), age rating questionnaire, support URL, screenshots per device size (`test/e2e/screens.spec.ts` makes web ones), and for Play a feature graphic.

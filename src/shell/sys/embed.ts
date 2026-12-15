@@ -1,5 +1,5 @@
-import { closest, embed } from "../../utopia/embed";
-import { rank as byWords } from "../../utopia/search";
+import { closest, embed } from "../../../packages/ai/embed";
+import { rank as byWords } from "../../../packages/runtime/search";
 import { ops } from "../capabilities";
 
 /** By meaning when the embed tool is there, else by shared words (what matching did before it). */

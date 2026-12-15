@@ -1,4 +1,5 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Diagnostics",
   "description": "The last failures and runs on this device, and crash reports. Nothing is sent until you say.",
@@ -15,7 +16,7 @@
       "diagnostics.refresh",
       "diagnostics.send"
     ],
-    "icon": "🩺",
+    "icon": "stethoscope",
     "actions": {
       "copy": [{"op": "native", "name": "sys.diagnostics.copy"}, {"op": "toast", "message": {"@path": "/$sys/t/diag.copied"}}],
       "refresh": [{"op": "native", "name": "sys.diagnostics.refresh"}],
@@ -71,12 +72,12 @@
           {"id": "refresh", "component": "Button", "child": "refreshText", "action": {"event": {"name": "refresh"}}},
           {"id": "refreshText", "component": "Text", "text": {"@path": "/$sys/t/diag.refresh"}},
           {"id": "divider", "component": "Divider"},
-          {"id": "contractsHead", "component": "Text", "markdown": true, "text": {"@path": "/$sys/t/diag.contracts"}},
+          {"id": "contractsHead", "component": "Text", "variant": "h3", "markdown": true, "text": {"@path": "/$sys/t/diag.contracts"}},
           {"id": "contractsNote", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/diag.contractsNote"}},
           {"id": "contracts", "component": "Column", "children": {"componentId": "contract", "path": "/$sys/diagnostics/contracts"}},
           {"id": "contract", "component": "Text", "variant": "caption", "text": {"@path": "line"}},
           {"id": "divider2", "component": "Divider"},
-          {"id": "crashHead", "component": "Text", "markdown": true, "text": "**Crash reports**"},
+          {"id": "crashHead", "component": "Text", "variant": "h3", "markdown": true, "text": "**Crash reports**"},
           {"id": "crashNote", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/diagnostics/crashNote"}},
           {"id": "auto", "component": "Column", "children": {"componentId": "autoRow", "path": "/$sys/diagnostics/auto"}},
           {"id": "autoRow", "component": "Row", "align": "center", "children": ["autoText", "autoSwitch"]},

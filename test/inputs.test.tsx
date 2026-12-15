@@ -2,11 +2,11 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import Module from "node:module";
-import { Platform } from "react-native";
+import { AccessibilityInfo, Platform } from "react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "../src/a2ui";
 import { A2uiSurface } from "../src/renderer/Surface";
-import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { lint, type UtopiaPackage } from "../packages/runtime/package";
 
 // The native picker, mocked: records its props so a test can answer it.
 const picked = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));
@@ -47,6 +47,7 @@ describe("TextField variant props per platform", () => {
   for (const [os, otp] of [["ios", "one-time-code"], ["android", "sms-otp"]] as const)
     it(os, async () => {
       Platform.OS = os;
+      Object.assign(AccessibilityInfo, { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }); // react-native-web has neither; panel.tsx asks both on iOS
       const { FIELD_PROPS } = await import("../src/renderer/basicCatalog");
       expect(FIELD_PROPS.code).toMatchObject({ keyboardType: "number-pad", autoComplete: otp, textContentType: "oneTimeCode", autoCapitalize: "none" });
       expect(FIELD_PROPS.email).toMatchObject({ keyboardType: "email-address", autoComplete: "email", textContentType: "emailAddress", autoCapitalize: "none" });

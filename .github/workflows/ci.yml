@@ -149,7 +149,7 @@ jobs:
       - run: node scripts/budget.mjs dist public/toolpack
       # The web build must not grow past scripts/bundle-budgets.json (startup scripts, the whole build, the largest chunk; gzipped).
       - run: npm run bundle:check
-      # The hidden /debug parity screen (docs/design/parity.md), for scripts/parity-web.mts. In review/: ignored by git, lint and tsc.
+      # The hidden /debug parity screen (docs/design/parity.md), for test/e2e/parity.spec.ts. In review/: ignored by git, lint and tsc.
       - run: EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug && node scripts/pwa.mjs review/web-debug
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -173,6 +173,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      - run: npm run games # the engines' pages are build output (not tracked); the browser checks load them
       - run: eval "$TOOLS"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: web }
@@ -184,16 +185,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ steps.pw.outputs.v }}-cw
       - run: npx playwright install --with-deps chromium webkit
-      # The browser checks run against the built app (a static server for dist/), the debug build and a sync relay.
+      # The browser checks (test/e2e, npm run e2e) run against the built app (playwright.config.ts serves dist/, the debug build and a sync relay).
+      # Playwright runs every suite even if one fails, so one push shows every failure. Sharing and the one box run in Chromium and WebKit (Safari's engine: not run on macOS, where it prompts for a keychain item).
       - name: Browser checks
-        run: |
-          node scripts/serve.mjs dist 8094 & node scripts/serve.mjs review/web-debug 8095 & npx tsx scripts/relay.mts 8787 &
-          for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -sf localhost:8095 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
-          # Each suite runs even if one before it failed, so one push shows every failure; the step fails if any did.
-          # Sharing and the one box run in Chromium and WebKit (Safari's engine: not run on macOS, where it prompts for a keychain item).
-          bad=""; for s in os-check device-check shell-check tabs-check parity-web screens; do npx tsx scripts/$s.mts || bad="$bad $s"; done # npm run e2e, one by one
-          for s in e2e:share e2e:onebox; do npm run $s || bad="$bad $s"; done # every bundled app: the apps job, one browser each, in parallel
-          [ -z "$bad" ] || { echo "::error::failed:$bad"; exit 1; }
+        run: npm run e2e
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
@@ -210,7 +205,7 @@ jobs:
           path: review/screens
           if-no-files-found: ignore
 
-  # Every bundled app opened at two sizes (scripts/apps-check.mts), one browser per job in parallel.
+  # Every bundled app opened at two sizes (test/e2e/apps.spec.ts), one browser per job in parallel.
   apps:
     name: apps (${{ matrix.browser }})
     needs: [web, pin]
@@ -228,6 +223,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      - run: npm run games # the engines' pages are build output (not tracked); the browser checks load them
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: web }
       - id: pw
@@ -239,11 +235,8 @@ jobs:
       - run: npx playwright install --with-deps "$BROWSER"
         env: { BROWSER: "${{ matrix.browser }}" }
       - name: Every app
-        env: { BROWSER: "${{ matrix.browser }}" }
-        run: |
-          node scripts/serve.mjs dist 8094 & npx tsx scripts/relay.mts 8787 &
-          for _ in $(seq 60); do curl -sf localhost:8094 >/dev/null && curl -s localhost:8787 >/dev/null && break; sleep 1; done
-          npx tsx scripts/apps-check.mts --browser "$BROWSER"
+        env: { PROJECT: "${{ matrix.browser == 'chromium' && 'apps' || format('apps:{0}', matrix.browser) }}" }
+        run: npx playwright test --project="$PROJECT" --workers=4
 
   # The device matrix on every push to main (not on pull requests): it reuses this run's `web` artifact for the Windows browsers.
   # The device matrix (devices.yml, ~50 min) runs nightly and on demand, not on every push; a release needs a green run of it on the tagged commit (release.yml).
@@ -257,7 +250,15 @@ jobs:
     permissions: { contents: read, pull-requests: read } # read the PR's files and metadata for the title and test check
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, fetch-depth: 0 } # the guard below reads every commit of the pull request
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 26 }
+      # Core is frozen (ADR 0059): a commit that changes the renderer, A2UI, the routes or the native-op registry links an Accepted ADR, in the commit or in this pull request's text.
+      - name: Core is frozen
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        run: node scripts/core-guard.mts "$RANGE"
       - name: Title and tests
         env:
           TITLE: ${{ github.event.pull_request.title }}

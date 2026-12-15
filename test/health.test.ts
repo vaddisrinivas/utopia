@@ -1,7 +1,7 @@
 // Health data (native "health"): Health Connect and HealthKit both mocked, the same shapes out of each.
 import { describe, expect, it, vi } from "vitest";
 import { daysBack, healthConnect, healthKit, sleepByDay } from "../packages/native/health";
-import { gate, lint } from "../src/utopia/package";
+import { gate, lint } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const now = new Date(2026, 11, 8, 15, 30); // 8 Dec, mid-afternoon local time

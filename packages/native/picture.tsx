@@ -1,7 +1,7 @@
 import { File, Paths } from "expo-file-system";
 import { Platform } from "react-native";
-import { bindSvg, cleanSvg, parseDraw, vegaSpec } from "../../src/utopia/draw";
-import { vegaSvg } from "../../src/utopia/vega";
+import { bindSvg, cleanSvg, parseDraw, vegaSpec } from "../blocks/draw";
+import { vegaSvg } from "../blocks/vega";
 import { skiaReady } from "./skiaReady";
 
 /** What a picture is made of: one of `svg` (markup; `values` fill its `{{name}}`s), `skia` (drawing commands) or `chart` (a Vega-Lite spec, with `data`). */

@@ -15,23 +15,29 @@ vi.mock("idb-keyval", () => {
 const N = Number(process.env.PERF_N) || 1000;
 const budgets = JSON.parse(readFileSync("scripts/perf-budgets.json", "utf8")) as Record<string, number>;
 const rows: [string, number, number][] = [];
+/** How slow this machine is right now: CPU ms for a fixed workload, against the 80 ms it takes on a quiet M-series Mac. A full suite in
+ * parallel makes every CPU millisecond ~3× dearer (shared caches, thermal limits), so budgets scale by it — never below 1, so a fast machine can't hide a regression. */
+const REF_MS = 80;
+const load = (() => { const work = () => { let x = 0; for (let i = 0; i < 2e5; i++) x += JSON.parse(JSON.stringify({ i, s: "abcdefgh".repeat(4) })).i; return x; };
+  let best = Infinity; for (let i = 0; i < 5; i++) { const t = process.cpuUsage(); work(); const { user, system } = process.cpuUsage(t); best = Math.min(best, (user + system) / 1000); }
+  return Math.max(1, best / REF_MS); })();
 /** CPU milliseconds (not wall time: a loaded machine must not fail it) for the best of `runs` runs. */
 const cpu = (name: string, f: () => unknown, runs = 3) => {
   let best = Infinity;
   for (let i = 0; i < runs; i++) { const t = process.cpuUsage(); f(); const { user, system } = process.cpuUsage(t); best = Math.min(best, (user + system) / 1000); }
-  rows.push([name, best, budgets[name] * (N / 1000)]);
+  rows.push([name, best, budgets[name] * (N / 1000) * load]);
   return best;
 };
 afterAll(() => { if (process.env.PERF_PRINT) console.log(`\n| ${N} apps | ms | budget |\n|---|--:|--:|\n${rows.map(([k, ms, b]) => `| ${k} | ${ms.toFixed(1)} | ${b.toFixed(0)} |`).join("\n")}\n`); });
 
-const { mirror } = await import("../src/utopia/storage");
+const { mirror } = await import("../packages/sync/storage");
 const real = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: await mirror({ getItem: (k: string) => real.get(k) ?? null, setItem: (k: string, v: string) => void real.set(k, String(v)), removeItem: (k: string) => void real.delete(k), clear: () => real.clear(), key: (i: number) => [...real.keys()][i] ?? null, get length() { return real.size; } } as Storage) });
-const { initialData, parsePackage } = await import("../src/utopia/package");
-const { library } = await import("../src/utopia/device");
-const { buildIndex, searchIndex } = await import("../src/utopia/search");
-const { makeBackup } = await import("../src/utopia/backup");
-const crdt = await import("../src/utopia/crdt");
+const { initialData, parsePackage } = await import("../packages/runtime/package");
+const { library } = await import("../packages/device/device");
+const { buildIndex, searchIndex } = await import("../packages/runtime/search");
+const { makeBackup } = await import("../packages/sync/backup");
+const crdt = await import("../packages/sync/crdt");
 
 // N apps cut from the catalog: each file again under a new id, with its starting data saved
 const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort();

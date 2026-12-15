@@ -8,15 +8,15 @@ vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
 const said: [string, (() => void) | undefined][] = [];
 vi.doMock("../src/renderer/ui", () => ({ toast: (m: string, u?: () => void) => said.push([m, u]) }));
-vi.doMock("../src/utopia/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" })); // Backup's cloud sign-in
+vi.doMock("../packages/runtime/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" })); // Backup's cloud sign-in
 const { router } = await import("expo-router");
 const { privacy } = await import("../src/shell/sys/privacy");
 const { backup } = await import("../src/shell/sys/backup");
 const { common } = await import("../src/shell/sys/kit");
-const { library } = await import("../src/utopia/device");
-const { perms } = await import("../src/utopia/perms");
-const { check, parsePackage } = await import("../src/utopia/package");
-const { AppRuntime } = await import("../src/utopia/runtime");
+const { library } = await import("../packages/device/device");
+const { perms } = await import("../packages/runtime/perms");
+const { check, parsePackage } = await import("../packages/runtime/package");
+const { AppRuntime } = await import("../packages/runtime/runtime");
 type S = typeof privacy;
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
@@ -42,7 +42,7 @@ describe("system apps: privacy, backup", () => {
     expect(a.sys().privacy.relock).toBe("5 min");
     await a.press("relock");
     expect(a.sys().privacy.relock).toBe("15 min");
-    expect(a.sys().privacy.list[0]).toMatchObject({ id: "habits", sub: "camera · allowed" });
+    expect(a.sys().privacy.list[0]).toMatchObject({ id: "habits", sub: "camera" }); // nothing is "not allowed": an app you have not opened waits for your OK
     expect(a.sys().privacy.list[0].perms).toBeUndefined(); // read-only: no switch here
     await a.press("open", { id: "habits" });
     expect(router.push).toHaveBeenCalledWith("/app/habits/settings?section=permissions");
@@ -53,7 +53,7 @@ describe("system apps: privacy, backup", () => {
   it("Privacy: no calls yet; Clear all call logs shows only with a log", () => {
     library.install(load("habits"));
     const p = open("privacy", privacy);
-    expect(p.sys().privacy.list[0].none).toHaveLength(1);
+    expect(p.sys().privacy.list[0].detail).toEqual([]); // no calls, no use: one short line or none
     expect(p.sys().privacy.any).toEqual([]);
   });
 

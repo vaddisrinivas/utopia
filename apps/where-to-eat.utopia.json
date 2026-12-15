@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Pick Together",
  "description": "Settle group decisions: everyone gets one vote on the same phone, a live tally, then decide, spin a wheel or shake for a random pick.",
  "utopia": {
   "id": "where-to-eat",
-  "icon": "🗳️",
+  "icon": "vote-outline",
   "color": "#ef4444",
   "category": "Food",
   "permissions": {

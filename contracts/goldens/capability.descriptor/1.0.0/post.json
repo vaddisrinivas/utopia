@@ -1,0 +1,2 @@
+{ "name": "notes.add", "title": "Add a note", "description": "Add a note to the Notes app.", "inputSchema": { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] },
+  "outputSchema": { "type": "object", "properties": { "id": { "type": "string" } } }, "perm": null, "effects": ["write"], "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false } }

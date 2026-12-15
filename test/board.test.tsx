@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MessageProcessor } from "../src/a2ui";
 import { A2uiSurface } from "../src/renderer/Surface";
 import { utopiaRendererCatalog } from "../src/renderer/utopiaCatalog";
-import { addColumn, applyRules, columnsFor, columnsOf, lay, moveCard, nudge, over, removeColumn, renameColumn, setWip, shiftColumn, type Card } from "../src/utopia/board";
-import { utopiaCatalogSpec, type UtopiaPackage } from "../src/utopia/package";
+import { addColumn, applyRules, columnsFor, columnsOf, lay, moveCard, nudge, over, removeColumn, renameColumn, setWip, shiftColumn, type Card } from "../packages/blocks/board";
+import { utopiaCatalogSpec, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 afterEach(cleanup);
@@ -91,7 +91,7 @@ describe("the Board component", () => {
   };
   it("draws columns, counts with WIP, labels, assignee, due and checklist progress", () => {
     mount();
-    for (const t of ["Todo", "Doing", "Done", "Write spec", "High", "👤 Ana", "☑ 1/2", "Drop cards here"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    for (const t of ["Todo", "Doing", "Done", "Write spec", "High", "Ana", "1/2", "Drop cards here"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     expect(screen.getByText("1/1")).toBeTruthy(); // Doing: one of a limit of one
   });
   it("moves a card with its arrow, writes the list, and runs the rule", () => {

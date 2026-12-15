@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `app.preset` |
 | version | **1.0.0** |
-| owner | `src/utopia/presets.ts` |
+| owner | `packages/runtime/presets.ts` |
 | carried by | apps/presets/*.preset.json, "Other ways to use this", Start from a template, Forge variants |
 | schema | [1.0.0](app.preset/1.0.0.schema.json) · [latest](app.preset/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.preset/1.0.0.schema.json` |
 | goldens | `contracts/goldens/app.preset/` |

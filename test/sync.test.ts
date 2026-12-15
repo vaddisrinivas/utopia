@@ -3,8 +3,8 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import * as crdt from "../src/utopia/crdt";
-import { open, openFor, seal, space, space2, syncCrdt } from "../src/utopia/sync";
+import * as crdt from "../packages/sync/crdt";
+import { open, openFor, seal, space, space2, syncCrdt } from "../packages/sync/sync";
 
 const OLD_REFUSES = /^75743[4-9]00/; // open() in the builds before v2: any tag after ut3 means "Another of your devices uses a newer Utopia"
 type Seen = Parameters<typeof syncCrdt>[3];

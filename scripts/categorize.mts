@@ -2,7 +2,7 @@
 // `npx tsx scripts/categorize.mts` prints counts and the least certain; `--write` writes the apps and specs/*.jsonl back in their own style.
 // An app or spec that already has a category keeps it. No AI calls.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { CATEGORIES, lint, type Category, type UtopiaPackage } from "../src/utopia/package";
+import { CATEGORIES, lint, type Category, type UtopiaPackage } from "../packages/runtime/package";
 
 /** Words that point at each category; each may take a plural "s". A word in the id or name counts twice. */
 const WORDS: Record<Category, string> = {

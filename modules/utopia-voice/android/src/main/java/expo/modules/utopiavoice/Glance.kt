@@ -11,7 +11,7 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 
 /**
- * What the watch and Android Auto show (src/utopia/glance.ts): the shell writes it here when it changes; it is kept in the app's files
+ * What the watch and Android Auto show (packages/device/glance.ts): the shell writes it here when it changes; it is kept in the app's files
  * for the car and put in the Wear Data Layer for the watch app (plugins/wear), which keeps the last one it got. No watch: nothing happens.
  */
 object Glance {

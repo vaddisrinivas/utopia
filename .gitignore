@@ -74,6 +74,7 @@ modules/*/android/build/
 !/packages/tools/catalog.json
 !/packages/tools/package.json
 !/packages/tools/chef-g-p-jsrun.ts
+!/packages/tools/host.worker.ts
 /test/toolHarness.ts
 /test/tools*.test.ts
 /scripts/build-tools.mts
@@ -83,3 +84,15 @@ modules/*/android/build/
 /dist-custom
 brand.json.custom-build-original
 /dist-cli
+
+# stray generator output at the root (the real files live in src/)
+/*.gen.ts
+
+# games: the sealed engine pages are build output (npm run games); games/demo/files/index.html is hand-written and stays tracked
+/games/*/index.html
+/games/board/files/index.html
+/games/build/files/index.html
+/games/move/files/index.html
+/games/stack/files/index.html
+/games/tap/files/index.html
+.tv-build/

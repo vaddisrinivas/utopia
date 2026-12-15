@@ -1,10 +1,11 @@
 // Responsive hints (U040): an app file names how a Row adapts; the renderer reads the window, so one file fits phone, tablet, desktop and a folded or split window.
 import { useWindowDimensions } from "react-native";
+import { theme } from "./theme";
 
-/** Material window size classes by width in points: phone, small tablet or unfolded phone, tablet or desktop. */
+/** Material window size classes by width in points (the `breakpoint` tokens): phone, small tablet or unfolded phone, tablet or desktop. */
 const WINDOW_CLASSES = ["compact", "medium", "expanded"] as const;
 export type WindowClass = (typeof WINDOW_CLASSES)[number];
-export const windowClass = (width: number): WindowClass => (width < 600 ? "compact" : width < 840 ? "medium" : "expanded");
+export const windowClass = (width: number): WindowClass => (width < theme.breakpoint.medium ? "compact" : width < theme.breakpoint.expanded ? "medium" : "expanded");
 /** The window class right now, following resizes (a split view, a fold, a rotated screen). */
 export const useWindowClass = (): WindowClass => windowClass(useWindowDimensions().width);
 

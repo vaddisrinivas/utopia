@@ -26,11 +26,11 @@ newer data kept: 2
         Text#subtitle variant="caption" text="Photo, address, and map for every place."
       Button#add_button variant="primary" action=new_spot{}
         Row#add_child align="center"
-          Icon#add_icon name="add"
+          Icon#add_icon name="plus"
           Text#add_text text="Add spot"
     Card#todo_card
       Row#todo_body align="center"
-        Icon#todo_icon name="info"
+        Icon#todo_icon name="information-outline"
         Text#todo_text weight=1 text="You are up to date. Add a new spot when you find one."
     Row#stats_row
       Stat#stat_total label="Saved" value=4 caption="Total"
@@ -54,7 +54,7 @@ newer data kept: 2
           Row#spot_actions
             Button#map_btn action=open_map{"lat":38.7153,"lng":-9.1604}
               Row#map_child align="center"
-                Icon#map_icon name="locationOn"
+                Icon#map_icon name="map-marker-outline"
                 Text#map_text text="Map"
             Button#visit_btn action=mark_visit{"id":"s3","visitCount":3}
               Row#visit_child align="center"
@@ -62,13 +62,13 @@ newer data kept: 2
                 Text#visit_text text="Visited"
             Button#edit_btn action=start_edit{"address":"Jardim da Estrela, Lisbon","catego…#ce1c545f76
               Row#edit_child align="center"
-                Icon#edit_icon name="edit"
+                Icon#edit_icon name="pencil-outline"
                 Text#edit_text text="Edit"
             Button#delete_btn variant="borderless" action=remove{"id":"s3"}
               Row#delete_child align="center"
                 Icon#delete_icon name="delete"
                 Text#delete_text text="Remove"
-        … 3 more rows #7cda46b236
+        … 3 more rows #4e1d07d824
     Text#chart_title text="## Types of places"
     Chart#category_chart title="Saved by type" data=[{"label":"Viewpoint","value":1},{"label":"Cafe","valu…#1ceb9c323a labelKey="label" valueKey="value"
 
@@ -90,7 +90,7 @@ newer data kept: 2
         Text#gps_text variant="caption" text="GPS: 0, 0"
         Button#here_btn variant="primary" action=here{}
           Row#here_child align="center"
-            Icon#here_icon name="locationOn"
+            Icon#here_icon name="map-marker-outline"
             Text#here_text text="Use location"
     Card#photo_card
       Column#photo_body
@@ -99,7 +99,7 @@ newer data kept: 2
         Row#photo_actions
           Button#photo_btn action=photo{}
             Row#photo_child align="center"
-              Icon#photo_icon name="photo"
+              Icon#photo_icon name="image-outline"
               Text#photo_text text="Add photo"
           Button#clear_photo_btn variant="borderless" action=clear_photo{}
             Text#clear_photo_text text="Use map preview"
@@ -127,7 +127,7 @@ newer data kept: 2
         Text#gps_text variant="caption" text="GPS: 0, 0"
         Button#here_btn action=here{}
           Row#here_child align="center"
-            Icon#here_icon name="locationOn"
+            Icon#here_icon name="map-marker-outline"
             Text#here_text text="Refresh location"
     Card#photo_card
       Column#photo_body
@@ -136,7 +136,7 @@ newer data kept: 2
         Row#photo_actions
           Button#photo_btn action=photo{}
             Row#photo_child align="center"
-              Icon#photo_icon name="photo"
+              Icon#photo_icon name="image-outline"
               Text#photo_text text="Change photo"
           Button#clear_photo_btn variant="borderless" action=clear_photo{}
             Text#clear_photo_text text="Use map preview"

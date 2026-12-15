@@ -8,7 +8,7 @@ export default defineConfig({
       { find: /^react-native$/, replacement: "react-native-web" },
       { find: /^(expo-(brightness|constants|device|keep-awake|localization|media-library|network|print)|react-native-nfc-manager)$/, replacement: `${import.meta.dirname}/test/stubs/native.ts` },
       { find: /^react-native-reanimated$/, replacement: `${import.meta.dirname}/test/stubs/reanimated.tsx` },
-      { find: /^(@expo\/vector-icons|expo-image|@react-native-community\/slider|expo-blur|expo-linear-gradient|expo-video|lottie-react-native|react-native-(calendars|confetti-cannon|gifted-charts|markdown-display|qrcode-svg|svg|webview))$/, replacement: `${import.meta.dirname}/test/stubs/ui.tsx` },
+      { find: /^(@expo\/vector-icons(\/MaterialCommunityIcons)?|expo-image|@react-native-community\/slider|expo-blur|expo-linear-gradient|expo-video|lottie-react-native|react-native-(calendars|confetti-cannon|gifted-charts|markdown-display|qrcode-svg|svg|webview))$/, replacement: `${import.meta.dirname}/test/stubs/ui.tsx` },
     ],
     extensions: [".web.tsx", ".web.ts", ".tsx", ".ts", ".web.js", ".js", ".mjs", ".json"],
   },
@@ -21,17 +21,17 @@ export default defineConfig({
     env: { UTOPIA_COVERAGE: process.argv.includes("--coverage") ? "1" : "" }, // timing tests mean little under instrumentation (the shards run them plain)
     testTimeout: 20000, // the tools' JS sandbox (quickjs) starts slower on CI runners than 5 s
     // `npm run test:coverage` (CI runs it): a run fails when an area drops under its floor, set about two points under the number on 2026-12-12
-    // (src/utopia 94.1% lines, 83.5% branches, and so on). Raise a floor when coverage rises; never lower one to get a change through.
+    // (packages/{runtime,sync,device,ai,blocks} 94.1% lines, 83.5% branches, and so on). Raise a floor when coverage rises; never lower one to get a change through.
     coverage: {
       provider: "v8",
-      include: ["src/**/*.{ts,tsx}", "packages/{spec,runner,connectors,native,import,drime,profiles,types}/**/*.{ts,tsx}"],
+      include: ["src/**/*.{ts,tsx}", "packages/{spec,runner,connectors,native,import,drime,profiles,types,runtime,sync,device,ai,blocks,net,capabilities}/**/*.{ts,tsx}"],
       // Not run under Node or jsdom, so a floor can't count them: Skia and WebGPU drawing, the AR and widget shells, the dev-only screens (e2e/ drives them in a browser or on a device)
-      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/app/{debug,eval,design}.tsx", "src/**/skills.gen.ts", "src/renderer/{GameView,SkiaDraw}.tsx", "packages/native/{scene3dEngine.ts,ARPlayer.tsx,widget.ios.tsx,widget.android.tsx,widgetPics.ts}", "src/app/{debug,eval,scan}.tsx", "src/app/game/**"],
+      exclude: ["**/*.d.ts", "**/*.gen.ts", "src/app/{debug,eval,design}.tsx", "packages/ai/skills.gen.ts", "src/renderer/{GameView,SkiaDraw}.tsx", "packages/native/{scene3dEngine.ts,widget.ios.tsx,widget.android.tsx,widgetPics.ts}", "src/app/{debug,eval,scan}.tsx", "src/app/game/**"],
       reportOnFailure: true,
       reporter: ["json-summary", "text-summary"],
       reportsDirectory: "review/coverage",
       thresholds: {
-        "src/utopia/**": { lines: 92, branches: 81 },
+        "packages/{runtime,sync,device,ai,blocks}/**": { lines: 92, branches: 81 }, // what was src/utopia
         "src/a2ui/**": { lines: 96, branches: 85 },
         "src/renderer/**": { lines: 85, branches: 71 },
         "src/shell/**": { lines: 54, branches: 44 },

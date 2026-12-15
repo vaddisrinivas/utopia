@@ -1,0 +1,639 @@
+{
+  "family": "notes",
+  "label": "Notes and journal",
+  "scope": "Notes, journals, diaries, memos, snippets, prompts, gratitude and reading logs.",
+  "studied": [
+    "notes",
+    "book-notes",
+    "notes-quick-pad"
+  ],
+  "rivals": [
+    {
+      "name": "Apple Notes",
+      "note": "scan, lock, shared folders, tables"
+    },
+    {
+      "name": "Bear",
+      "note": "tags, nested tags, wiki links, export"
+    },
+    {
+      "name": "Obsidian",
+      "note": "wiki links, backlinks, graph, plain files"
+    },
+    {
+      "name": "Notion",
+      "note": "pages in pages, databases, templates"
+    },
+    {
+      "name": "Google Keep",
+      "note": "quick capture, colour, reminders, labels"
+    },
+    {
+      "name": "Evernote",
+      "note": "web clipper, notebooks, OCR search"
+    },
+    {
+      "name": "Simplenote",
+      "note": "plain text, history, tags"
+    },
+    {
+      "name": "OneNote",
+      "note": "ink, sections, audio"
+    },
+    {
+      "name": "Day One",
+      "note": "journal, on-this-day, prompts, photos"
+    },
+    {
+      "name": "Joplin",
+      "note": "Markdown, end-to-end sync, plugins"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Note list with title, preview and date",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Folders or notebooks",
+      "status": "config",
+      "uses": [
+        "function:folders",
+        "function:inFolder",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "organize",
+      "name": "Nested items to any depth, collapsible",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:tree"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Pinned notes on top",
+      "status": "config",
+      "uses": [
+        "function:sort",
+        "component:Button"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Calendar of entries (journal)",
+      "status": "have",
+      "uses": [
+        "component:Calendar"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "On this day: entries from past years",
+      "status": "config",
+      "uses": [
+        "function:today",
+        "function:filter",
+        "function:dateAdd"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Notes on a map",
+      "status": "have",
+      "uses": [
+        "component:Map"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "stats",
+      "name": "Calendar heatmap of activity",
+      "status": "have",
+      "uses": [
+        "component:Heatmap"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "views",
+      "name": "Graph of linked notes",
+      "status": "gap",
+      "uses": [
+        "function:linksTo"
+      ],
+      "gap": "graph-layout"
+    },
+    {
+      "n": 10,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Rich text with headings, lists, quotes, code and links",
+      "status": "have",
+      "uses": [
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Markdown source and preview",
+      "status": "have",
+      "uses": [
+        "component:Markdown",
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Checklists inside a note",
+      "status": "have",
+      "uses": [
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Wiki links [[title]] between notes",
+      "status": "have",
+      "uses": [
+        "component:RichText",
+        "function:linksTo"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Backlinks: notes that link here",
+      "status": "have",
+      "uses": [
+        "function:linksTo"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Tables inside notes",
+      "status": "config",
+      "uses": [
+        "component:Markdown"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Drawing and handwriting in a note",
+      "status": "have",
+      "uses": [
+        "component:Sketch"
+      ]
+    },
+    {
+      "n": 18,
+      "area": "fields",
+      "name": "Mood, weather and place stamped on an entry",
+      "status": "config",
+      "uses": [
+        "native:location",
+        "native:address",
+        "native:fetch",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 19,
+      "area": "fields",
+      "name": "Word count and reading time",
+      "status": "config",
+      "uses": [
+        "function:textLen",
+        "function:round"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 21,
+      "area": "organize",
+      "name": "Nested tags (#a/b)",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:tree"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "organize",
+      "name": "Pin, favourite, archive",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:merge"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "organize",
+      "name": "Select many rows and act on all of them",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "history",
+      "name": "Removed items kept for a while, restorable",
+      "status": "have",
+      "uses": [
+        "op:removed.restore"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "capture",
+      "name": "Dictate a note and read it back aloud",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "native:speak"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "capture",
+      "name": "Scan a document or photo to text",
+      "status": "have",
+      "uses": [
+        "native:ocr",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "capture",
+      "name": "Scan a barcode or QR code",
+      "status": "have",
+      "uses": [
+        "native:scan",
+        "doc:docs/guide/barcodes.md"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "capture",
+      "name": "Clip a web page to a note",
+      "status": "gap",
+      "uses": [
+        "doc:docs/guide/share-into.md"
+      ],
+      "gap": "fetch-pages"
+    },
+    {
+      "n": 32,
+      "area": "capture",
+      "name": "Share-sheet capture from other apps",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/share-into.md"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "capture",
+      "name": "Record and transcribe a meeting or voice memo",
+      "status": "gap",
+      "uses": [
+        "native:record"
+      ],
+      "gap": "audio-transcribe"
+    },
+    {
+      "n": 34,
+      "area": "capture",
+      "name": "Daily prompts and reflection questions",
+      "status": "config",
+      "uses": [
+        "function:random",
+        "function:pick"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "attachments",
+      "name": "Photos on an item, synced to your other devices",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "attachments",
+      "name": "Files and PDFs on an item",
+      "status": "have",
+      "uses": [
+        "native:pickFile",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "attachments",
+      "name": "Record audio inside a note",
+      "status": "have",
+      "uses": [
+        "native:record",
+        "component:AudioPlayer"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "attachments",
+      "name": "Open and mark up a PDF inside the app",
+      "status": "gap",
+      "uses": [
+        "native:pickFile"
+      ],
+      "gap": "doc-viewer"
+    },
+    {
+      "n": 39,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 40,
+      "area": "search",
+      "name": "Find across all apps from the home search",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/search.md"
+      ]
+    },
+    {
+      "n": 41,
+      "area": "search",
+      "name": "Search inside photos and scans (OCR text)",
+      "status": "have",
+      "uses": [
+        "native:ocr",
+        "native:mediaSearch"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "history",
+      "name": "Undo the last change with a toast",
+      "status": "have",
+      "uses": [
+        "op:history.restore"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "history",
+      "name": "Version history of a single note",
+      "status": "have",
+      "uses": [
+        "component:RichText",
+        "function:itemHistory"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "privacy",
+      "name": "Lock single notes with biometrics",
+      "status": "have",
+      "uses": [
+        "native:unlock",
+        "op:lock.lockTo"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "privacy",
+      "name": "Lock with Face ID, fingerprint or a code",
+      "status": "have",
+      "uses": [
+        "native:unlock",
+        "op:lock.lockTo"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "sharing",
+      "name": "Comments on an item",
+      "status": "config",
+      "uses": [
+        "component:List",
+        "step:append"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "io",
+      "name": "Export a note as Markdown, text or PDF",
+      "status": "have",
+      "uses": [
+        "native:shareFile",
+        "native:pdf",
+        "native:print"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "io",
+      "name": "Import from Evernote (.enex), Notion, Keep, Apple Notes and Todoist",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "io",
+      "name": "Import and export the formats rivals use",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "io",
+      "name": "CSV import and export",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "op:library.export",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "ai",
+      "name": "Summarise, rewrite or title a note",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "keyboard",
+      "name": "App shortcuts for new, search and done, with a command palette",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:packages/blocks/hotkeys.ts"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "keyboard",
+      "name": "Arrow-key navigation through lists and tables",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    }
+  ]
+}

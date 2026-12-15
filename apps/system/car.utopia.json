@@ -1,8 +1,9 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Driving",
   "description": "What stands where Utopia was while the car says no (ADR 0035): plain words, no button.",
-  "utopia": {"id": "sys-car", "capabilities": ["car"], "icon": "🚗"},
+  "utopia": {"id": "sys-car", "capabilities": ["car"], "icon": "car"},
   "messages": [
     {
       "version": "1.0",

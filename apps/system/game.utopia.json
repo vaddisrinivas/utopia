@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Game",
   "description": "A game's permission screen: who made it, whether it is reviewed, and what it would like to do. The game itself runs in a sealed frame.",
   "utopia": {
     "id": "sys-game",
     "capabilities": ["game", "game.go", "game.remove", "nav.home"],
-    "icon": "🎮",
+    "icon": "gamepad-variant-outline",
     "actions": {"start": [{"op": "native", "name": "sys.game.go"}], "remove": [{"op": "native", "name": "sys.game.remove"}], "home": [{"op": "native", "name": "sys.nav.home"}]}
   },
   "messages": [
@@ -36,7 +37,7 @@
           {"id": "repo", "component": "Text", "variant": "caption", "text": {"@path": "repo"}},
           {"id": "needs", "component": "Card", "child": "needsBody"},
           {"id": "needsBody", "component": "Column", "children": ["needsHead", "asks", "warn"]},
-          {"id": "needsHead", "component": "Text", "text": "It would like to"},
+          {"id": "needsHead", "component": "Text", "variant": "h3", "text": "It would like to"},
           {"id": "asks", "component": "Column", "children": {"componentId": "ask", "path": "asks"}},
           {"id": "ask", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "warn", "component": "Column", "children": {"componentId": "warnText", "path": "warn"}},

@@ -19,11 +19,11 @@ newer data kept: 2
   Column#root
     Gradient#hero colors=["#f97316","#facc15"]
       Row#hero_row align="center"
-        Ring#ring value=0 max=6 label="steps" size=100 color="#ffffff"
+        Ring#ring value=0 max=6 label="steps" size=100
         Column#hero_txt weight=1
-          Text#h1 text="## 🌅 Rise"
+          Text#h1 text="## Rise"
           Text#h2 text="17 of 17 min left"
-          Badge#h3 text="9 mornings" tone="accent" icon="mdi:fire"
+          Badge#h3 text="9 mornings" tone="accent" icon="fire"
     Card#now
       Column#now_col align="center"
         Text#now_t text="# 💧 Glass of water"

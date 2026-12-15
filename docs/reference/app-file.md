@@ -54,7 +54,7 @@ From `apps/tip-and-split.utopia.json`, the skeleton (one screen, two of its comp
           {
             "id": "t",
             "component": "Text",
-            "text": "# 🧮 Tip & Split"
+            "text": "# Tip & Split"
           }
         ]
       }
@@ -62,7 +62,7 @@ From `apps/tip-and-split.utopia.json`, the skeleton (one screen, two of its comp
   ],
   "utopia": {
     "id": "tip-and-split",
-    "icon": "🧮",
+    "icon": "abacus",
     "color": "#9b7bff",
     "category": "Money",
     "permissions": {
@@ -98,6 +98,7 @@ Spec 2 keeps the keys below in their parts: `lists`, `settings`, `computed`, `mo
 | `subscribes` | array | Topics whose messages it hears: another app's events (`timer.done`) or a shell command running (`command.reset_app`). Asked for at install. |
 | `computed` | object | Data path → value worked out from other data, recomputed after every change. |
 | `widget` | array | 1–3 numbers for the home-screen widget: `label`, `value` (a data path) and optional `of`. |
+| `widgets` | array | Widgets other surfaces can show (Home, other apps, the phone and watch; ADR 0060): `id`, `title`, `sizes` (s, m, l, xl), `components` (a small screen, root id `root`), optional `actions`, `shareable`, `sources`. An app with none gets one from its `widget` lines. |
 | `contributes` | object | What the app adds to the shell once installed and allowed: `settings` (one of its screens, under Settings), `home` (a card), `widget` (up to 6 lines: numbers, progress, text, lists, pictures), `shortcuts`, `types` and `categories`. See Shell contributions in the guide. |
 | `lists` | object | Each top-level list's fields and their types (`id` for codes and references, which are never turned into numbers). |
 | `model` | object | Each list's kind (ordered, set or bag), relations to other lists, delete rules, unique fields, required fields, cross-field checks and process states, enforced when the app runs. See [Data model](../guide/data-model.md). |
@@ -114,6 +115,7 @@ Spec 2 keeps the keys below in their parts: `lists`, `settings`, `computed`, `mo
 | `about` | object | What the app is for, so edits stay on purpose: `purpose`, `doneWhen`, `nonGoals`, `assumptions`, `reasons` (why each part exists) and `protected` (names an edit may not remove: "list.field", "action:x", "screen:id", "computed:/path"). |
 | `session` | object | Resumable sessions (turn-taking games, stories, quests): `phases` of `{id, turns}` (`each` player in turn, `all` players once in any order, `one` move by anyone), `rounds`, `players: {min, max}`. The app keeps `sessions` and `moves` lists; moves are only added, and `sessionState` folds them into the state. See Sessions. |
 | `targets` | object | Where the app works best: `devices` (phone, tablet, desktop, web, headset), `input` (touch, keyboard, gamepad, tilt), `orientation` (any, portrait, landscape) and `bestOn`. Left out, it is worked out from the building blocks the app uses; what is set here wins. Discover shows "Best on phone" or "Works everywhere"; install and open say what won't work on this device. It never blocks install. |
+| `keys` | object | Keys for the app's own actions (web and Mac): a combination (`mod+n`, `/`, `shift+ArrowDown`, `Enter`; `mod` is Command on a Mac and Control elsewhere) → an action name, or `{action, label}`. Listed in the ⋯ menu as "Keyboard shortcuts" and when `?` is pressed. A plain key never fires while a field is being typed in; the shell's keys (`mod+k`, `mod+,`, `mod+1` to `mod+9`, `Escape`) and the browser's are refused by `utopia-check`. |
 
 Required: `id`. Unknown keys are flagged by the checker but never block install, so an older Utopia still opens a newer file.
 

@@ -1,8 +1,8 @@
 // Backups somewhere: to a Store (a mock here), newest first, trimmed to N, due on schedule, sealed with the sync code; OneDrive and Dropbox as Stores.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage } from "../src/utopia/package";
-import type { Store } from "../src/utopia/folder";
+import { parsePackage } from "../packages/runtime/package";
+import type { Store } from "../packages/sync/folder";
 
 vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
@@ -13,10 +13,10 @@ vi.doMock("../packages/native/store", () => ({ openFolder: async () => folder })
 
 const ls = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
-const { library } = await import("../src/utopia/device");
-const { backupText, parseBackup } = await import("../src/utopia/backup");
-const { autoBackup, backupTo, due, listBackups, plan, setPlan, timedName } = await import("../src/utopia/backups");
-const { authed, dropboxStore, oneDriveStore } = await import("../src/utopia/clouds");
+const { library } = await import("../packages/device/device");
+const { backupText, parseBackup } = await import("../packages/sync/backup");
+const { autoBackup, backupTo, due, listBackups, plan, setPlan, timedName } = await import("../packages/sync/backups");
+const { authed, dropboxStore, oneDriveStore } = await import("../packages/sync/clouds");
 
 /** A folder in memory; `trash` is what remove() took. */
 const mem = (files: Record<string, string> = {}) => {

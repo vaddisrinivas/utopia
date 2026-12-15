@@ -1,4 +1,5 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Ask Utopia",
   "description": "Ask, add, change, install or open anything by chat. Changes can be undone; removals ask first.",
@@ -18,7 +19,7 @@
       "chat.save",
       "nav.go"
     ],
-    "icon": "✨",
+    "icon": "creation",
     "actions": {
       "send": [
         {"op": "add", "path": "/sent", "value": {"@path": "/text"}},
@@ -56,7 +57,8 @@
           {"id": "noKeyBtn", "component": "Button", "variant": "primary", "child": "noKeyLabel", "action": {"event": {"name": "settings"}}},
           {"id": "noKeyLabel", "component": "Text", "text": "Open Settings"},
           {"id": "start", "component": "Column", "children": {"componentId": "startBox", "path": "/$sys/chat/start"}},
-          {"id": "startBox", "component": "Column", "children": ["startText", "try1", "try2", "try3"]},
+          {"id": "startBox", "component": "Column", "children": ["startText", "tries"]},
+          {"id": "tries", "component": "List", "direction": "horizontal", "children": ["try1", "try2", "try3"]},
           {
             "id": "startText",
             "component": "Text",
@@ -66,7 +68,6 @@
           {
             "id": "try1",
             "component": "Button",
-            "variant": "borderless",
             "child": "try1Text",
             "action": {"event": {"name": "try", "context": {"text": "What did I eat today?"}}}
           },
@@ -74,7 +75,6 @@
           {
             "id": "try2",
             "component": "Button",
-            "variant": "borderless",
             "child": "try2Text",
             "action": {"event": {"name": "try", "context": {"text": "Add oat milk to my shopping list"}}}
           },
@@ -82,7 +82,6 @@
           {
             "id": "try3",
             "component": "Button",
-            "variant": "borderless",
             "child": "try3Text",
             "action": {"event": {"name": "try", "context": {"text": "Install a habit tracker"}}}
           },
@@ -96,7 +95,7 @@
             "@accessibility": {"label": "Dictate"},
             "action": {"event": {"name": "dictate"}}
           },
-          {"id": "micIcon", "component": "Glyph", "name": "mic", "size": 22, "color": "accent"},
+          {"id": "micIcon", "component": "Glyph", "name": "microphone-outline", "size": 22, "color": "accent"},
           {
             "id": "field",
             "component": "TextField",

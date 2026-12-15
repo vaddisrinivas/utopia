@@ -1,6 +1,6 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { davStore, fileName, fileOf, filesIn, folderFiles, putFiles, readFile, sum, type Snapshot, type Store } from "../src/utopia/folder";
+import { davStore, fileName, fileOf, filesIn, folderFiles, putFiles, readFile, sum, type Snapshot, type Store } from "../packages/sync/folder";
 import { syncFolder } from "./folderRound";
 
 // the phone folder (expo-file-system) and the browser folder (a File System Access handle kept in idb-keyval), in memory

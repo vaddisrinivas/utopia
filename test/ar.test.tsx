@@ -4,10 +4,10 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { natives } from "../packages/native/registry";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID, gate, KIT_COMPONENTS, PERMISSIONS } from "../src/utopia/package";
+import { CATALOG_ID, gate, KIT_COMPONENTS, PERMISSIONS } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { NODE_KINDS, parseImages, parseNodes, srcBlocked } from "../src/utopia/scene3d";
-import { AppRuntime } from "../src/utopia/runtime";
+import { NODE_KINDS, parseImages, parseNodes, srcBlocked } from "../packages/blocks/scene3d";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 afterEach(cleanup);
 
@@ -72,9 +72,10 @@ describe("the checker, for an app the AI wrote", () => {
 describe("where AR can't run", () => {
   const show = (ar: object, native: (k: string, a: unknown) => unknown, utopia?: object) =>
     render(<AppView runtime={new AppRuntime(parsePackage(app(ar, utopia) as never), undefined, { save: () => undefined, native: async (k, a) => native(k, a) })} />);
-  it("the web says so in one line", async () => {
-    show({ nodes: [sofa] }, async () => { const why = await natives.get("arStart")!.available!(); if (why) throw new Error(why); });
-    expect(await screen.findByText("AR needs the phone app on a phone with ARKit or ARCore")).toBeTruthy();
+  it("the web draws the scene (View in your room where the browser can) instead of a note", async () => {
+    show({ nodes: [sofa] }, async () => true);
+    await waitFor(() => expect(document.querySelector("canvas") || screen.queryByText(/3D isn't available here/)).toBeTruthy());
+    expect(screen.queryByText(/ARKit or ARCore/)).toBeNull();
   });
   it("a model from an undeclared host is blocked before anything loads", () => {
     let asked = false;

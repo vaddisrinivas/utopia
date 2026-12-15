@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Grid Duel",
  "description": "Three-in-a-row for two: pass-and-play rounds, running score, confetti for the winner.",
  "utopia": {
   "id": "grid-duel",
-  "icon": "⭕",
+  "icon": "circle-outline",
   "color": "#6366f1",
   "category": "Fun",
   "permissions": {
@@ -974,7 +975,7 @@
         "else": "muted"
        }
       },
-      "icon": "mdi:trophy"
+      "icon": "trophy"
      },
      {
       "id": "vs",
@@ -1039,7 +1040,7 @@
         "else": "muted"
        }
       },
-      "icon": "mdi:trophy"
+      "icon": "trophy"
      },
      {
       "id": "board_card",

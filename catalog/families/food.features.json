@@ -1,0 +1,657 @@
+{
+  "family": "food",
+  "label": "Food and cooking",
+  "scope": "Recipes, meal plans, groceries, pantry, nutrition, drinks and baking.",
+  "studied": [
+    "food",
+    "cart-pal",
+    "healthy-recipes"
+  ],
+  "rivals": [
+    {
+      "name": "Paprika",
+      "note": "recipe import from the web, scaling, menus, grocery"
+    },
+    {
+      "name": "Mealie",
+      "note": "self-hosted recipes, meal plan, shopping"
+    },
+    {
+      "name": "Tandoor",
+      "note": "recipes, meal plan, shopping, share"
+    },
+    {
+      "name": "AnyList",
+      "note": "shared grocery lists, recipes"
+    },
+    {
+      "name": "Samsung Food",
+      "note": "recipe saving, meal plans"
+    },
+    {
+      "name": "Mela",
+      "note": "recipes, offline, cook mode"
+    },
+    {
+      "name": "Plan to Eat",
+      "note": "plan, shop, sync"
+    },
+    {
+      "name": "Cronometer",
+      "note": "nutrition diary and micronutrients"
+    },
+    {
+      "name": "NYT Cooking",
+      "note": "curated recipes, notes, timers"
+    }
+  ],
+  "features": [
+    {
+      "n": 1,
+      "area": "views",
+      "name": "Recipe list with photo, time and tags",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "component:Image"
+      ]
+    },
+    {
+      "n": 2,
+      "area": "views",
+      "name": "Recipe page: ingredients, steps, notes",
+      "status": "have",
+      "uses": [
+        "component:Card",
+        "component:Markdown"
+      ]
+    },
+    {
+      "n": 3,
+      "area": "views",
+      "name": "Meal plan by week and slot",
+      "status": "have",
+      "uses": [
+        "component:Calendar",
+        "component:List"
+      ]
+    },
+    {
+      "n": 4,
+      "area": "views",
+      "name": "Grocery list by aisle and store",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "function:groupCount"
+      ]
+    },
+    {
+      "n": 5,
+      "area": "views",
+      "name": "Pantry with expiry and low stock",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:daysBetween"
+      ]
+    },
+    {
+      "n": 6,
+      "area": "views",
+      "name": "Nutrition rings for the day",
+      "status": "have",
+      "uses": [
+        "component:Ring",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 7,
+      "area": "views",
+      "name": "Cook mode: big text, one step at a time",
+      "status": "config",
+      "uses": [
+        "component:Text",
+        "native:awake"
+      ]
+    },
+    {
+      "n": 8,
+      "area": "views",
+      "name": "Spreadsheet-style table with editable cells",
+      "status": "have",
+      "uses": [
+        "component:List"
+      ]
+    },
+    {
+      "n": 9,
+      "area": "fields",
+      "name": "Ingredients with quantity and unit",
+      "status": "config",
+      "uses": [
+        "component:TextField",
+        "function:unitConvert"
+      ]
+    },
+    {
+      "n": 10,
+      "area": "fields",
+      "name": "Scale servings and convert units",
+      "status": "config",
+      "uses": [
+        "function:mul",
+        "function:unitConvert",
+        "function:unitFormat"
+      ]
+    },
+    {
+      "n": 11,
+      "area": "fields",
+      "name": "Steps with timers per step",
+      "status": "config",
+      "uses": [
+        "component:Countdown",
+        "native:notify"
+      ]
+    },
+    {
+      "n": 12,
+      "area": "fields",
+      "name": "Prep, cook and total time",
+      "status": "config",
+      "uses": [
+        "function:add",
+        "function:sum"
+      ]
+    },
+    {
+      "n": 13,
+      "area": "fields",
+      "name": "Cuisine, diet, course and tags",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 14,
+      "area": "fields",
+      "name": "Rating, tried, notes and changes",
+      "status": "config",
+      "uses": [
+        "component:Slider",
+        "component:RichText"
+      ]
+    },
+    {
+      "n": 15,
+      "area": "fields",
+      "name": "Calories, protein, carbs and fat per serving",
+      "status": "config",
+      "uses": [
+        "function:div",
+        "function:sum"
+      ]
+    },
+    {
+      "n": 16,
+      "area": "fields",
+      "name": "Nutrition from an open food database",
+      "status": "config",
+      "uses": [
+        "native:fetch",
+        "doc:docs/guide/connectors.md"
+      ]
+    },
+    {
+      "n": 17,
+      "area": "fields",
+      "name": "Nutrition and ingredient search offline",
+      "status": "gap",
+      "uses": [
+        "native:mediaSearch"
+      ],
+      "gap": "data-packs"
+    },
+    {
+      "n": 18,
+      "area": "capture",
+      "name": "Import a recipe from a web page",
+      "status": "gap",
+      "uses": [
+        "native:openUrl"
+      ],
+      "gap": "fetch-pages"
+    },
+    {
+      "n": 19,
+      "area": "capture",
+      "name": "Scan a recipe from a book or card",
+      "status": "have",
+      "uses": [
+        "native:ocr",
+        "native:pickImage"
+      ]
+    },
+    {
+      "n": 20,
+      "area": "capture",
+      "name": "Recipe from a photo of the dish",
+      "status": "gap",
+      "uses": [
+        "native:pickImage"
+      ],
+      "gap": "vision-ask"
+    },
+    {
+      "n": 21,
+      "area": "capture",
+      "name": "Share a recipe link from another app",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/share-into.md"
+      ]
+    },
+    {
+      "n": 22,
+      "area": "capture",
+      "name": "Scan a barcode for a food",
+      "status": "config",
+      "uses": [
+        "native:scan",
+        "native:fetch",
+        "doc:docs/guide/barcodes.md"
+      ]
+    },
+    {
+      "n": 23,
+      "area": "capture",
+      "name": "Add by voice",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 24,
+      "area": "capture",
+      "name": "Add by voice while cooking",
+      "status": "have",
+      "uses": [
+        "native:dictate",
+        "native:speak"
+      ]
+    },
+    {
+      "n": 25,
+      "area": "capture",
+      "name": "Suggestions from earlier entries while typing",
+      "status": "have",
+      "uses": [
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 26,
+      "area": "capture",
+      "name": "Quick add from one typed sentence",
+      "status": "have",
+      "uses": [
+        "step:ask",
+        "function:parseText"
+      ]
+    },
+    {
+      "n": 27,
+      "area": "attachments",
+      "name": "Photos on an item, synced to your other devices",
+      "status": "have",
+      "uses": [
+        "native:pickImage",
+        "doc:packages/sync/blobs.ts"
+      ]
+    },
+    {
+      "n": 28,
+      "area": "organize",
+      "name": "Collections and favourites",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 29,
+      "area": "organize",
+      "name": "Tags or labels with a filter",
+      "status": "config",
+      "uses": [
+        "component:ChoicePicker",
+        "function:filter"
+      ]
+    },
+    {
+      "n": 30,
+      "area": "organize",
+      "name": "Saved views: a named filter, sort and grouping",
+      "status": "have",
+      "uses": [
+        "function:filter",
+        "function:sort",
+        "function:view"
+      ]
+    },
+    {
+      "n": 31,
+      "area": "organize",
+      "name": "What can I cook from the pantry?",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:find",
+        "function:count"
+      ]
+    },
+    {
+      "n": 32,
+      "area": "organize",
+      "name": "Add a recipe's ingredients to the grocery list",
+      "status": "config",
+      "uses": [
+        "step:each",
+        "step:append"
+      ]
+    },
+    {
+      "n": 33,
+      "area": "organize",
+      "name": "Merge duplicates and total quantities on the list",
+      "status": "config",
+      "uses": [
+        "function:groupSum",
+        "function:dedupe"
+      ]
+    },
+    {
+      "n": 34,
+      "area": "organize",
+      "name": "Drag to reorder or move between groups",
+      "status": "have",
+      "uses": [
+        "step:reorder",
+        "component:List"
+      ]
+    },
+    {
+      "n": 35,
+      "area": "search",
+      "name": "Search and filter inside the app",
+      "status": "config",
+      "uses": [
+        "function:filter",
+        "function:textSort",
+        "component:TextField"
+      ]
+    },
+    {
+      "n": 36,
+      "area": "organize",
+      "name": "Select many rows and act on all of them",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    },
+    {
+      "n": 37,
+      "area": "recurrence",
+      "name": "Repeating meals and staples",
+      "status": "config",
+      "uses": [
+        "function:nextDate",
+        "function:occurrences"
+      ]
+    },
+    {
+      "n": 38,
+      "area": "reminders",
+      "name": "Cooking timers that ring in the background",
+      "status": "config",
+      "uses": [
+        "component:Countdown",
+        "native:notify",
+        "native:loop"
+      ]
+    },
+    {
+      "n": 39,
+      "area": "devices",
+      "name": "Timer on the lock screen while running",
+      "status": "gap",
+      "uses": [
+        "component:Countdown"
+      ],
+      "gap": "live-activity"
+    },
+    {
+      "n": 40,
+      "area": "reminders",
+      "name": "Alarm that rings until acknowledged",
+      "status": "gap",
+      "uses": [
+        "native:notify"
+      ],
+      "gap": "persistent-alarm"
+    },
+    {
+      "n": 41,
+      "area": "reminders",
+      "name": "Expiry reminders for the pantry",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "function:notifyRepeat"
+      ]
+    },
+    {
+      "n": 42,
+      "area": "reminders",
+      "name": "Notification buttons (Done, Snooze, Log)",
+      "status": "have",
+      "uses": [
+        "native:notify",
+        "doc:docs/guide/voice.md"
+      ]
+    },
+    {
+      "n": 43,
+      "area": "sharing",
+      "name": "Share with other people live, with roles and who is in",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "op:live.start",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 44,
+      "area": "sharing",
+      "name": "Shared grocery list updating on everyone's phone",
+      "status": "have",
+      "uses": [
+        "native:invite",
+        "doc:docs/guide/sharing.md"
+      ]
+    },
+    {
+      "n": 45,
+      "area": "sharing",
+      "name": "Assign an item to a person in a shared space",
+      "status": "config",
+      "uses": [
+        "native:invite",
+        "component:ChoicePicker"
+      ]
+    },
+    {
+      "n": 46,
+      "area": "io",
+      "name": "Export a recipe as a card, PDF or link",
+      "status": "have",
+      "uses": [
+        "native:pdf",
+        "native:print",
+        "native:shareFile"
+      ]
+    },
+    {
+      "n": 47,
+      "area": "io",
+      "name": "Import from Paprika, Mela, Mealie and schema.org recipes",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "function:readFile",
+        "function:writeFile"
+      ]
+    },
+    {
+      "n": 48,
+      "area": "io",
+      "name": "CSV import and export",
+      "status": "have",
+      "uses": [
+        "op:import.csv",
+        "op:library.export",
+        "doc:docs/guide/importers.md"
+      ]
+    },
+    {
+      "n": 49,
+      "area": "io",
+      "name": "Print or save as PDF",
+      "status": "have",
+      "uses": [
+        "native:print",
+        "native:pdf"
+      ]
+    },
+    {
+      "n": 50,
+      "area": "stats",
+      "name": "Nutrition and weekly food cost",
+      "status": "config",
+      "uses": [
+        "function:groupSum",
+        "component:Plot"
+      ]
+    },
+    {
+      "n": 51,
+      "area": "stats",
+      "name": "Goals with a progress ring or bar",
+      "status": "have",
+      "uses": [
+        "component:Ring",
+        "component:Progress"
+      ]
+    },
+    {
+      "n": 52,
+      "area": "automation",
+      "name": "Weekly plan fills the grocery list",
+      "status": "config",
+      "uses": [
+        "trigger:time",
+        "step:each",
+        "step:append"
+      ]
+    },
+    {
+      "n": 53,
+      "area": "automation",
+      "name": "Automations: when something changes, do something",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/workflows.md",
+        "trigger:changed"
+      ]
+    },
+    {
+      "n": 54,
+      "area": "ai",
+      "name": "AI help on your own data, on the device first",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 55,
+      "area": "ai",
+      "name": "Suggest a meal plan or swap an ingredient",
+      "status": "config",
+      "uses": [
+        "step:ask",
+        "permission:ai"
+      ]
+    },
+    {
+      "n": 56,
+      "area": "glance",
+      "name": "Home-screen numbers and widgets (phone and Utopia home)",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/home.md",
+        "doc:packages/runtime/contributes.ts"
+      ]
+    },
+    {
+      "n": 57,
+      "area": "devices",
+      "name": "Watch: today's items, complication, quick actions",
+      "status": "have",
+      "uses": [
+        "doc:docs/guide/devices.md"
+      ]
+    },
+    {
+      "n": 58,
+      "area": "devices",
+      "name": "On a big screen, TV or in the car",
+      "status": "config",
+      "uses": [
+        "doc:docs/guide/devices.md",
+        "doc:docs/guide/cars.md"
+      ]
+    },
+    {
+      "n": 59,
+      "area": "templates",
+      "name": "Start a new item from a saved template",
+      "status": "config",
+      "uses": [
+        "component:Button",
+        "step:append"
+      ]
+    },
+    {
+      "n": 60,
+      "area": "keyboard",
+      "name": "Arrow-key navigation through lists and tables",
+      "status": "have",
+      "uses": [
+        "component:List",
+        "doc:docs/decisions/0040-one-collection-pattern.md"
+      ]
+    }
+  ]
+}

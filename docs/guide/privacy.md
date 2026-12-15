@@ -66,6 +66,10 @@ Nothing else makes a network request on your behalf. This table is checked again
 | Publishing | The app file you publish, signed | The place you publish to | Don't publish |
 | Crash reports | A crash report you choose to send | The address in the report sheet | Settings → Diagnostics: don't send |
 
+### The list of hosts
+
+**Settings → Privacy → Hosts this device reached, by day** shows every outside host this device contacted in the last seven days, with a count (and how many were blocked). Every request from the shell, apps, flows, sync and the assistant goes through one gate that checks your administrator's and build's host lists first, then writes one line: the time, who asked, the host, the method, bytes out and in, and whether it was allowed. It never records the path, the query or what was sent. The log keeps the last 2000 requests, stays on this device and is never synced. **Clear this list and all call logs** empties it.
+
 ## Other places to look
 
 - **Settings → Data → Your data & workflows** summarises which apps share data, which read each other's data and which can run in workflows or action links; each row opens that app's **Permissions**, where you change it.

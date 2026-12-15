@@ -10,18 +10,18 @@
 import { execSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { check, type UtopiaPackage } from "../src/utopia/package";
+import { check, type UtopiaPackage } from "../packages/runtime/package";
 import { writePacks } from "./packs.mts";
 import { compile, fullFiles, KINDS, presetFiles, type Kind } from "./lib/catalog";
 import { readGames } from "./lib/games";
 import { gameId } from "../src/games/entry";
-import { withPresets } from "../src/utopia/presets";
+import { withPresets } from "../packages/runtime/presets";
 const REPO = (JSON.parse(readFileSync("brand.json", "utf8")) as { repo: string }).repo; // who this build is (docs/guide/fork.md)
 import { score } from "./score.mts";
-import { derive } from "../src/utopia/targets";
-import { append as appendLog } from "../src/utopia/transparency";
-import type { Signoffs } from "../src/utopia/review";
-import { fingerprint, keygen, keyOf, moveNote, recoveryNote, rev as revOf, sign, type KeyNote } from "../src/utopia/sign";
+import { derive } from "../packages/device/targets";
+import { append as appendLog } from "../packages/sync/transparency";
+import type { Signoffs } from "../packages/runtime/review";
+import { fingerprint, keygen, keyOf, moveNote, recoveryNote, rev as revOf, sign, type KeyNote } from "../packages/sync/sign";
 
 const kindAt = process.argv.indexOf("--kind"), kind = (kindAt > 0 ? process.argv[kindAt + 1] : "apps") as Kind;
 if (!KINDS.includes(kind)) throw new Error(`--kind is one of ${KINDS.join(", ")}`);

@@ -2,10 +2,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppView } from "../src/renderer/AppView";
-import { CATALOG_ID, KIT_COMPONENTS } from "../src/utopia/package";
+import { CATALOG_ID, KIT_COMPONENTS } from "../packages/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
-import { gltfProblem, MAX_MODEL_BYTES, parseNodes, parseScene, srcBlocked, srcOk } from "../src/utopia/scene3d";
+import { AppRuntime } from "../packages/runtime/runtime";
+import { gltfProblem, MAX_MODEL_BYTES, parseNodes, parseScene, srcBlocked, srcOk } from "../packages/blocks/scene3d";
 
 afterEach(cleanup);
 const tokens = { accent: "#3d6fff", bg: "#101010", danger: "#ff0000" };

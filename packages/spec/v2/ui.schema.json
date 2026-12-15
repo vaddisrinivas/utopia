@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://utopia.dev/spec/v2/ui.schema.json",
+  "$id": "ui.schema.json",
   "title": "Utopia ui (v2)",
   "description": "The screens: A2UI v1.0 messages as they are (createSurface per screen with its dataModel and components; @path bindings and @call function calls are A2UI's own). A2UI's message schema resolves `catalog.json` to the catalog in force: Utopia's is ui.catalog.json, which a loader registers under https://a2ui.org/specification/v1_0/catalog.json. The A2UI files are vendored in spec/a2ui-v1.0 (common_types.json, agent_to_renderer.json, basic_catalog.json).",
   "type": "array",

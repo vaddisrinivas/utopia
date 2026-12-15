@@ -1,4 +1,4 @@
-// Your devices nearby (src/utopia/nearbyHere.ts, modules/utopia-nearby), at prebuild: iOS asks for the local network and
+// Your devices nearby (packages/sync/nearbyHere.ts, modules/utopia-nearby), at prebuild: iOS asks for the local network and
 // Bluetooth with these words and may browse only _utopia._tcp; Android gets the Bluetooth LE permissions (asked at first use).
 const { withInfoPlist, withAndroidManifest } = require("expo/config-plugins");
 

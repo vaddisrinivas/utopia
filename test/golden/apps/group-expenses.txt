@@ -28,7 +28,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 💸 Group Expenses" weight=1
+      Text#title text="# Group Expenses" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share the settle-up plan"}
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
@@ -136,7 +136,7 @@ newer data kept: 2
 
 ## screen settle
   Column#root
-    Text#t text="## ⚖️ Settle up"
+    Text#t text="## Settle up"
     Text#sub text="The fewest payments that square the group. Tap Paid w…#ba7871ebfe variant="caption"
     List#plan_list item={"view":"pl_body"}
       rows /ui/plan ×0

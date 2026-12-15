@@ -1,7 +1,7 @@
 # marathon-plan — Marathon Plan
 
 ## data
-start #824342601d workouts:[100] template:[64] race:object cfg:object draft:object ui:object view:object $me:object
+start #4db5b677cd workouts:[100] template:[64] race:object cfg:object draft:object ui:object view:object $me:object
 computed /view/mon = "2026-03-09"
 computed /view/mabove = "2026-02-28"
 computed /view/mname = "March"
@@ -92,7 +92,7 @@ computed /view/weeks = [{"actual":0,"label":"Feb 9","planned":0},{"actual":0,…
 computed /view/w/planned = 0
 computed /view/w/actual = 0
 computed /view/s/wstreak = 0
-computed /view/badges = [{"got":true,"hint":"Finish a session of 10 km or more…#8f01b74e41
+computed /view/badges = [{"got":true,"hint":"Finish a session of 10 km or more…#afdc1e41e6
 computed /view/iv/total = 38
 computed /view/iv/label = "Ready"
 reload same; reopen same
@@ -103,14 +103,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🏅 Marathon Plan" weight=1
+      Text#title text="# Marathon Plan" weight=1
       Button#b_share variant="borderless" action=share{} @accessibility={"label":"Share my plan progress"}
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Session"
     Gradient#hero colors=["#dc2626","#ea580c"]
       Row#hero_row align="center"
-        Ring#ring value=0 max=0 label="km this week" size=104 color="#ffffff"
+        Ring#ring value=0 max=0 label="km this week" size=104
         Column#hero_col weight=1
           Text#hero_k text="Spring City Marathon · Sun 25 Apr 2027"
           Text#hero_v text="# 407 days"
@@ -152,8 +152,8 @@ newer data kept: 2
                 Button#r_chk variant="borderless" action=toggle{"id":"w1","km":6,"mins":0,"v":true} @accessibility={"label":"Mark done or undo"}
                   Icon#r_chk_i name="check"
                 Button#r_edit variant="borderless" action=edit{"id":"w1"} @accessibility={"label":"Edit session"}
-                  Icon#r_edit_i name="edit"
-              … 7 more rows #b09f366116
+                  Icon#r_edit_i name="pencil-outline"
+              … 7 more rows #5cf3690650
           Button#b_more action=more{} variant="borderless"
             Text#b_more_t text="Show more"
           Text#empty text="" variant="caption"
@@ -206,8 +206,8 @@ newer data kept: 2
                 Button#r_chk variant="borderless" action=toggle{"id":"w20","km":16,"mins":0,"v":true} @accessibility={"label":"Mark done or undo"}
                   Icon#r_chk_i name="check"
                 Button#r_edit variant="borderless" action=edit{"id":"w20"} @accessibility={"label":"Edit session"}
-                  Icon#r_edit_i name="edit"
-              … 9 more rows #c7ea7363bb
+                  Icon#r_edit_i name="pencil-outline"
+              … 9 more rows #242898c7d5
           Text#hist_empty text="" variant="caption"
           Text#pr_h text="### Personal records"
           Row#pr_row
@@ -218,9 +218,9 @@ newer data kept: 2
           List#badges item={"view":"bd"}
             rows /view/badges ×6
               Row#bd align="center"
-                Badge#bd_badge text="First 10K" tone="good" icon="mdi:medal"
+                Badge#bd_badge text="First 10K" tone="good" icon="medal"
                 Text#bd_hint text="Earned · Finish a session of 10 km or more" weight=1 variant="caption"
-              … 5 more rows #34f9e6fa9a
+              … 5 more rows #3e194c652d
           Text#x_h text="### Cross-training"
           Row#x_row
             Stat#x_c label="Sessions done" value=4
@@ -238,7 +238,7 @@ newer data kept: 2
           Text#g4 text="### March challenge"
           Gradient#chal colors=["#dc2626","#ea580c"]
             Row#chal_row align="center"
-              Ring#chal_ring value=0 max=120 label="of goal" size=96 color="#ffffff"
+              Ring#chal_ring value=0 max=120 label="of goal" size=96
               Column#chal_col weight=1
                 Text#chal_v text="# 0 / 120 km"
                 Text#chal_t text="120 km this month, one run at a time"

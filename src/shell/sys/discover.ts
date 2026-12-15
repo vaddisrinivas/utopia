@@ -3,27 +3,30 @@ import { Platform } from "react-native";
 import type { Flow } from "../../../packages/runner/flows";
 import { scheduleText, whileOpen } from "../../../packages/runner/schedule";
 import app from "../../../apps/system/discover.utopia.json";
-import curated from "../../utopia/curated.json";
+import curated from "../../../packages/device/curated.json";
+import { EMOJI_GLYPHS } from "../../renderer/emojiGlyphs";
+import { looksLikeGlyph } from "../../renderer/glyph";
 import { toast } from "../../renderer/ui";
-import { catalog as builtin } from "../../utopia/bundled";
-import { fromAny, library, pickPackage, type Listing } from "../../utopia/device";
-import { folderOf, folders, moveTo, newFolder } from "../../utopia/home";
-import { CATEGORIES, categoryOf, connectorAsks, initialData, schedules, type UtopiaPackage } from "../../utopia/package";
-import { parsePack, ruleApps, type Pack } from "../../utopia/pack";
-import { fingerprint, rev, type Signed } from "../../utopia/sign";
-import { deviceKind } from "../../utopia/platform";
-import { fits, hereDevices, label as fitLabel, targetsOf, wontWork } from "../../utopia/targets";
-import { why } from "../../utopia/why";
-import { byFamily, familyOf } from "../../utopia/families";
+import { catalog as builtin } from "../../../packages/device/bundled";
+import { fromAny, library, pickPackage, type Listing } from "../../../packages/device/device";
+import { folderOf, folders, moveTo, newFolder } from "../../../packages/device/home";
+import { CATEGORIES, categoryOf, connectorAsks, initialData, schedules, type UtopiaPackage } from "../../../packages/runtime/package";
+import { parsePack, ruleApps, type Pack } from "../../../packages/device/pack";
+import { fingerprint, rev, type Signed } from "../../../packages/sync/sign";
+import { fits, hereDevices, label as fitLabel, targetsOf, wontWork } from "../../../packages/device/targets";
+import { why } from "../../../packages/runtime/why";
+import { byFamily, familyOf } from "../../../packages/device/families";
 import { take } from "../incoming";
 import { installedGames, paste } from "../../games/store";
 import { ops, provide, system } from "../capabilities";
 
 import { w as tw, nm } from "../strings/localize";
+import { netFetch } from "../../../packages/net/fetch";
+const fetch = netFetch("shell");
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): unknown } };
 const BASE = process.env.EXPO_BASE_URL ?? "", web = Platform.OS === "web";
 const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0];
-const ICON = "\u2728"; // an app or pack without its own icon, as on home
+const ICON = "shape-outline"; // an app or pack without its own icon, as on home
 const n = (k: number, one: "app" | "rule") => (one === "app" ? tw(k === 1 ? "1 app" : "{n} apps", { n: k }) : tw(k === 1 ? "1 rule" : "{n} rules", { n: k }));
 
 /**
@@ -36,7 +39,7 @@ const byName = new Intl.Collator().compare; // one collator: localeCompare per p
 /** Anything listed by a games index (`…/games/<id>/entry.json`, a web game; or an older `…/games/<id>.utopia.json`) is a game, whatever category it names; so is one a person added. */
 const isGame = (p: Listing) => /\/games\/[^/]+(\/entry\.json)?$/.test(p.url ?? "") || !!(p.utopia as { game?: boolean }).game;
 /** Games added here (not in any index), as listings, so they sit under Games with the catalog's. */
-const added = (): Listing[] => installedGames().map(({ id, entry }) => ({ name: entry.name, description: entry.description, utopia: { v: 1, id, icon: "\u{1F3AE}", category: "Games", game: true }, messages: [] }) as unknown as Listing);
+const added = (): Listing[] => installedGames().map(({ id, entry }) => ({ name: entry.name, description: entry.description, utopia: { v: 1, id, icon: "gamepad-variant-outline", category: "Games", game: true }, messages: [] }) as unknown as Listing);
 /** Best first: score, then name. */
 export const rank = (ps: Listing[]): Entry[] => ps.map((p) => {
   const u = p.utopia as { score?: unknown; updated?: unknown };
@@ -172,7 +175,9 @@ const open = async (p: Listing) => {
 };
 /** One row's fields: only what a search should match (name, description) and what the row shows (its id, icon). */
 const THERE = "\u2713"; // a row's `works` when this device is one the app is for: a mark no search matches
-const row = (e: Entry) => ({ id: e.p.utopia.id, family: familyOf(e.p).id, fit: fitLabel(targetsOf(e.p)), works: fits(targetsOf(e.p), hereDevices(deviceKind())) ? THERE : "", name: e.name, score: e.score, updated: e.updated, description: e.p.description ?? "", icon: e.p.utopia.icon ?? ICON, color: e.p.utopia.color ?? "" });
+/** A pack's mark: an icon of the set; an older pack's emoji is drawn as the icon that says the same (emojiGlyphs.ts), never as a platform emoji. */
+const mark = (i?: string): string => (!i ? ICON : looksLikeGlyph(i) ? i : EMOJI_GLYPHS[(i as string).replace(/[\uFE0F\u20E3]/gu, "")] ?? ICON);
+const row = (e: Entry) => ({ id: e.p.utopia.id, family: familyOf(e.p).id, fit: fitLabel(targetsOf(e.p)), works: fits(targetsOf(e.p), hereDevices()) ? THERE : "", name: e.name, score: e.score, updated: e.updated, description: e.p.description ?? "", icon: e.p.utopia.icon ?? ICON, color: e.p.utopia.color ?? "" });
 const lines = (title: string, texts: string[], note?: string) => (texts.length ? [{ title, lines: [...texts, ...(note ? [note] : [])].map((text) => ({ text })) }] : []);
 
 /** What an app you don't have would like, before you get it. The index entry shows at once; hosts and links come with the full file. */
@@ -184,7 +189,7 @@ const sheet = ({ p, file, bad }: NonNullable<typeof about>) => {
     ...(file ? connectorAsks(file.utopia).map((c) => tw("• Use your {c} account (you connect it in Settings → Connections)", { c })) : []),
   ];
   const linked = lk ? [...(lk.reads.length ? [tw("Reads: {keys}", { keys: lk.reads.join(", ") })] : []), ...(lk.readBy.length ? [tw("Read by: {apps}", { apps: lk.readBy.join(", ") })] : [])] : [];
-  const key = (file && signedBy(file)) || signedBy(p) || pub, here = hereDevices(deviceKind()), wont = wontWork(file ?? p, here); // what won't work on this device: said plainly, never a block
+  const key = (file && signedBy(file)) || signedBy(p) || pub, here = hereDevices(), wont = wontWork(file ?? p, here); // what won't work on this device: said plainly, never a block
   const fit = [fitLabel(targetsOf(file ?? p)), ...wont];
   return {
     icon: u.icon ?? ICON, color: u.color ?? "", name: nm(p), category: u.category ?? "", description: p.description ?? "",
@@ -198,7 +203,7 @@ const packSheet = (k: Pack) => {
   const by = new Map(ranked().map((e) => [e.p.utopia.id, e.p])), name = (id: string) => nm(library.get(id) ?? by.get(id), id), mine = folderFor(k);
   const wf = k.rules.length > 0 && !k.apps.includes(WORKFLOWS) && !library.get(WORKFLOWS); // the rules' home comes too
   return {
-    icon: k.icon ?? ICON, name: k.name, sub: tw("Pack · {length} apps", { length: k.apps.length }), description: k.description ?? "",
+    icon: mark(k.icon), name: k.name, sub: tw("Pack · {length} apps", { length: k.apps.length }), description: k.description ?? "",
     apps: [...k.apps, ...(wf ? [WORKFLOWS] : [])].map((id) => {
       const p = library.get(id) ?? by.get(id), asks = (p?.utopia.permissions ?? []).map((x) => why(x));
       return { icon: p?.utopia.icon ?? ICON, color: p?.utopia.color ?? "", name: `${p ? nm(p) : id}${id === WORKFLOWS && wf ? ", for the rules" : ""}`, sub: library.get(id) ? tw("You have it") : !p ? tw("Not in Discover, so it's skipped") : asks.length ? asks.join(", ") : tw("Asks for nothing") };
@@ -227,10 +232,10 @@ provide("discover", "Every app you can get, the built-in catalog plus your app s
     // the same apps by what they are for (tasks, money, health…): a second row of chips that narrows whatever the category shows
     fits: [{ value: "", label: tw("Any device") }, { value: THERE, label: tw("Works on this device") }],
     families: [{ value: "", label: tw("All families") }, ...byFamily(apps.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
-    // a chip's count follows the search: the runtime counts it, as it filters the list
-    chips: groups.map((id, i) => ({ value: id, label: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: { "@path": `/$sys/discover/cats/${i}/apps` }, else: { "@path": `/$sys/discover/cats/${i}/all` } } }, search: { "@path": "/q" } } }] } } })),
+    // a chip's count (while searching) follows the search: the runtime counts it, as it filters the list
+    chips: groups.flatMap((id, i) => (id === "Tools" ? [] : [{ value: id, label: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: tw(id), else: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: { "@path": `/$sys/discover/cats/${i}/apps` }, else: { "@path": `/$sys/discover/cats/${i}/all` } } }, search: { "@path": "/q" } } }] } } } } }])), // categories only: a count shows while searching, where it says how many matched; Tools are their own place (a button beside Scan)
     mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
-    packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: k.icon ?? ICON, description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
+    packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: mark(k.icon), description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
     about: about ? [sheet(about)] : [], pack: pack ? [packSheet(pack)] : [],
     fail: Object.fromEntries(["file", "link", "packs", "app"].map((at) => [at, say(at)])),
   };

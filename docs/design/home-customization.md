@@ -2,7 +2,7 @@
 
 A person can change how their home screen looks: the **grid size** (icon size and columns), whether **app names** show,
 **larger widget tiles**, a **background** (a colour or an image), and a **cover image** per folder. Like the icon
-overrides (U2) and folders, it lives in the **home layout** (`src/utopia/home.ts`), on this device — never in an app file
+overrides (U2) and folders, it lives in the **home layout** (`packages/device/home.ts`), on this device — never in an app file
 — so an app update leaves it untouched. Everything is optional, so an old or empty value keeps the current defaults.
 
 ## Where it is stored
@@ -25,7 +25,7 @@ One localStorage key, `utopia:home-custom`, beside `utopia:folders`, `utopia:ico
   appearance "wallpaper" accent (`src/renderer/theme.ts`) can sample it on the next load. An image clears that mirror.
 - `covers` — folder id → image URL; a folder's cover icon.
 
-## API (`src/utopia/home.ts`)
+## API (`packages/device/home.ts`)
 
 - `homeCustom()` — the whole object (falls back to `{}` on a missing or junk value).
 - `setHomeCustom(patch)` — merges a patch; an empty `bg`/`covers` or an `undefined` key is dropped so the default returns;
@@ -51,14 +51,14 @@ the test pins the two in step.)
 
 Below the existing layout picker: pills for grid size, app names and larger tiles; a swatch row (none + the theme series)
 plus "Use an image" / "Remove" for the background; and, when folders exist, a row per folder to set/change/clear its
-cover. Image picks reuse the existing `pickImage` native (`src/utopia/device.ts`), as the icon picker does. Changes take
+cover. Image picks reuse the existing `pickImage` native (`packages/device/device.ts`), as the icon picker does. Changes take
 effect live via `onHome`.
 
 ## Not done (follow-up)
 
 Sync and restore of `utopia:icons` (U2) and `utopia:home-custom` were out of reach without editing files this task does
-not own: `snapshot()`/`apply()` (`src/utopia/device.ts`) read/write these localStorage keys directly and the `Snapshot`
-type (`src/utopia/folder.ts`) has no field for them, and `backup.ts` builds its payload the same way. Adding the keys
+not own: `snapshot()`/`apply()` (`packages/device/device.ts`) read/write these localStorage keys directly and the `Snapshot`
+type (`packages/sync/folder.ts`) has no field for them, and `backup.ts` builds its payload the same way. Adding the keys
 there (next to `folders`) is a small change left to those owners; both keys stay this-device-only until then.
 
 ## Tests

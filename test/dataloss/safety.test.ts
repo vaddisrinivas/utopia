@@ -5,18 +5,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { disk, fresh, secrets } from "./env";
-import { parsePackage } from "../../src/utopia/package";
+import { parsePackage } from "../../packages/runtime/package";
 
 // A phone: the device check passes, and keys live in the Keychain (secrets, from env.ts).
 vi.doMock("react-native", () => ({ Platform: { OS: "ios" }, Alert: {}, AppState: { addEventListener: () => ({ remove() {} }) }, Linking: {}, Share: {} }));
 vi.doMock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
 vi.doMock("expo-notifications", () => ({ setNotificationHandler() {} }));
 const hold = vi.hoisted(() => ({ url: "https://relay.example.test" }));
-vi.doMock("../../src/utopia/connectors", () => ({ myRelay: () => hold.url }));
-const { library } = await import("../../src/utopia/device");
-const { isLocked, relock, unlock } = await import("../../src/utopia/applock");
+vi.doMock("../../packages/runtime/connectors", () => ({ myRelay: () => hold.url }));
+const { library } = await import("../../packages/device/device");
+const { isLocked, relock, unlock } = await import("../../packages/device/applock");
 const { removeApp, resetData } = await import("../../src/shell/undo");
-const { isPublished, revoke, setFormat, stateOf } = await import("../../src/utopia/publish");
+const { isPublished, revoke, setFormat, stateOf } = await import("../../packages/sync/publish");
 library.syncSoon = (() => undefined) as never;
 const app = () => parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const MINE = { habits: [{ id: "a", name: "Run" }] };

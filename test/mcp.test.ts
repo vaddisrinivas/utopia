@@ -1,17 +1,17 @@
 // N5 · MCP both ways.
-// 1. An MCP server as a connector (transport "mcp"): an app calls MCP tools the same declarative op way (src/utopia/connector.ts).
+// 1. An MCP server as a connector (transport "mcp"): an app calls MCP tools the same declarative op way (packages/runtime/connector.ts).
 // 2. Utopia as an MCP server (packages/runner/mcp.ts): it offers this device's apps, data and registered actions to an outside agent.
 // Both exercised against a fake MCP server over a fake fetch; the connector relay path is also run through the real relay.
 import { mkdtempSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpForget, mcpOAuth, mcpOps, mcpTools, type Connector, type Cred } from "../src/utopia/connector";
+import { callConnector, callMcp, connectorProblems, fwdRefusal, mcpForget, mcpOAuth, mcpOps, mcpTools, type Connector, type Cred } from "../packages/runtime/connector";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { MCP_SCHEMA_VERSION, makeMcpServer, type McpContent, type McpDeps } from "../packages/runner/mcp";
 import { mcpListener } from "../packages/runner/mcpHttp";
-import type { Action } from "../src/utopia/registry";
+import type { Action } from "../packages/runtime/registry";
 
 // --- A fake MCP server: answers JSON-RPC posted to it, remembers what it saw (`seen`: past the handshake; `all`: everything). ---
 type Seen = { method: string; params: Record<string, unknown>; headers: Record<string, string>; url: string };
@@ -199,8 +199,7 @@ const ACTIONS: Record<string, Action[]> = {
 const deps = (over: Partial<McpDeps> = {}): McpDeps => ({
   apps: () => [{ id: "notes", name: "Notes", icon: "📝" }, { id: "secret", name: "Secret" }],
   actions: (app) => (app ? ACTIONS[app] ?? [] : Object.values(ACTIONS).flat()),
-  validate: (app, action, input) => (ACTIONS[app]?.some((a) => a.action === action) ? { ...input } : null),
-  run: async (app, action) => ({ ok: true, text: `ran ${app}.${action}` }),
+  run: async (app, action) => (ACTIONS[app]?.some((a) => a.action === action) ? { ok: true, text: `ran ${app}.${action}` } : { ok: false, text: `${app} has no action ${action} that can run here.` }),
   read: (app) => ({ items: [`${app}-item`] }),
   allowed: (app) => app === "notes", // only Notes is opted in
   token: "sekret",
@@ -244,7 +243,7 @@ describe("direction 2 — Utopia as an MCP server", () => {
     expect((await s.call("notes.add", { title: "Hi", junk: 1 })).isError).toBeUndefined();
     expect(ran).toEqual(['notes.add:{"title":"Hi","junk":1}']);
     expect((await s.call("secret.wipe", {})).isError).toBe(true);
-    expect((await s.call("notes.nope", {})).isError).toBe(true);
+    expect((await makeMcpServer(deps()).call("notes.nope", {})).isError).toBe(true);
   });
 
   it("over HTTP: 401 without the token; with it the SDK client initializes, lists and calls; other methods are refused", async () => {

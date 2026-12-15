@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Audio Loop",
  "description": "Loop your sounds or a YouTube video: line up several tracks and recordings, set how many times each plays, and stop after a while (1h, 2h…) or at a clock time. Audio keeps going with the screen off. Past loops replay in one tap.",
  "utopia": {
   "id": "audio-loop",
-  "icon": "🔁",
+  "icon": "repeat",
   "color": "#0ea5e9",
   "category": "Tools",
   "permissions": {
@@ -1440,7 +1441,7 @@
      {
       "id": "h1",
       "component": "Text",
-      "text": "## 🔁 Audio Loop"
+      "text": "## Audio Loop"
      },
      {
       "id": "intro",

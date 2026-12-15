@@ -37,7 +37,7 @@ Each run: 1. validates the profile; 2. shows what is in, what is out, limits, co
 
 - **Config plugins** a phone feature needs are dropped, so its permission text is gone from the manifest.
 - **Libraries** (nostr-tools, Bluetooth, NFC, health, speech) are replaced by an empty stand-in in the bundle (`scripts/off.cjs`), not hidden: `nostr-tools` is about 80 KB of a minified web bundle that otherwise wouldn't need it. The native code of a dropped module still links on Android and iOS.
-- **The app enforces it at runtime** from the signed manifest compiled into it (`src/utopia/build.ts`): left-out AI providers, sync transports, connectors and permissions refuse; `egress` stops every other host (connectors, AI, relays, catalogs); the limits apply. Settings › Diagnostics shows "Custom build: <name>" and what it allows.
+- **The app enforces it at runtime** from the signed manifest compiled into it (`packages/runtime/build.ts`): left-out AI providers, sync transports, connectors and permissions refuse; `egress` stops every other host (connectors, AI, relays, catalogs); the limits apply. Settings › Diagnostics shows "Custom build: <name>" and what it allows.
 
 ## Signing and keys
 

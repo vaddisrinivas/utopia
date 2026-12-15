@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { toast } from "../../renderer/ui";
-import { trustKey } from "../../utopia/quick";
-import { names, voice, type VoiceAsk, type VoiceDone } from "../../utopia/voice";
+import { trustKey } from "../../../packages/device/quick";
+import { names, voice, type VoiceAsk, type VoiceDone } from "../../../packages/device/voice";
 import app from "../../../apps/system/voice.utopia.json";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
@@ -10,9 +10,9 @@ let r: VoiceAsk = { do: "open" }, mine = false, first: VoiceDone | null = null;
 const finish = (d: VoiceDone) => (d.open && !d.open.startsWith("voice") ? router.replace(`/${d.open}` as never) : (toast(d.text), router.replace("/")));
 
 /**
- * `utopia://voice/<open|run|add|ask>?app=…&action=…&text=…` (src/utopia/voice.ts): Google Assistant's shortcuts and the iPhone's fallback
+ * `utopia://voice/<open|run|add|ask>?app=…&action=…&text=…` (packages/device/voice.ts): Google Assistant's shortcuts and the iPhone's fallback
  * when Utopia wasn't running. Opening and asking go straight on; a change asks every time, since a link can come from anywhere — unless it
- * carries this device's key (a quick action's link, src/utopia/quick.ts), which runs like a tap (a destructive one still asks).
+ * carries this device's key (a quick action's link, packages/device/quick.ts), which runs like a tap (a destructive one still asks).
  */
 provide("voice", "What an assistant or link asked for (add, run) while it waits for a yes", () => {
   if (!first) return { wait: [{}], ask: [] };

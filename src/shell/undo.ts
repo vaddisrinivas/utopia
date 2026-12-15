@@ -1,8 +1,8 @@
 // Remove, Reset data and Clear data, undoable: each returns an Undo holding what it took away, in memory only.
 // The toast that offers it holds it for UNDO_MS (renderer/ui.tsx); when the toast goes, so does the Undo.
 import type { JsonObject } from "../a2ui";
-import { library } from "../utopia/device";
-import { perms } from "../utopia/perms";
+import { library } from "../../packages/device/device";
+import { perms } from "../../packages/runtime/perms";
 
 const ls = () => globalThis.localStorage;
 const changes = new Set<() => void>();

@@ -1,6 +1,6 @@
 // The web's tool engine: runs a family's signed script in a Worker so a tool that hangs can be terminated (host.tsx).
 // The page has already checked the script against the signed index (toolload.ts checkFamily); the Worker loads that same URL. Files are read and written through the page.
-import type { Loaded } from "../../src/utopia/toolload";
+import type { Loaded } from "../ai/toolload";
 
 declare function importScripts(...urls: string[]): void;
 let seq = 0;

@@ -1,7 +1,7 @@
 // Crash reports: values scrubbed, one bug one group, nothing sent unless the brand names a place and the user asks (or turned on auto).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandErrors } from "../src/brandErrors";
-import { auto, crashes, destination, forget, frame, groupId, record, report, scrub, send, setAuto, shape } from "../src/utopia/crash";
+import { auto, crashes, destination, forget, frame, groupId, record, report, scrub, send, setAuto, shape } from "../packages/device/crash";
 import { hookIdOf, newHook, openBox } from "../packages/runner/hookbox";
 
 const store = new Map<string, string>();

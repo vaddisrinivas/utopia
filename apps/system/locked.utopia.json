@@ -1,10 +1,11 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Locked app",
   "description": "The screen of a locked app: unlock it with this device's own check.",
   "utopia": {
     "id": "sys-locked",
-    "icon": "🔒",
+    "icon": "lock",
     "capabilities": ["locked", "locked.unlock"],
     "actions": {"unlock": [{"op": "native", "name": "sys.locked.unlock", "args": {"id": {"@path": "/$sys/locked/id"}}}]}
   },

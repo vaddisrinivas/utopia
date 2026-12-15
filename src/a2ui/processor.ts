@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { getAt, isUnsafeKey, parsePointer, setAt } from "./pointer";
 import type { CatalogSpec } from "./catalog";
 import {
@@ -40,6 +41,33 @@ const reject = (message: string, path: string, surfaceId?: string, code: A2uiErr
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v);
+
+/** The envelope of a message and of a component, as zod 4 schemas (ADR 0058): the first issue becomes our own error, with our code and path. */
+const SURFACE_ID = "surfaceId must be a non-empty string";
+const Body = z.looseObject({ surfaceId: z.string(SURFACE_ID).min(1, SURFACE_ID).max(256, SURFACE_ID) }, "Message body must be an object");
+const Message = z.looseObject({ version: z.literal(A2UI_VERSION, { error: (i) => `Unsupported version ${String(i.input)}; expected "${A2UI_VERSION}"` }) }, "Message must be an object").superRefine((m, ctx) => {
+  const unsupported = UNSUPPORTED_KEYS.find((k) => k in m), kinds = MESSAGE_KEYS.filter((k) => k in m), body = kinds.length === 1 ? Body.safeParse(m[kinds[0]]) : null;
+  if (unsupported) ctx.addIssue({ code: "custom", message: `${unsupported} is not supported by this renderer yet`, path: [unsupported], params: { code: "UNSUPPORTED_MESSAGE" } });
+  else if (!body) ctx.addIssue({ code: "custom", message: "Message must contain exactly one message type" });
+  else if (!body.success) ctx.addIssue({ code: "custom", message: body.error.issues[0].message, path: [kinds[0], ...body.error.issues[0].path.map(String)] });
+});
+const badId = { error: (i: { input?: unknown }) => `Invalid component id ${JSON.stringify(i.input)}` };
+const Component = z.looseObject({
+  id: z.string(badId).regex(IDENTIFIER, badId).refine((id) => !isUnsafeKey(id), badId),
+  component: z.string("component type is required").refine((c) => c !== "Surface", "Surface is reserved"),
+}, "Component must be an object").superRefine((raw, ctx) => {
+  for (const key of Object.keys(raw)) {
+    if (isUnsafeKey(key)) return ctx.addIssue({ code: "custom", message: `Forbidden key "${key}"` });
+    if (key.startsWith("@") && !key.startsWith("@@") && !ENVELOPE_KEYS.has(key)) return ctx.addIssue({ code: "custom", message: `Unknown envelope key "${key}"`, path: [key] });
+  }
+});
+/** Parses with a schema; a failure is rejected as the first issue, at `path` plus the issue's own. */
+const parse = <T>(schema: z.ZodType<T>, value: unknown, path: string, surfaceId?: string): T => {
+  const r = schema.safeParse(value);
+  if (r.success) return r.data;
+  const i = r.error.issues[0] as (typeof r.error.issues)[number] & { params?: { code?: A2uiError["code"] } };
+  return reject(i.message, path + i.path.map((p) => `/${String(p)}`).join(""), surfaceId, i.params?.code);
+};
 
 /** Reject prototype-polluting keys and unknown single-`@` directives anywhere in a value tree. */
 function checkValueTree(value: unknown, path: string, surfaceId: string, depth = 0): void {
@@ -135,20 +163,9 @@ export class MessageProcessor {
   }
 
   private apply(message: unknown, path: string) {
-    if (!isPlainObject(message)) return reject("Message must be an object", path);
-    if (message.version !== A2UI_VERSION) return reject(`Unsupported version ${String(message.version)}; expected "${A2UI_VERSION}"`, `${path}/version`);
-    const unsupported = UNSUPPORTED_KEYS.find((k) => k in message);
-    if (unsupported) return reject(`${unsupported} is not supported by this renderer yet`, `${path}/${unsupported}`, undefined, "UNSUPPORTED_MESSAGE");
-    const kinds = MESSAGE_KEYS.filter((k) => k in message);
-    if (kinds.length !== 1) return reject("Message must contain exactly one message type", path);
-    const kind = kinds[0];
-    const body = message[kind];
-    const at = `${path}/${kind}`;
-    if (!isPlainObject(body)) return reject("Message body must be an object", at);
-    const surfaceId = body.surfaceId;
-    if (typeof surfaceId !== "string" || !surfaceId || surfaceId.length > 256) return reject("surfaceId must be a non-empty string", `${at}/surfaceId`);
+    const env = parse(Message, message, path), kind = MESSAGE_KEYS.find((k) => k in env)!, at = `${path}/${kind}`, surfaceId = (env[kind] as { surfaceId: string }).surfaceId;
 
-    const m = message as ServerMessage;
+    const m = env as unknown as ServerMessage;
     if ("createSurface" in m) return this.create(m.createSurface, at);
     const existing = this.surfaces.get(surfaceId);
     if ("deleteSurface" in m) {
@@ -205,22 +222,13 @@ export class MessageProcessor {
 
   private withComponents(surface: SurfaceState, components: unknown[], at: string): SurfaceState {
     const next: Record<string, ComponentDef> = Object.assign(Object.create(null), surface.components);
-    components.forEach((raw, i) => {
-      const path = `${at}/${i}`;
-      if (!isPlainObject(raw)) return reject("Component must be an object", path, surface.id);
-      const { id, component } = raw;
-      if (typeof id !== "string" || !IDENTIFIER.test(id) || isUnsafeKey(id)) return reject(`Invalid component id ${JSON.stringify(id)}`, `${path}/id`, surface.id);
-      if (typeof component !== "string") return reject("component type is required", `${path}/component`, surface.id);
-      if (component === "Surface") return reject("Surface is reserved", `${path}/component`, surface.id);
+    components.forEach((item, i) => {
+      const path = `${at}/${i}`, raw = parse(Component, item, path, surface.id), id = raw.id as string, component = raw.component as string;
       const catalogId = (raw["@catalogId"] as string | undefined) ?? surface.catalogId;
       const catalog = this.catalog(catalogId);
       if (!catalog) return reject(`No catalog resolves component ${id}`, path, surface.id);
       if (!catalog.components.has(component)) return reject(`Component type ${component} is not in catalog ${catalog.id}`, `${path}/component`, surface.id);
-      for (const key of Object.keys(raw)) {
-        if (isUnsafeKey(key)) reject(`Forbidden key "${key}"`, path, surface.id);
-        if (key.startsWith("@") && !key.startsWith("@@") && !ENVELOPE_KEYS.has(key)) reject(`Unknown envelope key "${key}"`, `${path}/${key}`, surface.id);
-        if (key !== "id" && key !== "component") checkValueTree(raw[key], `${path}/${key}`, surface.id);
-      }
+      for (const key of Object.keys(raw)) if (key !== "id" && key !== "component") checkValueTree(raw[key], `${path}/${key}`, surface.id);
       next[id] = raw as ComponentDef;
     });
     if (Object.keys(next).length > this.limits.componentsPerSurface) reject("Component limit reached", at, surface.id);

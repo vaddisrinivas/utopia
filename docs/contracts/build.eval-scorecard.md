@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `build.eval-scorecard` |
 | version | **1.0.0** |
-| owner | `src/utopia/appEval.ts` |
+| owner | `packages/ai/appEval.ts` |
 | carried by | the scorecard scripts/eval-apps.mts writes |
 | schema | [1.0.0](build.eval-scorecard/1.0.0.schema.json) · [latest](build.eval-scorecard/latest.schema.json) · `https://apps.thetechcruise.com/contracts/build.eval-scorecard/1.0.0.schema.json` |
 | goldens | `contracts/goldens/build.eval-scorecard/` |

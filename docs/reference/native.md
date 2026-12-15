@@ -130,4 +130,4 @@ From `apps/tip-and-split.utopia.json`, a native op, with the permission it needs
 | `bluetooth` | Find and talk to Bluetooth LE devices. | `bleScan`, `bleConnect`, `bleRead`, `bleWrite`, `bleSubscribe`, `bleDisconnect` |
 | `serial` | Talk to a USB serial device (Chrome and Edge). | `serialOpen`, `serialWrite`, `serialRead`, `serialClose` |
 | `background` | Run its own actions every hour, day, week or month in the background. | `background` |
-| `ar` | Use the camera for augmented reality (ARScene) on a phone with ARKit or ARCore. | `arStart` |
+| `ar` | Use the camera for augmented reality (ARScene), through WebXR, AR Quick Look or Scene Viewer. | `arStart` |

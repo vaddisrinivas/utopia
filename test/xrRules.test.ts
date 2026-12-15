@@ -1,6 +1,6 @@
 // Which XR buttons show where, the AR failure sentence, and that the phone's in-app AR (ARScene) and the 3D scene read a node list the same way
 import { describe, expect, it } from "vitest";
-import { AR_NEEDS_SERVICES, parseNodes, parseScene, roomView, vrButtonFor } from "../src/utopia/scene3d";
+import { AR_NEEDS_SERVICES, parseNodes, parseScene, roomView, vrButtonFor } from "../packages/blocks/scene3d";
 
 const UA = {
   pixel: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
@@ -22,5 +22,5 @@ describe("native ARScene and web Scene3D read one format", () => {
     expect(roomView(n, "ios", ["h.example"])).toEqual({ url: "https://h.example/a.usdz" });
     expect(roomView(n, "android", ["h.example"])).toMatchObject({ url: expect.stringContaining(encodeURIComponent("https://h.example/a.glb")) });
   });
-  it("a phone without AR gets a sentence, not an exception", () => expect(roomView(parseNodes([nodes[0]]), "ios", [])).toHaveProperty("note"));
+  it("a phone without AR gets a sentence, not an exception", () => expect(roomView(parseNodes([nodes[0]]), "android", [])).toHaveProperty("note"));
 });

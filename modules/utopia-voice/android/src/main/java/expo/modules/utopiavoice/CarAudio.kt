@@ -14,7 +14,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import androidx.media.MediaBrowserServiceCompat
 
 /**
- * Android Auto and Android Automotive's media screen (ADR 0035): every audio link any app's lists hold (the glance's `media`, src/utopia/glance.ts),
+ * Android Auto and Android Automotive's media screen (ADR 0035): every audio link any app's lists hold (the glance's `media`, packages/device/glance.ts),
  * browsable and playable from the car. A media browser service and a session, as the platform asks of media apps; the car draws the screens,
  * so a driver only gets what it allows. Audio is the one thing that may play while driving.
  */

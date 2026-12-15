@@ -3,17 +3,17 @@
 *                      @vaddisrinivas
 /.github/              @vaddisrinivas
 # Data safety and security: sync, CRDT, conflicts, backups, storage, signing, locks, vault. A change here can lose data or weaken a guarantee.
-/src/utopia/sync*.ts     @vaddisrinivas
-/src/utopia/crdt*.ts     @vaddisrinivas
+/packages/sync/sync*.ts     @vaddisrinivas
+/packages/sync/crdt*.ts     @vaddisrinivas
 /src/utopia/conflict*.ts @vaddisrinivas
-/src/utopia/backup*.ts   @vaddisrinivas
-/src/utopia/storage*.ts  @vaddisrinivas
-/src/utopia/sign*.ts     @vaddisrinivas
-/src/utopia/applock*.ts  @vaddisrinivas
-/src/utopia/lock*.ts     @vaddisrinivas
-/src/utopia/vault*.ts    @vaddisrinivas
-/src/utopia/device*.ts   @vaddisrinivas
-/src/utopia/package.ts   @vaddisrinivas
+/packages/sync/backup*.ts   @vaddisrinivas
+/packages/sync/storage*.ts  @vaddisrinivas
+/packages/sync/sign*.ts     @vaddisrinivas
+/packages/device/applock*.ts  @vaddisrinivas
+/packages/device/lock*.ts     @vaddisrinivas
+/packages/sync/vault*.ts    @vaddisrinivas
+/packages/device/device*.ts   @vaddisrinivas
+/packages/runtime/package.ts   @vaddisrinivas
 /scripts/relay.mts       @vaddisrinivas
 /desktop/mac/Utopia.entitlements @vaddisrinivas
 /app.json                @vaddisrinivas

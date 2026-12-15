@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { catalogApps } from "./lib/catalog";
 import { createRequire } from "node:module";
-import { categoryOf, initialData, lint, neededPerms, shapeOf, surfaces, type UtopiaPackage } from "../src/utopia/package";
+import { categoryOf, initialData, lint, neededPerms, shapeOf, surfaces, type UtopiaPackage } from "../packages/runtime/package";
 
 // theme.ts asks react-native for the device's scheme when it loads; here only its palettes matter, so it gets a stand-in (vitest aliases it already).
 if (!process.env.VITEST) { const require = createRequire(import.meta.url); require.cache[require.resolve("react-native")] = { exports: { Appearance: { getColorScheme: () => null }, Platform: { OS: "node" } }, loaded: true } as NodeJS.Module; }
@@ -55,7 +55,7 @@ if (process.argv[1]?.endsWith("score.mts")) {
   const flagship = new Map<string, string>(); // app id → coverage, from the research table
   const doc = existsSync("docs/research/flagship.md") ? readFileSync("docs/research/flagship.md", "utf8") : "";
   for (const m of doc.matchAll(/^\| [^|]+ \| [^|]+ \| apps\/([^|]+)\.utopia\.json \| (\d+%)/gm)) flagship.set(m[1], m[2]);
-  const starters = new Set([...readFileSync("src/utopia/starters.ts", "utf8").matchAll(/apps\/([\w-]+)\.utopia\.json/g)].map((m) => m[1]));
+  const starters = new Set([...readFileSync("packages/device/starters.ts", "utf8").matchAll(/apps\/([\w-]+)\.utopia\.json/g)].map((m) => m[1]));
   const rows = catalogApps().map((p) => {
     return { id: p.utopia.id, ...score(p) };
   });

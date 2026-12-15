@@ -1,8 +1,8 @@
 // utopia.model.<list>.kind: ordered, set, bag (U009).
 import { describe, expect, it } from "vitest";
-import { CATALOG_ID, lint, type UtopiaPackage } from "../src/utopia/package";
+import { CATALOG_ID, lint, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { AppRuntime } from "../src/utopia/runtime";
+import { AppRuntime } from "../packages/runtime/runtime";
 
 const app = (kind?: string, extra: object = {}): UtopiaPackage => ({
   name: "Tags", description: "Tags.",

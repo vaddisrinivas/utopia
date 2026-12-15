@@ -1,14 +1,20 @@
-// Utopia offline: pages come from the network when there is one, else from the last copy;
-// everything else (hashed code, icons, catalog apps) is served from cache and refreshed behind the scenes.
+// Utopia offline and fast (ADR 0063): the page and everything else come from the cache at once and are refreshed behind the scenes (stale-while-revalidate), so a slow
+// or flaky network never holds up a return visit and offline is the same as online; hashed code never asks the network again.
 const FILES = []; // every built file: scripts/pwa.mjs fills this in after `expo export -p web`
 const CACHE = "utopia-dev"; // and versions it, so each release installs fresh and drops the old one
+const EXTRA = ["manifest.webmanifest", "icon-192.png", "catalog/index.json", "catalog-games/index.json"]; // beside the build: the icons and the app lists (Discover, search) work offline too
 const SHELL = new URL("./", self.location).href;
+const HASHED = /\/(_expo\/static|assets)\//; // file names carry a content hash: a cached copy is the copy, no need to ask the network
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all([ // one missing file must not undo the whole install
-    c.add(SHELL), ...FILES.map((f) => c.add(new URL(f, self.location).href).catch(() => undefined)),
-  ])));
+  // the page and the scripts first, then the rest a few at a time, so the install never starves what the open page is still downloading; one missing file must not undo it
+  const first = FILES.filter((f) => /\.js$/.test(f)), rest = FILES.filter((f) => !/\.js$/.test(f)), todo = [...EXTRA, ...first, ...rest];
+  e.waitUntil(caches.open(CACHE).then(async (c) => {
+    await c.add(SHELL);
+    const lane = async () => { for (let f = todo.shift(); f; f = todo.shift()) await c.add(new URL(f, self.location).href).catch(() => undefined); };
+    await Promise.all([lane(), lane(), lane(), lane()]);
+  }));
 });
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("utopia-") && k !== CACHE).map((k) => caches.delete(k))))
@@ -43,18 +49,23 @@ self.addEventListener("fetch", (e) => {
   if (req.method === "POST" && new URL(req.url).pathname.endsWith("/share")) return e.respondWith(share(req));
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   // Child apps (T12): each app installs as its own PWA from /app/<id>/manifest.webmanifest, which the page stored in the child cache
-  // (src/utopia/device.ts). Served from there so it survives offline; releases leave this cache alone (it isn't "utopia-…").
+  // (packages/device/device.ts). Served from there so it survives offline; releases leave this cache alone (it isn't "utopia-…").
   if (/\/app\/[^/]+\/manifest\.webmanifest$/.test(new URL(req.url).pathname))
     return e.respondWith(caches.open("utopia.child").then((c) => c.match(req)).then((hit) => hit ?? fetch(req).catch(() => caches.match(SHELL))));
   if (req.mode === "navigate" && !/\/game-frame\.html$/.test(new URL(req.url).pathname)) { // (a sealed game's frame is a file, not a route)
-    // every route is the same single page
-    e.respondWith(fetch(req).then((res) => (res.ok && keep(SHELL, res), res)).catch(() => caches.match(SHELL)));
+    // every route is the same single page: the copy on the device first (Home draws without waiting for the network), a fresh one fetched behind it for the next visit
+    e.respondWith(caches.match(SHELL).then((hit) => {
+      const net = fetch(req).then((res) => (res.ok && keep(SHELL, res), res));
+      if (hit) { e.waitUntil(net.catch(() => undefined)); return hit; }
+      return net.catch(() => caches.match(SHELL).then((r) => r ?? Response.error()));
+    }));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => {
+    if (hit && HASHED.test(new URL(req.url).pathname)) return hit;
     const net = fetch(req).then((res) => keep(req, res));
-    if (hit) net.catch(() => undefined);
-    return hit ?? net;
+    if (hit) { e.waitUntil(net.catch(() => undefined)); return hit; }
+    return net;
   }));
 });
 
@@ -63,4 +74,10 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((open) =>
     open[0] ? open[0].focus() : self.clients.openWindow(new URL(e.notification.data?.url ?? "./", self.location).href)));
+});
+
+// Periodic Background Sync (installed Chromium web apps; packages/native/background.ts asks for it): a browser wake can't run an app's action here, so it
+// nudges every open Utopia window to run what is due, which also reaches windows the browser has throttled in the background.
+self.addEventListener("periodicsync", (e) => {
+  if (e.tag === "utopia-schedule") e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((all) => all.forEach((c) => c.postMessage("utopia-tick"))));
 });

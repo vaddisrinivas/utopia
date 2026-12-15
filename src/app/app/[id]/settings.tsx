@@ -2,7 +2,7 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { AppPage } from "../../../renderer/AppView";
 import { SysApp } from "../../../shell/sys";
-import { library } from "../../../utopia/device";
+import { library } from "../../../../packages/device/device";
 import { nm, w } from "../../../shell/strings/localize";
 
 export default function AppSettingsRoute() {

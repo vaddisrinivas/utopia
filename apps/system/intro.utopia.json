@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Welcome",
   "description": "The first-run welcome: start fresh, bring your apps from another device, or get them back with no device left.",
   "utopia": {
     "id": "sys-intro",
     "capabilities": ["t", "intro", "intro.close", "intro.go", "intro.way"],
-    "icon": "👋",
+    "icon": "hand-wave-outline",
     "data": {
       "computed": {
         "/isMain": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/step"}, "b": "main"}}, "then": [{}], "else": []}},
@@ -37,7 +38,7 @@
           {"id": "backText", "component": "Text", "text": {"@path": "/$sys/t/intro.back"}},
           {"id": "main", "component": "Column", "children": {"componentId": "mainCol", "path": "/isMain"}},
           {"id": "mainCol", "component": "Column", "children": ["wave", "title", "body", "start", "pairBtn", "lostBtn", "ways"]},
-          {"id": "wave", "component": "Glyph", "name": "waving-hand", "size": 40, "color": "accent", "@accessibility": {"hidden": true}},
+          {"id": "wave", "component": "Glyph", "name": "hand-wave-outline", "size": 40, "color": "accent", "@accessibility": {"hidden": true}},
           {"id": "title", "component": "Text", "variant": "h2", "text": {"@path": "/$sys/t/intro.title"}},
           {"id": "body", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/intro.body"}},
           {"id": "start", "component": "Button", "variant": "primary", "child": "startText", "action": {"event": {"name": "close"}}},

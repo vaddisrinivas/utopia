@@ -1,11 +1,11 @@
 // What an app asks for, one line each, and who made it (ADR 0029): the words of the consent screen (sys/consent.ts), also read by the app's settings page.
-import { askLines } from "../utopia/channel";
-import { library } from "../utopia/device";
-import { linkProblems } from "../utopia/home";
-import { connectorAsks, type UtopiaPackage, type extraAsks } from "../utopia/package";
-import { fingerprint, rev } from "../utopia/sign";
-import { STARTERS } from "../utopia/bundled";
-import { why } from "../utopia/why";
+import { askLines } from "../../packages/sync/channel";
+import { library } from "../../packages/device/device";
+import { linkProblems } from "../../packages/device/home";
+import { connectorAsks, type UtopiaPackage, type extraAsks } from "../../packages/runtime/package";
+import { fingerprint, rev } from "../../packages/sync/sign";
+import { STARTERS } from "../../packages/device/bundled";
+import { why } from "../../packages/runtime/why";
 import { nm, w } from "./strings/localize";
 
 type More = ReturnType<typeof extraAsks>;

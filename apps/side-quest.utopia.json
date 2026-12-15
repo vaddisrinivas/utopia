@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Side Quest",
  "description": "A small daily challenge to do with friends: draw today's quest, mark who did it, and see who keeps up.",
  "utopia": {
   "id": "side-quest",
-  "icon": "🧭",
+  "icon": "compass",
   "color": "#7048e8",
   "category": "Fun",
   "data": {
@@ -424,7 +425,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🧭 Side Quest",
+      "text": "# Side Quest",
       "weight": 1
      },
      {

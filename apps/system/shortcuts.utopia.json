@@ -1,8 +1,9 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Keyboard shortcuts",
   "description": "The keyboard shortcuts on the web and a Mac; phones have none.",
-  "utopia": {"id": "sys-shortcuts", "capabilities": ["shortcuts"], "icon": "⌨️", "actions": {}},
+  "utopia": {"id": "sys-shortcuts", "capabilities": ["shortcuts"], "icon": "keyboard", "actions": {}},
   "messages": [
     {
       "version": "1.0",

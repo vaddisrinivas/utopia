@@ -16,13 +16,13 @@ describe.runIf(process.env.PERF)("performance", () => {
     vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
     const disk = new Map<string, string>();
     Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear() } });
-    const { initialData, parsePackage } = await import("../src/utopia/package");
-    const { library } = await import("../src/utopia/device");
-    const home = await import("../src/utopia/home");
+    const { initialData, parsePackage } = await import("../packages/runtime/package");
+    const { library } = await import("../packages/device/device");
+    const home = await import("../packages/device/home");
     const { shelve, ranked } = await import("../src/shell/Folders");
     const { default: HomeScreen } = await import("../src/app/index");
     const view = await import("../src/renderer/AppView");
-    const { AppRuntime } = await import("../src/utopia/runtime");
+    const { AppRuntime } = await import("../packages/runtime/runtime");
 
     const rows: [string, number, number, number][] = [];
     /** The first run (cold caches), then the median and fastest of `runs` more. */

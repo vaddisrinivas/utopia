@@ -2,9 +2,9 @@
 // Settings › Apps and an app's own settings use it; removing and clearing keep an Undo in the toast (undo.ts).
 import { toast } from "../../renderer/ui";
 import { isGameApp } from "../../games/entry";
-import { openedAt } from "../../utopia/appsettings";
-import { library } from "../../utopia/device";
-import { people } from "../../utopia/shared";
+import { openedAt } from "../../../packages/runtime/appsettings";
+import { library } from "../../../packages/device/device";
+import { people } from "../../../packages/sync/shared";
 import { ops, provide } from "../capabilities";
 import { nm, w } from "../strings/localize";
 import { removeMany, resetMany } from "../undo";
@@ -13,7 +13,7 @@ import { tile } from "./kit";
 const DAY = 86_400_000;
 let room: number | null = null; // what this browser allows, if it says
 /** A size in the unit it reads best in. */
-export const bytesText = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.ceil(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+const bytesText = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.ceil(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 const sizeOf = (id: string) => JSON.stringify(library.get(id) ?? {}).length + JSON.stringify(library.data(id) ?? {}).length;
 const usedText = (at: number) => {
   if (!at) return w("Not opened here yet");

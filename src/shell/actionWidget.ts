@@ -1,10 +1,10 @@
-// The Actions widget's app side, shared by widget.ios.tsx and widget.android.tsx: it hands the widget the quick actions (src/utopia/quick.ts)
+// The Actions widget's app side, shared by widget.ios.tsx and widget.android.tsx: it hands the widget the quick actions (packages/device/quick.ts)
 // and runs the buttons tapped there. A tap is written into the widget's own props by its layout ({k, at} in `tapped`), so one tapped
 // while Utopia slept runs when Utopia next wakes; the tap event (Utopia awake) runs it at once. The answer shows on the widget.
 import { router } from "expo-router";
 import { AppState } from "react-native";
 import { addUserInteractionListener } from "expo-widgets";
-import { onQuick, runTapped, withApps } from "../utopia/quick";
+import { onQuick, runTapped, withApps } from "../../packages/device/quick";
 import { tell } from "../../packages/native/reminders";
 
 export type Tap = { k: string; at: number };

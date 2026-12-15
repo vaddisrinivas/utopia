@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Draw Gallery",
  "description": "One of each drawing block: SVG, Vega-Lite chart, Skia, Rive, animation and picture export.",
  "utopia": {
   "id": "draw-gallery",
-  "icon": "🎨",
+  "icon": "palette-outline",
   "color": "#6366f1",
   "category": "Tools",
   "permissions": {
@@ -133,7 +134,7 @@
      {
       "id": "title",
       "component": "Text",
-      "text": "# 🎨 Draw gallery"
+      "text": "# Draw gallery"
      },
      {
       "id": "note",

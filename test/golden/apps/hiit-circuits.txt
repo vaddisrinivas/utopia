@@ -71,14 +71,14 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# ⚡ HIIT Circuits" weight=1
+      Text#title text="# HIIT Circuits" weight=1
       Button#b_share action=share{} variant="borderless" @accessibility={"label":"Share last session"}
         Icon#b_share_i name="share"
       Button#b_new action=new{} variant="primary"
         Text#b_new_t text="+ Circuit"
     Gradient#hero colors=["#8b5cf6","#c026d3"]
       Row#hero_row align="center"
-        Ring#ring value=649 max=90 label="min / week" size=104 color="#ffffff"
+        Ring#ring value=649 max=90 label="min / week" size=104
         Column#hero_col weight=1
           Text#hero_k text="Training this week"
           Text#hero_v text="# 649 min"
@@ -169,7 +169,7 @@ newer data kept: 2
             Stat#st_vol label="7-day kg" value=5398
             Stat#st_prs label="PR moves" value=8
           Button#ex_btn action=chart_home{} variant="primary"
-            Text#ex_btn_t text="📈 Progress for one weighted move"
+            Text#ex_btn_t text="Progress for one weighted move"
           Card#min_card
             Plot#min variant="bar" title="HIIT minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
           Card#rpe_card

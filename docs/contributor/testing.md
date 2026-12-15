@@ -33,7 +33,7 @@ Beyond the per-feature tests, a few checks guard the whole build. Most run in `n
 | What | Where | How to run |
 | --- | --- | --- |
 | **Fuzzing.** Random and mutated input to the app-file parser, `check()`, the expression engine, signatures and sync blobs. Each case has a CPU-time cap: a crafted file that hangs or crashes Utopia is a vulnerability ([SECURITY.md](../../SECURITY.md)). Anything it finds becomes a case in `test/fuzz-regressions.test.ts` and a fix. | `test/fuzz.test.ts` | `FC_RUNS=20000 npx vitest run test/fuzz.test.ts` (a failure prints the seed and the shrunk input) |
-| **Mutation testing** (Stryker) on `crdt.ts`, `sync.ts`, `sign.ts` and `package.ts`: it changes the code and checks that a test notices. Slow, so nightly only; the score floor is `scripts/mutation-floor.json`. | `stryker.config.mjs` | `npm run mutation` (one file: `npm run mutation -- --mutate src/utopia/sign.ts`); the report is `review/mutation/index.html` |
+| **Mutation testing** (Stryker) on `crdt.ts`, `sync.ts`, `sign.ts` and `package.ts`: it changes the code and checks that a test notices. Slow, so nightly only; the score floor is `scripts/mutation-floor.json`. | `stryker.config.mjs` | `npm run mutation` (one file: `npm run mutation -- --mutate packages/sync/sign.ts`); the report is `review/mutation/index.html` |
 | **Coverage floors** per area, just under today's numbers; raise them when coverage rises, never lower one to get a change through. | `vitest.config.mts` (`coverage.thresholds`) | `npm run test:coverage` |
 | **Quarantine.** A test that fails under load can be listed, with a reason and an expiry, in `test/quarantine.json`: it is retried instead of failing the run, and CI fails after the expiry so it gets fixed. | `test/quarantine.json`, `test/setup/quarantine.ts` | automatic |
 | **Bundle budgets.** The startup scripts, the whole web build and the largest chunk, gzipped, against `scripts/bundle-budgets.json`. | `scripts/bundle-check.mts` | `npm run build:web && npm run bundle:check` |
@@ -46,13 +46,19 @@ Raising a budget is a decision: say why in the commit. Lowering one after a win 
 
 ## Browser end to end
 
-`npm run e2e` runs Playwright checks (`scripts/os-check.mts`, `scripts/device-check.mts`, and others) against a running web build. Expect the app on port 8094 and the sync relay on 8787, as CI starts them:
+`npm run e2e` runs the core Playwright suites in `test/e2e/` against the web build. `playwright.config.ts` serves `dist/` on port 8094 and the debug build on 8095, and starts the sync relay on 8787 (it reuses any that are already up). There is one project per suite, so `npx playwright test --project=<name>` runs one, and `--grep` picks tests inside it:
 
 ```bash
 npm run build:web && cp dist/index.html dist/404.html
-node scripts/serve.mjs dist 8094 & npx tsx scripts/relay.mts 8787 &
-npm run e2e
+EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug   # for the parity suite
+npm run e2e                           # os, device, shell, tabs, parity, screens, share, onebox
+npx playwright test --project=apps    # every bundled app at two sizes
+npx playwright test --project=xr      # also: engines, tap, board, live, appsettings, scan, games:chromium
 ```
+
+Sharing, the one box and the apps also run in WebKit (`share:webkit`, ...) except on macOS, whose WebKit build asks the keychain for an item; `E2E_FIREFOX=1` adds Firefox. Screenshot baselines are rewritten with `E2E_UPDATE=1 npx playwright test --project=screens`. Shared helpers (a browser context per person, soft checks) are in `test/e2e/fixtures.ts`. A check that needs a phone or the network says why with `test.skip`.
+
+**The crawler** (`--project=crawl`, never in `npm run e2e`) clicks every control of every app, no model involved: `npx tsx scripts/crawl-bundle.mts --apps fuel-log --sizes phone,desktop --themes light [--zip] [--compare <run-id>]` (also `--family`, `--steps`, `--depth`, `--shard 1/4`, `--no-axe`; `E2E_URL=http://localhost:8194` serves this tree on another port). Per step it records the action, the a11y-tree and app-data diffs, a screenshot, console errors, network egress, timing and flags (error, crash, dead control, unlabeled, axe, overflow, clipped text, layout shift). The review page is `review/bundle/<run-id>/index.html`; the fixed clock, locale, reduced motion and typed sample values make two runs diff cleanly.
 
 A debug build (`EXPO_PUBLIC_UTOPIA_DEBUG=1`) carries the hidden `/debug` parity screen; the Pages build must never contain it, and CI checks that.
 

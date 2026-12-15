@@ -28,7 +28,7 @@ newer data kept: 2
     tab 0:
       Column#t_rec
         Row#head align="center"
-          Text#title text="# 🍲 Healthy Recipes" weight=1
+          Text#title text="# Healthy Recipes" weight=1
           Button#add action=new{} variant="primary"
             Text#add_t text="+ Recipe"
         Text#tip text="Easy, nourishing food: note the time, the calories and your swaps." variant="caption"
@@ -69,15 +69,15 @@ newer data kept: 2
         Row#shop_new align="end"
           TextField#shop_field label="Need" value="" placeholder="Add an item" weight=1
           Button#shop_add variant="borderless" action=shop_add{} @accessibility={"label":"Add to shopping"}
-            Icon#shop_add_i name="add"
-        List#shop_list
+            Icon#shop_add_i name="plus"
+        List#shop_list drag=true
           rows /shopping ×3
             CheckBox#s_row label="Lemons" value=false
             … 2 more rows #bc47a1b9df
         Text#shop_empty text="" variant="caption"
         Card#gr_card
           Column#gr_col
-            Text#gr_h text="### 🛒 Still to get on Grocery Run"
+            Text#gr_h text="### Still to get on Grocery Run"
             Text#gr_text text="Bananas, Spinach, Sourdough, Milk, Pasta, Sparkling water, Coffee"
         Row#shop_actions justify="spaceBetween"
           Button#shop_clear action=shop_clear{}
@@ -88,11 +88,11 @@ newer data kept: 2
       Column#t_ideas
         Card#pantry_card
           Column#pa_col
-            Text#pa_h text="### 🥫 In your pantry"
+            Text#pa_h text="### In your pantry"
             Text#pa_text text="Eggs, Baby spinach, Greek yogurt, Basmati rice, Tinne…#fe4110dc0a
         Card#ai_card
           Column#ai_col
-            Text#ai_h text="### ✨ Ideas"
+            Text#ai_h text="### Ideas"
             Text#ai_text text="Ask for meals from your pantry, or a week of balanced dinners."
             Row#ai_row
               Button#ai_pantry action=ai_pantry{} variant="primary"
@@ -111,9 +111,9 @@ newer data kept: 2
     Row#serves align="center"
       Text#serves_t text="**Serves 1**" weight=1
       Button#serves_less variant="borderless" action=serves_less{} @accessibility={"label":"Fewer servings"}
-        Icon#serves_less_i name="remove"
+        Icon#serves_less_i name="minus"
       Button#serves_more variant="borderless" action=serves_more{} @accessibility={"label":"More servings"}
-        Icon#serves_more_i name="add"
+        Icon#serves_more_i name="plus"
     Text#ing_h text="### Ingredients"
     List#ing_list item={"view":"ing_row"} tap=false
       rows /view/ings ×20
@@ -135,13 +135,13 @@ newer data kept: 2
       Text#v_shop_t text="🛒 Add ingredients to shopping"
     Card#plan_card
       Column#pl_col
-        Text#pl_h text="### 📅 Plan it"
+        Text#pl_h text="### Plan it"
         ChoicePicker#pl_days displayStyle="chips" variant="mutuallyExclusive" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7
         Button#pl_btn action=plan_add{}
           Text#pl_btn_t text="Add to plan"
     Card#cook_card
       Column#cook_col
-        Text#cook_h text="### 👩‍🍳 Cook mode"
+        Text#cook_h text="### Cook mode"
         Text#cook_tip text="Start runs a timer for the recipe's time and keeps the screen on." variant="caption"
         Countdown#cook_timer to="" label="Timer: not started" action=timer_done{}
         Row#cook_row
@@ -184,7 +184,7 @@ newer data kept: 2
 
 ## screen cookbook
   Column#root
-    Text#t text="## 📖 Cookbook"
+    Text#t text="## Cookbook"
     Text#about text="Search the Wikibooks Cookbook: thousands of free reci…#8a1b8c522d variant="caption"
     Row#q_row align="end"
       TextField#q label="Dish or ingredient" value="" placeholder="e.g. lentil soup" weight=1

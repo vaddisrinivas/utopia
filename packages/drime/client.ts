@@ -1,5 +1,7 @@
 // The few Drime routes the store uses (documented ones, packages/drime/openapi.yaml), over plain fetch. Not the owner's
 // drime-toolkit SDK: its upload wraps bytes in a Blob, which React Native can't make (and Drime runs on phones only).
+import { netFetch } from "../net/fetch";
+const fetch = netFetch("drime");
 export const BASE = "https://app.drime.cloud/api/v1";
 export type FileEntry = { id: number; name: string; type: string; hash?: string; parent_id?: number | null; file_size?: number };
 export class DrimeError extends Error {

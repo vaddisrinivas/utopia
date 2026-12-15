@@ -5,19 +5,19 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Published } from "../src/utopia/feed";
-import type { UtopiaPackage } from "../src/utopia/package";
+import type { Published } from "../packages/sync/feed";
+import type { UtopiaPackage } from "../packages/runtime/package";
 
 const hold = vi.hoisted(() => ({ url: "" }));
 const mem = vi.hoisted(() => ({ pkgs: new Map<string, unknown>(), data: new Map<string, unknown>() }));
-vi.mock("../src/utopia/connectors", () => ({ myRelay: () => hold.url }));
-vi.mock("../src/utopia/device", () => ({ library: { get: (id: string) => mem.pkgs.get(id) ?? null, data: (id: string) => mem.data.get(id), all: () => [...mem.pkgs.values()] } }));
+vi.mock("../packages/runtime/connectors", () => ({ myRelay: () => hold.url }));
+vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => mem.pkgs.get(id) ?? null, data: (id: string) => mem.data.get(id), all: () => [...mem.pkgs.values()] } }));
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
 
-const { isPublished, link, revoke, setFormat, stateOf } = await import("../src/utopia/publish");
-const { toIcs, toRss, toJson } = await import("../src/utopia/feed");
+const { isPublished, link, revoke, setFormat, stateOf } = await import("../packages/sync/publish");
+const { toIcs, toRss, toJson } = await import("../packages/sync/feed");
 
 const dir = mkdtempSync(join(tmpdir(), "relay-pub-"));
 let server: { close(): void };
@@ -139,7 +139,7 @@ describe("relay round-trip through publish.ts", () => {
     await setFormat("cal", "events", "json", true);
     const url = link("cal", "events", "json");
     mem.data.set("cal", { events: [{ id: "e2", title: "Moved", start: "2026-03-03T09:00:00.000Z" }] });
-    const { push } = await import("../src/utopia/publish");
+    const { push } = await import("../packages/sync/publish");
     await push("cal", "events");
     expect((await (await fetch(url)).json()).items[0].id).toBe("e2");
   });

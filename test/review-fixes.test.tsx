@@ -10,12 +10,12 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), bac
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
 const { checkV1: check, parseV1: parsePackage } = await import("./support/v1");
-const { AppRuntime } = await import("../src/utopia/runtime");
+const { AppRuntime } = await import("../packages/runtime/runtime");
 const { AppView } = await import("../src/renderer/AppView");
 const { PlainText } = await import("../src/renderer/basicCatalog");
-const { LISTING, library } = await import("../src/utopia/device");
+const { LISTING, library } = await import("../packages/device/device");
 const { listen } = await import("../src/shell/undo");
-const { lockedApp } = await import("../src/utopia/lock");
+const { lockedApp } = await import("../packages/device/lock");
 const { readFileSync } = await import("node:fs");
 
 afterEach(cleanup);

@@ -1,6 +1,6 @@
 import { createStore, del, get, set, type UseStore } from "idb-keyval";
 import type { Secret } from "./secrets";
-import { saveFailed } from "../../src/utopia/storage";
+import { saveFailed } from "../sync/storage";
 
 /**
  * Web: no Keychain. Values are AES-GCM encrypted under a key made non-extractable and kept in IndexedDB, so a copied

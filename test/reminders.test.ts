@@ -1,6 +1,6 @@
 // Reminders: replace by id, every repeat kind, cancel, the 64 the OS holds, Android's exact-alarm notice, and the web's catch-up after the tab was closed.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { lint, type UtopiaPackage } from "../src/utopia/package";
+import { lint, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
 type Req = { identifier: string; content: { title: string; body: string }; trigger: Record<string, unknown> };
@@ -238,7 +238,7 @@ describe("reminders in the Mac app", () => {
     [center, asked, shown].forEach((x) => (x instanceof Map ? x.clear() : (x.length = 0)));
     [ops, allowed] = [["notify", "ping", "print"], true];
     alert.mockClear();
-    vi.resetModules(); // mac() pings once per load
+    vi.resetModules(); // desktop() pings once per load
     const call = async (op: string, a: Record<string, unknown> = {}) => {
       if (op === "ping") return { version: "1.0.0", ops };
       if (!ops.includes(op)) throw new Error(`${op} isn't in this Mac app yet`);

@@ -8,8 +8,8 @@ const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () 
 vi.doMock("expo-router", () => ({ router }));
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
-const { parsePackage } = await import("../src/utopia/package");
-const { AppRuntime } = await import("../src/utopia/runtime");
+const { parsePackage } = await import("../packages/runtime/package");
+const { AppRuntime } = await import("../packages/runtime/runtime");
 
 it("says what happened, that nothing is lost, and goes Home on a tap", async () => {
   const sys = SYSTEM.notfound;

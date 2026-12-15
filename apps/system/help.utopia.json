@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "Help",
   "description": "The user guide and reference, bundled so they open offline too.",
   "utopia": {
     "id": "sys-help",
     "capabilities": ["t", "help.intro", "help.open"],
-    "icon": "❓",
+    "icon": "help-circle-outline",
     "actions": {
       "intro": [{"op": "native", "name": "sys.help.intro"}],
       "open": [{"op": "native", "name": "sys.help.open", "args": {"to": {"@path": "/$event/to"}}}]
@@ -30,7 +31,7 @@
             "action": {"event": {"name": "open", "context": {"to": "guide"}}}
           },
           {"id": "guideGoText", "component": "Text", "text": "Open"},
-          {"id": "guideIcon", "component": "Glyph", "name": "help-outline", "size": 22, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "guideIcon", "component": "Glyph", "name": "help-circle-outline", "size": 22, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "guideText", "component": "Column", "weight": 1, "children": ["guideTitle", "guideSub"]},
           {"id": "guideTitle", "component": "Text", "text": "User guide"},
           {"id": "guideSub", "component": "Text", "variant": "caption", "text": "How each feature works, and on which device"},
@@ -44,12 +45,12 @@
             "action": {"event": {"name": "open", "context": {"to": "reference"}}}
           },
           {"id": "refGoText", "component": "Text", "text": "Open"},
-          {"id": "refIcon", "component": "Glyph", "name": "menu-book", "size": 22, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "refIcon", "component": "Glyph", "name": "book-open-page-variant-outline", "size": 22, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "refText", "component": "Column", "weight": 1, "children": ["refTitle", "refSub"]},
           {"id": "refTitle", "component": "Text", "text": "Reference"},
           {"id": "refSub", "component": "Text", "variant": "caption", "text": "App files, components, native ops, connectors"},
           {"id": "intro", "component": "Row", "children": ["introIcon", "introText", "introGo"]},
-          {"id": "introIcon", "component": "Glyph", "name": "waving-hand", "size": 22, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "introIcon", "component": "Glyph", "name": "hand-wave-outline", "size": 22, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "introText", "component": "Column", "weight": 1, "children": ["introTitle", "introSub"]},
           {"id": "introTitle", "component": "Text", "text": {"@path": "/$sys/t/welcome.show"}},
           {"id": "introSub", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/welcome.note"}},

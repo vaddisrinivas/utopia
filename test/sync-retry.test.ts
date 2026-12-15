@@ -1,8 +1,8 @@
 // A failed read of the relay is a retryable error, never an empty space; and the v1 → v2 upgrade keeps reading the old space until its marker is confirmed.
-import * as crdt from "../src/utopia/crdt";
-import { storeIo } from "../src/utopia/drive";
-import type { Store } from "../src/utopia/folder";
-import { Retryable, seal, space, space2, syncCrdt, type Io } from "../src/utopia/sync";
+import * as crdt from "../packages/sync/crdt";
+import { storeIo } from "../packages/sync/drive";
+import type { Store } from "../packages/sync/folder";
+import { Retryable, seal, space, space2, syncCrdt, type Io } from "../packages/sync/sync";
 
 afterEach(() => vi.unstubAllGlobals());
 

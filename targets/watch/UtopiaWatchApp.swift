@@ -7,8 +7,19 @@ struct UtopiaWatchApp: App {
 
   var body: some Scene {
     WindowGroup {
+      #if targetEnvironment(simulator)
+      if let screen = UserDefaults.standard.string(forKey: "screen") { Shot(link: link, store: link.store, screen: screen) } else { root }
+      #else
+      root
+      #endif
+    }
+  }
+
+  private var root: some View {
+    Group {
       NavigationStack {
         List {
+          NavigationLink("Today") { GlanceHome(link: link, store: link.store) }
           NavigationLink("Games") { GamesList() } // offline, no iPhone needed
           NavigationLink("Controller") { Controller(link: link) }
         }

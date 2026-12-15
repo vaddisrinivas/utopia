@@ -29,7 +29,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 🧠 Rate Planner" weight=1
+      Text#title text="# Rate Planner" weight=1
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Scenario"
     Text#subtitle text="Turn income goals, costs, taxes, time off, and buffer…#0e77b63806 variant="caption"

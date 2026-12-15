@@ -64,5 +64,5 @@ App: `apps/planner-event-calendar.utopia.json` (Day Blocks, `apps/planner-day-bl
 ## How it's built
 
 - One new block, `TimeGrid` (src/renderer/TimeGrid.tsx), for day, 3-day and week views in any app: overlap columns, drag to move or resize, tap an hour, second zone, working hours, now line.
-- Calendar math in `src/utopia/calendar.ts`, exposed as functions: occurrences, moveOne, skipOne, freeSlots, readIcs/writeIcs/importIcs, fromGoogle/toGoogle/fromDevice, mergeSync, addLink, agendaText, pickIn.
+- Calendar math in `packages/blocks/calendar.ts`, exposed as functions: occurrences, moveOne, skipOne, freeSlots, readIcs/writeIcs/importIcs, fromGoogle/toGoogle/fromDevice, mergeSync, addLink, agendaText, pickIn.
 - Reminders, schedule, connectors (Google, CalDAV, feed), files, share, print and AI are existing Utopia pieces, used from the app's JSON.

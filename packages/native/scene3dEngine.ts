@@ -1,4 +1,4 @@
-// The one 3D engine (ADR 0023): three.js on WebGPU, with three's own WebGL2 fallback on the web. It turns a `Scene` (src/utopia/scene3d.ts) into pictures.
+// The one 3D engine (ADR 0023): three.js on WebGPU, with three's own WebGL2 fallback on the web. It turns a `Scene` (packages/blocks/scene3d.ts) into pictures.
 // Loaded only when an app shows a Scene3D, with three itself: Scene3D.tsx (phones, react-native-webgpu) and Scene3D.web.tsx (a canvas) mount it.
 import { Asset } from "expo-asset";
 import { useEffect, useRef } from "react";
@@ -6,7 +6,10 @@ import { parse, Path, type PathCommand } from "opentype.js";
 import * as THREE from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { StereoEffect } from "three/addons/effects/StereoEffect.js";
-import { AR_NEEDS_SERVICES, gltfProblem, MAX_MODEL_BYTES, type Light3D, type Look, type Part, type Scene } from "../../src/utopia/scene3d";
+import { AR_NEEDS_SERVICES, gltfProblem, MAX_MODEL_BYTES, type Light3D, type Look, type Part, type Scene } from "../blocks/scene3d";
+import { anchorsOf, partsOf, sceneFile, hashOf, type FileKind } from "./sceneExport";
+import { netFetch } from "../net/fetch";
+const fetch = netFetch("shell");
 
 export type Target = {
   canvas: unknown;
@@ -40,6 +43,10 @@ export type Engine = {
   onSelect: (id: string) => void;
   /** Whether motion (auto-rotate, clips) is off: the picture only redraws when something changes. */
   still: boolean;
+  /** The scene as a USDZ or glb file (bytes) for AR Quick Look or a native AR viewer, once its models have arrived; cached by scene. Rejects with a plain reason. */
+  file(kind: "usdz" | "glb"): Promise<Uint8Array>;
+  /** One file per anchor ("plane", "image:<id>") for a native AR view: each node in a file is named `n<i>`, and `ids[i]` is that node's id (a tap in AR reports `n<i>`). */
+  arFiles(kind: "usdz" | "glb"): Promise<{ anchor: string; bytes: Uint8Array; ids: string[] }[]>;
   /** The scene as one picture (a PNG data URL), once its models have arrived. Web only: phones have no canvas to read back. */
   snapshot(): Promise<string>;
   dispose(): void;
@@ -82,6 +89,7 @@ function extruded(commands: PathCommand[], depth: number, width: number): THREE.
 /** A node's own place in its parent: where it stands, how it is turned and scaled; `id` is what a tap on it reports. */
 function place(g: THREE.Group, n: Part): THREE.Group {
   g.userData.id = n.id;
+  g.userData.anchor = n.anchor;
   g.position.set(...n.position);
   g.rotation.set(n.rotation[0] * rad, n.rotation[1] * rad, n.rotation[2] * rad);
   g.scale.set(...n.scale);
@@ -150,7 +158,7 @@ export async function createEngine(target: Target, onProblem: (message: string) 
   scene.add(root, lamps, rig);
   const items = new Map<string, { key: string; group: THREE.Group }>(), mixers: THREE.AnimationMixer[] = [], ray = new THREE.Raycaster(), loading = new Set<Promise<unknown>>();
   let arFrame: ((frame: ArFrame) => void) | null = null, spec: Scene | undefined, yaw = 0, pitch = 0, dist = 4, dirty = true, last = performance.now();
-  const view = new THREE.Vector3(), engine: Engine = { still: false, onSelect: () => undefined, set, look, pick, snapshot, orient, enterXR, enterAR, dispose };
+  const view = new THREE.Vector3(), engine: Engine = { still: false, onSelect: () => undefined, set, look, pick, snapshot, file, arFiles, orient, enterXR, enterAR, dispose };
 
   /** The camera from the orbit angles (orbit), or where it stands looking at `yaw`/`pitch` (first). */
   function aim() {
@@ -406,6 +414,15 @@ export async function createEngine(target: Target, onProblem: (message: string) 
     ray.setFromCamera(new THREE.Vector2((x / spec.width) * 2 - 1, -(y / spec.height) * 2 + 1), camera);
     return hitId(ray.intersectObjects(root.children, true));
   }
+  async function file(kind: FileKind) {
+    while (loading.size) await Promise.all(loading);
+    return sceneFile(root, kind, hashOf(spec?.nodes));
+  }
+  async function arFiles(kind: FileKind) {
+    while (loading.size) await Promise.all(loading);
+    const key = hashOf(spec?.nodes);
+    return Promise.all(anchorsOf(root).map(async (anchor) => ({ anchor, bytes: await sceneFile(root, kind, key, undefined, anchor), ids: partsOf(root, anchor).map((o) => o.userData.id as string) })));
+  }
   async function snapshot() {
     while (loading.size) await Promise.all(loading);
     renderer.render(scene, camera); // read back in this same task: a page's canvas keeps its picture only until the next frame
@@ -439,7 +456,7 @@ export type Scene3DProps = { scene: Scene; still: boolean; onEngine: (e: Engine 
 /** Mounts an engine on what `target()` gives once it exists, shows `scene` on it, and reports it (or why it can't start) to the parent. */
 export function useEngine({ scene, still, onEngine, onProblem }: Scene3DProps, target: () => Promise<Target | undefined>) {
   const engine = useRef<Engine | null>(null), latest = useRef(scene);
-  latest.current = scene;
+  useEffect(() => { latest.current = scene; }); // kept current after each render, before the effects below read it
   useEffect(() => {
     let gone = false, mine: Engine | undefined;
     target().then(async (t) => {

@@ -13,6 +13,7 @@ import android.speech.tts.UtteranceProgressListener
 import androidx.car.app.CarAppService
 import androidx.car.app.CarContext
 import androidx.car.app.CarToast
+import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.Screen
 import androidx.car.app.Session
 import androidx.car.app.model.Action
@@ -75,11 +76,13 @@ class Voice(private val car: CarContext) : DefaultLifecycleObserver {
   override fun onDestroy(owner: LifecycleOwner) { tts.shutdown(); audio.abandonAudioFocusRequest(focus) }
 }
 
-private fun Screen.ask(voice: Voice, req: JSONObject, then: (JSONObject) -> Unit = {}) = lifecycleScope.launch {
-  val r = Glance.ask(req)
+internal fun Screen.ask(voice: Voice, req: JSONObject, then: (JSONObject) -> Unit = {}) = lifecycleScope.launch {
+  val r = Glance.ask(req.put("via", "car")) // the action engine's caller is "car"
   CarToast.makeText(carContext, r.optString("text"), CarToast.LENGTH_SHORT).show()
   then(r)
 }
+
+private fun quickRows(apps: List<JSONObject>, places: Int) = (if (apps.isNotEmpty()) 1 else 0) + (if (places > 0) 1 else 0)
 
 class Today(car: CarContext, private val voice: Voice) : Screen(car) {
   private val main = Handler(Looper.getMainLooper())
@@ -96,18 +99,22 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
     val items = g.optJSONArray("items")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
     val apps = g.optJSONArray("apps")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
     val places = g.optJSONArray("places")?.length() ?: 0
+    val cap = CarGlance.limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST) // what the car lets a driver see: less while moving
     val today = ItemList.Builder() // a section can't be empty: no items is a plain row
-    if (items.isEmpty()) today.addItem(Row.Builder().setTitle(if (g.has("at")) "Nothing left for today" else "Open Utopia on your phone once").build())
-    for (i in items) today.addItem(Row.Builder()
+    if (items.isEmpty()) today.addItem(Row.Builder().setTitle(if (g.has("at")) CarGlance.word(g, "nothing", "Nothing left for today") else CarGlance.word(g, "empty", "Open Utopia on your phone once")).build())
+    for (i in items.take(cap * 2 / 3)) today.addItem(Row.Builder()
       .setTitle("${i.optString("icon")} ${i.optString("text")}".trim())
       .apply { if (i.optBoolean("late")) addText("From before today") }
       .setOnClickListener { ask(voice, JSONObject().put("do", "check").put("app", i.optString("app")).put("item", i.optString("key"))) }
       .build())
     val quick = ItemList.Builder()
+    if (apps.isNotEmpty()) quick.addItem(Row.Builder().setTitle(CarGlance.word(g, "apps", "Your apps")).addText("${apps.size}").setBrowsable(true).setOnClickListener { screenManager.push(CarApps(carContext, voice)) }.build())
     if (places > 0) quick.addItem(Row.Builder().setTitle("Saved places").addText("$places from your apps").setBrowsable(true).setOnClickListener { screenManager.push(Places(carContext)) }.build())
+    var room = cap - minOf(items.size, cap * 2 / 3).coerceAtLeast(1) - quickRows(apps, places)
     for (a in apps) {
       val acts = a.optJSONArray("actions") ?: continue
       for (j in 0 until acts.length()) {
+        if (room-- <= 0) break
         val x = acts.getJSONObject(j)
         quick.addItem(Row.Builder().setTitle("${a.optString("icon")} ${x.optString("name")}".trim()).addText(a.optString("name"))
           .setOnClickListener { ask(voice, JSONObject().put("do", "run").put("app", a.optString("id")).put("action", x.optString("id"))) }.build())
@@ -120,9 +127,9 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
     }.build()
     val say = Action.Builder().setTitle("Say").setOnClickListener { screenManager.push(Say(carContext, voice)) }.build()
     return ListTemplate.Builder()
-      .setTitle("Today").setHeaderAction(Action.APP_ICON).setActionStrip(ActionStrip.Builder().addAction(read).addAction(say).build())
-      .addSectionedList(SectionedItemList.create(today.build(), "Today"))
-      .apply { if (places > 0 || apps.any { (it.optJSONArray("actions")?.length() ?: 0) > 0 }) addSectionedList(SectionedItemList.create(quick.build(), "Quick actions")) }
+      .setTitle(CarGlance.word(g, "today", "Today")).setHeaderAction(Action.APP_ICON).setActionStrip(ActionStrip.Builder().addAction(read).addAction(say).build())
+      .addSectionedList(SectionedItemList.create(today.build(), CarGlance.word(g, "today", "Today")))
+      .apply { if (places > 0 || apps.isNotEmpty()) addSectionedList(SectionedItemList.create(quick.build(), "Quick actions")) }
       .build()
   }
 }

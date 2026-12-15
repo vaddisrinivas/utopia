@@ -3,7 +3,7 @@
 A media pipeline any app can use: pick or record something, make a thumbnail, pull text out of a photo, and
 search across it — all on the device, nothing leaving it. It is built **on** the device ops that already
 exist rather than beside them: `pickImage`, `pickFile`, `pickVideo`, `record` and `dictate`
-(`src/utopia/device.ts`) still do the capturing and keep the file; the new pieces only process what they
+(`packages/device/device.ts`) still do the capturing and keep the file; the new pieces only process what they
 return.
 
 ## The pure module — `packages/native/media.ts`
@@ -26,8 +26,8 @@ No React Native imports, so apps, tests and both platforms share one implementat
 ## The app-facing surface — new native ops (no permission)
 
 Declarative like every other native; each processes data the app already holds, so none needs a permission
-(same class as `tool`, `print`, `paste`). Added to `NATIVE` in `src/utopia/package.ts` with `null`, to the
-`SYSTEM` prompt (`src/utopia/prompt.ts`) and the README table. None needs the screen, so all three also run in
+(same class as `tool`, `print`, `paste`). Added to `NATIVE` in `packages/runtime/package.ts` with `null`, to the
+`SYSTEM` prompt (`packages/ai/prompt.ts`) and the README table. None needs the screen, so all three also run in
 schedules and from action links (they are not in `SCREEN`).
 
 - `{"native": "thumbnail", "args": {"uri", "size"?}, "into"}` — web makes a small image with a canvas; a

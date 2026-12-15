@@ -1,21 +1,21 @@
 import "./nav";
 import * as Clipboard from "expo-clipboard";
 import { BRAND } from "../../brand";
-import { library } from "../../utopia/device";
-import { report, diag, type SyncState, type Why } from "../../utopia/syncStatus";
+import { library } from "../../../packages/device/device";
+import { report, diag, type SyncState, type Why } from "../../../packages/sync/syncStatus";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { nm, w } from "../strings/localize";
 import app from "../../../apps/system/sync.utopia.json";
+import { one } from "./kit";
 
-const one = (on: unknown, x: object = {}) => (on ? [x] : []);
 const when = (t?: number) => (t ? new Date(t).toLocaleString(locale()) : w("never"));
 /** The four states in words, here and on the indicators (SyncDot). */
 export const STATE: Record<SyncState, { icon: string; label: () => string }> = {
-  device: { icon: "save", label: () => w("Saved on this device") },
-  uploaded: { icon: "cloud-done", label: () => w("Uploaded") },
-  waiting: { icon: "schedule", label: () => w("Waiting to sync") },
-  conflicted: { icon: "warning", label: () => w("Conflicted") },
+  device: { icon: "content-save-outline", label: () => w("Saved on this device") },
+  uploaded: { icon: "cloud-check-outline", label: () => w("Uploaded") },
+  waiting: { icon: "clock-outline", label: () => w("Waiting to sync") },
+  conflicted: { icon: "alert-outline", label: () => w("Conflicted") },
 };
 const HELD = "An edit from another device is held back because its clock is ahead of this one. Check the date and time on your devices.";
 const said = (why: Why | undefined, msg?: string) => (why === "held" ? w(HELD) : msg ? w(msg) : "");

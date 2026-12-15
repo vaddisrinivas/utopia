@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Tap Sprint",
  "description": "Reflex games: most taps in 10 seconds, and stop the hidden clock at exactly 5.00 s.",
  "utopia": {
   "id": "tap-sprint",
-  "icon": "⚡",
+  "icon": "flash",
   "color": "#22c55e",
   "category": "Fun",
   "permissions": {
@@ -981,7 +982,7 @@
      {
       "id": "sp_t",
       "component": "Text",
-      "text": "### ⚡ 10-second sprint"
+      "text": "### 10-second sprint"
      },
      {
       "id": "sp_clock",
@@ -1088,7 +1089,7 @@
      {
       "id": "sp_big_t",
       "component": "Text",
-      "text": "### 👆 TAP TAP TAP"
+      "text": "### TAP TAP TAP"
      },
      {
       "id": "sp_go",
@@ -1123,7 +1124,7 @@
      {
       "id": "st_t",
       "component": "Text",
-      "text": "### ⏱ Stop at exactly 5.00 s"
+      "text": "### Stop at exactly 5.00 s"
      },
      {
       "id": "st_s",

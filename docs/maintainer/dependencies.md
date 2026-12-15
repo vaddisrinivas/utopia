@@ -43,7 +43,7 @@ React Native stays on the version the Expo SDK pins. A package that peers on a d
 
 ## Licences
 
-Utopia itself is under the [Utopia Sustainable Use License](../../LICENSE) (fair-code).
+Utopia itself is under the [PolyForm Noncommercial 1.0.0](../../LICENSE); commercial use only by the owner ([COMMERCIAL.md](../../COMMERCIAL.md)).
 
 | Where | Allowed |
 | --- | --- |

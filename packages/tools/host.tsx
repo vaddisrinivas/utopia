@@ -1,8 +1,8 @@
 // The web (and the Mac app, which wraps it) runs a tool's signed script in a Worker, WebAssembly included: no WebView. A tool that hangs is stopped by
-// terminating the Worker (src/utopia/toolhost.ts holds the clock). Phones: host.native.tsx.
-// The page checks the family's script (src/utopia/toolload.ts); the Worker loads that same URL. Where no Worker starts (a test, an old engine) the tool runs on this thread.
-import type { FileIO, Shown } from "../../src/utopia/toolhost";
-import { checkFamily, familyOf, runRemote } from "../../src/utopia/toolload";
+// terminating the Worker (packages/ai/toolhost.ts holds the clock). Phones: host.native.tsx.
+// The page checks the family's script (packages/ai/toolload.ts); the Worker loads that same URL. Where no Worker starts (a test, an old engine) the tool runs on this thread.
+import type { FileIO, Shown } from "../ai/toolhost";
+import { checkFamily, familyOf, runRemote } from "../ai/toolload";
 
 export const warm = () => {};
 let idle: Worker | null = null, next = 1;

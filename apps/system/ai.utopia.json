@@ -1,11 +1,12 @@
 {
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
   "spec": "2",
   "name": "AI",
   "description": "Your own AI: a key, a server address (OpenRouter, LiteLLM, Ollama…), or the browser's built-in model. Tested on save.",
   "utopia": {
     "id": "sys-ai",
     "capabilities": ["t", "ai", "ai.lean", "ai.cloud", "ai.save", "ai.test"],
-    "icon": "✨",
+    "icon": "creation",
     "data": {"computed": {"/moreOn": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": [{}], "else": []}}}},
     "actions": {
       "cloud": [{"op": "native", "name": "sys.ai.cloud"}],
@@ -44,7 +45,7 @@
             "component": "Glyph",
             "size": 22,
             "color": "muted",
-            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "expand-less", "else": "expand-more"}}
+            "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "chevron-up", "else": "chevron-down"}}
           },
           {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "morePanel", "component": "Column", "children": {"componentId": "moreBody", "path": "/moreOn"}},

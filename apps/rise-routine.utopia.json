@@ -1,10 +1,11 @@
 {
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
  "spec": "2",
  "name": "Rise",
  "description": "A guided morning: each step times itself, reads out what's next and keeps the screen on; streak heatmap and a wake-up nudge.",
  "utopia": {
   "id": "rise-routine",
-  "icon": "🌅",
+  "icon": "weather-sunset",
   "color": "#f97316",
   "category": "Health",
   "permissions": {
@@ -787,8 +788,7 @@
        "@path": "/view/n"
       },
       "label": "steps",
-      "size": 100,
-      "color": "#ffffff"
+      "size": 100
      },
      {
       "id": "hero_txt",
@@ -803,7 +803,7 @@
      {
       "id": "h1",
       "component": "Text",
-      "text": "## 🌅 Rise"
+      "text": "## Rise"
      },
      {
       "id": "h2",
@@ -855,7 +855,7 @@
         "else": "accent"
        }
       },
-      "icon": "mdi:fire"
+      "icon": "fire"
      },
      {
       "id": "now",

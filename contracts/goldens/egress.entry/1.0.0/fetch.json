@@ -1,0 +1,1 @@
+{ "at": 1797200000000, "app": "weather", "caller": { "kind": "app", "id": "weather" }, "host": "api.open-meteo.com", "method": "GET", "out": 120, "in": 2048, "status": 200, "allowed": true, "via": "web.fetch" }

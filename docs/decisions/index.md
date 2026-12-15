@@ -46,6 +46,29 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0038](0038-monorepo-boundaries.md) | One repository, boundaries that make a split mechanical | Accepted | 2026-12-12 |
 | [0039](0039-models-as-tools.md) | Small models ship as tools, with one runner in the shell | Accepted | 2026-12-12 |
 | [0040](0040-one-collection-pattern.md) | One collection pattern: rows, actions and selection, laid out by the device | Accepted | 2026-12-13 |
+| [0041](0041-capabilities-as-tools.md) | Capabilities are MCP-style tools, run by one action engine | Accepted | 2026-12-14 |
+| [0042](0042-device-descriptors-and-surfaces.md) | Devices say what they are: descriptors, roles and surface families | Accepted | 2026-12-14 |
+| [0043](0043-one-session-model.md) | One session model for shared lists, rooms, live play, quests, hand-off and casting | Accepted | 2026-12-14 |
+| [0044](0044-one-invite.md) | One invite: a signed, sealed code for any session | Accepted | 2026-12-14 |
+| [0045](0045-transport-by-need.md) | Transport by need: the app declares, the shell picks | Accepted | 2026-12-14 |
+| [0046](0046-portable-jobs.md) | Portable jobs: a CloudEvents envelope around a pipeline run | Accepted | 2026-12-14 |
+| [0047](0047-capability-tokens-and-egress.md) | Capability tokens for guests, sessions and devices, and one egress log | Accepted | 2026-12-14 |
+| [0048](0048-one-definition-of-the-app-format.md) | One definition of the app format, one published address | Proposed | 2026-12-14 |
+| [0049](0049-one-3d-ar-vr-engine.md) | One 3D, AR and VR engine: three.js, WebXR and the system viewers | Proposed | 2026-12-14 |
+| [0050](0050-boardgame-io-for-board.md) | Keep the Board engine; do not adopt boardgame.io | Proposed | 2026-12-14 |
+| [0051](0051-docs-site-on-a-library.md) | Public docs site on a library (Starlight), not built yet | Proposed | 2026-12-14 |
+| [0052](0052-arcade-engines-on-a-library.md) | Keep the arcade runtimes; do not adopt Phaser or Kaplay | Proposed | 2026-12-14 |
+| [0053](0053-one-design-language.md) | One design language: tokens, one icon set, navigation by size | Proposed | 2026-12-14 |
+| [0054](0054-tauri-for-windows-and-linux.md) | Tauri 2 for the Windows and Linux app; the Mac stays on its Swift shell | Proposed | 2026-12-14 |
+| [0055](0055-react-native-tvos.md) | Apple TV and Android TV from react-native-tvos, in a TV build only | Proposed | 2026-12-14 |
+| [0056](0056-native-headsets.md) | Native headsets: the phone builds as windows, immersive scenes through each OS's own scene API | Proposed | 2026-12-14 |
+| [0057](0057-the-watch-on-its-own.md) | The watch is a product: native parts, its own workouts, and a mailbox for when the phone is away | Accepted | 2026-12-14 |
+| [0058](0058-a2ui-renderer-fit.md) | Keep our A2UI renderer; revisit the engine only if a maintained one covers functions and Hermes | Proposed | 2026-12-14 |
+| [0059](0059-core-freeze.md) | Freeze the core: the renderer, boot and the native ops never change for a feature | Accepted | 2026-12-14 |
+| [0060](0060-widgets.md) | Widgets: one small surface plus data sources, and Home as a page of blocks | Accepted | 2026-12-14 |
+| [0061](0061-three-looks.md) | Three looks as token sets: Calm glass, Bento, Spatial cards | Accepted | 2026-12-14 |
+| [0062](0062-workspaces.md) | Workspaces: people, groups, devices, apps and shared resources in one model, one grant model | Accepted | 2026-12-14 |
+| [0063](0063-fast-start.md) | Fast start: first paint never waits for the network, heavy libraries load when used | Accepted | 2026-12-14 |
 
 ## Writing a new one
 

@@ -2,7 +2,7 @@
 import { Canvas, Circle, Fill, Group, Image, ImageSVG, Line, LinearGradient, Oval, Path, RadialGradient, Rect, RoundedRect, Shader, Skia, Text, useImage, useTypeface, vec, type SkFont } from "@shopify/react-native-skia";
 import { Asset } from "expo-asset";
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
-import type { Cmd } from "../utopia/draw";
+import type { Cmd } from "../../packages/blocks/draw";
 
 const n = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : d);
 const pt = (v: unknown, d: [number, number] = [0, 0]) => (Array.isArray(v) ? vec(n(v[0], d[0]), n(v[1], d[1])) : vec(...d));

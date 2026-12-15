@@ -293,4 +293,4 @@ Up to 300 entities at once, 64 rules, 32 effects in a list, 32 levels. A game ha
 
 ## For contributors
 
-`src/utopia/gameDef.ts` is the contract and the fix-it checks (`gameProblems`), `src/utopia/game.ts` the engine (rules through the shell's evaluator, planck, the fixed step), `src/renderer/GameView.tsx` the Skia drawing, input and loop (the seam: swap it for another renderer that reads `Game.frame()`), and `test/game.test.ts` the deterministic tests. The block's JSON Schema is the `app.game` contract.
+`packages/blocks/gameDef.ts` is the contract and the fix-it checks (`gameProblems`), `packages/blocks/game.ts` the engine (rules through the shell's evaluator, planck, the fixed step), `src/renderer/GameView.tsx` the Skia drawing, input and loop (the seam: swap it for another renderer that reads `Game.frame()`), and `test/game.test.ts` the deterministic tests. The block's JSON Schema is the `app.game` contract.

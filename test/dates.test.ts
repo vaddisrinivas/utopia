@@ -1,7 +1,7 @@
 // Recurring-date functions in local time, under three zones, across daylight-saving changes and a leap day.
 // Node re-reads process.env.TZ on assignment, so one file loops over zones.
 import { afterAll, describe, expect, it } from "vitest";
-import { utopiaFunctions as U } from "../src/utopia/functions";
+import { utopiaFunctions as U } from "../packages/runtime/functions";
 
 const call = (name: string, args: Record<string, unknown>) => U[name].run(args, undefined as never);
 const next = (date: unknown, every: unknown, from?: unknown) => call("nextDate", { date, every, from });

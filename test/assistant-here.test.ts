@@ -1,9 +1,9 @@
 // What the assistant is told about where you are, how a risky step is described, and the month's cost.
 import { beforeEach, expect, it, vi } from "vitest";
-import { hereText } from "../src/utopia/here";
-import { addSpend, spendOf, spendText } from "../src/utopia/spend";
+import { hereText } from "../packages/ai/here";
+import { addSpend, spendOf, spendText } from "../packages/ai/spend";
 
-vi.mock("../src/utopia/device", () => ({ library: { get: (id: string) => (id === "budget" ? { name: "Budget" } : null) } }));
+vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => (id === "budget" ? { name: "Budget" } : null) } }));
 beforeEach(() => {
   const m = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });

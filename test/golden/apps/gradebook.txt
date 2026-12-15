@@ -33,7 +33,7 @@ newer data kept: 2
 ## screen home
   Column#root
     Row#head align="center"
-      Text#title text="# 📝 Gradebook" weight=1
+      Text#title text="# Gradebook" weight=1
       Button#add action=new{} variant="primary"
         Text#add_t text="+ Grade"
     Card#now_card
