@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Media Assistant tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Media Assistant: one box."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Find"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Search captions and text read from photos, on the device."
+  }
+ ]
+}

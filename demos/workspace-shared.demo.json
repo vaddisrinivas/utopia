@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Workspace Together tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Workspace Together: a shared team board."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Invite the team"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Everyone sees the same cards."
+  }
+ ]
+}

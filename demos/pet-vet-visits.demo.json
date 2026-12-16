@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Pet Vet Visits tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Pet Vet Visits: Log vet visits, treatments and next checks."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a visit: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/visits",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Annual check",
+     "date": "2026-12-02",
+     "pet": "Dog",
+     "cost": 65
+    },
+    {
+     "id": "s2",
+     "name": "Dental clean",
+     "date": "2026-12-09",
+     "pet": "Cat",
+     "cost": 180
+    },
+    {
+     "id": "s3",
+     "name": "Booster",
+     "date": "2026-12-15",
+     "pet": "Rabbit",
+     "cost": 40
+    },
+    {
+     "id": "demo-new",
+     "name": "Annual check",
+     "date": "2026-12-02",
+     "pet": "Dog",
+     "cost": 65
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Visit"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Keep vaccine proof handy."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

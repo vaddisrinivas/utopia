@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "automations-glance tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Automations Glance: rules on and runs today."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Undo last run"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "One tap to undo or pause."
+  }
+ ]
+}

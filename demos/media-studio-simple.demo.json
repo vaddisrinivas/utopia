@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Media Simple tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Media Simple: snap, record, browse."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "📷"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "One tap to take a photo; Open shares it."
+  }
+ ]
+}

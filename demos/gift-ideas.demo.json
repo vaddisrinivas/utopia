@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Gift Ideas tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Gift Ideas: Capture gift ideas the moment they strike."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an idea: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/ideas",
+   "value": [
+    {
+     "id": "s1",
+     "gift": "Hiking socks",
+     "who": "Dad",
+     "price": 18,
+     "bought": false
+    },
+    {
+     "id": "s2",
+     "gift": "Lego set",
+     "who": "Sam",
+     "price": 40,
+     "bought": true
+    },
+    {
+     "id": "s3",
+     "gift": "Pottery class",
+     "who": "Mum",
+     "price": 55,
+     "bought": false
+    },
+    {
+     "id": "demo-new",
+     "gift": "Hiking socks",
+     "who": "Dad",
+     "price": 18,
+     "bought": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Idea"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Note why they'd love it."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

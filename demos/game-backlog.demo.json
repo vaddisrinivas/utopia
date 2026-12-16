@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Game Backlog tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Game Backlog: Video games waiting to be played."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a game: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/games",
+   "value": [
+    {
+     "id": "s1",
+     "game": "Hades II",
+     "platform": "PC",
+     "hours": 30,
+     "started": true
+    },
+    {
+     "id": "s2",
+     "game": "Elden Ring",
+     "platform": "PS5",
+     "hours": 100,
+     "started": false
+    },
+    {
+     "id": "s3",
+     "game": "Hollow Knight",
+     "platform": "Switch",
+     "hours": 35,
+     "started": false
+    },
+    {
+     "id": "demo-new",
+     "game": "Hades II",
+     "platform": "PC",
+     "hours": 30,
+     "started": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Game"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Sort by hours to beat."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

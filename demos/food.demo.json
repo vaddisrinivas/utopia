@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Food tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Food: recipes, a meal plan, and a diary with macros and micros."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Today"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Fuel"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Fuel holds the logging helpers."
+  },
+  {
+   "do": "open",
+   "screen": "fx_hub"
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Daily totals"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Daily totals"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Calories, macros, fibre, sodium and sugar for the day, from the data tools."
+  },
+  {
+   "do": "open",
+   "screen": "fx_saved"
+  },
+  {
+   "do": "caption",
+   "text": "Saved meals log with one tap."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Log"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Log"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "fx_label"
+  },
+  {
+   "do": "caption",
+   "text": "Photograph a nutrition label: the text is read on the device and fills the numbers."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Take or pick a photo"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "fx_photo"
+  },
+  {
+   "do": "caption",
+   "text": "Or photograph the plate, say what it is, and log it."
+  },
+  {
+   "do": "set",
+   "path": "/fx/f/name",
+   "value": "Chicken rice bowl"
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Log it"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Barcodes work too: scan one live, or from a picture of it."
+  }
+ ]
+}

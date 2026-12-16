@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Allowance tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Allowance: Track kids' pocket money earned and spent."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an entry: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/entries",
+   "value": [
+    {
+     "id": "s1",
+     "what": "Weekly allowance",
+     "kid": "Sam",
+     "amount": 10,
+     "date": "2026-11-08"
+    },
+    {
+     "id": "s2",
+     "what": "Comic book",
+     "kid": "Sam",
+     "amount": -6,
+     "date": "2026-11-10"
+    },
+    {
+     "id": "s3",
+     "what": "Walked neighbour's dog",
+     "kid": "Ava",
+     "amount": 5,
+     "date": "2026-11-12"
+    },
+    {
+     "id": "demo-new",
+     "what": "Weekly allowance",
+     "kid": "Sam",
+     "amount": 10,
+     "date": "2026-11-08"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Entry"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Log spending as a negative amount."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

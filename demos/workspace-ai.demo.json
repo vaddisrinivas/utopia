@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Workspace Assistant tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Workspace Assistant: say what you need."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Do it"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "It writes the task for you."
+  }
+ ]
+}

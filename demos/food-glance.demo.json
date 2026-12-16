@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Food Glance tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Food Glance: calories left at a glance."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Log"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Saved meals are one tap."
+  }
+ ]
+}

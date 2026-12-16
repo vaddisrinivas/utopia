@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Workspace Pro tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Workspace Pro: board, calendar and money in tabs."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Share calendar"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Share the calendar as a file."
+  }
+ ]
+}

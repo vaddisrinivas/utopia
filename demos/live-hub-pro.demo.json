@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "title": "Live Hub Pro tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Live Hub Pro: Replies, reactions and voice notes, all rooms, and who is online."
+  },
+  {
+   "do": "caption",
+   "text": "Everything here is the same chat data as Live Hub."
+  }
+ ]
+}

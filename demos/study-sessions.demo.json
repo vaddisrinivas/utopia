@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Study Log tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Study Log: Log study sessions and minutes by subject."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a session: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/sessions",
+   "value": [
+    {
+     "id": "s1",
+     "topic": "Linear algebra ch.3",
+     "subject": "Math",
+     "minutes": 90,
+     "date": "2026-11-03"
+    },
+    {
+     "id": "s2",
+     "topic": "Rust ownership",
+     "subject": "Coding",
+     "minutes": 60,
+     "date": "2026-11-04"
+    },
+    {
+     "id": "s3",
+     "topic": "Kanji drill",
+     "subject": "Language",
+     "minutes": 30,
+     "date": "2026-11-05"
+    },
+    {
+     "id": "demo-new",
+     "topic": "Linear algebra ch.3",
+     "subject": "Math",
+     "minutes": 90,
+     "date": "2026-11-03"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Session"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Log right after you finish."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

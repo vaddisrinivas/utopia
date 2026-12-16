@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Candidate Pipeline tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Candidate Pipeline: Move candidates through hiring stages."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a candidate: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/candidates",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Sam Cho",
+     "role": "Designer",
+     "stage": "Interview",
+     "next": "2026-12-09"
+    },
+    {
+     "id": "s2",
+     "name": "Lee Park",
+     "role": "Engineer",
+     "stage": "Screen",
+     "next": "2026-12-08"
+    },
+    {
+     "id": "s3",
+     "name": "Kim Diaz",
+     "role": "PM",
+     "stage": "Offer",
+     "next": "2026-12-10"
+    },
+    {
+     "id": "demo-new",
+     "name": "Sam Cho",
+     "role": "Designer",
+     "stage": "Interview",
+     "next": "2026-12-09"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Candidate"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Respond within two days."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

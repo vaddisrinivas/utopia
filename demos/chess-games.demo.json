@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Chess Games tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Chess Games: Games played with result and lessons."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a game: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/games",
+   "value": [
+    {
+     "id": "s1",
+     "opponent": "Alex",
+     "result": "Win",
+     "rating": 1420,
+     "lesson": "Castled too late but won"
+    },
+    {
+     "id": "s2",
+     "opponent": "Online 1500",
+     "result": "Loss",
+     "rating": 1510,
+     "lesson": "Missed a fork"
+    },
+    {
+     "id": "s3",
+     "opponent": "Club Sam",
+     "result": "Draw",
+     "rating": 1380,
+     "lesson": "Endgame technique"
+    },
+    {
+     "id": "demo-new",
+     "opponent": "Alex",
+     "result": "Win",
+     "rating": 1420,
+     "lesson": "Castled too late but won"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Game"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Write one lesson each."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

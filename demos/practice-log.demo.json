@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Practice Log tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Practice Log: Daily instrument practice minutes."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a session: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/sessions",
+   "value": [
+    {
+     "id": "s1",
+     "focus": "Scales",
+     "instrument": "Piano",
+     "minutes": 20,
+     "date": "2026-11-02"
+    },
+    {
+     "id": "s2",
+     "focus": "Barre chords",
+     "instrument": "Guitar",
+     "minutes": 30,
+     "date": "2026-11-03"
+    },
+    {
+     "id": "s3",
+     "focus": "Rudiments",
+     "instrument": "Drums",
+     "minutes": 25,
+     "date": "2026-11-04"
+    },
+    {
+     "id": "demo-new",
+     "focus": "Scales",
+     "instrument": "Piano",
+     "minutes": 20,
+     "date": "2026-11-02"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Session"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Log it even when it's short."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

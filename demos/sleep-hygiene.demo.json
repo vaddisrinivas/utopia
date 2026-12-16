@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Sleep Hygiene tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Sleep Hygiene: Nightly checklist for better sleep."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a habit: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/habits",
+   "value": [
+    {
+     "id": "s1",
+     "name": "No caffeine",
+     "when": "Afternoon",
+     "min": 240,
+     "done": true
+    },
+    {
+     "id": "s2",
+     "name": "Dim lights",
+     "when": "Evening",
+     "min": 60,
+     "done": false
+    },
+    {
+     "id": "s3",
+     "name": "Phone out of room",
+     "when": "Bedtime",
+     "min": 10,
+     "done": false
+    },
+    {
+     "id": "demo-new",
+     "name": "No caffeine",
+     "when": "Afternoon",
+     "min": 240,
+     "done": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Habit"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Reset each evening."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

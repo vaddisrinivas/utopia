@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Warranty Vault tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Warranty Vault: Know when each warranty ends so you claim in time."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a warranty: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/warranties",
+   "value": [
+    {
+     "id": "s1",
+     "product": "Washing machine",
+     "expires": "2026-12-22",
+     "notes": "Serial WM-4471, receipt in drawer.",
+     "claimed": false
+    },
+    {
+     "id": "s2",
+     "product": "Laptop",
+     "expires": "2027-06-01",
+     "notes": "Extended care plan.",
+     "claimed": false
+    },
+    {
+     "id": "s3",
+     "product": "Headphones",
+     "expires": "2026-11-30",
+     "notes": "Left cup crackles.",
+     "claimed": true
+    },
+    {
+     "id": "demo-new",
+     "product": "Washing machine",
+     "expires": "2026-12-22",
+     "notes": "Serial WM-4471, receipt in drawer.",
+     "claimed": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Warranty"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Store the serial number in notes."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Media Glance tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Media Glance: counts at a glance."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "📷"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Snap or record in one tap."
+  }
+ ]
+}

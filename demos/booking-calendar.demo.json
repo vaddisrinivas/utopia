@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Booking Calendar tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Booking Calendar: Hotel and rental bookings in one calendar."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a booking: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/bookings",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Harbor Inn",
+     "in": "2026-12-14",
+     "price": 480,
+     "refund": true
+    },
+    {
+     "id": "s2",
+     "name": "City Loft",
+     "in": "2026-12-18",
+     "price": 390,
+     "refund": false
+    },
+    {
+     "id": "s3",
+     "name": "Lodge",
+     "in": "2026-12-30",
+     "price": 320,
+     "refund": true
+    },
+    {
+     "id": "demo-new",
+     "name": "Harbor Inn",
+     "in": "2026-12-14",
+     "price": 480,
+     "refund": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Booking"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Mark refundable ones."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Bug Bash tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Bug Bash: Bugs found, severity and who fixes them."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a bug: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/bugs",
+   "value": [
+    {
+     "id": "s1",
+     "bug": "Cart empties on refresh",
+     "severity": "Major",
+     "steps": "Add item, reload page.",
+     "fixed": false
+    },
+    {
+     "id": "s2",
+     "bug": "Typo on pricing",
+     "severity": "Minor",
+     "steps": "Open pricing page.",
+     "fixed": true
+    },
+    {
+     "id": "s3",
+     "bug": "Payment fails on Safari",
+     "severity": "Critical",
+     "steps": "Checkout using Safari.",
+     "fixed": false
+    },
+    {
+     "id": "demo-new",
+     "bug": "Cart empties on refresh",
+     "severity": "Major",
+     "steps": "Add item, reload page.",
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Bug"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick when verified fixed."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Party Game Assistant tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Party Game Assistant: name a topic."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Write one"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "It writes a question with four answers."
+  }
+ ]
+}

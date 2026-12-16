@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Refill Tracker tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Refill Tracker: Never run out of prescriptions."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a prescription: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/prescriptions",
+   "value": [
+    {
+     "id": "s1",
+     "med": "Levothyroxine",
+     "due": "2026-11-18",
+     "pharm": "CVS",
+     "ordered": true
+    },
+    {
+     "id": "s2",
+     "med": "Inhaler",
+     "due": "2026-12-02",
+     "pharm": "Walgreens",
+     "ordered": false
+    },
+    {
+     "id": "s3",
+     "med": "Sertraline",
+     "due": "2026-12-10",
+     "pharm": "Mail order",
+     "ordered": false
+    },
+    {
+     "id": "demo-new",
+     "med": "Levothyroxine",
+     "due": "2026-11-18",
+     "pharm": "CVS",
+     "ordered": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Prescription"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Request refills a week early."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

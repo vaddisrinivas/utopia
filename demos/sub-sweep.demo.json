@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Sub Sweep tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Sub Sweep: List every subscription and cancel the ones you do not use."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a subscription: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/subscriptions",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Netflix",
+     "cost": 15,
+     "renews": "2026-12-09",
+     "keep": true
+    },
+    {
+     "id": "s2",
+     "name": "Gym app",
+     "cost": 22,
+     "renews": "2026-12-14",
+     "keep": false
+    },
+    {
+     "id": "s3",
+     "name": "Cloud storage",
+     "cost": 3,
+     "renews": "2026-12-20",
+     "keep": true
+    },
+    {
+     "id": "demo-new",
+     "name": "Netflix",
+     "cost": 15,
+     "renews": "2026-12-09",
+     "keep": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Subscription"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick keep only for ones worth paying for."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

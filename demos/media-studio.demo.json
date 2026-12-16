@@ -1,0 +1,74 @@
+{
+ "version": 1,
+ "title": "Media studio tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Media studio: photos, video and audio in one library."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Photo"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Take a photo, record a clip or a sound, or import a file."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Albums"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Albums"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Albums keep the library tidy."
+  },
+  {
+   "do": "open",
+   "screen": "collage"
+  },
+  {
+   "do": "caption",
+   "text": "Collage: four photos in a grid, strip or hero layout, then export or share."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Save collage"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "item"
+  },
+  {
+   "do": "caption",
+   "text": "Edit: crop, filter, trim marks and a caption you can type, say, or ask for."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Suggest a caption"
+   }
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Export edit"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "That is Media studio."
+  }
+ ]
+}

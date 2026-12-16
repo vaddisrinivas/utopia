@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Small Wins tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Small Wins: Log small wins towards a bigger goal."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a win: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/wins",
+   "value": [
+    {
+     "id": "s1",
+     "win": "Wrote 500 words",
+     "date": "2026-12-01",
+     "points": 3,
+     "goal": "Book"
+    },
+    {
+     "id": "s2",
+     "win": "Ran 5k",
+     "date": "2026-12-02",
+     "points": 5,
+     "goal": "Fitness"
+    },
+    {
+     "id": "s3",
+     "win": "Saved $50",
+     "date": "2026-12-03",
+     "points": 2,
+     "goal": "Money"
+    },
+    {
+     "id": "demo-new",
+     "win": "Wrote 500 words",
+     "date": "2026-12-01",
+     "points": 3,
+     "goal": "Book"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Win"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Celebrate."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

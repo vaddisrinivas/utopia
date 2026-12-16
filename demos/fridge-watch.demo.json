@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "title": "Fridge Watch tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Fridge Watch: See what is in the fridge and expiry dates."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a food: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/foods",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Eggs",
+     "exp": "2026-12-14",
+     "shelf": "Middle",
+     "qty": 12
+    },
+    {
+     "id": "s2",
+     "name": "Milk",
+     "exp": "2026-12-08",
+     "shelf": "Door",
+     "qty": 1
+    },
+    {
+     "id": "s3",
+     "name": "Chicken",
+     "exp": "2026-12-07",
+     "shelf": "Bottom",
+     "qty": 2
+    },
+    {
+     "id": "s4",
+     "name": "Leftover rice",
+     "exp": "2026-12-09",
+     "shelf": "Top",
+     "qty": 1
+    },
+    {
+     "id": "demo-new",
+     "name": "Eggs",
+     "exp": "2026-12-14",
+     "shelf": "Middle",
+     "qty": 12
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Food"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Check weekly."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

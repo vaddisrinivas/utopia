@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Problem Set tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Problem Set: Math problems tackled and difficulty."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a problem: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/problems",
+   "value": [
+    {
+     "id": "s1",
+     "problem": "Basel problem",
+     "topic": "Calculus",
+     "difficulty": 7,
+     "solved": true
+    },
+    {
+     "id": "s2",
+     "problem": "Birthday paradox",
+     "topic": "Probability",
+     "difficulty": 4,
+     "solved": true
+    },
+    {
+     "id": "s3",
+     "problem": "Fermat little theorem",
+     "topic": "Number theory",
+     "difficulty": 6,
+     "solved": false
+    },
+    {
+     "id": "demo-new",
+     "problem": "Basel problem",
+     "topic": "Calculus",
+     "difficulty": 7,
+     "solved": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Problem"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Retry the ones you skipped."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

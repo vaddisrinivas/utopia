@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Sourdough Log tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Sourdough Log: Bakes with hydration, proof time and notes."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a bake: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/bakes",
+   "value": [
+    {
+     "id": "s1",
+     "bake": "Country loaf",
+     "hydration": 75,
+     "result": "Great",
+     "date": "2026-11-03"
+    },
+    {
+     "id": "s2",
+     "bake": "Rye mix",
+     "hydration": 80,
+     "result": "Okay",
+     "date": "2026-11-10"
+    },
+    {
+     "id": "s3",
+     "bake": "Seeded boule",
+     "hydration": 72,
+     "result": "Dense",
+     "date": "2026-11-17"
+    },
+    {
+     "id": "demo-new",
+     "bake": "Country loaf",
+     "hydration": 75,
+     "result": "Great",
+     "date": "2026-11-03"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Bake"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Same flour, change one thing."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

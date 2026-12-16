@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "title": "AR Sports Together tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "AR Sports Together: invite the group, every phone sees the same scores."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Invite friends"
+   }
+  }
+ ]
+}

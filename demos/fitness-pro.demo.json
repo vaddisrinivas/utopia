@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Fitness Pro tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Fitness Pro: tabs for log, progress and templates."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Log set"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Each set can carry RPE and a rest timer."
+  }
+ ]
+}

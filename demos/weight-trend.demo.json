@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "title": "Weight Trend tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Weight Trend: Weigh in weekly and watch the trend."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a weigh-in: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/weighins",
+   "value": [
+    {
+     "id": "s1",
+     "note": "Fasted morning",
+     "date": "2026-11-02",
+     "kg": 74
+    },
+    {
+     "id": "s2",
+     "note": "After holiday",
+     "date": "2026-11-09",
+     "kg": 74
+    },
+    {
+     "id": "s3",
+     "note": "Back on track",
+     "date": "2026-11-16",
+     "kg": 73
+    },
+    {
+     "id": "demo-new",
+     "note": "Fasted morning",
+     "date": "2026-11-02",
+     "kg": 74
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Weigh-in"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Same scale, same time of day."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

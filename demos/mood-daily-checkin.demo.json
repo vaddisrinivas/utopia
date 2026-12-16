@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "title": "Mood Check-in tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Mood Check-in: Rate mood daily with a few notes."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a checkin: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/checkins",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Slow start",
+     "date": "2026-12-01",
+     "score": 5,
+     "mood": "Okay"
+    },
+    {
+     "id": "s2",
+     "name": "Good meeting",
+     "date": "2026-12-02",
+     "score": 7,
+     "mood": "Good"
+    },
+    {
+     "id": "s3",
+     "name": "Rainy day",
+     "date": "2026-12-03",
+     "score": 4,
+     "mood": "Low"
+    },
+    {
+     "id": "s4",
+     "name": "Weekend trip",
+     "date": "2026-12-05",
+     "score": 9,
+     "mood": "Great"
+    },
+    {
+     "id": "demo-new",
+     "name": "Slow start",
+     "date": "2026-12-01",
+     "score": 5,
+     "mood": "Okay"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Checkin"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Check in at noon and night."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Meal Prep tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Meal Prep: Plan batch meals for the week."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a meal: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/meals",
+   "value": [
+    {
+     "id": "s1",
+     "dish": "Chicken quinoa bowl",
+     "day": "Mon",
+     "kcal": 520,
+     "packed": true
+    },
+    {
+     "id": "s2",
+     "dish": "Lentil curry",
+     "day": "Tue",
+     "kcal": 480,
+     "packed": true
+    },
+    {
+     "id": "s3",
+     "dish": "Salmon and greens",
+     "day": "Wed",
+     "kcal": 560,
+     "packed": false
+    },
+    {
+     "id": "demo-new",
+     "dish": "Chicken quinoa bowl",
+     "day": "Mon",
+     "kcal": 520,
+     "packed": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Meal"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Prep Sunday, tick off as packed."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

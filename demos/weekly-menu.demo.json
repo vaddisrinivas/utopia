@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Weekly Menu tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Weekly Menu: Plan dinners for the week."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a meal: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/meals",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Stir fry",
+     "day": "2026-12-01",
+     "kind": "Quick",
+     "mins": 20
+    },
+    {
+     "id": "s2",
+     "name": "Roast chicken",
+     "day": "2026-12-03",
+     "kind": "Slow",
+     "mins": 90
+    },
+    {
+     "id": "s3",
+     "name": "Pizza night",
+     "day": "2026-12-05",
+     "kind": "Takeout",
+     "mins": 0
+    },
+    {
+     "id": "demo-new",
+     "name": "Stir fry",
+     "day": "2026-12-01",
+     "kind": "Quick",
+     "mins": 20
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Meal"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Plan around leftovers."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

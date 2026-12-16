@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Food Assistant tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Food Assistant: say what you ate."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "What next?"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Or ask what to eat next."
+  }
+ ]
+}

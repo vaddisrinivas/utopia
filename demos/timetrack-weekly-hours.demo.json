@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "title": "Weekly Hours tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Weekly Hours: Track hours worked per day against a target."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a day: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/days",
+   "value": [
+    {
+     "id": "s1",
+     "note": "Deep work",
+     "date": "2026-12-01",
+     "hours": 7
+    },
+    {
+     "id": "s2",
+     "note": "Meetings",
+     "date": "2026-12-02",
+     "hours": 6
+    },
+    {
+     "id": "s3",
+     "note": "Light day",
+     "date": "2026-12-03",
+     "hours": 4
+    },
+    {
+     "id": "demo-new",
+     "note": "Deep work",
+     "date": "2026-12-01",
+     "hours": 7
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Day"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Aim for target."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

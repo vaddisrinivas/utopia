@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Workspace Glance tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Workspace Glance: open tasks and the next event."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Open tasks"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Also on the home screen and the watch."
+  }
+ ]
+}

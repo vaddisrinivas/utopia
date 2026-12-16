@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Party Game Together tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Party Game Together: invite the group."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Host a party"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Every phone sees the same rounds live."
+  }
+ ]
+}

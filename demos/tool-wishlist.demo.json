@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Tool Wishlist tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Tool Wishlist: Workshop tools you want and their price."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a tool: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/tools",
+   "value": [
+    {
+     "id": "s1",
+     "tool": "Block plane",
+     "priority": "Need",
+     "price": 120,
+     "bought": false
+    },
+    {
+     "id": "s2",
+     "tool": "Router",
+     "priority": "Want",
+     "price": 200,
+     "bought": true
+    },
+    {
+     "id": "s3",
+     "tool": "Bandsaw",
+     "priority": "Someday",
+     "price": 650,
+     "bought": false
+    },
+    {
+     "id": "demo-new",
+     "tool": "Block plane",
+     "priority": "Need",
+     "price": 120,
+     "bought": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Tool"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Prioritise by need."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Blood Pressure tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Blood Pressure: Log readings to share with your doctor."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a reading: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/readings",
+   "value": [
+    {
+     "id": "s1",
+     "note": "Before coffee",
+     "date": "2026-11-03",
+     "sys": 122,
+     "time": "Morning"
+    },
+    {
+     "id": "s2",
+     "note": "After walk",
+     "date": "2026-11-04",
+     "sys": 118,
+     "time": "Afternoon"
+    },
+    {
+     "id": "s3",
+     "note": "Stressful day",
+     "date": "2026-11-06",
+     "sys": 135,
+     "time": "Evening"
+    },
+    {
+     "id": "demo-new",
+     "note": "Before coffee",
+     "date": "2026-11-03",
+     "sys": 122,
+     "time": "Morning"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Reading"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Sit quietly for 5 minutes first."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

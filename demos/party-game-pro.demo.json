@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Party Game Pro tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Party Game Pro: your own deck, exports and a warm-up game."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Host a party"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "The host controls the rounds."
+  }
+ ]
+}

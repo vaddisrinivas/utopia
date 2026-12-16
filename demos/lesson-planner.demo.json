@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "title": "Lesson Planner tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Lesson Planner: Plan lessons by subject and day."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a lesson: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/lessons",
+   "value": [
+    {
+     "id": "s1",
+     "topic": "Fractions intro",
+     "subj": "Math",
+     "date": "2026-12-07",
+     "taught": false,
+     "mats": "Fraction tiles"
+    },
+    {
+     "id": "s2",
+     "topic": "Water cycle",
+     "subj": "Science",
+     "date": "2026-12-08",
+     "taught": false,
+     "mats": "Poster, jars"
+    },
+    {
+     "id": "s3",
+     "topic": "Haiku writing",
+     "subj": "English",
+     "date": "2026-12-09",
+     "taught": false,
+     "mats": "Nature photos"
+    },
+    {
+     "id": "demo-new",
+     "topic": "Fractions intro",
+     "subj": "Math",
+     "date": "2026-12-07",
+     "taught": false,
+     "mats": "Fraction tiles"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Lesson"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick a lesson once taught."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

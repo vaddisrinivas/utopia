@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Content Calendar tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Content Calendar: Plan posts and newsletters ahead of time."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a post: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/posts",
+   "value": [
+    {
+     "id": "s1",
+     "topic": "Holiday gift guide",
+     "channel": "Blog",
+     "date": "2026-12-08",
+     "live": false
+    },
+    {
+     "id": "s2",
+     "topic": "Behind the scenes",
+     "channel": "Instagram",
+     "date": "2026-12-05",
+     "live": true
+    },
+    {
+     "id": "s3",
+     "topic": "Year in review",
+     "channel": "Newsletter",
+     "date": "2026-12-28",
+     "live": false
+    },
+    {
+     "id": "demo-new",
+     "topic": "Holiday gift guide",
+     "channel": "Blog",
+     "date": "2026-12-08",
+     "live": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Post"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick when published."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

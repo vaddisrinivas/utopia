@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "AR Sports Pro tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "AR Sports Pro: stats by sport and a results export."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Stats"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "stats"
+  }
+ ]
+}

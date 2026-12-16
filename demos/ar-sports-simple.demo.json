@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "title": "AR Sports Simple tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "AR Sports Simple: one game on one screen."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Your name"
+   }
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Quarter OKRs tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Quarter OKRs: Objectives and key results with progress percent."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a key result: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/keyresults",
+   "value": [
+    {
+     "id": "s1",
+     "kr": "Reach 50k MRR",
+     "progress": 62,
+     "area": "Revenue",
+     "notes": "Two enterprise deals pending."
+    },
+    {
+     "id": "s2",
+     "kr": "Ship mobile app",
+     "progress": 35,
+     "area": "Product",
+     "notes": "Beta in January."
+    },
+    {
+     "id": "s3",
+     "kr": "Hire 2 engineers",
+     "progress": 50,
+     "area": "People",
+     "notes": "One offer out."
+    },
+    {
+     "id": "demo-new",
+     "kr": "Reach 50k MRR",
+     "progress": 62,
+     "area": "Revenue",
+     "notes": "Two enterprise deals pending."
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Key result"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Slide progress at weekly review."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}
