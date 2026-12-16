@@ -40,6 +40,15 @@ describe("publish.mts --kind", () => {
     expect(existsSync(join(out, "packs.json"))).toBe(true);
     expect(existsSync(join(out, "games"))).toBe(false);
   });
+  it("apps/hold.json: held ids (or id* prefixes) are not signed, listed or written", () => {
+    const hold = (id: string) => { const f = join(work, `apps/${id}.utopia.json`), a = read(join(root, "apps/habits.utopia.json")); a.utopia = { ...a.utopia, id }; writeFileSync(f, JSON.stringify(a)); };
+    hold("echo-game"); hold("echo-game-pro");
+    writeFileSync(join(work, "apps/hold.json"), JSON.stringify([{ id: "echo-game*", why: "test" }]));
+    const out = join(work, "out-hold"), log = publish(out);
+    expect(log).toMatch(/held: echo-game(-pro)?, echo-game(-pro)?/);
+    expect(read(join(out, "index.json")).count).toBe(1);
+    expect(existsSync(join(out, "apps/echo-game.utopia.json")) || existsSync(join(out, "apps/echo-game-pro.utopia.json"))).toBe(false);
+  });
   it("refuses a kind it doesn't know", () => {
     expect(() => publish(join(work, "out-x"), "--kind", "movies")).toThrow(/--kind is one of apps, games/);
   });

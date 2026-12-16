@@ -56,6 +56,8 @@ tasks.register("utopiaWatchApps", Exec) {
   outputs.dir("$utopiaRoot/targets/watch/Resources")
 }
 preBuild.dependsOn("utopiaWatchApps")
+// The phone app's JS bundle task reads the whole repo root, which holds targets/watch/Resources: order it after the generator (Gradle 9 validates this)
+rootProject.project(":app").tasks.matching { it.name.startsWith("createBundle") }.configureEach { dependsOn(project(":wear").tasks.named("utopiaWatchApps")) }
 
 tasks.register("utopiaIcons", Copy) {
   from("../app/src/main/res") { include "mipmap-*dpi/**" }

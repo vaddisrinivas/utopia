@@ -29,4 +29,11 @@ describe("freeze guard", () => {
     ok.commit("src/renderer/a.ts", "fix crash\n\nADR 0075\nnecessity: bug"); expect(ok.run().status).toBe(0);
     ok.commit("app.config.ts", "ADR 0075\nnecessity: feature"); expect(ok.run().status).toBe(1);
   });
+  it("a mirror-snapshot tag freezes from its Mirror-Of commit, not the unrelated snapshot history", () => {
+    const r = repo(); r.commit("src/renderer/a.ts", "old core change"); r.commit("x.txt", "frozen point");
+    const sha = r.g("rev-parse", "HEAD").toString().trim();
+    r.g("checkout", "-q", "--orphan", "mirror"); r.commit("x.txt", `Snapshot\n\nMirror-Of: ${sha}`); r.g("tag", "v2.7.0"); r.g("checkout", "-q", "master");
+    expect(r.run().status).toBe(0);
+    r.commit("src/renderer/a.ts", "new core change"); expect(r.run().status).toBe(1);
+  });
 });

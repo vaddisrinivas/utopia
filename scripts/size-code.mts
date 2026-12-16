@@ -1,5 +1,5 @@
 // The maintained-code metric: hand-written, non-blank lines in the files git tracks, by area. Generated files (*.gen.*, the JSON Schema, lockfiles, built catalogs)
-// and fixtures (test/golden, test/corpus, snapshots) are left out; tests are counted apart, never in the total.
+// and prose (*.md) and fixtures (test/golden, test/corpus, snapshots) are left out; tests are counted apart, never in the total.
 //   npm run size:code            prints the breakdown, fails if the total is more than `maxJump` lines over `baseline` in scripts/size-budget.json
 // A real addition raises the baseline in the same commit (say why); a rewrite that shrinks the code lowers it, so the win stays.
 import { execFileSync } from "node:child_process";
@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 export const area = (f: string): string => {
   const top = f.split("/")[0];
   if (/\.test\.|^test\/(golden|corpus|fixtures|baselines|parity|__snapshots__)\/|__snapshots__/.test(f) || top === "test") return "tests";
-  if (/\/vendor\/|\.icns$|\.gen\.|\.schema\.json$|^package-lock\.json$|^docs\/|^public\/|\.lock$|\.(png|jpe?g|ttf|otf|webp|mp3|wav|riv|json5?)$/.test(f) && !f.startsWith("apps/")) return "skip";
+  if (/\/vendor\/|\.icns$|\.gen\.|\.schema\.json$|^package-lock\.json$|^docs\/|^public\/|\.lock$|\.md$|\.(png|jpe?g|ttf|otf|webp|mp3|wav|riv|json5?)$/.test(f) && !f.startsWith("apps/")) return "skip";
   if (["src", "packages", "scripts", "apps", "games", "eval"].includes(top)) return top;
   if (top === "targets") return "native shells";
   if (["desktop", "modules", "plugins"].includes(top)) return "native shells";

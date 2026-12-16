@@ -60,7 +60,10 @@ const updated = (f: string) => changed.get(`${kind}/${f}`) ?? Math.floor(statSyn
 /** Every app with the file it lives in: apps/<id>.utopia.json, or apps/presets/<id>.preset.json (expanded here, so the published file is the full app as ever). */
 const catalogFiles = () => {
   const full = fullFiles(kind), presets = presetFiles(`${kind}/presets`), all = withPresets(full.map((f) => f.pkg), presets.map((p) => p.preset));
-  return all.map((pkg) => ({ pkg, f: presets.some((p) => p.id === pkg.utopia.id) ? `presets/${pkg.utopia.id}.preset.json` : `${pkg.utopia.id}.utopia.json` })).sort((a, b) => (a.f < b.f ? -1 : 1));
+  const hold: { id: string }[] = existsSync(`${kind}/hold.json`) ? JSON.parse(readFileSync(`${kind}/hold.json`, "utf8")) : []; // held: not signed, not listed, not fetchable ("id*" = prefix)
+  const held = all.filter((p) => hold.some((h) => (h.id.endsWith("*") ? p.utopia.id.startsWith(h.id.slice(0, -1)) : p.utopia.id === h.id)));
+  if (held.length) console.log(`held: ${held.map((p) => p.utopia.id).join(", ")}`);
+  return all.filter((p) => !held.includes(p)).map((pkg) => ({ pkg, f: presets.some((p) => p.id === pkg.utopia.id) ? `presets/${pkg.utopia.id}.preset.json` : `${pkg.utopia.id}.utopia.json` })).sort((a, b) => (a.f < b.f ? -1 : 1));
 };
 
 /** What the blocks an app uses imply about where it works, when that is not "everywhere": the listing carries it, so Discover can badge it without the whole file. */

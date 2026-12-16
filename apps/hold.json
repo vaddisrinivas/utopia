@@ -1,0 +1,4 @@
+[
+  { "id": "media-studio*", "why": "waits on mediaRender/trim natives" },
+  { "id": "echo-game*", "why": "waits on spatial sound pan/position" }
+]
