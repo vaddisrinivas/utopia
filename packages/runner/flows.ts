@@ -14,6 +14,7 @@ import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec } fr
 import { actionName, lastDue, runDue, startSchedules } from "./schedule";
 import { applyYaml, flowsYaml, fromAutomation, isAutomation } from "./automation";
 import { drainHooks, hookAddress } from "./webhooks";
+import { runDeviceJobs } from "../runtime/jobs/device";
 import { Meter, adopt, allow, approve, held, irreversible, needs, revoke, standing } from "./guard";
 import { firstRun, explain, finish, labelOf, newTrace, retry, type Trace } from "./trace";
 import { netFetch } from "../net/fetch";
@@ -425,7 +426,7 @@ addWhen("connector", {
 // webhook: what was posted to this device's address since the last check (the relay forgets it once drained), each once
 addWhen("webhook", {
   events: true,
-  read: async () => { const posted = await drainHooks(); posted?.forEach(hookToChannel); return posted; },
+  read: async () => { const posted = await drainHooks(); posted?.forEach(hookToChannel); if (posted?.length) await runDeviceJobs(posted.map((p) => ({ kind: "webhook" as const, text: JSON.stringify(p) }))); return posted; }, // durable jobs hear it too (ADR 0065)
   test: (f, posted: unknown[]) => ({ note: 0, fire: posted.map(rowOf).filter((r) => !f.field || (f.is ? str(r[f.field]) === f.is : r[f.field] != null)) }),
 });
 /** A posted JSON that names a `topic` also goes on the channel, but only an event topic of an app switched on for workflows (channel.ts inbound). */
@@ -436,7 +437,7 @@ const hookToChannel = (posted: unknown) => {
 // place: the geofence task (geofence.ts) leaves each arrive/leave crossing in a queue; a rule fires for its own region, that way (once each)
 addWhen("place", {
   events: true,
-  read: () => drainCrossings(),
+  read: async () => { const c = drainCrossings(); if (c.length) await runDeviceJobs(c.map((x) => ({ kind: "location" as const, ...x }))); return c; }, // durable jobs hear each crossing too (ADR 0065)
   test: (f, crossings: { id: string; type: string }[]) => ({ note: 0, fire: crossings.filter((c) => c.id === f.id && c.type === (f.on === "leave" ? "leave" : "arrive")).map(() => ({})) }),
 });
 

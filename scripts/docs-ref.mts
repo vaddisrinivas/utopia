@@ -1,4 +1,4 @@
-// Writes docs/reference/*.md from the code, then bundles docs/guide + docs/reference into src/shell/docs/content.gen.ts for the /docs screen.
+// Writes docs/reference/*.md from the code, then bundles docs/guide + docs/reference into packages/docs/content.gen.ts for the /docs screen.
 //   npx tsx scripts/docs-ref.mts          write both
 //   npx tsx scripts/docs-ref.mts --check  exit 1 if either is out of date (test/docs.test.ts runs the same check)
 // Runs in `npm run catalog`, so the web build never ships a stale reference. A new native op, component, op, permission, trigger,
@@ -283,12 +283,12 @@ export const PAGES: DocPage[] = ${JSON.stringify(pages_, null, 1)};
 declare const require: (path: string) => number;
 /** Each screenshot with its size, so it scales to the page width without a jump. */
 export const IMAGES: Record<string, { src: number; w: number; h: number }> = {
-${imgs.map((i) => { const [w, h] = size(join(gdir, i)); return `  ${JSON.stringify(i)}: { src: require(${JSON.stringify(`../../../docs/guide/${i}`)}), w: ${w}, h: ${h} },`; }).join("\n")}
+${imgs.map((i) => { const [w, h] = size(join(gdir, i)); return `  ${JSON.stringify(i)}: { src: require(${JSON.stringify(`../../docs/guide/${i}`)}), w: ${w}, h: ${h} },`; }).join("\n")}
 };
 `;
 }
 
-const OUT = "src/shell/docs/content.gen.ts";
+const OUT = "packages/docs/content.gen.ts";
 /** Files out of date, by path (empty when current). */
 export function stale(): string[] {
   const want: Record<string, string> = { ...Object.fromEntries(Object.entries(reference).map(([k, v]) => [`docs/reference/${k}.md`, v])), [OUT]: bundle() };

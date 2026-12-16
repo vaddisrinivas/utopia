@@ -1,0 +1,163 @@
+{
+ "id": "share",
+ "summary": "Share live with others, send the list as a file, print it or make a PDF.",
+ "needs": [],
+ "provides": [
+  "native:invite",
+  "native:shareFile",
+  "native:print",
+  "native:pdf",
+  "native:share",
+  "doc:docs/guide/sharing.md",
+  "op:live.start",
+  "function:agendaText",
+  "component:Markdown"
+ ],
+ "perms": [
+  "share"
+ ],
+ "computed": {
+  "/view/md": {
+   "@call": "concat",
+   "args": {
+    "values": [
+     "# {{app}}\n\n- ",
+     {
+      "@call": "join",
+      "args": {
+       "list": {
+        "@call": "pluck",
+        "args": {
+         "list": {
+          "@path": "/view/list"
+         },
+         "field": "{{title}}"
+        }
+       },
+       "sep": "\n- "
+      }
+     }
+    ]
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "share_row",
+   "component": "Row",
+   "children": [
+    "sh_live",
+    "sh_file",
+    "sh_print",
+    "sh_pdf"
+   ]
+  },
+  {
+   "id": "sh_live",
+   "component": "Button",
+   "child": "sh_live_t",
+   "action": {
+    "event": {
+     "name": "live"
+    }
+   }
+  },
+  {
+   "id": "sh_live_t",
+   "component": "Text",
+   "text": "Share live"
+  },
+  {
+   "id": "sh_file",
+   "component": "Button",
+   "child": "sh_file_t",
+   "action": {
+    "event": {
+     "name": "send_file"
+    }
+   }
+  },
+  {
+   "id": "sh_file_t",
+   "component": "Text",
+   "text": "Send file"
+  },
+  {
+   "id": "sh_print",
+   "component": "Button",
+   "child": "sh_print_t",
+   "action": {
+    "event": {
+     "name": "print"
+    }
+   }
+  },
+  {
+   "id": "sh_print_t",
+   "component": "Text",
+   "text": "Print"
+  },
+  {
+   "id": "sh_pdf",
+   "component": "Button",
+   "child": "sh_pdf_t",
+   "action": {
+    "event": {
+     "name": "pdf"
+    }
+   }
+  },
+  {
+   "id": "sh_pdf_t",
+   "component": "Text",
+   "text": "PDF"
+  }
+ ],
+ "top": [
+  {
+   "id": "share_row",
+   "order": 70
+  }
+ ],
+ "actions": {
+  "live": [
+   {
+    "native": "invite"
+   }
+  ],
+  "send_file": [
+   {
+    "native": "shareFile",
+    "args": {
+     "name": "{{id}}.md",
+     "text": {
+      "@path": "/view/md"
+     },
+     "mime": "text/markdown"
+    }
+   }
+  ],
+  "print": [
+   {
+    "native": "print",
+    "args": {
+     "title": "{{app}}",
+     "text": {
+      "@path": "/view/md"
+     }
+    }
+   }
+  ],
+  "pdf": [
+   {
+    "native": "pdf",
+    "args": {
+     "title": "{{app}}",
+     "text": {
+      "@path": "/view/md"
+     }
+    }
+   }
+  ]
+ }
+}

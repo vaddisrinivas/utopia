@@ -11,9 +11,11 @@ import { interchangeFunctions } from "./interchange";
 import { quickAddFunctions } from "../device/quickadd";
 import { treeFunctions } from "./treerows";
 import { viewFunctions } from "./views";
+import { notionRowFunctions } from "./notionrows";
 import { fsrsFunctions } from "../blocks/fsrs";
 import { historyFunctions } from "./itemhistory";
 import { barcodeFunctions } from "../blocks/barcode";
+import { indiaFunctions } from "../blocks/india";
 
 /** Utopia functions: data math for apps, on top of the A2UI basic functions. Pure, JSON in → JSON out. */
 type Row = Record<string, unknown>;
@@ -114,9 +116,11 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   ...quickAddFunctions,
   ...treeFunctions,
   ...viewFunctions,
+  ...notionRowFunctions,
   ...fsrsFunctions,
   ...historyFunctions,
   ...barcodeFunctions,
+  ...indiaFunctions,
   /** The app's own word for `key` in the device's language (utopia.strings), `{name}` filled from the other arguments; English if it has none, the key itself if it has no such word. */
   t: f("string", ({ key, ...vars }, ctx) => {
     const w = (ctx?.data as { $t?: Record<string, string> } | undefined)?.$t?.[String(key)];

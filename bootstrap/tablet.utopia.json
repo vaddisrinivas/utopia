@@ -1,0 +1,106 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Utopia",
+  "description": "The frozen start screen of a tablet (ADR 0076): where to go, your apps and folders, and the quick settings.",
+  "utopia": {
+    "id": "sys-bootstrap-tablet",
+    "icon": "home-outline",
+    "capabilities": ["apps", "folders", "os", "t", "nav.go", "library.open", "workspaces", "workspace.switch"],
+    "data": {
+      "device": "tablet",
+      "layout": {
+        "side": {"from": "medium"},
+        "bottom": {"to": "compact"}
+      }
+    },
+    "actions": {
+      "wsSwitch": [
+        {"op": "native", "name": "sys.workspace.switch", "args": {"id": {"@path": "/$event/id"}}}
+      ],
+      "goto": [
+        {"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}
+      ],
+      "open": [
+        {"op": "native", "name": "sys.library.open", "args": {"id": {"@path": "/$event/id"}}}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "ws", "places", "quick", "foldersSection", "appsSection"]},
+          {"id": "title", "component": "Text", "text": "Utopia", "variant": "h1"},
+          {"id": "ws", "component": "Column", "children": ["wsNow", "wsList", "wsNew"]},
+          {"id": "wsNow", "component": "Text", "text": {"@path": "/$sys/workspaces/name"}, "variant": "h3"},
+          {"id": "wsList", "component": "Row", "children": {"componentId": "wsBtn", "path": "/$sys/workspaces/list"}},
+          {"id": "wsBtn", "component": "Button", "variant": {"@call": "if", "args": {"condition": {"@path": "on"}, "then": "primary", "else": "borderless"}}, "child": "wsBtnT", "action": {"event": {"name": "wsSwitch", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "name"}}},
+          {"id": "wsBtnT", "component": "Text", "text": {"@path": "name"}},
+          {"id": "wsNew", "component": "Button", "variant": "borderless", "child": "wsNewBody", "action": {"event": {"name": "goto", "context": {"to": "/settings/workspaces"}}}, "@accessibility": {"label": "New workspace"}},
+          {"id": "wsNewBody", "component": "Row", "align": "center", "children": ["wsNewIcon", "wsNewText"]},
+          {"id": "wsNewIcon", "component": "Glyph", "name": "plus", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "wsNewText", "component": "Text", "text": "New workspace"},
+          {"id": "place0", "component": "Button", "variant": "borderless", "child": "place0Body", "action": {"event": {"name": "goto", "context": {"to": "/"}}}, "@accessibility": {"label": "Home"}},
+          {"id": "place0Body", "component": "Row", "align": "center", "children": ["place0Icon", "place0Text"]},
+          {"id": "place0Icon", "component": "Glyph", "name": "home-outline", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "place0Text", "component": "Text", "text": "Home"},
+          {"id": "place1", "component": "Button", "variant": "borderless", "child": "place1Body", "action": {"event": {"name": "goto", "context": {"to": "/find"}}}, "@accessibility": {"label": "Search"}},
+          {"id": "place1Body", "component": "Row", "align": "center", "children": ["place1Icon", "place1Text"]},
+          {"id": "place1Icon", "component": "Glyph", "name": "magnify", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "place1Text", "component": "Text", "text": "Search"},
+          {"id": "place2", "component": "Button", "variant": "borderless", "child": "place2Body", "action": {"event": {"name": "goto", "context": {"to": "/inbox"}}}, "@accessibility": {"label": "Inbox"}},
+          {"id": "place2Body", "component": "Row", "align": "center", "children": ["place2Icon", "place2Text"]},
+          {"id": "place2Icon", "component": "Glyph", "name": "bell-outline", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "place2Text", "component": "Text", "text": "Inbox"},
+          {"id": "place3", "component": "Button", "variant": "borderless", "child": "place3Body", "action": {"event": {"name": "goto", "context": {"to": "/discover"}}}, "@accessibility": {"label": "Discover"}},
+          {"id": "place3Body", "component": "Row", "align": "center", "children": ["place3Icon", "place3Text"]},
+          {"id": "place3Icon", "component": "Glyph", "name": "apps", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "place3Text", "component": "Text", "text": "Discover"},
+          {"id": "place4", "component": "Button", "variant": "borderless", "child": "place4Body", "action": {"event": {"name": "goto", "context": {"to": "/settings"}}}, "@accessibility": {"label": "Settings"}},
+          {"id": "place4Body", "component": "Row", "align": "center", "children": ["place4Icon", "place4Text"]},
+          {"id": "place4Icon", "component": "Glyph", "name": "cog-outline", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "place4Text", "component": "Text", "text": "Settings"},
+          {"id": "places", "component": "Row", "justify": "spaceAround", "children": ["place0", "place1", "place2", "place3", "place4"], "@accessibility": {"role": "tablist"}},
+          {"id": "quick0", "component": "Button", "variant": "borderless", "child": "quick0Body", "action": {"event": {"name": "goto", "context": {"to": "/settings/modes"}}}, "@accessibility": {"label": "Modes"}},
+          {"id": "quick0Body", "component": "Row", "align": "center", "children": ["quick0Icon", "quick0Text"]},
+          {"id": "quick0Icon", "component": "Glyph", "name": "tune", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "quick0Text", "component": "Text", "text": "Modes"},
+          {"id": "quick1", "component": "Button", "variant": "borderless", "child": "quick1Body", "action": {"event": {"name": "goto", "context": {"to": "/settings/quick"}}}, "@accessibility": {"label": "Quick actions"}},
+          {"id": "quick1Body", "component": "Row", "align": "center", "children": ["quick1Icon", "quick1Text"]},
+          {"id": "quick1Icon", "component": "Glyph", "name": "bolt", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "quick1Text", "component": "Text", "text": "Quick actions"},
+          {"id": "quick2", "component": "Button", "variant": "borderless", "child": "quick2Body", "action": {"event": {"name": "goto", "context": {"to": "/settings/appearance"}}}, "@accessibility": {"label": "Appearance"}},
+          {"id": "quick2Body", "component": "Row", "align": "center", "children": ["quick2Icon", "quick2Text"]},
+          {"id": "quick2Icon", "component": "Glyph", "name": "palette-outline", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "quick2Text", "component": "Text", "text": "Appearance"},
+          {"id": "quick3", "component": "Button", "variant": "borderless", "child": "quick3Body", "action": {"event": {"name": "goto", "context": {"to": "/settings/sync"}}}, "@accessibility": {"label": "Sync"}},
+          {"id": "quick3Body", "component": "Row", "align": "center", "children": ["quick3Icon", "quick3Text"]},
+          {"id": "quick3Icon", "component": "Glyph", "name": "sync", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "quick3Text", "component": "Text", "text": "Sync"},
+          {"id": "quick", "component": "Column", "children": ["quickH", "quick0", "quick1", "quick2", "quick3"]},
+          {"id": "quickH", "component": "Text", "text": "Settings", "variant": "caption"},
+          {"id": "foldersSection", "component": "Column", "children": ["foldersSectionH", "folders"]},
+          {"id": "foldersSectionH", "component": "Text", "text": "Folders", "variant": "caption"},
+          {"id": "folders", "component": "Column", "children": {"componentId": "foldersBox", "path": "/$sys/folders"}},
+          {"id": "foldersBox", "component": "Column", "children": ["foldersName", "foldersApps"]},
+          {"id": "foldersName", "component": "Text", "text": {"@path": "name"}, "variant": "caption"},
+          {"id": "foldersApps", "component": "Column", "children": {"componentId": "foldersApp", "path": "apps"}},
+          {"id": "foldersApp", "component": "Button", "variant": "borderless", "child": "foldersAppName", "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "name"}}},
+          {"id": "foldersAppName", "component": "Text", "text": {"@path": "name"}},
+          {"id": "appsSection", "component": "Column", "children": ["appsSectionH", "apps"]},
+          {"id": "appsSectionH", "component": "Text", "text": "Apps", "variant": "caption"},
+          {"id": "apps", "component": "Column", "children": {"componentId": "appsBtn", "path": "/$sys/apps"}},
+          {"id": "appsBtn", "component": "Button", "variant": "borderless", "child": "appsBody", "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "name"}}},
+          {"id": "appsBody", "component": "Row", "align": "center", "children": ["appsIcon", "appsName"]},
+          {"id": "appsIcon", "component": "Avatar", "icon": {"@path": "icon"}, "glyph": {"@path": "glyph"}, "color": {"@path": "color"}, "url": {"@path": "url"}, "size": 28, "@accessibility": {"hidden": true}},
+          {"id": "appsName", "component": "Text", "text": {"@path": "name"}}
+        ]
+      }
+    }
+  ]
+}

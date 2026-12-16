@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Recipe Costing tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Recipe Costing: Work out cost per serving for menu items."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a recipe: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/recipes",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Flat white",
+     "cost": 1.1,
+     "menu": "Drinks",
+     "notes": "18g coffee, 180ml milk"
+    },
+    {
+     "id": "s2",
+     "name": "Cinnamon bun",
+     "cost": 0.9,
+     "menu": "Bakes",
+     "notes": "Flour, butter, cinnamon, sugar"
+    },
+    {
+     "id": "s3",
+     "name": "Gingerbread latte",
+     "cost": 1.6,
+     "menu": "Seasonal",
+     "notes": "Syrup, milk, espresso"
+    },
+    {
+     "id": "demo-new",
+     "name": "Flat white",
+     "cost": 1.1,
+     "menu": "Drinks",
+     "notes": "18g coffee, 180ml milk"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Recipe"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Price at 3x ingredient cost."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

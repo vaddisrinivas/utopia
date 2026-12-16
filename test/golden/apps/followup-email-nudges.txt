@@ -31,12 +31,12 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s2","v":false}
+          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s2","v":false}
             Text#r_check_t text="  "
           Column#r_info weight=1
             Text#r_title text="**Intro**"
             Text#r_meta text="Raj · Dec 9" variant="caption"
-        … 2 more rows #8da539011f
+        … 2 more rows #08ed7365de
       action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Emails by day" data=[{"id":"s1","nudge":"2026-12-08","replied":false,"subj…#3c97c83880 dateKey="nudge" weeks=12
@@ -99,7 +99,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /view/s/done = 2
   headless ok "Done" #67e19d7b69
 
-## expressions ×23
+## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#358d30853b → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["✉️ Em…#e4c6386fab → "✉️ Email Nudges\n• Intro\n• Quote request\n• Thanks"
@@ -116,6 +116,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#891d675874 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#94f1f1cca0 → "  "
+{"@call":"if","args":{"condition":{"@path"…#2ea12e79e9 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path…#96e6a6c55d → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/emails"}}} → 3

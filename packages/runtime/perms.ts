@@ -2,7 +2,10 @@ import { CAP_NAME } from "../capabilities";
 import { NATIVE, type Permission } from "./package";
 import { permAllowed } from "./policy";
 import { w } from "./say";
-import { saveFailed } from "../sync/storage";
+import { saveFailed } from "../sync/storage/failed";
+import { canon, keygen, keyOf } from "../sync/sign";
+import { auditLog } from "../ai/safety";
+import { holds as holdsInvite, sign as signInvite } from "../sync/invite";
 
 // Per-device, never in a sync snapshot or backup (like consent): which declared permissions you switched off per app, and a value-free use log.
 const ls = () => globalThis.localStorage, LOG = "utopia:uselog", MAX = 500, WEEK = 7 * 86_400_000;
@@ -97,4 +100,87 @@ const times = (n: number) => (n === 1 ? w("once") : w("{n} times", { n }));
 export const usedThisWeek = (id: string, now = Date.now()) => {
   const used = Object.entries(perms.week(id, now));
   return used.length ? w("used {list} this week", { list: used.map(([p, n]) => `${nameOf(p)} ${times(n)}`).join(", ") }) : "";
+};
+
+// ADR 0062 (workspaces) + ADR 0069 (sync v1, the membership log rides the workspace session): who may run which capability in a workspace.
+// People sit in groups; a group grants capability patterns ("data.*", "notes.add", "*"; a leading "!" denies and always wins); a device belongs to a
+// person and may be limited further. Family and team are just workspaces with groups. A workspace this device holds no record of (Personal) is not gated.
+export type Workspace = { id: string; owner: string; groups: Record<string, string[]>; people: Record<string, string[]>; devices: Record<string, { person: string; only?: string[] }>; used?: string[]; /** Its name, and the apps that belong to it (Personal holds the rest): ADR 0062 §3. */ name?: string; apps?: string[]; agents?: Record<string, AgentMember> };
+/** An agent in a workspace (RELEASE-2.7 §16): its own identity (`key` is the public half of its token; the token itself is shown once and never kept), the capabilities it is granted ("!" denies), its own daily budget. */
+export type AgentMember = { name: string; key: string; grants: string[]; budget?: { callsPerDay?: number }; /** Paused: its token and its schedules do nothing until it is switched back on. */ paused?: boolean; at: number };
+const WS_IDS = "utopia:wsIds", WS_LEFT = "utopia:wsLeft", wsKey = (id: string) => `utopia:ws:${id}`;
+export const workspaces = {
+  get: (id: string) => read<Workspace>(wsKey(id)),
+  set: (w: Workspace) => (put(wsKey(w.id), w), put(WS_IDS, [...new Set([...(read<string[]>(WS_IDS) ?? []), w.id])])),
+  /** Every workspace record this device holds (ADR 0069: they travel in the sync snapshot, so a second device enforces the same people and groups). */
+  all: () => Object.fromEntries((read<string[]>(WS_IDS) ?? []).flatMap((id) => { const w = read<Workspace>(wsKey(id)); return w ? [[id, w] as const] : []; })),
+  /** Leave: forget the record here for good (a sync from another device does not bring it back). */
+  drop: (id: string) => { ls().removeItem(wsKey(id)); put(WS_IDS, (read<string[]>(WS_IDS) ?? []).filter((x) => x !== id)); put(WS_LEFT, [...new Set([...(read<string[]>(WS_LEFT) ?? []), id])]); },
+  /** Takes the records another device sent: the one with more members used (invites spent) never loses to an older copy of itself. */
+  take: (theirs: unknown) => { if (theirs && typeof theirs === "object") for (const [id, w] of Object.entries(theirs as Record<string, Workspace>)) if (w && w.id === id && !(read<string[]>(WS_LEFT) ?? []).includes(id) && typeof w.owner === "string" && (workspaces.get(id)?.used?.length ?? -1) <= (w.used?.length ?? 0)) workspaces.set(w); },
+};
+const matches = (pats: string[], cap: string) => pats.some((p) => p === "*" || p === cap || (p.endsWith(".*") && cap.startsWith(p.slice(0, -1))));
+/** Does a list of grants cover `cap`? A leading "!" denies and always wins. */
+export const grantAllows = (grants: string[], cap: string) => !matches(grants.filter((p) => p[0] === "!").map((p) => p.slice(1)), cap) && matches(grants, cap);
+const ASKS: Caller["kind"][] = ["device", "guest", "session", "link", "mcp"];
+type Caller = { kind: string; id: string; workspace?: string };
+
+/** Refusal text (to follow nothing: a whole sentence) or null: may this caller run `cap` in its workspace? Local callers (an app, a workflow, the AI, a job) act as the person at this device and are not gated here. */
+export function workspaceDeny(caller: Caller, cap: string): string | null {
+  const ws = caller.workspace ? workspaces.get(caller.workspace) : null;
+  if (!ws || !ASKS.includes(caller.kind as never)) return null;
+  const ag = ws.agents?.[caller.id];
+  if (ag?.paused) return `${ag.name} is paused here: ask the workspace owner.`;
+  if (ag) return grantAllows(ag.grants, cap) ? null : `${ag.name} isn't granted that here: ask the workspace owner.`;
+  const dev = ws.devices[caller.id], who = dev?.person ?? caller.id;
+  if (who === ws.owner) return null;
+  const groups = (ws.people[who] ?? []).flatMap((g) => ws.groups[g] ?? []);
+  if (!ws.people[who] || matches(groups.filter((p) => p[0] === "!").map((p) => p.slice(1)), cap) || !matches(groups, cap) || (dev?.only && !matches(dev.only, cap)))
+    return `${ws.people[who] ? "Your groups here don't allow that" : "You're not in this workspace"}: ask its owner.`;
+  return null;
+}
+
+// Invite links: signed by the owner (or a person in the "admin" group), short-lived, usable once; accepting adds the person to the group.
+const LINK = "utopia-ws:", b64 = (s: string) => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+type Inv = { v: 1; id: string; ws: string; group: string; from: string; exp: number };
+/** A link that lets one person into `group` of workspace `ws` until `exp` (default 1 day). */
+export function inviteLink(ws: string, group: string, secret: string, o: { ttl?: number; now?: number } = {}): string {
+  const body: Inv = { v: 1, id: crypto.randomUUID(), ws, group, from: keyOf(secret), exp: (o.now ?? Date.now()) + (o.ttl ?? 86_400_000) };
+  return LINK + b64(JSON.stringify({ ...body, sig: signInvite(secret, canon(body)) }));
+}
+/** Take `person` in through a link: an error sentence, or "" when added. A link works once (replays and expired or forged links are refused). */
+export function acceptInvite(link: string, person: string, now = Date.now()): string {
+  let inv: (Inv & { sig: string }) | undefined;
+  try { inv = JSON.parse(atob(link.slice(LINK.length).replace(/-/g, "+").replace(/_/g, "/"))); } catch { /* falls to the check below */ }
+  const ws = link.startsWith(LINK) && inv && workspaces.get(inv.ws);
+  if (!inv || !ws) return "That isn't an invite to a workspace you hold.";
+  const { sig, ...body } = inv;
+  if (!(inv.from === ws.owner || ws.people[inv.from]?.includes("admin")) || !holdsInvite(inv.from, sig, canon(body)) || !ws.groups[inv.group]) return "That invite isn't valid.";
+  if (now > inv.exp) return "That invite has expired: ask for a new one.";
+  if (ws.used?.includes(inv.id)) return "That invite was already used: ask for a new one.";
+  workspaces.set({ ...ws, used: [...(ws.used ?? []), inv.id], people: { ...ws.people, [person]: [...new Set([...(ws.people[person] ?? []), inv.group])] } });
+  return "";
+}
+
+/** Agents in workspaces: add one (its token comes back once), list, remove, find by token, and read its activity (this device's audit trail). */
+export const agents = {
+  add: (wsId: string, a: { name: string; grants: string[]; budget?: AgentMember["budget"] }, now = Date.now()): { id: string; token: string } => {
+    const ws = workspaces.get(wsId);
+    if (!ws) throw new Error(`No workspace ${wsId} on this device.`);
+    const { secret, key } = keygen(), id = `agent-${key.slice(0, 8)}`;
+    workspaces.set({ ...ws, agents: { ...ws.agents, [id]: { name: a.name, key, grants: a.grants, ...(a.budget && { budget: a.budget }), at: now } } });
+    return { id, token: secret };
+  },
+  of: (wsId: string) => Object.entries(workspaces.get(wsId)?.agents ?? {}).map(([id, m]) => ({ id, ...m })),
+  /** Change what an agent may do or whether it runs: its grants, its budget, paused. */
+  set: (wsId: string, id: string, patch: Partial<Pick<AgentMember, "grants" | "budget" | "paused">>) => { const ws = workspaces.get(wsId), m = ws?.agents?.[id]; if (ws && m) workspaces.set({ ...ws, agents: { ...ws.agents, [id]: { ...m, ...patch } } }); },
+  remove: (wsId: string, id: string) => { const ws = workspaces.get(wsId); if (ws?.agents?.[id]) { const { [id]: _, ...rest } = ws.agents; workspaces.set({ ...ws, agents: rest }); } },
+  /** Who holds this token, if any agent here does. */
+  byToken: (token: string): { ws: string; id: string; member: AgentMember } | null => {
+    let key = ""; try { key = keyOf(token); } catch { return null; }
+    for (const w of Object.values(workspaces.all())) for (const [id, member] of Object.entries(w.agents ?? {})) if (member.key === key) return { ws: w.id, id, member };
+    return null;
+  },
+  /** What the agent did, newest first (the audit trail keeps the last 200 steps on this device). */
+  activity: (id: string) => auditLog().filter((e) => e.who === `agent:${id}` || e.who === `job:agent:${id}`),
 };

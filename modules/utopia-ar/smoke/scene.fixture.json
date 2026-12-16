@@ -1,0 +1,1 @@
+{"audio":[{"id":"bell","anchor":"image:board","uri":"file:///ping.wav","position":[0,0.2,0],"spatial":true,"loop":true,"volume":1,"refDistance":1,"maxDistance":8,"rolloff":1}],"bodies":[{"id":"ball","anchor":"world","body":"dynamic","shape":"sphere","mass":2,"restitution":0.3,"friction":0.5,"position":[0,1,-1],"size":[0.1,0.1,0.1]}],"persist":{"key":"echo","scope":"workspace"}}

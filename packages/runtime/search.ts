@@ -3,12 +3,13 @@
 // fields only, case and accents ignored. Field labels follow a list's shared type (utopia.types / lists) where present.
 import { isLocked } from "../device/applock";
 import { library } from "../device/device";
-import { initialData, shapeOf, type UtopiaPackage } from "./package";
+import { shapeOf, type UtopiaPackage } from "./package";
 import { TYPES, typeOfList } from "../blocks/types";
 import { link } from "../../src/brand";
 import { nearby } from "../ai/embed";
 import MiniSearch from "minisearch";
 import { isGameApp } from "../../src/games/entry";
+import { startData } from "./demoData";
 
 // The same non-data lists the home screen skips (ui state, drafts), never a shared mount or private key.
 const SKIP = ["view", "ui", "draft", "stats", "$apps", "$me", "$model"];
@@ -32,7 +33,7 @@ export const itemUrl = (app: string, id: string) => link(`app/${encodeURICompone
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** Every list item of one app as index entries. */
-export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = library.data(app.utopia.id) ?? initialData(app)): IndexItem[] {
+export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = library.data(app.utopia.id) ?? startData(app)): IndexItem[] {
   const out: IndexItem[] = [];
   for (const [key, raw] of Object.entries(data)) {
     if (!Array.isArray(raw) || SKIP.includes(key) || key.startsWith("$")) continue;

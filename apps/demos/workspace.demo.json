@@ -1,0 +1,90 @@
+{
+ "version": 1,
+ "title": "Workspace tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Workspace: pages, tasks, a calendar, people and money in one app."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Tasks"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "One hub for every database, with your latest notes from the Notes app."
+  },
+  {
+   "do": "open",
+   "screen": "ws_tasks"
+  },
+  {
+   "do": "caption",
+   "text": "Tasks on a board: drag a card to another column."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "ws_cal"
+  },
+  {
+   "do": "caption",
+   "text": "The calendar: add an event, send it to the phone calendar, share it as .ics."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Share .ics"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "ws_people"
+  },
+  {
+   "do": "caption",
+   "text": "People: pick from your contacts, call, email, or show a QR card."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Add from my contacts"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "ws_money"
+  },
+  {
+   "do": "caption",
+   "text": "Money: totals and spending by category."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Work out totals"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "ws_share"
+  },
+  {
+   "do": "caption",
+   "text": "Share and import: copy, PDF, email, a QR, or a file."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "PDF"
+   }
+  }
+ ]
+}

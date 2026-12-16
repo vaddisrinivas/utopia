@@ -10,7 +10,7 @@ import { jsonSchema, stepCountIs, tool, ToolLoopAgent, type LanguageModel, type 
 import { fetch as streamingFetch } from "expo/fetch";
 import { netFetch } from "../net/fetch";
 import { Platform } from "react-native";
-import { makeMcpServer } from "../../packages/runner/mcp";
+import { makeMcpServer, workspaceAgent } from "../../packages/runner/mcp";
 import { COMMANDS, command, commandOf, schemaOf } from "../../src/shell/commands";
 import { replyIn } from "../../src/shell/strings";
 import { DEVICE, known } from "./ai";
@@ -21,15 +21,19 @@ import { appsFor, myServers, runAs } from "../runtime/connectors";
 import { library } from "../device/device";
 import { explainValue, oddRows, sourceLines, sources, whatIf } from "../runtime/explain";
 import { hereText } from "./here";
-import { initialData } from "../runtime/package";
 import { AppRuntime } from "../runtime/runtime";
 import type { JsonObject } from "../../src/a2ui/types";
 import { risky, run } from "../runtime/capabilities";
 import { actions } from "../runtime/registry";
+import { describeApp, open as openDescribed } from "../forge/describe";
 import { deviceModel } from "./deviceModel";
 import { buildIndex, rank, searchIndex } from "../runtime/search";
 import { PROMPT, leanTools, prepare } from "./freehand";
+import { agentGate, audit } from "./safety";
+import { asData, DATA_RULE, tapped } from "./guard";
+import { genScreen } from "./genui";
 import { LAYERS, readSkill, skillIndex } from "./skills";
+import { prepare as prepareData, startData } from "../runtime/demoData";
 
 /** The same AI from Settings as an AI SDK model (here, not in ai.ts, so the AI SDK loads with the chat only), for the assistant's tool loop. Phones stream through expo/fetch. Null for none or the browser's own model. */
 export function languageModel(key = "", model = "", url = ""): LanguageModel | null {
@@ -49,15 +53,17 @@ export const before = (app: string): Undo => (library.keep(app, "Before the assi
 const obj = <T>(properties: Record<string, object>, required: string[] = []) => jsonSchema<T>({ type: "object", properties, required, additionalProperties: false });
 
 /** The app's data as its screens see it: saved data with its computed values filled in. */
-const runtimeData = (id: string): JsonObject => new AppRuntime(library.get(id)!, library.data(id), { save: () => undefined }, true).data;
+const runtimeData = (id: string): JsonObject => new AppRuntime(library.get(id)!, prepareData(library.get(id)!, library.data(id)), { save: () => undefined }, true).data;
 /** An app's saved data, or what it starts with when it was never opened. */
-export const dataOf = (id: string) => library.data(id) ?? (library.get(id) ? initialData(library.get(id)!) : null);
+export const dataOf = (id: string) => library.data(id) ?? (library.get(id) ? startData(library.get(id)!) : null);
 
 export const mcp = makeMcpServer({
   apps: () => library.all().map((a) => ({ id: a.utopia.id, name: a.name, icon: a.utopia.icon })),
   actions,
   run: (app, action, args) => run({ cap: `${app}.${action}`, args, caller: { kind: "ai", id: "assistant" }, approved: true }), // a risky call was held for the person's yes (needsApproval) before it got here
   read: dataOf,
+  keep: before,
+  agent: workspaceAgent,
   allowed: (id) => !!library.get(id) && !isShut(id), // a locked app stays out until it's opened
 });
 
@@ -83,12 +89,15 @@ export function tools(): ToolSet {
     out[t.name.replace(/[^\w-]/g, "_").slice(0, 64)] = tool({
       description: t.description,
       inputSchema: jsonSchema(t.inputSchema),
-      needsApproval: dot > 0 && risky(t.name.slice(dot + 1)),
+      needsApproval: dot > 0 && (risky(t.name.slice(dot + 1)) || tapped(t.name)),
       execute: async (args): Promise<Changed | string> => {
+        const no = agentGate(t.name, "ai:assistant", false);
+        if (no) return dot > 0 ? { ok: false, text: no } : no;
         const undo = dot > 0 ? before(app) : undefined;
         const r = await mcp.call(t.name, args as Record<string, unknown>);
         const text = r.content.map((c) => c.text).join("");
-        return dot > 0 ? { ok: !r.isError, text, ...(!r.isError && { undo }) } : text; // nothing to undo when it didn't run
+        if (undo && !r.isError) audit({ who: "ai:assistant", cap: t.name, ok: true, undo });
+        return dot > 0 ? { ok: !r.isError, text, ...(!r.isError && { undo }) } : t.name === "read_app" || t.name === "list_apps" ? asData(text, t.name) : text; // nothing to undo when it didn't run
       },
     });
   }
@@ -98,13 +107,13 @@ export function tools(): ToolSet {
       description: `${def.name}: ${o.about ?? o.name ?? op}`,
       inputSchema: jsonSchema({ type: "object", properties: {}, ...(o.input as object) }),
       needsApproval: !o.ro,
-      execute: async (args) => JSON.stringify(await runAs("assistant", { key: def.id, def, own: false }, op, args as Record<string, unknown>)).slice(0, 20_000),
+      execute: async (args) => asData(JSON.stringify(await runAs("assistant", { key: def.id, def, own: false }, op, args as Record<string, unknown>)).slice(0, 20_000), def.name),
     });
   }
   out.search = tool({
     description: "Find items across all apps by words in them.",
     inputSchema: obj<{ q: string }>({ q: { type: "string" } }, ["q"]),
-    execute: async ({ q }) => searchIndex(buildIndex(), q, 20).map((i) => ({ app: i.appId, list: i.key, id: i.id, title: i.title, fields: i.fields })),
+    execute: async ({ q }) => asData(JSON.stringify(searchIndex(buildIndex(), q, 20).map((i) => ({ app: i.appId, list: i.key, id: i.id, title: i.title, fields: i.fields }))), "search"),
   });
   out.edit_list = tool({
     description: "Change one list in an app: add an item, update one by id (only the fields given), or remove one by id. read_app shows the lists and their fields.",
@@ -128,6 +137,24 @@ export function tools(): ToolSet {
     inputSchema: obj<{ app: string; list: string }>({ app: { type: "string" }, list: { type: "string" } }, ["app", "list"]),
     execute: async ({ app, list }) => { const rows = open(app) && dataOf(app)?.[list]; return !open(app) ? `No open app ${app}` : Array.isArray(rows) ? JSON.stringify(oddRows(rows as JsonObject[])) : `${app} has no list ${list}`; },
   });
+  out.show_screen = tool({
+    description: "Answer with a screen instead of text: a small form, a dashboard or a summary, as an A2UI screen file { name, description, messages } using the basic catalog. Buttons may only send events named after capabilities (e.g. notes.add); no links or functions.",
+    inputSchema: obj<{ screen: JsonObject }>({ screen: { type: "object" } }, ["screen"]),
+    execute: async ({ screen }) => { const r = genScreen(screen, ["*"]); return r.ok ? { ok: true, text: r.screen.name, screen: r.screen } : { ok: false, text: r.text }; },
+  });
+  out.make_app = tool({ // L42 (ADR 0077): one sentence -> short-form app -> checked -> installed -> opened, with its demo offered there
+    description: "Make a new app from a one-sentence description (tracker, ledger, log, list, planner…). It is built, checked, installed and opened. Use it when the person asks to make, build or create an app.",
+    inputSchema: obj<{ description: string }>({ description: { type: "string", description: "what the app is for, in the person's words" } }, ["description"]),
+    execute: async ({ description }): Promise<Changed> => {
+      const ai = brain({ big: true })?.ai; // a big job: the cloud AI when there is one
+      if (!ai) return { ok: false, text: "No AI to build with: add a key or a device model in Settings" };
+      try {
+        const d = await describeApp(ai, description), route = openDescribed(d, (p) => library.install(p));
+        (await import("expo-router")).router.push(route as never);
+        return { ok: true, text: `Made ${d.pkg.name} and opened it. Tap "Show me a demo" to see it work.` };
+      } catch (e) { return { ok: false, text: (e as Error).message }; }
+    },
+  });
   out.read_skill = tool({
     description: "Load a skill: the full operating guide for a layer (user, developer, contributor, maintainer). The index is in your instructions.",
     inputSchema: obj<{ layer: string }>({ layer: { type: "string", enum: LAYERS } }, ["layer"]),
@@ -143,7 +170,7 @@ export function tools(): ToolSet {
 }
 
 const instructions = () =>
-  `You are Utopia's assistant. The person keeps their life in small apps on this device, and you run them: answer from their data, change it, and do anything they could do by hand in Utopia (install, remove or clear apps, sync, backup, settings, open screens). Use the tools; read an app before changing it; if the same tool fails twice, stop and say plainly what you are missing (a value, a permission, a connection) or that you cannot do it; if no tool fits, call more_tools with words for what you need. Be brief. Today is ${new Date().toDateString()}.
+  `${DATA_RULE}\nYou are Utopia's assistant. The person keeps their life in small apps on this device, and you run them: answer from their data, change it, and do anything they could do by hand in Utopia (install, remove or clear apps, sync, backup, settings, open screens). Use the tools; read an app before changing it; if the same tool fails twice, stop and say plainly what you are missing (a value, a permission, a connection) or that you cannot do it; if no tool fits, call more_tools with words for what you need. Be brief. Today is ${new Date().toDateString()}.
 ${skillIndex()}
 ${hereText()}
 Apps: ${library.all().filter((a) => !isShut(a.utopia.id)).map((a) => `${a.utopia.id} (${a.name}: ${Object.keys(a.utopia.lists ?? {}).join(", ") || "no lists"})`).join("; ")}${replyIn()}`;
@@ -169,7 +196,7 @@ export function reversible(name: string): "undo" | "away" | "outside" {
 }
 
 /** Always offered: reading apps, finding items, changing a list, opening a screen, loading a skill, and asking for more tools. */
-export const CORE = ["list_apps", "read_app", "search", "edit_list", "open", "more_tools", "read_skill"];
+export const CORE = ["list_apps", "read_app", "search", "edit_list", "open", "make_app", "more_tools", "read_skill"];
 /** The tools one request gets: CORE plus the `max` its words find among all of them. */
 export const pick = (all: ToolSet, q: string, max = 12) =>
   [...new Set([...CORE.filter((n) => all[n]), ...rank(Object.keys(all).filter((n) => !CORE.includes(n)), q, (n) => `${n.replace(/_/g, " ")} ${all[n].description ?? ""}`, max)])];

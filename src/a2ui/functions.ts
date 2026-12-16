@@ -47,12 +47,23 @@ const native = (s: string, locale?: string) => {
   const zero = ZERO[/-nu-(\w+)/.exec(locale ?? "")?.[1] ?? ""];
   return zero ? s.replace(/\d/g, (d) => String.fromCodePoint(zero + Number(d))) : s;
 };
-/** Unicode date patterns ("EEE, MMM d", "yyyy-MM-dd HH:mm") via date-fns. An unset date shows nothing. */
+/** Year, month and day fields in the person's calendar (a `-u-ca-` locale such as islamic-umalqura); date-fns is Gregorian only. */
+const inCalendar = (pattern: string, date: Date, locale: string): string => {
+  const part = (type: "year" | "month" | "day", opt: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...opt, ...(type === "year" ? { era: undefined } : {}) }).formatToParts(date).find((p) => p.type === type)?.value ?? "";
+  const style: Record<string, Intl.DateTimeFormatOptions> = { y: { year: "numeric" }, yy: { year: "2-digit" }, M: { month: "numeric" }, MM: { month: "2-digit" }, MMM: { month: "short" }, MMMM: { month: "long" }, MMMMM: { month: "narrow" }, d: { day: "numeric" }, dd: { day: "2-digit" } };
+  return pattern.replace(/'[^']*'|y+|M+|d+/g, (t) => {
+    if (t[0] === "'") return t;
+    const o = style[t[0] === "y" && t.length > 2 ? "y" : t];
+    return o ? `'${part(t[0] === "y" ? "year" : t[0] === "M" ? "month" : "day", o).replace(/'/g, "''")}'` : t;
+  });
+};
+/** Unicode date patterns ("EEE, MMM d", "yyyy-MM-dd HH:mm") via date-fns, in the person's calendar when they chose one. An unset date shows nothing. */
 function formatDate(value: unknown, pattern: string, locale?: string): string {
   if (value == null || value === "") return "";
   const date = new Date(typeof value === "number" ? value : /^\d{4}-\d{2}-\d{2}$/.test(str(value)) ? `${str(value)}T00:00` : str(value));
   try {
-    return native(format(date, pattern, { locale: DATE_LOCALES[locale?.split("-")[0] ?? ""] }), locale);
+    const cal = /-ca-(?!gregory)/.test(locale ?? "");
+    return native(format(date, cal ? inCalendar(pattern, date, locale as string) : pattern, { locale: DATE_LOCALES[locale?.split("-")[0] ?? ""] }), locale);
   } catch (e) {
     throw new ExpressionError(`formatDate: ${(e as Error).message}`);
   }

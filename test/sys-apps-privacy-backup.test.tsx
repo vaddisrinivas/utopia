@@ -47,7 +47,7 @@ describe("system apps: privacy, backup", () => {
     await a.press("open", { id: "habits" });
     expect(router.push).toHaveBeenCalledWith("/app/habits/settings?section=permissions");
     expect(perms.isDenied("habits", "camera")).toBe(false);
-    expect(Object.keys(privacy.ops!).sort()).toEqual(["copyAudit", "copyEgress", "forgetAll", "relock"]);
+    expect(Object.keys(privacy.ops!).sort()).toEqual(["copyAudit", "copyEgress", "copyShares", "deleteMine", "exportMine", "forgetAll", "relock"]);
   });
 
   it("Privacy: no calls yet; Clear all call logs shows only with a log", () => {
@@ -55,6 +55,21 @@ describe("system apps: privacy, backup", () => {
     const p = open("privacy", privacy);
     expect(p.sys().privacy.list[0].detail).toEqual([]); // no calls, no use: one short line or none
     expect(p.sys().privacy.any).toEqual([]);
+  });
+
+  it("Privacy: delete everything removes the apps to the trash and Undo brings them back", async () => {
+    library.install(load("habits"));
+    said.length = 0;
+    await open("privacy", privacy).press("deleteMine");
+    expect(library.ids()).toEqual([]);
+    expect(library.trash().length).toBeGreaterThan(0); // 30 days in Removed apps, not gone
+    said.at(-1)![1]!();
+    expect(library.ids()).toContain("habits");
+  });
+
+  it("Privacy: the sharing audit lists shared apps", async () => {
+    const { sharesCsv } = await import("../src/shell/sys/privacy");
+    expect(sharesCsv().split("\n")[0]).toBe("app,role,people");
   });
 
   it("Backup: nothing picked shows no choices", () => {

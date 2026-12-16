@@ -1,0 +1,97 @@
+{
+ "family": "fun",
+ "id": "reelnote-watchlist",
+ "name": "Reel Watchlist",
+ "icon": "movie-open-outline",
+ "color": "#b83a4b",
+ "category": "Fun",
+ "desc": "Save films to watch with where and who with.",
+ "item": "film",
+ "items": "films",
+ "tip": "Mark watched when done.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Film",
+   "type": "text"
+  },
+  {
+   "key": "genre",
+   "label": "Genre",
+   "type": "choice",
+   "options": [
+    "Drama",
+    "Comedy",
+    "Thriller",
+    "Sci-Fi",
+    "Animation",
+    "Horror"
+   ]
+  },
+  {
+   "key": "where",
+   "label": "Where",
+   "type": "choice",
+   "options": [
+    "Cinema",
+    "Stream",
+    "Disc"
+   ]
+  },
+  {
+   "key": "seen",
+   "label": "Watched",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Arrival",
+   "genre": "Sci-Fi",
+   "where": "Stream",
+   "seen": false,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "title": "Paddington 2",
+   "genre": "Comedy",
+   "where": "Stream",
+   "seen": true,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "title": "Parasite",
+   "genre": "Thriller",
+   "where": "Disc",
+   "seen": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "files",
+  "sketch",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "reelnote-watchlist"
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Board Game Shelf tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Board Game Shelf: Board games you own and how they play."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a game: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/games",
+   "value": [
+    {
+     "id": "s1",
+     "game": "Wingspan",
+     "players": 5,
+     "weight": "Medium",
+     "played": true
+    },
+    {
+     "id": "s2",
+     "game": "Gloomhaven",
+     "players": 4,
+     "weight": "Heavy",
+     "played": false
+    },
+    {
+     "id": "s3",
+     "game": "Codenames",
+     "players": 8,
+     "weight": "Light",
+     "played": true
+    },
+    {
+     "id": "demo-new",
+     "game": "Wingspan",
+     "players": 5,
+     "weight": "Medium",
+     "played": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Game"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add player count."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

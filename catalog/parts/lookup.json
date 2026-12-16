@@ -1,0 +1,137 @@
+{
+ "id": "lookup",
+ "summary": "Look the name up on the web and fill the fields from what it finds.",
+ "needs": [
+  "lookup"
+ ],
+ "provides": [
+  "native:fetch",
+  "permission:web"
+ ],
+ "perms": [
+  "web"
+ ],
+ "hosts": [
+  "{{lookupHost}}"
+ ],
+ "ui": {
+  "found": {}
+ },
+ "form": {
+  "fields": [
+   "f_look"
+  ],
+  "components": [
+   {
+    "id": "f_look",
+    "component": "Button",
+    "child": "f_look_t",
+    "action": {
+     "event": {
+      "name": "look"
+     }
+    }
+   },
+   {
+    "id": "f_look_t",
+    "component": "Text",
+    "text": "Look up online"
+   }
+  ]
+ },
+ "actions": {
+  "look": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/draft/{{title}}"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Type a name first"
+     }
+    ],
+    "else": [
+     {
+      "native": "fetch",
+      "args": {
+       "url": {
+        "@call": "formatString",
+        "args": {
+         "value": "{{lookupUrl}}"
+        }
+       }
+      },
+      "into": "/ui/found"
+     },
+     {
+      "if": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "{{lookupName}}"
+          }
+         }
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/draft/{{title}}",
+        "to": {
+         "@path": "{{lookupName}}"
+        }
+       },
+       {
+        "if": {
+         "@call": "and",
+         "args": {
+          "values": [
+           "{{notesOk}}",
+           {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "{{lookupNote}}"
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        "then": [
+         {
+          "set": "/draft/{{notesTarget}}",
+          "to": {
+           "@path": "{{lookupNote}}"
+          }
+         }
+        ]
+       },
+       {
+        "toast": "Found it"
+       }
+      ],
+      "else": [
+       {
+        "toast": "Nothing found"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Modes",
+  "description": "Work, Sleep, Drive: apps, quiet, triggers",
+  "utopia": {
+    "id": "sys-modes",
+    "icon": "tune",
+    "capabilities": ["modes", "modes.open", "modes.run", "modes.save", "modes.trigger", "modes.remove"],
+    "data": {
+      "computed": {
+        "/needsIs": {
+          "@call": "if",
+          "args": {
+            "condition": {
+              "@call": "eq",
+              "args": {
+                "a": {"@path": "/form/when"},
+                "b": "charging"
+              }
+            },
+            "then": [],
+            "else": [
+              {}
+            ]
+          }
+        },
+        "/hintRow": {
+          "@call": "find",
+          "args": {
+            "list": {"@path": "/$sys/modes/triggers"},
+            "id": {"@path": "/form/when"}
+          }
+        }
+      }
+    },
+    "actions": {
+      "open": [
+        {"op": "native", "name": "sys.modes.open", "args": {"id": {"@path": "/$event/id"}}},
+        {"op": "add", "path": "/form/id", "value": {"@path": "/$event/id"}},
+        {"op": "add", "path": "/form/name", "value": {"@path": "/$event/name"}},
+        {"op": "add", "path": "/form/apps", "value": {"@path": "/$event/apps"}},
+        {"op": "add", "path": "/form/theme", "value": {"@path": "/$event/theme"}},
+        {"op": "add", "path": "/form/enter", "value": {"@path": "/$event/enter"}},
+        {"op": "add", "path": "/form/exit", "value": {"@path": "/$event/exit"}},
+        {"op": "add", "path": "/form/quiet", "value": {"@path": "/$event/quiet"}},
+        {"op": "add", "path": "/form/is", "value": ""},
+        {"op": "add", "path": "/form/when", "value": "time"}
+      ],
+      "new": [
+        {"op": "native", "name": "sys.modes.open", "args": {"id": "new"}},
+        {"op": "add", "path": "/form/id", "value": ""},
+        {"op": "add", "path": "/form/name", "value": ""},
+        {"op": "add", "path": "/form/apps", "value": ""},
+        {"op": "add", "path": "/form/theme", "value": "as is"},
+        {"op": "add", "path": "/form/enter", "value": ""},
+        {"op": "add", "path": "/form/exit", "value": ""},
+        {"op": "add", "path": "/form/quiet", "value": ""},
+        {"op": "add", "path": "/form/is", "value": ""},
+        {"op": "add", "path": "/form/when", "value": "time"}
+      ],
+      "run": [
+        {"op": "native", "name": "sys.modes.run", "args": {"cmd": {"@path": "/$event/cmd"}, "mode": {"@path": "/$event/id"}}}
+      ],
+      "quiet": [
+        {"op": "add", "path": "/form/quiet", "value": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/form/quiet"}, "b": "on"}}, "then": "", "else": "on"}}}
+      ],
+      "save": [
+        {"op": "native", "name": "sys.modes.save", "args": {"name": {"@path": "/form/name"}, "apps": {"@path": "/form/apps"}, "quiet": {"@path": "/form/quiet"}, "theme": {"@path": "/form/theme"}, "enter": {"@path": "/form/enter"}, "exit": {"@path": "/form/exit"}}}
+      ],
+      "turnOn": [
+        {"op": "native", "name": "sys.modes.trigger", "args": {"mode": {"@path": "/form/id"}, "when": {"@path": "/form/when"}, "is": {"@path": "/form/is"}}}
+      ],
+      "turnOff": [
+        {"op": "native", "name": "sys.modes.trigger", "args": {"mode": {"@path": "/form/id"}, "when": {"@path": "/form/when"}, "is": {"@path": "/form/is"}, "off": true}}
+      ],
+      "remove": [
+        {"op": "native", "name": "sys.modes.remove", "args": {"mode": {"@path": "/form/id"}}}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "form": {
+            "id": "",
+            "name": "",
+            "apps": "",
+            "theme": "as is",
+            "enter": "",
+            "exit": "",
+            "quiet": "",
+            "is": "",
+            "when": "time"
+          }
+        },
+        "components": [
+          {"id": "root", "component": "Section", "children": ["intro", "rows", "newEdit", "newBtn"]},
+          {"id": "intro", "component": "Text", "variant": "caption", "text": "A mode changes which apps home shows, holds back other apps' notifications, sets a theme and runs commands as it starts and ends. Switch one by hand, by voice (“Run Switch a mode on in Utopia”), or by a rule."},
+          {"id": "rows", "component": "Column", "children": {"componentId": "row", "path": "/$sys/modes/list"}},
+          {"id": "row", "component": "Column", "children": ["rowHead", "rowEdit"]},
+          {"id": "rowHead", "component": "Row", "align": "center", "children": ["rowBtn", "toggleBtn"]},
+          {"id": "rowBtn", "component": "Button", "weight": 1, "variant": {"@call": "if", "args": {"condition": {"@path": "on"}, "then": "primary", "else": "borderless"}}, "child": "rowText", "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}, "name": {"@path": "name"}, "apps": {"@path": "apps"}, "theme": {"@path": "theme"}, "enter": {"@path": "enter"}, "exit": {"@path": "exit"}, "quiet": {"@path": "quiet"}}}}},
+          {"id": "rowText", "component": "Column", "children": ["rowTitle", "rowSub"]},
+          {"id": "rowTitle", "component": "Text", "text": {"@path": "title"}},
+          {"id": "rowSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "toggleBtn", "component": "Button", "variant": {"@path": "toggleKind"}, "child": "toggleText", "action": {"event": {"name": "run", "context": {"id": {"@path": "id"}, "cmd": {"@path": "cmd"}}}}},
+          {"id": "toggleText", "component": "Text", "text": {"@path": "toggle"}},
+          {"id": "rowEdit", "component": "Column", "children": {"componentId": "editBody", "path": "edit"}},
+          {"id": "newEdit", "component": "Column", "children": {"componentId": "editBody", "path": "/$sys/modes/newEdit"}},
+          {"id": "newBtn", "component": "Column", "children": {"componentId": "newBtnBody", "path": "/$sys/modes/newBtn"}},
+          {"id": "newBtnBody", "component": "Button", "child": "newText", "action": {"event": {"name": "new"}}},
+          {"id": "newText", "component": "Text", "text": "New mode"},
+          {"id": "editBody", "component": "Column", "children": ["nameBox", "fApps", "quietRow", "themes", "fEnter", "fExit", "save", "oldBox"]},
+          {"id": "nameBox", "component": "Column", "children": {"componentId": "fName", "path": "isNew"}},
+          {"id": "fName", "component": "TextField", "value": {"@path": "/form/name"}, "placeholder": "Name", "@accessibility": {"label": "Mode name"}},
+          {"id": "fApps", "component": "TextField", "value": {"@path": "/form/apps"}, "placeholder": "Apps home shows, comma-separated (empty: all)", "@accessibility": {"label": "Apps home shows"}},
+          {"id": "quietRow", "component": "Row", "align": "center", "children": ["quietText", "quietBtn"]},
+          {"id": "quietText", "component": "Column", "weight": 1, "children": ["quietTitle", "quietSub"]},
+          {"id": "quietTitle", "component": "Text", "text": "Quiet"},
+          {"id": "quietSub", "component": "Text", "variant": "caption", "text": "Hold back notifications of apps not listed"},
+          {"id": "quietBtn", "component": "Button", "variant": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/form/quiet"}, "b": "on"}}, "then": "primary", "else": "default"}}, "child": "quietState", "action": {"event": {"name": "quiet"}}},
+          {"id": "quietState", "component": "Text", "text": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/form/quiet"}, "b": "on"}}, "then": "On", "else": "Off"}}},
+          {"id": "themes", "component": "ChoicePicker", "direction": "horizontal", "options": [{"label": "Theme as is", "value": "as is"}, {"label": "Light", "value": "light"}, {"label": "Dark", "value": "dark"}, {"label": "System", "value": "system"}], "value": {"@path": "/form/theme"}, "@accessibility": {"label": "Appearance"}},
+          {"id": "fEnter", "component": "TextField", "value": {"@path": "/form/enter"}, "placeholder": "On enter: set_accent green; sync_now", "@accessibility": {"label": "Commands on enter"}},
+          {"id": "fExit", "component": "TextField", "value": {"@path": "/form/exit"}, "placeholder": "On exit: commands", "@accessibility": {"label": "Commands on exit"}},
+          {"id": "save", "component": "Button", "variant": "primary", "child": "saveText", "action": {"event": {"name": "save"}}, "@checks": [{"condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/form/name"}}}}}, "message": "Name"}]},
+          {"id": "saveText", "component": "Text", "text": "Save"},
+          {"id": "oldBox", "component": "Column", "children": {"componentId": "oldBody", "path": "isOld"}},
+          {"id": "oldBody", "component": "Column", "children": ["autoTitle", "autoSub", "whens", "isBox", "ruleRow"]},
+          {"id": "autoTitle", "component": "Text", "text": "Switch it by itself"},
+          {"id": "autoSub", "component": "Text", "variant": "caption", "text": "A rule in Workflows"},
+          {"id": "whens", "component": "ChoicePicker", "options": {"@path": "/$sys/modes/triggers"}, "value": {"@path": "/form/when"}, "@accessibility": {"label": "Switch it by itself"}},
+          {"id": "isBox", "component": "Column", "children": {"componentId": "isField", "path": "/needsIs"}},
+          {"id": "isField", "component": "TextField", "value": {"@path": "/form/is"}, "placeholder": {"@path": "/hintRow/hint"}, "@accessibility": {"label": "Trigger value"}},
+          {"id": "ruleRow", "component": "Row", "children": ["onBtn", "offBtn", "delBtn"]},
+          {"id": "onBtn", "component": "Button", "child": "onText", "action": {"event": {"name": "turnOn"}}},
+          {"id": "onText", "component": "Text", "text": "Turn on then"},
+          {"id": "offBtn", "component": "Button", "child": "offText", "action": {"event": {"name": "turnOff"}}},
+          {"id": "offText", "component": "Text", "text": "Turn off then"},
+          {"id": "delBtn", "component": "Button", "variant": "danger", "child": "delText", "action": {"event": {"name": "remove"}}},
+          {"id": "delText", "component": "Text", "text": "Delete mode"}
+        ]
+      }
+    }
+  ]
+}

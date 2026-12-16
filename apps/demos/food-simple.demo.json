@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Food Simple tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Food Simple: calories left, saved meals."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Log"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Tap Log to add a saved meal."
+  }
+ ]
+}

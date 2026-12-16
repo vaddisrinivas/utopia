@@ -161,10 +161,10 @@ newer data kept: 2
 add_group button={} toast=["Type a language name"]
   headless ok "Type a language name" #67e19d7b69
 again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#7ccc59e00c
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#92b739f888
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #2edf3d9f64
+  headless ok "All done for now 🎉" #642d4e1b3e
 ahead button={} toast=["Studying ahead: every card counts"]
   /ui/ahead = true
   /view/cur = {"due":"2026-12-06","example":"Das Café ist sehr gemüt…#7605d04da8
@@ -178,11 +178,11 @@ dictate button={} native=[["dictate",null]]
   /draft/meaning = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#59b59b8a28
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#82b7d815cd
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #1abeb65e10
+  headless ok "All done for now 🎉" #13997f14f7
 edit button={"id":"s5"} →edit
   /draft/due = "2026-12-11"
   /draft/example = "Schönen Feierabend!"
@@ -195,29 +195,17 @@ edit button={"id":"s5"} →edit
   /ui/editing = "s5"
   headless ok "Done" #e12a2c567e
 good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#d08142a93c
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#8ee6597fbb
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #be68c34d97
+  headless ok "All done for now 🎉" #6da456936e
 new button={} →add
   headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 quiz button={} →quiz
-  /quiz/opts = [{"due":"2026-12-06","example":"Das Café ist sehr gemü…#f1c66a86c5
-  /quiz/q/due = "2026-12-11"
-  /quiz/q/example = "Schönen Feierabend!"
-  /quiz/q/id = "s5"
-  /quiz/q/lang = "German"
-  /quiz/q/level = 3
-  /quiz/q/meaning = "end of the work day"
-  /quiz/q/photo = ""
-  /quiz/q/seen = ""
-  /quiz/q/word = "Feierabend"
-  headless ok "Done" #a9e512a880
-quiz_next button={}
-  /quiz/opts = [{"due":"2026-12-08","example":"La boulangerie ouvre à…#74971c4035
+  /quiz/opts = [{"due":"2026-12-18","example":"Voy a la biblioteca a …#8ea94849f7
   /quiz/q/due = "2026-12-18"
   /quiz/q/example = "Voy a la biblioteca a estudiar."
   /quiz/q/id = "s1"
@@ -227,16 +215,28 @@ quiz_next button={}
   /quiz/q/photo = ""
   /quiz/q/seen = ""
   /quiz/q/word = "biblioteca"
-  headless ok "Done" #19badbce31
+  headless ok "Done" #adc157a05a
+quiz_next button={}
+  /quiz/opts = [{"due":"2027-01-05","example":"木漏れ日がきれいだ。","id":"s7",…#17d85623bc
+  /quiz/q/due = "2027-01-05"
+  /quiz/q/example = "木漏れ日がきれいだ。"
+  /quiz/q/id = "s7"
+  /quiz/q/lang = "Japanese"
+  /quiz/q/level = 5
+  /quiz/q/meaning = "sunlight through leaves"
+  /quiz/q/photo = ""
+  /quiz/q/seen = ""
+  /quiz/q/word = "木漏れ日 (komorebi)"
+  headless ok "Done" #f2410d0f26
 quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /quiz/picked = ∅
   /quiz/right = 1
   /quiz/total = 1
-  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#83c433981b
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#ce6bc36da8
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "✗ It's “”" #76ad7d6126
+  headless ok "✗ It's “”" #6a4538a63f
 remove button={} toast=["Word deleted"]
   headless ok "Word deleted" #67e19d7b69
 save button={} toast=["Write the word first"]
@@ -307,5 +307,5 @@ study button={} →study
 {"@call":"sort","args":{"by":"due","desc":…#1eb613dd9f → []
 {"@call":"sort","args":{"by":"label","desc…#e44cfac82a → [{"label":"0","value":2},{"label":"1","value":…#eb684baef6
 {"@call":"sort","args":{"by":"word","desc"…#25c76180e2 → [{"due":"2026-12-11","example":"Schönen Feiera…#b202a99fe2
-{"@call":"take","args":{"list":{"@call":"s…#3a72760c55 → [{"due":"2026-12-07","example":"Llegamos de ma…#6bd0987d9e
+{"@call":"take","args":{"list":{"@call":"s…#3a72760c55 → [{"due":"2026-12-06","example":"Das Café ist s…#377422480e
 {"@call":"today","args":{}} → "2026-03-14"

@@ -25,12 +25,14 @@ export const code = (p: Paired) => `watch:${p.mac}`;
 export const pairing = (p: Paired) => JSON.stringify({ v: 1, t: "mailbox", relay: p.relay.replace(/\/$/, ""), room: roomOf(code(p)), box: p.id, phone: p.phone, mac: p.mac });
 /** A letter for the watch: the glance, or a `done` line, sealed to its key. */
 export const toWatch = (p: Paired, json: string) => sealToKey(p.pub, json, `watch:${p.id}`);
-/** What the watch sent: its ask, if it is sealed to this phone's key and carries the ask key's MAC. */
-export function fromWatch(p: Paired, blob: string): WatchAsk | null {
+/** What the watch sent, if it is sealed to this phone's key and carries the ask key's MAC: the text of its message (an ask, or a `sync` letter, ADR 0074). */
+export function openFromWatch(p: Paired, blob: string): string | null {
   try {
     const { ask, mac: m } = openWithKey(p.secret, blob, "watch:ask") as { ask: string; mac: string };
-    return typeof ask === "string" && m === mac(p.mac, ask) ? decodeAsk(ask) : null;
+    return typeof ask === "string" && m === mac(p.mac, ask) ? ask : null;
   } catch { return null; }
 }
+/** What the watch asked, if it sent an ask. */
+export const fromWatch = (p: Paired, blob: string): WatchAsk | null => { const t = openFromWatch(p, blob); return t === null ? null : decodeAsk(t); };
 /** Phone side of a watch's pairing request: `{ v: 1, t: "pair", pub }`. */
 export const decodePair = (raw: string): string | null => { try { const m = JSON.parse(raw) as { v?: number; t?: string; pub?: unknown }; return m.v === 1 && m.t === "pair" && typeof m.pub === "string" ? m.pub : null; } catch { return null; } };

@@ -288,12 +288,12 @@ describe("reminders in the Mac app", () => {
     expect([...center.keys()]).toEqual([`utopia:old:${at(8)}`]);
   });
 
-  it("an older Mac app without notify: as before, a timer and an alert", async () => {
+  it("an older Mac app without notify: a timer, and no blocking alert (the inbox holds it)", async () => {
     ops = ["ping"];
     const { remind } = await start();
     await remind({ title: "Stretch", inSeconds: 60 }, "fit");
     await vi.advanceTimersByTimeAsync(60_000);
-    expect([alert.mock.calls, center.size]).toEqual([[["Stretch\n"]], 0]);
+    expect([alert.mock.calls, center.size]).toEqual([[], 0]);
   });
 });
 

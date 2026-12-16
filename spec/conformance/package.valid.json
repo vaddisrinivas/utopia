@@ -1,0 +1,1 @@
+{ "id": "notes.tools", "kind": "tool", "name": "Notes tools", "version": "1.0.0", "pluginApi": 1, "requires": { "core.text": "^1.0.0" }, "permissions": ["notify"], "entry": "main.js", "files": [{ "path": "main.js", "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "size": 10 }], "publisher": "utopia", "signature": "c2ln" }

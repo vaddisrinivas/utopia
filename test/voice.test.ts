@@ -6,7 +6,7 @@ const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<
 vi.mock("../packages/device/device", () => ({
   library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d) },
 }));
-vi.mock("../packages/runner/headless", () => ({ allowed: (p: { utopia: { id: string } }) => p.utopia.id !== "vault", told: () => undefined, runHeadless: async (...a: unknown[]) => (mem.ran.push(a), { ok: true, text: "Done" }) }));
+vi.mock("../packages/runner/headless", () => ({ allowed: (p: { utopia: { id: string } }) => p.utopia.id !== "vault", told: () => undefined, runHeadless: async (...a: unknown[]) => (mem.ran.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
 vi.mock("../packages/device/lock", () => ({ lockedApp: () => mem.lock }));
 vi.mock("../packages/device/applock", () => ({ isShut: (id: string) => mem.shut.has(id) }));
 const { voice, voiceIndex, findApp, findAction, listOf } = await import("../packages/device/voice");

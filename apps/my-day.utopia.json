@@ -6516,9 +6516,40 @@
        "@path": "/view/s/ring"
       },
       "label": {
-       "@call": "formatString",
+       "@call": "if",
        "args": {
-        "value": "${/view/s/doneToday} of ${/view/s/ring} done"
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@path": "/view/s/doneToday"
+            },
+            "b": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@path": "/view/s/today"
+              },
+              "b": {
+               "@path": "/view/s/overdue"
+              }
+             }
+            }
+           }
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/view/s/doneToday} of ${/view/s/ring} done"
+         }
+        },
+        "else": "Nothing due"
        }
       },
       "@accessibility": {

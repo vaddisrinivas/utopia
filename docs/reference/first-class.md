@@ -15,17 +15,17 @@ Check: `npx tsx scripts/first-class.mts --check`. `test/first-class.test.ts` fai
 
 | Platform | native | web | fallback | missing | n/a |
 | --- | --- | --- | --- | --- | --- |
-| android | 200 | 0 | 0 | 3 | 3 |
-| ios | 197 | 0 | 0 | 2 | 7 |
-| ipados | 191 | 0 | 0 | 2 | 13 |
-| web | 0 | 191 | 0 | 5 | 10 |
-| mac | 58 | 126 | 0 | 4 | 18 |
-| windows | 23 | 157 | 0 | 6 | 20 |
-| linux | 24 | 156 | 0 | 4 | 22 |
-| tv | 83 | 2 | 72 | 0 | 49 |
-| watch | 18 | 1 | 1 | 83 | 103 |
-| car | 2 | 0 | 5 | 151 | 48 |
-| headset | 35 | 128 | 0 | 2 | 41 |
+| android | 211 | 0 | 0 | 3 | 3 |
+| ios | 208 | 0 | 0 | 2 | 7 |
+| ipados | 202 | 0 | 0 | 2 | 13 |
+| web | 0 | 202 | 0 | 5 | 10 |
+| mac | 58 | 137 | 0 | 4 | 18 |
+| windows | 23 | 168 | 0 | 6 | 20 |
+| linux | 24 | 167 | 0 | 4 | 22 |
+| tv | 81 | 2 | 84 | 1 | 49 |
+| watch | 18 | 1 | 1 | 94 | 103 |
+| car | 2 | 0 | 5 | 162 | 48 |
+| headset | 35 | 139 | 0 | 2 | 41 |
 
 ## Gaps by bridge (fewest bridges that fill the most cells, least code first on a tie)
 
@@ -35,7 +35,7 @@ A gap is a cell below native where the platform has a native API for the feature
 | --- | --- | --- | --- | --- |
 | 1 | Tauri 2 desktop shell for Windows and Linux (the Mac web view could follow) | 58 | 4 | tauri (Apache-2.0/MIT); plugins notification, dialog, fs, clipboard-manager, global-shortcut, deep-link, autostart, os (Apache-2.0/MIT); btleplug / tauri-plugin-blec (MIT/Apache-2.0); tauri-plugin-serialplugin (MIT); tts (MIT); windows-rs (MIT/Apache-2.0) for Hello, geolocation, share |
 | 2 | Companion watch apps: SwiftUI (watchOS) and Compose (Wear OS) | 28 | 3 | @bacons/apple-targets (MIT); androidx.wear.compose, androidx.health:health-services-client (Apache-2.0) |
-| 3 | react-native-tvos for a native Apple TV build | 17 | 4 | react-native-tvos, @react-native-tvos/config-tv (MIT) |
+| 3 | react-native-tvos for a native Apple TV build | 18 | 4 | react-native-tvos, @react-native-tvos/config-tv (MIT) |
 | 4 | Thin own Expo modules over system SDKs (modules/utopia-*) | 5 | 3 | expo-modules-core (MIT); system SDKs |
 | 5 | expo-widgets (installed): widget families, Live Activities, lock-screen and watch widgets | 3 | 2 | expo-widgets, @expo/ui (MIT) |
 | 6 | @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications) | 2 | 3 | @bacons/apple-targets (MIT) |
@@ -50,7 +50,7 @@ extends targets/watch and plugins/wear beyond the controller. Fills: `op speak` 
 
 ### 3. react-native-tvos for a native Apple TV build
 
-swaps the react-native package for tvOS targets in a TV build copy (scripts/tv.mts, ADR 0055). Fills: `Slider` (tvos); `DateTimeInput` (tvos); `Embed` (tvos); `Game` (tvos); `Rive` (tvos); `op share` (tvos); `op clipboard` (tvos); `op speak` (tvos); `op notify` (tvos); `op dictate` (tvos); `op addEvent` (tvos); `op shareFile` (tvos); `op paste` (tvos); `op brightness` (tvos); `op badge` (tvos); `capability share` (tvos); `capability voice` (tvos).
+swaps the react-native package for tvOS targets in a TV build copy (scripts/tv.mts, ADR 0055). Fills: `Slider` (tvos); `DateTimeInput` (tvos); `Embed` (tvos); `Game` (tvos); `Rive` (tvos); `op share` (tvos); `op clipboard` (tvos); `op speak` (tvos); `op notify` (tvos); `op dictate` (tvos); `op addEvent` (tvos); `op shareFile` (tvos); `op paste` (tvos); `op brightness` (tvos); `op badge` (tvos); `capability share` (tvos); `capability voice` (tvos); `surface tv-focus` (tvos).
 
 ### 4. Thin own Expo modules over system SDKs (modules/utopia-*)
 
@@ -92,8 +92,7 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | `Board` | shell | N | N | N | W | W | W | W | N | · | **M** | W |
 | `Page` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `Section` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
-| `Widget` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
-| `BlockPage` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `GridLayout` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `AppPreview` | shell | N | N | N | W | W | W | W | N | · | **M** | W |
 | `Glyph` | shell | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `Plot` | shell | N | N | N | W | W | W | W | N | · | **M** | W |
@@ -213,12 +212,14 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | Row | Feature | android | ios | ipados | web | mac | windows | linux | tv | watch | car | headset |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `accessibility` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `agents` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `ai` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `appearance` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `appframe` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `apps` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `appsettings` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `backup` | files | N | N | N | W | N | W | W | · | · | · | N |
+| `banner` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `car` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `chat` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `conflict` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
@@ -244,6 +245,7 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | `import` | files | N | N | N | W | N | W | W | · | · | · | N |
 | `inbox` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `intro` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `keepnote` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `language` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `library` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `live` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
@@ -251,15 +253,19 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | `live.room` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `lock` | biometrics | N | N | N | W | N | W | W | · | · | · | · |
 | `locked` | biometrics | N | N | N | W | N | W | W | · | · | · | · |
+| `modes` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `nav` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `navbar` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
+| `notion` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `oauth` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `open` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `os` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `page` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `people` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `pinnedGames` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `privacy` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `publish` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `quick` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `removed` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `run` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `scan` | camera | N | N | N | W | N | W | W | · | · | · | · |
@@ -275,6 +281,11 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | `t` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `voice` | speech-out | N | N | N | W | N | N | N | W | W | **M** | N |
 | `ways` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `whatsnew` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
+| `widgetnew` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
+| `workspace` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
+| `workspaces` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
+| `you` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 
 ## OS surfaces
 
@@ -288,7 +299,7 @@ targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 | `share-target` | share-target | N | N | N | W | · | **M** | · | · | · | · | · |
 | `deep-links` | deep-links | N | N | N | W | N | N | N | · | · | · | · |
 | `desktop-keys` | desktop-keys | **M** | **M** | **M** | W | N | N | N | · | · | · | · |
-| `tv-focus` | tv-focus | · | · | · | · | · | · | · | N | · | · | · |
+| `tv-focus` | tv-focus | · | · | · | · | · | · | · | **M** | · | · | · |
 | `car-templates` | car-templates | · | · | · | · | · | · | · | · | · | N | · |
 | `watch-link` | watch-link | N | N | N | · | · | · | · | · | N | · | · |
 | `nearby` | nearby | N | N | N | · | N | **M** | **M** | · | · | · | · |

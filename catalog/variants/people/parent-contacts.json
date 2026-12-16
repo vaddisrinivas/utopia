@@ -1,0 +1,87 @@
+{
+ "family": "people",
+ "id": "parent-contacts",
+ "name": "Parent Contacts",
+ "icon": "phone-outline",
+ "color": "#6c8ebf",
+ "category": "Family",
+ "desc": "Log calls and emails with parents.",
+ "item": "contact",
+ "items": "contacts",
+ "tip": "Note follow ups needed.",
+ "fields": [
+  {
+   "key": "parent",
+   "label": "Parent",
+   "type": "text"
+  },
+  {
+   "key": "student",
+   "label": "Student",
+   "type": "text"
+  },
+  {
+   "key": "topic",
+   "label": "Topic",
+   "type": "choice",
+   "options": [
+    "Praise",
+    "Behavior",
+    "Grades",
+    "Attendance",
+    "Other"
+   ]
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "parent": "Mrs. Cole",
+   "student": "Liam",
+   "topic": "Praise",
+   "date": "2026-11-18",
+   "notes": "Great helper",
+   "until": "2026-11-20"
+  },
+  {
+   "parent": "Mr. Diaz",
+   "student": "Sofia",
+   "topic": "Grades",
+   "date": "2026-11-20",
+   "notes": "Offer tutoring",
+   "until": "2026-11-23"
+  },
+  {
+   "parent": "Ms. Wu",
+   "student": "Max",
+   "topic": "Attendance",
+   "date": "2026-12-01",
+   "notes": "Late 3 times",
+   "until": "2026-12-05"
+  }
+ ],
+ "with": [
+  "person",
+  "photo",
+  "files",
+  "place",
+  "carousel"
+ ],
+ "replaces": [
+  "parent-contacts"
+ ]
+}

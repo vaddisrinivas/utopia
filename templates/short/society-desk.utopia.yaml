@@ -1,0 +1,78 @@
+# Society desk (ADR 0077): notices, complaints with status, visitor log and amenity booking.
+name: Society desk
+icon: megaphone
+color: "#00838f"
+tip: Post a notice and share it on WhatsApp. Log complaints and move them Open, In progress, Resolved.
+stats:
+  - { label: Open complaints, count: complaints, where: { status: Open } }
+  - { label: Visitors inside, count: visitors, where: { left: false } }
+lists:
+  notices:
+    title: title
+    noun: Notice
+    fields:
+      title: text
+      body: longtext
+      date: date
+      kind: [General, Maintenance, Event, Urgent]
+    views: [list, table, calendar]
+    links:
+      share: { label: Share on WhatsApp, wa: "", text: "{title}: {body}" }
+    seed:
+      - { title: Water tank cleaning, body: "Water supply stops 10 am to 2 pm on Sunday.", date: "2026-12-20", kind: Maintenance }
+      - { title: Annual day, body: "Clubhouse, 7 pm. All families welcome.", date: "2026-12-28", kind: Event }
+  complaints:
+    title: title
+    noun: Complaint
+    fields:
+      title: text
+      flat: text
+      phone: phone
+      status: [Open, In progress, Resolved]
+      priority: [Low, Medium, High]
+      raised: date
+    views: [board, table, chart]
+    links:
+      update: { label: Update on WhatsApp, wa: "{phone}", text: "Flat {flat}: your complaint '{title}' is now {status}." }
+    seed:
+      - { title: Lift 2 not working, flat: B-204, phone: "9860000053", status: In progress, priority: High, raised: "2026-12-13" }
+      - { title: Streetlight at gate, flat: A-101, phone: "9860000051", status: Open, priority: Medium, raised: "2026-12-14" }
+  visitors:
+    title: name
+    noun: Visitor
+    fields:
+      name: text
+      flat: text
+      phone: phone
+      purpose: [Guest, Delivery, Service, Cab]
+      date: date
+      left: check
+    views: [table, list, chart]
+    seed:
+      - { name: Courier, flat: A-102, phone: "9870000061", purpose: Delivery, date: "2026-12-15", left: false }
+  bookings:
+    title: amenity
+    noun: Booking
+    fields:
+      amenity: [Clubhouse, Terrace hall, Gym, Guest room]
+      flat: text
+      date: date
+      slot: [Morning, Evening, Night]
+      fee: money
+      approved: check
+    views: [calendar, table, board]
+    seed:
+      - { amenity: Clubhouse, flat: A-101, date: "2026-12-28", slot: Evening, fee: 2500, approved: true }
+actions:
+  resolve:
+    label: Mark resolved
+    list: complaints
+    set: { status: Resolved }
+  exit:
+    label: Mark left
+    list: visitors
+    set: { left: true }
+  approve:
+    label: Approve
+    list: bookings
+    set: { approved: true }

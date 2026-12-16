@@ -7,7 +7,7 @@ import { library, STOLEN } from "../../../packages/device/device";
 import { schedules } from "../../../packages/runtime/package";
 import { Platform } from "react-native";
 import { ops, provide, system } from "../capabilities";
-import { asked, publisher } from "../Consent";
+import { asked, publisher, summary } from "../Consent";
 import { localize, nm, w } from "../strings/localize";
 import { tell } from "../undo";
 import { tile } from "./kit";
@@ -23,6 +23,7 @@ provide("consent", "What an app asks for before it opens (everything it declares
     id, ...tile(pkg), name: nm(pkg), description: pkg.description ? w(pkg.description) : "",
     about: lines([a?.purpose && w("Why: {text}", { text: a.purpose }), a?.doneWhen && w("Done when: {text}", { text: a.doneWhen }), a?.nonGoals?.length && w("Not for: {text}", { text: a.nonGoals.join("; ") }), a?.assumptions?.length && w("It assumes: {text}", { text: a.assumptions.join("; ") })]),
     head: more ? w("This update would also like:") : w("This app would like:"),
+    sum: lines(summary(pkg, more)), details: w("Details"),
     asks: lines(asked(pkg, more).map((l) => `• ${l}`)),
     extras: lines([!more && pkg.utopia.shares?.length && w("It lets other apps you approve read: {keys}.", { keys: pkg.utopia.shares!.join(", ") }), ...sch.map((s) => `• ${scheduleText(s)}`), sch.length && whileOpen(), library.stolen(id) && STOLEN]),
     by: by.text, byIcon: by.ok ? "verified-user" : "gpp-maybe", allow: more ? w("Allow the new things & open") : w("Allow & open"),

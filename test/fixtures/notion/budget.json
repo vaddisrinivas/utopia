@@ -1,0 +1,1252 @@
+{
+ "databases": [
+  {
+   "database": {
+    "object": "database",
+    "id": "4375dd53-5a93-8121-90b3-fd02684f818a",
+    "cover": null,
+    "icon": {
+     "type": "emoji",
+     "emoji": "🏦"
+    },
+    "created_time": "2026-12-15T12:37:00.000Z",
+    "created_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_time": "2026-12-15T12:37:00.000Z",
+    "title": [
+     {
+      "type": "text",
+      "text": {
+       "content": "Accounts",
+       "link": null
+      },
+      "annotations": {
+       "bold": false,
+       "italic": false,
+       "strikethrough": false,
+       "underline": false,
+       "code": false,
+       "color": "default"
+      },
+      "plain_text": "Accounts",
+      "href": null
+     }
+    ],
+    "description": [],
+    "is_inline": false,
+    "database_type": null,
+    "properties": {
+     "Transactions": {
+      "id": "%3B%3Aeq",
+      "name": "Transactions",
+      "description": null,
+      "type": "relation",
+      "relation": {
+       "database_id": "4375dd53-5a93-81ac-9409-c846368a2481",
+       "data_source_id": "4375dd53-5a93-8149-a35e-000baf22e151",
+       "limit": null,
+       "type": "single_property",
+       "single_property": {}
+      }
+     },
+     "State": {
+      "id": "%40%7Drs",
+      "name": "State",
+      "description": null,
+      "type": "select",
+      "select": {
+       "options": [
+        {
+         "id": "c3296344-6195-4813-ac0f-c552a78ae8ff",
+         "name": "Not started",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "2fcdac6e-8799-40f7-9ff5-4ac092578bce",
+         "name": "In progress",
+         "color": "blue",
+         "description": null
+        },
+        {
+         "id": "cff7002d-4d6c-4c08-bbbd-60a0228f4b55",
+         "name": "Done",
+         "color": "green",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Balance": {
+      "id": "C%3D%3C%3E",
+      "name": "Balance",
+      "description": null,
+      "type": "formula",
+      "formula": {
+       "expression": "prop(\"Opening\") + prop(\"Spent\")"
+      }
+     },
+     "Bank": {
+      "id": "DYnB",
+      "name": "Bank",
+      "description": null,
+      "type": "rich_text",
+      "rich_text": {}
+     },
+     "Last edited": {
+      "id": "NqaA",
+      "name": "Last edited",
+      "description": null,
+      "type": "last_edited_time",
+      "last_edited_time": {}
+     },
+     "Attachment": {
+      "id": "TxvZ",
+      "name": "Attachment",
+      "description": null,
+      "type": "files",
+      "files": {}
+     },
+     "Owner": {
+      "id": "Vnz%5D",
+      "name": "Owner",
+      "description": null,
+      "type": "people",
+      "people": {}
+     },
+     "Type": {
+      "id": "X%3EYi",
+      "name": "Type",
+      "description": null,
+      "type": "select",
+      "select": {
+       "options": [
+        {
+         "id": "5ce1ca62-ac4a-49e2-a61c-b254ec208a2f",
+         "name": "Checking",
+         "color": "blue",
+         "description": null
+        },
+        {
+         "id": "33af0832-e728-41ca-8f4c-77ac9800f569",
+         "name": "Savings",
+         "color": "green",
+         "description": null
+        },
+        {
+         "id": "9f2b9818-d5c9-4200-ba82-6e37f3c93262",
+         "name": "Credit",
+         "color": "red",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Created": {
+      "id": "%5DakV",
+      "name": "Created",
+      "description": null,
+      "type": "created_time",
+      "created_time": {}
+     },
+     "Opening": {
+      "id": "_D_%40",
+      "name": "Opening",
+      "description": null,
+      "type": "number",
+      "number": {
+       "format": "dollar"
+      }
+     },
+     "Spent": {
+      "id": "cd%40N",
+      "name": "Spent",
+      "description": null,
+      "type": "rollup",
+      "rollup": {
+       "rollup_property_name": "Amount",
+       "relation_property_name": "Transactions",
+       "rollup_property_id": "RPSo",
+       "relation_property_id": ";:eq",
+       "function": "sum"
+      }
+     },
+     "Count": {
+      "id": "tf~b",
+      "name": "Count",
+      "description": null,
+      "type": "rollup",
+      "rollup": {
+       "rollup_property_name": "Amount",
+       "relation_property_name": "Transactions",
+       "rollup_property_id": "RPSo",
+       "relation_property_id": ";:eq",
+       "function": "count"
+      }
+     },
+     "Portal": {
+      "id": "wgaz",
+      "name": "Portal",
+      "description": null,
+      "type": "url",
+      "url": {}
+     },
+     "Account": {
+      "id": "title",
+      "name": "Account",
+      "description": null,
+      "type": "title",
+      "title": {}
+     }
+    },
+    "parent": {
+     "type": "page_id",
+     "page_id": "4375dd53-5a93-81c3-9e4d-f467840499e8"
+    },
+    "url": "https://app.notion.com/p/4375dd535a93812190b3fd02684f818a",
+    "public_url": null,
+    "in_trash": false,
+    "archived": false,
+    "request_id": "55951a51-7713-404e-98c5-5686da8dad52"
+   },
+   "rows": [
+    {
+     "object": "page",
+     "id": "4375dd53-5a93-8149-a52a-c40d2c2fb4b6",
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "cover": null,
+     "icon": {
+      "type": "emoji",
+      "emoji": "💳"
+     },
+     "parent": {
+      "type": "database_id",
+      "database_id": "4375dd53-5a93-8121-90b3-fd02684f818a"
+     },
+     "in_trash": false,
+     "is_archived": false,
+     "is_locked": false,
+     "properties": {
+      "Transactions": {
+       "id": "%3B%3Aeq",
+       "type": "relation",
+       "relation": [
+        {
+         "id": "4375dd53-5a93-817d-a1dc-c6e102870fac"
+        },
+        {
+         "id": "4375dd53-5a93-81a2-8f69-c2b85ad06af0"
+        },
+        {
+         "id": "4375dd53-5a93-8172-8654-d032efb5ef38"
+        }
+       ],
+       "has_more": false
+      },
+      "State": {
+       "id": "%40%7Drs",
+       "type": "select",
+       "select": {
+        "id": "2fcdac6e-8799-40f7-9ff5-4ac092578bce",
+        "name": "In progress",
+        "color": "blue"
+       }
+      },
+      "Balance": {
+       "id": "C%3D%3C%3E",
+       "type": "formula",
+       "formula": {
+        "type": "number",
+        "number": 4213.6
+       }
+      },
+      "Bank": {
+       "id": "DYnB",
+       "type": "rich_text",
+       "rich_text": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Example Bank",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Example Bank",
+         "href": null
+        }
+       ]
+      },
+      "Last edited": {
+       "id": "NqaA",
+       "type": "last_edited_time",
+       "last_edited_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Attachment": {
+       "id": "TxvZ",
+       "type": "files",
+       "files": []
+      },
+      "Owner": {
+       "id": "Vnz%5D",
+       "type": "people",
+       "people": []
+      },
+      "Type": {
+       "id": "X%3EYi",
+       "type": "select",
+       "select": {
+        "id": "5ce1ca62-ac4a-49e2-a61c-b254ec208a2f",
+        "name": "Checking",
+        "color": "blue"
+       }
+      },
+      "Created": {
+       "id": "%5DakV",
+       "type": "created_time",
+       "created_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Opening": {
+       "id": "_D_%40",
+       "type": "number",
+       "number": 2500
+      },
+      "Spent": {
+       "id": "cd%40N",
+       "type": "rollup",
+       "rollup": {
+        "type": "number",
+        "number": 1713.6,
+        "function": "sum"
+       }
+      },
+      "Count": {
+       "id": "tf~b",
+       "type": "rollup",
+       "rollup": {
+        "type": "number",
+        "number": 3,
+        "function": "count"
+       }
+      },
+      "Portal": {
+       "id": "wgaz",
+       "type": "url",
+       "url": "https://example.com/bank"
+      },
+      "Account": {
+       "id": "title",
+       "type": "title",
+       "title": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Everyday checking",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Everyday checking",
+         "href": null
+        }
+       ]
+      }
+     },
+     "url": "https://app.notion.com/p/Everyday-checking-4375dd535a938149a52ac40d2c2fb4b6",
+     "public_url": null,
+     "archived": false,
+     "children": [
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81b1-a048-e0873e3db12a",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-8149-a52a-c40d2c2fb4b6"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "heading_2",
+       "heading_2": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Notes",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Notes",
+          "href": null
+         }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81a4-a3bf-e0abaffdfb4f",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-8149-a52a-c40d2c2fb4b6"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "paragraph",
+       "paragraph": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Paycheck lands on the 1st and 15th.",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Paycheck lands on the 1st and 15th.",
+          "href": null
+         }
+        ],
+        "icon": null,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8125-b85d-dcc869e6b3af",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-8149-a52a-c40d2c2fb4b6"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "callout",
+       "callout": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Keep a $1,000 buffer.",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Keep a $1,000 buffer.",
+          "href": null
+         }
+        ],
+        "icon": {
+         "type": "emoji",
+         "emoji": "💰"
+        },
+        "color": "yellow_background"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8150-9a15-dbc18452b9ff",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-8149-a52a-c40d2c2fb4b6"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "equation",
+       "equation": {
+        "expression": "balance = opening + \\sum amounts"
+       },
+       "archived": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "database": {
+    "object": "database",
+    "id": "4375dd53-5a93-81ac-9409-c846368a2481",
+    "cover": null,
+    "icon": {
+     "type": "emoji",
+     "emoji": "🧾"
+    },
+    "created_time": "2026-12-15T12:37:00.000Z",
+    "created_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_time": "2026-12-15T12:37:00.000Z",
+    "title": [
+     {
+      "type": "text",
+      "text": {
+       "content": "Transactions",
+       "link": null
+      },
+      "annotations": {
+       "bold": false,
+       "italic": false,
+       "strikethrough": false,
+       "underline": false,
+       "code": false,
+       "color": "default"
+      },
+      "plain_text": "Transactions",
+      "href": null
+     }
+    ],
+    "description": [],
+    "is_inline": false,
+    "database_type": null,
+    "properties": {
+     "Labels": {
+      "id": "%3FejH",
+      "name": "Labels",
+      "description": null,
+      "type": "multi_select",
+      "multi_select": {
+       "options": [
+        {
+         "id": "039d47d9-19f7-4111-9f07-719e91375596",
+         "name": "recurring",
+         "color": "blue",
+         "description": null
+        },
+        {
+         "id": "ac9385ee-7fc6-47f6-ad70-1f10d7d3620e",
+         "name": "tax",
+         "color": "red",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Cleared": {
+      "id": "%40VxR",
+      "name": "Cleared",
+      "description": null,
+      "type": "checkbox",
+      "checkbox": {}
+     },
+     "Account": {
+      "id": "GzRT",
+      "name": "Account",
+      "description": null,
+      "type": "relation",
+      "relation": {
+       "database_id": "4375dd53-5a93-8121-90b3-fd02684f818a",
+       "data_source_id": "4375dd53-5a93-8111-8f2f-000bae216a3b",
+       "limit": null,
+       "type": "single_property",
+       "single_property": {}
+      }
+     },
+     "Receipt": {
+      "id": "KYO%7D",
+      "name": "Receipt",
+      "description": null,
+      "type": "url",
+      "url": {}
+     },
+     "Memo": {
+      "id": "PqqV",
+      "name": "Memo",
+      "description": null,
+      "type": "rich_text",
+      "rich_text": {}
+     },
+     "Amount": {
+      "id": "RPSo",
+      "name": "Amount",
+      "description": null,
+      "type": "number",
+      "number": {
+       "format": "dollar"
+      }
+     },
+     "Category": {
+      "id": "UgFV",
+      "name": "Category",
+      "description": null,
+      "type": "select",
+      "select": {
+       "options": [
+        {
+         "id": "8be02e24-4937-4b9c-b206-97ab8ea93f1a",
+         "name": "Food",
+         "color": "orange",
+         "description": null
+        },
+        {
+         "id": "e1685722-d383-4596-af03-6cd5daa1120c",
+         "name": "Rent",
+         "color": "purple",
+         "description": null
+        },
+        {
+         "id": "dbd7f7ab-39fe-48af-bef5-c28839bd1c23",
+         "name": "Pay",
+         "color": "green",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Attachment": {
+      "id": "%5E%3EIX",
+      "name": "Attachment",
+      "description": null,
+      "type": "files",
+      "files": {}
+     },
+     "Date": {
+      "id": "d%7CHk",
+      "name": "Date",
+      "description": null,
+      "type": "date",
+      "date": {}
+     },
+     "Receipt to": {
+      "id": "l~tf",
+      "name": "Receipt to",
+      "description": null,
+      "type": "email",
+      "email": {}
+     },
+     "Created": {
+      "id": "p%3C%3B%3A",
+      "name": "Created",
+      "description": null,
+      "type": "created_time",
+      "created_time": {}
+     },
+     "Merchant phone": {
+      "id": "yh%3AE",
+      "name": "Merchant phone",
+      "description": null,
+      "type": "phone_number",
+      "phone_number": {}
+     },
+     "Last edited": {
+      "id": "z%3FPc",
+      "name": "Last edited",
+      "description": null,
+      "type": "last_edited_time",
+      "last_edited_time": {}
+     },
+     "Owner": {
+      "id": "%7BDy%7B",
+      "name": "Owner",
+      "description": null,
+      "type": "people",
+      "people": {}
+     },
+     "Payee": {
+      "id": "title",
+      "name": "Payee",
+      "description": null,
+      "type": "title",
+      "title": {}
+     }
+    },
+    "parent": {
+     "type": "page_id",
+     "page_id": "4375dd53-5a93-81c3-9e4d-f467840499e8"
+    },
+    "url": "https://app.notion.com/p/4375dd535a9381ac9409c846368a2481",
+    "public_url": null,
+    "in_trash": false,
+    "archived": false,
+    "request_id": "de4a1180-dda1-43ac-bc4d-ee104cbef5dd"
+   },
+   "rows": [
+    {
+     "object": "page",
+     "id": "4375dd53-5a93-8172-8654-d032efb5ef38",
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "cover": null,
+     "icon": null,
+     "parent": {
+      "type": "database_id",
+      "database_id": "4375dd53-5a93-81ac-9409-c846368a2481"
+     },
+     "in_trash": false,
+     "is_archived": false,
+     "is_locked": false,
+     "properties": {
+      "Labels": {
+       "id": "%3FejH",
+       "type": "multi_select",
+       "multi_select": [
+        {
+         "id": "039d47d9-19f7-4111-9f07-719e91375596",
+         "name": "recurring",
+         "color": "blue"
+        },
+        {
+         "id": "ac9385ee-7fc6-47f6-ad70-1f10d7d3620e",
+         "name": "tax",
+         "color": "red"
+        }
+       ]
+      },
+      "Cleared": {
+       "id": "%40VxR",
+       "type": "checkbox",
+       "checkbox": false
+      },
+      "Account": {
+       "id": "GzRT",
+       "type": "relation",
+       "relation": [
+        {
+         "id": "4375dd53-5a93-8149-a52a-c40d2c2fb4b6"
+        }
+       ],
+       "has_more": false
+      },
+      "Receipt": {
+       "id": "KYO%7D",
+       "type": "url",
+       "url": null
+      },
+      "Memo": {
+       "id": "PqqV",
+       "type": "rich_text",
+       "rich_text": []
+      },
+      "Amount": {
+       "id": "RPSo",
+       "type": "number",
+       "number": 3200
+      },
+      "Category": {
+       "id": "UgFV",
+       "type": "select",
+       "select": {
+        "id": "dbd7f7ab-39fe-48af-bef5-c28839bd1c23",
+        "name": "Pay",
+        "color": "green"
+       }
+      },
+      "Attachment": {
+       "id": "%5E%3EIX",
+       "type": "files",
+       "files": []
+      },
+      "Date": {
+       "id": "d%7CHk",
+       "type": "date",
+       "date": {
+        "start": "2026-12-15",
+        "end": null,
+        "time_zone": null
+       }
+      },
+      "Receipt to": {
+       "id": "l~tf",
+       "type": "email",
+       "email": null
+      },
+      "Created": {
+       "id": "p%3C%3B%3A",
+       "type": "created_time",
+       "created_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Merchant phone": {
+       "id": "yh%3AE",
+       "type": "phone_number",
+       "phone_number": null
+      },
+      "Last edited": {
+       "id": "z%3FPc",
+       "type": "last_edited_time",
+       "last_edited_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Owner": {
+       "id": "%7BDy%7B",
+       "type": "people",
+       "people": []
+      },
+      "Payee": {
+       "id": "title",
+       "type": "title",
+       "title": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Employer",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Employer",
+         "href": null
+        }
+       ]
+      }
+     },
+     "url": "https://app.notion.com/p/Employer-4375dd535a9381728654d032efb5ef38",
+     "public_url": null,
+     "archived": false
+    },
+    {
+     "object": "page",
+     "id": "4375dd53-5a93-81a2-8f69-c2b85ad06af0",
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "cover": null,
+     "icon": null,
+     "parent": {
+      "type": "database_id",
+      "database_id": "4375dd53-5a93-81ac-9409-c846368a2481"
+     },
+     "in_trash": false,
+     "is_archived": false,
+     "is_locked": false,
+     "properties": {
+      "Labels": {
+       "id": "%3FejH",
+       "type": "multi_select",
+       "multi_select": []
+      },
+      "Cleared": {
+       "id": "%40VxR",
+       "type": "checkbox",
+       "checkbox": true
+      },
+      "Account": {
+       "id": "GzRT",
+       "type": "relation",
+       "relation": [
+        {
+         "id": "4375dd53-5a93-8149-a52a-c40d2c2fb4b6"
+        }
+       ],
+       "has_more": false
+      },
+      "Receipt": {
+       "id": "KYO%7D",
+       "type": "url",
+       "url": null
+      },
+      "Memo": {
+       "id": "PqqV",
+       "type": "rich_text",
+       "rich_text": []
+      },
+      "Amount": {
+       "id": "RPSo",
+       "type": "number",
+       "number": -86.4
+      },
+      "Category": {
+       "id": "UgFV",
+       "type": "select",
+       "select": {
+        "id": "8be02e24-4937-4b9c-b206-97ab8ea93f1a",
+        "name": "Food",
+        "color": "orange"
+       }
+      },
+      "Attachment": {
+       "id": "%5E%3EIX",
+       "type": "files",
+       "files": []
+      },
+      "Date": {
+       "id": "d%7CHk",
+       "type": "date",
+       "date": {
+        "start": "2026-12-03",
+        "end": null,
+        "time_zone": null
+       }
+      },
+      "Receipt to": {
+       "id": "l~tf",
+       "type": "email",
+       "email": null
+      },
+      "Created": {
+       "id": "p%3C%3B%3A",
+       "type": "created_time",
+       "created_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Merchant phone": {
+       "id": "yh%3AE",
+       "type": "phone_number",
+       "phone_number": null
+      },
+      "Last edited": {
+       "id": "z%3FPc",
+       "type": "last_edited_time",
+       "last_edited_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Owner": {
+       "id": "%7BDy%7B",
+       "type": "people",
+       "people": []
+      },
+      "Payee": {
+       "id": "title",
+       "type": "title",
+       "title": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Grocer",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Grocer",
+         "href": null
+        }
+       ]
+      }
+     },
+     "url": "https://app.notion.com/p/Grocer-4375dd535a9381a28f69c2b85ad06af0",
+     "public_url": null,
+     "archived": false
+    },
+    {
+     "object": "page",
+     "id": "4375dd53-5a93-817d-a1dc-c6e102870fac",
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "cover": null,
+     "icon": null,
+     "parent": {
+      "type": "database_id",
+      "database_id": "4375dd53-5a93-81ac-9409-c846368a2481"
+     },
+     "in_trash": false,
+     "is_archived": false,
+     "is_locked": false,
+     "properties": {
+      "Labels": {
+       "id": "%3FejH",
+       "type": "multi_select",
+       "multi_select": [
+        {
+         "id": "039d47d9-19f7-4111-9f07-719e91375596",
+         "name": "recurring",
+         "color": "blue"
+        }
+       ]
+      },
+      "Cleared": {
+       "id": "%40VxR",
+       "type": "checkbox",
+       "checkbox": true
+      },
+      "Account": {
+       "id": "GzRT",
+       "type": "relation",
+       "relation": [
+        {
+         "id": "4375dd53-5a93-8149-a52a-c40d2c2fb4b6"
+        }
+       ],
+       "has_more": false
+      },
+      "Receipt": {
+       "id": "KYO%7D",
+       "type": "url",
+       "url": "https://example.com/r/1"
+      },
+      "Memo": {
+       "id": "PqqV",
+       "type": "rich_text",
+       "rich_text": [
+        {
+         "type": "text",
+         "text": {
+          "content": "December rent",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "December rent",
+         "href": null
+        }
+       ]
+      },
+      "Amount": {
+       "id": "RPSo",
+       "type": "number",
+       "number": -1400
+      },
+      "Category": {
+       "id": "UgFV",
+       "type": "select",
+       "select": {
+        "id": "e1685722-d383-4596-af03-6cd5daa1120c",
+        "name": "Rent",
+        "color": "purple"
+       }
+      },
+      "Attachment": {
+       "id": "%5E%3EIX",
+       "type": "files",
+       "files": [
+        {
+         "name": "receipt.pdf",
+         "type": "external",
+         "external": {
+          "url": "https://example.com/file.pdf"
+         }
+        }
+       ]
+      },
+      "Date": {
+       "id": "d%7CHk",
+       "type": "date",
+       "date": {
+        "start": "2026-12-01",
+        "end": null,
+        "time_zone": null
+       }
+      },
+      "Receipt to": {
+       "id": "l~tf",
+       "type": "email",
+       "email": "me@example.com"
+      },
+      "Created": {
+       "id": "p%3C%3B%3A",
+       "type": "created_time",
+       "created_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Merchant phone": {
+       "id": "yh%3AE",
+       "type": "phone_number",
+       "phone_number": "555-0102"
+      },
+      "Last edited": {
+       "id": "z%3FPc",
+       "type": "last_edited_time",
+       "last_edited_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Owner": {
+       "id": "%7BDy%7B",
+       "type": "people",
+       "people": []
+      },
+      "Payee": {
+       "id": "title",
+       "type": "title",
+       "title": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Landlord",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Landlord",
+         "href": null
+        }
+       ]
+      }
+     },
+     "url": "https://app.notion.com/p/Landlord-4375dd535a93817da1dcc6e102870fac",
+     "public_url": null,
+     "archived": false,
+     "children": [
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8136-86d3-fd3f3e1729de",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-817d-a1dc-c6e102870fac"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "paragraph",
+       "paragraph": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Paid by transfer.",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Paid by transfer.",
+          "href": null
+         }
+        ],
+        "icon": null,
+        "color": "default"
+       },
+       "archived": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "pages": []
+}

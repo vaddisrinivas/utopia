@@ -204,16 +204,16 @@ clear button={} toast=["Cleared 3 from the cart"]
   /view/s/done = 0
   headless ok "Cleared 3 from the cart" #17e5dcea87
 cook button={"ings":["Mince","Tinned tomatoes","Peppers","Black beans","Ri…#eb5824a122 toast=["Added 4 ingredients for Chili"] native=[["haptic",null]]
-  /items = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#d9f3bc2d06
+  /items = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#7647918c59
   /ui/meal = "Chili"
   /ui/n = 4
   /view/aisles = [{"label":"Produce","value":3},{"label":"Bakery","valu…#4c3a67ecdf
   /view/h/count = 13
   /view/h/left = 10
-  /view/here = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#d9f3bc2d06
+  /view/here = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#7647918c59
   /view/s/count = 13
   /view/s/left = 10
-  /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#d0cc14ba5c
+  /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#ccc7c9f6ed
   headless ok "Everything's already on the list" #18d5a42fa7
 cook_week button={} toast=["No meals planned this week"]
   headless ok "No meals planned this week" #67e19d7b69
@@ -243,7 +243,7 @@ meal_edit button={"id":"m0"} →meal
   /mdraft/id = "m0"
   /mdraft/ings = ["Mince","Tinned tomatoes","Peppers","Black beans","Rice"]
   /mdraft/name = "Chili"
-  /mdraft/opts = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#413c157477
+  /mdraft/opts = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7d468f08fd
   /ui/medit = "m0"
   headless ok "Done" #3b1ec15ebd
 meal_new button={} →meal
@@ -262,17 +262,17 @@ pick args={} native=[["haptic",null]]
 remove button={} toast=["Nothing to delete yet"]
   headless ok "Nothing to delete yet" #67e19d7b69
 restock button={} toast=["Restocked 3 regulars"] native=[["haptic",null]]
-  /items = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#56488194c7
+  /items = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#5f8fdd3114
   /ui/n = 3
   /view/aisles/0/value = 3
   /view/aisles/3/value = 3
   /view/h/count = 12
   /view/h/left = 9
-  /view/here = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#56488194c7
+  /view/here = [{"aisle":"Produce","code":"","got":false,"id":"c1","n…#5f8fdd3114
   /view/s/count = 12
   /view/s/left = 9
-  /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#1fa157f577
-  headless ok "Restocked 3 regulars" #6cbb5e5c58
+  /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#24b9880541
+  headless ok "Restocked 3 regulars" #466f52c70d
 save button={} toast=["Item is required"]
   headless ok "Item is required" #67e19d7b69
 scan button={} toast=["Code saved — no product name found, type it in"] native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
@@ -291,7 +291,7 @@ toggle button={"id":"c7","v":false} native=[["haptic",null]]
   headless ok "Done" #67e19d7b69
 usual button={"aisle":"Dairy","name":"Milk","store":"Market"} toast=["Added Milk"] native=[["haptic",null]]
   /history/0/n = 10
-  /items = [{"aisle":"Dairy","at":"2026-03-14T15:09:26.000Z","cod…#de7dc1cf78
+  /items = [{"aisle":"Dairy","at":"2026-03-14T15:09:26.000Z","cod…#386ee29318
   /ui/n = 1
   /view/aisles/0/label = "Dairy"
   /view/aisles/1/label = "Produce"
@@ -302,13 +302,13 @@ usual button={"aisle":"Dairy","name":"Milk","store":"Market"} toast=["Added Milk
   /view/aisles/3/value = 2
   /view/h/count = 10
   /view/h/left = 7
-  /view/here = [{"aisle":"Dairy","at":"2026-03-14T15:09:26.000Z","cod…#de7dc1cf78
+  /view/here = [{"aisle":"Dairy","at":"2026-03-14T15:09:26.000Z","cod…#386ee29318
   /view/s/count = 10
   /view/s/left = 7
-  /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#606e8bc72f
+  /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"c7","nam…#366c059765
   /view/top/0/n = 10
   /view/usuals/0/n = 10
-  headless ok "Added Sample" #ed6dfcb51c
+  headless ok "Added Sample" #c19d18457a
 usual_del button={"id":"u1","name":"Milk"} toast=["Milk is no longer a usual"]
   /history = [{"aisle":"Produce","id":"u2","n":7,"name":"Bananas","…#c29515fd8c
   /view/top/0/aisle = "Produce"

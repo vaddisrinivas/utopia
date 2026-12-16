@@ -39,6 +39,7 @@ const Where = z.record(z.string(), z.unknown());
 
 export const DataRead = z.object({ ...Scope, collection: z.string(), id: z.string() });
 export const DataWrite = z.object({ ...Scope, collection: z.string(), id: z.string().optional(), value: z.record(z.string(), z.unknown()) });
+export const DataDelete = z.object({ ...Scope, collection: z.string(), id: z.string() });
 export const DataQuery = z.object({
   ...Scope,
   collection: z.string(),
@@ -65,6 +66,7 @@ export const ToolCall = z.object({ tool: Id, input: z.record(z.string(), z.unkno
 export const CORE_CAPABILITIES = {
   "data.read": DataRead,
   "data.write": DataWrite,
+  "data.delete": DataDelete,
   "data.query": DataQuery,
   "data.aggregate": DataAggregate,
   "file.read": FileRead,

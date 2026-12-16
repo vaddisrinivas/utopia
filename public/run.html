@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'self'; form-action 'none'">
+<title>Run a Utopia app</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem}input[type=url]{width:100%;padding:.5rem;box-sizing:border-box}button{padding:.5rem 1rem;margin-top:.5rem}#msg{color:#b3261e;min-height:1.5em}</style></head>
+<body><h1>Run a Utopia app</h1>
+<p>Nothing to install. Give this page an app file (<code>.utopia.json</code>) and it opens in the web app. The app never leaves your browser: it travels in the address after the <code>#</code>, which is not sent to any server.</p>
+<label for="url">Address of an app file</label>
+<input id="url" type="url" placeholder="https://example.com/notes.utopia.json"><button id="open" type="button">Open</button>
+<p><label>Or pick a file <input id="file" type="file" accept=".json,application/json"></label></p>
+<p id="msg" role="status"></p>
+<script src="run.js"></script>
+</body></html>

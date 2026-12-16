@@ -1,0 +1,94 @@
+{
+ "family": "food",
+ "id": "meal-prep",
+ "name": "Meal Prep",
+ "icon": "food-apple-outline",
+ "color": "#6bb36a",
+ "category": "Food",
+ "desc": "Plan batch meals for the week.",
+ "item": "meal",
+ "items": "meals",
+ "tip": "Prep Sunday, tick off as packed.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "dish",
+   "label": "Dish",
+   "type": "text"
+  },
+  {
+   "key": "day",
+   "label": "Day",
+   "type": "choice",
+   "options": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ]
+  },
+  {
+   "key": "kcal",
+   "label": "Calories",
+   "type": "number",
+   "min": 100,
+   "max": 1500,
+   "unit": "kcal"
+  },
+  {
+   "key": "packed",
+   "label": "Packed",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "dish": "Chicken quinoa bowl",
+   "day": "Mon",
+   "kcal": 520,
+   "packed": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "dish": "Lentil curry",
+   "day": "Tue",
+   "kcal": 480,
+   "packed": true,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "dish": "Salmon and greens",
+   "day": "Wed",
+   "kcal": 560,
+   "packed": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "awake",
+  "files",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "meal-prep"
+ ]
+}

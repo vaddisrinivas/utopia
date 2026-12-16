@@ -22,9 +22,13 @@ export type Contributes = {
   types?: Record<string, { label: string; fields: Shape; accepts?: Accepts }>;
   /** Discover categories this app adds (and may file itself under) */
   categories?: string[];
+  /** extension slots this app exposes (ADR 0067): id → the fields an item filled into it carries; other apps fill them with `fills` */
+  slots?: Record<string, { label?: string; fields: Shape; max?: number }>;
+  /** items this app adds to other apps' slots, keyed "appId.slotId"; only fields the slot declares survive */
+  fills?: Record<string, Record<string, unknown>[]>;
 };
 const LIMITS = { widget: 6, shortcuts: 8, types: 8, categories: 4 };
-const KINDS = ["stat", "progress", "text", "list", "picture"], KEYS = ["settings", "home", "widget", "shortcuts", "types", "categories"];
+const KINDS = ["stat", "progress", "text", "list", "picture"], KEYS = ["settings", "home", "widget", "shortcuts", "types", "categories", "slots", "fills"];
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** Why `utopia.contributes` is wrong, for check/lint. The app's own screens and actions, and what is built in, are passed in so this file stays free of package.ts. */
@@ -77,6 +81,13 @@ export function contributesProblems(c: unknown, screens: string[], actions: stri
     if (!Array.isArray(ca) || ca.length > LIMITS.categories || !ca.every((x) => typeof x === "string" && /^[A-Z][A-Za-z ]{1,19}$/.test(x))) out.push(`${at("categories")} must be up to ${LIMITS.categories} short capitalised names`);
     else ca.forEach((x) => builtinCats.includes(x) && out.push(`${at("categories")}: "${x}" is built in`));
   }
+  const sl = c.slots;
+  if (sl !== undefined) {
+    if (!isObj(sl) || Object.keys(sl).length > LIMITS.types) out.push(`${at("slots")} must be an object of at most ${LIMITS.types} slots`);
+    else for (const [id, d] of Object.entries(sl)) if (!/^[a-z][a-z0-9-]*$/.test(id) || !isObj(d) || !isObj(d.fields) || !Object.values(d.fields).every((f) => fieldTypes.includes(f as string))) out.push(`${at("slots")}.${id} needs a kebab-case id and fields of ${fieldTypes.join(", ")}`);
+  }
+  const fi = c.fills;
+  if (fi !== undefined && (!isObj(fi) || !Object.entries(fi).every(([k, v]) => /^[a-z0-9-]+\.[a-z][a-z0-9-]*$/.test(k) && Array.isArray(v) && v.every(isObj)))) out.push(`${at("fills")} must map "appId.slotId" to a list of items`);
   return out;
 }
 
@@ -99,3 +110,14 @@ export const shortcutsOf = (apps: UtopiaPackage[]): Quick[] => apps.flatMap((p) 
 /** Types added by contributors, never over a built-in one; the first app to name one keeps it. */
 export const typesOf = (apps: UtopiaPackage[]) => Object.fromEntries(apps.flatMap((p) => Object.entries(p.utopia.contributes?.types ?? {}).map(([id, d]) => [id, { id, ...d }] as const)).reverse());
 export const categoriesOf = (apps: UtopiaPackage[]) => [...new Set(apps.flatMap((p) => p.utopia.contributes?.categories ?? []))];
+
+
+/** What fills one slot ("appId.slotId"): items from contributing apps, cut to the fields the slot declares (the slot's owner must be a contributor too), capped at its `max`. Fillers keep their own order after the first app. */
+export const slotItems = (apps: UtopiaPackage[], slot: string): { app: string; item: Record<string, unknown> }[] => {
+  const [owner, id] = slot.split(".");
+  const def = apps.find((p) => p.utopia.id === owner)?.utopia.contributes?.slots?.[id];
+  if (!def) return [];
+  const keep = Object.keys(def.fields);
+  return apps.flatMap((p) => (p.utopia.contributes?.fills?.[slot] ?? []).map((it) => ({ app: p.utopia.id, item: Object.fromEntries(keep.filter((k) => k in it).map((k) => [k, it[k]])) })))
+    .slice(0, def.max ?? 20);
+};

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://utopia.app/spec/v3/migration.schema.json",
+  "title": "Utopia data migration steps",
+  "description": "Declared steps that bring saved data from one version to the next (ADR 0066, packages/spec/src/migrate.ts). Paths are JSON Pointers; * stands for every item. Pure and idempotent; nothing is ever dropped.",
+  "$ref": "#/$defs/migrations",
+  "$defs": {
+    "pointer": { "type": "string", "pattern": "^(/.*)?$" },
+    "step": {
+      "oneOf": [
+        { "type": "object", "required": ["do", "from", "to"], "additionalProperties": false, "properties": { "do": { "enum": ["rename", "move"] }, "from": { "$ref": "#/$defs/pointer" }, "to": { "$ref": "#/$defs/pointer" } } },
+        { "type": "object", "required": ["do", "path", "value"], "additionalProperties": false, "properties": { "do": { "const": "default" }, "path": { "$ref": "#/$defs/pointer" }, "value": {} } },
+        { "type": "object", "required": ["do", "from", "to"], "additionalProperties": false, "properties": { "do": { "const": "split" }, "from": { "$ref": "#/$defs/pointer" }, "to": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/pointer" } }, "by": { "type": "string", "minLength": 1 } } },
+        { "type": "object", "required": ["do", "name"], "additionalProperties": false, "properties": { "do": { "const": "fn" }, "name": { "type": "string", "minLength": 1 }, "args": {} } }
+      ]
+    },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+    "migrations": { "type": "object", "description": "Target version (\"2\" brings version 1's data to 2) → its steps.", "propertyNames": { "pattern": "^[1-9][0-9]*$" }, "additionalProperties": { "$ref": "#/$defs/steps" } }
+  }
+}

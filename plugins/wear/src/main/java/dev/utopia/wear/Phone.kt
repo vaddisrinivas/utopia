@@ -86,7 +86,7 @@ class FromPhone : WearableListenerService() {
   override fun onDataChanged(events: DataEventBuffer) {
     events.forEach { e ->
       val m = DataMapItem.fromDataItem(e.dataItem).dataMap
-      if (e.dataItem.uri.path == Pad.CTL) { Pad.take(m, this); m.getString("mailbox")?.let { Mailbox.keep(this, it) } } // a live game's session and layout (Controller.kt), and the relay mailbox the phone paired
+      if (e.dataItem.uri.path == Pad.CTL) { Pad.take(m, this); m.getString("mailbox")?.let { Mailbox.keep(this, it) }; m.keySet().filter { it.startsWith("sync:") }.forEach { k -> m.getString(k)?.let { Mailbox.joined(this, it) } } } // a live game's session and layout (Controller.kt), and the relay mailbox the phone paired
       else m.getString("json")?.let { Phone.keep(this, it) }
     }
   }

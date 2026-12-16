@@ -9,7 +9,9 @@ export const HELP: Record<string, string> = {
   ai: "making-apps",
   quick: "voice",
   you: "sharing",
+  workspaces: "sharing", // people, groups and devices you share with (ADR 0062)
   shortcuts: "getting-started",
+  whatsnew: "getting-started",
   apps: "getting-started",
   features: "devices",
   lock: "one-app",
@@ -20,6 +22,7 @@ export const HELP: Record<string, string> = {
   sync: "storage",
   data: "data-backup",
   import: "importers",
+  notion: "importers",
   backup: "data-backup",
   sources: "publishing",
   connections: "connectors",

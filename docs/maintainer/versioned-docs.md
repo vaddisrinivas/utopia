@@ -2,7 +2,7 @@
 
 Back to the [maintainer guide](index.md).
 
-**Status: plan, not built.** The docs are one version today: the one in `main`. The release build ships the matching help in the app ([generated bundle](../../src/shell/docs/content.gen.ts)).
+**Status: plan, not built.** The docs are one version today: the one in `main`. The release build ships the matching help in the app ([generated bundle](../../packages/docs/content.gen.ts)).
 
 ## Goal
 

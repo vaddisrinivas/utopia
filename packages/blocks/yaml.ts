@@ -15,3 +15,6 @@ export function parseText(text: string): unknown {
 }
 /** The same value as readable YAML. */
 export const toYaml = (v: unknown) => stringify(v, { lineWidth: 0 });
+
+/** An app file as it is saved, shared and shown (ADR 0077): YAML with a header comment. The same data as the JSON; JSON is still read everywhere. */
+export const appYaml = (app: { name?: unknown }) => `# ${String(app.name ?? "Utopia app")}: a Utopia app (YAML, the same data as .utopia.json). Edit it and open it in Utopia, or run utopia-check on it.\n${toYaml(app)}`;

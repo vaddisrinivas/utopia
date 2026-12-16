@@ -1,0 +1,190 @@
+{
+ "id": "budget",
+ "summary": "Budget by category: limit, spent, what rolls over, goals with a monthly amount, age of money and net worth.",
+ "needs": [
+  "budgetOk"
+ ],
+ "provides": [
+  "function:rollover",
+  "function:targets",
+  "function:ageOfMoney",
+  "function:worthTrend",
+  "function:monthly",
+  "component:Progress"
+ ],
+ "lists": {
+  "budgets": {
+   "cat": "text",
+   "limit": "number",
+   "goal": "number",
+   "saved": "number",
+   "by": "date"
+  }
+ },
+ "data": {
+  "budgets": "{{budgetRows}}"
+ },
+ "computed": {
+  "/view/roll": {
+   "@call": "rollover",
+   "args": {
+    "list": {
+     "@path": "/budgets"
+    },
+    "spent": {
+     "@path": "/{{items}}"
+    },
+    "key": "cat",
+    "match": "cat",
+    "limit": "limit",
+    "months": 3
+   }
+  },
+  "/view/goals": {
+   "@call": "targets",
+   "args": {
+    "list": {
+     "@path": "/budgets"
+    },
+    "goal": "goal",
+    "by": "by",
+    "saved": "saved"
+   }
+  },
+  "/view/age": {
+   "@call": "ageOfMoney",
+   "args": {
+    "income": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "{{incomeKey}}": "Income"
+      }
+     }
+    },
+    "spent": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "{{incomeKey}}": "Expense"
+      }
+     }
+    },
+    "last": 20
+   }
+  },
+  "/view/worth": {
+   "@call": "worthTrend",
+   "args": {
+    "worth": 0,
+    "income": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "{{incomeKey}}": "Income"
+      }
+     }
+    },
+    "spent": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "{{incomeKey}}": "Expense"
+      }
+     }
+    },
+    "months": 6
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_bud",
+   "component": "Column",
+   "children": [
+    "bud_age",
+    "bud_roll",
+    "bud_goals_h",
+    "bud_goals",
+    "bud_worth"
+   ]
+  },
+  {
+   "id": "bud_age",
+   "component": "Stat",
+   "label": "Age of money",
+   "value": {
+    "@path": "/view/age"
+   },
+   "caption": "days"
+  },
+  {
+   "id": "bud_roll",
+   "component": "List",
+   "children": {
+    "path": "/view/roll"
+   },
+   "item": {
+    "title": "cat",
+    "sub": "available",
+    "meta": [
+     "limit",
+     "spent",
+     "carry"
+    ]
+   },
+   "tap": false
+  },
+  {
+   "id": "bud_goals_h",
+   "component": "Text",
+   "text": "### Goals"
+  },
+  {
+   "id": "bud_goals",
+   "component": "List",
+   "children": {
+    "path": "/view/goals"
+   },
+   "item": {
+    "title": "cat",
+    "sub": "monthly",
+    "meta": [
+     "goal",
+     "saved",
+     "left",
+     "pct"
+    ]
+   },
+   "tap": false
+  },
+  {
+   "id": "bud_worth",
+   "component": "Plot",
+   "variant": "area",
+   "title": "Net worth",
+   "data": {
+    "@path": "/view/worth"
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Budget",
+   "child": "t_bud",
+   "order": 8
+  }
+ ]
+}

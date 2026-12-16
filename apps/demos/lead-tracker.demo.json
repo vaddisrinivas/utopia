@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Lead Tracker tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Lead Tracker: Sales leads from first touch to closed deal."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a lead: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/leads",
+   "value": [
+    {
+     "id": "s1",
+     "company": "Greenway Foods",
+     "stage": "Demo",
+     "value": 5400,
+     "next": "2026-12-09"
+    },
+    {
+     "id": "s2",
+     "company": "Pixel Print",
+     "stage": "New",
+     "value": 1200,
+     "next": "2026-12-07"
+    },
+    {
+     "id": "s3",
+     "company": "Halo Gym",
+     "stage": "Proposal",
+     "value": 3800,
+     "next": "2026-12-14"
+    },
+    {
+     "id": "demo-new",
+     "company": "Greenway Foods",
+     "stage": "Demo",
+     "value": 5400,
+     "next": "2026-12-09"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Lead"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Log the next step in each lead."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

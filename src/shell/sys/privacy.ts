@@ -10,6 +10,8 @@ import { clearEgress, egressByDay } from "../../../packages/net/fetch";
 import { managed } from "../../../packages/runtime/policy";
 import { auditCsv, perms, usedThisWeek } from "../../../packages/runtime/perms";
 import app from "../../../apps/system/privacy.utopia.json";
+import { exportBackup } from "../../../packages/sync/backup";
+import { removeMany, tell } from "../undo";
 import { ops, provide, system } from "../capabilities";
 
 import { w, nm } from "../strings/localize";
@@ -42,7 +44,16 @@ provide("privacy", "How soon locked apps lock again, what leaves the device, and
       }),
     };
 });
+/** Sharing audit: one row per app shared live: who owns it, your role and how many people are in it. */
+export const sharesCsv = () => ["app,role,people", ...Object.entries(library.shares()).map(([id, c]) => [id, c.role, Object.keys(library.sharedBase(id).members ?? {}).length].join(","))].join("\n");
 ops("privacy", {
+  copyShares: ["Copy the list of apps shared with other people as CSV", "", () => Clipboard.setStringAsync(sharesCsv()).then(() => toast(w("Copied")))],
+  exportMine: ["Save everything on this device to a backup file", "", () => exportBackup()],
+  deleteMine: ["Save a backup file first, then remove every app: they go to Removed apps for 30 days and Undo puts them back", "", async () => {
+    await exportBackup(); // archive before anything goes
+    const undo = removeMany(library.ids());
+    toast(w("Everything removed. It is kept 30 days in Removed apps."), undo);
+  }],
   relock: ["Step how soon locked apps lock again: 1, 5, 15 or 60 minutes", "", () => setRelockMin(MIN[(MIN.indexOf(relockMin()) + 1) % MIN.length])],
   copyEgress: ["Copy the log of calls to outside accounts as CSV", "", () => Clipboard.setStringAsync(connCsv()).then(() => toast(w("Copied")))],
   copyAudit: ["Copy the permission audit as CSV", "", () => Clipboard.setStringAsync(auditCsv()).then(() => toast(w("Copied")))],

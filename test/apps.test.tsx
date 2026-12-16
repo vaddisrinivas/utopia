@@ -7,8 +7,12 @@ import { AppView } from "../src/renderer/AppView";
 import { check, lint, parsePackage, surfaces } from "../packages/runtime/package";
 import { AppRuntime } from "../packages/runtime/runtime";
 import { fakeDevice } from "./fakeDevice";
+import "./sandbox";
 import { readdirSync, readFileSync } from "node:fs";
 import { schemaUrl } from "../src/brand";
+import { componentTypes, exactIds, renderSample } from "./golden/select";
+
+const PRESS_REST = 5; // buttons pressed per screen on an app that is not a flagship or a family's first
 
 afterEach(cleanup);
 const v2 = new Map(catalogV2().map((p) => [p.utopia.id, p])), catalog = new Map([...v2].map(([id, p]) => [id, compile(p)])); // full files and presets, expanded; the files as written, and as the runtime holds them
@@ -22,7 +26,7 @@ afterAll(() => {
   if (kinds.length) console.log(`lint: ${kinds.flatMap((k) => k[1]).length} warnings\n${kinds.map(([k, w]) => `  ${w.length} × ${k} (e.g. ${w[0]})`).join("\n")}`);
 });
 
-export async function smoke(pkg: ReturnType<typeof parsePackage>) {
+export async function smoke(pkg: ReturnType<typeof parsePackage>, press = 40) {
   const toasts: string[] = [];
   const rt = new AppRuntime(pkg, undefined, { toast: (m) => toasts.push(m), ask: async (p) => (/JSON/.test(p) ? '["AI says hi"]' : "AI says hi"), native: fakeDevice(pkg.utopia.permissions, pkg.utopia.hosts, {}, pkg.utopia.connectors).native });
   const view = render(<AppView runtime={rt} />);
@@ -32,7 +36,7 @@ export async function smoke(pkg: ReturnType<typeof parsePackage>) {
     const html = view.container.innerHTML;
     expect(html, `screen ${id} renders`).not.toContain("[unsupported");
     expect(view.container.textContent?.length, `screen ${id} has content`).toBeGreaterThan(0);
-    const buttons = [...view.container.querySelectorAll('[role="button"]')].slice(0, 40);
+    const buttons = [...view.container.querySelectorAll('[role="button"]')].slice(0, press);
     for (const b of buttons) {
       if (!b.isConnected) continue;
       await act(async () => void fireEvent.click(b));
@@ -48,17 +52,42 @@ export async function smoke(pkg: ReturnType<typeof parsePackage>) {
   return pressed;
 }
 
-describe.each(files.filter((f) => !only || only.some((o: string) => f.startsWith(o))))("%s", (file) => {
-  const pkg = catalog.get(file.replace(/\.utopia\.json$/, ""))!;
-  it("passes the format check", () => {
-    expect(check(v2.get(pkg.utopia.id))).toEqual([]);
+const picked = files.filter((f) => !only || only.some((o: string) => f.startsWith(o))), exact = exactIds([...catalog.keys()]);
+const sampled = renderSample([...catalog].map(([id, p]) => ({ id, types: componentTypes(p) })), exact);
+const idOf = (f: string) => f.replace(/\.utopia\.json$/, "");
+
+/** One validator pass for the whole catalog: a test lists every app that fails the format check (was one test per app). */
+it("every app passes the format check", () => {
+  const bad: string[] = [];
+  for (const file of picked) {
+    const pkg = catalog.get(idOf(file))!, why: string[] = [];
+    why.push(...check(v2.get(pkg.utopia.id)).map(String));
     const warnings = lint(pkg, byId);
-    expect(warnings.filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), "no unknown keys or categories in the catalog").toEqual([]);
-    expect(pkg.utopia.category, "every catalog app has a category").toBeDefined();
+    why.push(...warnings.filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)));
+    if (pkg.utopia.category === undefined) why.push("no category");
     for (const w of warnings) (warned[w.includes(": ") ? w.slice(w.indexOf(": ") + 2) : w.replace(/ at \S+$/, "")] ??= []).push(`${file}: ${w}`);
-  });
-  it("renders every screen and survives every button", async () => expect(await smoke(parsePackage(v2.get(pkg.utopia.id)))).toBeGreaterThan(0), 60_000); // a flagship has a dozen screens: each press re-renders it in jsdom
+    if (why.length) bad.push(`${file}: ${why.join(" | ")}`);
+  }
+  expect(bad, "apps failing the format check").toEqual([]);
 });
+
+// Press every button on the flagships and one app per family; render every screen of a sample of the rest (new component types, every eighth), pressing their first few buttons; the headless walk of every app is test/golden.test.ts.
+describe.each(picked.filter((f) => exact.has(idOf(f))))("%s", (file) => {
+  it("renders every screen and survives every button", async () => expect(await smoke(parsePackage(v2.get(idOf(file))!))).toBeGreaterThan(0), 60_000); // a flagship has a dozen screens: each press re-renders it in jsdom
+});
+it(`${sampled.size} other apps (each adds a component type, plus every eighth) render every screen and survive their first buttons`, async () => {
+  const bad: string[] = [];
+  for (const file of picked.filter((f) => sampled.has(idOf(f)))) {
+    try {
+      expect(await smoke(parsePackage(v2.get(idOf(file))!), PRESS_REST)).toBeGreaterThan(0);
+    } catch (e) {
+      bad.push(`${file}: ${(e as Error).message.split("\n")[0]}`);
+    } finally {
+      cleanup();
+    }
+  }
+  expect(bad, "apps failing the smoke").toEqual([]);
+}, 900_000);
 
 describe("$schema", () => {
   it("every app file names its spec major's schema at the one address (an editor completes from it; check() ignores it)", () => {

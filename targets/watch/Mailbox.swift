@@ -13,6 +13,9 @@ final class Mailbox: ObservableObject {
   @Published var paired: Pairing?
   @Published var status = ""
   private weak var link: Link?
+  /// Own data, device to device (ADR 0074, ADR 0069): an app's data that changed here goes out through the relay, sealed like an ask; another device's comes in to `onSync`.
+  /// Unknown message kinds are ignored on every device, so the iPhone and the relay never break on these. What waits to go is queued in the runtime (outbox) until something takes it.
+  var onSync: ((String, String) -> Void)?
   private var after = 0
   private var task: Task<Void, Never>?
   private var pending: [String: String] { get { UserDefaults.standard.dictionary(forKey: "mailbox.pending") as? [String: String] ?? [:] } set { UserDefaults.standard.set(newValue, forKey: "mailbox.pending") } }
@@ -33,6 +36,7 @@ final class Mailbox: ObservableObject {
     UserDefaults.standard.set(d, forKey: "mailbox.pairing")
     paired = p; after = 0; status = "Paired"
     run()
+    flush() // what was changed while unpaired goes now
   }
 
   func unpair() { task?.cancel(); UserDefaults.standard.removeObject(forKey: "mailbox.pairing"); paired = nil; status = "" }
@@ -40,7 +44,36 @@ final class Mailbox: ObservableObject {
   /// An ask for the iPhone, sealed into its mailbox; kept until an answer comes.
   func send(id: String, json: String) {
     pending[id] = json
-    Task { await post(json) }
+    Task { _ = await post(json) }
+  }
+
+  /// Sends what is queued: each app with a change not yet sent (the runtime keeps the list, so it survives a restart and a watch that was never paired). The data goes out as a `sync` letter,
+  /// sealed end to end through the relay when paired, and by the iPhone link's guaranteed queue; an app is cleared when either took it (the data is whole, so a newer letter replaces an older one).
+  func flush() {
+    guard !flushing else { return }
+    flushing = true
+    Task { await sendQueued(); flushing = false }
+  }
+  private var flushing = false
+
+  private func sendQueued() async {
+    let rt = WatchRuntime.shared
+    rt.start()
+    guard let d = rt.call("pending").data(using: .utf8), let list = (try? JSONSerialization.jsonObject(with: d)) as? [[Any]] else { return }
+    for e in list {
+      guard let app = e.first as? String, let n = e.last as? Int else { continue }
+      guard let o = (try? JSONSerialization.jsonObject(with: Data(rt.call("syncOut", app, String(n)).utf8))) as? [String: Any] else { continue }
+      let letters = o["letters"] as? [String] ?? [], big = o["big"] as? Bool ?? false
+      var took = o["done"] as? Bool ?? false // unknown app: nothing to send
+      if big { // data too big for one letter goes in parts, by the relay only; the iPhone's ack clears it, and a drop is resent next round
+        if paired != nil { for l in letters { if !(await post(l)) { break } } } else { _ = rt.call("idle", app) }
+      } else if let letter = letters.first {
+        if link?.sendSync(app: app, letter: letter) == true { took = true }
+        if paired != nil, await post(letter) { took = true }
+      }
+      if took { _ = rt.call("sent", app, String(n)) }
+    }
+    if rt.app != nil { rt.refresh() } // the status line under the app
   }
 
   private func run() {
@@ -48,7 +81,8 @@ final class Mailbox: ObservableObject {
     task = Task { [weak self] in
       while !Task.isCancelled, let self {
         await self.poll()
-        for (_, j) in self.pending { await self.post(j) } // still unanswered: the mailbox may have expired
+        for (_, j) in self.pending { _ = await self.post(j) } // still unanswered: the mailbox may have expired
+        await self.sendQueued()
         try? await Task.sleep(nanoseconds: 30_000_000_000)
       }
     }
@@ -63,13 +97,13 @@ final class Mailbox: ObservableObject {
     return d
   }
 
-  private func post(_ ask: String) async {
-    guard let p = paired, let phone = Data(hex: p.phone), let mac = Data(hex: p.mac) else { return }
+  private func post(_ ask: String) async -> Bool {
+    guard let p = paired, let phone = Data(hex: p.phone), let mac = Data(hex: p.mac) else { return false }
     let tag = Data(HMAC<SHA256>.authenticationCode(for: Data(ask.utf8), using: SymmetricKey(data: mac))).hex
     guard let plain = try? JSONSerialization.data(withJSONObject: ["ask": ask, "mac": tag]), let blob = try? seal(plain, to: phone, ctx: "watch:ask"),
-          let body = try? JSONSerialization.data(withJSONObject: ["from": p.box, "blob": blob.hex]) else { return }
+          let body = try? JSONSerialization.data(withJSONObject: ["from": p.box, "blob": blob.hex]) else { return false }
     _ = await call("PUT", "")
-    _ = await call("POST", "/h", body)
+    return await call("POST", "/h", body) != nil
   }
 
   private func poll() async {
@@ -83,6 +117,13 @@ final class Mailbox: ObservableObject {
       guard let h = m["blob"] as? String, let b = Data(hex: h), let plain = try? open(b, ctx: "watch:\(p.box)"),
             let text = (try? JSONSerialization.jsonObject(with: plain, options: .fragmentsAllowed)) as? String, let j = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] else { continue }
       if j["t"] as? String == "glance" { glance = text }
+      if j["t"] as? String == "sync", let app = j["app"] as? String, let d = j["data"] as? String { onSync?(app, d) }
+      if ["app", "data", "ack"].contains(j["t"] as? String ?? "") { // an app or an app's data in parts, or the iPhone's ack
+        let r = WatchRuntime.shared.receive(text)
+        if let ack = r["ack"] as? String { _ = await post(ack) }
+        if let id = r["data"] as? String { let d = WatchRuntime.shared.call("held", id); if !d.isEmpty { onSync?(id, d) } }
+        if WatchRuntime.shared.app != nil { WatchRuntime.shared.refresh() }
+      }
       if j["t"] as? String == "done", let id = j["id"] as? String { pending[id] = nil; link?.store.said = j["text"] as? String ?? "" ; buzz() }
     }
     if let glance { link?.store.keep(glance); status = "Updated" }

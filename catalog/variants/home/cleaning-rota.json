@@ -1,0 +1,95 @@
+{
+ "family": "home",
+ "id": "cleaning-rota",
+ "name": "Cleaning Rota",
+ "icon": "spray-bottle",
+ "color": "#48cae4",
+ "category": "Home",
+ "desc": "Daily and weekly closing chores for the shop.",
+ "item": "chore",
+ "items": "chores",
+ "tip": "Tick each chore at close.",
+ "fields": [
+  {
+   "key": "chore",
+   "label": "Chore",
+   "type": "text"
+  },
+  {
+   "key": "freq",
+   "label": "How often",
+   "type": "choice",
+   "options": [
+    "Daily",
+    "Weekly",
+    "Monthly"
+   ]
+  },
+  {
+   "key": "who",
+   "label": "Who",
+   "type": "text"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "chore": "Wipe counters",
+   "freq": "Daily",
+   "who": "Closer",
+   "done": true,
+   "date": "2026-12-15",
+   "until": "2026-12-17",
+   "notes": ""
+  },
+  {
+   "chore": "Clean grinder",
+   "freq": "Weekly",
+   "who": "Ana",
+   "done": false,
+   "date": "2026-12-16",
+   "until": "2026-12-19",
+   "notes": ""
+  },
+  {
+   "chore": "Deep clean fridge",
+   "freq": "Monthly",
+   "who": "Ben",
+   "done": false,
+   "date": "2026-12-17",
+   "until": "2026-12-21",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "place",
+  "nfc",
+  "attach",
+  "voice",
+  "scan",
+  "files"
+ ],
+ "replaces": [
+  "cleaning-rota"
+ ]
+}

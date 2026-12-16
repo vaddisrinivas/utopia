@@ -7,7 +7,7 @@ import { docHref, resolveLink, searchDocs } from "../docs/links";
 import { w } from "../strings/localize";
 import { one } from "./kit";
 
-type Content = typeof import("../docs/content.gen");
+type Content = typeof import("../../../packages/docs/content.gen");
 // The pages and screenshots are one chunk of their own, fetched the first time Help opens (and cached with the rest for offline use).
 let content: Content | undefined, failed = false, q = "";
 const src = (md: string, images: Content["IMAGES"]) => md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (m, alt, s) => (images[s] ? `![${alt}](${Asset.fromModule(images[s].src).uri})` : m)); // a screenshot comes from the bundle
@@ -28,7 +28,7 @@ provide("docs", "Help pages (the user guide and the generated reference, bundled
   };
 }, {
   reset: () => void (q = ""),
-  warm: () => import("../docs/content.gen").then((c) => void (content = c), () => void (failed = true)),
+  warm: () => import("../../../packages/docs/content.gen").then((c) => void (content = c), () => void (failed = true)),
 });
 ops("docs", {
   search: ["Set the words searched for in Help", "q:string", (a) => void (q = String(a.q ?? ""))],

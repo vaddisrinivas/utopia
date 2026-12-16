@@ -2,7 +2,7 @@
   "why": "ADR 0027: the thirty apps Discover lists. Any other app stays installable (link, exact search, packs) but is not browsed. Tools (tool-*) are listed apart.",
   "ids": [
     "notes", "my-day", "habits", "money", "split-bills", "planner-event-calendar", "daily-journal", "food", "grocery-run", "fitness",
-    "sleep-log", "symptom-tracker", "deep-focus", "reading-log", "learning-lab", "crm-contact-book", "travel", "household-os", "plant-care", "car-care",
+    "sleep-log", "symptom-tracker", "deep-focus", "reading-log", "learning-lab", "crm-contact-book", "travel", "household-os", "plant-watering", "car-care",
     "studio-os", "meeting-notes", "job-pipeline", "group-plan", "kid-bank", "coin-collection", "field-notebook", "club-dues", "workflows", "pin-lists"
   ]
 }

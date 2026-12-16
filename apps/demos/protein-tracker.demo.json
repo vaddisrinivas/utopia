@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "title": "Protein Tracker tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Protein Tracker: Count grams of protein per meal."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a meal: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/meals",
+   "value": [
+    {
+     "id": "s1",
+     "food": "Greek yogurt",
+     "meal": "Breakfast",
+     "grams": 20
+    },
+    {
+     "id": "s2",
+     "food": "Chicken wrap",
+     "meal": "Lunch",
+     "grams": 35
+    },
+    {
+     "id": "s3",
+     "food": "Protein shake",
+     "meal": "Snack",
+     "grams": 25
+    },
+    {
+     "id": "demo-new",
+     "food": "Greek yogurt",
+     "meal": "Breakfast",
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Meal"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Aim for a spread across meals."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

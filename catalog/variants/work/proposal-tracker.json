@@ -1,0 +1,82 @@
+{
+ "family": "work",
+ "id": "proposal-tracker",
+ "name": "Proposals",
+ "icon": "file-multiple-outline",
+ "color": "#3a86ff",
+ "category": "Work",
+ "desc": "Pitches and proposals waiting on a reply.",
+ "item": "proposal",
+ "items": "proposals",
+ "tip": "Chase after a week of silence.",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Proposal",
+   "type": "text"
+  },
+  {
+   "key": "client",
+   "label": "To",
+   "type": "text"
+  },
+  {
+   "key": "sent",
+   "label": "Sent",
+   "type": "date"
+  },
+  {
+   "key": "won",
+   "label": "Won",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Podcast editing retainer",
+   "client": "Wavelength",
+   "sent": "2026-11-28",
+   "won": false,
+   "until": "2026-11-30",
+   "notes": ""
+  },
+  {
+   "title": "Annual report layout",
+   "client": "Harbor Trust",
+   "sent": "2026-12-01",
+   "won": false,
+   "until": "2026-12-04",
+   "notes": ""
+  },
+  {
+   "title": "Social media pack",
+   "client": "Bloom Florist",
+   "sent": "2026-11-10",
+   "won": true,
+   "until": "2026-11-14",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "person",
+  "files",
+  "ics",
+  "place",
+  "attach",
+  "timer",
+  "money"
+ ],
+ "replaces": [
+  "proposal-tracker"
+ ]
+}

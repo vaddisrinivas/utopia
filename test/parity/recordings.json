@@ -17,7 +17,7 @@
       "budgets_done",
       "more",
       "share"
-    ], "hash": {"America/New_York":"8ae73544555b521a","Asia/Kolkata":"8ae73544555b521a","Pacific/Auckland":"41ef1b07e012b070"} },
+    ], "hash": {"America/New_York":"a853eac866570442","Asia/Kolkata":"a853eac866570442","Pacific/Auckland":"a27eb4a7b3715918"} },
     { "app": "split-bills", "steps": [
       "new",
       {"/draft/what":"Groceries run","/draft/amount":89.99,"/draft/payer":["Me"],"/draft/participants":["Me","Alex","Sam"]},
@@ -160,7 +160,7 @@
       ["open",{"id":"p1"}],
       "pin",
       "share"
-    ], "hash": {"America/New_York":"e06290ad74f910d8","Asia/Kolkata":"e06290ad74f910d8","Pacific/Auckland":"e06290ad74f910d8"} },
+    ], "hash": {"America/New_York":"e0d7fd80a14be0cc","Asia/Kolkata":"e0d7fd80a14be0cc","Pacific/Auckland":"e0d7fd80a14be0cc"} },
     { "app": "habits", "steps": [
       {"/draft/name":"Read 20 pages"},
       "add_habit",

@@ -1,0 +1,133 @@
+{
+ "id": "money",
+ "summary": "Amounts handled as money: exact totals, the device's currency, rounding, and a month-by-month chart.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "function:moneySum",
+  "function:moneyFormat",
+  "function:moneyAdd",
+  "function:moneySub",
+  "function:moneyMul",
+  "function:moneyRound",
+  "function:formatCurrency",
+  "function:monthly",
+  "component:Stat",
+  "component:Plot"
+ ],
+ "computed": {
+  "/view/s/money": {
+   "@call": "moneySum",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "field": "{{num}}"
+   }
+  },
+  "/view/s/money_text": {
+   "@call": "moneyFormat",
+   "args": {
+    "value": {
+     "@path": "/view/s/money"
+    },
+    "currency": "{{currency}}"
+   }
+  },
+  "/view/s/half": {
+   "@call": "moneyMul",
+   "args": {
+    "a": {
+     "@path": "/view/s/money"
+    },
+    "b": 0.5
+   }
+  },
+  "/view/s/left": {
+   "@call": "moneySub",
+   "args": {
+    "a": {
+     "@path": "/settings/limit"
+    },
+    "b": {
+     "@path": "/view/s/money"
+    }
+   }
+  },
+  "/view/s/round": {
+   "@call": "moneyRound",
+   "args": {
+    "value": {
+     "@path": "/view/s/money"
+    }
+   }
+  },
+  "/view/s/plus": {
+   "@call": "moneyAdd",
+   "args": {
+    "a": {
+     "@path": "/view/s/money"
+    },
+    "b": 0
+   }
+  },
+  "/view/months": {
+   "$if": "date",
+   "then": {
+    "@call": "monthly",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "date": "{{date}}",
+     "field": "{{num}}",
+     "months": 6
+    }
+   }
+  }
+ },
+ "settings": [
+  {
+   "label": "Limit for the month",
+   "type": "number",
+   "path": "/settings/limit",
+   "default": 1000,
+   "min": 0,
+   "step": 50
+  }
+ ],
+ "components": [
+  {
+   "id": "money_total",
+   "component": "Stat",
+   "label": "Total {{numLabel}}",
+   "value": {
+    "@path": "/view/s/money"
+   },
+   "currency": "{{currency}}",
+   "caption": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/view/s/left} left of the limit"
+    }
+   }
+  },
+  {
+   "id": "money_months",
+   "component": "Plot",
+   "variant": "columns",
+   "title": "{{numLabel}} by month",
+   "data": {
+    "@path": "/view/months"
+   }
+  }
+ ],
+ "tabs": [],
+ "top": [
+  {
+   "id": "money_total",
+   "order": 22
+  }
+ ]
+}

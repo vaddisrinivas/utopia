@@ -1,0 +1,67 @@
+{
+ "play": {
+  "template": 36,
+  "apps": 3,
+  "bestApp": 33
+ },
+ "tasks": {
+  "template": 53,
+  "apps": 7,
+  "bestApp": 51
+ },
+ "notes": {
+  "template": 54,
+  "apps": 7,
+  "bestApp": 47
+ },
+ "money": {
+  "template": 47,
+  "apps": 7,
+  "bestApp": 40
+ },
+ "health": {
+  "template": 47,
+  "apps": 7,
+  "bestApp": 38
+ },
+ "people": {
+  "template": 47,
+  "apps": 7,
+  "bestApp": 37
+ },
+ "events": {
+  "template": 45,
+  "apps": 7,
+  "bestApp": 40
+ },
+ "inventory": {
+  "template": 53,
+  "apps": 7,
+  "bestApp": 43
+ },
+ "food": {
+  "template": 50,
+  "apps": 7,
+  "bestApp": 44
+ },
+ "home": {
+  "template": 49,
+  "apps": 7,
+  "bestApp": 36
+ },
+ "learning": {
+  "template": 54,
+  "apps": 7,
+  "bestApp": 43
+ },
+ "work": {
+  "template": 55,
+  "apps": 7,
+  "bestApp": 46
+ },
+ "fun": {
+  "template": 50,
+  "apps": 7,
+  "bestApp": 42
+ }
+}

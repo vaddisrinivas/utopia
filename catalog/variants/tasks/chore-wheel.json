@@ -1,0 +1,110 @@
+{
+ "family": "tasks",
+ "id": "chore-wheel",
+ "name": "Chore Wheel",
+ "icon": "broom",
+ "color": "#4a90d9",
+ "category": "Home",
+ "desc": "Share household chores fairly and tick them off.",
+ "item": "chore",
+ "items": "chores",
+ "tip": "Tick a chore when it's done.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Chore",
+   "type": "text"
+  },
+  {
+   "key": "who",
+   "label": "Who",
+   "type": "choice",
+   "options": [
+    "Mum",
+    "Dad",
+    "Sam",
+    "Ava"
+   ]
+  },
+  {
+   "key": "effort",
+   "label": "Effort",
+   "type": "number",
+   "min": 1,
+   "max": 5,
+   "unit": "pts"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "repeat",
+   "label": "Repeat",
+   "type": "choice",
+   "options": [
+    "Never",
+    "Daily",
+    "Weekly",
+    "Monthly"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Empty dishwasher",
+   "who": "Sam",
+   "effort": 1,
+   "done": true,
+   "date": "2026-12-15",
+   "until": "2026-12-17",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "name": "Mop kitchen",
+   "who": "Dad",
+   "effort": 3,
+   "done": false,
+   "date": "2026-12-16",
+   "until": "2026-12-19",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "name": "Take out bins",
+   "who": "Ava",
+   "effort": 2,
+   "done": false,
+   "date": "2026-12-17",
+   "until": "2026-12-21",
+   "repeat": "Never",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "files",
+  "voice",
+  "photo",
+  "events"
+ ],
+ "replaces": [
+  "chore-wheel"
+ ]
+}

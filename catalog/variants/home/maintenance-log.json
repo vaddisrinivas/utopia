@@ -1,0 +1,85 @@
+{
+ "family": "home",
+ "id": "maintenance-log",
+ "name": "Maintenance Log",
+ "icon": "tools",
+ "color": "#6c757d",
+ "category": "Work",
+ "desc": "Scheduled servicing for shop equipment and vehicles.",
+ "item": "task",
+ "items": "tasks",
+ "tip": "Tick when serviced.",
+ "fields": [
+  {
+   "key": "task",
+   "label": "Task",
+   "type": "text"
+  },
+  {
+   "key": "every",
+   "label": "Every",
+   "type": "number",
+   "min": 1,
+   "max": 24,
+   "unit": "months"
+  },
+  {
+   "key": "next",
+   "label": "Next due",
+   "type": "date"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "task": "Descale coffee machine",
+   "every": 3,
+   "next": "2026-12-15",
+   "done": false,
+   "until": "2026-12-17",
+   "notes": ""
+  },
+  {
+   "task": "Fire extinguisher check",
+   "every": 12,
+   "next": "2027-01-10",
+   "done": false,
+   "until": "2027-01-13",
+   "notes": ""
+  },
+  {
+   "task": "Van service",
+   "every": 6,
+   "next": "2026-12-02",
+   "done": true,
+   "until": "2026-12-06",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "place",
+  "nfc",
+  "attach",
+  "voice",
+  "scan",
+  "files"
+ ],
+ "replaces": [
+  "maintenance-log"
+ ]
+}

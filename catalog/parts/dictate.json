@@ -1,0 +1,117 @@
+{
+ "id": "dictate",
+ "summary": "Speak the notes instead of typing them; read an item aloud.",
+ "needs": [
+  "notes"
+ ],
+ "provides": [
+  "native:dictate",
+  "native:speak",
+  "native:record",
+  "permission:microphone"
+ ],
+ "perms": [
+  "microphone"
+ ],
+ "form": {
+  "fields": [
+   "f_notes_dict"
+  ],
+  "components": [
+   {
+    "id": "f_notes_dict",
+    "component": "Button",
+    "child": "f_notes_dict_t",
+    "action": {
+     "event": {
+      "name": "dictate"
+     }
+    }
+   },
+   {
+    "id": "f_notes_dict_t",
+    "component": "Text",
+    "text": "Dictate {{notesLabel}}"
+   }
+  ]
+ },
+ "rowActions": [
+  {
+   "label": "Read aloud",
+   "action": {
+    "event": {
+     "name": "speak",
+     "context": {
+      "text": {
+       "@path": "{{title}}"
+      },
+      "more": {
+       "@path": "{{notes}}"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "actions": {
+  "dictate": [
+   {
+    "native": "dictate",
+    "into": "/ui/heard"
+   },
+   {
+    "set": "/draft/{{notes}}",
+    "to": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       {
+        "@path": "/draft/{{notes}}"
+       },
+       {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/{{notes}}"
+           }
+          }
+         },
+         "then": "",
+         "else": " "
+        }
+       },
+       {
+        "@path": "/ui/heard"
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "speak": [
+   {
+    "native": "speak",
+    "args": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       {
+        "@path": "/$event/text"
+       },
+       ". ",
+       {
+        "@path": "/$event/more"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "ui": {
+  "heard": ""
+ }
+}

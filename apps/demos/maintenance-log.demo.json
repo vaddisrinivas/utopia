@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Maintenance Log tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Maintenance Log: Scheduled servicing for shop equipment and vehicles."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a task: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/tasks",
+   "value": [
+    {
+     "id": "s1",
+     "task": "Descale coffee machine",
+     "every": 3,
+     "next": "2026-12-15",
+     "done": false
+    },
+    {
+     "id": "s2",
+     "task": "Fire extinguisher check",
+     "every": 12,
+     "next": "2027-01-10",
+     "done": false
+    },
+    {
+     "id": "s3",
+     "task": "Van service",
+     "every": 6,
+     "next": "2026-12-02",
+     "done": true
+    },
+    {
+     "id": "demo-new",
+     "task": "Descale coffee machine",
+     "every": 3,
+     "next": "2026-12-15",
+     "done": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Task"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick when serviced."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

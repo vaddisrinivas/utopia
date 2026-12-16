@@ -1,0 +1,8 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Parity",
+  "description": "Replays every parity recording on this engine and shows each hash beside the Node one.",
+  "utopia": {"id": "sys-debug", "icon": "bug-outline", "capabilities": ["debug"]},
+  "messages": [{"version": "1.0", "createSurface": {"surfaceId": "home", "catalogId": "https://utopia.dev/catalog/v1", "dataModel": {}, "components": [{"id": "root", "component": "Column", "children": ["head", "result", "rows"]}, {"id": "head", "component": "Text", "text": {"@path": "/$sys/debug/head"}, "variant": "caption"}, {"id": "result", "component": "Text", "text": {"@path": "/$sys/debug/result"}, "variant": "caption", "@accessibility": {"testId": "parity-result"}}, {"id": "rows", "component": "Column", "children": {"componentId": "row", "path": "/$sys/debug/rows"}}, {"id": "row", "component": "Row", "children": ["rowText", "rowMark"]}, {"id": "rowText", "component": "Column", "children": ["rowT", "rowS"], "weight": 1}, {"id": "rowT", "component": "Text", "text": {"@path": "title"}}, {"id": "rowS", "component": "Text", "text": {"@path": "sub"}, "variant": "caption"}, {"id": "rowMark", "component": "Text", "text": {"@path": "mark"}, "color": {"@path": "tone"}}]}}]
+}

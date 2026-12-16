@@ -31,12 +31,12 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s1","v":true}
+          Button#r_check @accessibility={"label":"Done"} action=toggle{"id":"s1","v":true}
             Text#r_check_t text="✓"
           Column#r_info weight=1
             Text#r_title text="**Look at photo of dogs**"
             Text#r_meta text="20 /100 · Dec 2" variant="caption"
-        … 2 more rows #621dd7bbaf
+        … 2 more rows #7c3dd05fed
       action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Calendar#cal data=[{"date":"2026-12-02","done":true,"fear":20,"id":"s1",…#b55370ddb8 dateKey="date" value=""
@@ -100,7 +100,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /view/s/done = 0
   headless ok "Done" #67e19d7b69
 
-## expressions ×24
+## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["🪜 Exp…#e6419bc027 → "🪜 Exposure Ladder\n• Look at photo of dogs\n•…#98f0b89527
@@ -116,6 +116,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#4b31296449 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"if","args":{"condition":{"@path"…#16fe187ce5 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/steps"}}} → 3

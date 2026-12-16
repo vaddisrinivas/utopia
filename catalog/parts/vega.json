@@ -1,0 +1,42 @@
+{
+ "id": "vega",
+ "summary": "A chart by a Vega-Lite spec, over time or by group.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "component:VegaChart"
+ ],
+ "components": [
+  {
+   "id": "vega_c",
+   "component": "VegaChart",
+   "spec": {
+    "mark": "bar",
+    "encoding": {
+     "x": {
+      "field": "{{vegaX}}",
+      "type": "{{vegaXType}}"
+     },
+     "y": {
+      "field": "{{num}}",
+      "type": "quantitative",
+      "aggregate": "sum"
+     }
+    }
+   },
+   "data": {
+    "@path": "/{{items}}"
+   },
+   "width": 360,
+   "height": 220
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Chart",
+   "child": "vega_c",
+   "order": 85
+  }
+ ]
+}

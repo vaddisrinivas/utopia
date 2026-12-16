@@ -24,7 +24,7 @@ const data = () => new AppRuntime(pkg, { items }, { save: () => undefined }, tru
 
 it("a plain total: every row counted, the one with no amount flagged as missing (sum skips it)", () => {
   const e = explainValue(pkg, data(), "/total")!;
-  expect(e).toMatchObject({ fn: "sum", field: "amount", total: 1070 });
+  expect(e).toMatchObject({ fn: "Total", field: "amount", total: 1070 }); // plain words by default (ADR 0064)
   expect(e.counted.map((r) => r.label)).toEqual(["Rent", "Food", "Gym", "Bike"]);
   expect(e.left).toEqual([]);
   expect(e.defaulted.map((r) => r.label)).toEqual(["Gym"]);
@@ -42,7 +42,12 @@ it("a value that is not an aggregate explains nothing", () => expect(explainValu
 
 it("where a number comes from: the values and lists it reads and the actions that write them, in words", () => {
   const s = sources(pkg, "/half");
-  expect(sourceLines(s)).toEqual(["/half (computed)", "  /fixed (computed)", "    /items (list; written by add)"]);
+  expect(sourceLines(s)).toEqual(["Half", "  Fixed", "    Items"]); // plain: no paths, kinds or action names
+  const mem: Record<string, string> = { "utopia:debug": "1" };
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => mem[k] ?? null } });
+  expect(sourceLines(s)).toEqual(["/half (computed)", "  /fixed (computed)", "    /items (list; written by add)"]); // Debug on: the developer detail
+  expect(explainValue(pkg, data(), "/total")!.fn).toBe("sum");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: undefined });
   expect(sources(pkg, "/other")).toMatchObject({ kind: "value", actions: ["clear"] });
 });
 

@@ -2,8 +2,7 @@ import { Platform } from "react-native";
 import { type Lock, dropParked, forgetLock, isLocked, isSealed, newLock, parkLock, sealWith, snapLocks, takeLocks, toStore, unlock, unparkLock, unseal, view } from "./applock";
 import type { JsonObject } from "../../src/a2ui";
 import { asksAny, asksMore, breaksFor, catalogFile, extraAsks, parsePackage, type UtopiaMeta, type UtopiaPackage } from "../runtime/package";
-import { v1to2 } from "../../packages/spec/src/v1to2";
-import { forget } from "../runtime/perms";
+import { forget, workspaces } from "../runtime/perms";
 import { admit, follows, keyOf, learn, rev, ring, stolen, verify, type Ring, type Signed, type Signature } from "../sync/sign";
 import { filesIn, homeFolders, putFiles, syncFolder, type Snapshot } from "../sync/folder";
 import { openFolder } from "../../packages/native/store";
@@ -21,24 +20,28 @@ import { w } from "../runtime/say";
 import type { Conflict } from "../sync/crdt";
 import type { MergeableStore } from "tinybase";
 import { appAllowed, limit } from "../runtime/build";
-import { climb, routeList, type Route } from "../sync/routes";
+import { routeList, type Route } from "../sync/routes";
+import { climbRace as climb } from "../sync/net/race";
 import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
 import { isNostr, nostrIo } from "../sync/nostr";
 import { googleIo } from "../sync/google";
 import { blobKey, blobName, putBlobs } from "../sync/blobs";
+import { BACKUP_KEY, confirmSynced } from "../spec/src/migrate";
 import { vaultIn, vaultOut } from "../sync/vault";
 import { deviceName } from "../runtime/descriptor";
 import type { Members, Role } from "../sync/session";
 import { close, Closed, joinShare, newShare, passes, passOf, roleOf, sessionId, rotate, slice, syncShare, within, type Asks, type Share as LiveShare, type Slice } from "../sync/shared";
 import { forgetReminders } from "../../packages/native/reminders";
 import { alive, type Source } from "./attention";
-import { deflateSync, Inflate, strFromU8, strToU8 } from "fflate";
-import { b64, unb64 } from "../blocks/base64";
+import { Inflate, strFromU8, strToU8 } from "fflate";
+import { unb64 } from "../blocks/base64";
+import { openHash } from "./link";
 import { link } from "../../src/brand";
 import { z } from "zod";
 import { sourceAllowed } from "../runtime/policy";
 import { inLog } from "../sync/transparency";
 import { parseText } from "../blocks/yaml";
+import { fullApp } from "../blocks/shortForm";
 
 import { blobHome, kept, named, sweep } from "../../packages/native/device";
 import { netFetch } from "../net/fetch";
@@ -47,7 +50,7 @@ const fetch = netFetch("shell");
 /** Everything device-side: the local library (localStorage on every platform; on the web big keys sit in IndexedDB behind it, see storage.ts), files, links, native ops. */
 const ls = () => globalThis.localStorage;
 /** Settings that sync with the library: the language and its digit style (strings/index.ts LANG_KEY, DIGITS_KEY: literals here, this data layer doesn't import the shell). */
-const PREFS = ["utopia:lang", "utopia:digits", "utopia:look"]; // the language and the look follow you to every device
+const PREFS = ["utopia:lang", "utopia:digits", "utopia:calendar", "utopia:look", "utopia:config"]; // the language and the look follow you to every device
 export const read = <T,>(k: string, fallback: T): T => {
   try {
     return JSON.parse(ls().getItem(k) ?? "") as T;
@@ -164,6 +167,9 @@ const dayOf = (ms: number) => new Date(ms).toLocaleDateString("en-CA");
 
 /** The key to sign guests' passes with: this device's ring key once its public half is listed among the roots, else the share's own (its owner key is a root too). */
 const ringSigner = () => { const k = passSigner(); return k && passRoots().includes(keyOf(k)) ? k : null; };
+const heard: (() => void)[] = [];
+/** Told after an app is installed, updated or removed (tools fetch or free what the apps use: packages/tools/uses.ts). */
+export const onLibrary = (f: () => void) => void heard.push(f);
 export const library = {
   ids: () => { const l = read<unknown>("utopia:apps", []); return Array.isArray(l) ? l.filter((i): i is string => typeof i === "string") : []; }, // a damaged list is no list
   get: (id: string) => read<UtopiaPackage | null>(`utopia:pkg:${id}`, null),
@@ -183,6 +189,7 @@ export const library = {
       if (approved) write(`utopia:had:${id}`, approved);
     }
     if (!library.ids().includes(pkg.utopia.id)) write("utopia:apps", [pkg.utopia.id, ...library.ids()]); // an update keeps its place
+    heard.forEach((f) => f());
   },
   signer: (id: string) => ls().getItem(`utopia:signer:${id}`) ?? "",
   /** Its publisher reported the key this app is pinned to stolen: the app stays, with a warning, until a re-signed copy arrives. */
@@ -224,6 +231,7 @@ export const library = {
     write("utopia:apps", library.ids().filter((i) => i !== id));
     all.filter((t) => !left.has(t.at)).forEach((t) => dropParked(`trash.${t.at}`));
     if (media.size) void sweep(media).catch(() => undefined); // its media files on this device, unless another app names them
+    heard.forEach((f) => f());
   },
   /** A locked app's data while it's open; while it's shut, `{$locked: true}` (applock.ts), never its data. */
   data: (id: string): JsonObject | undefined => view(id, raw(id)) as JsonObject | undefined,
@@ -350,6 +358,7 @@ export const library = {
     ...(() => { const push = library.push.reg(); return Object.keys(push).length ? { push } : {}; })(), // N7: device push tokens (prune the stale on the way out)
     ...(() => { const revoked = tokens.revoked.list(); return Object.keys(revoked).length ? { revoked } : {}; })(), // ADR 0047: withdrawn passes
     ...(() => { const v = vault ? vaultOut(vaultKey()) : {}; return Object.keys(v).length ? { vault: v } : {}; })(), // your secrets and connector settings, sealed
+    ...(() => { const ws = workspaces.all(); return Object.keys(ws).length ? { workspaces: ws } : {}; })(),
     prefs: Object.fromEntries(PREFS.flatMap((k) => { const v = ls().getItem(k); return v ? [[k, v]] : []; })), // always present: {} says "match the device" on every device
   }),
   /**
@@ -386,6 +395,7 @@ export const library = {
     tokens.revoked.take(s.revoked);
     library.push.take(s.push); // N7: every device's push tokens, as merged (empty snapshots from an older Utopia leave ours)
     vaultIn(s.vault, vaultKey()); // secrets and connector settings newer than this device's
+    workspaces.take(s.workspaces);
     if (s.prefs && typeof s.prefs === "object") for (const k of PREFS) { const v = s.prefs[k]; if (typeof v === "string" && v) ls().setItem(k, v); else ls().removeItem(k); } // the language you picked on another device (screens follow: library.onSynced)
     return library.snapshot();
   },
@@ -522,7 +532,7 @@ export const library = {
     if (home) {
       const { stuck, big } = await putBlobs(home, bk, named(false), kept.get);
       if (stuck.length) log("", "sync", `${stuck.length} file(s) didn't reach ${home.name}. Trying again next sync`);
-      if (big.length) log("", "sync", `${big.length} file(s) are over 25 MB and stay on this device`);
+      if (big.length) log("", "sync", `${big.length} file(s) are over 2 GB and stay on this device`);
     }
     const s2 = space2(c.code), seen = `utopia:syncRev:${s2.id}@${c.relay}`; // per relay: moving to a new relay starts its count afresh
     const moved = `utopia:syncMoved:${s2.id}@${c.relay}`, v2 = `utopia:syncV2:${s2.id}`; // per space: once a tagged blob is seen, an untagged one is a downgrade
@@ -534,6 +544,7 @@ export const library = {
     }, undefined, legacy));
     if (home) write("utopia:blobs", await sweep(read<string[]>("utopia:blobs", []), (n) => home.remove(blobName(bk, n))));
     write("utopia:syncAt", Date.now());
+    library.ids().forEach((id) => { const d = library.data(id); if (d && BACKUP_KEY in d) library.save(id, confirmSynced(d as never) as JsonObject); }); // ADR 0066: a finished sync ends the kept copy of data from before a migration
     return true;
   },
   // --- your devices nearby (nearbyHere.ts): straight to each other over the local network, no relay ---
@@ -754,7 +765,7 @@ const origin = () => (Platform.OS === "web" ? globalThis.location.origin + (proc
 /** `why`: what History calls the version this replaces (a remix says so); links never carry it. */
 export type Shared = { pkg: UtopiaPackage; data?: JsonObject; why?: string };
 /** `…/open#z<deflated JSON>`: the app, or `{pkg, data}` when sharing data too. */
-export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => { const file = v1to2(pkg as never); return `${origin()}/open#z${b64(deflateSync(strToU8(JSON.stringify(data ? { pkg: file, data } : file)), { level: 9 }), true)}`; }; // a link carries the spec 2 file
+export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => `${origin()}/open${openHash(pkg, data)}`; // a link carries the spec 2 file
 const tooBig = () => new Error("This link is too big to open");
 /** Inflates a little at a time and stops past 4 MB: a small link can't balloon. */
 const inflateCapped = (z: Uint8Array) => {
@@ -781,7 +792,8 @@ export async function fromAny(text: string): Promise<Shared> {
   }
   return /^[{[]|\n/.test(t) ? sharedOf(parseText(t) as never) : fromLink(t);
 }
-const sharedOf = (v: { pkg?: unknown; data?: JsonObject } & Record<string, unknown>): Shared => {
+const sharedOf = (v0: { pkg?: unknown; data?: JsonObject } & Record<string, unknown>): Shared => {
+  const v = fullApp(v0) as typeof v0; // a short-form file (ADR 0077) opens as the full app it expands to
   if (!v?.pkg) return { pkg: parsePackage(v) };
   if (v.data != null && (typeof v.data !== "object" || Array.isArray(v.data))) throw new Error("Unreadable data");
   if (v.data && strToU8(JSON.stringify(v.data)).length > 1_000_000) throw new Error("This link carries over 1 MB of data, so it wasn't opened");

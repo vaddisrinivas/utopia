@@ -1,0 +1,35 @@
+{
+ "id": "carousel",
+ "summary": "A swipeable shelf of the items.",
+ "needs": [],
+ "provides": [
+  "component:Carousel"
+ ],
+ "components": [
+  {
+   "id": "car",
+   "component": "Carousel",
+   "data": {
+    "@path": "/view/list"
+   },
+   "titleKey": "{{title}}",
+   "captionKey": "{{captionKey}}",
+   "action": {
+    "event": {
+     "name": "edit",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "car",
+   "order": 26
+  }
+ ]
+}

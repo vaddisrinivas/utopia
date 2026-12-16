@@ -1,0 +1,99 @@
+{
+ "family": "inventory",
+ "id": "pantry-stock",
+ "name": "Pantry Stock",
+ "icon": "food-variant",
+ "color": "#b5651d",
+ "category": "Food",
+ "desc": "Know what's low in the pantry before shopping.",
+ "item": "staple",
+ "items": "staples",
+ "tip": "Update qty after each shop.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Staple",
+   "type": "text"
+  },
+  {
+   "key": "shelf",
+   "label": "Shelf",
+   "type": "choice",
+   "options": [
+    "Dry goods",
+    "Cans",
+    "Baking",
+    "Snacks",
+    "Spices"
+   ]
+  },
+  {
+   "key": "qty",
+   "label": "Qty",
+   "type": "number",
+   "min": 0,
+   "max": 20
+  },
+  {
+   "key": "low",
+   "label": "Running low",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Pasta",
+   "shelf": "Dry goods",
+   "qty": 3,
+   "low": false,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "name": "Chopped tomatoes",
+   "shelf": "Cans",
+   "qty": 1,
+   "low": true,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "name": "Flour",
+   "shelf": "Baking",
+   "qty": 1,
+   "low": true,
+   "date": "2026-12-17",
+   "notes": ""
+  },
+  {
+   "name": "Cumin",
+   "shelf": "Spices",
+   "qty": 1,
+   "low": false,
+   "date": "2026-12-18",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "scan",
+  "photo",
+  "nfc",
+  "place",
+  "attach",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "pantry-stock"
+ ]
+}

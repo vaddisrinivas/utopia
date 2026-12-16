@@ -12,7 +12,8 @@ import { theme } from "../../renderer/theme";
 import { asks, parseEntry } from "../../games/entry";
 import { isPinned, listed, openParams, progressFor, queuePick, togglePin, type Progress } from "../../games/hub";
 import { addGame, agree, backendFor, fromCatalog, gameOf, held, installedGames, relay, removeGame } from "../../games/store";
-import { parseLive } from "../../../packages/blocks/live";
+import { common, joining } from "../../../packages/blocks/play";
+export { joining }; // the /play route reads it from here
 import { asKey, canHost, hostRoom, type Room } from "../../../packages/device/tvRoom";
 import { ops, provide, system } from "../capabilities";
 import { readCar } from "../car";
@@ -24,8 +25,6 @@ const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0];
 
 // ---- Games: the hub (every game of every engine) and what is installed here
 let prog = new Map<string, Progress>();
-/** The value most games share: a row shows only what differs from it (the page says what all of them do), so a catalog of games that all run in 2D, 3D, AR and VR doesn't repeat that on every row. */
-const common = <T>(xs: T[]): T | undefined => [...new Set(xs)].sort((a, b) => xs.filter((x) => x === b).length - xs.filter((x) => x === a).length)[0];
 provide("games", "Every game of every engine with its best score, an unfinished game and its home pin (list), and the games added on this device (mine)", () => {
   const all = listed(), kinds = common(all.map((g) => g.kinds.join(" · "))), how = common(all.map((g) => g.engine.name)), online = common(all.map((g) => !!g.online));
   return {
@@ -115,11 +114,6 @@ ops("live", { start: ["Start the room again", "", start], stop: ["Close the room
 provide("car", "Whether this is a car's screen, whether the car restricts it now (driving) and whether it is a passenger's", () => readCar());
 
 // ---- Joining a live game from a scanned link: /play/<code>?relay=
-/** The code and relay a controller joins with, or the words saying why it can't. */
-export const joining = (p: { code?: string; relay?: string }): { code: string; relay: string } | string => {
-  const l = parseLive(`utopia-live:${p.code}`), where = /^https?:\/\/\S+$/.test(p.relay ?? "") ? p.relay! : relay();
-  return !l ? w("That isn't a live game code") : !where ? w("Playing together needs a relay: set up Sync in Settings first") : { code: l.code, relay: where };
-};
 provide("live.join", "Why a live-game link can't be joined, at /play/<code>", (p = {}) => { const j = joining(p); return { bad: typeof j === "string" ? [{ text: j }] : [] }; });
 
 export const games = system("games", gamesApp), backseat = system("backseat", backseatApp), game = system("game", gameApp), live = system("live", liveApp), car = system("car", carApp), play = system("play", joinApp);

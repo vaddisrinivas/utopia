@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "title": "Fitness tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Fitness: lift, run, stretch and keep every record in one place."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Today"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Train"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Everything new lives on the Train tab."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Progress charts"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Progress charts"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Volume by day and best lifts, counted by the data tools."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Personal records"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "templates"
+  },
+  {
+   "do": "caption",
+   "text": "Workout templates: start one, or save today's session as a new one."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Save as template"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "challenge"
+  },
+  {
+   "do": "caption",
+   "text": "Invite friends and the board updates live for everyone."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Invite friends"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Post my week"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Your week is posted."
+  },
+  {
+   "do": "open",
+   "screen": "formcheck"
+  },
+  {
+   "do": "caption",
+   "text": "Form check: a depth guide you can place in the room with AR; on a screen it is a 3D view."
+  },
+  {
+   "do": "set",
+   "path": "/sx/form/note",
+   "value": "Knees tracked well"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Save form check"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "watch"
+  },
+  {
+   "do": "caption",
+   "text": "The watch view uses only simple parts: text, buttons, a list and a progress bar."
+  },
+  {
+   "do": "caption",
+   "text": "That is Fitness."
+  }
+ ]
+}

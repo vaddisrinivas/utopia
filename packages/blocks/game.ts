@@ -269,9 +269,13 @@ export class Game {
       seen: [...this.things.values()].filter((t) => !t.dead).map((t) => ({ id: t.id, x: t.x, y: t.y, w: t.w, h: t.h, angle: t.angle, z: t.z, sprite: t.sprite })),
     };
   }
-  /** One line for a screen reader: the state, the score, the level and the game's own values. */
+  /** The short visible status: state, score and level. */
+  brief(): string {
+    return [this.status === "playing" ? "Playing" : this.status === "ready" ? "Ready" : this.status === "paused" ? "Paused" : this.status === "won" ? "You won" : "Game over", `score ${this.score}`, (this.def.levels?.length ?? 0) > 1 ? `level ${this.level + 1}` : ""].filter(Boolean).join(", ");
+  }
+  /** One line for a screen reader: the brief status and the game's own values (numbers rounded). */
   describe(): string {
-    const vals = Object.entries(this.values).filter(([, v]) => typeof v === "number" || typeof v === "string").map(([k, v]) => `${k} ${v}`);
-    return [this.status === "playing" ? "Playing" : this.status === "ready" ? "Ready" : this.status === "paused" ? "Paused" : this.status === "won" ? "You won" : "Game over", `score ${this.score}`, (this.def.levels?.length ?? 0) > 1 ? `level ${this.level + 1}` : "", ...vals].filter(Boolean).join(", ");
+    const vals = Object.entries(this.values).filter(([, v]) => typeof v === "number" || typeof v === "string").map(([k, v]) => `${k} ${typeof v === "number" ? Math.round(v) : v}`);
+    return [this.brief(), ...vals].join(", ");
   }
 }

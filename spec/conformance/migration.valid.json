@@ -1,0 +1,1 @@
+{ "2": [{ "do": "rename", "from": "/old", "to": "/new" }, { "do": "default", "path": "/n", "value": 0 }] }

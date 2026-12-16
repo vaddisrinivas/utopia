@@ -135,6 +135,13 @@ export const runRemote = (id: string, form: Record<string, unknown>, io: FileIO)
   return fam ? loadFamily(fam).then((r) => { if (denied("tools", id)) throw new Error("This tool was switched off by the publisher"); return r.run(id, form, io); }) : null;
 };
 
+/** Frees one family's kept copy (its app was removed); it downloads again the next time something needs it. */
+export async function dropFamily(fam: string): Promise<void> {
+  const f = current?.families[fam];
+  checked.delete(fam), loaded.delete(fam);
+  if (f) await kept(`${base}/toolpack/${f.file}`, null);
+}
+
 /** First run on Wi-Fi: fetch and check every family once, so the tools work offline from then on. Quietly retries next launch when it can't. */
 export async function preloadTools(onWifi: () => Promise<boolean> = wifi): Promise<boolean> {
   const ls = globalThis.localStorage;

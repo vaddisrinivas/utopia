@@ -485,7 +485,7 @@ ex_chart button={"name":"Leg press"} →chart
   headless ok "Done" #3bc37b427d
 finish button={} toast=["Workout logged"] native=[["notify",{"cancel":"rest"}],["awake",false],["haptic",null],["speak","Workout logged. Nice work."]]
   /cfg/last = 1
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#9687004774
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#101830e913
   /view/after = [{"id":"r2","name":"Pull","note":"Back and biceps","or…#6211792c3e
   /view/brief = "Workouts this week: 18. Volume this week: 61290 kg. L…#c4067a2310
   /view/next/id = "r2"
@@ -544,7 +544,7 @@ log_set button={"id":"x2"} toast=["🏆 New personal record"] native=[["haptic",
   /exercises/1/e1rm = 96.3
   /exercises/1/pr = 82.5
   /exercises/1/prdate = "2026-03-14"
-  /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#fefe7bea83
+  /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#eb33c8712f
   /ui/cur/custom = false
   /ui/cur/e1rm = 93.3
   /ui/cur/id = "x2"
@@ -573,11 +573,11 @@ log_set button={"id":"x2"} toast=["🏆 New personal record"] native=[["haptic",
   /view/s/today = 1
   /view/s/vol = 61703
   /view/trend/13/value = 412.5
-  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#59bdc01f1a
+  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#e5bb92d909
   /view/wk/0/e1rm = 96.3
   /view/wk/0/pr = 82.5
   /view/wk/0/prdate = "2026-03-14"
-  /view/work = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#59bdc01f1a
+  /view/work = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#e5bb92d909
 new_log button={} →log
   /draft/date = "2026-03-14"
   headless ok "Done" #b29388e512
@@ -631,7 +631,7 @@ start_program button={"name":"Push Pull Legs"} toast=["Push Pull Legs started"] 
 start_routine button={"name":"Push","order":1,"tag":"#push"} →workout
   headless ok "Done" #b3948e964d
 warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]]
-  /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#7a2616976f
+  /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#6a8ed02f52
   /ui/cur/custom = false
   /ui/cur/e1rm = 93.3
   /ui/cur/id = "x2"
@@ -646,7 +646,7 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
   /ui/cur/ss = ""
   /ui/cur/ssn = 0
   /ui/cur/tags = "#push #fa #upper"
-  headless ok "Warm-up ramp logged" #450f46fc09
+  headless ok "Warm-up ramp logged" #1ebf20d794
 
 ## expressions ×155
 {"@call":"add","args":{"a":{"@call":"count…#1b970beae8 → 17

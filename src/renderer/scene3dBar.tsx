@@ -8,6 +8,7 @@ import { isWeb, pick } from "../../packages/device/platform";
 import { NO_VIEWER, openInRoom, roomView, vrButtonFor, vrNote, type Scene } from "../../packages/blocks/scene3d";
 import { w } from "../shell/strings/localize";
 import { arSupport, NativeAr, type ArSupport } from "../../packages/native/arNative";
+import type { SceneDoc } from "../../packages/scene";
 import { Guard } from "./Guard";
 import { theme } from "./theme";
 import { netFetch } from "../../packages/net/fetch";
@@ -69,7 +70,7 @@ function useBuilt(on: boolean | null, scene: Scene, engine: { current: Engine | 
 }
 
 /** The cardboard screen draws the scene again, full screen, split in two. */
-export function Scene3DBar({ scene, still, hosts, engine, onProblem, onTap }: { scene: Scene; still: boolean; hosts: readonly string[]; engine: { current: Engine | null }; onProblem: (message: string) => void; onTap?: (id: string) => void }) {
+export function Scene3DBar({ scene, doc, still, hosts, engine, onProblem, onTap }: { scene: Scene; doc?: SceneDoc; still: boolean; hosts: readonly string[]; engine: { current: Engine | null }; onProblem: (message: string) => void; onTap?: (id: string) => void }) {
   const sup = useXrSupport(), native = useNativeAr(), [arOpen, setArOpen] = useState(false), [arDead, setArDead] = useState(false), xr = sup.vr && scene.vr && vrButtonFor(globalThis.navigator?.userAgent ?? ""), webAr = sup.ar && scene.viewInRoom && !arDead, ql0 = quickLook() ? roomView(scene.nodes, "ios", hosts) : null, built = useBuilt(ql0 && "build" in ql0 && scene.viewInRoom, scene, engine), ql = ql0 && "build" in ql0 ? built : ql0, [card, setCard] = useState(false), [note, setNote] = useState(""), half = useRef<Engine | null>(null), stop = useRef<() => void>(() => undefined), { width, height } = useWindowDimensions();
   useEffect(() => () => stop.current(), []);
   const room = async () => {
@@ -98,7 +99,7 @@ export function Scene3DBar({ scene, still, hosts, engine, onProblem, onTap }: { 
       {scene.viewInRoom && noViewer && !nativeAr ? <Note>{w(NO_VIEWER)}</Note> : null}
       {scene.vr ? <Note>{vrNote(still)}</Note> : null}
       {note ? <Note>{note}</Note> : null}
-      {arOpen && engine.current ? <Suspense fallback={null}><NativeArModal scene={scene} engine={engine.current} onTap={(id) => onTap?.(id)} onClose={() => setArOpen(false)} /></Suspense> : null}
+      {arOpen && engine.current ? <Suspense fallback={null}><NativeArModal scene={scene} doc={doc} engine={engine.current} onTap={(id) => onTap?.(id)} onClose={() => setArOpen(false)} /></Suspense> : null}
       <Modal visible={card} animationType="fade" supportedOrientations={["landscape"]} onRequestClose={end}>
         <View style={{ flex: 1, backgroundColor: c.black }}>
           {card ? <DrawScene scene={{ ...scene, width: Math.round(width), height: Math.round(height), stereo: true, spin: 0 }} still={still} onEngine={(e) => { half.current = e; }} onProblem={onProblem} /> : null}

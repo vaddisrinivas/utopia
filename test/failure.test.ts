@@ -13,6 +13,9 @@ describe("howToFix", () => {
     expect(howToFix(new Error("401 Incorrect API key provided"), true)).toMatch(/Settings › AI/);
     expect(howToFix(new Error("401 Incorrect API key provided"))).not.toMatch(/Settings/);
   });
+  it("chat with no AI says what to do, never the SDK's bare 'An error occurred.' (ADR 0064)", () => {
+    for (const m of ["An error occurred.", "No AI"]) expect(howToFix(new Error(m), true)).toBe("This needs an AI helper. Set one up in Settings › AI.");
+  });
   it("a busy service says to wait, in the words of its kind", () => {
     expect(howToFix(new Error("429 Too Many Requests"), true)).toMatch(/quota/);
     expect(howToFix(new Error("429 Too Many Requests"))).toMatch(/pause/);

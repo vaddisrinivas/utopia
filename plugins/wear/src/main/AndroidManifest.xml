@@ -30,6 +30,8 @@
         <action android:name="android.intent.action.MAIN" />
       </intent-filter>
     </activity>
+    <!-- Apps that run here on this watch's own data, with no phone (Apps.kt, ADR 0074) -->
+    <activity android:name=".Apps" android:label="Apps" android:exported="true" android:taskAffinity="" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault" />
     <!-- One app's glance (Glance.kt), opened from the list -->
     <activity android:name=".AppGlance" android:label="Utopia" android:exported="false" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
     <!-- A workout with GPS and heart rate (Workout.kt), the now-playing remote and a rotary timer (Media.kt) -->

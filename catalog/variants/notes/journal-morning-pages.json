@@ -1,0 +1,77 @@
+{
+ "family": "notes",
+ "id": "journal-morning-pages",
+ "name": "Morning Pages",
+ "icon": "weather-sunset",
+ "color": "#fb923c",
+ "category": "Health",
+ "desc": "Free-write each morning and track words.",
+ "item": "page",
+ "items": "pages",
+ "tip": "Do not edit.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Title",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "words",
+   "label": "Words",
+   "type": "number",
+   "min": 0,
+   "max": 3000,
+   "unit": "words"
+  },
+  {
+   "key": "text",
+   "label": "Text",
+   "type": "longtext"
+  },
+  {
+   "key": "folder",
+   "label": "Folder",
+   "type": "text"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Clear head",
+   "date": "2026-12-01",
+   "words": 420,
+   "text": "Woke early",
+   "folder": "Personal"
+  },
+  {
+   "title": "Worries",
+   "date": "2026-12-02",
+   "words": 380,
+   "text": "Deadline fears",
+   "folder": "Work"
+  },
+  {
+   "title": "Plans",
+   "date": "2026-12-03",
+   "words": 510,
+   "text": "Next steps",
+   "folder": "Ideas"
+  }
+ ],
+ "with": [
+  "voice",
+  "photo",
+  "files",
+  "sketch",
+  "attach",
+  "place"
+ ],
+ "replaces": [
+  "journal-morning-pages"
+ ]
+}

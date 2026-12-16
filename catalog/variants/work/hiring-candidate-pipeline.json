@@ -1,0 +1,91 @@
+{
+ "family": "work",
+ "id": "hiring-candidate-pipeline",
+ "name": "Candidate Pipeline",
+ "icon": "briefcase",
+ "color": "#7c3aed",
+ "category": "Work",
+ "desc": "Move candidates through hiring stages.",
+ "item": "candidate",
+ "items": "candidates",
+ "tip": "Respond within two days.",
+ "kind": "list",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Name",
+   "type": "text"
+  },
+  {
+   "key": "role",
+   "label": "Role",
+   "type": "text"
+  },
+  {
+   "key": "stage",
+   "label": "Stage",
+   "type": "choice",
+   "options": [
+    "Applied",
+    "Screen",
+    "Interview",
+    "Offer",
+    "Hired",
+    "Passed"
+   ]
+  },
+  {
+   "key": "next",
+   "label": "Next step",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Sam Cho",
+   "role": "Designer",
+   "stage": "Interview",
+   "next": "2026-12-09",
+   "until": "2026-12-11",
+   "notes": ""
+  },
+  {
+   "name": "Lee Park",
+   "role": "Engineer",
+   "stage": "Screen",
+   "next": "2026-12-08",
+   "until": "2026-12-11",
+   "notes": ""
+  },
+  {
+   "name": "Kim Diaz",
+   "role": "PM",
+   "stage": "Offer",
+   "next": "2026-12-10",
+   "until": "2026-12-14",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "person",
+  "files",
+  "ics",
+  "place",
+  "attach",
+  "timer",
+  "money"
+ ],
+ "replaces": [
+  "hiring-candidate-pipeline"
+ ]
+}

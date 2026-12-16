@@ -1,0 +1,103 @@
+{
+ "id": "quick",
+ "summary": "Quick add in plain words: type one line, get the fields filled (name, date, time, amount, priority).",
+ "needs": [
+  "quickOk"
+ ],
+ "provides": [
+  "function:parseText",
+  "function:textSort"
+ ],
+ "components": [
+  {
+   "id": "quick_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "quick_f",
+    "quick_go"
+   ]
+  },
+  {
+   "id": "quick_f",
+   "component": "TextField",
+   "label": "Quick add",
+   "placeholder": "{{quickHint}}",
+   "value": {
+    "@path": "/ui/quick"
+   },
+   "weight": 1
+  },
+  {
+   "id": "quick_go",
+   "component": "Button",
+   "child": "quick_go_t",
+   "action": {
+    "event": {
+     "name": "quick"
+    }
+   }
+  },
+  {
+   "id": "quick_go_t",
+   "component": "Text",
+   "text": "Add"
+  }
+ ],
+ "top": [
+  {
+   "id": "quick_row",
+   "order": 30
+  }
+ ],
+ "ui": {
+  "quick": ""
+ },
+ "actions": {
+  "quick": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/quick"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Type what to add"
+     }
+    ],
+    "else": [
+     {
+      "add": "/{{items}}",
+      "top": true,
+      "item": {
+       "@call": "parseText",
+       "args": {
+        "text": {
+         "@path": "/ui/quick"
+        },
+        "fields": [
+         "{{title}}",
+         "{{date}}"
+        ]
+       }
+      }
+     },
+     {
+      "set": "/ui/quick",
+      "to": ""
+     },
+     {
+      "native": "haptic"
+     },
+     {
+      "toast": "{{Item}} added"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Offline",
+  "description": "Offline: your changes are saved here and sync when you are back online",
+  "utopia": {
+    "id": "sys-banner",
+    "icon": "alert-circle-outline",
+    "capabilities": ["banner", "banner.dismiss"],
+    "actions": {
+      "dismiss": [
+        {"op": "native", "name": "sys.banner.dismiss"}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "align": "center", "children": ["off", "fail"]},
+          {"id": "off", "component": "Column", "children": {"componentId": "offChip", "path": "/$sys/banner/offline"}},
+          {"id": "offChip", "component": "Row", "align": "center", "children": ["offIcon", "offText"], "@accessibility": {"role": "status", "label": "Offline: your changes are saved here and sync when you are back online"}},
+          {"id": "offIcon", "component": "Glyph", "name": "cloud-off-outline", "size": 14, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "offText", "component": "Text", "text": "Offline", "variant": "caption"},
+          {"id": "fail", "component": "Column", "children": {"componentId": "failBtn", "path": "/$sys/banner/fail"}},
+          {"id": "failBtn", "component": "Button", "variant": "danger", "child": "failBody", "action": {"event": {"name": "dismiss"}}, "@accessibility": {"role": "alert", "label": {"@path": "a11y"}}},
+          {"id": "failBody", "component": "Row", "align": "center", "children": ["failText", "failIcon"]},
+          {"id": "failText", "component": "Text", "weight": 1, "text": {"@path": "text"}},
+          {"id": "failIcon", "component": "Glyph", "name": "close", "size": 18, "@accessibility": {"hidden": true}}
+        ]
+      }
+    }
+  ]
+}

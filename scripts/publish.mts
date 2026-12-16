@@ -8,7 +8,7 @@
 // Recovery key (offline; its path in env UTOPIA_RECOVERY_KEY, unset by default: everything works without it, there's just no moving keys):
 //   --recovery-init makes it there and notes "it may move my key"; --rotate moves to a new key; --revoke does too and says the old one was stolen.
 import { execSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { check, type UtopiaPackage } from "../packages/runtime/package";
 import { writePacks } from "./packs.mts";
@@ -79,6 +79,15 @@ for (const { pkg, f } of catalogFiles()) {
   const { id, icon, color, category, rev, permissions } = compile(pkg).utopia; // the catalog publishes spec 2 files; the listing is the app card
   index.push({ name: pkg.name, description: pkg.description, utopia: { v: 1, id, icon, color, category, rev, permissions, ...(pkg.utopia.targets ? { targets: pkg.utopia.targets } : narrow(pkg)), score: score(compile(pkg)).score, updated: updated(f) }, url: `${kind}/${id}.utopia.json` });
 }
+// Retired apps (apps/retired, RT): signed and published beside the others, never listed, so a copy someone installed can still be fetched by id.
+if (kind === "apps" && existsSync("apps/retired")) {
+  const full = fullFiles("apps"), gone = fullFiles("apps/retired"), presets = presetFiles("apps/retired/presets");
+  for (const pkg of withPresets([...full, ...gone].map((f) => f.pkg), presets.map((p) => p.preset)).filter((p) => gone.some((g) => g.id === p.utopia.id) || presets.some((s) => s.id === p.utopia.id))) {
+    if (check(pkg).length) continue;
+    pkg.utopia.rev = revOf(pkg);
+    writeFileSync(`${dir}/${kind}/${pkg.utopia.id}.utopia.json`, JSON.stringify(sign(pkg, secret, notes)));
+  }
+}
 // Web games (ADR 0026): games/<id>/entry.json and its mirrored files, hashes verified (readGames throws on a mismatch). The entry is signed with the same key; its files are
 // copied unchanged to games/<id>/files/ beside it, so a game runs offline and cannot change underneath anyone. The listing points at the entry.
 if (kind === "games") {
@@ -95,6 +104,7 @@ const signoffs: Signoffs = existsSync("catalog/reviews.json") ? JSON.parse(readF
 const reviews = Object.fromEntries(index.flatMap((a) => { const u = (a as { utopia: { id: string; rev: string } }).utopia; return signoffs[u.id]?.rev === u.rev ? [[u.id, signoffs[u.id]]] : []; }));
 const signedIndex = sign({ name: `Utopia ${kind}`, publisher: fingerprint(key), count: index.length, at, apps: index, reviews }, secret, notes);
 writeFileSync(`${dir}/index.json`, JSON.stringify(signedIndex));
+if (kind === "apps" && existsSync("apps/demos")) { rmSync(`${dir}/demos`, { recursive: true, force: true }); mkdirSync(`${dir}/demos`, { recursive: true }); for (const f of readdirSync("apps/demos").filter((n) => n.endsWith(".demo.json"))) copyFileSync(`apps/demos/${f}`, `${dir}/demos/${f}`); } // demo tracks (ADR 0077 §5): the web build fetches the one it plays; they change nothing but a throwaway copy
 writeFileSync(`${dir}/transparency.log`, appendLog(existsSync(`${dir}/transparency.log`) ? readFileSync(`${dir}/transparency.log`, "utf8") : "", signedIndex, at));
 if (notes.length) writeFileSync(`${dir}/keys.json`, JSON.stringify(notes, null, 1)); // public: anyone can check the moves
 const packs = kind === "apps" ? writePacks("packs", dir, new Set(index.map((a) => (a as { utopia: { id: string } }).utopia.id))) : { packs: [], notes: [] }; // packs name apps; games ship none

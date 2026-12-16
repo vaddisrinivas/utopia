@@ -4,6 +4,7 @@
 import { isDeepStrictEqual } from "node:util";
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getHlcFunctions } from "tinybase";
 import * as crdt from "../packages/sync/crdt";
 
 type S = Record<string, any>;
@@ -298,5 +299,22 @@ describe("stored data from before compaction", () => {
 
   it("content in the new format is refused by a build that does not know it", () => {
     expect(() => crdt.take(crdt.load(), { v: 4, crdt: {} })).toThrow(crdt.Newer);
+  });
+});
+
+describe("conflict times are real (ADR 0064)", () => {
+  it("an edit whose app has a recorded edit time of 0 is stamped now, never 1969", () => {
+    const now = Date.now(), a = crdt.seed(BASE);
+    crdt.edit(a, BASE, apply(BASE, { kind: "count", id: 1, v: 5 }), () => 0);
+    const stamps = [...JSON.stringify(a.getMergeableContent()).matchAll(/"([0-9A-Za-z_-]{16}[^"]*)"/g)].map((m) => m[1]).filter((x) => /^[0-9A-Za-z_-]+$/.test(x) && x.length >= 16);
+    const [, , , decode] = getHlcFunctions();
+    const fresh = stamps.map((x) => { try { return decode(x)[0]; } catch { return NaN; } }).filter((t) => Number.isFinite(t));
+    expect(fresh.length).toBeGreaterThan(0);
+    expect(Math.min(...fresh.filter((t) => t > 1))).toBeGreaterThan(1e12);
+    expect(crdt.snapshot(a)).toMatchObject({ data: { n: { count: 5 } } });
+    const s = crdt.load(); crdt.record(s, [{ app: "n", path: "n/count", other: 1, at: 0, keep: 2, keepAt: NaN, row: "r", cell: "c", ids: "x" }], now);
+    const [c] = crdt.conflicts(s);
+    expect(c.at).toBe(now);
+    expect(c.keepAt).toBe(now);
   });
 });

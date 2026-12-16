@@ -1,0 +1,90 @@
+{
+ "family": "inventory",
+ "id": "board-games",
+ "name": "Board Game Shelf",
+ "icon": "dice-multiple-outline",
+ "color": "#e9c46a",
+ "category": "Fun",
+ "desc": "Board games you own and how they play.",
+ "item": "game",
+ "items": "games",
+ "tip": "Add player count.",
+ "fields": [
+  {
+   "key": "game",
+   "label": "Game",
+   "type": "text"
+  },
+  {
+   "key": "players",
+   "label": "Max players",
+   "type": "number",
+   "min": 1,
+   "max": 10,
+   "unit": "players"
+  },
+  {
+   "key": "weight",
+   "label": "Weight",
+   "type": "choice",
+   "options": [
+    "Light",
+    "Medium",
+    "Heavy"
+   ]
+  },
+  {
+   "key": "played",
+   "label": "Played this year",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "game": "Wingspan",
+   "players": 5,
+   "weight": "Medium",
+   "played": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "game": "Gloomhaven",
+   "players": 4,
+   "weight": "Heavy",
+   "played": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "game": "Codenames",
+   "players": 8,
+   "weight": "Light",
+   "played": true,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "scan",
+  "photo",
+  "nfc",
+  "place",
+  "attach",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "board-games"
+ ]
+}

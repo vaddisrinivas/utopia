@@ -8,7 +8,8 @@ struct UtopiaWatchApp: App {
   var body: some Scene {
     WindowGroup {
       #if targetEnvironment(simulator)
-      if let screen = UserDefaults.standard.string(forKey: "screen") { Shot(link: link, store: link.store, screen: screen) } else { root }
+      if let id = UserDefaults.standard.string(forKey: "open") { NavigationStack { AppScreen(id: id).onAppear { Simulated.run(id) } } } // simulator: open an app, tap by label
+      else if let screen = UserDefaults.standard.string(forKey: "screen") { Shot(link: link, store: link.store, screen: screen) } else { root }
       #else
       root
       #endif
@@ -20,12 +21,18 @@ struct UtopiaWatchApp: App {
       NavigationStack {
         List {
           NavigationLink("Today") { GlanceHome(link: link, store: link.store) }
+          NavigationLink("Apps") { WatchApps() } // run here, on this watch's own data (ADR 0074)
           NavigationLink("Games") { GamesList() } // offline, no iPhone needed
           NavigationLink("Controller") { Controller(link: link) }
         }
         .navigationTitle("Utopia")
       }
-      .onAppear { link.start() }
+      .onAppear {
+        link.start()
+        WatchRuntime.shared.changed = { link.mailbox.flush() } // own sync: to the iPhone's link and the relay, queued until one takes it (ADR 0074)
+        link.mailbox.onSync = { id, data in WatchRuntime.shared.mergeIn(id, data) }
+        link.mailbox.flush() // what was changed before the last stop and not yet sent
+      }
     }
   }
 }

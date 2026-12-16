@@ -1,0 +1,100 @@
+{
+ "family": "events",
+ "id": "road-trip-stops",
+ "name": "Road Trip Stops",
+ "icon": "car",
+ "color": "#fb8500",
+ "category": "Travel",
+ "desc": "Plan rest stops, fuel and attractions en route.",
+ "item": "stop",
+ "items": "stops",
+ "tip": "Order stops from start to end.",
+ "fields": [
+  {
+   "key": "place",
+   "label": "Stop",
+   "type": "text"
+  },
+  {
+   "key": "kind",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Fuel",
+    "Food",
+    "Sight",
+    "Rest",
+    "Sleep"
+   ]
+  },
+  {
+   "key": "miles",
+   "label": "Miles from start",
+   "type": "number",
+   "min": 0,
+   "max": 2000,
+   "unit": "mi"
+  },
+  {
+   "key": "visited",
+   "label": "Visited",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "place": "Services at Leicester",
+   "kind": "Fuel",
+   "miles": 100,
+   "visited": false,
+   "date": "2026-12-15",
+   "until": "2026-12-17",
+   "notes": ""
+  },
+  {
+   "place": "Lake District lunch",
+   "kind": "Food",
+   "miles": 260,
+   "visited": false,
+   "date": "2026-12-16",
+   "until": "2026-12-19",
+   "notes": ""
+  },
+  {
+   "place": "Hotel Carlisle",
+   "kind": "Sleep",
+   "miles": 330,
+   "visited": false,
+   "date": "2026-12-17",
+   "until": "2026-12-21",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "place",
+  "ics",
+  "events",
+  "person",
+  "photo",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "road-trip-stops"
+ ]
+}

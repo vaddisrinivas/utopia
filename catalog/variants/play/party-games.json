@@ -1,0 +1,85 @@
+{
+ "family": "play",
+ "id": "party-games",
+ "name": "Party Games",
+ "icon": "party-popper",
+ "color": "#e8590c",
+ "category": "Games",
+ "desc": "Rounds, players and scores for game night: who is ahead, a random pick of the next game.",
+ "item": "round",
+ "items": "rounds",
+ "tip": "Pick one for me chooses what to play next.",
+ "fields": [
+  {
+   "key": "game",
+   "label": "Game",
+   "type": "text"
+  },
+  {
+   "key": "winner",
+   "label": "Winner",
+   "type": "text"
+  },
+  {
+   "key": "kind",
+   "label": "Kind",
+   "type": "choice",
+   "options": [
+    "Cards",
+    "Board",
+    "Word",
+    "Trivia"
+   ]
+  },
+  {
+   "key": "score",
+   "label": "Score",
+   "type": "number",
+   "unit": "pts",
+   "min": 0
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "game": "Codenames",
+   "winner": "Team red",
+   "kind": "Word",
+   "score": 8,
+   "date": "2026-12-07",
+   "notes": ""
+  },
+  {
+   "game": "Catan",
+   "winner": "Alex",
+   "kind": "Board",
+   "score": 10,
+   "date": "2026-11-30",
+   "notes": ""
+  },
+  {
+   "game": "Trivia night",
+   "winner": "Sam",
+   "kind": "Trivia",
+   "score": 24,
+   "date": "2026-12-11",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "pick",
+  "carousel",
+  "voice",
+  "photo",
+  "awake"
+ ]
+}

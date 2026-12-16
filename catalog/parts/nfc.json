@@ -1,0 +1,72 @@
+{
+ "id": "nfc",
+ "summary": "Tap an NFC tag to find the item it names.",
+ "needs": [],
+ "provides": [
+  "native:nfc",
+  "permission:nfc"
+ ],
+ "perms": [
+  "nfc"
+ ],
+ "ui": {
+  "tag": {}
+ },
+ "components": [
+  {
+   "id": "nfc_go",
+   "component": "Button",
+   "child": "nfc_go_t",
+   "action": {
+    "event": {
+     "name": "nfc_read"
+    }
+   }
+  },
+  {
+   "id": "nfc_go_t",
+   "component": "Text",
+   "text": "Tap a tag"
+  }
+ ],
+ "top": [
+  {
+   "id": "nfc_go",
+   "order": 76
+  }
+ ],
+ "actions": {
+  "nfc_read": [
+   {
+    "native": "nfc",
+    "into": "/ui/tag"
+   },
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/tag/text"
+        }
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "set": "/ui/q",
+      "to": {
+       "@path": "/ui/tag/text"
+      }
+     },
+     {
+      "toast": "Showing what the tag names"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,10 +1,13 @@
 import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePointer, setAt, type CatalogSpec, type JsonObject } from "../../src/a2ui";
 import { aboutProblems } from "./about";
+import { isStepList } from "../spec/src/migrate";
+import { toolInfo } from "../ai/toolhost";
 import { blockMap, blocksProblems, expandMessages } from "../../src/renderer/blocks";
 import { connectorProblems } from "./connector";
 import { utopiaFunctions } from "./functions";
 import { CANVAS as CAP_CANVAS, CAP_COMPONENTS, capGate, specOf } from "../capabilities";
 import { typeCallProblems } from "./typefns";
+import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "../blocks/notionCatalog";
 import { keysProblems } from "../blocks/hotkeys";
 import { sessionProblems } from "../sync/session";
 import { authoringLint, isExtensionKey } from "./authoring";
@@ -13,9 +16,17 @@ import { knownType, TYPE_IDS, typeAccepts, typeShape } from "../blocks/types";
 import { contributesProblems, pointersOf } from "./contributes";
 import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, isObj, kb, HHMM, SETTING_TYPES, type SettingField } from "../../packages/spec/src/format";
 import { majorOf, PERMISSION_V2, v2to1 } from "../../packages/spec/src/v1to2";
+import { v3to2 } from "../../packages/spec/src/deprecated";
 import { fileOf, follows, revOf, verify, type Signed } from "../sync/sign";
 import "../../packages/native/catalog";
+import { manifest as validateManifest } from "../validators.gen.js"; // precompiled at build time (ADR 0048): no `new Function` under the web CSP
+import { ed25519 } from "@noble/curves/ed25519.js";
+import { canon } from "../sync/sign";
+import { satisfies } from "./modules";
+import type { PackageManifest } from "../../spec/v3/package";
 import { NATIVE as NATIVES } from "../../packages/native/registry";
+/** The `data` tool family (packages/tools/data.ts, ADR 0065 D1): built in, so not in the tool list (and with no tool list at all, a build without the tools package, a tool id cannot be judged); test/showcase-fitfood.test.tsx checks this equal to DATA_TOOLS. */
+const DATA_TOOL_IDS = new Set(["data.filter", "data.sort", "data.group", "data.join", "data.stats", "data.csv.parse", "data.csv.stringify"]);
 export { type Op, type UtopiaMeta, CATEGORIES, type Category, categoryOf, EXTRA_CATEGORIES, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY,  CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, type Repeat, repeatOf, SCREEN, needsScreen, scheduleOf, schedules, connectorAsks, type SettingField } from "../../packages/spec/src/format";
 /** Op → the permission it needs (null: none), derived from the native registry (packages/native/registry.ts): each native says its own. */
 export const NATIVE = NATIVES as Record<string, Permission | null | undefined>;
@@ -57,6 +68,9 @@ export const catalogFor = (meta: Partial<UtopiaMeta>): CatalogSpec => {
   const extra = lacking(meta.wants).filter((n) => n.startsWith("component:")).map((n) => n.slice(10));
   return extra.length ? { ...utopiaCatalogSpec, components: new Set([...utopiaCatalogSpec.components, ...extra]) } : utopiaCatalogSpec;
 };
+/** The Notion catalog (ADR 0073): Utopia's components plus the Notion views and blocks; a surface names it with its catalogId. */
+export const notionCatalogSpec: CatalogSpec = { ...utopiaCatalogSpec, id: NOTION_CATALOG_ID, components: new Set([...utopiaCatalogSpec.components, ...NOTION_COMPONENT_TYPES]) };
+export const CATALOG_IDS: readonly string[] = [CATALOG_ID, NOTION_CATALOG_ID];
 /** The app's words in a language, English filling what it lacks. */
 export const appStrings = (meta: Partial<UtopiaMeta>, lang: string): Record<string, string> => {
   const all = isObj(meta.strings) ? meta.strings : {};
@@ -153,7 +167,7 @@ export function catalogFile(file: unknown, by?: string): { app: UtopiaPackage; s
   return { app: parsePackage(file, false, majorOf(file) === "1" && typeof signer === "string" && !!by && (follows(by, signer) || follows(signer, by))), signer, rev: revOf(file as object) };
 }
 /** Spec 2 is the only source format (ADR 0037). The runtime compiles it to its internal v1 shape; a v2 file is converted when loaded (packages/spec/src/v1to2.ts). */
-export const upgrade = (input: unknown): unknown => { if (!isObj(input) || majorOf(input) !== "2") return input; const app = v2to1(input); fileOf(app, input); return app; }; // the compiled app remembers its file: signatures and revs are over that, exactly
+export const upgrade = (input: unknown): unknown => { if (!isObj(input)) return input; if (majorOf(input) === "3") { const b = v3to2(input); if ("refuse" in b) throw new Error(b.refuse); const app = v2to1(b.app); fileOf(app, input); return app; } if (majorOf(input) !== "2") return input; const app = v2to1(input); fileOf(app, input); return app; }; // the compiled app remembers its file: signatures and revs are over that, exactly
 
 const DEPTH = 64;
 const deeper = (v: unknown, n = 0): boolean => n > DEPTH || (!!v && typeof v === "object" && Object.values(v).some((x) => deeper(x, n + 1)));
@@ -176,6 +190,7 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   const out: string[] = [];
   if (!isObj(file)) return ["package must be a JSON object"];
   if (majorOf(file) === "1" && !v1) return ["This app is an old format (spec 1): get it again from Discover"];
+  if (majorOf(file) === "3") { const b = v3to2(file); if ("refuse" in b) return [b.refuse]; const rest = checkAll(b.app, system, v1); return rest; } // spec 3 = v3to2, then the spec 2 checks (ADR 0065, 0048)
   if (!["1", "2"].includes(majorOf(file))) return [`This app is spec ${JSON.stringify(file.spec)}: update Utopia to open it (this one reads spec 2)`];
   const grants = isObj(file.permissions) ? file.permissions.grants : undefined;
   if (majorOf(file) === "2" && Array.isArray(grants)) for (const g of grants) if (typeof g === "string" && Object.hasOwn(PERMISSION_V2, g)) out.push(`permissions.grants: "${g}" is "${PERMISSION_V2[g]}" in spec 2`); // spec 2 names are W3C's; a v1 name here would not survive a round trip, so its signature would stop holding
@@ -198,7 +213,7 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   const size = kb(p);
   if (size > LIMITS.fileKB) return [`the file is ${size} KB; the limit is ${LIMITS.fileKB} KB`];
 
-  const processor = new MessageProcessor({ catalogs: [catalogFor(isObj(p.utopia) ? p.utopia : {})], limits: { componentsPerSurface: 400 } });
+  const processor = new MessageProcessor({ catalogs: [catalogFor(isObj(p.utopia) ? p.utopia : {}), notionCatalogSpec], limits: { componentsPerSurface: 400 } });
   out.push(...blocksProblems(p.utopia.blocks, utopiaCatalogSpec.components)); // component packs (renderer/blocks.ts), then expand each block into built-in components so the rest checks what renders
   processor.process(expandMessages(p.messages, blockMap(p.utopia.blocks))).forEach((e) => out.push(`A2UI ${e.path ?? ""}: ${e.message}`));
   const ids = processor.surfaceIds();
@@ -209,7 +224,7 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
   if (count > LIMITS.actions) out.push(`${count} actions; the limit is ${LIMITS.actions}`);
   if (data > LIMITS.dataKB) out.push(`starting data is ${data} KB; the limit is ${LIMITS.dataKB} KB`);
   (p.utopia.permissions ?? []).forEach((x) => PERMISSIONS.includes(x) || out.push(`unknown permission ${x}`));
-  (p.utopia.uses ?? []).forEach((u) => /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_]+$/.test(String(u)) || out.push(`uses: "${u}" must look like "food/meals"`));
+  (p.utopia.uses ?? []).forEach((u) => String(u).includes("/") ? /^[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_]+$/.test(String(u)) || out.push(`uses: "${u}" must look like "food/meals"`) : DATA_TOOL_IDS.has(String(u)) || !toolInfo().length || toolInfo().some((t) => t.id === u) || out.push(`uses: no tool "${u}" (a tool is like "pdf.merge"; another app's data is like "food/meals")`));
   (["reads", "writes", "subscribes"] as const).forEach((k) => (p.utopia[k] ?? []).forEach((t) => /^[a-z0-9][a-z0-9-]*\.([A-Za-z0-9_-]+|\*)$/.test(String(t)) || out.push(`${k}: "${t}" must be a topic like "food.meals" or "food.*"`)));
   (p.utopia.hosts ?? []).forEach((h) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(String(h)) || out.push(`hosts: "${h}" must be a hostname like "openlibrary.org"`));
   if (p.utopia.hosts?.length && !(p.utopia.permissions ?? []).includes("web")) out.push('hosts need permission "web"');
@@ -236,7 +251,7 @@ function checkAll(file: unknown, system: boolean, v1: boolean): string[] {
 
   for (const id of ids) {
     const s = processor.getSurface(id)!;
-    if (s.catalogId !== CATALOG_ID) out.push(`surface ${id}: catalogId must be "${CATALOG_ID}"`);
+    if (!CATALOG_IDS.includes(s.catalogId ?? "")) out.push(`surface ${id}: catalogId must be "${CATALOG_ID}" or "${NOTION_CATALOG_ID}"`);
     if (!s.components.root) out.push(`surface ${id}: needs a component with id "root"`);
     for (const [cid, def] of Object.entries(s.components)) {
       const at = `surface ${id} component ${cid}`;
@@ -409,7 +424,7 @@ export const breaksFor = (old: UtopiaPackage, next: UtopiaPackage, installed: Ut
 
 /** What an app asks of the data channel (channel.ts). Older `uses: ["food/meals"]` is a read of `food.meals`, so its grant carries over. */
 export const asks = (u: Partial<UtopiaMeta>) => ({
-  reads: [...(u.reads ?? []), ...(u.uses ?? []).map((x) => x.replace("/", "."))],
+  reads: [...(u.reads ?? []), ...(u.uses ?? []).filter((x) => x.includes("/")).map((x) => x.replace("/", "."))],
   writes: u.writes ?? [],
   subscribes: u.subscribes ?? [],
 });
@@ -518,6 +533,7 @@ export function lint(p: UtopiaPackage, provider?: (app: string) => UtopiaPackage
     const at = `migrations ${k}`;
     if (!/^[1-9]\d*$/.test(k)) out.push(`${at}: "${k}" isn't a whole-number version, so it never runs`);
     else if (+k > dataVersionOf(p)) out.push(`${at}: it's above dataVersion (${dataVersionOf(p)}), so it never runs`);
+    if (isStepList(ops)) continue; // declarative steps (spec/src/migrate.ts) hold no ops to check
     checkOps(ops, at, surfaces(p), p.utopia.permissions ?? [], out);
     if (Array.isArray(ops)) walk(ops, at, true);
   }
@@ -630,4 +646,53 @@ function checkOps(ops: unknown, at: string, ids: string[], perms: string[], out:
       else if (need && !perms.includes(need)) out.push(`${where}: native ${String(target)} needs permission "${need}"`);
     }
   });
+}
+
+// ---- ADR 0068: one package format (manifest, ed25519 signature, plugin API) ----
+
+/** The plugin API range this host runs (integer, separate from any package version). */
+export const PLUGIN_API = { min: 1, max: 1 };
+
+const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
+const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+/** Problems with a manifest: schema, then semver ranges in `requires`. Empty means valid. */
+export function manifestProblems(input: unknown): string[] {
+  if (validateManifest(input)) {
+    const m = input as unknown as PackageManifest;
+    return [
+      ...Object.entries(m.requires ?? {}).filter(([, r]) => satisfies("0.0.0", r) === undefined).map(([id, r]) => `requires.${id}: bad range ${r}`),
+      ...(m.files.some((f) => f.path === m.entry) ? [] : [`entry ${m.entry} is not in files`]),
+    ];
+  }
+  return (validateManifest.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message}`);
+}
+
+/** The bytes that are signed: the canonical manifest without its signature. */
+export const manifestBytes = ({ signature: _, ...m }: PackageManifest): Uint8Array => new TextEncoder().encode(canon(m));
+
+/** Publisher id for a public key: its base64. */
+export const publisherId = (publicKey: Uint8Array): string => b64(publicKey);
+
+/** Signs a manifest (everything but `signature`); `publisher` is set to the key's id. */
+export function signManifest(m: Omit<PackageManifest, "signature" | "publisher">, secret: Uint8Array): PackageManifest {
+  const body = { ...m, publisher: publisherId(ed25519.getPublicKey(secret)) } as PackageManifest;
+  return { ...body, signature: b64(ed25519.sign(manifestBytes(body), secret)) };
+}
+
+/** True when the signature is valid and made by the key the manifest names as publisher. */
+export function verifyManifest(m: PackageManifest): boolean {
+  try { return ed25519.verify(unb64(m.signature), manifestBytes(m), unb64(m.publisher)); } catch { return false; }
+}
+
+/** Why a package may not be installed, or null. Unsigned packages pass only with `dev` (local source). */
+export function installRefusal(input: unknown, opts: { dev?: boolean; api?: { min: number; max: number } } = {}): string | null {
+  const api = opts.api ?? PLUGIN_API;
+  const bad = manifestProblems(input);
+  if (bad.length && !(opts.dev && typeof (input as { signature?: unknown })?.signature !== "string" && bad.every((p) => p.includes("signature") || p.includes("publisher")))) return `invalid manifest: ${bad[0]}`;
+  const m = input as PackageManifest;
+  if (m.pluginApi > api.max) return "update Utopia: this package needs a newer plugin API";
+  if (m.pluginApi < api.min) return "package targets a plugin API this Utopia no longer supports";
+  if (typeof m.signature !== "string" || !m.signature) return opts.dev ? null : "unsigned package";
+  return verifyManifest(m) ? null : "bad signature";
 }

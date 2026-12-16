@@ -1,10 +1,10 @@
 import app from "../../../apps/system/chat.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
-type Engine = typeof import("../chat");
-// The AI SDK under Ask Utopia is big: its engine (shell/chat.ts) loads when the screen opens (and a few seconds after start-up), not with the first load.
+type Engine = typeof import("../../../packages/ai/chat");
+// The AI SDK under Ask Utopia is big: its engine (packages/ai/chat.ts) loads when the screen opens (and a few seconds after start-up), not with the first load.
 let engine: Engine | undefined, loading: Promise<Engine> | undefined;
-const load = () => (loading ??= import("../chat").then((m) => (engine = m), (e) => ((loading = undefined), Promise.reject(e)))); // a failed import is not kept: the next try loads again
+const load = () => (loading ??= import("../../../packages/ai/chat").then((m) => (engine = m), (e) => ((loading = undefined), Promise.reject(e)))); // a failed import is not kept: the next try loads again
 setTimeout(() => void load(), 3000);
 const to = async <T>(f: (e: Engine) => T) => f(await load());
 

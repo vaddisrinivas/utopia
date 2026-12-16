@@ -10,6 +10,7 @@ const CONDITIONS = { "@anthropic-ai/sdk": ["require", "react-native", "browser"]
 config.resolver.resolveRequest = (ctx, name, platform) => {
   if (STUB.some((s) => name === s || name.startsWith(`${s}/`))) return { type: "sourceFile", filePath: require("path").join(__dirname, "scripts/off.cjs") }; // a custom build leaves this library out
   if (platform === "ios" && TVOS_OFF.some((s) => name === s || name.startsWith(`${s}/`))) return { type: "sourceFile", filePath: require("path").join(__dirname, "scripts/tv-off.cjs") };
+  if (platform === "web" && name === "react-native-webview") return { type: "sourceFile", filePath: require("path").join(__dirname, "src/renderer/webview.web.tsx") }; // 10tap-editor's iframe on web
   if (name.startsWith("cyberchef/src/")) return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules", name) }; // tools: single CyberChef ops (packages/tools/cc.ts)
   // tools on web/DOM: tslib 1's UMD wrapper loses its exports there (pdf-lib, tsyringe); tslib 2's ES build has the same helpers.
   if (name === "tslib" && platform === "web") return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules/tslib/tslib.es6.mjs") };
@@ -18,4 +19,6 @@ config.resolver.resolveRequest = (ctx, name, platform) => {
 };
 // The barcode polyfill's wasm ships as a file of the build (packages/native/zxing.web.ts), not from a CDN.
 config.resolver.assetExts.push("wasm");
+// The web build's shared chunk loads on the first dynamic import, not at start-up (scripts/async-require.js, scripts/pwa.mjs).
+config.transformer.asyncRequireModulePath = require("path").join(__dirname, "scripts/async-require.js");
 module.exports = config;

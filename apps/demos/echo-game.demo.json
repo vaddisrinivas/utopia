@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "title": "Hollowtone tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Hollowtone: a dark cave. Send a pulse and the stone flashes where the echo returns."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Hollowtone: a dark cave. Send pulses, listen for the exit's hum, collect shards, avoid wraiths."
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "How it works"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Loud pulses reach far but wake the wraiths. Stillness refills your breath."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Ear lab"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Train your ears: the exit hums higher as you near it."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Trophies"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Trophies unlock as you clear caves."
+  }
+ ]
+}

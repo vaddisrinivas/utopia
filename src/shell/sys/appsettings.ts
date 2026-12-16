@@ -24,9 +24,11 @@ import { one, tile } from "./kit";
 import { STATE } from "./sync";
 import "./collection";
 import "./ways";
+import { enabled, setEnabled, type Signal } from "../../../packages/obs";
 import "./people";
 import "./shared";
 
+const OBS = { logs: "Keep logs for this app", crashes: "Keep crash reports for this app", traces: "Keep timings for this app" };
 const time = (at: number) => new Date(at).toLocaleString();
 const sw = (what: string, key: string, title: string, on: boolean, sub?: string) => ({ what, key, title, sub: sub ?? "", on });
 
@@ -53,6 +55,7 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
         ...(u.uses ?? []).map((x) => { const [src, key] = x.split("/"); return sw("read", x, w("Reads {app} › {key}", { app: nm(library.get(src), src), key }), !links.isOff(id, x), w("another app's data")); }),
         sw("flows", "", w("Workflows can use {name}", { name }), library.flows(id), w("Rules in Workflows may read its new items and add items to it")),
         ...one(callable([pkg]).length, sw("links", "", w("Links can run {name}'s actions", { name }), linksOn(id), w("A link may run its actions without opening it"))),
+        ...(["logs", "crashes", "traces"] as const).map((k) => sw("obs", k, w(OBS[k]), enabled(id).includes(k), w("Kept on this device only; one tap shares a stripped report"))),
         ...accounts.map((key) => sw("acct", key, w("{name} can use {key}", { name, key }), appsFor(key).includes(id), w("An outside account it called this week"))),
       ],
       readers: readers.map((a) => ({ to: `/app/${a.utopia.id}/settings`, title: w("{name} may read this app's data", { name: nm(a) }), sub: w("Change it in {name}'s settings", { name: nm(a) }) })),
@@ -75,7 +78,7 @@ const idOf = (p?: Record<string, string>) => p?.id ?? "";
 ops("appsettings", {
   toggle: ["Switch one thing for the route's app: what is grant, perm, read, flows, links or acct (an outside account), `key` says which", "what:string key?:string on:boolean", (a, p) => {
     const id = idOf(p), key = String(a.key ?? ""), on = !!a.on;
-    ({ grant: () => (on ? library.grant(id) : library.revoke(id)), perm: () => perms.allow(id, key, on), read: () => links.set(id, key, on), flows: () => library.setFlows(id, on), links: () => setLinks(id, on), acct: () => allowApp(key, id, on) } as Record<string, () => unknown>)[String(a.what)]?.();
+    ({ grant: () => (on ? library.grant(id) : library.revoke(id)), perm: () => perms.allow(id, key, on), read: () => links.set(id, key, on), flows: () => library.setFlows(id, on), links: () => setLinks(id, on), acct: () => allowApp(key, id, on), obs: () => setEnabled(id, key as Signal, on) } as Record<string, () => unknown>)[String(a.what)]?.();
   }],
   option: ["Set one of the app's own options (a switch, a choice or a typed value)", "path:string v:any", (a, p) => {
     const id = idOf(p), mine = localize(library.get(id)!), f = optionsOf(mine).find((x) => x.path === a.path);

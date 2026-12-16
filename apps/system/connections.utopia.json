@@ -10,6 +10,7 @@
       "t",
       "connections.open",
       "connections.add",
+      "connections.install",
       "connections.edit",
       "connections.cancel",
       "connections.preset",
@@ -34,6 +35,7 @@
     },
     "actions": {
       "more": [{"op": "toggle", "path": "/more"}],
+      "pkg": [{"op": "native", "name": "sys.connections.install", "args": {"text": {"@path": "/pkg"}}, "into": "/said"}, {"op": "toast", "message": {"@path": "/said"}}, {"op": "add", "path": "/pkg", "value": ""}],
       "add": [{"op": "native", "name": "sys.connections.add", "into": "/srv"}],
       "edit": [{"op": "native", "name": "sys.connections.edit", "args": {"key": {"@path": "/$event/key"}}, "into": "/srv"}],
       "cancel": [{"op": "native", "name": "sys.connections.cancel"}],
@@ -118,13 +120,14 @@
           "base": "",
           "appId": "",
           "said": "",
+          "pkg": "",
           "more": false,
           "one": [{}],
           "srv": {"name": "", "base": "", "auth": "none", "header": "", "headers": ""},
           "auths": [{"id": "none", "label": "None or sign-in"}, {"id": "bearer", "label": "Bearer token"}, {"id": "header", "label": "Header"}]
         },
         "components": [
-          {"id": "root", "component": "Column", "children": ["intro", "addRow", "adding", "loading", "list", "web"]},
+          {"id": "root", "component": "Column", "children": ["intro", "addRow", "pkgField", "pkgBtn", "adding", "loading", "list", "web"]},
           {"id": "intro", "component": "Text", "variant": "caption", "text": "Your accounts, for apps, Workflows and the Assistant. Apps never see your keys."},
           {"id": "web", "component": "Column", "children": {"componentId": "moreBox", "path": "/$sys/connections/web"}},
           {"id": "moreBox", "component": "Column", "children": ["moreBtn", "relayArea"]},
@@ -163,6 +166,9 @@
               }
             ]
           },
+          {"id": "pkgField", "component": "TextField", "variant": "longText", "value": {"@path": "/pkg"}, "placeholder": "Paste a signed connector package", "@accessibility": {"label": "Connector package"}},
+          {"id": "pkgBtn", "component": "Button", "child": "pkgText", "action": {"event": {"name": "pkg"}}, "variant": "borderless", "@accessibility": {"label": "Add connector package"}},
+          {"id": "pkgText", "component": "Text", "text": "Add connector package"},
           {"id": "addRow", "component": "Column", "children": {"componentId": "addBtn", "path": "/$sys/connections/notAdding"}},
           {
             "id": "addBtn",

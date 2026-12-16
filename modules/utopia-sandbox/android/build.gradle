@@ -1,0 +1,18 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.utopia'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.utopiasandbox"
+  defaultConfig { externalNativeBuild { cmake { cppFlags "-std=c++20" ; arguments "-DANDROID_STL=c++_shared" } } }
+  externalNativeBuild { cmake { path "CMakeLists.txt" } }
+  buildFeatures { prefab true }
+}
+
+dependencies {
+  implementation 'com.facebook.react:react-android' // the prefab package CMake's find_package(ReactAndroid) reads (jsi)
+}

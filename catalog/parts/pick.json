@@ -1,0 +1,99 @@
+{
+ "id": "pick",
+ "summary": "Pick one at random, or shuffle the order.",
+ "needs": [],
+ "provides": [
+  "function:pick",
+  "function:shuffle",
+  "function:random"
+ ],
+ "computed": {
+  "/view/shuffled": {
+   "@call": "shuffle",
+   "args": {
+    "list": {
+     "@path": "/view/list"
+    }
+   }
+  },
+  "/view/roll": {
+   "@call": "random",
+   "args": {
+    "min": 1,
+    "max": 6
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "pick_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "pick_go",
+    "pick_out"
+   ]
+  },
+  {
+   "id": "pick_go",
+   "component": "Button",
+   "child": "pick_go_t",
+   "action": {
+    "event": {
+     "name": "pick_one"
+    }
+   }
+  },
+  {
+   "id": "pick_go_t",
+   "component": "Text",
+   "text": "Pick one for me"
+  },
+  {
+   "id": "pick_out",
+   "component": "Text",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/ui/picked_one}"
+    }
+   },
+   "weight": 1
+  }
+ ],
+ "top": [
+  {
+   "id": "pick_row",
+   "order": 74
+  }
+ ],
+ "ui": {
+  "picked_one": ""
+ },
+ "actions": {
+  "pick_one": [
+   {
+    "set": "/ui/picked_one",
+    "to": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@call": "pick",
+         "args": {
+          "list": {
+           "@path": "/view/list"
+          }
+         }
+        },
+        "field": "{{title}}"
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

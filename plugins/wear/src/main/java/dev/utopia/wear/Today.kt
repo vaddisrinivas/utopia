@@ -62,6 +62,7 @@ class Today : Activity() {
     list.addView(text("Today", 18f, bold = true))
     list.addView(button("🎤 Speak", 0xFF4F7CFF.toInt()) { speak() })
     list.addView(button("🎮 Games") { startActivity(android.content.Intent(this, Games::class.java)) }) // one icon on the watch: Games and the controller open from here
+    list.addView(button("📱 Apps") { startActivity(android.content.Intent(this, Apps::class.java)) }) // run here, on this watch's own data (ADR 0074)
     list.addView(button("🕹 Controller") { startActivity(android.content.Intent(this, Controller::class.java)) })
     if (!g.has("at")) list.addView(text("Open Utopia on your phone to see your day here.", 13f, dim = true))
     else if (items.isEmpty()) list.addView(text("Nothing left for today", 13f, dim = true))

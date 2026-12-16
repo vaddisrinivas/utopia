@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "../src/a2ui";
 import { A2uiSurface } from "../src/renderer/Surface";
 import { lint, type UtopiaPackage } from "../packages/runtime/package";
+vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, requireNativeView: () => () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false })); // the iOS renderer path reaches expo-clipboard, which asks expo for a native view
 
 // The native picker, mocked: records its props so a test can answer it.
 const picked = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));

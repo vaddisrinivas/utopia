@@ -1,0 +1,100 @@
+{
+ "version": 1,
+ "title": "Live Hub tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Live Hub: chat, calls, watch parties and the car, all shared live."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Chats"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Open the family chat"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Reply, react and send voice notes."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Send"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Calls"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Start a voice or video call; the other phone rings."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Voice call"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Party"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "A watch party: the host's play, pause and seek reach everyone."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Play / Pause"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Car"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "In the car: read the latest message aloud, reply by voice."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Read aloud"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "People"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Who is online, and their battery."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Update my status"
+   }
+  }
+ ]
+}

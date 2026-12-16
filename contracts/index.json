@@ -5,11 +5,11 @@
       "id": "app.file",
       "surface": "app",
       "title": "App file (.utopia.json)",
-      "version": "2.1.0",
+      "version": "2.4.0",
       "owner": "packages/spec/src/format.ts",
       "carries": "apps/*.utopia.json, the catalog, share and install, backups",
-      "schema": "docs/contracts/app.file/2.1.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/app.file/2.1.0.schema.json",
+      "schema": "docs/contracts/app.file/2.4.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.file/2.4.0.schema.json",
       "published": [
         "1.6.1",
         "1.7.0",
@@ -22,7 +22,10 @@
         "1.14.0",
         "1.15.0",
         "2.0.0",
-        "2.1.0"
+        "2.1.0",
+        "2.2.0",
+        "2.3.0",
+        "2.4.0"
       ],
       "compat": {
         "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
@@ -101,14 +104,15 @@
       "id": "app.scene3d",
       "surface": "app",
       "title": "Scene3D props (3D as data)",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "packages/blocks/scene3d.ts",
       "carries": "the `Scene3D` component of an app file; lanes for AR, VR, games and 3D in other components build on it",
-      "schema": "docs/contracts/app.scene3d/1.1.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/app.scene3d/1.1.0.schema.json",
+      "schema": "docs/contracts/app.scene3d/1.2.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.scene3d/1.2.0.schema.json",
       "published": [
         "1.0.0",
-        "1.1.0"
+        "1.1.0",
+        "1.2.0"
       ],
       "compat": {
         "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",

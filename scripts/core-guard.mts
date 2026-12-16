@@ -11,6 +11,7 @@ export const CORE = [
   "src/renderer/", "src/a2ui/", "src/app/",                                  // the renderer, the protocol, the routes and the boot (src/app/_layout.tsx)
   "src/brand.ts", "src/brandErrors.ts", "src/profile.ts", "app.config.ts",   // who the app is, which natives it links
   "packages/native/registry.ts",                                            // the native-op registry: the one door to the hardware
+  "bootstrap/",                                                             // the frozen bootstrap JSON every device boots (ADR 0076), signed in bootstrap/manifest.json by scripts/bootstrap-sign.mts
 ];
 export const isCore = (f: string) => CORE.some((c) => (c.endsWith("/") ? f.startsWith(c) : f === c));
 

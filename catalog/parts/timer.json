@@ -1,0 +1,141 @@
+{
+ "id": "timer",
+ "summary": "Start and stop a timer; the minutes land in the list.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "function:now",
+  "function:dateDiff"
+ ],
+ "ui": {
+  "t0": ""
+ },
+ "components": [
+  {
+   "id": "timer_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "tm_go",
+    "tm_note"
+   ]
+  },
+  {
+   "id": "tm_go",
+   "component": "Button",
+   "child": "tm_go_t",
+   "action": {
+    "event": {
+     "name": "timer_toggle"
+    }
+   }
+  },
+  {
+   "id": "tm_go_t",
+   "component": "Text",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/t0"
+       }
+      }
+     },
+     "then": "Start timer",
+     "else": "Stop timer"
+    }
+   }
+  },
+  {
+   "id": "tm_note",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/t0"
+       }
+      }
+     },
+     "then": "",
+     "else": {
+      "@call": "formatString",
+      "args": {
+       "value": "Running since ${/ui/t0}"
+      }
+     }
+    }
+   },
+   "weight": 1
+  }
+ ],
+ "top": [
+  {
+   "id": "timer_row",
+   "order": 27
+  }
+ ],
+ "actions": {
+  "timer_toggle": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/t0"
+      }
+     }
+    },
+    "then": [
+     {
+      "set": "/ui/t0",
+      "to": {
+       "@call": "now",
+       "args": {}
+      }
+     }
+    ],
+    "else": [
+     {
+      "add": "/{{items}}",
+      "top": true,
+      "item": {
+       "{{title}}": "Timed",
+       "{{num}}": {
+        "@call": "dateDiff",
+        "args": {
+         "from": {
+          "@path": "/ui/t0"
+         },
+         "to": {
+          "@call": "now",
+          "args": {}
+         },
+         "unit": "minutes"
+        }
+       }
+      }
+     },
+     {
+      "set": "/ui/t0",
+      "to": ""
+     },
+     {
+      "native": "haptic"
+     },
+     {
+      "toast": "Time added"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -5,11 +5,13 @@
   "description": "Your own AI: a key, a server address (OpenRouter, LiteLLM, Ollama…), or the browser's built-in model. Tested on save.",
   "utopia": {
     "id": "sys-ai",
-    "capabilities": ["t", "ai", "ai.lean", "ai.cloud", "ai.save", "ai.test"],
+    "capabilities": ["t", "ai", "ai.lean", "ai.cloud", "ai.save", "ai.test", "ai.agent", "ai.undo"],
     "icon": "creation",
     "data": {"computed": {"/moreOn": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": [{}], "else": []}}}},
     "actions": {
       "cloud": [{"op": "native", "name": "sys.ai.cloud"}],
+      "agent": [{"op": "native", "name": "sys.ai.agent", "args": {"calls": {"@path": "/calls"}, "cost": {"@path": "/cost"}, "unattended": {"@path": "/unatt"}}}],
+      "undo": [{"op": "native", "name": "sys.ai.undo", "into": "/said"}, {"op": "toast", "message": {"@path": "/said"}}],
       "lean": [{"op": "native", "name": "sys.ai.lean"}],
       "more": [{"op": "toggle", "path": "/more"}],
       "save": [
@@ -29,7 +31,7 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {"key": "", "url": "", "model": "", "more": false},
+        "dataModel": {"key": "", "url": "", "model": "", "calls": "", "cost": "", "unatt": "", "said": "", "more": false},
         "components": [
           {
             "id": "moreBtn",
@@ -49,7 +51,19 @@
           },
           {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "morePanel", "component": "Column", "children": {"componentId": "moreBody", "path": "/moreOn"}},
-          {"id": "moreBody", "component": "Column", "children": ["url", "lean", "leanSub", "model"]},
+          {"id": "moreBody", "component": "Column", "children": ["url", "lean", "leanSub", "model", "agentHead", "calls", "cost", "unatt", "agentSave", "auditHead", "auditList", "undoRow"]},
+          {"id": "agentHead", "component": "Text", "variant": "caption", "text": "Assistant limits"},
+          {"id": "calls", "component": "TextField", "variant": "shortText", "value": {"@path": "/calls"}, "placeholder": "Calls per day", "@accessibility": {"label": "Calls per day"}},
+          {"id": "cost", "component": "TextField", "variant": "shortText", "value": {"@path": "/cost"}, "placeholder": "Monthly cost limit", "@accessibility": {"label": "Monthly cost limit"}},
+          {"id": "unatt", "component": "TextField", "variant": "shortText", "value": {"@path": "/unatt"}, "placeholder": "Allowed unattended, e.g. notes.*", "@accessibility": {"label": "Allowed unattended"}},
+          {"id": "agentSave", "component": "Button", "variant": "borderless", "child": "agentSaveText", "action": {"event": {"name": "agent"}}, "@accessibility": {"label": "Save limits"}},
+          {"id": "agentSaveText", "component": "Text", "text": "Save limits"},
+          {"id": "auditHead", "component": "Text", "variant": "caption", "text": "What the assistant did"},
+          {"id": "auditList", "component": "Column", "children": {"componentId": "auditLine", "path": "/$sys/ai/audit"}},
+          {"id": "auditLine", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "undoRow", "component": "Column", "children": {"componentId": "undoBtn", "path": "/$sys/ai/canUndo"}},
+          {"id": "undoBtn", "component": "Button", "variant": "borderless", "child": "undoText", "action": {"event": {"name": "undo"}}, "@accessibility": {"label": "Undo the assistant's last change"}},
+          {"id": "undoText", "component": "Text", "text": "Undo the assistant's last change"},
           {
             "id": "lean",
             "component": "CheckBox",

@@ -1,0 +1,110 @@
+{
+ "family": "tasks",
+ "id": "focus-deep-sessions",
+ "name": "Deep Sessions",
+ "icon": "brain",
+ "color": "#4f46e5",
+ "category": "Work",
+ "desc": "Log long no-distraction sessions.",
+ "item": "session",
+ "items": "sessions",
+ "tip": "Phone away.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "topic",
+   "label": "Topic",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "mins",
+   "label": "Minutes",
+   "type": "number",
+   "min": 0,
+   "max": 240,
+   "unit": "min"
+  },
+  {
+   "key": "rating",
+   "label": "Focus",
+   "type": "choice",
+   "options": [
+    "Low",
+    "Okay",
+    "Sharp"
+   ]
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "repeat",
+   "label": "Repeat",
+   "type": "choice",
+   "options": [
+    "Never",
+    "Daily",
+    "Weekly",
+    "Monthly"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "topic": "Coding",
+   "date": "2026-12-01",
+   "mins": 120,
+   "rating": "Sharp",
+   "until": "2026-12-03",
+   "done": false,
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "topic": "Reading",
+   "date": "2026-12-02",
+   "mins": 60,
+   "rating": "Okay",
+   "until": "2026-12-05",
+   "done": false,
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "topic": "Design",
+   "date": "2026-12-03",
+   "mins": 90,
+   "rating": "Sharp",
+   "until": "2026-12-07",
+   "done": false,
+   "repeat": "Never",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "files",
+  "voice",
+  "photo",
+  "events"
+ ],
+ "replaces": [
+  "focus-deep-sessions"
+ ]
+}

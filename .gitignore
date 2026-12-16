@@ -67,6 +67,9 @@ modules/*/android/build/
 !/packages/tools/app.ts
 !/packages/tools/kit.ts
 !/packages/tools/register.ts
+!/packages/tools/uses.ts
+!/packages/tools/data.ts
+!/packages/tools/pins.ts
 !/packages/tools/host.tsx
 !/packages/tools/host.dom.tsx
 !/packages/tools/host.native.tsx
@@ -96,3 +99,12 @@ brand.json.custom-build-original
 /games/stack/files/index.html
 /games/tap/files/index.html
 .tv-build/
+
+# watch: generated at prebuild by targets/watch/expo-target.config.js (ADR 0074)
+targets/watch/Resources/runtime.js
+targets/watch/Resources/apps/
+
+# expo prebuild writes each target's Info.plist
+/targets/watch-widget/Info.plist
+modules/*/android/.cxx/
+public/editor/

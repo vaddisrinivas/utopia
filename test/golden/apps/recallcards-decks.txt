@@ -29,14 +29,14 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s3","v":false}
+          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s3","v":false}
             Text#r_check_t text="  "
           Image#r_photo variant="avatar" url=∅ description="Derivative of x squared?"
           Column#r_info weight=1
             Text#r_title text="**Derivative of x squared?**"
             Text#r_meta text="2x · Maths" variant="caption"
           Badge#r_tag text="Maths" tone="accent"
-        … 2 more rows #df315bf62b
+        … 2 more rows #d6167c934a
       action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Deck" data=[{"label":"Biology","value":1},{"label":"History","val…#c46691b198
@@ -100,7 +100,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /view/s/done = 3
   headless ok "Done" #67e19d7b69
 
-## expressions ×20
+## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["🗂️ Re…#6af532061b → "🗂️ Recall Cards\n• Derivative of x squared?\n…#f6e0791473
 {"@call":"count","args":{"list":{"@path":"…#6b1babcda7 → 2
@@ -115,6 +115,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#03ebf29718 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#029efa8116 → "  "
+{"@call":"if","args":{"condition":{"@path"…#00e9948809 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path…#8ad121f0d5 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/cards"}}} → 3

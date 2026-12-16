@@ -1,0 +1,1 @@
+{ "name": "utopia-sandbox", "version": "1.0.0", "private": true, "description": "quickjs-ng JSI sandbox for coded components and plugins (ADR 0071, packages/wasm/native.ts)" }

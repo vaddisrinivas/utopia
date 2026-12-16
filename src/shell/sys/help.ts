@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { showIntro } from "../Intro";
+import { showIntro } from "../introState";
 import { ops, system } from "../capabilities";
 import app from "../../../apps/system/help.utopia.json";
 

@@ -1,0 +1,147 @@
+{
+ "id": "photo",
+ "summary": "A photo on each item: take or pick it, read the words in it.",
+ "needs": [
+  "photoOk"
+ ],
+ "provides": [
+  "native:pickImage",
+  "native:ocr",
+  "native:thumbnail",
+  "component:Image",
+  "doc:src/utopia/blobs.ts",
+  "permission:camera"
+ ],
+ "perms": [
+  "camera"
+ ],
+ "extend": {
+  "shape": {
+   "photo": "image"
+  },
+  "draft": {
+   "photo": ""
+  }
+ },
+ "form": {
+  "fields": [
+   "f_photo",
+   "f_shot",
+   "f_ocr"
+  ],
+  "components": [
+   {
+    "id": "f_photo",
+    "component": "Image",
+    "variant": "mediumFeature",
+    "url": {
+     "@path": "/draft/photo"
+    },
+    "description": "Photo"
+   },
+   {
+    "id": "f_shot",
+    "component": "Button",
+    "child": "f_shot_t",
+    "action": {
+     "event": {
+      "name": "photo"
+     }
+    }
+   },
+   {
+    "id": "f_shot_t",
+    "component": "Text",
+    "text": "Photo"
+   },
+   {
+    "id": "f_ocr",
+    "component": "Button",
+    "child": "f_ocr_t",
+    "action": {
+     "event": {
+      "name": "ocr"
+     }
+    }
+   },
+   {
+    "id": "f_ocr_t",
+    "component": "Text",
+    "text": "Read the words in the photo"
+   }
+  ]
+ },
+ "actions": {
+  "photo": [
+   {
+    "native": "pickImage",
+    "args": {
+     "camera": true
+    },
+    "into": "/draft/photo"
+   }
+  ],
+  "ocr": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/draft/photo"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Take a photo first"
+     }
+    ],
+    "else": [
+     {
+      "native": "ocr",
+      "args": {
+       "uri": {
+        "@path": "/draft/photo"
+       }
+      },
+      "into": "/ui/ocr"
+     },
+     {
+      "set": "/draft/{{ocrInto}}",
+      "to": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/draft/{{ocrInto}}"
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/draft/{{ocrInto}}"
+             }
+            }
+           },
+           "then": "",
+           "else": " "
+          }
+         },
+         {
+          "@path": "/ui/ocr"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "ui": {
+  "ocr": ""
+ }
+}

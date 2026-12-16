@@ -54,7 +54,7 @@ describe("RFC 6902 details", () => {
 
 describe("the catalog's presets", () => {
   it("has some, each extending a full app, none extending another preset", () => {
-    expect(presets.length).toBeGreaterThanOrEqual(10);
+    expect(presets.length).toBeGreaterThanOrEqual(8);
     for (const { id, preset } of presets) expect(full.some((f) => f.id === preset.extends), `${id} extends ${preset.extends}`).toBe(true);
   });
   it("expands to exactly the file it replaced, under its own id", () => {

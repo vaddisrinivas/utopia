@@ -130,7 +130,7 @@ allDays button={}
 finish button={} toast=["No focus block is running."]
   headless ok "No focus block is running." #41cb238601
 log button={} toast=["Logged by hand"]
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#5171788b1b
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#de37a7acaf
   /view/allToday = 25
   /view/allWeek = 925
   /view/byTag/0/label = "Writing"
@@ -150,13 +150,13 @@ log button={} toast=["Logged by hand"]
   /view/byTask/4/label = "Invoice run"
   /view/count = 16
   /view/daily/13/value = 25
-  /view/hist = [{"date":"2026-12-07","id":"f14","mins":50,"note":"Rev…#1049de1826
+  /view/hist = [{"date":"2026-12-07","id":"f14","mins":50,"note":"Rev…#f21373e37f
   /view/histHead = "All sessions · 600 min"
   /view/histMins = 600
   /view/today = 25
   /view/total = 10
   /view/week = 600
-  headless ok "Logged by hand" #a11ba15f5a
+  headless ok "Logged by hand" #5f4e131028
 pick button={"id":"t1"}
   /ui/task = "t1"
   /view/curName = "Draft chapter 3"

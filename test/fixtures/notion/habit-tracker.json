@@ -1,0 +1,1141 @@
+{
+ "databases": [
+  {
+   "database": {
+    "object": "database",
+    "id": "4375dd53-5a93-81da-b467-c97e40dbf3bd",
+    "cover": null,
+    "icon": {
+     "type": "emoji",
+     "emoji": "🔥"
+    },
+    "created_time": "2026-12-15T12:37:00.000Z",
+    "created_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_time": "2026-12-15T12:37:00.000Z",
+    "title": [
+     {
+      "type": "text",
+      "text": {
+       "content": "Habits",
+       "link": null
+      },
+      "annotations": {
+       "bold": false,
+       "italic": false,
+       "strikethrough": false,
+       "underline": false,
+       "code": false,
+       "color": "default"
+      },
+      "plain_text": "Habits",
+      "href": null
+     }
+    ],
+    "description": [],
+    "is_inline": false,
+    "database_type": null,
+    "properties": {
+     "On fire": {
+      "id": "%3CX%5El",
+      "name": "On fire",
+      "description": null,
+      "type": "formula",
+      "formula": {
+       "expression": "prop(\"Streak\") > 6"
+      }
+     },
+     "Goal %": {
+      "id": "%3DKZN",
+      "name": "Goal %",
+      "description": null,
+      "type": "number",
+      "number": {
+       "format": "percent"
+      }
+     },
+     "Frequency": {
+      "id": "%3E%3CdQ",
+      "name": "Frequency",
+      "description": null,
+      "type": "select",
+      "select": {
+       "options": [
+        {
+         "id": "938888e8-15fb-47d0-8bb1-44275b5dfca5",
+         "name": "Daily",
+         "color": "green",
+         "description": null
+        },
+        {
+         "id": "853844f9-3d6c-427a-8a29-2c1847284f4a",
+         "name": "Weekly",
+         "color": "blue",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Why": {
+      "id": "%3E%5B%5Dl",
+      "name": "Why",
+      "description": null,
+      "type": "rich_text",
+      "rich_text": {}
+     },
+     "Attachment": {
+      "id": "%40GzC",
+      "name": "Attachment",
+      "description": null,
+      "type": "files",
+      "files": {}
+     },
+     "Created": {
+      "id": "IHee",
+      "name": "Created",
+      "description": null,
+      "type": "created_time",
+      "created_time": {}
+     },
+     "Last edited": {
+      "id": "SmR%7D",
+      "name": "Last edited",
+      "description": null,
+      "type": "last_edited_time",
+      "last_edited_time": {}
+     },
+     "Done today": {
+      "id": "X%40%5Ed",
+      "name": "Done today",
+      "description": null,
+      "type": "checkbox",
+      "checkbox": {}
+     },
+     "Last done": {
+      "id": "%5C%60S%7B",
+      "name": "Last done",
+      "description": null,
+      "type": "date",
+      "date": {}
+     },
+     "Days": {
+      "id": "dP%5Dr",
+      "name": "Days",
+      "description": null,
+      "type": "multi_select",
+      "multi_select": {
+       "options": [
+        {
+         "id": "ff089b84-296c-4650-9cf6-74e54765e5c3",
+         "name": "Mon",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "50d157b1-b330-47f6-9d56-385ac2a78ae2",
+         "name": "Tue",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "29dfb8db-d729-4f95-ab4b-d1e4f7ed8463",
+         "name": "Wed",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "78493f13-81fe-4bfe-80bb-2ad43dfdc4d5",
+         "name": "Thu",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "f73e4f7e-a408-4d35-b239-b7fa2347d550",
+         "name": "Fri",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "17c902ee-a1d9-4634-81ad-e889436b8733",
+         "name": "Sat",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "2d0e591e-c54a-4e93-ac49-c36b79e9cf45",
+         "name": "Sun",
+         "color": "gray",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Owner": {
+      "id": "dbWX",
+      "name": "Owner",
+      "description": null,
+      "type": "people",
+      "people": {}
+     },
+     "Status": {
+      "id": "g%3C%3Ew",
+      "name": "Status",
+      "description": null,
+      "type": "select",
+      "select": {
+       "options": [
+        {
+         "id": "4f05f1e8-cac3-45cc-a970-9e300ceb38b7",
+         "name": "Not started",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "a5120256-df19-4d71-9d42-a7593e6cab14",
+         "name": "In progress",
+         "color": "blue",
+         "description": null
+        },
+        {
+         "id": "37981bda-277f-4f6c-b59b-49e63d344e11",
+         "name": "Done",
+         "color": "green",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Coach": {
+      "id": "pU%3EV",
+      "name": "Coach",
+      "description": null,
+      "type": "email",
+      "email": {}
+     },
+     "Guide": {
+      "id": "q%60EU",
+      "name": "Guide",
+      "description": null,
+      "type": "url",
+      "url": {}
+     },
+     "Buddy": {
+      "id": "yA_a",
+      "name": "Buddy",
+      "description": null,
+      "type": "phone_number",
+      "phone_number": {}
+     },
+     "Streak": {
+      "id": "~Ugt",
+      "name": "Streak",
+      "description": null,
+      "type": "number",
+      "number": {
+       "format": "number"
+      }
+     },
+     "Habit": {
+      "id": "title",
+      "name": "Habit",
+      "description": null,
+      "type": "title",
+      "title": {}
+     }
+    },
+    "parent": {
+     "type": "page_id",
+     "page_id": "4375dd53-5a93-81a9-9510-d86e9fec559e"
+    },
+    "url": "https://app.notion.com/p/4375dd535a9381dab467c97e40dbf3bd",
+    "public_url": null,
+    "in_trash": false,
+    "archived": false,
+    "request_id": "16a57aa4-c4d2-4e72-8a6a-357faa391090"
+   },
+   "rows": [
+    {
+     "object": "page",
+     "id": "4375dd53-5a93-8142-a7b8-efd383ece4a8",
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "cover": null,
+     "icon": {
+      "type": "emoji",
+      "emoji": "🏃"
+     },
+     "parent": {
+      "type": "database_id",
+      "database_id": "4375dd53-5a93-81da-b467-c97e40dbf3bd"
+     },
+     "in_trash": false,
+     "is_archived": false,
+     "is_locked": false,
+     "properties": {
+      "On fire": {
+       "id": "%3CX%5El",
+       "type": "formula",
+       "formula": {
+        "type": "boolean",
+        "boolean": false
+       }
+      },
+      "Goal %": {
+       "id": "%3DKZN",
+       "type": "number",
+       "number": 0.4
+      },
+      "Frequency": {
+       "id": "%3E%3CdQ",
+       "type": "select",
+       "select": {
+        "id": "853844f9-3d6c-427a-8a29-2c1847284f4a",
+        "name": "Weekly",
+        "color": "blue"
+       }
+      },
+      "Why": {
+       "id": "%3E%5B%5Dl",
+       "type": "rich_text",
+       "rich_text": []
+      },
+      "Attachment": {
+       "id": "%40GzC",
+       "type": "files",
+       "files": []
+      },
+      "Created": {
+       "id": "IHee",
+       "type": "created_time",
+       "created_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Last edited": {
+       "id": "SmR%7D",
+       "type": "last_edited_time",
+       "last_edited_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Done today": {
+       "id": "X%40%5Ed",
+       "type": "checkbox",
+       "checkbox": false
+      },
+      "Last done": {
+       "id": "%5C%60S%7B",
+       "type": "date",
+       "date": null
+      },
+      "Days": {
+       "id": "dP%5Dr",
+       "type": "multi_select",
+       "multi_select": [
+        {
+         "id": "17c902ee-a1d9-4634-81ad-e889436b8733",
+         "name": "Sat",
+         "color": "gray"
+        }
+       ]
+      },
+      "Owner": {
+       "id": "dbWX",
+       "type": "people",
+       "people": []
+      },
+      "Status": {
+       "id": "g%3C%3Ew",
+       "type": "select",
+       "select": {
+        "id": "4f05f1e8-cac3-45cc-a970-9e300ceb38b7",
+        "name": "Not started",
+        "color": "gray"
+       }
+      },
+      "Coach": {
+       "id": "pU%3EV",
+       "type": "email",
+       "email": null
+      },
+      "Guide": {
+       "id": "q%60EU",
+       "type": "url",
+       "url": null
+      },
+      "Buddy": {
+       "id": "yA_a",
+       "type": "phone_number",
+       "phone_number": null
+      },
+      "Streak": {
+       "id": "~Ugt",
+       "type": "number",
+       "number": 2
+      },
+      "Habit": {
+       "id": "title",
+       "type": "title",
+       "title": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Run 5k",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Run 5k",
+         "href": null
+        }
+       ]
+      }
+     },
+     "url": "https://app.notion.com/p/Run-5k-4375dd535a938142a7b8efd383ece4a8",
+     "public_url": null,
+     "archived": false,
+     "children": [
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8109-983d-ec8620b0ea45",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-8142-a7b8-efd383ece4a8"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "bulleted_list_item",
+       "bulleted_list_item": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Shoes by the door",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Shoes by the door",
+          "href": null
+         }
+        ],
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-814a-b0f5-e22517f3eb34",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-8142-a7b8-efd383ece4a8"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "bulleted_list_item",
+       "bulleted_list_item": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Playlist ready",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Playlist ready",
+          "href": null
+         }
+        ],
+        "color": "default"
+       },
+       "archived": false
+      }
+     ]
+    },
+    {
+     "object": "page",
+     "id": "4375dd53-5a93-81a8-a4e0-c312ec0a8461",
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "cover": null,
+     "icon": {
+      "type": "emoji",
+      "emoji": "🧘"
+     },
+     "parent": {
+      "type": "database_id",
+      "database_id": "4375dd53-5a93-81da-b467-c97e40dbf3bd"
+     },
+     "in_trash": false,
+     "is_archived": false,
+     "is_locked": false,
+     "properties": {
+      "On fire": {
+       "id": "%3CX%5El",
+       "type": "formula",
+       "formula": {
+        "type": "boolean",
+        "boolean": true
+       }
+      },
+      "Goal %": {
+       "id": "%3DKZN",
+       "type": "number",
+       "number": 0.8
+      },
+      "Frequency": {
+       "id": "%3E%3CdQ",
+       "type": "select",
+       "select": {
+        "id": "938888e8-15fb-47d0-8bb1-44275b5dfca5",
+        "name": "Daily",
+        "color": "green"
+       }
+      },
+      "Why": {
+       "id": "%3E%5B%5Dl",
+       "type": "rich_text",
+       "rich_text": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Calm mornings",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Calm mornings",
+         "href": null
+        }
+       ]
+      },
+      "Attachment": {
+       "id": "%40GzC",
+       "type": "files",
+       "files": []
+      },
+      "Created": {
+       "id": "IHee",
+       "type": "created_time",
+       "created_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Last edited": {
+       "id": "SmR%7D",
+       "type": "last_edited_time",
+       "last_edited_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Done today": {
+       "id": "X%40%5Ed",
+       "type": "checkbox",
+       "checkbox": true
+      },
+      "Last done": {
+       "id": "%5C%60S%7B",
+       "type": "date",
+       "date": {
+        "start": "2026-12-14",
+        "end": null,
+        "time_zone": null
+       }
+      },
+      "Days": {
+       "id": "dP%5Dr",
+       "type": "multi_select",
+       "multi_select": [
+        {
+         "id": "ff089b84-296c-4650-9cf6-74e54765e5c3",
+         "name": "Mon",
+         "color": "gray"
+        },
+        {
+         "id": "50d157b1-b330-47f6-9d56-385ac2a78ae2",
+         "name": "Tue",
+         "color": "gray"
+        },
+        {
+         "id": "29dfb8db-d729-4f95-ab4b-d1e4f7ed8463",
+         "name": "Wed",
+         "color": "gray"
+        },
+        {
+         "id": "78493f13-81fe-4bfe-80bb-2ad43dfdc4d5",
+         "name": "Thu",
+         "color": "gray"
+        },
+        {
+         "id": "f73e4f7e-a408-4d35-b239-b7fa2347d550",
+         "name": "Fri",
+         "color": "gray"
+        }
+       ]
+      },
+      "Owner": {
+       "id": "dbWX",
+       "type": "people",
+       "people": []
+      },
+      "Status": {
+       "id": "g%3C%3Ew",
+       "type": "select",
+       "select": {
+        "id": "a5120256-df19-4d71-9d42-a7593e6cab14",
+        "name": "In progress",
+        "color": "blue"
+       }
+      },
+      "Coach": {
+       "id": "pU%3EV",
+       "type": "email",
+       "email": "coach@example.com"
+      },
+      "Guide": {
+       "id": "q%60EU",
+       "type": "url",
+       "url": "https://example.com/meditate"
+      },
+      "Buddy": {
+       "id": "yA_a",
+       "type": "phone_number",
+       "phone_number": "555-0101"
+      },
+      "Streak": {
+       "id": "~Ugt",
+       "type": "number",
+       "number": 9
+      },
+      "Habit": {
+       "id": "title",
+       "type": "title",
+       "title": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Meditate",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Meditate",
+         "href": null
+        }
+       ]
+      }
+     },
+     "url": "https://app.notion.com/p/Meditate-4375dd535a9381a8a4e0c312ec0a8461",
+     "public_url": null,
+     "archived": false,
+     "children": [
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81b9-bddb-d2e7c4b3a714",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81a8-a4e0-c312ec0a8461"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "paragraph",
+       "paragraph": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "10 minutes after waking.",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "10 minutes after waking.",
+          "href": null
+         }
+        ],
+        "icon": null,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-818a-9a0d-dcd9bb4299bc",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81a8-a4e0-c312ec0a8461"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "to_do",
+       "to_do": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Sit",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Sit",
+          "href": null
+         }
+        ],
+        "checked": true,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-818d-b985-c0d6c731d3df",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81a8-a4e0-c312ec0a8461"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "to_do",
+       "to_do": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Breathe",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Breathe",
+          "href": null
+         }
+        ],
+        "checked": true,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-813d-a0ec-cd161a2a8ff5",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81a8-a4e0-c312ec0a8461"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "quote",
+       "quote": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Begin again.",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": true,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Begin again.",
+          "href": null
+         }
+        ],
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81e6-a56d-ea6d0cd9f8c8",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81a8-a4e0-c312ec0a8461"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "divider",
+       "divider": {},
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8117-b5ed-ee2ccbbd7000",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81a8-a4e0-c312ec0a8461"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "paragraph",
+       "paragraph": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Log below.",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Log below.",
+          "href": null
+         }
+        ],
+        "icon": null,
+        "color": "default"
+       },
+       "archived": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "database": {
+    "object": "database",
+    "id": "4375dd53-5a93-815c-8e38-eec678fdbe67",
+    "cover": null,
+    "icon": {
+     "type": "emoji",
+     "emoji": "📓"
+    },
+    "created_time": "2026-12-15T12:37:00.000Z",
+    "created_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_time": "2026-12-15T12:37:00.000Z",
+    "title": [
+     {
+      "type": "text",
+      "text": {
+       "content": "Daily log",
+       "link": null
+      },
+      "annotations": {
+       "bold": false,
+       "italic": false,
+       "strikethrough": false,
+       "underline": false,
+       "code": false,
+       "color": "default"
+      },
+      "plain_text": "Daily log",
+      "href": null
+     }
+    ],
+    "description": [],
+    "is_inline": false,
+    "database_type": null,
+    "properties": {
+     "Minutes": {
+      "id": "%40%7B%7Cr",
+      "name": "Minutes",
+      "description": null,
+      "type": "number",
+      "number": {
+       "format": "number"
+      }
+     },
+     "Created": {
+      "id": "CYK%7C",
+      "name": "Created",
+      "description": null,
+      "type": "created_time",
+      "created_time": {}
+     },
+     "Habit": {
+      "id": "%5EBx%60",
+      "name": "Habit",
+      "description": null,
+      "type": "relation",
+      "relation": {
+       "database_id": "4375dd53-5a93-81da-b467-c97e40dbf3bd",
+       "data_source_id": "4375dd53-5a93-81ed-b71f-000bf26e23cc",
+       "limit": null,
+       "type": "single_property",
+       "single_property": {}
+      }
+     },
+     "Day": {
+      "id": "%60%3Cse",
+      "name": "Day",
+      "description": null,
+      "type": "date",
+      "date": {}
+     },
+     "Completed": {
+      "id": "f~oC",
+      "name": "Completed",
+      "description": null,
+      "type": "checkbox",
+      "checkbox": {}
+     },
+     "Entry": {
+      "id": "title",
+      "name": "Entry",
+      "description": null,
+      "type": "title",
+      "title": {}
+     }
+    },
+    "parent": {
+     "type": "page_id",
+     "page_id": "4375dd53-5a93-81a9-9510-d86e9fec559e"
+    },
+    "url": "https://app.notion.com/p/4375dd535a93815c8e38eec678fdbe67",
+    "public_url": null,
+    "in_trash": false,
+    "archived": false,
+    "request_id": "a20e7196-859c-41e8-9003-eb54ec1cb333"
+   },
+   "rows": [
+    {
+     "object": "page",
+     "id": "4375dd53-5a93-81af-b7e5-f5eeedaaf8c4",
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "cover": null,
+     "icon": null,
+     "parent": {
+      "type": "database_id",
+      "database_id": "4375dd53-5a93-815c-8e38-eec678fdbe67"
+     },
+     "in_trash": false,
+     "is_archived": false,
+     "is_locked": false,
+     "properties": {
+      "Minutes": {
+       "id": "%40%7B%7Cr",
+       "type": "number",
+       "number": 10
+      },
+      "Created": {
+       "id": "CYK%7C",
+       "type": "created_time",
+       "created_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Habit": {
+       "id": "%5EBx%60",
+       "type": "relation",
+       "relation": [
+        {
+         "id": "4375dd53-5a93-81a8-a4e0-c312ec0a8461"
+        }
+       ],
+       "has_more": false
+      },
+      "Day": {
+       "id": "%60%3Cse",
+       "type": "date",
+       "date": {
+        "start": "2026-12-14",
+        "end": null,
+        "time_zone": null
+       }
+      },
+      "Completed": {
+       "id": "f~oC",
+       "type": "checkbox",
+       "checkbox": true
+      },
+      "Entry": {
+       "id": "title",
+       "type": "title",
+       "title": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Meditate Dec 14",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Meditate Dec 14",
+         "href": null
+        }
+       ]
+      }
+     },
+     "url": "https://app.notion.com/p/Meditate-Dec-14-4375dd535a9381afb7e5f5eeedaaf8c4",
+     "public_url": null,
+     "archived": false
+    }
+   ]
+  }
+ ],
+ "pages": []
+}

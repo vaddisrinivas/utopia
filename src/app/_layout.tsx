@@ -31,6 +31,7 @@ import { KeepNote } from "../shell/KeepNote";
 import { Intro } from "../shell/Intro";
 import { NavSlot, useRail, useTabs } from "../shell/NavSlot";
 import { installKeys } from "../shell/keys";
+import { installSkipLink } from "../shell/skipLink";
 import { installTV, TVRoot } from "../shell/tvKeys";
 import { isTV } from "../../packages/device/tv";
 import { startWidget } from "../../packages/native/widget";
@@ -113,6 +114,7 @@ function Shell() {
   useEffect(() => void (ready && inCar && path === "/" && router.replace("/backseat")), [inCar, ready]); // eslint-disable-line react-hooks/exhaustive-deps -- a car's screen opens on the back seat
   useEffect(repin, []);
   useEffect(installKeys, []);
+  useEffect(installSkipLink, []); // web: a first Tab stop that skips the navigation (WCAG 2.4.1)
   useEffect(installTV, []); // a TV remote: arrows move focus (tvKeys.web.ts)
   useEffect(startQuickActions, []); // long-press the icon: Create, Get more apps, Inbox, Ask (iOS, Android)
   useEffect(() => (void startNearby(), stopNearby), []); // your devices nearby sync straight to each other (Settings › Storage switches it)
@@ -170,6 +172,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
         <Btn label={t("error.retry")} kind="primary" onPress={retry} />
         <Btn label={t("nav.home")} kind="ghost" onPress={() => router.replace("/")} />
       </Row>
+      <SysApp id="bootstrap" />{/* the frozen start screen of this device (ADR 0076): a broken layer never leaves a device without a way in */}
     </View>
   );
 }

@@ -1,0 +1,118 @@
+{
+ "id": "countdown",
+ "summary": "A live countdown to the next date that is coming.",
+ "needs": [
+  "future"
+ ],
+ "provides": [
+  "component:Countdown",
+  "function:take",
+  "function:daysBetween",
+  "function:dateDiff"
+ ],
+ "computed": {
+  "/view/next": {
+   "@call": "take",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "by": "{{date}}",
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "above": {
+         "{{date}}": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": -1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "n": 1
+   }
+  },
+  "/view/s/days": {
+   "@call": "dateDiff",
+   "args": {
+    "from": {
+     "@call": "today",
+     "args": {}
+    },
+    "to": {
+     "@path": "/view/next/0/{{date}}"
+    },
+    "unit": "days"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "cd",
+   "component": "Countdown",
+   "label": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/next"
+       }
+      }
+     },
+     "then": "Nothing coming up",
+     "else": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/next.0.{{title}}} in ${/view/s/days} days"
+      }
+     }
+    }
+   },
+   "to": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/next"
+       }
+      }
+     },
+     "then": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": 1
+      }
+     },
+     "else": {
+      "@path": "/view/next/0/{{date}}"
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "cd",
+   "order": 15
+  }
+ ]
+}

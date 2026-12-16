@@ -1,0 +1,80 @@
+{
+ "family": "health",
+ "id": "protein-tracker",
+ "name": "Protein Tracker",
+ "icon": "food-steak",
+ "color": "#c0504d",
+ "category": "Health",
+ "desc": "Count grams of protein per meal.",
+ "item": "meal",
+ "items": "meals",
+ "tip": "Aim for a spread across meals.",
+ "kind": "counter",
+ "fields": [
+  {
+   "key": "food",
+   "label": "Food",
+   "type": "text"
+  },
+  {
+   "key": "meal",
+   "label": "Meal",
+   "type": "choice",
+   "options": [
+    "Breakfast",
+    "Lunch",
+    "Dinner",
+    "Snack"
+   ]
+  },
+  {
+   "key": "grams",
+   "label": "Protein",
+   "type": "number",
+   "min": 0,
+   "max": 150,
+   "unit": "g"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "food": "Greek yogurt",
+   "meal": "Breakfast",
+   "grams": 20,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "food": "Chicken wrap",
+   "meal": "Lunch",
+   "grams": 35,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "food": "Protein shake",
+   "meal": "Snack",
+   "grams": 25,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "healthdata",
+  "voice",
+  "place"
+ ],
+ "replaces": [
+  "protein-tracker"
+ ]
+}

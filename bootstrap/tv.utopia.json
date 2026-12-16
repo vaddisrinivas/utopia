@@ -1,0 +1,62 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Utopia",
+  "description": "The frozen start screen of a tv (ADR 0076): where to go, your apps and folders, and the quick settings.",
+  "utopia": {
+    "id": "sys-bootstrap-tv",
+    "icon": "home-outline",
+    "capabilities": ["apps", "folders", "os", "t", "nav.go", "library.open", "workspaces"],
+    "data": {
+      "device": "tv",
+      "layout": {"side": null, "bottom": null}
+    },
+    "actions": {
+      "goto": [
+        {"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}
+      ],
+      "open": [
+        {"op": "native", "name": "sys.library.open", "args": {"id": {"@path": "/$event/id"}}}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "ws", "places", "foldersSection", "appsSection"]},
+          {"id": "title", "component": "Text", "text": "Utopia", "variant": "h1"},
+          {"id": "ws", "component": "Text", "text": {"@path": "/$sys/workspaces/name"}, "variant": "h3"},
+          {"id": "place0", "component": "Button", "variant": "borderless", "child": "place0Body", "action": {"event": {"name": "goto", "context": {"to": "/discover"}}}, "@accessibility": {"label": "Discover"}},
+          {"id": "place0Body", "component": "Row", "align": "center", "children": ["place0Icon", "place0Text"]},
+          {"id": "place0Icon", "component": "Glyph", "name": "apps", "size": 32, "@accessibility": {"hidden": true}},
+          {"id": "place0Text", "component": "Text", "text": "Discover", "variant": "h1"},
+          {"id": "place1", "component": "Button", "variant": "borderless", "child": "place1Body", "action": {"event": {"name": "goto", "context": {"to": "/settings"}}}, "@accessibility": {"label": "Settings"}},
+          {"id": "place1Body", "component": "Row", "align": "center", "children": ["place1Icon", "place1Text"]},
+          {"id": "place1Icon", "component": "Glyph", "name": "cog-outline", "size": 32, "@accessibility": {"hidden": true}},
+          {"id": "place1Text", "component": "Text", "text": "Settings", "variant": "h1"},
+          {"id": "places", "component": "Row", "justify": "spaceAround", "children": ["place0", "place1"], "@accessibility": {"role": "tablist"}},
+          {"id": "foldersSection", "component": "Column", "children": ["foldersSectionH", "folders"]},
+          {"id": "foldersSectionH", "component": "Text", "text": "Folders", "variant": "caption"},
+          {"id": "folders", "component": "Column", "children": {"componentId": "foldersBox", "path": "/$sys/folders"}},
+          {"id": "foldersBox", "component": "Column", "children": ["foldersName", "foldersApps"]},
+          {"id": "foldersName", "component": "Text", "text": {"@path": "name"}, "variant": "caption"},
+          {"id": "foldersApps", "component": "Column", "children": {"componentId": "foldersApp", "path": "apps"}},
+          {"id": "foldersApp", "component": "Button", "variant": "borderless", "child": "foldersAppName", "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "name"}}},
+          {"id": "foldersAppName", "component": "Text", "text": {"@path": "name"}},
+          {"id": "appsSection", "component": "Column", "children": ["appsSectionH", "apps"]},
+          {"id": "appsSectionH", "component": "Text", "text": "Apps", "variant": "caption"},
+          {"id": "apps", "component": "Column", "children": {"componentId": "appsBtn", "path": "/$sys/apps"}},
+          {"id": "appsBtn", "component": "Button", "variant": "borderless", "child": "appsBody", "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "name"}}},
+          {"id": "appsBody", "component": "Row", "align": "center", "children": ["appsIcon", "appsName"]},
+          {"id": "appsIcon", "component": "Avatar", "icon": {"@path": "icon"}, "glyph": {"@path": "glyph"}, "color": {"@path": "color"}, "url": {"@path": "url"}, "size": 28, "@accessibility": {"hidden": true}},
+          {"id": "appsName", "component": "Text", "text": {"@path": "name"}}
+        ]
+      }
+    }
+  ]
+}

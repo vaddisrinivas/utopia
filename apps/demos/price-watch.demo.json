@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Price Watch tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Price Watch: Watch prices of things you plan to buy."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an item: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/items",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Standing desk",
+     "price": 420,
+     "store": "Brand site",
+     "bought": false
+    },
+    {
+     "id": "s2",
+     "name": "Noise-cancelling headphones",
+     "price": 199,
+     "store": "Amazon",
+     "bought": false
+    },
+    {
+     "id": "s3",
+     "name": "Monitor arm",
+     "price": 55,
+     "store": "Used",
+     "bought": true
+    },
+    {
+     "id": "demo-new",
+     "name": "Standing desk",
+     "price": 420,
+     "store": "Brand site",
+     "bought": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Item"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Buy when it hits your target."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

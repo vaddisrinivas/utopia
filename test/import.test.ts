@@ -9,6 +9,9 @@ import { exportLoss, parseImport, withItems } from "../packages/blocks/csv";
 import { parseCsvRows } from "../packages/import/csv";
 import { parseNotion } from "../packages/import/notion";
 import { parseTodoist } from "../packages/import/todoist";
+import { parseNotionBytes } from "../packages/import/notion";
+import { parseYnab } from "../packages/import/ynab";
+import { strToU8, zipSync } from "fflate";
 import { parseKeep } from "../packages/import/keep";
 import { parseAppleNotes } from "../packages/import/apple";
 
@@ -60,7 +63,24 @@ describe("import parsers", () => {
     expect(parseAppleNotes("<div>Trip<br>Pack bags</div>")).toEqual([{ title: "Trip", text: "Pack bags" }]);
   });
 
-  it("registers one parser per source", () => expect(SOURCES.map((s) => s.id).sort()).toEqual(["anki", "apkg", "apple", "csv", "enex", "fit", "goodreads", "gpx", "ical", "keep", "letterboxd", "linear", "markdown", "notion", "recipe", "tcx", "things", "ticktick", "todoist", "trello", "vcard"]));
+  it("registers one parser per source", () => expect(SOURCES.map((s) => s.id).sort()).toEqual(["anki", "apkg", "apple", "csv", "enex", "fit", "goodreads", "gpx", "ical", "keep", "letterboxd", "linear", "markdown", "notion", "recipe", "tcx", "things", "ticktick", "todoist", "trello", "vcard", "ynab"]));
+});
+
+describe("L25 importers (pick a file, no network)", () => {
+  it("Notion export zip: pages and database records become rows, *_all.csv skipped", () => {
+    const zip = zipSync({ "Export/Ideas/Plan.md": strToU8("# Plan\nStatus: Open\n\nBody"), "Export/Tasks.csv": strToU8("Name,Status\nA,Done\n"), "Export/Tasks_all.csv": strToU8("Name,Status\nA,Done\n") });
+    expect(parseNotionBytes(zip)).toMatchObject([{ title: "Plan", status: "Open", text: "Body", folder: "Ideas" }, { Name: "A" }]);
+    expect(parseNotionBytes(strToU8("Name\nX\n"))).toEqual([{ Name: "X" }]);
+  });
+  it("Todoist CSV and JSON give the same task", () => {
+    expect(parseTodoist("TYPE,CONTENT,PRIORITY,DATE\ntask,Pay rent,1,2026-01-01\nsection,Home,,\n")).toMatchObject([{ title: "Pay rent", due: "2026-01-01" }]);
+    expect(parseTodoist('[{"id":1,"content":"Pay rent"}]')).toMatchObject([{ title: "Pay rent", externalId: "1" }]);
+  });
+  it("YNAB CSV: inflow positive, outflow negative, memo kept", () => {
+    const r = parseYnab("Account,Date,Payee,Category,Memo,Outflow,Inflow\nCheck,2026-01-02,Shop,Food,milk,$4.50,$0.00\nCheck,2026-01-03,Boss,Income,,$0.00,\"$1,000.00\"\n");
+    expect(r.map((x) => x.amount)).toEqual([-4.5, 1000]);
+    expect(r[0]).toMatchObject({ name: "Shop", category: "Food", notes: "milk", date: "2026-01-02" });
+  });
 });
 
 describe("toImport mapping", () => {

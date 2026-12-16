@@ -1,0 +1,31 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Your name",
+  "description": "Your name",
+  "utopia": {
+    "id": "sys-you",
+    "icon": "account-outline",
+    "capabilities": ["you.save"],
+    "actions": {
+      "save": [
+        {"op": "native", "name": "sys.you.save", "args": {"name": {"@path": "/name"}}}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"name": ""},
+        "components": [
+          {"id": "root", "component": "Section", "title": "Your name", "children": ["name", "about"]},
+          {"id": "name", "component": "TextField", "value": {"@path": "/name"}, "placeholder": "Your name, as the others see it (optional)", "action": {"event": {"name": "save"}}, "@accessibility": {"label": "Your name"}},
+          {"id": "about", "component": "Text", "variant": "caption", "text": "Apps can read it but never change it, and sharing uses it as your name. It stays on this device."}
+        ]
+      }
+    }
+  ]
+}

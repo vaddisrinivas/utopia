@@ -3,8 +3,10 @@ import { myName } from "../device/profile";
 import { limit } from "./build";
 import { blockMap, expandMessages } from "../../src/renderer/blocks";
 import { newId } from "./id";
+import { isStepList, migrateData } from "../spec/src/migrate";
 import { flat, impact, modelOf, problems, sameRow, without } from "./model";
 import { appFunctions } from "./functions";
+import { live } from "../blocks/notionLive";
 import { runSandboxed } from "../ai/toolhost";
 import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, LIMITS, migrationsDue, ownData, shapeOf, surfaces, type Shape, type Op, type UtopiaPackage, appStrings, catalogFor } from "./package";
 
@@ -14,12 +16,16 @@ export type RuntimeHost = {
   toast?(message: string): void;
   /** An action or computed value failed (for the device log, which strips values). */
   failed?(kind: "action" | "computed", message: string): void;
+  /** An action finished: its name and how long it took (kept only for an app that turned traces on, packages/obs). */
+  timed?(action: string, ms: number): void;
   ask?(prompt: string): Promise<string>;
   native?(kind: string, args: unknown): Promise<unknown>;
   /** Other apps' shared data, mounted read-only at /$apps/<app>/<key> (see `utopia.uses`). */
   linked?(): JsonObject;
   /** A system app's live view of Utopia (src/shell/sys.ts), mounted read-only at /$sys. */
   sys?(): JsonObject;
+  /** D1: asked before a record changes (a row added, changed, removed or moved in a list): the refusal in plain words, or null to go on. Screen state never asks. */
+  record?(collection: string, id?: string): Promise<string | null>;
   /** The language the app's own `strings` are read in (default English). */
   lang?: string;
 };
@@ -57,6 +63,7 @@ export class AppRuntime {
   /** computed values in dependency order, so one that reads another sees its fresh result */
   private readonly computed: [path: string, seg: string[], expr: unknown][];
   private readonly failed = new Set<string>();
+  private seenPages: unknown;
   /** the built-ins plus the app's own `utopia.functions` */
   private readonly fns: Readonly<Record<string, A2uiFunction>>;
 
@@ -91,8 +98,14 @@ export class AppRuntime {
     if (to <= from) return saved; // up to date, or saved by a newer version of the app
     let at = from;
     try {
+      const due = migrationsDue(this.pkg, from);
+      if (due.length && due.every(([, s]) => isStepList(s))) { // declarative steps (ADR 0066): idempotent, with the old shape kept as $backup until a sync finishes
+        const r = migrateData(saved, { version: to, steps: Object.fromEntries(due.map(([n, s]) => [String(n), s as never])) });
+        if (!r.ok) throw new Error(String(r.text).replace(/^.*?: /, ""));
+        return r.data as JsonObject;
+      }
       this.data = saved;
-      for (const [n, ops] of migrationsDue(this.pkg, from)) {
+      for (const [n, ops] of due) {
         at = n;
         if (!Array.isArray(ops)) throw new Error("it isn't a list of ops");
         this.steps(ops, {}, act);
@@ -135,6 +148,8 @@ export class AppRuntime {
 
   /** Push the store (with fresh computed values) into the visible surface. */
   private show() {
+    const lv = live(this.data, this.seenPages); // Notes' databases and synced blocks (N3): worked out again for the notes that changed
+    this.data = lv.data as JsonObject; this.seenPages = lv.pages;
     for (const [path, seg, expr] of this.computed) {
       const value = this.compute(path, expr);
       try {
@@ -188,7 +203,7 @@ export class AppRuntime {
 
   /** One top-level action: shown after every step, saved once at the end; a failure before any device or AI call undoes it all. */
   async run(ops: Op[], event: Record<string, unknown>): Promise<Result> {
-    const act: Act = { awaited: false, steps: 0 }, data = this.data, stack = this.stack;
+    const act: Act = { awaited: false, steps: 0 }, data = this.data, stack = this.stack, t0 = Date.now(), by = this.by;
     let result: Result = { status: "ok", errors: [] };
     try {
       await this.steps(ops, event, act);
@@ -201,11 +216,13 @@ export class AppRuntime {
         this.data = data;
         this.stack = stack;
         this.show();
+        this.host.timed?.(by, Date.now() - t0);
         return void this.host.toast?.(reason), result;
       }
       this.host.toast?.(`Stopped halfway: ${reason}`);
     }
     this.persist();
+    this.host.timed?.(by, Date.now() - t0);
     return result;
   }
 
@@ -288,7 +305,23 @@ export class AppRuntime {
     });
   }
 
+  /** The list a record op changes: a top-level list that holds rows (screen state like a draft or a tab is not a record). */
+  private recordOf(op: Op, event: Record<string, unknown>): { collection: string; id?: string } | undefined {
+    const k = ["add", "remove", "patch", "move", "set", "inc", "toggle", "reset"].find((x) => x in op);
+    if (!k) return;
+    let seg: string[];
+    try { seg = this.path(op[k], event); } catch { return; }
+    const list = Array.isArray(this.get([seg[0]]));
+    if (!list || (seg.length === 1 && ["set", "inc", "toggle"].includes(k))) return; // the list as a whole is not one row
+    const id = "id" in op ? this.eval(op.id, event) : seg[1];
+    return { collection: seg[0], ...(id != null && { id: String(id) }) };
+  }
   private step(op: Op, event: Record<string, unknown>, act: Act): void | Promise<void> {
+    const rec = this.host.record && !act.migrating ? this.recordOf(op, event) : undefined;
+    if (!rec) return this.apply(op, event, act);
+    return this.host.record!(rec.collection, rec.id).then((no) => { if (no) throw new Error(no); return this.apply(op, event, act); });
+  }
+  private apply(op: Op, event: Record<string, unknown>, act: Act): void | Promise<void> {
     if (++act.steps > (act.migrating ? MAX_STEPS * 100 : Math.min(MAX_STEPS, limit("actionsPerRun") ?? MAX_STEPS))) throw new Error("This action is doing too much");
     if (performance.now() - (act.since ??= performance.now()) > MAX_RUN_MS * (act.migrating ? 10 : 1)) throw new Error("This action is taking too long");
     if (act.migrating && !DATA_OPS.some((k) => k in op)) throw new Error(`a migration can't ${Object.keys(op)[0]}`);

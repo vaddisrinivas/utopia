@@ -62,7 +62,7 @@ describe("the checker, for an app the AI wrote", () => {
     expect(problems({ nodes: [{ ...sofa, src: "https://evil.test/sofa.glb" }] })[0]).toMatch(/node sofa loads from evil\.test, which isn't in utopia\.hosts; add the host/);
     expect(problems({ nodes: [{ ...sofa, src: "https://models.example.com/sofa.zip" }] })).toEqual(["ARScene ar: node sofa must be a .glb or .gltf file"]);
     expect(problems({ ...poster, nodes: [{ id: "n", kind: "box", anchor: "image:postr" }] })).toEqual(['ARScene ar node n: anchor "image:postr" has no image "postr" in images (have: poster)']);
-    expect(problems({ nodes: [{ id: "n", kind: "box", anchor: "wall" }] })[0]).toMatch(/anchor "wall" must be "plane" or "image:<id>"/);
+    expect(problems({ nodes: [{ id: "n", kind: "box", anchor: "wall" }] })[0]).toMatch(/anchor "wall" must be "plane", "world" or "image:<id>"/);
     expect(problems({ images: [{ id: "p", src: "poster.png" }], nodes: [] })[0]).toMatch(/image p needs "width", its real width in metres/);
     expect(problems({ nodes: [{ id: "n", kind: "teapot" }] })[0]).toMatch(/kind "teapot" must be one of box, sphere/);
     expect(problems({})[0]).toMatch(/needs "nodes"/);

@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "title": "AR Sports Glance tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "AR Sports Glance: leader, points and round at a glance."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "My points"
+   }
+  }
+ ]
+}

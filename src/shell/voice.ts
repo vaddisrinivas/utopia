@@ -9,7 +9,7 @@ import { glance } from "../../packages/device/glance";
 import { linkOf, onQuick, withApps } from "../../packages/device/quick";
 import { watchAsks, watchGlanceTo } from "./watch";
 import { startWatchMail } from "./watchmail";
-import type { WatchAsk } from "../../packages/device/watch";
+import { once, type WatchAsk } from "../../packages/device/watch";
 import { voice, voiceIndex, type VoiceAsk, type VoiceDone } from "../../packages/device/voice";
 import { BRAND } from "../brand";
 import { toast } from "../renderer/ui";
@@ -20,7 +20,7 @@ type Native = { setIndex(json: string, scheme: string): void; setGlance?(json: s
 const mod = requireOptionalNativeModule<Native>("UtopiaVoice");
 
 /** The assistant's answer (this device's model first, brain.ts), when there is an AI: Siri says it. */
-const ai = async (text: string) => (await (await import("./chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
+const ai = async (text: string) => (await (await import("../../packages/ai/chat")).assistant({ messages: [{ role: "user", content: text }] })?.generate({ prompt: text }))?.text || null; // on demand: the AI SDK stays out of the first load
 
 const carWords = () => ({ today: t("car.today"), apps: t("car.apps"), actions: t("car.actions"), numbers: t("car.numbers"), open: t("car.open"), phone: t("car.phone"), confirm: t("car.confirm"), empty: t("car.empty"), nothing: t("car.nothing") });
 
@@ -49,12 +49,7 @@ export function startVoice() {
     mod.reply(id, JSON.stringify(done));
     if (AppState.currentState === "active" && !done.open) toast(done.text); // seen when Utopia is in front
   });
-  const seen = new Set<string>(); // a watch resends an ask until it hears back, and sends it by the link and the mailbox: run each id once
-  const wrist = async ({ id, ...a }: WatchAsk) => {
-    if (id && seen.has(id)) return "";
-    if (id) { seen.add(id); if (seen.size > 100) seen.delete(seen.values().next().value!); }
-    return (await voice(a, true, ai, false, "watch").catch((e: Error) => ({ ok: false, text: e.message }))).text; // a watch is the same person's wrist: run like Siri, as its own caller
-  };
+  const wrist = once(async ({ id: _id, ...a }: WatchAsk) => (await voice(a, true, ai, false, "watch").catch((e: Error) => ({ ok: false, text: e.message }))).text); // each id once (a watch resends); the same person's wrist, run like Siri, as its own caller
   const watch = watchAsks(wrist), alone = startWatchMail(wrist); // over the link, and through the relay's mailbox for a watch on its own
   write();
   return () => (offSave(), offQuick(), away.remove(), asks.remove(), watch(), alone(), clearTimeout(timer));

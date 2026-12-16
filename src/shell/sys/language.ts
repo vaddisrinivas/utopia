@@ -1,4 +1,4 @@
-import { DIGITS_KEY, INDIC, installPack, lang, langName, languages, packs, removePack, t } from "../strings";
+import { CAL_KEY, DIGITS_KEY, INDIC, calendarName, calendars, installPack, lang, langName, languages, packs, removePack, t } from "../strings";
 import { command } from "../commands";
 import { ops, provide, system } from "../capabilities";
 import app from "../../../apps/system/language.utopia.json";
@@ -8,7 +8,10 @@ import { lang as chosen } from "./shared";
 /** Settings › Language: Utopia's own words in the device's language or one picked here (changed by `settings.set`). A change shows at once and is remembered on every device. */
 provide("language", "Languages to choose from, digits (Indian languages only: a list of 0 or 1) and installed language packs", () => ({
   langs: pills("lang", ["device", ...languages()], chosen(), (k) => (k === "device" ? t("language.device") : langName(k))),
-  digits: INDIC.includes(lang()) ? [{ head: t("language.digits"), note: t("language.digitsNote"), items: pills("digits", ["latin", "native"], globalThis.localStorage.getItem(DIGITS_KEY) === "native" ? "native" : "latin", (k) => t(k === "native" ? "language.digits.native" : "language.digits.latin")) }] : [],
+  digits: [
+    ...(INDIC.includes(lang()) ? [{ head: t("language.digits"), note: t("language.digitsNote"), items: pills("digits", ["latin", "native"], globalThis.localStorage.getItem(DIGITS_KEY) === "native" ? "native" : "latin", (k) => t(k === "native" ? "language.digits.native" : "language.digits.latin")) }] : []),
+    ...(calendars().length > 1 ? [{ head: t("language.calendar"), note: "", items: pills("calendar", calendars(), globalThis.localStorage.getItem(CAL_KEY) ?? "gregory", calendarName) }] : []),
+  ],
   packs: Object.entries(packs()).map(([id, p]) => ({ id, label: t("language.remove", { name: p.name }) })),
 }));
 ops("language", {

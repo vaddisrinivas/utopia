@@ -1,0 +1,56 @@
+{
+ "version": 1,
+ "title": "Party Game tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Party Game: Odd Pack for a living room. Everyone picks in secret; the answer fewest picked scores most."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Host a party"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Host a party"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Phones join by code or QR."
+  },
+  {
+   "do": "open",
+   "screen": "tv"
+  },
+  {
+   "do": "caption",
+   "text": "The TV board shows the question, a timer, the QR to join and the points."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Reveal"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "scores"
+  },
+  {
+   "do": "caption",
+   "text": "Totals across every party, shareable as a file."
+  },
+  {
+   "do": "open",
+   "screen": "deck"
+  },
+  {
+   "do": "caption",
+   "text": "Write your own questions."
+  }
+ ]
+}

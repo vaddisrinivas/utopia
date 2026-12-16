@@ -8,7 +8,7 @@ const nt = vi.hoisted(() => ({ last: null as unknown, listener: null as ((r: unk
 
 vi.mock("react-native", () => ({ Platform: plat }));
 vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
-vi.mock("../packages/runner/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a), { ok: true, text: "Done" }) }));
+vi.mock("../packages/runner/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
 vi.mock("../packages/device/lock", () => ({ lockedApp: () => mem.lock }));
 vi.mock("expo-notifications", () => ({
   getLastNotificationResponseAsync: vi.fn(async () => nt.last),

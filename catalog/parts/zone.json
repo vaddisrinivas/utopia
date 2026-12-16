@@ -1,0 +1,89 @@
+{
+ "id": "zone",
+ "summary": "A second time zone beside yours.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "function:hereZone",
+  "function:dateIn"
+ ],
+ "ui": {
+  "zone": [
+   "UTC"
+  ]
+ },
+ "computed": {
+  "/view/here": {
+   "@call": "hereZone",
+   "args": {}
+  },
+  "/view/there": {
+   "@call": "dateIn",
+   "args": {
+    "value": {
+     "@call": "now",
+     "args": {}
+    },
+    "zone": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@path": "/ui/zone"
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "zone_pick",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "Second time zone",
+   "value": {
+    "@path": "/ui/zone"
+   },
+   "options": [
+    {
+     "label": "UTC",
+     "value": "UTC"
+    },
+    {
+     "label": "New York",
+     "value": "America/New_York"
+    },
+    {
+     "label": "London",
+     "value": "Europe/London"
+    },
+    {
+     "label": "Tokyo",
+     "value": "Asia/Tokyo"
+    }
+   ]
+  },
+  {
+   "id": "zone_out",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "Here ${/view/here}. There ${/view/there}"
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "zone_pick",
+   "order": 28
+  },
+  {
+   "id": "zone_out",
+   "order": 28
+  }
+ ]
+}

@@ -20,7 +20,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 const { library } = await import("../packages/device/device");
 const { optionValue, setOption, clean } = await import("../packages/runtime/appsettings");
 const { perms } = await import("../packages/runtime/perms");
-const { asked } = await import("../src/shell/Consent");
+const { asked, summary } = await import("../src/shell/Consent");
 const { SYSTEM } = await import("../src/shell/sys");
 const { AppRuntime } = await import("../packages/runtime/runtime");
 const { runHeadless } = await import("../packages/runner/headless");
@@ -96,7 +96,7 @@ describe("utopia.settings: reading and writing the app's data", () => {
 });
 
 describe("the apps that drew their own settings screen", () => {
-  const MOVED = ["alcohol-free-days", "cycle-period-tracker", "cycle-symptom-notes", "deep-focus", "focus-pomo-rounds", "kid-bank", "med-daily-doses", "pill-organizer", "plant-care", "plant-watering", "pushup-counter", "sleep-log", "sleep-wind-down", "studio-os"];
+  const MOVED = ["alcohol-free-days", "cycle-period-tracker", "cycle-symptom-notes", "deep-focus", "focus-pomo-rounds", "kid-bank", "med-daily-doses", "pill-organizer", "plant-watering", "pushup-counter", "sleep-log", "sleep-wind-down", "studio-os"];
   const sample = (f: ReturnType<typeof optionsOf>[number]): unknown => (f.type === "switch" ? false : f.type === "number" ? (f.max ?? 50) : f.type === "time" ? "05:45" : f.type === "choice" ? (typeof f.options![1] === "string" ? f.options![1] : (f.options![1] as { value: string }).value) : "old text");
   it.each(MOVED)("%s: options are declared, no screen is named settings, and the file still checks", (id) => {
     const pkg = load(id);
@@ -162,6 +162,18 @@ describe("Permissions: one approval, one switch each, an update asks for just wh
   });
 });
 
+describe("the consent screen in three plain lines", () => {
+  it("groups many asks into at most 3 short lines; the full list stays for Details", () => {
+    library.install(make({ permissions: ["camera", "microphone", "files", "ai", "web"], hosts: ["example.org"], uses: ["money/rows", "tasks/list"], reads: ["food.log"], actions: {} }));
+    const pkg = library.get("tiny")!, lines = summary(pkg);
+    expect(lines.length).toBeLessThanOrEqual(3);
+    expect(lines.join("|")).toMatch(/camera, microphone, files/);
+    expect(lines.join("|")).toMatch(/3 of your apps/);
+    expect(lines.join("|")).toMatch(/AI with your key/);
+    expect(asked(pkg).length).toBeGreaterThan(lines.length);
+  });
+});
+
 /** The system app `appsettings` for one app, headless: events run its ops through the registry, as SysApp does. */
 const page = (id: string) => {
   const sys = SYSTEM.appsettings, params = { id };
@@ -187,6 +199,18 @@ describe("the page", () => {
     expect(getAt(library.data("tiny"), ["cfg", "mins"])).toBe(60);
     await expect(p.press("option", { path: "/cfg/mins", v: "abc" })).resolves.not.toThrow(); // a value it can't keep is refused with a toast, not a crash
     expect(getAt(library.data("tiny"), ["cfg", "mins"])).toBe(60);
+  });
+  it("turns logs and timings on for one app from its page: nothing is kept until then (ADR 0067)", async () => {
+    const { enabled, traces, note, trace } = await import("../packages/obs");
+    library.install(make({ actions: { ring: [{ set: "/cfg/x", to: 1 }] } }));
+    const p = page("tiny");
+    expect((p.d().switches as { what: string; key: string }[]).filter((x) => x.what === "obs").map((x) => x.key)).toEqual(["logs", "crashes", "traces"]);
+    expect([note("tiny", "x"), trace("tiny", "ring", 5)]).toEqual([false, false]);
+    await p.press("toggle", { what: "obs", key: "traces", on: true });
+    expect(enabled("tiny")).toEqual(["traces"]);
+    const rt = new AppRuntime(library.get("tiny")!, library.data("tiny"), { timed: (n, ms) => void trace("tiny", n, ms) });
+    await rt.onAction({ action: { name: "ring", context: {} } } as never);
+    expect(traces("tiny").map((t) => t.name)).toEqual(["ring"]);
   });
   it("switches a permission off and the call is refused; the approval switch takes consent back", async () => {
     library.install(make({ permissions: ["camera"], actions: { shoot: [{ native: "scan", args: {} }] } }));

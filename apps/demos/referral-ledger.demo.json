@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Referral Ledger tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Referral Ledger: Who referred whom and any thank-you owed."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a referral: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/referrals",
+   "value": [
+    {
+     "id": "s1",
+     "referrer": "Sara Lopez",
+     "lead": "Orbit Labs",
+     "value": 3200,
+     "thanked": true
+    },
+    {
+     "id": "s2",
+     "referrer": "Dan K.",
+     "lead": "Pixel Print",
+     "value": 1200,
+     "thanked": false
+    },
+    {
+     "id": "s3",
+     "referrer": "Nora",
+     "lead": "Halo Gym",
+     "value": 3800,
+     "thanked": false
+    },
+    {
+     "id": "demo-new",
+     "referrer": "Sara Lopez",
+     "lead": "Orbit Labs",
+     "value": 3200,
+     "thanked": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Referral"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick when you have said thanks."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

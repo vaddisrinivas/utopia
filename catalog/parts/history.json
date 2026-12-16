@@ -1,0 +1,46 @@
+{
+ "id": "history",
+ "summary": "What changed on an item, newest first, from the versions the app kept.",
+ "needs": [],
+ "provides": [
+  "function:itemHistory"
+ ],
+ "computed": {
+  "/view/history": {
+   "@call": "itemHistory",
+   "args": {
+    "list": "{{items}}",
+    "id": {
+     "@path": "/ui/editing"
+    }
+   }
+  }
+ },
+ "form": {
+  "edit": [
+   "f_hist_h",
+   "f_hist"
+  ],
+  "components": [
+   {
+    "id": "f_hist_h",
+    "component": "Text",
+    "text": "### History"
+   },
+   {
+    "id": "f_hist",
+    "component": "List",
+    "children": {
+     "componentId": "h_row",
+     "path": "/view/history"
+    }
+   },
+   {
+    "id": "h_row",
+    "component": "Text",
+    "variant": "caption",
+    "text": "${why}"
+   }
+  ]
+ }
+}

@@ -1,0 +1,307 @@
+# workspace — Workspace
+
+## data
+start #6f7a551194 tasks:[4] events:[3] people:[3] ledger:[4] columns:[3] ws:object $me:object view:object
+computed /view/ws/open = 3
+computed /view/ws/byStage = [{"label":"Doing","value":1},{"label":"Todo","value":2…#f7cfb61854
+computed /view/ws/byCat = [{"label":"Events","value":645},{"label":"Tools","value":90}]
+computed /view/ws/in = 2400
+computed /view/ws/out = 735
+computed /view/ws/net = 1665
+computed /view/ws/notes = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#1e19642706
+computed /view/ws/people = 3
+computed /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#060e0c33f7
+computed /view/ws/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD"
+reload same; reopen same
+without /tasks: filled
+migrate 0→1: /$golden = 46; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#wh text="# Workspace"
+    Row#wsr align="center"
+      Stat#ws_a label="Open tasks" value=3
+      Stat#ws_b label="Net" value=1665 currency="auto"
+      Stat#ws_c label="People" value=3
+    List#wl item={"view":"wl_r"}
+      rows /ws/tiles ×5
+        Card#wl_r
+          Button#wl_b action=ws_open{"to":"ws_tasks"} variant="borderless" @accessibility={"label":"Tasks"}
+            Column#wl_c
+              Text#wl_l text="Tasks"
+              Text#wl_n text="Board, owners, due dates" variant="caption"
+        … 4 more rows #c148cb0864
+    Text#wn_h text="Recent notes, from the Notes app" variant="caption"
+    List#wn item={"view":"wn_r"}
+      rows /view/ws/notes ×3
+        Row#wn_r align="center"
+          Text#wn_i text="👋"
+          Text#wn_t text="Welcome to Notes" weight=1
+        … 2 more rows #c9d3d7cc61
+
+## screen ws_tasks
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Tasks" weight=1
+    Board#tb data=[{"due":"2026-12-18","id":"k1","owner":"Ana","points":…#d635fda298 columns=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#7456f6c682 field="stage" titleKey="title" labels=["priority"] assignee="owner" due="due" open={"event":{"name":"ws_task_edit"}} @accessibility={"label":"Task board: drag a card to another column"}
+    Column#ta
+      TextField#ta_t label="New task" variant="shortText" value=""
+      TextField#ta_o label="Owner" variant="shortText" value=""
+      TextField#ta_d label="Due (YYYY-MM-DD)" variant="shortText" value=""
+      Button#ta_b action=ws_task_add{} variant="primary"
+        Text#ta_b_t text="Add"
+    List#tr item={"view":"tr_r"}
+      rows /tasks ×4
+        Row#tr_r align="center"
+          Text#tr_n text="Plan the launch" weight=1
+          Button#tr_d action=ws_task_done{"id":"k1"} variant="borderless"
+            Text#tr_d_t text="Done"
+          Button#tr_u action=ws_task_up{"id":"k1"} variant="borderless"
+            Text#tr_u_t text="Up"
+          Button#tr_x action=ws_task_del{"id":"k1"} variant="borderless"
+            Text#tr_x_t text="Remove"
+        … 3 more rows #987073b988
+    Chart#tc title="Tasks by stage" data=[{"label":"Doing","value":1},{"label":"Todo","value":2…#f7cfb61854
+    Button#tn action=ws_task_count{}
+      Text#tn_t text="Count points by owner"
+
+## screen ws_cal
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Calendar" weight=1
+    ChoicePicker#csp label="Show" displayStyle="chips" variant="mutuallyExclusive" value=["3"] options=[{"label":"Day","value":"1"},{"label":"3 days","value"…#84cb4e36a6
+    TimeGrid#cg days="3" data=[{"date":"2026-12-16","id":"e1","mins":30,"notes":"Dai…#984aeba56f dateKey="date" timeKey="time" startHour=7 endHour=21 @accessibility={"label":"Calendar"}
+    Column#ca
+      TextField#ca_t label="Title" variant="shortText" value=""
+      TextField#ca_d label="Date (YYYY-MM-DD)" variant="shortText" value=""
+      TextField#ca_h label="Time" variant="shortText" value="09:00"
+      Button#ca_b action=ws_event_add{} variant="primary"
+        Text#ca_b_t text="Add"
+    List#cl item={"view":"cl_r"}
+      rows /events ×3
+        Row#cl_r align="center"
+          Text#cl_n text="Team stand-up" weight=1
+          Button#cl_p action=ws_event_phone{"id":"e1"} variant="borderless"
+            Text#cl_p_t text="To my calendar"
+          Button#cl_g action=ws_event_dir{"id":"e1"} variant="borderless"
+            Text#cl_g_t text="Directions"
+          Button#cl_x action=ws_event_del{"id":"e1"} variant="borderless"
+            Text#cl_x_t text="Remove"
+        … 2 more rows #e3976505c4
+    Row#cp align="center"
+      Button#cp_r action=ws_event_read{}
+        Text#cp_r_t text="Read phone calendar"
+      Button#cp_o action=ws_ics_out{}
+        Text#cp_o_t text="Share .ics"
+      Button#cp_i action=ws_ics_in{}
+        Text#cp_i_t text="Read .ics file"
+    Text#cf text="On the phone calendar" variant="caption"
+    List#cx item={"view":"cx_r"}
+      rows /ws/found ×0
+
+## screen ws_people
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# People" weight=1
+    List#pl item={"view":"pl_r"}
+      rows /people ×3
+        Column#pl_r
+          Text#pl_n text="Ana Torres"
+          Row#pl_k align="center"
+            Button#pl_s action=ws_person_show{"id":"c1"} variant="borderless"
+              Text#pl_s_t text="Card"
+            Button#pl_c action=ws_person_call{"id":"c1"} variant="borderless"
+              Text#pl_c_t text="Call"
+            Button#pl_m action=ws_person_mail{"id":"c1"} variant="borderless"
+              Text#pl_m_t text="Email"
+            Button#pl_x action=ws_person_del{"id":"c1"} variant="borderless"
+              Text#pl_x_t text="Remove"
+        … 2 more rows #b77d8cde6c
+    Button#pb action=ws_person_pick{} variant="primary"
+      Text#pb_t text="Add from my contacts"
+    QR#pq value="BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD" size=160
+    Text#pqt text="Show a card and scan it to add the person" variant="caption"
+
+## screen ws_money
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Money" weight=1
+    Row#mr align="center"
+      Stat#mr_i label="In" value=2400 currency="auto"
+      Stat#mr_o label="Out" value=735 currency="auto"
+      Stat#mr_n label="Net" value=1665 currency="auto"
+    Chart#mc title="Spending by category" data=[{"label":"Events","value":645},{"label":"Tools","value":90}]
+    Column#ma
+      TextField#ma_n label="What" variant="shortText" value=""
+      TextField#ma_a label="Amount" variant="number" value=0
+      Button#ma_b action=ws_money_add{} variant="primary"
+        Text#ma_b_t text="Add"
+    List#ml item={"view":"ml_r"}
+      rows /ledger ×4
+        Row#ml_r align="center"
+          Text#ml_n text="Client retainer" weight=1
+          Text#ml_a text="2400"
+          Button#ml_x action=ws_money_del{"id":"m1"} variant="borderless"
+            Text#ml_x_t text="Remove"
+        … 3 more rows #f5bb2518e3
+    Button#ms action=ws_money_script{}
+      Text#ms_t text="Work out totals"
+
+## screen ws_share
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Share and import" weight=1
+    RichText#sd label="Summary page" value=""
+    Row#sr align="center"
+      Button#sr_c action=ws_copy{}
+        Text#sr_c_t text="Copy"
+      Button#sr_p action=ws_paste{}
+        Text#sr_p_t text="Paste"
+      Button#sr_d action=ws_dictate{}
+        Text#sr_d_t text="Dictate"
+      Button#sr_pdf action=ws_pdf{}
+        Text#sr_pdf_t text="PDF"
+    Row#sf align="center"
+      Button#sf_m action=ws_mail{}
+        Text#sf_m_t text="Email"
+      Button#sf_i action=ws_ics_in{}
+        Text#sf_i_t text="Read a file"
+      Button#sf_o action=ws_ics_out{}
+        Text#sf_o_t text="Share calendar"
+    Modal#sm
+      trigger:
+        Button#sm_b action=ws_toggle_edit{}
+          Text#sm_b_t text="Share by QR"
+      content:
+        QR#sm_c value="utopia://voice/open?app=workspace" size=180
+    Embed#se url="https://utopia.dev/guide/workspace" height=120
+    Row#sfl align="center"
+      Button#sfl_a action=ws_files{}
+        Text#sfl_a_t text="My Utopia files"
+      Button#sfl_b action=ws_drop{}
+        Text#sfl_b_t text="Free the picked file"
+    List#sl item={"view":"sl_r"}
+      rows /ws/files ×0
+
+## actions
+ws_copy button={} toast=["Copied"] native=[["clipboard",""]]
+ws_dictate button={} native=[["dictate",null]]
+  /ws/doc = " two lattes and a croissant"
+  /ws/heard = "two lattes and a croissant"
+ws_drop button={} native=[["dropFile",{}]]
+  headless ok "Done" #3f8ad13d1c
+ws_event_add button={} toast=["Event added"]
+  /events = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#295905449b
+  /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#b38ab9e72c
+  headless ok "Event added" #846a9853b9
+ws_event_del button={"id":"e1"}
+  /events = [{"date":"2026-12-17","id":"e2","mins":60,"notes":"Bri…#bef1b37dd7
+  /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#ab26a73b4a
+  headless ok "Done" #3f8ad13d1c
+ws_event_dir button={"id":"e1"} native=[["navigate",{}]]
+ws_event_phone button={"id":"e1"} native=[["addEvent",{"at":"T"}]]
+ws_event_read button={} toast=["Phone calendar read"] native=[["events",{"back":0,"days":14}]]
+  headless ok "Phone calendar read" #3f8ad13d1c
+ws_files button={} native=[["folder",{"path":""}]]
+  headless ok "Done" #3f8ad13d1c
+ws_ics_in button={} toast=["No file picked"] native=[["pickFile",{"text":true}]]
+  /ws/picked/name = "a.pdf"
+  /ws/picked/size = 1200
+  /ws/picked/uri = "file:///docs/a.pdf"
+ws_ics_out button={} native=[["shareFile",{"mime":"text/calendar","name":"workspace.ics","text":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar//EN\r\nCALSC…#c67084b315
+ws_mail button={} native=[["email",{"body":"","subject":"Workspace summary"}]]
+ws_money_add button={} toast=["Entry added"]
+  /ledger = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","cat":"",…#a932670886
+  /view/ws/byCat = [{"label":"","value":0},{"label":"Events","value":645}…#3ce6be6810
+  headless ok "Entry added" #c3d0ba8c80
+ws_money_del button={"id":"m1"}
+  /ledger = [{"amount":600,"cat":"Events","date":"2026-12-05","id"…#d95259d9a6
+  /view/ws/in = 0
+  /view/ws/net = -735
+  headless ok "Done" #3f8ad13d1c
+ws_money_script button={} toast=["Totals worked out"] native=[["tool",{"id":"data.stats","input":{"field":"amount","rows":[{"amount":2400,"cat":"Work","date":"2026-12-01","id":"m1","kind":"Income","name"…#4499e0fbd9
+  headless ok "Totals worked out" #3f8ad13d1c
+ws_open button={"to":"ws_tasks"} →ws_tasks
+  headless ok "Done" #3f8ad13d1c
+ws_paste button={} native=[["paste",null]]
+ws_pdf button={} native=[["pdf",{"text":"Open tasks: 3\nNet money: 1665\n\n","title":"Workspace summary"}]]
+ws_person_call button={"id":"c1"} native=[["call",{}]]
+ws_person_del button={"id":"c1"}
+  /people = [{"company":"Studio Nine","email":"raj@example.com","i…#765493d66c
+  /view/ws/people = 2
+  headless ok "Done" #3f8ad13d1c
+ws_person_mail button={"id":"c1"} native=[["email",{"subject":"Hello"}]]
+ws_person_pick button={} native=[["pickContact",null]]
+  /people = [{"at":"2026-03-14T15:09:26.000Z","company":"","email"…#16d4587706
+  /view/ws/people = 4
+  /view/ws/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nTEL:+15550…#b2e72c168e
+  /ws/contact/email = "ada@example.com"
+  /ws/contact/name = "Ada Lovelace"
+  /ws/contact/phone = "+15550100"
+ws_person_show button={"id":"c1"}
+  headless ok "Done" #db300402fe
+ws_task_add button={} toast=["Task added"]
+  /tasks = [{"at":"2026-03-14T15:09:26.000Z","due":"","id":"00000…#67e6d5f00d
+  /view/ws/byStage/0/label = "Todo"
+  /view/ws/byStage/0/value = 3
+  /view/ws/byStage/1/label = "Doing"
+  /view/ws/byStage/1/value = 1
+  /view/ws/open = 4
+  headless ok "Task added" #2a3199ee70
+ws_task_count button={} toast=["Points counted"] native=[["tool",{"id":"data.group","input":{"by":"owner","field":"points","op":"sum","rows":[{"due":"2026-12-18","id":"k1","owner":"Ana","points":3,"…#b1613e875a
+  headless ok "Points counted" #3f8ad13d1c
+ws_task_del button={"id":"k1"}
+  /tasks = [{"due":"2026-12-20","id":"k2","owner":"Raj","points":…#d239815d8f
+  /view/ws/byStage = [{"label":"Todo","value":2},{"label":"Done","value":1}]
+  /view/ws/open = 2
+  headless ok "Done" #3f8ad13d1c
+ws_task_done button={"id":"k1"} toast=["Done"]
+  /tasks/0/stage = "Done"
+  /view/ws/byStage = [{"label":"Done","value":2},{"label":"Todo","value":2}]
+  /view/ws/open = 2
+  headless ok "Done" #3f8ad13d1c
+ws_task_edit args={} toast=["Drag the card to change its column"]
+  headless ok "Drag the card to change its column" #3f8ad13d1c
+ws_task_up button={"id":"k1"}
+  headless ok "Done" #3f8ad13d1c
+ws_toggle_edit button={}
+  /ws/edit = true
+  headless ok "Done" #ce0cd9ec91
+
+## expressions ×25
+{"@call":"concat","args":{"values":[{"@pat…#db0d37c2eb → "T"
+{"@call":"concat","args":{"values":[{"@pat…#cb4fda6964 → " "
+{"@call":"eq","args":{"a":{"@path":"/$even…#f69b13fc93 → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#83c7baa374 → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#1d998e1494 → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#d019bf944d → false
+{"@call":"eq","args":{"a":{"@path":"/$even…#3a9cffe1a7 → false
+{"@call":"first","args":{"value":{"@path":"/ws/m/kind"}}} → "Expense"
+{"@call":"first","args":{"value":{"@path":"/ws/span"}}} → "3"
+{"@call":"formatString","args":{"value":"${amount}"}} → ""
+{"@call":"formatString","args":{"value":"B…#49d7c72c9b → "BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD"
+{"@call":"formatString","args":{"value":"O…#db127f9cfd → "Open tasks: 3\nNet money: 1665\n\n"
+{"@call":"groupCount","args":{"field":"sta…#6e9bd6057f → [{"label":"Doing","value":1},{"label":"Todo","…#f7cfb61854
+{"@call":"groupSum","args":{"by":"cat","fi…#f7a38d366e → [{"label":"Events","value":645},{"label":"Tools","value":90}]
+{"@call":"isEmpty","args":{"value":{"@path…#6880be9fe9 → true
+{"@call":"isEmpty","args":{"value":{"@path…#2594e41e5b → true
+{"@call":"length","args":{"value":{"@path":"/people"}}} → 3
+{"@call":"readIcs","args":{"text":{"@path"…#51b73a4556 → []
+{"@call":"sub","args":{"a":{"@call":"lengt…#143c339549 → 3
+{"@call":"sub","args":{"a":{"@path":"/view…#4dc67e6dfc → 1665
+{"@call":"sum","args":{"field":"amount","l…#9aa30bb351 → 735
+{"@call":"sum","args":{"field":"amount","l…#bdbb7104d8 → 2400
+{"@call":"take","args":{"list":{"@call":"s…#9389f07292 → [{"archived":false,"at":"2026-12-12T08:00:00",…#1e19642706
+{"@call":"today","args":{}} → "2026-03-14"
+{"@call":"writeIcs","args":{"list":{"@path":"/events"}}} → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#060e0c33f7

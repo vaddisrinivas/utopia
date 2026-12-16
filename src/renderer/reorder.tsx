@@ -1,11 +1,13 @@
 // drag-reorder: a vertical List with `drag` (true, or {group: "field", list: "/path"}) lets a row be dragged to a new place, or into another group of a grouped list (the row takes that group's value).
 // A handle at the row's start drags at once; a long press anywhere on the row does too (touch). The keyboard and screen readers have Alt+Arrow (or the arrows on the handle) and
 // "Move up" / "Move down" actions. The new order is written back to the list the rows come from (or, when they are a filtered or sorted view, to `list`, the stored list, found by `id`), and "Undo" puts the old one back.
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { moveRow, slotAt } from "../../packages/blocks/reorder";
 import type { ComponentRenderer } from "./Surface";
+import { dragProps } from "./dnd";
 import { glyph } from "./glyph";
+import { WidgetHost } from "./embed";
 import { theme } from "./theme";
 import { w as tw } from "../shell/strings/localize";
 
@@ -17,9 +19,11 @@ type Key = { nativeEvent: { key: string; altKey?: boolean }; preventDefault?: ()
 const nameOf = (row: unknown) => { const r = (row && typeof row === "object" ? row : {}) as Record<string, unknown>; return String(r.title ?? r.name ?? Object.values(r).find((v) => typeof v === "string" && v.trim()) ?? ""); };
 
 const NONE: unknown[] = [];
+const WEB = typeof document !== "undefined";
 export const Reorder: ComponentRenderer = ({ def, node }) => {
   const path = (def.children as { path?: string } | undefined)?.path ?? "", raw = path ? node.resolve({ "@path": path }) : [], shown = Array.isArray(raw) ? raw : NONE;
   const opt = (k: string) => (def.drag && typeof def.drag === "object" && typeof (def.drag as Record<string, unknown>)[k] === "string" ? (def.drag as Record<string, string>)[k] : undefined), group = opt("group"), home = opt("list");
+  const host = useContext(WidgetHost), collection = opt("collection"), remove = opt("remove"); // `collection`: rows can also be dragged to another app (dnd.tsx); `remove`: this app's action that deletes a row once another app took it
   const bind = { "@path": home ?? path }, held = home ? node.resolve(bind) : shown, list = Array.isArray(held) ? held : NONE; // `list`: the stored list, when the rows shown are a view of it
   const at = (i: number) => (home ? list.findIndex((x) => (x as { id?: unknown })?.id === (shown[i] as { id?: unknown })?.id) : i); // a shown row's place in the stored list
   const kids = node.children(def.children), [drag, setDrag] = useState<{ i: number; y0: number; y: number } | null>(null), [undo, setUndo] = useState<{ prev: unknown[]; name: string } | null>(null);
@@ -75,7 +79,7 @@ export const Reorder: ComponentRenderer = ({ def, node }) => {
         {kids.map((k, i) => {
           const name = nameOf(shown[i]), mine = drag?.i === i;
           return (
-            <View key={i} ref={(r) => void refs.current.set(i, r as unknown as Measurable)} role="listitem" onKeyDown={keyed(i, true)} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2), opacity: mine ? 0.6 : 1, zIndex: mine ? 2 : 0, transform: mine ? [{ translateY: drag.y - drag.y0 }] : undefined }}>
+            <View key={i} ref={(r) => void refs.current.set(i, r as unknown as Measurable)} role="listitem" {...(WEB && collection && host && shown[i] && typeof shown[i] === "object" ? dragProps({ app: host, collection, row: shown[i] as Record<string, unknown>, remove }) : {})} onKeyDown={keyed(i, true)} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2), opacity: mine ? 0.6 : 1, zIndex: mine ? 2 : 0, transform: mine ? [{ translateY: drag.y - drag.y0 }] : undefined }}>
               <View ref={(r) => void refs.current.set(`h${i}`, r as unknown as Measurable)} role="button" accessible tabIndex={0} aria-label={tw("Reorder {name}", { name })} accessibilityHint={tw("Hold and drag, or use the arrow keys")}
                 onStartShouldSetResponder={() => true} onResponderGrant={(e: Touch) => (lift(i, e.nativeEvent.pageY), void (live.current && (live.current.moved = true)))} onResponderTerminationRequest={() => false} // a handle drags at once, and keeps the touch
                 onResponderMove={pan.onResponderMove} onResponderRelease={pan.onResponderRelease} onResponderTerminate={pan.onResponderTerminate} onKeyDown={keyed(i, false)}

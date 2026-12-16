@@ -1,0 +1,4 @@
+{
+  "note": "Known gate failures (test/e2e/gate.spec.ts). One entry per failure; fix it and delete the entry. Never widen.",
+  "known": []
+}

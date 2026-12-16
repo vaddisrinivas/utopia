@@ -25,6 +25,7 @@ ops("settings", {
   set: ["Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion target eink lang digits); it saves and reloads Utopia", "what:string v:string", (a) => {
     const what = String(a.what), v = String(a.v);
     if (what === "digits") return command("set_digits", { on: v === "native" });
+    if (what === "calendar") return command("set_calendar", { value: v });
     if (what === "lang") return v !== lang() && command("set_language", { value: v });
     if (!PREFS[what]) throw new Error(`No setting ${what}`);
     return choose(PREFS[what][0], v, now(what), look.has(what) ? "Appearance changed" : "Accessibility changed");

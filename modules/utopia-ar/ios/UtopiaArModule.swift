@@ -12,7 +12,7 @@ struct ArImage: Record {
   @Field var width: Double = 0.1
 }
 
-/// The native AR view (packages/native/arNative.ts): `files` (a USDZ per anchor), `images` to track, `planes`, `gestures`; events `onTap` (a node's id) and `onStatus`.
+/// The native AR view (packages/native/arNative.ts): `files` (a USDZ per anchor: "plane", "world" or "image:<id>"), `images` to track, `planes`, `gestures`, `scene` (sounds, physics, persist); events `onTap` (a node's id) and `onStatus`.
 public class UtopiaArModule: Module {
   public func definition() -> ModuleDefinition {
     Name("UtopiaAr")
@@ -21,12 +21,32 @@ public class UtopiaArModule: Module {
       if #available(iOS 26.1, *), ProcessInfo.processInfo.isiOSAppOnVision { return "no" }
       return ARWorldTrackingConfiguration.isSupported ? "ready" : "no"
     }
+    // Non-camera paths, for a check without a session: what the native side makes of a scene string, its audio graph, and whether the map folder works.
+    AsyncFunction("inspect") { (scene: String) -> String in (ArScene.decode(scene) ?? .empty).summary }
+    AsyncFunction("audioGraph") { (scene: String) -> String in
+      let g = ArSpatialAudio()
+      g.load((ArScene.decode(scene) ?? .empty).audio)
+      return g.summary
+    }
+    AsyncFunction("storeProbe") { (key: String, scope: String) -> String in
+      let bytes = Data("utopia-ar".utf8)
+      do { try ArWorldStore.saveData(bytes, key: key, scope: scope) } catch { return "write failed: \(error.localizedDescription)" }
+      defer { ArWorldStore.remove(key: key, scope: scope) }
+      return ArWorldStore.loadData(key: key, scope: scope) == bytes ? "ok" : "read back differs"
+    }
+    AsyncFunction("saveWorld") { (promise: Promise) in
+      DispatchQueue.main.async {
+        guard let view = UtopiaArView.active else { return promise.resolve(false) }
+        view.saveWorld { promise.resolve($0) }
+      }
+    }
     View(UtopiaArView.self) {
       Events("onTap", "onStatus")
       Prop("files") { (view: UtopiaArView, v: [ArFile]) in view.files = v }
       Prop("images") { (view: UtopiaArView, v: [ArImage]) in view.images = v }
       Prop("planes") { (view: UtopiaArView, v: String) in view.planes = v }
       Prop("gestures") { (view: UtopiaArView, v: Bool) in view.gestures = v }
+      Prop("scene") { (view: UtopiaArView, v: String) in view.scene = v }
       OnViewDidUpdateProps { (view: UtopiaArView) in view.restart() }
     }
   }

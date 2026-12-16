@@ -1,0 +1,34 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { afterEach, expect, it } from "vitest";
+
+afterEach(cleanup);
+class RO { constructor(private cb: (e: unknown[]) => void) {} observe(t: Element) { this.cb([{ target: t, contentRect: { width: 400, height: 800, x: 0, y: 0 }, borderBoxSize: [{ inlineSize: 400, blockSize: 800 }] }]); } unobserve() {} disconnect() {} }
+(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = RO;
+Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 400 });
+Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 200 });
+// the renderer reads the size mocks above when it loads, so it is imported after them
+const { AppView } = await import("../src/renderer/AppView");
+const { parsePackage } = await import("../packages/runtime/package");
+const { AppRuntime } = await import("../packages/runtime/runtime");
+const base = JSON.parse(readFileSync("apps/workspace-simple.utopia.json", "utf8")); // a valid app; its first screen is swapped for a one-cell grid of buttons
+base.messages = [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", dataModel: { tasks: [{ id: "a", title: "Go" }] }, components: [
+  { id: "root", component: "Column", children: ["g"] },
+  { id: "g", component: "GridLayout", items: { "@path": "/tasks" }, template: "b", edit: false },
+  { id: "bt", component: "Text", text: { "@path": "title" } },
+  { id: "b", component: "Button", child: "bt", action: { event: { name: "hit" } } },
+] } }];
+base.utopia.actions = { hit: [{ op: "merge", path: "/tasks", id: "a", with: { title: "Hit" } }] };
+const app = parsePackage(base);
+
+// A Button inside a GridLayout cell fires outside edit mode (was broken at gridlayout.tsx:23, fixed in core).
+it("a button in a GridLayout cell runs its action", async () => {
+  const rt = new AppRuntime(app, undefined, { toast: () => undefined, native: (async () => undefined) as never });
+  const { container } = render(<AppView runtime={rt} />);
+  await act(() => new Promise((r) => setTimeout(r, 50))); // the cell size arrives after the first paint
+  const b = container.querySelector('[role="button"]')!;
+  expect(b.closest('[aria-disabled="true"], [disabled]'), "no disabled ancestor around the button").toBeNull(); // the old cell shell disabled the whole subtree in a real browser
+  await act(async () => void fireEvent.click(b));
+  expect((rt.data as { tasks: { title: string }[] }).tasks[0].title).toBe("Hit");
+});

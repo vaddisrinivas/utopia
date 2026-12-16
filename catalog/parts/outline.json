@@ -1,0 +1,80 @@
+{
+ "id": "outline",
+ "summary": "Items inside items, to any depth, opened and closed.",
+ "needs": [
+  "parentOk"
+ ],
+ "provides": [
+  "function:tree"
+ ],
+ "extend": {
+  "shape": {
+   "parent": "id"
+  },
+  "draft": {
+   "parent": ""
+  }
+ },
+ "ui": {
+  "closed": []
+ },
+ "computed": {
+  "/view/tree": {
+   "@call": "tree",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "parent": "parent",
+    "collapsed": {
+     "@path": "/ui/closed"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_out",
+   "component": "Column",
+   "children": [
+    "out"
+   ]
+  },
+  {
+   "id": "out",
+   "component": "List",
+   "children": {
+    "componentId": "out_row",
+    "path": "/view/tree"
+   }
+  },
+  {
+   "id": "out_row",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "out_t",
+   "action": {
+    "event": {
+     "name": "edit",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "out_t",
+   "component": "Text",
+   "text": "${depth} · ${{{title}}}"
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Outline",
+   "child": "t_out",
+   "order": 65
+  }
+ ]
+}

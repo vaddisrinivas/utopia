@@ -78,6 +78,15 @@ it("find: the one box finds items inside apps as the query changes", async () =>
   expect(JSON.stringify(open("find", { q: "zzzqqq" }).state().rows)).not.toContain("Morning run");
 });
 
+it("find: the on-device index finds a misspelled word a plain scan can't (ADR 0066)", async () => {
+  library.save("habits", { habits: [{ id: "a", name: "Morning run" }, { id: "b", name: "Read" }] });
+  await SYSTEM.find.warm?.();
+  SYSTEM.find.reset?.({ q: "mornnig" });
+  expect(JSON.stringify(open("find", { q: "mornnig" }).state().rows)).not.toContain("Morning run");
+  await SYSTEM.find.run!("find.type", { q: "mornnig" });
+  expect(JSON.stringify(open("find", { q: "mornnig" }).state().rows)).toContain("Morning run");
+});
+
 it("connections: adds an MCP server through the screen, edits it, and removes it", async () => {
   const { act: wait, cleanup, fireEvent, render, screen } = await import("@testing-library/react");
   const { SysApp } = await import("../src/shell/sys");
@@ -115,6 +124,26 @@ it("ai: the One tool switch flips the assistant's mode and opens under More", as
   expect((SYSTEM.ai.app as { messages: { createSurface: { dataModel: { more: boolean } } }[] }).messages[0].createSurface.dataModel.more).toBe(true);
   await s.act("lean");
   expect(library.lean()).toBe(false);
+});
+
+it("ai: the assistant's limits are saved to the config, its trail is listed and the last change can be undone (ADR 0065)", async () => {
+  const { readConfig } = await import("../packages/runtime/appsettingsConfig");
+  const { audit, auditLog } = await import("../packages/ai/safety");
+  const s = open("ai");
+  await s.rt.run([{ set: "/calls", to: "7" }, { set: "/cost", to: "3.5" }, { set: "/unatt", to: "notes.*, tasks.add" }], {});
+  await s.act("agent");
+  expect(readConfig("agent")).toEqual({ callsPerDay: 7, monthlyCost: 3.5, unattended: ["notes.*", "tasks.add"] });
+  library.save("habits", { habits: [{ id: "a", name: "Run" }] });
+  library.keep("habits", "Before the assistant");
+  library.save("habits", { habits: [{ id: "a", name: "Run" }, { id: "b", name: "AI added" }] });
+  audit({ who: "ai:x", cap: "habits.add", ok: true, undo: { app: "habits", at: library.history("habits")[0].at } });
+  const st = s.state() as unknown as { audit: { text: string }[]; canUndo: unknown[] };
+  expect(st.audit[0].text).toContain("habits.add");
+  expect(st.canUndo).toHaveLength(1);
+  await s.act("undo");
+  expect(auditLog()[0].undo).toBeUndefined();
+  expect(JSON.stringify(library.data("habits"))).not.toContain("AI added");
+  expect((s.state() as unknown as { canUndo: unknown[] }).canUndo).toHaveLength(0);
 });
 
 it("game: an unknown id with no entry link says not found with a way home, not Opening… forever", () => {

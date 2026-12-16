@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://apps.thetechcruise.com/contracts/app.file/2.1.0.schema.json",
+  "$id": "https://apps.thetechcruise.com/contracts/app.file/2.4.0.schema.json",
   "title": "Utopia app file (v2)",
   "description": "One .utopia.json file, spec 2 (ADR 0037): the screens (`messages`, ui) and a `utopia` block split into parts: data, actions, functions, tools, triggers, permissions, theme, capabilities. The keys that did not change from v1 (id, icon, color, category, rev, needs, wants, strings, targets, about, widget, contributes, blocks, session) are defined in utopia-v1.schema.json, which this file references; a v1 file is converted to this shape by packages/spec/src/v1to2.ts.",
   "type": "object",
@@ -2438,7 +2438,8 @@
                 "Fun",
                 "Games",
                 "3D & AR",
-                "Tools"
+                "Tools",
+                "Workspace"
               ]
             },
             "rev": {
@@ -2497,7 +2498,9 @@
                       "tablet",
                       "desktop",
                       "web",
-                      "headset"
+                      "headset",
+                      "watch",
+                      "tv"
                     ]
                   }
                 },
@@ -2527,7 +2530,9 @@
                       "tablet",
                       "desktop",
                       "web",
-                      "headset"
+                      "headset",
+                      "watch",
+                      "tv"
                     ]
                   }
                 },
@@ -2613,8 +2618,9 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^[a-z0-9][a-z0-9-]*/[A-Za-z0-9_]+$"
-              }
+                "pattern": "^[a-z0-9][a-z0-9-]*(/[A-Za-z0-9_]+|(\\.[a-z0-9][a-z0-9-]*)*)$"
+              },
+              "description": "Another app's shared data (\"food/meals\") or a built-in tool (\"pdf.merge\", no slash; check() knows the tool ids)."
             },
             "reads": {
               "type": "array",
@@ -3042,6 +3048,59 @@
                   "maxItems": 4,
                   "items": {
                     "type": "string"
+                  }
+                },
+                "slots": {
+                  "type": "object",
+                  "maxProperties": 8,
+                  "description": "Extension slots this app exposes (ADR 0067): id → the fields an item filled into it carries.",
+                  "propertyNames": {
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "fields"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "enum": [
+                            "text",
+                            "longtext",
+                            "number",
+                            "choice",
+                            "bool",
+                            "date",
+                            "image",
+                            "url",
+                            "id"
+                          ]
+                        }
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "fills": {
+                  "type": "object",
+                  "description": "Items this app adds to other apps' slots, keyed \"appId.slotId\"; only fields the slot declares survive.",
+                  "propertyNames": {
+                    "pattern": "^[a-z0-9-]+\\.[a-z][a-z0-9-]*$"
+                  },
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
                   }
                 }
               }
@@ -5017,8 +5076,7 @@
           "Board": "Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move.",
           "Page": "The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop.",
           "Section": "A titled part of a page: `title`, `children`; with an `action`, a \"See all\" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and \"See all\" can open the whole collection.",
-          "Widget": "App X's widget inside any screen (ADR 0060): `app`, `widget` (its id) and `size` (s, m, l, xl). It is drawn in isolation from X's own data, read-only; the embedding app sees none of it. X must mark the widget `shareable` (Home may show any); a missing app shows an install hint. A tap on its actions runs them in X through the action engine.",
-          "BlockPage": "Home's page of blocks (ADR 0060): `blocks` bound to the stored list, laid on a 4, 8 or 12 column grid by window class; `edit` turns on moving, resizing, removing and adding, each with Undo.",
+          "GridLayout": "Cells on a 4, 8 or 12 column grid by window width (ADR 0079): `items` (a bound list of `{id, label, cols, rows}`; `full: true` takes the whole width), `template` (the component each item draws, in its own scope). With `edit` a tap selects a cell (written to the bound `selected`) and a drag moves it: `onMove` runs with `$event.id` and `$event.to`. Resizing, removing and Undo are the app's own actions on the selected cell.",
           "AppPreview": "A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed."
         },
         "kit": {
@@ -5030,7 +5088,7 @@
           "QR": "A QR code of a value. `kind` draws another code instead: code128, code39, ean13, ean8, upca, upce, itf, datamatrix, pdf417 or aztec (`text: true` prints the value under a 1D code).",
           "Markdown": "Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action.",
           "Lottie": "An animation from a URL (host in `hosts`, permission web). Blank on the web build for now.",
-          "Embed": "A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: \"blocks\"` shows a page Utopia carries (the visual workflow editor).",
+          "Embed": "A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: \"blocks\"` shows a page Utopia carries (the visual workflow editor). With `app` (the id of an installed app) it shows that app, or with `view` one of its views, or with `widget` and `size` (s, m, l, xl) its widget (ADR 0060; read-only, a tap on its actions runs them in that app; Home may show any widget, any other app only a `shareable` one), or with `draft` (JSON text) a custom widget not saved yet, in its own runtime: it sees none of the host data and gains no permission (ADR 0073).",
           "Media": "Shows any URL as what it is: YouTube, video, audio, image, else a link card.",
           "Video": "A video from a URL.",
           "Map": "A map with one pin, or one pin per list item.",

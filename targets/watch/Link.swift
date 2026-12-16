@@ -64,9 +64,21 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
     if let s = context["session"] as? String, let o = Self.object(s) { apply(on: o["on"] as? Bool ?? false, hr: o["hr"] as? Bool ?? false) }
     if let g = context["glance"] as? String { store.keep(g) }
     if let m = context["mailbox"] as? String { mailbox.keep(m) }
+    for (k, v) in context where k.hasPrefix("sync:") { // the iPhone's copy of an app's data (one entry per app); joining it twice changes nothing
+      if let l = v as? String, seenSync[k] != l, let o = Self.object(l), let app = o["app"] as? String, let d = o["data"] as? String { seenSync[k] = l; mailbox.onSync?(app, d) }
+    }
     if let d = context["done"] as? String, let o = Self.object(d), let text = o["text"] as? String, d != lastDone { lastDone = d; store.said = text; buzz() }
   }
   private var lastDone = ""
+  private var seenSync: [String: String] = [:]
+
+  /// An app's data for the iPhone, by the link's queue (it is delivered when the iPhone is back, and survives a restart); an older one for the same app is replaced. False when the link isn't up.
+  func sendSync(app: String, letter: String) -> Bool {
+    guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return false }
+    for t in WCSession.default.outstandingUserInfoTransfers where (t.userInfo["app"] as? String) == app { t.cancel() }
+    WCSession.default.transferUserInfo(["json": letter, "app": app])
+    return true
+  }
 
   /// An ask for the phone (`run` an action, `check` an item, `say` what was dictated): live when it is in reach, else queued by the system and
   /// delivered when it is back, so an offline watch keeps what you tapped.

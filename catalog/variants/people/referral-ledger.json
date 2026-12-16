@@ -1,0 +1,89 @@
+{
+ "family": "people",
+ "id": "referral-ledger",
+ "name": "Referral Ledger",
+ "icon": "link-variant",
+ "color": "#06a77d",
+ "category": "Money",
+ "desc": "Who referred whom and any thank-you owed.",
+ "item": "referral",
+ "items": "referrals",
+ "tip": "Tick when you have said thanks.",
+ "fields": [
+  {
+   "key": "referrer",
+   "label": "Referred by",
+   "type": "text"
+  },
+  {
+   "key": "lead",
+   "label": "New contact",
+   "type": "text"
+  },
+  {
+   "key": "value",
+   "label": "Deal value",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "thanked",
+   "label": "Thanked",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "referrer": "Sara Lopez",
+   "lead": "Orbit Labs",
+   "value": 3200,
+   "thanked": true,
+   "date": "2026-12-15",
+   "until": "2026-12-17",
+   "notes": ""
+  },
+  {
+   "referrer": "Dan K.",
+   "lead": "Pixel Print",
+   "value": 1200,
+   "thanked": false,
+   "date": "2026-12-16",
+   "until": "2026-12-19",
+   "notes": ""
+  },
+  {
+   "referrer": "Nora",
+   "lead": "Halo Gym",
+   "value": 3800,
+   "thanked": false,
+   "date": "2026-12-17",
+   "until": "2026-12-21",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "person",
+  "photo",
+  "files",
+  "place",
+  "carousel"
+ ],
+ "replaces": [
+  "referral-ledger"
+ ]
+}

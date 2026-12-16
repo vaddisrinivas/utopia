@@ -1,0 +1,87 @@
+{
+ "family": "work",
+ "id": "bug-bash",
+ "name": "Bug Bash",
+ "icon": "bug-outline",
+ "color": "#d00000",
+ "category": "Work",
+ "desc": "Bugs found, severity and who fixes them.",
+ "item": "bug",
+ "items": "bugs",
+ "tip": "Tick when verified fixed.",
+ "fields": [
+  {
+   "key": "bug",
+   "label": "Bug",
+   "type": "text"
+  },
+  {
+   "key": "severity",
+   "label": "Severity",
+   "type": "choice",
+   "options": [
+    "Minor",
+    "Major",
+    "Critical"
+   ]
+  },
+  {
+   "key": "steps",
+   "label": "Steps",
+   "type": "longtext"
+  },
+  {
+   "key": "fixed",
+   "label": "Fixed",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "bug": "Cart empties on refresh",
+   "severity": "Major",
+   "steps": "Add item, reload page.",
+   "fixed": false,
+   "date": "2026-12-15",
+   "until": "2026-12-17"
+  },
+  {
+   "bug": "Typo on pricing",
+   "severity": "Minor",
+   "steps": "Open pricing page.",
+   "fixed": true,
+   "date": "2026-12-16",
+   "until": "2026-12-19"
+  },
+  {
+   "bug": "Payment fails on Safari",
+   "severity": "Critical",
+   "steps": "Checkout using Safari.",
+   "fixed": false,
+   "date": "2026-12-17",
+   "until": "2026-12-21"
+  }
+ ],
+ "with": [
+  "person",
+  "files",
+  "ics",
+  "place",
+  "attach",
+  "timer",
+  "money"
+ ],
+ "replaces": [
+  "bug-bash"
+ ]
+}

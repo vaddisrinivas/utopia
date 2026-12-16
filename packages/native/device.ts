@@ -33,7 +33,8 @@ import { speechTag } from "../../src/shell/strings";
 import { webHeading, webMotion } from "./webSensors";
 import { parsePackage, type UtopiaPackage } from "../runtime/package";
 import { v1to2 } from "../spec/src/v1to2";
-import { parseText } from "../blocks/yaml";
+import { appYaml, parseText } from "../blocks/yaml";
+import { fullApp } from "../blocks/shortForm";
 import { fileName, fileOf, filesIn, folderFiles, readFile, sum, type Store } from "../sync/folder";
 import { gltfProblem } from "../blocks/scene3d";
 import { modelExt } from "../ai/text3d";
@@ -63,15 +64,15 @@ import { isAndroid, isIOS, isWeb, pick } from "../device/platform";
 import { netFetch } from "../net/fetch";
 const fetch = netFetch("shell");
 export async function sharePackage(pkg: UtopiaPackage) {
-  const json = JSON.stringify(v1to2(pkg as never), null, 1), name = `${pkg.utopia.id}.utopia.json`;
+  const json = appYaml(v1to2(pkg as never) as never), name = `${pkg.utopia.id}.utopia.yaml`; // YAML is the default file (ADR 0077); JSON is still read everywhere
   if (isWeb()) {
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([json], { type: "application/json" })), download: name });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([json], { type: "application/yaml" })), download: name });
     a.click();
     return;
   }
   const file = new File(Paths.cache, name);
   await file.write(json);
-  await Sharing.shareAsync(file.uri, { mimeType: "application/json", dialogTitle: `Share ${pkg.name}` });
+  await Sharing.shareAsync(file.uri, { mimeType: "application/yaml", dialogTitle: `Share ${pkg.name}` });
 }
 
 try { setHardware({ name: Device.deviceName, model: Device.modelName, memory: Device.totalMemory }); } catch { /* no device module (tests, a stripped build): the descriptor falls back */ } // the descriptor reads these (the runtime holds no native module)
@@ -81,7 +82,7 @@ export async function pickPackage(): Promise<UtopiaPackage | null> {
   return res.canceled ? null : readPackage(res.assets[0].uri);
 }
 /** An app file at `uri` (picked, shared in, or opened with Utopia). */
-export const readPackage = async (uri: string) => parsePackage(parseText(await readText(uri))); // JSON or YAML
+export const readPackage = async (uri: string) => parsePackage(fullApp(parseText(await readText(uri)))); // JSON, YAML or short form
 /** A picked or shared file's text. */
 export const readText = (uri: string) => (isWeb() ? fetch(uri).then((r) => r.text()) : new File(uri).text());
 /** Pick a text file (JSON by default): its text, or null if cancelled. */
@@ -283,6 +284,18 @@ const toolFiles: FileIO = {
   },
 };
 
+let door = false; // registered on first use; capabilities.ts is imported lazily: a static import made a cycle (capabilities -> runner/headless -> device -> this file) that handed headless runs the real native() past test mocks
+export const toolDoor = async () => door || (door = true, (await import("../runtime/capabilities")).handle("tool.call", async ({ tool, input }, caller) => { // the one tool door: only a tool the caller's app lists in `uses` (or a built-in tool app), run in the tools' own sandbox: its inputs, files through toolFiles, no network
+  const { mayCall } = await import("../tools/uses"), no = mayCall(caller.id, tool);
+  if (no) return { ok: false, code: "denied", text: no };
+  if ((await import("../tools/data")).isDataTool(tool)) { // the data family: pure functions on the rows given, nothing else
+    try { return { ok: true, value: (await import("../tools/data")).runDataTool(tool, input) }; } catch (e) { return { ok: false, code: "failed", text: (e as Error).message }; }
+  }
+  const run = runTool(tool, input, toolFiles);
+  if (!run) return { ok: false, code: "failed", text: `No tool ${tool}` };
+  return run.then((value) => ({ ok: true, value }), (e: Error) => ({ ok: false, code: "failed", text: e instanceof ToolStopped ? stopped(e) : e.message }));
+}));
+
 // --- battery and network, for workflow triggers (flows.ts): read now, and heard while Utopia runs ---
 type WebBattery = EventTarget & { level: number; charging: boolean };
 const webBattery = () => (globalThis.navigator as unknown as { getBattery?: () => Promise<WebBattery> } | undefined)?.getBattery?.(); // Chromium only
@@ -343,12 +356,12 @@ export async function native(kind: string, args: unknown, app = ""): Promise<unk
 }
 
 // Each native registers here (registry.ts; its permission is in catalog.ts, which package.ts reads without loading the device modules).
-defineNative("tool", { run: async ({ a }: Call) => {
-{ // a built-in tool (packages/tools, if Utopia has them): runs right here on the device
+defineNative("tool", { run: async ({ a, app }: Call) => {
+{ // a built-in tool (packages/tools, if Utopia has them): through the action engine as `tool.call` (ADR 0065), which lets only the tools the app lists in `uses` run
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // two frames: "Running…" is on screen before heavy work holds the JS thread
-  const run = runTool(String(a.id), (a.input ?? {}) as Record<string, unknown>, toolFiles);
-  if (!run) throw new Error(`No tool ${String(a.id)}`);
-  return run.catch((e: Error) => ({ ok: false, text: `⚠️ ${e instanceof ToolStopped ? stopped(e) : e.message}`, files: [] }));
+  await toolDoor();
+  const r = await (await import("../runtime/capabilities")).execute<Shown>("tool.call", { tool: String(a.id), input: (a.input ?? {}) as Record<string, unknown> }, { kind: "app", id: app });
+  return r.ok ? r.value : { ok: false, text: `⚠️ ${r.text}`, files: [] };
 }
 } });
 defineNative("publish", { run: async ({ a, app }: Call) => {

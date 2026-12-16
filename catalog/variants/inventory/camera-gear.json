@@ -1,0 +1,93 @@
+{
+ "family": "inventory",
+ "id": "camera-gear",
+ "name": "Camera Gear",
+ "icon": "camera-outline",
+ "color": "#343a40",
+ "category": "Hobbies",
+ "desc": "Cameras, lenses and kit you own.",
+ "item": "item",
+ "items": "items",
+ "tip": "Note serials in the model.",
+ "fields": [
+  {
+   "key": "item",
+   "label": "Item",
+   "type": "text"
+  },
+  {
+   "key": "type",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Body",
+    "Lens",
+    "Tripod",
+    "Flash",
+    "Filter",
+    "Bag"
+   ]
+  },
+  {
+   "key": "value",
+   "label": "Value",
+   "type": "number",
+   "min": 0,
+   "max": 10000,
+   "unit": "$"
+  },
+  {
+   "key": "packed",
+   "label": "In bag",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "item": "Fuji X-T4",
+   "type": "Body",
+   "value": 1200,
+   "packed": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "item": "35mm f/1.4",
+   "type": "Lens",
+   "value": 550,
+   "packed": true,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "item": "Carbon tripod",
+   "type": "Tripod",
+   "value": 180,
+   "packed": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "scan",
+  "photo",
+  "nfc",
+  "place",
+  "attach",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "camera-gear"
+ ]
+}

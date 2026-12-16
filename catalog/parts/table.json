@@ -1,0 +1,85 @@
+{
+ "id": "table",
+ "summary": "A spreadsheet-style table on a wide screen: edit cells in place, totals under the columns.",
+ "provides": [
+  "component:List"
+ ],
+ "components": [
+  {
+   "id": "t_tbl",
+   "component": "Column",
+   "children": [
+    "tbl"
+   ]
+  },
+  {
+   "id": "tbl",
+   "component": "List",
+   "children": {
+    "path": "/view/list"
+   },
+   "item": {
+    "title": "{{title}}",
+    "edit": true,
+    "meta": "{{gridMeta}}"
+   },
+   "primary": {
+    "label": "Edit",
+    "a11y": "{{editLabel}}",
+    "action": {
+     "event": {
+      "name": "edit",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   },
+   "grid": {
+    "list": "/{{items}}",
+    "add": {
+     "label": "Add {{item}}",
+     "action": {
+      "event": {
+       "name": "row_add"
+      }
+     }
+    },
+    "remove": {
+     "label": "Remove",
+     "action": {
+      "event": {
+       "name": "delete_row",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "actions": {
+  "row_add": [
+   {
+    "add": "/{{items}}",
+    "top": true,
+    "item": "{{blankItem}}"
+   },
+   {
+    "native": "haptic"
+   }
+  ]
+ },
+ "tabs": [
+  {
+   "title": "Table",
+   "child": "t_tbl",
+   "order": 60
+  }
+ ]
+}

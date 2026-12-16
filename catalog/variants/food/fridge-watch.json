@@ -1,0 +1,91 @@
+{
+ "family": "food",
+ "id": "fridge-watch",
+ "name": "Fridge Watch",
+ "icon": "cube-outline",
+ "color": "#4a9fc7",
+ "category": "Food",
+ "desc": "See what is in the fridge and expiry dates.",
+ "item": "food",
+ "items": "foods",
+ "tip": "Check weekly.",
+ "kind": "list",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Food",
+   "type": "text"
+  },
+  {
+   "key": "exp",
+   "label": "Expires",
+   "type": "date"
+  },
+  {
+   "key": "shelf",
+   "label": "Shelf",
+   "type": "choice",
+   "options": [
+    "Top",
+    "Middle",
+    "Bottom",
+    "Door"
+   ]
+  },
+  {
+   "key": "qty",
+   "label": "Qty",
+   "type": "number",
+   "min": 0,
+   "max": 30
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Eggs",
+   "exp": "2026-12-14",
+   "shelf": "Middle",
+   "qty": 12,
+   "notes": ""
+  },
+  {
+   "name": "Milk",
+   "exp": "2026-12-08",
+   "shelf": "Door",
+   "qty": 1,
+   "notes": ""
+  },
+  {
+   "name": "Chicken",
+   "exp": "2026-12-07",
+   "shelf": "Bottom",
+   "qty": 2,
+   "notes": ""
+  },
+  {
+   "name": "Leftover rice",
+   "exp": "2026-12-09",
+   "shelf": "Top",
+   "qty": 1,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "awake",
+  "files",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "fridge-watch"
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "family": "people",
+ "id": "gift-ideas",
+ "name": "Gift Ideas",
+ "icon": "gift-outline",
+ "color": "#e63946",
+ "category": "Social",
+ "desc": "Capture gift ideas the moment they strike.",
+ "item": "idea",
+ "items": "ideas",
+ "tip": "Note why they'd love it.",
+ "fields": [
+  {
+   "key": "gift",
+   "label": "Gift",
+   "type": "text"
+  },
+  {
+   "key": "who",
+   "label": "For",
+   "type": "text"
+  },
+  {
+   "key": "price",
+   "label": "Price",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "bought",
+   "label": "Bought",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "gift": "Hiking socks",
+   "who": "Dad",
+   "price": 18,
+   "bought": false,
+   "date": "2026-12-15",
+   "until": "2026-12-17",
+   "notes": ""
+  },
+  {
+   "gift": "Lego set",
+   "who": "Sam",
+   "price": 40,
+   "bought": true,
+   "date": "2026-12-16",
+   "until": "2026-12-19",
+   "notes": ""
+  },
+  {
+   "gift": "Pottery class",
+   "who": "Mum",
+   "price": 55,
+   "bought": false,
+   "date": "2026-12-17",
+   "until": "2026-12-21",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "person",
+  "photo",
+  "files",
+  "place",
+  "carousel"
+ ],
+ "replaces": [
+  "gift-ideas"
+ ]
+}

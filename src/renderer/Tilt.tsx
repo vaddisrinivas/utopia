@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { at, type Point } from "./draw";
 import { useReduceMotion } from "./motion";
+import { device } from "../../packages/native/registry";
 import { isWeb } from "../../packages/device/platform";
 import { deviceTilt, pointerTilt } from "../../packages/blocks/depth";
 
@@ -12,13 +13,13 @@ let stop: (() => void) | undefined;
 /** One motion sensor for every tilting card on a phone (a web page has the pointer, and its motion events need a permission prompt on iOS): it runs while any is on screen, measured from how the phone was held when the first appeared. */
 function listen(f: Listener): () => void {
   listeners.add(f);
-  if (listeners.size === 1 && !isWeb()) void import("expo-sensors").then(async ({ DeviceMotion }) => {
-    if (!(await DeviceMotion.isAvailableAsync()) || !listeners.size || stop) return;
-    DeviceMotion.setUpdateInterval(66);
+  if (listeners.size === 1 && !isWeb()) {
     let base: { beta: number; gamma: number } | undefined;
-    const sub = DeviceMotion.addListener(({ rotation: r }) => { if (!r) return; base ??= r; listeners.forEach((l) => l(r.beta - base!.beta, r.gamma - base!.gamma)); });
-    stop = () => sub.remove();
-  }, () => undefined);
+    void device.rotation(66, (r) => { base ??= r; listeners.forEach((l) => l(r.beta - base!.beta, r.gamma - base!.gamma)); }).then((s) => {
+      if (!s) return;
+      if (!listeners.size || stop) s(); else stop = s;
+    }, () => undefined);
+  }
   return () => { listeners.delete(f); if (!listeners.size) { stop?.(); stop = undefined; } };
 }
 

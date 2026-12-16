@@ -1,5 +1,6 @@
 // Home as a page of blocks (ADR 0060): the model, with no screen in it. Widget blocks sit on a grid (4 columns on a phone, 8 on a tablet, 12 on a desktop; sizes
 // scale with it), Home's own blocks run the page's full width. Every change is a function from a page to a page, so Undo is the page before.
+import { pack, type Placed } from "./cells";
 export type Size = "s" | "m" | "l" | "xl";
 export const SIZES: Size[] = ["s", "m", "l", "xl"];
 /** Cells a size spans at phone scale (columns, rows): s 1x1, m 2x1, l 2x2, xl 4x2. */
@@ -17,29 +18,10 @@ export type Page = Block[];
 export type BlockType = Block["type"];
 export const OWN: BlockType[] = ["heading", "text", "checklist", "links", "quote", "divider", "columns", "list"];
 
-/** Grid columns by window width (the renderer's breakpoints: 600 medium, 1024 expanded): 4, 8 or 12. One layout model; `unit` is how many columns a phone cell becomes. */
-export const colsFor = (width: number, medium = 600, expanded = 1024) => (width < medium ? 4 : width < expanded ? 8 : 12);
-export const unitOf = (cols: number) => (cols >= 12 ? 2 : cols / 4); // a desktop keeps tiles a sensible size: 6 small ones across, not 4 huge
-
-export type Placed = { id: string; x: number; y: number; w: number; h: number };
+export { colsFor, unitOf, slotAt, type Placed } from "./cells";
 export type Run = { kind: "grid"; items: Placed[]; rows: number } | { kind: "block"; block: Block };
 /** The page as runs: consecutive widget blocks pack densely (first free place, in order, no holes a later one fits in); any other block is a full-width run. */
-export function layout(page: Page, cols: number): Run[] {
-  const unit = unitOf(cols), runs: Run[] = [];
-  let grid: boolean[][] = [], items: Placed[] = [];
-  const flush = () => { if (items.length) runs.push({ kind: "grid", items, rows: grid.length }); grid = []; items = []; };
-  const free = (x: number, y: number, w: number, h: number) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (grid[j]?.[i]) return false; return true; };
-  for (const b of page) {
-    if (b.type !== "widget") { flush(); runs.push({ kind: "block", block: b }); continue; }
-    const w = Math.min(cols, SPAN[b.size].cols * unit), h = SPAN[b.size].rows * unit;
-    let y = 0, x = 0;
-    search: for (y = 0; ; y++) for (x = 0; x + w <= cols; x++) if (free(x, y, w, h)) break search;
-    for (let j = y; j < y + h; j++) { grid[j] ??= Array(cols).fill(false); for (let i = x; i < x + w; i++) grid[j][i] = true; }
-    items.push({ id: b.id, x, y, w, h });
-  }
-  flush();
-  return runs;
-}
+export const layout = (page: Page, cols: number): Run[] => pack(page.map((b) => (b.type === "widget" ? { id: b.id, ...SPAN[b.size] } : { id: b.id, full: true })), cols).map((r) => (r.kind === "grid" ? r : { kind: "block", block: page.find((b) => b.id === r.id)! }));
 
 const at = (page: Page, id: string) => page.findIndex((b) => b.id === id);
 /** A block moved to index `to` (clamped). */
@@ -49,12 +31,6 @@ export function move(page: Page, id: string, to: number): Page {
   const next = page.slice(), [b] = next.splice(from, 1);
   next.splice(Math.max(0, Math.min(next.length, to)), 0, b);
   return next;
-}
-/** The index a drop at (x, y) of the page's own runs lands on: before the block whose centre is nearest after it in reading order. */
-export function slotAt(centres: { x: number; y: number }[], x: number, y: number): number {
-  let best = centres.length, d = Infinity;
-  centres.forEach((c, i) => { const dd = (c.x - x) ** 2 + (c.y - y) ** 2; if (dd < d) { d = dd; best = c.y > y || (Math.abs(c.y - y) < 1 && c.x >= x) ? i : i + 1; } });
-  return best;
 }
 /** A widget block set to a size, or stepped (+1, -1) among the sizes the widget offers. */
 export function resize(page: Page, id: string, to: Size | 1 | -1, offered: Size[] = SIZES): Page {

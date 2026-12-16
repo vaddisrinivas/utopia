@@ -116,12 +116,9 @@ components:
   Section:
     group: utopia
     doc: 'A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section''s `id`. Put a card List inside and "See all" can open the whole collection.'
-  Widget:
+  GridLayout:
     group: utopia
-    doc: 'App X''s widget inside any screen (ADR 0060): `app`, `widget` (its id) and `size` (s, m, l, xl). It is drawn in isolation from X''s own data, read-only; the embedding app sees none of it. X must mark the widget `shareable` (Home may show any); a missing app shows an install hint. A tap on its actions runs them in X through the action engine.'
-  BlockPage:
-    group: utopia
-    doc: 'Home''s page of blocks (ADR 0060): `blocks` bound to the stored list, laid on a 4, 8 or 12 column grid by window class; `edit` turns on moving, resizing, removing and adding, each with Undo.'
+    doc: 'Cells on a 4, 8 or 12 column grid by window width (ADR 0079): `items` (a bound list of `{id, label, cols, rows}`; `full: true` takes the whole width), `template` (the component each item draws, in its own scope). With `edit` a tap selects a cell (written to the bound `selected`) and a drag moves it: `onMove` runs with `$event.id` and `$event.to`. Resizing, removing and Undo are the app''s own actions on the selected cell.'
   AppPreview:
     group: utopia
     doc: 'A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen''s), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed.'
@@ -151,7 +148,7 @@ components:
     doc: An animation from a URL (host in `hosts`, permission web). Blank on the web build for now.
   Embed:
     group: kit
-    doc: 'A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor).'
+    doc: 'A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor). With `app` (the id of an installed app) it shows that app, or with `view` one of its views, or with `widget` and `size` (s, m, l, xl) its widget (ADR 0060; read-only, a tap on its actions runs them in that app; Home may show any widget, any other app only a `shareable` one), or with `draft` (JSON text) a custom widget not saved yet, in its own runtime: it sees none of the host data and gains no permission (ADR 0073).'
   Media:
     group: kit
     doc: 'Shows any URL as what it is: YouTube, video, audio, image, else a link card.'

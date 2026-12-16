@@ -408,16 +408,16 @@ newInvoice button={"kind":"Invoice"} →invoice
   /inv/amount = 0
   /inv/at = "2026-03-14T15:09:26.000Z"
   /inv/due = "2026-03-28"
-  /inv/id = "020ffab28567773d"
+  /inv/id = "0000000000000001"
   /inv/issued = "2026-03-14"
   /inv/num = "1044"
   /inv/subtotal = 0
   /inv/taxAmt = 0
-  /invoices = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","client":…#161ef368b3
+  /invoices = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","client":…#1c2373a52b
   /settings/next = 1045
-  /view/list = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","client":…#161ef368b3
+  /view/list = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","client":…#1c2373a52b
   /view/r/byClient = [{"label":"Northwind","value":1128.6},{"label":"Junipe…#02173b41f3
-  headless ok "Done" #3b1bb49244
+  headless ok "Done" #69727cc8a7
 newProject button={} →project
   headless ok "Done" #0219f853ac
 openInv button={"id":"i5"} →invoice

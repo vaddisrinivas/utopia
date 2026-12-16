@@ -1,0 +1,121 @@
+{
+ "id": "ble",
+ "summary": "Read a Bluetooth heart-rate strap or sensor.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "native:bleScan",
+  "native:bleSubscribe",
+  "native:bleRead",
+  "permission:bluetooth"
+ ],
+ "perms": [
+  "bluetooth"
+ ],
+ "ui": {
+  "ble": {},
+  "devices": [],
+  "reading": ""
+ },
+ "components": [
+  {
+   "id": "ble_go",
+   "component": "Button",
+   "child": "ble_go_t",
+   "action": {
+    "event": {
+     "name": "ble_scan"
+    }
+   }
+  },
+  {
+   "id": "ble_go_t",
+   "component": "Text",
+   "text": "Find a sensor"
+  },
+  {
+   "id": "ble_out",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/ui/reading}"
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "ble_go",
+   "order": 80
+  },
+  {
+   "id": "ble_out",
+   "order": 81
+  }
+ ],
+ "actions": {
+  "ble_scan": [
+   {
+    "native": "bleScan",
+    "args": {
+     "services": [
+      "180d"
+     ],
+     "seconds": 8
+    },
+    "into": "/ui/devices"
+   },
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/devices"
+        }
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "native": "bleConnect",
+      "args": {
+       "id": {
+        "@path": "/ui/devices/0/id"
+       }
+      }
+     },
+     {
+      "native": "bleSubscribe",
+      "args": {
+       "id": {
+        "@path": "/ui/devices/0/id"
+       },
+       "service": "180d",
+       "characteristic": "2a37"
+      }
+     }
+    ],
+    "else": [
+     {
+      "toast": "No sensor found"
+     }
+    ]
+   }
+  ],
+  "ble": [
+   {
+    "set": "/ui/reading",
+    "to": {
+     "@path": "/$event/hex"
+    }
+   }
+  ]
+ }
+}

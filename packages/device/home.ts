@@ -14,6 +14,7 @@ import { links } from "../runtime/perms";
 import { AppRuntime } from "../runtime/runtime";
 import { link } from "../../src/brand";
 import { locale, nm, w } from "../runtime/say";
+import { prepare, startData } from "../runtime/demoData";
 
 type Row = Record<string, unknown>;
 
@@ -60,7 +61,7 @@ const per = <T,>(cache: Map<string, { at: unknown[]; v: T }>, app: UtopiaPackage
 
 const SKIP = ["view", "ui", "draft", "stats", "$apps", "$me", "$model"];
 /** An app's lists as stored (the ones search and Coming up read). */
-export const lists = (pkg: UtopiaPackage) => (Object.entries(dataOf(pkg.utopia.id) ?? initialData(pkg)) as [string, unknown][]).filter((e): e is [string, Row[]] => Array.isArray(e[1]) && !SKIP.includes(e[0]) && !e[0].startsWith("$"));
+export const lists = (pkg: UtopiaPackage) => (Object.entries(dataOf(pkg.utopia.id) ?? startData(pkg)) as [string, unknown][]).filter((e): e is [string, Row[]] => Array.isArray(e[1]) && !SKIP.includes(e[0]) && !e[0].startsWith("$"));
 
 /** The shared data an app asked for (`uses`), from apps that agreed to share it (`shares`); nothing unless you allowed the reading app, and not links you switched off. */
 /** Other apps' granted data for this app, read through its channel handle (channel.ts), mounted at /$apps. */
@@ -68,7 +69,7 @@ export const linked = (pkg: UtopiaPackage) => open(pkg.utopia.id).linked();
 
 /** Each `uses` entry that would read nothing, with why: the app isn't installed, or doesn't share that key. */
 export const linkProblems = (pkg: UtopiaPackage): Record<string, string> =>
-  Object.fromEntries((pkg.utopia.uses ?? []).flatMap((use) => {
+  Object.fromEntries((pkg.utopia.uses ?? []).filter((use) => use.includes("/")).flatMap((use) => {
     const [app, key] = use.split("/"), src = library.get(app);
     return !src ? [[use, w("install it to connect")]] : library.data(app)?.$locked ? [[use, w("{name} is locked", { name: nm(src) })]] : src.utopia.shares?.includes(key) ? [] : [[use, w("{name} doesn't share it", { name: nm(src) })]];
   }));
@@ -104,7 +105,7 @@ const line = (at: (p?: string) => unknown, s: Part): Widget["stats"] => {
 const lines = (app: UtopiaPackage, parts: Part[], max: number): Widget["stats"] | null => {
   if (library.data(app.utopia.id)?.$locked) return [{ label: w("Open it to see"), value: "Locked" }];
   try {
-    const d = AppRuntime.values(app, library.data(app.utopia.id), () => linked(app)), at = (p?: string) => (p ? getAt(d, parsePointer(p) ?? []) : undefined);
+    const d = AppRuntime.values(app, prepare(app, library.data(app.utopia.id)), () => linked(app)), at = (p?: string) => (p ? getAt(d, parsePointer(p) ?? []) : undefined);
     return parts.flatMap((s) => line(at, s)).slice(0, max);
   } catch {
     return null;

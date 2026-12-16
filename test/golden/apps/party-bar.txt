@@ -30,13 +30,13 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s2","v":false}
+          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s2","v":false}
             Text#r_check_t text="  "
           Image#r_photo variant="avatar" url=∅ description="Beer"
           Column#r_info weight=1
             Text#r_title text="**Beer**"
             Text#r_meta text="24 · 10" variant="caption"
-        … 2 more rows #5395017ae1
+        … 2 more rows #46fb223fbf
       action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Confetti#yay when=false
@@ -124,7 +124,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /view/s/done = 2
   headless ok "Done" #67e19d7b69
 
-## expressions ×29
+## expressions ×30
 {"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["🥂 Par…#80a219109c → "🥂 Party Bar Stock\n• Beer\n• Prosecco\n• Soda"
@@ -144,6 +144,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#fcb6d24e10 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"if","args":{"condition":{"@path"…#16fe187ce5 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
 {"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true

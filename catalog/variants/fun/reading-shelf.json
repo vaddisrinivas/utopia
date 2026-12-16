@@ -1,0 +1,96 @@
+{
+ "family": "fun",
+ "id": "reading-shelf",
+ "name": "Reading Shelf",
+ "icon": "book-open-page-variant-outline",
+ "color": "#0b7285",
+ "category": "Hobbies",
+ "desc": "Books you want, are reading and have read: look up a title, scan a barcode, rate it and see your year.",
+ "item": "book",
+ "items": "books",
+ "tip": "Tap Look up online after typing a title.",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Book",
+   "type": "text"
+  },
+  {
+   "key": "author",
+   "label": "Author",
+   "type": "text"
+  },
+  {
+   "key": "status",
+   "label": "Status",
+   "type": "choice",
+   "options": [
+    "Want",
+    "Reading",
+    "Read"
+   ]
+  },
+  {
+   "key": "pages",
+   "label": "Pages",
+   "type": "number",
+   "unit": "pages",
+   "min": 0
+  },
+  {
+   "key": "started",
+   "label": "Started",
+   "type": "date"
+  },
+  {
+   "key": "rating",
+   "label": "Rating",
+   "type": "number",
+   "min": 0,
+   "max": 5
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "title": "The Overstory",
+   "author": "Richard Powers",
+   "status": "Reading",
+   "pages": 502,
+   "started": "2026-12-02",
+   "rating": 0,
+   "notes": ""
+  },
+  {
+   "title": "Braiding Sweetgrass",
+   "author": "Robin Wall Kimmerer",
+   "status": "Read",
+   "pages": 390,
+   "started": "2026-10-15",
+   "rating": 5,
+   "notes": ""
+  },
+  {
+   "title": "Piranesi",
+   "author": "Susanna Clarke",
+   "status": "Want",
+   "pages": 272,
+   "started": "2026-12-14",
+   "rating": 0,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "scan",
+  "photo",
+  "lookup",
+  "voice",
+  "files",
+  "pick",
+  "carousel"
+ ]
+}

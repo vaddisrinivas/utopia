@@ -1,0 +1,107 @@
+{
+ "family": "money",
+ "id": "budget-flow",
+ "name": "Budget Flow",
+ "icon": "cash-multiple",
+ "color": "#2b8a3e",
+ "category": "Money",
+ "desc": "Money in and out by category: limits that roll over, goals with a monthly amount, age of money and net worth.",
+ "item": "entry",
+ "items": "entries",
+ "tip": "Paste a bank statement under Import to add the new lines.",
+ "fields": [
+  {
+   "key": "payee",
+   "label": "Payee",
+   "type": "text"
+  },
+  {
+   "key": "cat",
+   "label": "Category",
+   "type": "choice",
+   "options": [
+    "Groceries",
+    "Rent",
+    "Fun",
+    "Transport",
+    "Salary"
+   ]
+  },
+  {
+   "key": "amount",
+   "label": "Amount",
+   "type": "number",
+   "unit": "USD",
+   "min": 0
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "kind",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Expense",
+    "Income"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "payee": "Market",
+   "cat": "Groceries",
+   "amount": 64.5,
+   "date": "2026-12-11",
+   "kind": "Expense",
+   "notes": ""
+  },
+  {
+   "payee": "Landlord",
+   "cat": "Rent",
+   "amount": 900,
+   "date": "2026-12-04",
+   "kind": "Expense",
+   "notes": ""
+  },
+  {
+   "payee": "Employer",
+   "cat": "Salary",
+   "amount": 2400,
+   "date": "2026-12-02",
+   "kind": "Income",
+   "notes": ""
+  },
+  {
+   "payee": "Cinema",
+   "cat": "Fun",
+   "amount": 22,
+   "date": "2026-12-13",
+   "kind": "Expense",
+   "notes": ""
+  },
+  {
+   "payee": "Metro card",
+   "cat": "Transport",
+   "amount": 40,
+   "date": "2026-12-08",
+   "kind": "Expense",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "attach",
+  "files",
+  "money",
+  "bank",
+  "person"
+ ]
+}

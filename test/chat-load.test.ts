@@ -1,6 +1,6 @@
 // The chat engine loads lazily (src/shell/sys/chat.ts): one failed import must not stay cached.
 const imports = vi.hoisted(() => ({ n: 0 }));
-vi.mock("../src/shell/chat", () => {
+vi.mock("../packages/ai/chat", () => {
   if (++imports.n === 1) throw new Error("chunk failed");
   return { open: vi.fn(), view: () => ({}) };
 });

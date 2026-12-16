@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Milestones tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Milestones: Save the first steps, words and big moments."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a milestone: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/milestones",
+   "value": [
+    {
+     "id": "s1",
+     "moment": "Lost first tooth",
+     "kid": "Ava",
+     "day": "2026-11-09",
+     "story": "Wiggled it at dinner"
+    },
+    {
+     "id": "s2",
+     "moment": "Rode without stabilisers",
+     "kid": "Sam",
+     "day": "2026-11-15",
+     "story": "Park loop"
+    },
+    {
+     "id": "s3",
+     "moment": "Said 'bubble'",
+     "kid": "Leo",
+     "day": "2026-12-01",
+     "story": ""
+    },
+    {
+     "id": "demo-new",
+     "moment": "Lost first tooth",
+     "kid": "Ava",
+     "day": "2026-11-09",
+     "story": "Wiggled it at dinner"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Milestone"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a photo reference in notes."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

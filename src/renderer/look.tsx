@@ -10,7 +10,7 @@ import { useWindowClass, type WindowClass } from "./layout";
 const c = theme.color;
 
 /** Set by a widget around what it draws: the box it fills, so a Stat there is a large figure on the widget's own card instead of a card of its own (ADR 0061). */
-export const InWidget = createContext<{ w: number; h: number } | null>(null);
+export const InWidget = createContext<{ w: number; h: number; /** a tap on a number opens the app that owns the widget */ open?: () => void } | null>(null);
 /** The open app's name and its own accent (from its `color`; the palette's when the person chose an accent, a theme pack sets one, or e-ink is on). */
 export type Look = { name: string; accent: string; accentText: string };
 const AppLook = createContext<Look | null>(null);

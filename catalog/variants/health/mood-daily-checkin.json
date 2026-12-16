@@ -1,0 +1,87 @@
+{
+ "family": "health",
+ "id": "mood-daily-checkin",
+ "name": "Mood Check-in",
+ "icon": "emoticon-happy-outline",
+ "color": "#facc15",
+ "category": "Health",
+ "desc": "Rate mood daily with a few notes.",
+ "item": "checkin",
+ "items": "checkins",
+ "tip": "Check in at noon and night.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Note",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "score",
+   "label": "Mood score",
+   "type": "number",
+   "min": 1,
+   "max": 10,
+   "unit": "/10"
+  },
+  {
+   "key": "mood",
+   "label": "Mood",
+   "type": "choice",
+   "options": [
+    "Low",
+    "Okay",
+    "Good",
+    "Great"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Slow start",
+   "date": "2026-12-01",
+   "score": 5,
+   "mood": "Okay",
+   "notes": ""
+  },
+  {
+   "name": "Good meeting",
+   "date": "2026-12-02",
+   "score": 7,
+   "mood": "Good",
+   "notes": ""
+  },
+  {
+   "name": "Rainy day",
+   "date": "2026-12-03",
+   "score": 4,
+   "mood": "Low",
+   "notes": ""
+  },
+  {
+   "name": "Weekend trip",
+   "date": "2026-12-05",
+   "score": 9,
+   "mood": "Great",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "healthdata",
+  "voice",
+  "place"
+ ],
+ "replaces": [
+  "mood-daily-checkin"
+ ]
+}

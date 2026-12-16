@@ -1,5 +1,5 @@
 #!/usr/bin/env -S npx tsx
-// The app-file language server, over stdio: `utopia-lsp --stdio`. Point an editor at it for *.utopia.json
+// The app-file language server, over stdio: `utopia-lsp --stdio`. Point an editor at it for *.utopia.json and *.utopia.yaml (YAML and short form: ADR 0077)
 // (VS Code: any generic LSP client extension with command "npx tsx packages/spec/bin/utopia-lsp.mts --stdio"). Logic: ../src/lsp.ts.
 import { createConnection, ProposedFeatures, TextDocumentSyncKind, TextDocuments } from "vscode-languageserver/node";
 import { TextDocument } from "vscode-languageserver-textdocument";

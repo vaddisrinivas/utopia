@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Bird Life List tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Bird Life List: Species you have spotted ever."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a bird: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/birds",
+   "value": [
+    {
+     "id": "s1",
+     "species": "Barn owl",
+     "place": "Wetland trail",
+     "date": "2026-11-02",
+     "photo": false
+    },
+    {
+     "id": "s2",
+     "species": "Kingfisher",
+     "place": "River bend",
+     "date": "2026-11-10",
+     "photo": true
+    },
+    {
+     "id": "s3",
+     "species": "Goldcrest",
+     "place": "Pine wood",
+     "date": "2026-11-18",
+     "photo": true
+    },
+    {
+     "id": "demo-new",
+     "species": "Barn owl",
+     "place": "Wetland trail",
+     "date": "2026-11-02",
+     "photo": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Bird"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add location and date."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

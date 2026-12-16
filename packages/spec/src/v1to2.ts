@@ -54,7 +54,7 @@ const typeOfField = (s: unknown): unknown => {
 };
 const listsOut = (l: unknown) => safe(l, (x) => ({ type: "object", properties: mapVals((shape) => ({ type: "array", items: { type: "object", properties: mapVals(field)(shape) } }))(x) }), listsIn);
 /** The keys of `want` that `got` does not say the same: what a conversion would drop. */
-const lost = (got: unknown, want: unknown): string[] => (isObj(want) ? Object.keys(want).filter((k) => !same(isObj(got) ? got[k] : undefined, want[k])) : []);
+const lost = (got: unknown, want: unknown): string[] => (isObj(want) ? Object.keys(want).filter((k) => k !== "x-notion-type" && !same(isObj(got) ? got[k] : undefined, want[k])) : []);
 /** A v1 field type is a name only, so a constraint on the field (minimum, pattern, enum, required...) has nowhere to go: the type then says so ("number (unsupported: minimum)"), which check() refuses as unknown, instead of the constraint silently not applying. */
 const typeIn = (sch: unknown) => { const t = typeOfField(sch), bad = lost(field(t), sch); return bad.length ? `${String(t)} (unsupported: ${bad.join(", ")})` : t; };
 const listsIn = (s: unknown) => unraw(s, (y) => mapVals((p) => {

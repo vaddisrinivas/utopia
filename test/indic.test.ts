@@ -35,6 +35,17 @@ describe("Indian languages", () => {
     expect(run("formatNumber", { value: 1500000, compact: true })).toMatch(/౧|15/);
   });
 
+  it("pattern dates follow the calendar pick, Gregorian unchanged", () => {
+    setLang("hi");
+    const g = run("formatDate", { value: "2026-12-09", format: "d MMM yyyy" });
+    disk.set("utopia:calendar", "indian");
+    const shaka = run("formatDate", { value: "2026-12-09", format: "d MMM yyyy" }) as string;
+    expect(shaka).not.toBe(g);
+    expect(shaka).toMatch(/1948|१९४८/);
+    disk.set("utopia:calendar", "gregory");
+    expect(run("formatDate", { value: "2026-12-09", format: "d MMM yyyy" })).toBe(g);
+  });
+
   it("has month names for Marathi too, though date-fns has no Marathi", () => {
     setLang("mr");
     expect(run("formatDate", { value: "2026-12-09", format: "MMMM" })).toBe("डिसेंबर");

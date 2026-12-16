@@ -104,7 +104,7 @@ export function forge(s: Spec, kit = false) {
     { id: "list", component: "List", children: { componentId: "row", path: "/view/list" } },
     { id: "row", component: "Card", child: "r_body" },
     { id: "r_body", component: "Row", align: "center", children: rowKids },
-    ...(bool ? [{ id: "r_check", component: "Button", child: "r_check_t", action: { event: { name: "toggle", context: { id: P("id"), v: P(bool.key) } } } }, txt("r_check_t", C("if", { condition: P(bool.key), then: "✓", else: "  " }))] : []),
+    ...(bool ? [{ id: "r_check", component: "Button", child: "r_check_t", action: { event: { name: "toggle", context: { id: P("id"), v: P(bool.key) } } }, "@accessibility": { label: C("if", { condition: P(bool.key), then: "Done", else: "Not done" }) } }, txt("r_check_t", C("if", { condition: P(bool.key), then: "✓", else: "  " }))] : []),
     ...(photo ? [{ id: "r_photo", component: "Image", variant: "avatar", url: P("photo"), description: fmt(`\${${title.key}}`) }] : []),
     ...(kit ? [{ id: "r_av", component: "Avatar", name: P(title.key), size: 36 }, ...(choice ? [{ id: "r_tag", component: "Badge", text: P(choice.key), tone: "accent" }] : [])] : []),
     { id: "r_info", component: "Column", weight: 1, children: ["r_title", ...(meta.length ? ["r_meta"] : [])] },

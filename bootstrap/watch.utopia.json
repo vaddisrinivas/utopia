@@ -1,0 +1,60 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Utopia",
+  "description": "The frozen start screen of a watch (ADR 0076): where to go, your apps and folders, and the quick settings.",
+  "utopia": {
+    "id": "sys-bootstrap-watch",
+    "icon": "home-outline",
+    "capabilities": ["apps", "folders", "os", "t", "nav.go", "library.open", "workspaces"],
+    "data": {
+      "device": "watch",
+      "layout": {"side": null, "bottom": null}
+    },
+    "actions": {
+      "goto": [
+        {"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}
+      ],
+      "open": [
+        {"op": "native", "name": "sys.library.open", "args": {"id": {"@path": "/$event/id"}}}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "ws", "places", "quick", "appsSection"]},
+          {"id": "title", "component": "Text", "text": "Utopia", "variant": "h1"},
+          {"id": "ws", "component": "Text", "text": {"@path": "/$sys/workspaces/name"}, "variant": "h3"},
+          {"id": "place0", "component": "Button", "variant": "borderless", "child": "place0Body", "action": {"event": {"name": "goto", "context": {"to": "/inbox"}}}, "@accessibility": {"label": "Inbox"}},
+          {"id": "place0Body", "component": "Row", "align": "center", "children": ["place0Icon", "place0Text"]},
+          {"id": "place0Icon", "component": "Glyph", "name": "bell-outline", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "place0Text", "component": "Text", "text": "Inbox"},
+          {"id": "places", "component": "Row", "justify": "spaceAround", "children": ["place0"], "@accessibility": {"role": "tablist"}},
+          {"id": "quick0", "component": "Button", "variant": "borderless", "child": "quick0Body", "action": {"event": {"name": "goto", "context": {"to": "/settings/modes"}}}, "@accessibility": {"label": "Modes"}},
+          {"id": "quick0Body", "component": "Row", "align": "center", "children": ["quick0Icon", "quick0Text"]},
+          {"id": "quick0Icon", "component": "Glyph", "name": "tune", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "quick0Text", "component": "Text", "text": "Modes"},
+          {"id": "quick1", "component": "Button", "variant": "borderless", "child": "quick1Body", "action": {"event": {"name": "goto", "context": {"to": "/settings/quick"}}}, "@accessibility": {"label": "Quick actions"}},
+          {"id": "quick1Body", "component": "Row", "align": "center", "children": ["quick1Icon", "quick1Text"]},
+          {"id": "quick1Icon", "component": "Glyph", "name": "bolt", "size": 22, "@accessibility": {"hidden": true}},
+          {"id": "quick1Text", "component": "Text", "text": "Quick actions"},
+          {"id": "quick", "component": "Column", "children": ["quickH", "quick0", "quick1"]},
+          {"id": "quickH", "component": "Text", "text": "Settings", "variant": "caption"},
+          {"id": "appsSection", "component": "Column", "children": ["appsSectionH", "apps"]},
+          {"id": "appsSectionH", "component": "Text", "text": "Apps", "variant": "caption"},
+          {"id": "apps", "component": "Column", "children": {"componentId": "appsBtn", "path": "/$sys/apps"}},
+          {"id": "appsBtn", "component": "Button", "variant": "borderless", "child": "appsBody", "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "name"}}},
+          {"id": "appsBody", "component": "Row", "align": "center", "children": ["appsIcon", "appsName"]},
+          {"id": "appsIcon", "component": "Avatar", "icon": {"@path": "icon"}, "glyph": {"@path": "glyph"}, "color": {"@path": "color"}, "url": {"@path": "url"}, "size": 28, "@accessibility": {"hidden": true}},
+          {"id": "appsName", "component": "Text", "text": {"@path": "name"}}
+        ]
+      }
+    }
+  ]
+}

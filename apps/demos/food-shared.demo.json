@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Food Together tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Food Together: shared saved meals."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Invite the household"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Invite the household; anyone can log."
+  }
+ ]
+}

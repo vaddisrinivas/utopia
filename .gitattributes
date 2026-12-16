@@ -1,1 +1,4 @@
 test/golden/apps/*.txt linguist-generated=true
+
+# Word files: one self-contained line per entry, new entries go above the last "" line, so parallel lanes merge without conflicts.
+src/shell/strings/words/*.json merge=union

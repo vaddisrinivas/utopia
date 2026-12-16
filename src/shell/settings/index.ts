@@ -4,12 +4,9 @@ import { contributing } from "../../../packages/device/home";
 import { settingsOf } from "../../../packages/runtime/contributes";
 import { hidden } from "../../../packages/device/bundle";
 import { system } from "../sys";
-import { Modes } from "./modes";
-import { QuickActions } from "./quick";
-import { You } from "./you";
 
 /** What each section gets: `say` shows a toast; `changed` redraws every section after one changes what others show (a sync brings apps). */
-export type SectionProps = { say: (m: string) => void; changed: () => void };
+type SectionProps = { say: (m: string) => void; changed: () => void };
 
 /** A section's registration: its metadata (from catalog.ts) plus the component that renders it. */
 export type SectionEntry = SectionMeta & { Component: ComponentType<SectionProps> };
@@ -27,19 +24,22 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   features: system("features"),
   lock: system("lock"),
   solo: system("solo"),
-  modes: Modes,
-  quick: QuickActions,
-  you: You,
+  modes: system("modes"),
+  quick: system("quick"),
+  you: system("you"),
+  workspaces: system("workspaces"),
   storage: system("storage"),
   devices: system("devices"),
   sync: system("sync"),
   data: system("data"),
   import: system("import"),
+  notion: system("notion"),
   backup: system("backup"),
   sources: system("sources"),
   connections: system("connections"),
   privacy: system("privacy"),
   help: system("help"),
+  whatsnew: system("whatsnew"),
   diagnostics: system("diagnostics"),
 };
 

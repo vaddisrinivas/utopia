@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import { accounts, allowApp, appsFor, baseOk, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "../../../packages/runtime/connectors";
+import { installConnector } from "../../../packages/connectors/plugin";
 import { library } from "../../../packages/device/device";
 import { forgetGoogle, googleAccess, googleClientId } from "../../../packages/sync/drive";
 import { redirectUri, signIn } from "../../../packages/runtime/oauth";
@@ -107,6 +108,17 @@ provide("connections", "Every account apps can connect (your MCP servers and the
 ops("connections", {
   open: ["Open or close one account's details", "key:string", (a) => (close(), void (open = open === a.key ? "" : s(a.key)))],
   add: ["Start the Add MCP server form; returns its empty fields", "", () => (close(), (adding = true), fields()), "object"],
+  install: ["Add a connector from a signed package (pasted JSON: its manifest and files); \"✗ …\" if it is refused", "text:string", async (a) => {
+    try {
+      const { manifest, files } = JSON.parse(s(a.text)) as { manifest: unknown; files: Record<string, string> };
+      const why = installConnector(manifest, files ?? {});
+      if (why) return `✗ ${why}`;
+      await load();
+      return w("Connector added");
+    } catch (e) {
+      return fail(e);
+    }
+  }, "string"],
   edit: ["Edit one of your MCP servers; returns its fields", "key:string", (a) => (close(), (editing = s(a.key)), fields(find(a.key).def)), "object"],
   cancel: ["Close the server form", "", close],
   preset: ["Fill the form from a preset (Composio, Pipedream, Nango, a tailnet server)", "name:string", (a) => {

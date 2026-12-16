@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Coffee Brews tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Coffee Brews: Brew recipes and how they tasted."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a brew: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/brews",
+   "value": [
+    {
+     "id": "s1",
+     "beans": "Ethiopia Guji",
+     "method": "V60",
+     "score": 9,
+     "notes": "Blueberry, tea-like"
+    },
+    {
+     "id": "s2",
+     "beans": "Colombia Huila",
+     "method": "Aeropress",
+     "score": 7,
+     "notes": "Caramel, a bit flat"
+    },
+    {
+     "id": "s3",
+     "beans": "House blend",
+     "method": "Espresso",
+     "score": 6,
+     "notes": "Bitter, grind finer"
+    },
+    {
+     "id": "demo-new",
+     "beans": "Ethiopia Guji",
+     "method": "V60",
+     "score": 9,
+     "notes": "Blueberry, tea-like"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Brew"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Change one variable at a time."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

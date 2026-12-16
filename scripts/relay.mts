@@ -3,9 +3,11 @@
 // (The connector routes, /fwd and /hook, see what passes through them in transit: see that block.)
 // HTTP on Hono (docs/reference/relay-openapi.yaml describes every route). Per-IP rate limit; RELAY_RATE = requests a minute (default 600); behind a proxy set RELAY_TRUST_PROXY=<hops> (below).
 import { promises as dns } from "node:dns";
+import { join } from "node:path";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { type HttpBindings, createAdaptorServer } from "@hono/node-server";
 import { getConnInfo } from "@hono/node-server/conninfo";
+import { createRequire } from "node:module";
 import { Hono, type Context } from "hono";
 import ipaddr from "ipaddr.js";
 import { cors } from "hono/cors";
@@ -15,6 +17,11 @@ import { CONNECTORS } from "../packages/connectors";
 import { blockedAddress, fwdRefusal } from "../packages/runtime/connector";
 import { type Format, type Published, mime, render, served } from "../packages/sync/feed";
 import { lockOf, sealTo } from "../packages/runner/hookbox";
+import { type Device, type Transport, apnsTransport, deliver, fcmTransport, webTransport } from "../packages/net/push";
+import { agentGate, dispatch, type Deps, type Event, type Job, type Outcome } from "../packages/runtime/jobs";
+import { bgDeps, bgJob } from "../packages/ai/bgAgent";
+import { audit } from "../packages/ai/safety";
+import { workspaces } from "../packages/runtime/perms";
 
 const port = Number(process.argv[2] ?? 8787), dir = process.env.RELAY_DIR ?? process.argv[3] ?? "relay-data", MAX = 8 << 20;
 mkdirSync(dir, { recursive: true });
@@ -165,6 +172,51 @@ async function hookRoute(c: Context, id: string) {
 }
 // --- end connectors ---
 
+// --- Push (packages/net/push.ts, ADR 0069) ---
+// /push/<hook id>: PUT { lock, subs, quiet? } registers the device's Web Push / APNs / FCM subscriptions (lock = sha256 of its key, as hooks). POST { box, urgent? }
+// forwards a box the sender already sealed to the id: the relay holds ciphertext only. Gone subscriptions are pruned; quiet hours hold a push. Web Push uses VAPID keys the
+// relay makes itself on first use (GET /push/vapid); APNs and FCM only when RELAY_PUSH_APNS / RELAY_PUSH_FCM (JSON, values may be $secret:NAME = an environment variable) are set.
+const webpush = createRequire(import.meta.url)("web-push") as { generateVAPIDKeys(): { publicKey: string; privateKey: string }; sendNotification(s: object, p: string, o: object): Promise<{ statusCode: number }> };
+type PushRec = { lock: string; dev: Device };
+const pushFile = (id: string) => `${dir}/push/${id}.json`;
+const vapid = () => {
+  const f = `${dir}/push/vapid.json`;
+  let v = read<{ publicKey: string; privateKey: string }>(f, "vapid");
+  if (!v) { mkdirSync(`${dir}/push`, { recursive: true }); v = webpush.generateVAPIDKeys(); put(f, JSON.stringify(v)); }
+  return v!;
+};
+const pushEnv = (n: string) => process.env[n];
+function pushSenders() {
+  const out: { web?: Transport; apns?: Transport; fcm?: Transport } = { web: webTransport((s, p) => webpush.sendNotification(s, p, { vapidDetails: { subject: process.env.RELAY_PUSH_SUBJECT ?? "mailto:relay@localhost", publicKey: vapid().publicKey, privateKey: vapid().privateKey }, TTL: 3600 })) };
+  try {
+    if (process.env.RELAY_PUSH_APNS) out.apns = apnsTransport(JSON.parse(process.env.RELAY_PUSH_APNS), pushEnv, (u, i) => pinnedFetch(u as string, { ...(i as object), dispatcher: new Agent({ allowH2: true }) }) as unknown as Promise<Response>);
+    if (process.env.RELAY_PUSH_FCM) out.fcm = fcmTransport(JSON.parse(process.env.RELAY_PUSH_FCM), pushEnv, fetch);
+  } catch { /* a bad credential config leaves that service off; web still works */ }
+  return out;
+}
+const goodSub = (s: unknown) => { const x = s as Record<string, unknown>; return x?.kind === "web" ? typeof x.endpoint === "string" && /^https:\/\//.test(x.endpoint) && typeof (x.keys as Record<string, unknown>)?.p256dh === "string" && typeof (x.keys as Record<string, unknown>)?.auth === "string" : (x?.kind === "apns" || x?.kind === "fcm") && typeof x.token === "string" && x.token.length < 512; };
+async function pushRoute(c: Context, id: string) {
+  const req = c.req.raw;
+  let b: { lock?: unknown; subs?: unknown; quiet?: unknown; box?: unknown; urgent?: unknown };
+  if (req.method === "PUT" || req.method === "POST") { try { b = JSON.parse((await bodyOf(req, 64 << 10)) ?? "{}"); } catch { return reply(c, 400, { error: "json" }); } } else return reply(c, 405, { error: "method" });
+  const had = read<PushRec>(pushFile(id), "push");
+  if (req.method === "PUT") {
+    const q = b.quiet as { from?: unknown; to?: unknown; tz?: unknown } | undefined;
+    if (typeof b.lock !== "string" || !HEX64.test(b.lock) || !Array.isArray(b.subs) || b.subs.length > 20 || !b.subs.every(goodSub)) return reply(c, 400, { error: "subs" });
+    if (q && !(Number.isInteger(q.from) && Number.isInteger(q.to) && (q.tz === undefined || Number.isInteger(q.tz)))) return reply(c, 400, { error: "quiet" });
+    if (had && had.lock !== b.lock) return reply(c, 409, { error: "taken" });
+    mkdirSync(`${dir}/push`, { recursive: true });
+    put(pushFile(id), JSON.stringify({ lock: b.lock, dev: { subs: b.subs, ...(q && { quiet: q }) } }));
+    return reply(c, 200, { ok: true });
+  }
+  if (!had) return reply(c, 404, { error: "no such device" });
+  if (typeof b.box !== "string" || !/^[0-9a-f]{120,}$/.test(b.box) || b.box.length > 8192) return reply(c, 400, { error: "box" });
+  const r = await deliver(had.dev, b.box, pushSenders(), { urgent: b.urgent === true });
+  if (r.pruned) put(pushFile(id), JSON.stringify({ lock: had.lock, dev: r.device }));
+  return reply(c, 200, { sent: r.sent, pruned: r.pruned, ...(r.skipped && { skipped: r.skipped }) });
+}
+// --- end push ---
+
 // --- Published data (docs/design/publish.md), read-only and outward ---
 // /p/<id> and /p/<id>.<rss|ics|json>: a list the device chose to publish. GET is public and unauthenticated (the whole point is a
 // shareable link); it serves only a format the owner turned on. PUT { lock, pub } creates or replaces it (lock = sha256 of the
@@ -288,9 +340,75 @@ app.get("/signal/:room{[0-9a-f]{32}}/:box{(h|[0-9a-f]{16})}", async (c) => {
 });
 // --- end live play ---
 
+// --- Server jobs (ADR 0065, ADR 0069), opt-in and self-host: RELAY_JOBS=<file> lists the jobs ([{id, app, trigger, code|steps, server: true}]). POST /job/<id> is a webhook
+// trigger for that job (its signing secret is the env var RELAY_SECRET_<NAME>); time triggers are offered each minute. A firing is claimed before it runs (survives a restart),
+// goes through the agent gate, and secrets are scrubbed from the answer. The relay offers no capabilities of its own: a job's `code` runs in the sandbox and may fetchWith a secret. ---
+const jobsFile = () => process.env.RELAY_JOBS, jobsState = () => join(dir, "jobs-state.json");
+const readJobs = (): AgentJob[] => { try { const j = JSON.parse(readFileSync(jobsFile()!, "utf8")); return Array.isArray(j) ? j : []; } catch { return []; } };
+const jobDeps = (): Deps => {
+  let m: Record<string, string> = {};
+  try { m = JSON.parse(readFileSync(jobsState(), "utf8")); } catch { /* first run */ }
+  return {
+    store: { get: (k) => m[k] ?? null, set: (k, v) => { m[k] = v; mkdirSync(dir, { recursive: true }); writeFileSync(jobsState(), JSON.stringify(m)); } },
+    exec: async (cap) => ({ ok: false, text: `this relay runs no capability (${cap}) of its own` }),
+    secrets: (n) => process.env[`RELAY_SECRET_${n}`], log: (l) => say("info", "job", { line: l }), gate: agentGate,
+  };
+};
+// A job with `agent: {name, grants, callsPerDay?, paused?}` is a background agent (AI1b, ADR 0065): it runs as that member of the relay's own workspace, so every step is checked against its
+// grants and its daily budget, and a step that sends, deletes, pays, shares or publishes is parked in the approval inbox (agent-state.json here) instead of running. The relay's only
+// capabilities are `web.get` and `web.post` {url, secret?}: https, public hosts, the secret added here. Both the held steps and the budget survive a restart.
+type AgentJob = Job & { agent?: { name: string; grants: string[]; callsPerDay?: number; paused?: boolean } };
+const RELAY_WS = "relay";
+const stateShim = () => {
+  if (typeof window !== "undefined") return;
+  const f = join(dir, "agent-state.json"); let m: Record<string, string> = {};
+  try { m = JSON.parse(readFileSync(f, "utf8")); } catch { /* first run */ }
+  const save = () => writeFileSync(f, JSON.stringify(m));
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => m[k] ?? null, setItem: (k: string, v: string) => { m[k] = v; save(); }, removeItem: (k: string) => { delete m[k]; save(); } } });
+};
+const webExec = async (cap: string, args: unknown, d: Deps) => {
+  const a = (args ?? {}) as { url?: string; secret?: string; body?: unknown };
+  if (cap !== "web.get" && cap !== "web.post") return { ok: false, text: `this relay runs no capability (${cap}) of its own` };
+  let u: URL; try { u = new URL(String(a.url)); } catch { return { ok: false, text: "not a web address" }; }
+  const key = a.secret ? d.secrets?.(a.secret) : undefined;
+  if (u.protocol !== "https:" || u.username || u.password) return { ok: false, text: "https only" };
+  if (a.secret && !key) return { ok: false, text: `secret ${a.secret} isn't set` };
+  try {
+    const r = (await pinnedFetch(u, { method: cap === "web.post" ? "POST" : "GET", headers: key ? { authorization: `Bearer ${key}` } : {}, body: cap === "web.post" ? JSON.stringify(a.body ?? {}) : undefined, redirect: "manual", signal: AbortSignal.timeout(15_000), dispatcher: guarded })) as unknown as Response;
+    const text = (await r.text()).slice(0, 20_000);
+    return { ok: r.ok, text: key ? text.split(key).join("[secret]") : text };
+  } catch { return { ok: false, text: "couldn't reach the service" }; }
+};
+/** Offers one event to jobs; an agent job runs inside its member's grants, budget and the inbox. */
+export async function runJobs(jobs: AgentJob[], e: Event, deps: Deps = jobDeps(), exec: Deps["exec"] = (cap, args) => webExec(cap, args, deps)): Promise<Record<string, Outcome>> {
+  const out: Record<string, Outcome> = {};
+  for (const j of jobs) {
+    if (!j.agent) { Object.assign(out, await dispatch([j], e, deps)); continue; }
+    stateShim();
+    const ws = workspaces.get(RELAY_WS) ?? { id: RELAY_WS, owner: "relay", groups: {}, people: {}, devices: {} }, id = `agent-${j.id}`, old = ws.agents?.[id];
+    workspaces.set({ ...ws, agents: { ...ws.agents, [id]: { name: j.agent.name, key: old?.key ?? "", grants: j.agent.grants, ...(j.agent.callsPerDay !== undefined && { budget: { callsPerDay: j.agent.callsPerDay } }), ...(j.agent.paused && { paused: true }), at: old?.at ?? Date.now() } } });
+    const a = { ws: RELAY_WS, agent: id, id: j.id, trigger: j.trigger, steps: j.steps ?? [] };
+    const o = (await dispatch([{ ...bgJob(a), server: true }], e, bgDeps(a, { ...deps, exec: async (cap, args, caller) => { const r = await exec(cap, args, caller); audit({ who: `job:agent:${id}`, cap, ok: r.ok, ...(!r.ok && { why: r.text }) }); return r; } }) /* the budget counts what ran: no device gate here to record it */))[bgJob(a).id];
+    if (o) out[j.id] = o;
+  }
+  return out;
+}
+
+app.post("/job/:id{[A-Za-z0-9_.-]{1,64}}", async (c) => {
+  if (!jobsFile()) return reply(c, 404, { error: "not found" });
+  const text = await bodyOf(c.req.raw, HOOK_CAP);
+  if (text === null) return reply(c, 413, { error: "too big" });
+  const jobs = readJobs().filter((j) => j.id === c.req.param("id") && j.server);
+  if (!jobs.length) return reply(c, 404, { error: "not found" });
+  return reply(c, 200, await runJobs(jobs, { kind: "webhook", text }));
+});
+if (jobsFile()) setInterval(() => { void runJobs(readJobs().filter((j) => j.server), { kind: "time", now: Date.now() }); }, 60_000).unref();
+
 app.all("/fwd", forward);
+app.get("/push/vapid", (c) => reply(c, 200, { key: vapid().publicKey }));
+app.all("/push/:id{[0-9a-f]{64}}", (c) => pushRoute(c, c.req.param("id")));
 app.all("/hook/:id{[0-9a-f]{64}}", (c) => hookRoute(c, c.req.param("id")));
-app.all("/p/:file", (c) => {
+app.all("/p/:file", (c): Response | Promise<Response> => {
   const p = /^([0-9a-f]{32})(?:\.(rss|ics|json))?$/.exec(c.req.param("file"));
   if (!p) return reply(c, 404, { error: "not found" });
   return publishRoute(c, p[1], p[2] ?? "").catch((e) => { if (e instanceof Refuse) throw e; return c.body(null, 400); });

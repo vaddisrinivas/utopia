@@ -11,7 +11,7 @@ import type { SessionDef } from "../../sync/session";
  * plus a `utopia` block that tells the local agent how to answer the app's events. Any A2UI renderer can show it.
  */
 export type Op = Record<string, unknown>;
-const DEVICES = ["phone", "tablet", "desktop", "web", "headset"] as const;
+const DEVICES = ["phone", "tablet", "desktop", "web", "headset", "watch", "tv"] as const;
 const INPUTS = ["touch", "keyboard", "gamepad", "tilt"] as const;
 const ORIENTATIONS = ["any", "portrait", "landscape"] as const;
 const SURFACES = ["screen", "glance", "template", "immersive", "headless"] as const, TRANSPORTS = ["eventual", "turn", "realtime", "nearby"] as const; // ADR 0042, 0045: declared now, read by the shell later
@@ -119,7 +119,7 @@ type SettingType = (typeof SETTING_TYPES)[number];
 export type SettingField = { label: string; type: SettingType; path: string; default?: unknown; options?: (string | { label: string; value: string })[]; min?: number; max?: number; step?: number; unit?: string; hint?: string; run?: string };
 /** `protected` lists what the assistant and updates must leave as it is: "list.field", "action:<name>", "screen:<id>" or "computed:/path". */
 export type About = { purpose?: string; doneWhen?: string; nonGoals?: string[]; assumptions?: string[]; reasons?: Record<string, string>; protected?: string[] };
-export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools"] as const;
+export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools", "Workspace"] as const;
 export type Category = (typeof CATEGORIES)[number];
 /** The app's category; none, or one this Utopia doesn't know yet, is "Other". */
 export const categoryOf = (p: UtopiaPackage): Category | "Other" => (CATEGORIES as readonly unknown[]).includes(p.utopia.category) || (typeof p.utopia.category === "string" && (EXTRA_CATEGORIES.includes(p.utopia.category) || !!p.utopia.contributes?.categories?.includes?.(p.utopia.category))) ? (p.utopia.category as Category) : "Other";

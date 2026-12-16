@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "title": "AR Sports tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "AR Sports: hoop, putt and darts. Flick to throw."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Start a match"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Start a match"
+   }
+  },
+  {
+   "do": "open",
+   "screen": "hoop"
+  },
+  {
+   "do": "caption",
+   "text": "Real physics: the ball bounces off the rim."
+  },
+  {
+   "do": "open",
+   "screen": "darts"
+  },
+  {
+   "do": "caption",
+   "text": "Darts: aim with the flick, the wobble is seeded."
+  },
+  {
+   "do": "open",
+   "screen": "room"
+  },
+  {
+   "do": "caption",
+   "text": "Place the course on a table with AR, or use the 3D view. Tap the targets to throw."
+  },
+  {
+   "do": "open",
+   "screen": "scores"
+  },
+  {
+   "do": "caption",
+   "text": "The leaderboard is shared with friends."
+  },
+  {
+   "do": "open",
+   "screen": "devices"
+  },
+  {
+   "do": "caption",
+   "text": "The app says what each device cannot do."
+  }
+ ]
+}

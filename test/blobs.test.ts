@@ -40,7 +40,7 @@ describe("media files sealed for every device of a space", () => {
 
   it("a file this device lacks is left to the one that has it; a failed upload is retried; too big stays home", async () => {
     const s = memory(), big = `f-photos-${"1".repeat(16)}.mov`, gone = `f-photos-${"2".repeat(16)}.jpg`;
-    const huge = { bytes: { length: BLOB_MAX + 1 } as Uint8Array };
+    const huge = { bytes: { length: 2 ** 31 + 1 } as Uint8Array };
     expect(await putBlobs(s, key, [gone, big], async (x) => (x === big ? huge : null))).toEqual({ stuck: [], big: [big] });
     expect(s.writes).toEqual([]);
     s.writeBytes = async () => { throw new Error("offline"); };

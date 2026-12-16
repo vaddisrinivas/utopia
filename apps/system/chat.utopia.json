@@ -146,7 +146,7 @@
           {"id": "rows", "component": "Column", "children": {"componentId": "msg", "path": "/$sys/chat/rows"}},
           {"id": "msg", "component": "Column", "children": ["steps", "mine", "theirs", "brain", "meter", "actions"]},
           {"id": "steps", "component": "Column", "children": {"componentId": "step", "path": "steps"}},
-          {"id": "step", "component": "Column", "children": ["ask", "stepText", "stepUndo"]},
+          {"id": "step", "component": "Column", "children": ["ask", "stepScreen", "stepText", "stepUndo"]},
           {"id": "ask", "component": "Column", "children": {"componentId": "askCard", "path": "ask"}},
           {"id": "askCard", "component": "Card", "child": "askCol"},
           {"id": "askCol", "component": "Column", "children": ["askText", "askNote", "askButtons"]},
@@ -178,6 +178,8 @@
             "action": {"event": {"name": "allowAll", "context": {"m": {"@path": "m"}}}}
           },
           {"id": "allowAllText", "component": "Text", "text": {"@path": "label"}},
+          {"id": "stepScreen", "component": "Column", "children": {"componentId": "stepApp", "path": "screen"}},
+          {"id": "stepApp", "component": "AppPreview", "app": {"@path": "app"}},
           {"id": "stepText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "stepUndo", "component": "Column", "children": {"componentId": "undoBtn", "path": "undo"}},
           {

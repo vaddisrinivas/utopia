@@ -146,3 +146,40 @@ it("a backup merged in keeps its different values beside yours, and choosing the
   library.settle(c.id!, "other");
   expect(library.data("habits")?.note).toBe("from the backup");
 });
+
+/** Two devices change two fields of the same record. */
+function clash2() {
+  localStorage.clear();
+  library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/habits.utopia.json", "utf8"))));
+  library.grant("habits");
+  library.save("habits", { note: "Buy milk", extra: "a" });
+  library.nearTake({ crdt: crdt.load().getMergeableContent() });
+  const base = { data: { habits: { note: "Buy milk", extra: "a" } } }, other = crdt.seed(base);
+  library.save("habits", { note: "Buy milk and eggs", extra: "mine" });
+  crdt.identify("device-other", "iPad");
+  crdt.edit(other, base, { data: { habits: { note: "Buy bread", extra: "theirs" } } }, () => Date.now() + 5000);
+  library.nearTake(crdt.wire(other));
+}
+
+it("lists one row per record, naming the fields that differ", () => {
+  clash2();
+  const rows = open("conflicts").state().open as unknown as { sub: string }[];
+  expect(library.conflicts().filter((c) => !c.done)).toHaveLength(2);
+  expect(rows).toHaveLength(1);
+  expect(rows[0].sub).toMatch(/2 fields differ.*note/);
+});
+
+it("a record's screen shows the other fields; settling one moves to the next; all-at-once settles each, undoable", async () => {
+  clash2();
+  const [a, b] = library.conflicts().filter((c) => !c.done);
+  const s = open("conflict", { id: a.id! });
+  expect(JSON.stringify(s.state())).toContain("1 more fields");
+  await s.act("keepBoth");
+  expect(library.conflicts().find((c) => c.id === a.id)!.done).toMatchObject({ pick: "merge" });
+  expect(router.replace).toHaveBeenCalledWith({ pathname: "/conflict", params: { id: b.id } });
+  await open("conflict", { id: b.id! }).act("keepAllTheirs");
+  expect(library.conflicts().every((c) => c.done)).toBe(true);
+  for (const c of library.conflicts()) await open("conflicts").act("undo", { id: c.id! }); // every losing value is still held, so each can be taken back
+  expect(library.conflicts().every((c) => !c.done)).toBe(true);
+  expect(library.conflicts().every((c) => c.other !== undefined && c.keep !== undefined)).toBe(true);
+});

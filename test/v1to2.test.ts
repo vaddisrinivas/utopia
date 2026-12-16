@@ -19,7 +19,7 @@ const round = (u: J) => json(v2to1(json(v1to2(app(u))))).utopia;
 
 describe("every app", () => {
   it("app.file migration from major 1 (the compiler): is the same after v2 -> v1 -> v2 (nothing lost, nothing carried as raw)", () => {
-    expect(files.length).toBeGreaterThan(1000);
+    expect(files.length).toBeGreaterThan(900); // 131 near-duplicates retired to apps/retired (owner, RT)
     for (const [f, v2] of files) {
       expect(v2.spec, f).toBe("2");
       expect(JSON.stringify(v2), `${f} has an entry the standard could not say`).not.toContain("x-utopia-v1");
@@ -185,7 +185,7 @@ describe("the runtime reads both", () => {
     for (const [f, p] of files.slice(0, 40)) expect(sorted(parsePackage(p)), f).toEqual(sorted(v2to1(p)));
   });
   it("a newer spec is refused with a message that says to update; spec 1 is refused as an old format", () => {
-    expect(check({ ...v1to2(app({})), spec: "3" })).toEqual([expect.stringContaining("update Utopia")]);
+    expect(check({ ...v1to2(app({})), spec: "4" })).toEqual([expect.stringContaining("update Utopia")]);
     expect(majorOf(app({}))).toBe("1");
     expect(majorOf(v1to2(app({})))).toBe("2");
     expect(check(app({}), false, false)).toEqual(["This app is an old format (spec 1): get it again from Discover"]);

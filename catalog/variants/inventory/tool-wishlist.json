@@ -1,0 +1,90 @@
+{
+ "family": "inventory",
+ "id": "tool-wishlist",
+ "name": "Tool Wishlist",
+ "icon": "hammer",
+ "color": "#495057",
+ "category": "Home",
+ "desc": "Workshop tools you want and their price.",
+ "item": "tool",
+ "items": "tools",
+ "tip": "Prioritise by need.",
+ "fields": [
+  {
+   "key": "tool",
+   "label": "Tool",
+   "type": "text"
+  },
+  {
+   "key": "priority",
+   "label": "Priority",
+   "type": "choice",
+   "options": [
+    "Need",
+    "Want",
+    "Someday"
+   ]
+  },
+  {
+   "key": "price",
+   "label": "Price",
+   "type": "number",
+   "min": 0,
+   "max": 3000,
+   "unit": "$"
+  },
+  {
+   "key": "bought",
+   "label": "Bought",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "tool": "Block plane",
+   "priority": "Need",
+   "price": 120,
+   "bought": false,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "tool": "Router",
+   "priority": "Want",
+   "price": 200,
+   "bought": true,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "tool": "Bandsaw",
+   "priority": "Someday",
+   "price": 650,
+   "bought": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "scan",
+  "photo",
+  "nfc",
+  "place",
+  "attach",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "tool-wishlist"
+ ]
+}

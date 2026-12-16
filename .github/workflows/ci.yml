@@ -259,6 +259,10 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
         run: node scripts/core-guard.mts "$RANGE"
+      - name: Frozen after v2.7.0 (no-op until the tag)
+        env:
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        run: node scripts/freeze.mts "$RANGE"
       - name: Title and tests
         env:
           TITLE: ${{ github.event.pull_request.title }}

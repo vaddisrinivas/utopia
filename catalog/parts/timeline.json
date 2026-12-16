@@ -1,0 +1,95 @@
+{
+ "id": "timeline",
+ "summary": "Bars across days from a start date to an end date; drag a bar to move it, drag an edge to resize.",
+ "needs": [
+  "end"
+ ],
+ "provides": [
+  "component:TimeGrid",
+  "step:merge"
+ ],
+ "ui": {
+  "move": {}
+ },
+ "components": [
+  {
+   "id": "t_tl",
+   "component": "Column",
+   "children": [
+    "tl"
+   ]
+  },
+  {
+   "id": "tl",
+   "component": "TimeGrid",
+   "layout": "timeline",
+   "days": 35,
+   "data": {
+    "@path": "/{{items}}"
+   },
+   "date": {
+    "@call": "addDays",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     },
+     "days": -7
+    }
+   },
+   "dateKey": "{{date}}",
+   "endKey": "{{end}}",
+   "titleKey": "{{title}}",
+   "colorKey": "{{choice}}",
+   "action": {
+    "event": {
+     "name": "edit",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   },
+   "moved": {
+    "@path": "/ui/move"
+   },
+   "onMove": {
+    "event": {
+     "name": "tl_move"
+    }
+   },
+   "@accessibility": {
+    "label": "{{Items}} timeline"
+   }
+  }
+ ],
+ "actions": {
+  "tl_move": [
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/ui/move/id"
+    },
+    "with": {
+     "{{date}}": {
+      "@path": "/ui/move/date"
+     },
+     "{{end}}": {
+      "@path": "/ui/move/end"
+     }
+    }
+   },
+   {
+    "native": "haptic"
+   }
+  ]
+ },
+ "tabs": [
+  {
+   "title": "Timeline",
+   "child": "t_tl",
+   "order": 35
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "id": "arrange",
+ "summary": "Put the items in your own order: drag a row, or use the arrows.",
+ "provides": [
+  "step:reorder",
+  "component:List"
+ ],
+ "components": [
+  {
+   "id": "t_arr",
+   "component": "Column",
+   "children": [
+    "arr_hint",
+    "arr"
+   ]
+  },
+  {
+   "id": "arr_hint",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Drag a row, or hold it on a touch screen, to put it where you want."
+  },
+  {
+   "id": "arr",
+   "component": "List",
+   "children": {
+    "componentId": "arr_row",
+    "path": "/{{items}}"
+   },
+   "drag": true
+  },
+  {
+   "id": "arr_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "arr_t",
+    "arr_up",
+    "arr_dn"
+   ]
+  },
+  {
+   "id": "arr_t",
+   "component": "Text",
+   "text": "${{{title}}}",
+   "weight": 1
+  },
+  {
+   "id": "arr_up",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "arr_up_i",
+   "action": {
+    "event": {
+     "name": "move_up",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": "Move up"
+   }
+  },
+  {
+   "id": "arr_up_i",
+   "component": "Icon",
+   "name": "arrow-up"
+  },
+  {
+   "id": "arr_dn",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "arr_dn_i",
+   "action": {
+    "event": {
+     "name": "move_down",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": "Move down"
+   }
+  },
+  {
+   "id": "arr_dn_i",
+   "component": "Icon",
+   "name": "arrow-down"
+  }
+ ],
+ "actions": {
+  "move_up": [
+   {
+    "move": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "by": -1
+   }
+  ],
+  "move_down": [
+   {
+    "move": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "by": 1
+   }
+  ]
+ },
+ "tabs": [
+  {
+   "title": "Order",
+   "child": "t_arr",
+   "order": 70
+  }
+ ]
+}

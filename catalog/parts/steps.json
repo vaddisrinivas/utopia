@@ -1,0 +1,277 @@
+{
+ "id": "steps",
+ "summary": "Steps inside an item, each with its own tick.",
+ "needs": [
+  "bool"
+ ],
+ "provides": [
+  "step:append",
+  "step:each",
+  "component:CheckBox",
+  "component:Progress"
+ ],
+ "lists": {
+  "steps": {
+   "parent": "id",
+   "name": "text",
+   "done": "bool"
+  }
+ },
+ "data": {
+  "steps": []
+ },
+ "ui": {
+  "stepName": ""
+ },
+ "computed": {
+  "/view/steps": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/steps"
+    },
+    "where": {
+     "parent": {
+      "@path": "/ui/editing"
+     }
+    }
+   }
+  },
+  "/view/s/steps_done": {
+   "@call": "count",
+   "args": {
+    "list": {
+     "@path": "/view/steps"
+    },
+    "where": {
+     "done": true
+    }
+   }
+  }
+ },
+ "form": {
+  "edit": [
+   "f_steps_h",
+   "f_steps_p",
+   "f_steps",
+   "f_step_row"
+  ],
+  "components": [
+   {
+    "id": "f_steps_h",
+    "component": "Text",
+    "text": "### Steps"
+   },
+   {
+    "id": "f_steps_p",
+    "component": "Progress",
+    "value": {
+     "@path": "/view/s/steps_done"
+    },
+    "max": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/steps"
+      }
+     }
+    }
+   },
+   {
+    "id": "f_steps",
+    "component": "List",
+    "children": {
+     "componentId": "s_row",
+     "path": "/view/steps"
+    }
+   },
+   {
+    "id": "s_row",
+    "component": "Row",
+    "align": "center",
+    "children": [
+     "s_tick",
+     "s_name",
+     "s_del"
+    ]
+   },
+   {
+    "id": "s_tick",
+    "component": "Button",
+    "variant": "borderless",
+    "child": "s_tick_i",
+    "action": {
+     "event": {
+      "name": "step_toggle",
+      "context": {
+       "id": {
+        "@path": "id"
+       },
+       "v": {
+        "@path": "done"
+       }
+      }
+     }
+    },
+    "@accessibility": {
+     "label": "Tick the step"
+    }
+   },
+   {
+    "id": "s_name",
+    "component": "Text",
+    "text": "${name}",
+    "weight": 1
+   },
+   {
+    "id": "s_del",
+    "component": "Button",
+    "variant": "borderless",
+    "child": "s_del_i",
+    "action": {
+     "event": {
+      "name": "step_del",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    },
+    "@accessibility": {
+     "label": "Remove step"
+    }
+   },
+   {
+    "id": "s_del_i",
+    "component": "Icon",
+    "name": "close"
+   },
+   {
+    "id": "f_step_row",
+    "component": "Row",
+    "align": "center",
+    "children": [
+     "f_step_in",
+     "f_step_add"
+    ]
+   },
+   {
+    "id": "f_step_in",
+    "component": "TextField",
+    "label": "Add a step",
+    "value": {
+     "@path": "/ui/stepName"
+    },
+    "weight": 1
+   },
+   {
+    "id": "f_step_add",
+    "component": "Button",
+    "child": "f_step_add_t",
+    "action": {
+     "event": {
+      "name": "step_add"
+     }
+    }
+   },
+   {
+    "id": "f_step_add_t",
+    "component": "Text",
+    "text": "Add"
+   },
+   {
+    "id": "s_tick_i",
+    "component": "Icon",
+    "name": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "done"
+      },
+      "then": "checkbox-marked-outline",
+      "else": "checkbox-blank-outline"
+     }
+    }
+   }
+  ]
+ },
+ "actions": {
+  "step_add": [
+   {
+    "if": {
+     "@call": "or",
+     "args": {
+      "values": [
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/stepName"
+         }
+        }
+       },
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "toast": "Save the {{item}} first, then add steps"
+     }
+    ],
+    "else": [
+     {
+      "add": "/steps",
+      "item": {
+       "parent": {
+        "@path": "/ui/editing"
+       },
+       "name": {
+        "@path": "/ui/stepName"
+       },
+       "done": false
+      }
+     },
+     {
+      "set": "/ui/stepName",
+      "to": ""
+     }
+    ]
+   }
+  ],
+  "step_del": [
+   {
+    "remove": "/steps",
+    "id": {
+     "@path": "/$event/id"
+    }
+   }
+  ],
+  "step_toggle": [
+   {
+    "patch": "/steps",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "with": {
+     "done": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@path": "/$event/v"
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

@@ -4,6 +4,7 @@ import { library } from "../../../packages/device/device";
 import { hushed } from "../../../packages/device/modes";
 import app from "../../../apps/system/inbox.utopia.json";
 import { ops, provide, system } from "../capabilities";
+import { waitingRows } from "./agents";
 
 import { w, nm } from "../strings/localize";
 import { ago as agoText, locale } from "../strings";
@@ -26,7 +27,8 @@ let coming: { head: string; lines: { text: string }[] }[] = []; // the reminders
 provide("inbox", "What apps and workflows left in the inbox, the conflicts waiting, and the reminders still to come (opening it marks them seen)", () => {
     const notes = library.inbox().map((n) => { const a = library.get(n.app); return { icon: a?.utopia.icon ?? "", color: a?.utopia.color ?? "", title: n.title, body: n.body ? [{ text: n.body }] : [], why: wise(n.src, a ? nm(a) : n.app) ? [{ text: wise(n.src, a ? nm(a) : n.app) }] : [], ago: ago(n.at), open: a ? [{ app: n.app, label: w("Open {name}: {title}", { name: a.name, title: n.title }) }] : [] }; });
     const n = library.conflicts().filter((c) => !c.done).length;
-    return { conflicts: n ? [{ text: n === 1 ? w("Two devices changed the same thing. Both versions are kept until you choose.") : w("{n} things were changed on two devices. Both versions are kept until you choose.", { n }), label: w("Review conflicts") }] : [], notes, empty: notes.length ? [] : [{}], any: notes.length ? [{}] : [], coming };
+    const waiting = waitingRows();
+    return { waiting, waitHead: waiting.length ? [{}] : [], conflicts: n ? [{ text: n === 1 ? w("Two devices changed the same thing. Both versions are kept until you choose.") : w("{n} things were changed on two devices. Both versions are kept until you choose.", { n }), label: w("Review conflicts") }] : [], notes, empty: notes.length || waiting.length ? [] : [{}], any: notes.length ? [{}] : [], coming };
 }, { warm: async () => {
     globalThis.localStorage?.setItem("utopia:inboxSeen", String(Date.now()));
     coming = await Promise.all(reminders().sort((x, y) => x.at - y.at).slice(0, 8).map(async (r) => {

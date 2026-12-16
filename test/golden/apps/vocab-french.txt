@@ -29,12 +29,12 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s2","v":false}
+          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s2","v":false}
             Text#r_check_t text="  "
           Column#r_info weight=1
             Text#r_title text="**L'addition, s'il vous plaît**"
             Text#r_meta text="The bill, please · Food" variant="caption"
-        … 2 more rows #72dec3520d
+        … 2 more rows #bd24dbe5d5
       action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Topic" data=[{"label":"Travel","value":1},{"label":"Food","value":…#b925e0f5f8
@@ -88,7 +88,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /view/s/done = 2
   headless ok "Done" #67e19d7b69
 
-## expressions ×17
+## expressions ×18
 {"@call":"concat","args":{"values":["🥖 Fre…#1da1f9aaac → "🥖 French Phrases\n• L'addition, s'il vous pla…#7024b45213
 {"@call":"count","args":{"list":{"@path":"…#33ac3251fc → 1
 {"@call":"find","args":{"id":{"@path":"/$e…#3cdd4afbeb → null
@@ -100,6 +100,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
 {"@call":"groupCount","args":{"field":"top…#904b9ecf46 → [{"label":"Travel","value":1},{"label":"Food",…#b925e0f5f8
 {"@call":"if","args":{"condition":{"@call"…#153ff71a24 → ""
 {"@call":"if","args":{"condition":{"@path"…#104b18dad9 → "  "
+{"@call":"if","args":{"condition":{"@path"…#8ed708caf2 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path…#4b359fb598 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/phrases"}}} → 3

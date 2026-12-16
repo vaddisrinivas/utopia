@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Story Ideas tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Story Ideas: Capture story premises before they vanish."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an idea: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/ideas",
+   "value": [
+    {
+     "id": "s1",
+     "premise": "A lighthouse that moves",
+     "genre": "Fantasy",
+     "notes": "Keeper discovers it drifts at night",
+     "started": false
+    },
+    {
+     "id": "s2",
+     "premise": "Missing clockmaker",
+     "genre": "Mystery",
+     "notes": "Every clock stopped at 3:07",
+     "started": true
+    },
+    {
+     "id": "s3",
+     "premise": "Moon colony strike",
+     "genre": "Sci-fi",
+     "notes": "Miners vs AI foreman",
+     "started": false
+    },
+    {
+     "id": "demo-new",
+     "premise": "A lighthouse that moves",
+     "genre": "Fantasy",
+     "notes": "Keeper discovers it drifts at night",
+     "started": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Idea"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "One line is enough to start."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

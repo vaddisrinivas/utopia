@@ -1,0 +1,80 @@
+{
+ "family": "notes",
+ "id": "dream-journal",
+ "name": "Dream Journal",
+ "icon": "weather-night",
+ "color": "#303f9f",
+ "category": "Health",
+ "desc": "Capture dreams before they fade.",
+ "item": "dream",
+ "items": "dreams",
+ "tip": "Write it down the moment you wake.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Dream",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "tone",
+   "label": "Tone",
+   "type": "choice",
+   "options": [
+    "Pleasant",
+    "Strange",
+    "Stressful",
+    "Scary"
+   ]
+  },
+  {
+   "key": "story",
+   "label": "Story",
+   "type": "longtext"
+  },
+  {
+   "key": "folder",
+   "label": "Folder",
+   "type": "text"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Flying over the city",
+   "date": "2026-11-03",
+   "tone": "Pleasant",
+   "story": "Gliding above rooftops",
+   "folder": "Personal"
+  },
+  {
+   "title": "Lost exam",
+   "date": "2026-11-06",
+   "tone": "Stressful",
+   "story": "Could not find the room",
+   "folder": "Work"
+  },
+  {
+   "title": "Talking dog",
+   "date": "2026-11-09",
+   "tone": "Strange",
+   "story": "Gave me directions",
+   "folder": "Ideas"
+  }
+ ],
+ "with": [
+  "voice",
+  "photo",
+  "files",
+  "sketch",
+  "attach",
+  "place"
+ ],
+ "replaces": [
+  "dream-journal"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": "keys",
+ "summary": "Keys for the app's own actions, listed on ? and in the menu.",
+ "provides": [
+  "doc:src/utopia/hotkeys.ts"
+ ],
+ "keys": {
+  "n": {
+   "action": "new",
+   "label": "New {{item}}"
+  },
+  "s": {
+   "action": "share",
+   "label": "Share the list"
+  }
+ }
+}

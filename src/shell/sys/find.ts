@@ -3,9 +3,10 @@ import { publishOSIndex } from "../../../packages/native/osSearch";
 import { catalog } from "../../../packages/device/bundled";
 import { hiddenRoute } from "../../../packages/device/bundle";
 import { library } from "../../../packages/device/device";
-import { find as findData, installed } from "../../../packages/device/home";
+import { find as findData, installed, lists } from "../../../packages/device/home";
+import { ShardedSearch } from "../../../packages/search";
 import { shownApps } from "../../../packages/device/modes";
-import { boxHits, type Hit } from "../../../packages/runtime/onebox";
+import { boxHits, type DataHit, type Hit } from "../../../packages/runtime/onebox";
 import type { UtopiaPackage } from "../../../packages/runtime/package";
 import { buildIndex, osItems } from "../../../packages/runtime/search";
 import app from "../../../apps/system/find.utopia.json";
@@ -22,10 +23,27 @@ const CODE: Record<string, [string, string, string]> = {
   share: ["group-add", "Join this shared app", "You start as a viewer until the owner adds you."], sync: ["sync", "Pair this device for sync", "Your apps and data will sync with that device."],
   live: ["sports-esports", "Join this live game", "This device becomes a controller once the host lets you in."], app: ["download", "Open this app", "You see what it is before anything is installed."],
 };
+// ADR 0066: the sharded on-device index finds what a plain scan can't (misspellings, near meanings); built from the apps' lists once per visit, asked as you type.
+const index = new ShardedSearch(), rows = new Map<string, DataHit>();
+let extra: DataHit[] = [];
+const reindex = async () => {
+  for (const app of shownApps(installed())) {
+    if (!library.granted(app.utopia.id)) continue;
+    for (const [key, items] of lists(app)) for (const [n, item] of items.entries()) {
+      if (!item || typeof item !== "object") continue;
+      const id = String(item.id ?? n), fields = Object.entries(item).filter(([k, v]) => typeof v === "string" && k !== "id" && !k.startsWith("$")).map(([k]) => k), text = fields.map((k) => String(item[k])).find(Boolean);
+      if (!text) continue;
+      rows.set(`${app.utopia.id}/${key}\0${id}`, { app, key, text, id });
+      await index.index(`${app.utopia.id}/${key}`, { ...item, id }, fields);
+    }
+  }
+};
+const similar = async (line: string) => (line ? (await index.query(line, { limit: 8, semantic: true })).flatMap((h) => rows.get(`${h.collection}\0${h.id}`) ?? []) : []);
 const go = (id: string) => router.push({ pathname: "/app/[id]", params: { id } });
+const dedupe = (h: DataHit[]) => h.filter((x, i) => h.findIndex((y) => y.app === x.app && y.key === x.key && y.id === x.id) === i);
 const hits = (): Hit[] => {
   const mine = shownApps(installed()).map((a) => localize(a)), line = q.trim(), use = library.usage();
-  if (line) return boxHits(line, { apps: mine, store: store.filter((p) => !library.get(p.utopia.id)), data: findData(line, mine).hits, ask: !hiddenRoute("/chat"), create: !hiddenRoute("/create") });
+  if (line) return boxHits(line, { apps: mine, store: store.filter((p) => !library.get(p.utopia.id)), data: dedupe([...findData(line, mine).hits, ...extra]), ask: !hiddenRoute("/chat"), create: !hiddenRoute("/create") });
   return [...mine.filter((a) => use[a.utopia.id]).sort((a, b) => use[b.utopia.id].at - use[a.utopia.id].at).slice(0, 5).map((app) => ({ kind: "app", app }) as Hit), ...SUGGEST.filter(([, , to]) => !hiddenRoute(to)).map(([icon, key, to]) => ({ kind: "go", to, icon, label: tr(key) }) as Hit)];
 };
 const group = (h: Hit) => (h.kind === "app" ? (q.trim() ? tr("launch.apps") : tr("launch.recent")) : h.kind === "get" ? tr("launch.getGroup") : h.kind === "data" ? tr("launch.inApps") : h.kind === "go" ? tr("launch.suggest") : "");
@@ -57,11 +75,11 @@ provide("find", "The one box: what the typed line finds (apps, apps to get, item
   const all = hits();
   return { q, rows: all.map((h, i) => ({ i, ...row(h), head: group(h) && group(h) !== (all[i - 1] && group(all[i - 1])) ? [{ text: group(h) }] : [] })), failed: failed ? [{ text: failed }] : [] };
 }, {
-  reset: (p) => { q = p?.q ?? ""; failed = ""; },
-  warm: () => Promise.all([catalog().then((x) => void (store = x)), publishOSIndex(osItems(buildIndex(installed()))).catch(() => undefined)]).then(() => undefined), // the OS search gets the index once per visit
+  reset: (p) => { q = p?.q ?? ""; failed = ""; extra = []; },
+  warm: () => Promise.all([catalog().then((x) => void (store = x)), publishOSIndex(osItems(buildIndex(installed()))).catch(() => undefined), reindex().catch(() => undefined)]).then(() => undefined), // the OS search gets the index once per visit
 });
 ops("find", {
-  type: ["Set the line typed in the box", "q:string", (a) => void (q = String(a.q ?? ""), failed = "")],
+  type: ["Set the line typed in the box", "q:string", async (a) => { q = String(a.q ?? ""); failed = ""; extra = await similar(q.trim()).catch(() => []); }],
   pick: ["Take the row at index i (open, get, join, ask, create)", "i:number", (a) => pick(hits()[Number(a.i)])],
   first: ["Take the first row (Enter)", "", () => pick(hits()[0])],
 });

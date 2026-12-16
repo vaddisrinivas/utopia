@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Field Notes tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Field Notes: Observations from field research."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a note: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/notes",
+   "value": [
+    {
+     "id": "s1",
+     "title": "Moss on north face",
+     "site": "Oak Ridge",
+     "date": "2026-11-11",
+     "detail": "Dense, damp"
+    },
+    {
+     "id": "s2",
+     "title": "Stream pH check",
+     "site": "Mill Creek",
+     "date": "2026-11-18",
+     "detail": "Neutral"
+    },
+    {
+     "id": "s3",
+     "title": "Fox tracks",
+     "site": "Hill Trail",
+     "date": "2026-11-25",
+     "detail": "Fresh snow"
+    },
+    {
+     "id": "demo-new",
+     "title": "Moss on north face",
+     "site": "Oak Ridge",
+     "date": "2026-11-11",
+     "detail": "Dense, damp"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Note"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add location and conditions."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

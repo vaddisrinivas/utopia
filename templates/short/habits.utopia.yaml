@@ -1,0 +1,28 @@
+# Habits, short form (ADR 0077): lists, fields, views and a few actions. Everything else is filled in.
+name: Habits
+icon: check-circle
+color: "#43a047"
+tip: Tap + Habit, then Mark done each day.
+lists:
+  habits:
+    fields:
+      name: text
+      area: [Health, Mind, Work, Home]
+      streak: number
+      last_done: date
+      done_today: check
+      notes: longtext
+    views: [list, board, chart, calendar]
+    seed:
+      - { name: Walk 30 minutes, area: Health, streak: 4, last_done: "2026-12-14", done_today: false }
+      - { name: Read 10 pages, area: Mind, streak: 9, last_done: "2026-12-14", done_today: true }
+      - { name: Water the plants, area: Home, streak: 2, last_done: "2026-12-13", done_today: false }
+actions:
+  mark_done:
+    label: Mark done today
+    list: habits
+    set: { done_today: true }
+  reset_day:
+    label: Not done
+    list: habits
+    set: { done_today: false }

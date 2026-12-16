@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandErrors } from "../src/brandErrors";
-import { categoryOf, lint, shapeOf, type UtopiaPackage } from "../packages/runtime/package";
+import { categoryOf, initialData, lint, shapeOf, type UtopiaPackage } from "../packages/runtime/package";
 import { checkV1 as check } from "./support/v1";
 import { TYPE_IDS, typeShape } from "../packages/blocks/types";
 import { contributesProblems } from "../packages/runtime/contributes";
@@ -77,6 +77,7 @@ describe("what installed, allowed apps add", () => {
     library.install(withActions(all));
     expect(widget(installed()[0])).toBeNull(); // not allowed yet: no richer widget
     library.grant("garden");
+    library.save("garden", initialData(library.get("garden")!)); // opened once: a fresh app starts empty (ADR 0077)
     const w = widget(installed()[0])!;
     expect(w.stats.map((s) => s.value)).toEqual(["4", "Water the ferns", "Fern", "Aloe", "Mint", "Basil"]);
     expect(w.stats[0].pct).toBeCloseTo(0.4);
@@ -93,6 +94,7 @@ describe("what installed, allowed apps add", () => {
     expect(p({ home: { lines: [pic] } })).toMatch(/widget only/);
     library.install(withActions({ widget: [pic] }));
     library.grant("garden");
+    library.save("garden", initialData(library.get("garden")!));
     const s = widget(installed()[0])!.stats[0];
     expect(s).toMatchObject({ label: "Plants", value: "", pic: { chart: { mark: "bar" }, width: 300, data: [{ name: "Fern" }, { name: "Aloe" }, { name: "Mint" }, { name: "Basil" }].map((x, i) => ({ id: String(i + 1), ...x })) } });
   });

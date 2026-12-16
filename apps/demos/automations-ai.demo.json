@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "automations-ai tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Automations Assistant: one box."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Draft the rule"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Say what should happen; the AI drafts it and it waits off."
+  }
+ ]
+}

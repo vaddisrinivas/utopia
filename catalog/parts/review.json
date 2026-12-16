@@ -1,0 +1,249 @@
+{
+ "id": "review",
+ "summary": "Spaced review with the FSRS schedule: again, hard, good, easy.",
+ "needs": [],
+ "provides": [
+  "function:fsrs",
+  "function:fsrsNext",
+  "component:Card"
+ ],
+ "extend": {
+  "shape": {
+   "due": "date",
+   "state": "text",
+   "reps": "number",
+   "stability": "number",
+   "difficulty": "number",
+   "lapses": "number"
+  },
+  "draft": {
+   "due": "",
+   "state": "",
+   "reps": 0,
+   "stability": 0,
+   "difficulty": 0,
+   "lapses": 0
+  }
+ },
+ "computed": {
+  "/view/due": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "below": {
+     "due": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": 1
+      }
+     }
+    }
+   }
+  },
+  "/view/next": {
+   "@call": "fsrsNext",
+   "args": {
+    "card": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@path": "/view/due"
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_rev",
+   "component": "Column",
+   "children": [
+    "rev_n",
+    "rev_card",
+    "rev_row"
+   ]
+  },
+  {
+   "id": "rev_n",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${length(value: ${/view/due})} due now"
+    }
+   }
+  },
+  {
+   "id": "rev_card",
+   "component": "Card",
+   "child": "rev_q"
+  },
+  {
+   "id": "rev_q",
+   "component": "Text",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/due"
+       }
+      }
+     },
+     "then": "All caught up",
+     "else": {
+      "@call": "formatString",
+      "args": {
+       "value": "**${/view/due.0.{{title}}}**"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "rev_row",
+   "component": "Row",
+   "children": [
+    "rv_again",
+    "rv_hard",
+    "rv_good",
+    "rv_easy"
+   ]
+  },
+  {
+   "id": "rv_again",
+   "component": "Button",
+   "child": "rv_again_t",
+   "action": {
+    "event": {
+     "name": "rate",
+     "context": {
+      "r": "again"
+     }
+    }
+   }
+  },
+  {
+   "id": "rv_again_t",
+   "component": "Text",
+   "text": "Again"
+  },
+  {
+   "id": "rv_hard",
+   "component": "Button",
+   "child": "rv_hard_t",
+   "action": {
+    "event": {
+     "name": "rate",
+     "context": {
+      "r": "hard"
+     }
+    }
+   }
+  },
+  {
+   "id": "rv_hard_t",
+   "component": "Text",
+   "text": "Hard"
+  },
+  {
+   "id": "rv_good",
+   "component": "Button",
+   "child": "rv_good_t",
+   "action": {
+    "event": {
+     "name": "rate",
+     "context": {
+      "r": "good"
+     }
+    }
+   }
+  },
+  {
+   "id": "rv_good_t",
+   "component": "Text",
+   "text": "Good"
+  },
+  {
+   "id": "rv_easy",
+   "component": "Button",
+   "child": "rv_easy_t",
+   "action": {
+    "event": {
+     "name": "rate",
+     "context": {
+      "r": "easy"
+     }
+    }
+   }
+  },
+  {
+   "id": "rv_easy_t",
+   "component": "Text",
+   "text": "Easy"
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Review",
+   "child": "t_rev",
+   "order": 5
+  }
+ ],
+ "actions": {
+  "rate": [
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/due"
+        }
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/view/due/0/id"
+      },
+      "with": {
+       "@call": "fsrs",
+       "args": {
+        "card": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/view/due"
+          }
+         }
+        },
+        "rating": {
+         "@path": "/$event/r"
+        }
+       }
+      }
+     },
+     {
+      "native": "haptic"
+     }
+    ]
+   }
+  ]
+ }
+}

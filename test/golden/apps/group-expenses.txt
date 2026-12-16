@@ -234,7 +234,7 @@ edit button={"id":"x6"} →add
   /draft/group/0 = "Flat"
   /draft/payer/0 = "Alex"
   /draft/people = ["Me","Alex","Bri"]
-  /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#251d62c711
+  /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#da15feef2a
   /draft/what = "Pizza night"
   /ui/editing = "x6"
   /ui/x/amount = 45
@@ -259,9 +259,9 @@ members button={} →members
   headless ok "Done" #67e19d7b69
 new button={} →add
   /draft/date = "2026-03-14"
-  /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#410499882c
+  /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#3aefe9492a
   /view/draftSharesTotal = 4
-  headless ok "Done" #2f6e5566be
+  headless ok "Done" #5b51d15fd8
 nudge button={"name":"Me","net":-214.32999999999998} toast=["That's you."]
   /ui/amt = 214.33
   /ui/err = "That's you."
@@ -271,7 +271,7 @@ pay_new button={} →pay
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 record args={} toast=["Nothing to record."]
-  headless ok "Recorded: Sample paid Sample 3." #1bc88c84eb
+  headless ok "Recorded: Sample paid Sample 3." #c09217e984
 remove button={}
   headless ok "Done" #67e19d7b69
 save button={} toast=["Add what it was for."]
@@ -281,25 +281,25 @@ save_payment button={} toast=["Choose who got the money."]
   /ui/err = "Choose who got the money."
   headless ok "Choose who got the money." #8c638440c5
 settle_up button={} →settle
-  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"9bbcf47d3a95cb…#ecb8190f8f
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#8b369360d7
   /ui/cur = 40.34
   /ui/d/at = "2026-03-14T15:09:26.000Z"
-  /ui/d/id = "2c677fbb5e5ccab5"
+  /ui/d/id = "0000000000000013"
   /ui/d/name = "Chris"
   /ui/d/net = -40.34
   /ui/pay = 40.34
-  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#d78967bc11
-  headless ok "Done" #5c0b01c8e5
+  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#8568b85f39
+  headless ok "Done" #bc3ca0df17
 share button={} native=[["share","💸 Group Expenses: settle up\n• Me pays Alex 181.17\n• Me pays Bri 33.16\n• Chris pays Bri 40.34"]]
-  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"8664e8db87e847…#c751572c3b
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#048c173c8d
   /ui/cur = 40.34
   /ui/d/at = "2026-03-14T15:09:26.000Z"
-  /ui/d/id = "cbb80e72fa151561"
+  /ui/d/id = "0000000000000021"
   /ui/d/name = "Chris"
   /ui/d/net = -40.34
   /ui/lines = ["• Me pays Alex 181.17","• Me pays Bri 33.16","• Chris pays Bri 40.34"]
   /ui/pay = 40.34
-  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#9c97cb598a
+  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#b491796bd1
 
 ## expressions ×113
 {"@call":"concat","args":{"values":["**",{…#f723e85354 → "**$NaN**"

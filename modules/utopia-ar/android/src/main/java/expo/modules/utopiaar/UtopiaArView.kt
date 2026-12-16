@@ -7,7 +7,10 @@ import androidx.activity.ComponentActivity
 import com.google.ar.core.AugmentedImage
 import com.google.ar.core.AugmentedImageDatabase
 import com.google.ar.core.Config
+import com.google.ar.core.Frame
 import com.google.ar.core.Plane
+import com.google.ar.core.Pose
+import com.google.ar.core.Session
 import com.google.ar.core.TrackingState
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.viewevent.EventDispatcher
@@ -18,9 +21,11 @@ import io.github.sceneview.ar.arcore.getUpdatedAugmentedImages
 import io.github.sceneview.ar.arcore.getUpdatedPlanes
 import io.github.sceneview.ar.node.AnchorNode
 import io.github.sceneview.ar.node.AugmentedImageNode
+import io.github.sceneview.math.Position
 import io.github.sceneview.node.ModelNode
 import io.github.sceneview.node.Node
 import java.io.File
+import java.lang.ref.WeakReference
 
 /**
  * ARCore through SceneView: finds surfaces (`planes`), puts each "plane" file where the person taps (real size, move/turn/scale with `gestures`), puts each "image:<id>" file on its
@@ -33,6 +38,18 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
   var images: List<ArImage> = emptyList()
   var planes = "horizontal"
   var gestures = true
+  /** `JSON.stringify(arScene(doc))`: sounds, physics bodies, persist (ArScene.kt). */
+  var scene = ""
+  private var spec = ArScene.EMPTY
+  private var audio: ArSpatialAudio? = null
+  private var physics: ArPhysics? = null
+  private val bodyNodes = HashMap<String, Node>()
+  private val store = ArWorldStore(File(context.filesDir, "utopia-ar"))
+  private val seenImages = HashMap<String, AugmentedImage>()
+  private var restore: ArWorldFrame? = null
+  private var worldPlaced = false
+  private var worldMatrix = ArAudioMix.IDENTITY
+  private var lastNs = 0L
   private var sceneView: ARSceneView? = null
   private var started = ""
   private var placed: AnchorNode? = null
@@ -42,17 +59,23 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
 
   /** Starts (or restarts, when the files changed) the session. */
   fun restart() {
-    val id = files.joinToString("|") { it.path } + images.joinToString(",") { it.id } + planes
+    val id = files.joinToString("|") { it.path } + images.joinToString(",") { it.id } + planes + scene
     if (files.isEmpty() || id == started) return
     started = id
     stop()
+    spec = ArScene.parse(scene) ?: ArScene.EMPTY
+    restore = spec.persist?.let { store.load(it.key, it.scope) } // the room as it was left: pins reappear in place once the reference picture is seen again
+    physics = spec.bodies.takeIf { b -> b.any { it.body == "dynamic" } }?.let { ArPhysics(it) }
+    audio = if (spec.audio.isEmpty()) null else ArSpatialAudio(context).also { if (it.load(spec.audio) > 0) it.start() }
+    active = WeakReference(this)
     val activity = appContext.currentActivity as? ComponentActivity ?: return status("error", "AR needs an open screen")
     val view = ARSceneView(
       context, sharedActivity = activity, sharedLifecycle = activity.lifecycle,
       sessionConfiguration = { session, config -> configure(session, config) },
       onSessionFailed = { status("error", it.message ?: "AR couldn't start") },
-      onSessionUpdated = { _, frame ->
+      onSessionUpdated = { session, frame ->
         seen(frame.getUpdatedAugmentedImages())
+        tick(session, frame)
         if (!sawPlane && placed == null && frame.getUpdatedPlanes().any { it.trackingState == TrackingState.TRACKING }) { sawPlane = true; status("ready") }
       },
     )
@@ -83,10 +106,17 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
   private fun path(p: String) = if (p.startsWith("file://")) android.net.Uri.parse(p).path ?: p else p
 
   /** A copy of the file for this anchor, with the node that stands for the whole of it. */
+  private fun findNode(root: Node, name: String): Node? {
+    if (root.name == name) return root
+    for (c in root.childNodes) findNode(c, name)?.let { return it }
+    return null
+  }
+
   private fun model(view: ARSceneView, anchor: String): ModelNode? {
     val file = files.firstOrNull { it.anchor == anchor } ?: return null
     val instance = runCatching { view.modelLoader.createModelInstance(File(path(file.path))) }.getOrNull() ?: return null.also { status("error", "Couldn't open this scene in AR") }
     return ModelNode(modelInstance = instance, autoAnimate = true).apply { isEditable = gestures && anchor == "plane"; isPositionEditable = isEditable; name = file.path }
+      .also { m -> for (b in spec.bodies) file.ids.indexOf(b.id).takeIf { it >= 0 }?.let { i -> findNode(m, "n$i")?.let { n -> bodyNodes[b.id] = n } } } // physics moves these
   }
 
   /** The id of the node a tap landed on: the nearest ancestor named n<i>, looked up in the file's ids. */
@@ -117,9 +147,57 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
     status("placed")
   }
 
+  /** Each frame: the world content is placed once (at the origin, or where the saved reference picture puts it), physics steps, sound follows the camera. */
+  private fun tick(session: Session, frame: Frame) {
+    val view = sceneView ?: return
+    if (!worldPlaced && files.any { it.anchor == "world" } && (restore?.reference == null)) placeWorld(view, session, Pose.IDENTITY)
+    physics?.let { p ->
+      val dt = if (lastNs == 0L) 0f else (frame.timestamp - lastNs) / 1e9f
+      p.step(dt)
+      for (f in p.falling) bodyNodes[f.body.id]?.position = Position(f.pos[0], f.pos[1], f.pos[2])
+    }
+    lastNs = frame.timestamp
+    audio?.let { a ->
+      val cam = frame.camera.pose
+      val at = HashMap<String, FloatArray>()
+      at["world"] = worldMatrix
+      placed?.anchor?.pose?.let { at["plane"] = matrix(it) }
+      for ((name, im) in seenImages) if (im.trackingState == TrackingState.TRACKING) at["image:$name"] = matrix(im.centerPose)
+      a.update(floatArrayOf(cam.tx(), cam.ty(), cam.tz()), cam.xAxis, at)
+    }
+  }
+
+  private fun matrix(p: Pose) = FloatArray(16).also { p.toMatrix(it, 0) }
+
+  /** The "world" file at `pose` (the session's origin, or the restored one). */
+  private fun placeWorld(view: ARSceneView, session: Session, pose: Pose) {
+    val content = model(view, "world") ?: return
+    worldPlaced = true
+    worldMatrix = matrix(pose)
+    view.addChildNode(AnchorNode(view.engine, session.createAnchor(pose)).also { it.addChildNode(content) })
+    status("placed")
+  }
+
+  /** Saves the room's frame under the scene's persist key: where the origin is relative to a picture being tracked now (none: the origin as it is). false: no key. */
+  fun saveWorld(): Boolean {
+    val p = spec.persist ?: return false
+    val ref = seenImages.values.firstOrNull { it.trackingState == TrackingState.TRACKING }
+    val o = ref?.centerPose?.inverse()
+    store.save(ArWorldFrame(ref?.name, if (o == null) ArWorldFrame.ORIGIN else floatArrayOf(o.tx(), o.ty(), o.tz(), o.qx(), o.qy(), o.qz(), o.qw())), p.key, p.scope)
+    return true
+  }
+
   private fun seen(found: Collection<AugmentedImage>) {
     val view = sceneView ?: return
     for (im in found) {
+      if (im.trackingState == TrackingState.TRACKING) {
+        seenImages[im.name] = im
+        val r = restore
+        if (!worldPlaced && r != null && r.reference == im.name && files.any { it.anchor == "world" }) {
+          val o = r.offset
+          view.session?.let { placeWorld(view, it, im.centerPose.compose(Pose(floatArrayOf(o[0], o[1], o[2]), floatArrayOf(o[3], o[4], o[5], o[6])))) }
+        }
+      }
       if (im.trackingState != TrackingState.TRACKING || !tracked.add(im.name)) continue
       val content = model(view, "image:${im.name}") ?: continue
       view.addChildNode(AugmentedImageNode(view.engine, im).also { it.addChildNode(content) })
@@ -129,6 +207,12 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
 
   fun stop() {
     sceneView?.let { removeView(it); it.destroy() }
+    audio?.stop(); audio = null; physics = null; bodyNodes.clear(); seenImages.clear(); worldPlaced = false; worldMatrix = ArAudioMix.IDENTITY; lastNs = 0L
     sceneView = null; placed = null; tracked.clear(); sawPlane = false
+  }
+
+  companion object {
+    /** The view the module's saveWorld() acts on. */
+    var active: WeakReference<UtopiaArView>? = null
   }
 }

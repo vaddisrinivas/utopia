@@ -1,6 +1,6 @@
 // Size and start-up budgets (CI, after the web build): node scripts/budget.mjs [dist=dist] [toolpack=public/toolpack]  ·  --update rewrites scripts/budget.json
 // Fails when a measure grows more than `growth` % over its committed baseline (sizes) or `slowdown` times (the timing, which varies with the machine).
-// Measures: the web app's JavaScript, gzipped (total, and its biggest file = the start-up bundle); the biggest tool family, gzipped; and the time to
+// Measures: the scripts loaded at start-up, gzipped; the web app's JavaScript, gzipped (total, and its biggest file = the start-up bundle); the biggest tool family, gzipped; and the time to
 // hash and compile that family, which is what a first tool run waits for (packages/ai/toolload.ts).
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,7 +18,8 @@ if (!web.length || !fam.length) throw new Error(`budget: no web build in ${dist}
 const biggest = (l) => l.reduce((a, b) => (b[1] > a[1] ? b : a));
 const src = readFileSync(biggest(fam)[0], "utf8");
 const t0 = performance.now(); createHash("sha256").update(src).digest("hex"); new Script(src); const ms = Math.round(performance.now() - t0);
-const now = { webGzipKB: Math.round(web.reduce((s, x) => s + x[1], 0) / 1024), webEntryGzipKB: Math.round(biggest(web)[1] / 1024), toolFamilyGzipKB: Math.round(biggest(fam)[1] / 1024), toolFamilyLoadMs: ms };
+const startup = [...readFileSync(join(dist, "index.html"), "utf8").matchAll(/<script src="([^"]+\.js)"[^>]*defer>/g)].reduce((n, m) => n + gz(join(dist, m[1])), 0); // the scripts the page loads before it can draw (the shared chunk is loaded on first use: scripts/async-require.js)
+const now = { startupGzipKB: Math.round(startup / 1024), webGzipKB: Math.round(web.reduce((s, x) => s + x[1], 0) / 1024), webEntryGzipKB: Math.round(biggest(web)[1] / 1024), toolFamilyGzipKB: Math.round(biggest(fam)[1] / 1024), toolFamilyLoadMs: ms };
 if (update) { writeFileSync(baseFile, JSON.stringify({ growth: 10, slowdown: 5, ...now }, null, 2) + "\n"); console.log("budget: baseline written", now); process.exit(0); }
 const base = JSON.parse(readFileSync(baseFile, "utf8")); let bad = 0;
 for (const [k, v] of Object.entries(now)) {

@@ -1,0 +1,63 @@
+{
+  "spec": "2",
+  "name": "Notion workspace",
+  "description": "A Workspace app on the Notion catalog: a table view of notes, with a typed field, for a watch and a TV too.",
+  "utopia": {
+    "id": "notion-workspace",
+    "icon": "view-list",
+    "color": "#5c6bc0",
+    "category": "Workspace",
+    "targets": {
+      "devices": [
+        "phone",
+        "watch",
+        "tv"
+      ]
+    },
+    "data": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "x-notion-type": "title"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://apps.thetechcruise.com/contracts/a2ui/notion/v1/catalog.json",
+        "dataModel": {
+          "notes": [
+            {
+              "id": "a",
+              "name": "First"
+            }
+          ]
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "TableView",
+            "database": {
+              "path": "/notes"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

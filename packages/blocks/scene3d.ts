@@ -15,7 +15,7 @@ export type Material3D = { preset?: string; color?: string; metal?: number; roug
 /**
  * `size` (metres; one number is a cube, [width, height] gets a depth of 2 cm): box [width, height, depth]; sphere and cylinder [diameter, height]; plane [width, height];
  * text [_, height, depth]; extrude [width of 100 path units, _, depth]; model: its largest side (no size: as the file is). `path` is SVG path text (M L H V C Q Z). A `group`'s `children` are nodes in its own space. `anchor` (AR only): "plane" (default;
- * placed where the person taps a detected plane) or "image:<id>" (on a picture listed in `images`). `usdz` (model only): the same model as a USDZ file, which iPhone's system AR viewer needs (it cannot open a glb).
+ * placed where the person taps a detected plane) "world" (the session's origin, which a saved map restores: pins) or "image:<id>" (on a picture listed in `images`). `usdz` (model only): the same model as a USDZ file, which iPhone's system AR viewer needs (it cannot open a glb).
  */
 export type Node3D = {
   id: string; kind: (typeof NODE_KINDS)[number]; size?: Vec3; text?: string; path?: string; src?: string; usdz?: string;
@@ -98,9 +98,9 @@ export function arProblems(d: Record<string, unknown>, meta: { permissions?: str
       if (n.kind === "model") chk(`node ${n.id}`, n.src, true);
       if (n.kind === "text" && typeof n.text !== "string" && !obj(n.text)) out.push(`${to}: a text node needs "text"`);
       for (const f of ["position", "rotation"]) if (n[f] !== undefined && !vec(n[f]) && !obj(n[f])) out.push(`${to}: ${f} must be [x, y, z] in metres`);
-      if (n.anchor !== undefined && n.anchor !== "plane") {
+      if (n.anchor !== undefined && n.anchor !== "plane" && n.anchor !== "world") {
         const m = /^image:(.+)$/.exec(String(n.anchor));
-        if (!m) out.push(`${to}: anchor "${String(n.anchor)}" must be "plane" or "image:<id>"`);
+        if (!m) out.push(`${to}: anchor "${String(n.anchor)}" must be "plane", "world" or "image:<id>"`);
         else if ((Array.isArray(d.images) || d.images === undefined) && !ids.includes(m[1])) out.push(`${to}: anchor "${String(n.anchor)}" has no image "${m[1]}" in images${ids.length ? ` (have: ${ids.join(", ")})` : ""}`);
       }
     });

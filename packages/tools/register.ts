@@ -1,9 +1,11 @@
 // The built-in tools plug into Utopia here (packages/ai/toolhost.ts). Importing this file is all it takes; leave it out and Utopia has no tools.
 // Only the list (names and inputs, list.json) loads with the app. Tool code loads the first time one runs: on phones inside a hidden WebView (host.native.tsx), on the web and the Mac directly.
+import "../nojit"; // first: on the web, zod must not probe eval before its first parse (ADR 0048)
 import { registerTools } from "../ai/toolhost";
 import { toolApps } from "./app";
 import list from "./list.json";
 import { runInHost, ToolHostView } from "./host";
+import { watchTools } from "./uses";
 
 const shelf = new Map(toolApps().map((a, i) => { const g = list[i].group; return [a.utopia.id, g === "pdf" ? "PDF" : g[0].toUpperCase() + g.slice(1)]; }));
 registerTools({
@@ -14,3 +16,4 @@ registerTools({
   js: async (code, globals, busy, limit) => (await import("./chef-g-p-jsrun")).runJs(code, { globals, busy, maxMs: 20_000, ...limit }), // in-process (host calls can't cross into the WebView); the interpreter sees only `globals`
   view: ToolHostView,
 });
+watchTools(); // an app that lists tools in `uses` fetches them on install; removing it frees them (uses.ts)

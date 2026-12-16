@@ -27,8 +27,8 @@ describe("families", () => {
     const base = "hearth-birthday-party";
     const ways = (id: string) => waysOf(id, all, ps).map((a) => a.utopia.id);
     expect(ways(base).sort()).toEqual(Object.keys(ps).filter((k) => ps[k] === base).sort());
-    expect(ways("hearth-wedding-checklist")[0]).toBe(base);
-    expect(ways("hearth-wedding-checklist")).not.toContain("hearth-wedding-checklist");
+    expect(ways("year-end-tax")[0]).toBe(base);
+    expect(ways("year-end-tax")).not.toContain("year-end-tax");
     expect(ways("habits")).toEqual([]); // an app with no presets has none
   });
 });

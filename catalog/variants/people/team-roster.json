@@ -1,0 +1,106 @@
+{
+ "family": "people",
+ "id": "team-roster",
+ "name": "Team Roster",
+ "icon": "medal-outline",
+ "color": "#2f7de1",
+ "category": "Fitness",
+ "desc": "Who is on the team and their position.",
+ "item": "player",
+ "items": "players",
+ "tip": "Mark players who paid fees.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Player",
+   "type": "text"
+  },
+  {
+   "key": "pos",
+   "label": "Position",
+   "type": "choice",
+   "options": [
+    "Guard",
+    "Forward",
+    "Center",
+    "Goalie",
+    "Utility"
+   ]
+  },
+  {
+   "key": "num",
+   "label": "Jersey #",
+   "type": "number",
+   "min": 0,
+   "max": 99
+  },
+  {
+   "key": "paid",
+   "label": "Fees paid",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Maya Chen",
+   "pos": "Guard",
+   "num": 7,
+   "paid": true,
+   "date": "2026-12-15",
+   "until": "2026-12-17",
+   "notes": ""
+  },
+  {
+   "name": "Leo Park",
+   "pos": "Forward",
+   "num": 23,
+   "paid": false,
+   "date": "2026-12-16",
+   "until": "2026-12-19",
+   "notes": ""
+  },
+  {
+   "name": "Ana Ruiz",
+   "pos": "Center",
+   "num": 12,
+   "paid": true,
+   "date": "2026-12-17",
+   "until": "2026-12-21",
+   "notes": ""
+  },
+  {
+   "name": "Sam Okoye",
+   "pos": "Utility",
+   "num": 4,
+   "paid": false,
+   "date": "2026-12-18",
+   "until": "2026-12-20",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "person",
+  "photo",
+  "files",
+  "place",
+  "carousel"
+ ],
+ "replaces": [
+  "team-roster"
+ ]
+}

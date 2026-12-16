@@ -1,0 +1,113 @@
+{
+ "id": "ai",
+ "summary": "Ask the AI about the list: a summary, what to do next, a draft from a few words.",
+ "needs": [],
+ "provides": [
+  "step:ask",
+  "permission:ai"
+ ],
+ "perms": [
+  "ai"
+ ],
+ "components": [
+  {
+   "id": "ai_row",
+   "component": "Row",
+   "children": [
+    "ai_sum",
+    "ai_next"
+   ]
+  },
+  {
+   "id": "ai_sum",
+   "component": "Button",
+   "child": "ai_sum_t",
+   "action": {
+    "event": {
+     "name": "ai_summary"
+    }
+   }
+  },
+  {
+   "id": "ai_sum_t",
+   "component": "Text",
+   "text": "Summarize"
+  },
+  {
+   "id": "ai_next",
+   "component": "Button",
+   "child": "ai_next_t",
+   "action": {
+    "event": {
+     "name": "ai_next_do"
+    }
+   }
+  },
+  {
+   "id": "ai_next_t",
+   "component": "Text",
+   "text": "What next?"
+  },
+  {
+   "id": "ai_out",
+   "component": "Text",
+   "text": {
+    "@path": "/ui/ai"
+   }
+  }
+ ],
+ "ui": {
+  "ai": ""
+ },
+ "top": [
+  {
+   "id": "ai_row",
+   "order": 60
+  },
+  {
+   "id": "ai_out",
+   "order": 61
+  }
+ ],
+ "actions": {
+  "ai_summary": [
+   {
+    "ask": {
+     "@call": "formatString",
+     "args": {
+      "value": "In three short lines summarize my {{items}}: ${/view/ai_names}"
+     }
+    },
+    "into": "/ui/ai"
+   }
+  ],
+  "ai_next_do": [
+   {
+    "ask": {
+     "@call": "formatString",
+     "args": {
+      "value": "From these {{items}} what should I do next, and why? One short paragraph. ${/view/ai_names}"
+     }
+    },
+    "into": "/ui/ai"
+   }
+  ]
+ },
+ "computed": {
+  "/view/ai_names": {
+   "@call": "join",
+   "args": {
+    "list": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/view/list"
+      },
+      "field": "{{title}}"
+     }
+    },
+    "sep": ", "
+   }
+  }
+ }
+}

@@ -2,7 +2,7 @@
 // Performance with 200 installed apps and a 5,000-item list, on demand: `PERF=1 npx vitest run test/perf.test.tsx`.
 // Prints a table (ms: the first run, then the median and fastest of the next ones); run it before and after a change.
 // jsdom through react-native-web is slower than a phone or a browser: compare the ratios, not the absolute times.
-import { catalogApps } from "../scripts/lib/catalog";
+import { catalogV2 } from "../scripts/lib/catalog";
 import { act, cleanup, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { createElement, useEffect, type ReactNode } from "react";
@@ -35,7 +35,7 @@ describe.runIf(process.env.PERF)("performance", () => {
     };
 
     // 200 apps spread over the catalog, each with its starting data saved (as after opening it once)
-    const files = catalogApps().filter((_, i) => i % 5 === 0).slice(0, 200);
+    const files = catalogV2().filter((_, i) => i % 5 === 0).slice(0, 200);
     for (const raw of files) {
       const p = parsePackage(raw);
       library.install(p, "");

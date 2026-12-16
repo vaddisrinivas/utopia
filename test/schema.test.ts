@@ -6,10 +6,13 @@ import { validatorV2 } from "../packages/spec/src/validate";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
+import toolList from "../packages/tools/list.json";
+import { registerTools } from "../packages/ai/toolhost";
 import { CONNECTORS } from "./fixtures/connectors";
 import { CATEGORIES, EVERY, FIELD_TYPES, KEYS, NATIVE, OPS, PERMISSIONS, ROLES, DATA_OPS, check } from "../packages/runtime/package";
 
 type S = Record<string, any>;
+registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
 const schema: S = JSON.parse(readFileSync("packages/spec/utopia-v1.schema.json", "utf8"));
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });

@@ -1,0 +1,90 @@
+{
+ "family": "notes",
+ "id": "headache-diary",
+ "name": "Headache Diary",
+ "icon": "bandage",
+ "color": "#8d6e63",
+ "category": "Health",
+ "desc": "Spot patterns in headaches and triggers.",
+ "item": "headache",
+ "items": "headaches",
+ "tip": "Note sleep and food the day before.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "trigger",
+   "label": "Suspected trigger",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "pain",
+   "label": "Pain",
+   "type": "number",
+   "min": 1,
+   "max": 10
+  },
+  {
+   "key": "type",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Tension",
+    "Migraine",
+    "Cluster",
+    "Other"
+   ]
+  },
+  {
+   "key": "folder",
+   "label": "Folder",
+   "type": "text"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "trigger": "Skipped lunch",
+   "date": "2026-11-04",
+   "pain": 6,
+   "type": "Tension",
+   "folder": "Personal",
+   "notes": ""
+  },
+  {
+   "trigger": "Bright screens",
+   "date": "2026-11-08",
+   "pain": 7,
+   "type": "Migraine",
+   "folder": "Work",
+   "notes": ""
+  },
+  {
+   "trigger": "Poor sleep",
+   "date": "2026-11-12",
+   "pain": 4,
+   "type": "Tension",
+   "folder": "Ideas",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "voice",
+  "photo",
+  "files",
+  "sketch",
+  "attach",
+  "place"
+ ],
+ "replaces": [
+  "headache-diary"
+ ]
+}

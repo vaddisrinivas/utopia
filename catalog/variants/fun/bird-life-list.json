@@ -1,0 +1,75 @@
+{
+ "family": "fun",
+ "id": "bird-life-list",
+ "name": "Bird Life List",
+ "icon": "bird",
+ "color": "#2a9d8f",
+ "category": "Hobbies",
+ "desc": "Species you have spotted ever.",
+ "item": "bird",
+ "items": "birds",
+ "tip": "Add location and date.",
+ "fields": [
+  {
+   "key": "species",
+   "label": "Species",
+   "type": "text"
+  },
+  {
+   "key": "place",
+   "label": "Place",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "First seen",
+   "type": "date"
+  },
+  {
+   "key": "photo",
+   "label": "Photographed",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "species": "Barn owl",
+   "place": "Wetland trail",
+   "date": "2026-11-02",
+   "photo": false,
+   "notes": ""
+  },
+  {
+   "species": "Kingfisher",
+   "place": "River bend",
+   "date": "2026-11-10",
+   "photo": true,
+   "notes": ""
+  },
+  {
+   "species": "Goldcrest",
+   "place": "Pine wood",
+   "date": "2026-11-18",
+   "photo": true,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "files",
+  "sketch",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "bird-life-list"
+ ]
+}

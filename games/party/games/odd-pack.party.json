@@ -1,0 +1,21 @@
+{
+  "id": "odd-pack",
+  "name": "Odd Pack",
+  "tagline": "Pick what nobody else picks",
+  "rounds": 6,
+  "seconds": 15,
+  "prompts": [
+    { "q": "The last biscuit is left. You take...", "a": ["It, silently", "Half, politely", "Ask the room", "Hide it"] },
+    { "q": "A cat joins the meeting. You...", "a": ["Wave at it", "Mute and pet it", "Blame the dog", "Share screen"] },
+    { "q": "Best spot on a long train ride?", "a": ["Window", "Aisle", "Next to the door", "Standing"] },
+    { "q": "You find a golden ticket. First stop?", "a": ["Chocolate factory", "A bank", "Tell no one", "Ask a lawyer"] },
+    { "q": "Tonight's soundtrack is...", "a": ["Disco", "Rain sounds", "Opera", "Silence"] },
+    { "q": "A dragon moves in next door. You bring...", "a": ["A pie", "A fire blanket", "A contract", "A map"] },
+    { "q": "The group chat goes quiet. You send...", "a": ["A meme", "A question", "A voice note", "Nothing"] },
+    { "q": "One superpower, but only on Tuesdays:", "a": ["Flight", "Sleep anywhere", "Talk to pigeons", "Perfect pancakes"] },
+    { "q": "You are late. Your excuse is...", "a": ["Traffic", "A goose", "Time zones", "The truth"] },
+    { "q": "Pizza topping that should be banned?", "a": ["Pineapple", "Anchovy", "Olives", "Corn"] },
+    { "q": "Treasure map says dig here. You dig with...", "a": ["A spoon", "A friend", "Hope", "A drone"] },
+    { "q": "The robot butler asks for a name. You say...", "a": ["Jeeves", "Bolt", "Kevin", "Sir"] }
+  ]
+}

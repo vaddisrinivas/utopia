@@ -26,7 +26,7 @@ type Named = { name: string; utopia: { id: string; category?: string } };
 /** The words a family looks at: the app's id and name, hyphens and all. */
 const words = (p: Named) => `${p.utopia.id} ${p.name}`.toLowerCase();
 /** Where an app whose name says nothing lands: by its catalog category. */
-const BY_CATEGORY: Record<string, string> = { Work: "work", Home: "home", Family: "people", Travel: "events", Food: "food", Health: "health", Fitness: "health", Money: "money", Fun: "fun", Games: "fun", "3D & AR": "3d", Hobbies: "fun", Study: "learning", Social: "people", Tools: "tasks" };
+const BY_CATEGORY: Record<string, string> = { Work: "work", Home: "home", Family: "people", Travel: "events", Food: "food", Health: "health", Fitness: "health", Money: "money", Fun: "fun", Games: "fun", "3D & AR": "3d", Hobbies: "fun", Study: "learning", Social: "people", Tools: "tasks", Workspace: "work" };
 /** Which family an app belongs to: by the words in its id and name, else by its category; `other` when nothing fits. */
 export const familyOf = (p: Named): Family => FAMILIES.find((f) => f.words.test(words(p))) ?? familyById(BY_CATEGORY[p.utopia.category ?? ""] ?? "") ?? OTHER;
 export const familyById = (id: string): Family | undefined => [...FAMILIES, OTHER].find((f) => f.id === id);

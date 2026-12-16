@@ -1,0 +1,76 @@
+{
+ "family": "money",
+ "id": "invoice-payment-chaser",
+ "name": "Payment Chaser",
+ "icon": "alarm",
+ "color": "#ef4444",
+ "category": "Money",
+ "desc": "Track late payments and chase dates.",
+ "item": "invoice",
+ "items": "invoices",
+ "tip": "Chase politely.",
+ "kind": "list",
+ "fields": [
+  {
+   "key": "client",
+   "label": "Client",
+   "type": "text"
+  },
+  {
+   "key": "amount",
+   "label": "Amount",
+   "type": "number",
+   "min": 0,
+   "max": 50000,
+   "unit": "$"
+  },
+  {
+   "key": "chase",
+   "label": "Chase on",
+   "type": "date"
+  },
+  {
+   "key": "chased",
+   "label": "Chased",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "client": "Acme",
+   "amount": 800,
+   "chase": "2026-12-08",
+   "chased": true,
+   "notes": ""
+  },
+  {
+   "client": "Lumen",
+   "amount": 1500,
+   "chase": "2026-12-09",
+   "chased": false,
+   "notes": ""
+  },
+  {
+   "client": "Echo",
+   "amount": 450,
+   "chase": "2026-12-10",
+   "chased": false,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "attach",
+  "files",
+  "money",
+  "bank"
+ ],
+ "replaces": [
+  "invoice-payment-chaser"
+ ]
+}

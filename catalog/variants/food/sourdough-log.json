@@ -1,0 +1,83 @@
+{
+ "family": "food",
+ "id": "sourdough-log",
+ "name": "Sourdough Log",
+ "icon": "bread-slice-outline",
+ "color": "#d4a373",
+ "category": "Food",
+ "desc": "Bakes with hydration, proof time and notes.",
+ "item": "bake",
+ "items": "bakes",
+ "tip": "Same flour, change one thing.",
+ "fields": [
+  {
+   "key": "bake",
+   "label": "Bake",
+   "type": "text"
+  },
+  {
+   "key": "hydration",
+   "label": "Hydration",
+   "type": "number",
+   "min": 60,
+   "max": 100,
+   "unit": "%"
+  },
+  {
+   "key": "result",
+   "label": "Result",
+   "type": "choice",
+   "options": [
+    "Dense",
+    "Okay",
+    "Great"
+   ]
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "bake": "Country loaf",
+   "hydration": 75,
+   "result": "Great",
+   "date": "2026-11-03",
+   "notes": ""
+  },
+  {
+   "bake": "Rye mix",
+   "hydration": 80,
+   "result": "Okay",
+   "date": "2026-11-10",
+   "notes": ""
+  },
+  {
+   "bake": "Seeded boule",
+   "hydration": 72,
+   "result": "Dense",
+   "date": "2026-11-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "awake",
+  "files",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "sourdough-log"
+ ]
+}

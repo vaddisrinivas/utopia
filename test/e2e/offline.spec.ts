@@ -1,7 +1,7 @@
 // Offline after the first visit (ADR 0063): the service worker has the whole build, so a reload with no network shows Home and opens an app; a change made offline
 // is kept, shows the Offline chip, and reaches another device once the network is back.
 import type { Page } from "@playwright/test";
-import { allowIfAsked, check, poll, relay, test, url } from "./fixtures";
+import { allowIfAsked, check, poll, relay, sample, test, url } from "./fixtures";
 
 const code = `offline-${Date.now().toString(36)}`;
 const sync = async (p: Page) => {
@@ -27,9 +27,10 @@ test("offline after the first visit: Home, an app, a change that syncs later", a
   await ctx.setOffline(true);
   await page.goto(url, { waitUntil: "domcontentloaded" });
   check("offline: Home comes up from the device", await page.getByText("Edit Home").first().waitFor({ timeout: 15000 }).then(() => true, () => false));
-  check("offline: a small Offline chip says so", (await page.getByRole("status", { name: /Offline/ }).count()) > 0);
+  check("offline: a small Offline chip says so", (await page.getByLabel(/^Offline: /).count()) > 0);
   await page.goto(`${url}/app/habits`, { waitUntil: "domcontentloaded" });
   await allowIfAsked(page);
+  await sample(page);
   check("offline: an app opens", await page.getByText("tick a habit").first().waitFor({ timeout: 15000 }).then(() => true, () => false));
   const before = await left(page);
   await page.getByText("⬜️").first().click();

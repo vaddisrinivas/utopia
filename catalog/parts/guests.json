@@ -1,0 +1,125 @@
+{
+ "id": "guests",
+ "summary": "Guests from a pasted list, with who has said yes.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "function:guestList"
+ ],
+ "lists": {
+  "guests": {
+   "name": "text",
+   "reply": "text",
+   "event": "id"
+  }
+ },
+ "data": {
+  "guests": []
+ },
+ "ui": {
+  "guestText": ""
+ },
+ "computed": {
+  "/view/guests": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/guests"
+    },
+    "where": {
+     "event": {
+      "@path": "/ui/editing"
+     }
+    }
+   }
+  }
+ },
+ "form": {
+  "edit": [
+   "f_guests_h",
+   "f_guests",
+   "f_guest_in",
+   "f_guest_add"
+  ],
+  "components": [
+   {
+    "id": "f_guests_h",
+    "component": "Text",
+    "text": "### Guests"
+   },
+   {
+    "id": "f_guests",
+    "component": "List",
+    "children": {
+     "componentId": "g_row",
+     "path": "/view/guests"
+    }
+   },
+   {
+    "id": "g_row",
+    "component": "Text",
+    "text": "${name} · ${reply}"
+   },
+   {
+    "id": "f_guest_in",
+    "component": "TextField",
+    "variant": "longText",
+    "label": "Add guests, one per line",
+    "value": {
+     "@path": "/ui/guestText"
+    }
+   },
+   {
+    "id": "f_guest_add",
+    "component": "Button",
+    "child": "f_guest_add_t",
+    "action": {
+     "event": {
+      "name": "guests_add"
+     }
+    }
+   },
+   {
+    "id": "f_guest_add_t",
+    "component": "Text",
+    "text": "Add the guests"
+   }
+  ]
+ },
+ "actions": {
+  "guests_add": [
+   {
+    "each": {
+     "@call": "guestList",
+     "args": {
+      "text": {
+       "@path": "/ui/guestText"
+      },
+      "list": {
+       "@path": "/guests"
+      }
+     }
+    },
+    "do": [
+     {
+      "add": "/guests",
+      "item": {
+       "name": {
+        "@path": "/$event/item/name"
+       },
+       "reply": "No answer yet",
+       "event": {
+        "@path": "/ui/editing"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "set": "/ui/guestText",
+    "to": ""
+   }
+  ]
+ }
+}

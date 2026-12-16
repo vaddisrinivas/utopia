@@ -1,0 +1,42 @@
+# Shop orders (ADR 0077): phone and WhatsApp orders from packing to delivery.
+name: Shop orders
+icon: shopping-bag
+color: "#00897b"
+tip: Add each order; move it New, Packed, Delivered. Tell the customer on WhatsApp when it is ready.
+stats:
+  - { label: New orders, count: orders, where: { status: New } }
+  - { label: To collect, sum: orders.amount, where: { paid: false } }
+  - { label: Total sales, sum: orders.amount }
+lists:
+  orders:
+    title: customer
+    noun: Order
+    fields:
+      customer: text
+      phone: phone
+      items: longtext
+      amount: money
+      due: date
+      status: [New, Packed, Delivered, Cancelled]
+      paid: check
+    views: [board, table, calendar, chart]
+    links:
+      ready: { label: Order ready on WhatsApp, wa: "{phone}", text: "Namaste {customer} ji, aapka order tayyar hai: {items}. Total {amount|inr}. Dhanyavad." }
+      pay: { label: Pay by UPI, upi: shop@upi, amount: "{amount}", name: Shop, note: "Order {customer}" }
+    seed:
+      - { customer: Sunita Verma, phone: "9820000011", items: "Atta 10 kg, dal 2 kg, ghee 1 L", amount: 1840, due: "2026-12-16", status: New, paid: false }
+      - { customer: Hotel Annapurna, phone: "9820000012", items: "Rice 50 kg, oil 15 L", amount: 8650, due: "2026-12-15", status: Packed, paid: false }
+      - { customer: R. Iyer, phone: "9820000013", items: "Tea 1 kg, sugar 5 kg", amount: 720, due: "2026-12-14", status: Delivered, paid: true }
+actions:
+  pack:
+    label: Mark packed
+    list: orders
+    set: { status: Packed }
+  deliver:
+    label: Mark delivered
+    list: orders
+    set: { status: Delivered }
+  paid:
+    label: Mark paid
+    list: orders
+    set: { paid: true }

@@ -1,0 +1,66 @@
+{
+ "family": "health",
+ "id": "weight-trend",
+ "name": "Weight Trend",
+ "icon": "scale-balance",
+ "color": "#78909c",
+ "category": "Health",
+ "desc": "Weigh in weekly and watch the trend.",
+ "item": "weigh-in",
+ "items": "weighins",
+ "tip": "Same scale, same time of day.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "note",
+   "label": "Note",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "kg",
+   "label": "Weight",
+   "type": "number",
+   "min": 30,
+   "max": 250,
+   "unit": "kg"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "note": "Fasted morning",
+   "date": "2026-11-02",
+   "kg": 74,
+   "notes": ""
+  },
+  {
+   "note": "After holiday",
+   "date": "2026-11-09",
+   "kg": 74,
+   "notes": ""
+  },
+  {
+   "note": "Back on track",
+   "date": "2026-11-16",
+   "kg": 73,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "healthdata",
+  "voice",
+  "place"
+ ],
+ "replaces": [
+  "weight-trend"
+ ]
+}

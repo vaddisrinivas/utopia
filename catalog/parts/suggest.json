@@ -1,0 +1,18 @@
+{
+ "id": "suggest",
+ "summary": "Type-ahead on the name from what the app already holds.",
+ "provides": [
+  "component:TextField"
+ ],
+ "form": {
+  "components": [
+   {
+    "id": "in_{{title}}",
+    "suggest": {
+     "@path": "/{{items}}"
+    },
+    "suggestKey": "{{title}}"
+   }
+  ]
+ }
+}

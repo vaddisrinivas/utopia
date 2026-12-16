@@ -26,7 +26,7 @@ type Rows = Map<string, Record<string, string>>;
 const isObj = (v: Json): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 const idList = (v: Json): v is { id: string | number }[] => Array.isArray(v) && v.length > 0 && v.every((x) => isObj(x) && (typeof x.id === "string" || typeof x.id === "number"));
 const T = "j", K = "k", F = "f", D = "d", H = "h", ORD = "\0o", VAULT = '["vault"]'; // the vault's entries are each a cell: the newer `at` wins (vault.ts)
-const ATOMIC = new Set(["vault", "locks", "apps", "push"]); // entries that are one piece (a signed app, a sealed blob, a wrapped key): never mixed cell by cell
+const ATOMIC = new Set(["vault", "locks", "apps", "push", "workspaces"]); // entries that are one piece (a signed app, a sealed blob, a wrapped key): never mixed cell by cell
 const sealed = (v: Json) => isObj(v) && typeof v.$sealed === "string"; // a locked app's data
 
 /** A snapshot as rows: row name (JSON path; a list item's step is [id]) → cell → JSON text. */
@@ -146,6 +146,8 @@ function stamp(s: MergeableStore, at: number, cells: Cell[]) {
   s.applyMergeableChanges(o.getMergeableContent() as never);
 }
 const OLD = 1; // as old as can be: fills gaps, loses to everything
+/** A time that happened: a finite number after OLD (0, NaN and a missing time are not, and would show as 1969). */
+const real = (t: number | undefined) => (t !== undefined && Number.isFinite(t) && t > OLD ? t : undefined);
 /** A vault entry is stamped with its own `at` (0: re-sealed under a new code, so as old as can be): the newer entry wins as vault.ts means it. */
 const vaultAt = (r: string, v: string | null) => (r === VAULT && v ? JSON.parse(v).at || OLD : undefined);
 /**
@@ -158,7 +160,7 @@ export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unkn
   if (!B.size) return fill(s, mine);
   const add = (r: string, c: string, v: string | null) => {
     // an edit is made over the value this device was looking at, so it is stamped after it even if this device's clock runs behind: it can't lose to what it replaced
-    const seen = held?.[r]?.[0][c], at = Math.max(vaultAt(r, v) ?? when(JSON.parse(r)) ?? now, vaultAt(r, v) === undefined && seen ? decodeHlc(seen[1])[0] + 1 : 0);
+    const seen = held?.[r]?.[0][c], at = Math.max(vaultAt(r, v) ?? real(when(JSON.parse(r))) ?? now, vaultAt(r, v) === undefined && seen ? decodeHlc(seen[1])[0] + 1 : 0);
     by.set(at, [...(by.get(at) ?? []), [r, c, v]]);
   };
   for (const [r, cells] of M) {
@@ -325,7 +327,7 @@ const parse = (t: unknown) => (t === "" || t === undefined ? undefined : (JSON.p
 /** Adds to the history in the store (it syncs with everything else); returns the ones it did not hold yet. A row already held is left as it is (it may be resolved). */
 export function record(s: MergeableStore, found: Conflict[], now = Date.now()): Conflict[] {
   const fresh = found.filter((c) => !s.hasRow(K, cid(c)));
-  s.transaction(() => fresh.forEach((c) => s.setRow(K, cid(c), { a: c.app, p: c.path, o: text(c.other, c.gone), t: c.at, ...(c.ids ? { row: c.row!, cell: c.cell!, w: text(c.keep, c.keepGone), wt: c.keepAt!, lb: c.by ?? "", wb: c.keepBy ?? "", ...(c.gone && { og: 1 }), ...(c.keepGone && { wg: 1 }) } : {}) })));
+  s.transaction(() => fresh.forEach((c) => s.setRow(K, cid(c), { a: c.app, p: c.path, o: text(c.other, c.gone), t: real(c.at) ?? now, ...(c.ids ? { row: c.row!, cell: c.cell!, w: text(c.keep, c.keepGone), wt: real(c.keepAt) ?? now, lb: c.by ?? "", wb: c.keepBy ?? "", ...(c.gone && { og: 1 }), ...(c.keepGone && { wg: 1 }) } : {}) })));
   tidy(s, now);
   return fresh;
 }

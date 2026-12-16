@@ -1,0 +1,110 @@
+{
+ "id": "calendar",
+ "summary": "Month calendar with a dot on every dated item; tap a day to list it.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "component:Calendar",
+  "function:addDays",
+  "function:daysBetween"
+ ],
+ "ui": {
+  "day": ""
+ },
+ "computed": {
+  "/view/day": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "where": {
+     "{{date}}": {
+      "@path": "/ui/day"
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_cal",
+   "component": "Column",
+   "children": [
+    "cal",
+    "day_hint",
+    "day"
+   ]
+  },
+  {
+   "id": "cal",
+   "component": "Calendar",
+   "data": {
+    "@path": "/{{items}}"
+   },
+   "dateKey": "{{date}}",
+   "value": {
+    "@path": "/ui/day"
+   }
+  },
+  {
+   "id": "day_hint",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/day"
+       }
+      }
+     },
+     "then": "Pick a day to see its {{items}}.",
+     "else": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/ui/day}"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "day",
+   "component": "List",
+   "children": {
+    "path": "/view/day"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{text2}}",
+    "meta": "{{meta}}"
+   },
+   "primary": {
+    "label": "Edit",
+    "a11y": "{{editLabel}}",
+    "action": {
+     "event": {
+      "name": "edit",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Calendar",
+   "child": "t_cal",
+   "order": 40
+  }
+ ]
+}

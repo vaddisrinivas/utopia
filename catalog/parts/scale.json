@@ -1,0 +1,108 @@
+{
+ "id": "scale",
+ "summary": "Scale amounts up or down by a factor.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "function:mul",
+  "function:div",
+  "function:sub",
+  "function:add"
+ ],
+ "ui": {
+  "scale": [
+   "1"
+  ]
+ },
+ "computed": {
+  "/view/factor": {
+   "@call": "div",
+   "args": {
+    "a": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/scale"
+        }
+       }
+      },
+      "b": 0
+     }
+    },
+    "b": 1
+   }
+  },
+  "/view/s/scaled": {
+   "@call": "mul",
+   "args": {
+    "a": {
+     "@path": "/view/s/total"
+    },
+    "b": {
+     "@path": "/view/factor"
+    }
+   }
+  },
+  "/view/s/gap": {
+   "@call": "sub",
+   "args": {
+    "a": {
+     "@path": "/view/s/scaled"
+    },
+    "b": {
+     "@path": "/view/s/total"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "scale_pick",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "Scale",
+   "value": {
+    "@path": "/ui/scale"
+   },
+   "options": [
+    {
+     "label": "x1",
+     "value": "1"
+    },
+    {
+     "label": "x2",
+     "value": "2"
+    },
+    {
+     "label": "x3",
+     "value": "3"
+    }
+   ]
+  },
+  {
+   "id": "scale_out",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/view/s/scaled} {{numUnit}} at the chosen scale"
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "scale_pick",
+   "order": 24
+  },
+  {
+   "id": "scale_out",
+   "order": 24
+  }
+ ]
+}

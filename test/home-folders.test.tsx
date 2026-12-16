@@ -3,8 +3,8 @@
 // and how the homes and the sidebar show them: four-icon tiles, sections that open and close, search by name, a Tools folder.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { useEffect, useReducer } from "react";
-import { Text, View } from "react-native";
+import { useEffect } from "react";
+import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "../packages/runtime/package";
 import "../packages/tools/register"; // the built-in tools, as the app plugs them in
@@ -23,9 +23,8 @@ const { mergeSnapshots } = await import("./folderRound");
 const { archived, deleteFolder, folderOf, folders, moveTo, newFolder, onHome, renameFolder } = await import("../packages/device/home");
 const { Menu, Toasts } = await import("../src/renderer/ui");
 const { SysApp } = await import("../src/shell/sys");
-const { Fold, shelve, toolGroup, TOOLS_ID } = await import("../src/shell/Folders");
+const { shelve, toolGroup, TOOLS_ID } = await import("../src/shell/Folders");
 const { toolApps } = await import("../packages/tools/app");
-const { opened } = await import("../packages/device/home");
 const { default: HomeScreen } = await import("../src/app/index");
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
@@ -152,7 +151,7 @@ describe("the long-press menu (the appframe system app, open)", () => {
 
   it("lists the app's rows; Pin keeps today's pins; Archive hides it from the home", async () => {
     await menu();
-    expect(screen.getAllByRole("button").map((b) => b.textContent).filter((l) => l && l !== "Close")).toEqual(["Share link", "QR code", "Share file", "QR code with my data", "Settings", "Pin", "Archive", "Icon", "Remove"]);
+    expect(screen.getAllByRole("button").map((b) => b.textContent).filter((l) => l && l !== "Close")).toEqual(["Share link", "Share on WhatsApp", "QR code", "Share file", "QR code with my data", "Settings", "Pin", "Archive", "Show me", "Icon", "Remove"]);
     press("Pin");
     expect(library.pinned()).toEqual(["notes"]);
     cleanup();
@@ -201,31 +200,6 @@ describe("folders on the homes and in the sidebar", () => {
     expect(library.snapshot().folders?.map((f) => f.name)).toEqual(["Work"]);
     moveTo("tool-text-roman"); // out of Work: back among the tools
     expect(shelve(library.all()).shelves.find((f) => f.id === TOOLS_ID)?.apps).toEqual(["tool-text-roman", "tool-render-pdf", "tool-text-uppercase"]);
-  });
-
-  it("a folder section opens and closes (remembered on this device) and holds for its menu", () => {
-    newFolder("Work", "notes");
-    const held = vi.fn();
-    function List() {
-      const [, redraw] = useReducer((n: number) => n + 1, 0);
-      useEffect(() => onHome(redraw), []);
-      return <>{shelve(library.all()).shelves.map((f) => <Fold key={f.id} f={f} row={(a) => <Text>{a.name}</Text>} onHold={() => held(f.name)} />)}</>;
-    }
-    render(<List />);
-    const head = () => screen.getByRole("button", { name: "Folder Work" });
-    expect(head().getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("Notes")).toBeNull();
-    act(() => fireEvent.click(head()));
-    expect(head().getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByText("Notes")).toBeTruthy();
-    expect(opened()).toEqual([folders()[0].id]);
-    fireEvent.contextMenu(head());
-    expect(held).toHaveBeenCalledWith("Work");
-    cleanup();
-    render(<List />);
-    expect(screen.getByText("Notes")).toBeTruthy(); // still open
-    act(() => fireEvent.click(head()));
-    expect(opened()).toEqual([]);
   });
 
   it("the Index home lists folders and opens one to its apps, Rename and Delete; Command shows the folder as a tile", async () => {

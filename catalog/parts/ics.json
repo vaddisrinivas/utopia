@@ -1,0 +1,143 @@
+{
+ "id": "ics",
+ "summary": "Calendar files: send the dated items as an .ics file, read one in.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "function:writeIcs",
+  "function:readIcs",
+  "function:importIcs",
+  "doc:docs/guide/calendars.md",
+  "native:shareFile",
+  "native:pickFile",
+  "permission:files"
+ ],
+ "perms": [
+  "files",
+  "share"
+ ],
+ "components": [
+  {
+   "id": "ics_row",
+   "component": "Row",
+   "children": [
+    "ics_out",
+    "ics_in"
+   ]
+  },
+  {
+   "id": "ics_out",
+   "component": "Button",
+   "child": "ics_out_t",
+   "action": {
+    "event": {
+     "name": "ics_send"
+    }
+   }
+  },
+  {
+   "id": "ics_out_t",
+   "component": "Text",
+   "text": "Send as calendar file"
+  },
+  {
+   "id": "ics_in",
+   "component": "Button",
+   "child": "ics_in_t",
+   "action": {
+    "event": {
+     "name": "ics_read"
+    }
+   }
+  },
+  {
+   "id": "ics_in_t",
+   "component": "Text",
+   "text": "Read a calendar file"
+  }
+ ],
+ "top": [
+  {
+   "id": "ics_row",
+   "order": 73
+  }
+ ],
+ "actions": {
+  "ics_send": [
+   {
+    "native": "shareFile",
+    "args": {
+     "name": "{{id}}.ics",
+     "text": {
+      "@call": "writeIcs",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       }
+      }
+     },
+     "mime": "text/calendar"
+    }
+   }
+  ],
+  "ics_read": [
+   {
+    "native": "pickFile",
+    "args": {
+     "text": true
+    },
+    "into": "/ui/ics"
+   },
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/ics/text"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Nothing to read"
+     }
+    ],
+    "else": [
+     {
+      "each": {
+       "@call": "importIcs",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "text": {
+         "@path": "/ui/ics/text"
+        }
+       }
+      },
+      "do": [
+       {
+        "add": "/{{items}}",
+        "item": {
+         "{{title}}": {
+          "@path": "/$event/item/title"
+         },
+         "{{date}}": {
+          "@path": "/$event/item/date"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "toast": "Calendar read"
+     }
+    ]
+   }
+  ]
+ },
+ "ui": {
+  "ics": {}
+ }
+}

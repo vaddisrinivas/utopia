@@ -15,6 +15,7 @@ import { openShell, tint } from "../../../packages/device/solo";
 import { hereDevices, wontWork } from "../../../packages/device/targets";
 import { runChrome } from "../../renderer/chrome";
 import { ops, provide, system } from "../capabilities";
+import { demoState, dismissAsk, loadSample, startDemo, startFresh } from "../demo";
 import { t } from "../strings";
 import { localize, nm, w } from "../strings/localize";
 import { tell } from "../undo";
@@ -35,6 +36,7 @@ provide("appframe", "The frame of an app: its name, how its top bar looks, the â
     open: p?.open ?? "", here: !!p?.here, pinned: pins, archive: !put, face: one(face),
     head: part === "head" ? [{ more: one(!locked), exit: one(locked && hasCode()), gear: one(locked && !hasCode()) }] : [],
     sheet: part === "head" || part === "menu" ? one(!locked || hasCode()) : [], // a locked app's sheet is the exit-code one
+    demo: one(!locked), // "Show me": in the â‹¯ menu of every app
     solo: one(solo), park: one(p?.run), undo: one(library.history(id).some((h) => h.why === WHY)),
     asks: [
       ...(!isLocked(id) && canLockHere() ? [{ key: "lock", label: w("Lock this app"), q: w("Lock {name}?", { name }), note: lost(), yes: w("Lock") }] : []),
@@ -42,6 +44,9 @@ provide("appframe", "The frame of an app: its name, how its top bar looks, the â
       { key: "remove", label: t("menu.remove"), q: t("menu.removeQ", { app: name }), note: t("menu.removeNote"), yes: t("menu.remove") },
     ],
     bar: part === "bar" ? [{
+      empty: one(p?.empty && !locked && demoState().asking !== id, {}), // nothing of its own yet: Show me a demo, Try with sample data
+      keep: one(demoState().asking === id, {}), // a demo just ended
+
       wont: wontWork(pkg, hereDevices()).map((text) => ({ text })),
       conflict: one(now.state === "conflicted", { label: `${STATE.conflicted.label()}${now.pending ? ` Â· ${now.pending}` : ""}` }), // the other states only in the menu's Sync
       faces: one(crowd.on, { label: w("Shared with {n} people: see who's in", { n: crowd.count }), members: crowd.members.slice(0, 5).map((m) => ({ name: m.name })) }),
@@ -58,6 +63,10 @@ ops("appframe", {
     return "";
   }, "string"],
   startOver: ["Start the app over from its first screen, not where it was left", "id:string", (a) => (endResume(String(a.id)), tell())],
+  demo: ["Play the app's demo over a copy of it: nothing is saved", "id:string", (a) => startDemo(String(a.id))],
+  sample: ["Add the app's sample rows to its data, tagged so Start fresh can remove just them", "id:string", (a) => loadSample(String(a.id))],
+  keepSample: ["After a demo: keep its sample data", "id:string", (a) => loadSample(String(a.id))],
+  startFresh: ["After a demo: remove only the sample rows (Undo is offered)", "id:string", (a) => (dismissAsk(), startFresh(String(a.id)))],
   retry: ["Try to open the app again", "", () => tell()],
   extra: ["Run one of the open app's own header actions (the ones its screen handed up to the â‹¯ menu)", "key:string", (a) => runChrome(String(a.key))],
 });

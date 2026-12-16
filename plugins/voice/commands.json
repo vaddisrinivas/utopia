@@ -986,7 +986,8 @@
      "classic",
      "glass",
      "bento",
-     "spatial"
+     "spatial",
+     "paper"
     ]
    }
   ]
@@ -1183,6 +1184,18 @@
     "name": "on",
     "type": "boolean",
     "about": "true to turn on, false to turn off"
+   }
+  ]
+ },
+ {
+  "id": "set_calendar",
+  "title": "Calendar",
+  "about": "The calendar dates are shown in: gregory, or one the language offers (islamic-umalqura, indian, chinese, japanese…).",
+  "params": [
+   {
+    "name": "value",
+    "type": "string",
+    "about": "an Intl calendar id, or gregory"
    }
   ]
  },

@@ -1,3 +1,4 @@
+// Compared perceptually (8x8 block brightness, scripts/pixeldiff.mts): a font or edge shift passes, a moved or changed element fails.
 // Screenshot checks (docs/design/parity.md, step 4). Shell screens and the Showcase app at 390 and 1440 px, dark and light, compared with test/baselines/<os>/ by scripts/pixeldiff.mts.
 // A changed screen fails and leaves <name>.actual.png, .baseline.png and .diff.png in review/screens. E2E_UPDATE=1 rewrites the baselines.
 // Baselines are per OS: macOS and Linux draw text differently. A missing one is written (and copied to review/screens/new) and reported, not failed.
@@ -6,7 +7,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 // @ts-expect-error tsx-only script path
-import { decode, diff, encode } from "../../scripts/pixeldiff.mts";
+import { decode, diff, encode, perceptual } from "../../scripts/pixeldiff.mts";
 import { check, test, url } from "./fixtures";
 
 const update = !!process.env.E2E_UPDATE, base = `test/baselines/${process.platform}`, out = "review/screens";
@@ -59,7 +60,7 @@ for (const mode of ["dark", "light"] as const)
           }
           return void writeFileSync(`${base}/${file}`, shot);
         }
-        const d = diff(readFileSync(`${base}/${file}`), shot), at = (s: string) => `${out}/${file.replace(".png", s)}`;
+        const old = readFileSync(`${base}/${file}`), d = { ...diff(old, shot), ...perceptual(old, shot) }, at = (s: string) => `${out}/${file.replace(".png", s)}`;
         if (!d.ok) writeFileSync(at(".actual.png"), shot), copyFileSync(`${base}/${file}`, at(".baseline.png")), d.image && writeFileSync(at(".diff.png"), d.image);
-        check(`${file}: ${d.changed} pixels changed (${(d.ratio * 100).toFixed(3)}%)`, d.ok);
+        check(`${file}: ${d.changed} blocks changed (${(d.ratio * 100).toFixed(3)}%)`, d.ok);
       });

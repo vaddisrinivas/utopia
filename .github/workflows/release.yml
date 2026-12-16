@@ -191,7 +191,7 @@ jobs:
           SITE=$([ -n "$DOMAIN" ] && echo "https://$DOMAIN/" || echo "https://${OWNER,,}.github.io/$REPO/")
           scripts/smoke-release.sh site "$SITE" # the web job deployed it a moment ago
           # The tool pack as shipped: the signed families and index of the tools commit this release was built with, and which app versions may load it
-          T=$(jq -r .version packages/tools/package.json) # the version lives with the app; the tools branch holds only sources and dist; TC=$(git -C .tools rev-parse HEAD)
+          T=$(jq -r .version .tools/packages/tools/package.json); TC=$(git -C .tools rev-parse HEAD)
           tar -czf "rel/$FILE-$V-toolpack.tar.gz" -C .tools/dist .
           jq -n --arg app "$V" --arg tp "$T" --arg commit "$TC" --arg index "$(sha256sum .tools/dist/index.json | cut -d' ' -f1)" --arg pub "$(jq -r .publisher .tools/dist/index.json)" \
             '{app: $app, minApp: $app, toolpack: {version: $tp, commit: $commit, indexSha256: $index, publisher: $pub}}' > rel/toolpack-compat.json

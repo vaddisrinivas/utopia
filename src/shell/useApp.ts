@@ -1,6 +1,7 @@
 // The bridge under the app frame route (src/app/app/[id]): gets the app (installed, or from the built-in catalog), builds its runtime from the
 // device's hardware and the app's own permissions, keeps it fresh (sync, schedules, shares), and keeps the place it was left at (resume.ts).
 // What is drawn around it, the top bar's ⋯ menu included, is the `appframe` system app.
+import { prepare } from "../../packages/runtime/demoData";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackHandler } from "react-native";
@@ -12,13 +13,14 @@ import { theme } from "../renderer/theme";
 import { ask } from "../../packages/ai/ai";
 import { loadTypes } from "../../packages/runtime/typefns";
 import { smallAI } from "../../packages/ai/brain";
-import { catalog } from "../../packages/device/bundled";
+import { catalog, retiredApp } from "../../packages/device/bundled";
 import { log } from "../../packages/device/log";
 import { library, native } from "../../packages/device/device";
 import { versionsOf } from "../../packages/device/restore";
 import { people } from "../../packages/sync/shared";
 import { checkBudget } from "../../packages/runtime/budget";
 import { run } from "../../packages/runtime/capabilities";
+import { note, trace } from "../../packages/obs";
 import { rev } from "../../packages/sync/sign";
 import { asksMore, ownData } from "../../packages/runtime/package";
 import { onRan } from "../../packages/runner/headless";
@@ -41,7 +43,7 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
   const [pkg, setPkg] = useState(() => library.get(id) ?? null), [missing, setMissing] = useState(false), [tries, setTries] = useState(0), [gen, setGen] = useState(0), [tick, setTick] = useState(0);
   useEffect(() => { // not installed yet: get it from the built-in catalog; installed from it: take a newer version (your data stays)
     setMissing(false); // eslint-disable-line react-hooks/set-state-in-effect -- Try again starts the load over
-    const listed = catalog().then((l) => l.find((p) => p.utopia.id === id));
+    const listed = catalog().then((l) => l.find((p) => p.utopia.id === id) ?? retiredApp(id));
     if (!pkg) void listed.then((p) => p ? library.fetchApp(p) : Promise.reject())
       .then((p) => (library.install(p), setPkg(p))).catch(() => setMissing(true));
     else if (library.signer(id)) void listed.then((p) => p && rev(p) !== rev(pkg) ? library.fetchApp(p) : undefined)
@@ -71,12 +73,15 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
     const tool = isToolApp(pkg); // built-in tools are exempt from call budgets
     const wantsHistory = JSON.stringify(pkg).includes('"itemHistory"'); // only an app that asks gets its kept versions mounted
     let rt: AppRuntime;
+    let building = true; // this memo runs while React renders: a save now (the constructor persists the filled-in and computed data) would tell other screens' listeners to setState mid-render ("Cannot update a component while rendering a different component"), so it waits for a microtask
+    queueMicrotask(() => { building = false; });
     try {
-    rt = new AppRuntime(localize(pkg), library.data(id), { // in the person's language: shipped common words + this device's translations
-      save: (d) => ch.save(d),
+    rt = new AppRuntime(localize(pkg), prepare(pkg, library.data(id)), { // seed rows are demo data: a fresh install starts empty (ADR 0077) // in the person's language: shipped common words + this device's translations
+      save: (d) => (building ? queueMicrotask(() => ch.save(d)) : ch.save(d)),
       lang: lang(),
       toast,
-      failed: (kind, m) => log(id, kind, m),
+      failed: (kind, m) => { if (!(kind === "action" && note(id, m))) log(id, kind, m); }, // an app that turned logs on (Settings › its page) keeps the line through obs
+      timed: (name, ms) => void trace(id, name, ms),
       ask: smallAI() ? (p) => {
         const no = checkBudget(id, "ask", tool);
         if (no) throw new Error(`${nm(pkg)} ${no}`);

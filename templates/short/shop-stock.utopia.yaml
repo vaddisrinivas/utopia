@@ -1,0 +1,32 @@
+# Shop stock (ADR 0077): what is on the shelf, what is low, one tap to ask the supplier on WhatsApp.
+name: Shop stock
+icon: package
+color: "#6d4c41"
+tip: Set a minimum for each item. An item below it shows Low, and you get a note every morning at 9.
+stats:
+  - { label: Low stock, count: items, where: { low: true } }
+  - { label: Stock value, sum: items.value }
+alerts:
+  low_stock: { list: items, where: { low: true }, text: "{n} items are low on stock. Open Shop stock.", at: "09:00" }
+lists:
+  items:
+    title: item
+    noun: Item
+    fields:
+      item: text
+      unit: [kg, litre, packet, piece]
+      qty: number
+      min_qty: { type: number, label: Minimum stock }
+      price: money
+      value: { type: money, calc: "round(qty * price, 2)" }
+      low: { type: check, calc: "qty < min_qty" }
+      supplier: text
+      supplier_phone: phone
+    views: [table, board, chart]
+    links:
+      reorder: { label: Ask supplier on WhatsApp, wa: "{supplier_phone}", text: "Namaste {supplier}, please send {item}. Stock is down to {qty} {unit}." }
+    seed:
+      - { item: Basmati rice, unit: kg, qty: 12, min_qty: 25, price: 96, value: 1152, low: true, supplier: Gupta Traders, supplier_phone: "9830000021" }
+      - { item: Sunflower oil, unit: litre, qty: 40, min_qty: 15, price: 142, value: 5680, low: false, supplier: Gupta Traders, supplier_phone: "9830000021" }
+      - { item: Toor dal, unit: kg, qty: 8, min_qty: 10, price: 128, value: 1024, low: true, supplier: Lakshmi Agencies, supplier_phone: "9830000022" }
+      - { item: Tea, unit: packet, qty: 60, min_qty: 20, price: 110, value: 6600, low: false, supplier: Lakshmi Agencies, supplier_phone: "9830000022" }

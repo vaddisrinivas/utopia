@@ -196,7 +196,7 @@ Every one is shown at install and can be switched off later in Settings. The oth
 
 ## Categories
 
-Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools.
+Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools, Workspace.
 
 ## Limits
 

@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Deep Sessions tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Deep Sessions: Log long no-distraction sessions."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a session: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/sessions",
+   "value": [
+    {
+     "id": "s1",
+     "topic": "Coding",
+     "date": "2026-12-01",
+     "mins": 120,
+     "rating": "Sharp"
+    },
+    {
+     "id": "s2",
+     "topic": "Reading",
+     "date": "2026-12-02",
+     "mins": 60,
+     "rating": "Okay"
+    },
+    {
+     "id": "s3",
+     "topic": "Design",
+     "date": "2026-12-03",
+     "mins": 90,
+     "rating": "Sharp"
+    },
+    {
+     "id": "demo-new",
+     "topic": "Coding",
+     "date": "2026-12-01",
+     "mins": 120,
+     "rating": "Sharp"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Session"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Phone away."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "family": "health",
+ "id": "sleep-hygiene",
+ "name": "Sleep Hygiene",
+ "icon": "bed",
+ "color": "#3949ab",
+ "category": "Health",
+ "desc": "Nightly checklist for better sleep.",
+ "item": "habit",
+ "items": "habits",
+ "tip": "Reset each evening.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Habit",
+   "type": "text"
+  },
+  {
+   "key": "when",
+   "label": "When",
+   "type": "choice",
+   "options": [
+    "Afternoon",
+    "Evening",
+    "Bedtime"
+   ]
+  },
+  {
+   "key": "min",
+   "label": "Before bed",
+   "type": "number",
+   "min": 0,
+   "max": 240,
+   "unit": "min"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "No caffeine",
+   "when": "Afternoon",
+   "min": 240,
+   "done": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "name": "Dim lights",
+   "when": "Evening",
+   "min": 60,
+   "done": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "name": "Phone out of room",
+   "when": "Bedtime",
+   "min": 10,
+   "done": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "healthdata",
+  "voice",
+  "place"
+ ],
+ "replaces": [
+  "sleep-hygiene"
+ ]
+}

@@ -1,0 +1,684 @@
+{
+ "id": "core",
+ "summary": "The screens every family app has: header, search, sort and filter chips, the collection of rows with its actions, add and edit forms, share.",
+ "provides": [
+  "component:List",
+  "component:TextField",
+  "component:ChoicePicker",
+  "component:Button",
+  "component:Text",
+  "component:CheckBox",
+  "component:DateTimeInput",
+  "component:Slider",
+  "component:Card",
+  "function:filter",
+  "function:sort",
+  "function:today",
+  "function:find",
+  "step:append",
+  "step:toggle",
+  "step:increment",
+  "step:merge",
+  "native:share",
+  "native:haptic",
+  "doc:docs/decisions/0040-one-collection-pattern.md",
+  "op:import.csv",
+  "op:library.export",
+  "op:library.qr",
+  "op:library.share",
+  "op:history.restore",
+  "op:conflicts.review",
+  "op:removed.restore",
+  "doc:docs/guide/search.md",
+  "doc:docs/guide/conflicts.md",
+  "doc:docs/guide/importers.md",
+  "function:eq",
+  "function:and",
+  "function:or",
+  "function:not",
+  "function:gt",
+  "function:isEmpty",
+  "function:first",
+  "function:concat",
+  "function:join",
+  "function:pluck",
+  "function:length",
+  "function:formatString"
+ ],
+ "perms": [
+  "share"
+ ],
+ "ui": {
+  "f": [
+   ""
+  ],
+  "sort": [
+   "{{sortKey}}"
+  ]
+ },
+ "computed": {
+  "/view/sortBy": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/sort"
+      }
+     }
+    },
+    "then": "{{sortKey}}",
+    "else": {
+     "@call": "first",
+     "args": {
+      "value": {
+       "@path": "/ui/sort"
+      }
+     }
+    }
+   }
+  },
+  "/view/desc": "{{descExpr}}",
+  "/view/list": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@path": "/view/sortBy"
+      },
+      "b": "_manual"
+     }
+    },
+    "then": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/base"
+      },
+      "search": {
+       "@path": "/ui/q"
+      },
+      "where": {
+       "$if": "choice",
+       "then": {
+        "{{choice}}": {
+         "@path": "/ui/f/0"
+        }
+       }
+      }
+     }
+    },
+    "else": {
+     "@call": "sort",
+     "args": {
+      "by": {
+       "@path": "/view/sortBy"
+      },
+      "desc": {
+       "@path": "/view/desc"
+      },
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/base"
+        },
+        "search": {
+         "@path": "/ui/q"
+        },
+        "where": {
+         "$if": "choice",
+         "then": {
+          "{{choice}}": {
+           "@path": "/ui/f/0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/view/s/count": {
+   "@call": "length",
+   "args": {
+    "value": {
+     "@path": "/{{items}}"
+    }
+   }
+  },
+  "/view/base": {
+   "@path": "/{{items}}"
+  }
+ },
+ "components": [
+  {
+   "id": "head",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "title",
+    "share",
+    "add"
+   ]
+  },
+  {
+   "id": "title",
+   "component": "Text",
+   "text": "# {{app}}",
+   "weight": 1
+  },
+  {
+   "id": "share",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "share_i",
+   "action": {
+    "event": {
+     "name": "share"
+    }
+   },
+   "@accessibility": {
+    "label": "{{shareLabel}}"
+   }
+  },
+  {
+   "id": "share_i",
+   "component": "Icon",
+   "name": "share-variant-outline"
+  },
+  {
+   "id": "add",
+   "component": "Button",
+   "variant": "primary",
+   "child": "add_t",
+   "action": {
+    "event": {
+     "name": "new"
+    }
+   }
+  },
+  {
+   "id": "add_t",
+   "component": "Text",
+   "text": "+ {{Item}}"
+  },
+  {
+   "id": "t_list",
+   "component": "Column",
+   "children": [
+    "search",
+    {
+     "$if": "choice",
+     "then": "filters"
+    },
+    "sorts",
+    "list",
+    "empty"
+   ]
+  },
+  {
+   "id": "search",
+   "component": "TextField",
+   "label": "Search",
+   "placeholder": "{{searchPlaceholder}}",
+   "value": {
+    "@path": "/ui/q"
+   }
+  },
+  {
+   "id": "filters",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "value": {
+    "@path": "/ui/f"
+   },
+   "options": "{{choiceOptions}}"
+  },
+  {
+   "id": "sorts",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "Sort by",
+   "value": {
+    "@path": "/ui/sort"
+   },
+   "options": [
+    "{{*sortOptions}}",
+    {
+     "$if": "has_arrange",
+     "then": {
+      "label": "Manual",
+      "value": "_manual"
+     }
+    }
+   ]
+  },
+  {
+   "id": "list",
+   "component": "List",
+   "children": {
+    "path": "/view/list"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{text2}}",
+    "meta": "{{meta}}"
+   },
+   "primary": {
+    "$if": "bool",
+    "then": {
+     "label": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "{{bool}}"
+       },
+       "then": "Reopen",
+       "else": "Done"
+      }
+     },
+     "action": {
+      "event": {
+       "name": "toggle",
+       "context": {
+        "id": {
+         "@path": "id"
+        },
+        "v": {
+         "@path": "{{bool}}"
+        }
+       }
+      }
+     }
+    },
+    "else": {
+     "label": "Edit",
+     "a11y": "{{editLabel}}",
+     "action": {
+      "event": {
+       "name": "edit",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "$if": "bool",
+     "then": {
+      "label": "Edit",
+      "a11y": "{{editLabel}}",
+      "action": {
+       "event": {
+        "name": "edit",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "$if": "counter",
+     "then": {
+      "label": "+1",
+      "action": {
+       "event": {
+        "name": "bump",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "v": {
+          "@path": "{{num}}"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "label": "Duplicate",
+     "action": {
+      "event": {
+       "name": "dup",
+       "context": "{{rowCtx}}"
+      }
+     }
+    },
+    {
+     "label": "Delete",
+     "danger": true,
+     "a11y": "{{deleteLabel}}",
+     "action": {
+      "event": {
+       "name": "delete_row",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "empty",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/{{items}}"
+       }
+      }
+     },
+     "then": "Nothing here yet. Tap + {{Item}} to add one.",
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/list"
+         }
+        }
+       },
+       "then": "No matches.",
+       "else": ""
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "tip",
+   "component": "Text",
+   "variant": "caption",
+   "text": "{{tip}}"
+  }
+ ],
+ "top": [
+  {
+   "$if": "tip",
+   "then": {
+    "id": "tip",
+    "order": 5
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "{{Items}}",
+   "child": "t_list",
+   "order": 10
+  }
+ ],
+ "actions": {
+  "new": [
+   {
+    "reset": "/draft"
+   },
+   {
+    "set": "/ui/editing",
+    "to": ""
+   },
+   {
+    "$if": "date",
+    "then": {
+     "set": "/draft/{{date}}",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   {
+    "go": "add"
+   }
+  ],
+  "edit": [
+   {
+    "set": "/ui/editing",
+    "to": {
+     "@path": "/$event/id"
+    }
+   },
+   {
+    "set": "/draft",
+    "to": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "id": {
+       "@path": "/$event/id"
+      }
+     }
+    }
+   },
+   {
+    "go": "edit"
+   }
+  ],
+  "save": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/draft/{{title}}"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "{{titleLabel}} is required"
+     }
+    ],
+    "else": [
+     {
+      "if": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing"
+        }
+       }
+      },
+      "then": [
+       {
+        "add": "/{{items}}",
+        "top": true,
+        "item": "{{fromDraft}}"
+       }
+      ],
+      "else": [
+       {
+        "patch": "/{{items}}",
+        "id": {
+         "@path": "/ui/editing"
+        },
+        "with": "{{fromDraft}}"
+       }
+      ]
+     },
+     {
+      "native": "haptic"
+     },
+     {
+      "call": "after_save"
+     },
+     {
+      "reset": "/draft"
+     },
+     {
+      "set": "/ui/editing",
+      "to": ""
+     },
+     {
+      "back": true
+     },
+     {
+      "toast": "{{Item}} saved"
+     }
+    ]
+   }
+  ],
+  "remove": [
+   {
+    "remove": "/{{items}}",
+    "id": {
+     "@path": "/ui/editing"
+    }
+   },
+   {
+    "reset": "/draft"
+   },
+   {
+    "set": "/ui/editing",
+    "to": ""
+   },
+   {
+    "back": true
+   },
+   {
+    "toast": "{{Item}} deleted"
+   }
+  ],
+  "cancel": [
+   {
+    "reset": "/draft"
+   },
+   {
+    "set": "/ui/editing",
+    "to": ""
+   },
+   {
+    "back": true
+   }
+  ],
+  "delete_row": [
+   {
+    "remove": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    }
+   },
+   {
+    "toast": "{{Item}} deleted"
+   }
+  ],
+  "dup": [
+   {
+    "add": "/{{items}}",
+    "top": true,
+    "item": "{{rowItem}}"
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "{{Item}} copied"
+   }
+  ],
+  "toggle": {
+   "$if": "bool",
+   "then": [
+    {
+     "patch": "/{{items}}",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "{{bool}}": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/v"
+        }
+       }
+      }
+     }
+    },
+    {
+     "call": "after_toggle",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "v": {
+       "@path": "/$event/v"
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ]
+  },
+  "bump": {
+   "$if": "counter",
+   "then": [
+    {
+     "patch": "/{{items}}",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "{{num}}": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/v"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ]
+  },
+  "share": [
+   {
+    "native": "share",
+    "args": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "{{app}}\n\u2022 ",
+       {
+        "@call": "join",
+        "args": {
+         "list": "{{people}}",
+         "sep": "\n\u2022 "
+        }
+       }
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

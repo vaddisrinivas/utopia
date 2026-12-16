@@ -1,0 +1,89 @@
+{
+ "family": "events",
+ "id": "community-events",
+ "name": "Community Events",
+ "icon": "calendar",
+ "color": "#8a5bd6",
+ "category": "Social",
+ "desc": "Calendar of temple, church or neighborhood events.",
+ "item": "event",
+ "items": "events",
+ "tip": "Add each gathering with its date.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Event",
+   "type": "text"
+  },
+  {
+   "key": "type",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Service",
+    "Potluck",
+    "Festival",
+    "Class",
+    "Meeting"
+   ]
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "where",
+   "label": "Where",
+   "type": "text"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Diwali celebration",
+   "type": "Festival",
+   "date": "2026-11-12",
+   "where": "Main hall",
+   "until": "2026-11-14",
+   "notes": ""
+  },
+  {
+   "name": "Thanksgiving potluck",
+   "type": "Potluck",
+   "date": "2026-11-26",
+   "where": "Fellowship room",
+   "until": "2026-11-29",
+   "notes": ""
+  },
+  {
+   "name": "Advent service",
+   "type": "Service",
+   "date": "2026-12-06",
+   "where": "Sanctuary",
+   "until": "2026-12-10",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "place",
+  "ics",
+  "events",
+  "person",
+  "photo",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "community-events"
+ ]
+}

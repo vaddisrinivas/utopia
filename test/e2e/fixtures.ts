@@ -46,7 +46,7 @@ export const test = base.extend<{
     await provide(async ({ label = "person", intro = true, keepNote = false, clip = false, console: watch = false, init = "", ...o } = {}) => {
       const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: "block", colorScheme: "dark", ...o });
       made.push(ctx);
-      const storage = [intro ? `localStorage.setItem("utopia:intro", "1");` : "", intro && !keepNote ? `localStorage.setItem("utopia:keepNoteSeen", "1");` : ""].join("");
+      const storage = [intro ? `localStorage.setItem("utopia:intro", "1");` : "", intro && !keepNote ? `localStorage.setItem("utopia:keepNoteSeen", "1");` : "", intro ? `localStorage.setItem("utopia:whatsnew", "2.7");` : ""].join("");
       const clipboard = clip ? `Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
         const clip = { writeText: async (s) => { window.__clip = String(s); }, readText: async () => window.__clip ?? "", write: async () => {}, read: async () => [] };
         for (const on of [navigator, Navigator.prototype]) try { Object.defineProperty(on, "clipboard", { configurable: true, get: () => clip }); } catch {}` : ""; // the instance, else its prototype: engines differ in which one takes
@@ -67,6 +67,11 @@ export const body = (p: Page) => p.textContent("body").then((x) => x ?? "");
 export const textHas = (p: Page, re: RegExp | string, timeout = 15000) =>
   p.waitForFunction(([src, flags, plain]) => (plain ? document.body.innerText.includes(src) : new RegExp(src, flags).test(document.body.innerText)), typeof re === "string" ? [re, "", true] as const : [re.source, re.flags, false] as const, { timeout }).then(() => true, () => false);
 /** The consent screen on a first open: allow it when it comes, then wait for the app. */
+/** A fresh app opens empty (ADR 0077): load its sample rows, as a person would with "Try with sample data". */
+export async function sample(p: Page, timeout = 6000) {
+  const b = p.getByRole("button", { name: "Try with sample data" });
+  if (await b.waitFor({ timeout }).then(() => true, () => false)) { await b.click(); await p.waitForTimeout(500); }
+}
 export async function allowIfAsked(p: Page, timeout = 8000) {
   const b = p.getByRole("button", { name: "Allow & open" });
   await b.waitFor({ timeout }).then(() => b.click(), () => undefined);
@@ -104,3 +109,10 @@ export const appJobs = (): Job[] => {
 
 /** Console errors that are the test's own doing: the network is closed to every host but the local one, and the relay's 409 is the sync's normal retry. */
 export const BENIGN_CONSOLE = /Failed to load resource|net::ERR_|status of 409|Service Worker registration blocked|expo-notifications|NetworkError|Load failed|fetch|AdwaitaLayoutTraits|blocked a JavaScript eval/i; // AdwaitaLayoutTraits: WebKit on Linux, its own media controls' icons; blocked eval: Firefox logs a library's probe for eval that the CSP refuses (the app runs on without it)
+
+/** Texts a test clicks or fills, read from the app's JSON so a rename there fails here with the name, not as a timeout: `const [add] = words("habits", "New habit")`. */
+export const words = (appId: string, ...texts: string[]): string[] => {
+  const json = readFileSync(`apps/${appId}.utopia.json`, "utf8");
+  for (const t of texts) if (!json.includes(JSON.stringify(t).slice(1, -1))) throw new Error(`apps/${appId}.utopia.json has no "${t}": renamed? update the test`);
+  return texts;
+};

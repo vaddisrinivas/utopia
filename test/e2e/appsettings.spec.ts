@@ -1,12 +1,9 @@
 // Every app's settings in one place, in a real browser. Opens each installed app's page from its menu and from Settings → Apps, changes an option and sees it take effect,
 // invites from People and joins from a second device, and takes a permission back and sees the app refused.
 import type { Page } from "@playwright/test";
-import { body, check, relay, test, url } from "./fixtures";
+import { allowIfAsked, body, check, relay, test, url } from "./fixtures";
 
-const allow = async (p: Page) => {
-  const b = p.getByRole("button", { name: "Allow & open" });
-  if (await b.count()) await b.click();
-};
+const allow = (p: Page) => allowIfAsked(p, 4000); // the consent draws a moment after the page loads
 const open = async (p: Page, id: string) => {
   await p.goto(`${url}/app/${id}`, { waitUntil: "networkidle" });
   await allow(p);
@@ -46,7 +43,7 @@ test("every app's settings page", async ({ person }) => {
   // 3. Every installed app: its page opens, with Remove at the end and no page error
   await phone.goto(`${url}/settings/apps`, { waitUntil: "networkidle" });
   await allow(phone);
-  for (const id of ["habits", "notes", "my-day", "plant-care"]) await open(phone, id);
+  for (const id of ["habits", "notes", "my-day", "plant-watering"]) await open(phone, id);
   await phone.goto(`${url}/settings/apps`, { waitUntil: "networkidle" });
   const ids: string[] = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:apps") ?? "[]"));
   check("Settings → Apps lists installed apps", ids.length > 0);
@@ -105,7 +102,7 @@ test("every app's settings page", async ({ person }) => {
   await laptop.getByRole("button", { name: "Copy link" }).waitFor({ timeout: 15000 });
   await laptop.getByRole("button", { name: "Copy link" }).click();
   const link = await laptop.evaluate(() => navigator.clipboard.readText());
-  check("People makes a utopia-share link", link.startsWith("utopia-share:"));
+  check("People makes a utopia-invite link", /^utopia-(share|invite):/.test(link), link.slice(0, 80));
   await phone.goto(url, { waitUntil: "networkidle" });
   await phone.goto(`${url}/find`, { waitUntil: "networkidle" });
   await phone.getByLabel("Search your apps", { exact: true }).fill(link);

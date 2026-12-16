@@ -1,0 +1,82 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { inflateSync } from "fflate";
+import { run } from "../packages/blocks/playground";
+import { fromLink } from "../packages/device/device";
+import { unb64 } from "../packages/blocks/base64";
+
+const out = mkdtempSync(join(tmpdir(), "gallery-"));
+const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)]));
+afterAll(() => rmSync(out, { recursive: true, force: true }));
+
+describe("gallery generator", () => {
+  beforeAll(() => { writeLlms(); execFileSync("npx", ["tsx", "scripts/gallery.mts", out], { stdio: "pipe" }); }, 120_000);
+  const writeLlms = () => execFileSync("npx", ["tsx", "scripts/llms.mts", out], { stdio: "pipe" });
+  const pages = () => files(join(out, "gallery/t")).filter((f) => f.endsWith(".html"));
+  const html = (f: string) => readFileSync(f, "utf8");
+
+  it("writes a page per short template, Workspace template and app, each with its own SEO tags", () => {
+    const want = readdirSync("templates/short").length + readdirSync("templates/workspace").filter((f) => f.endsWith(".utopia.json")).length + readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).length;
+    expect(pages().length).toBe(want);
+    const habits = html(join(out, "gallery/t/short-habits.html"));
+    expect(habits).toMatch(/<title>Habits · /);
+    for (const k of ["description", "og:title", "og:description", "og:url"]) expect(habits).toContain(`"${k}"`);
+    expect(habits).toContain("Open / Remix");
+    expect(habits).toContain("wa.me/?text=");
+    expect(habits).toContain("<svg"); // the QR
+    expect(habits).toContain("name: Habits"); // the short YAML source
+  });
+
+  it("Open on a template carries the app: the link opens as the expanded app", () => {
+    const href = /href="(\/open#z[^"]+)"/.exec(html(join(out, "gallery/t/short-habits.html")))![1]!;
+    expect(fromLink(href).pkg.utopia.id).toBeTruthy();
+    expect(fromLink(href).pkg.name).toBe("Habits");
+    expect(JSON.parse(new TextDecoder().decode(inflateSync(unb64(href.slice(href.indexOf("#z") + 2)))))).not.toHaveProperty("lists"); // the full app, not the short file
+  });
+
+  it("the sitemap lists every page and no gallery link is broken", () => {
+    const map = readFileSync(join(out, "sitemap.xml"), "utf8");
+    expect(map).toContain("/gallery/playground");
+    for (const f of pages().filter((f) => !html(f).includes("http-equiv"))) expect(map).toContain(`/gallery/t/${f.replace(/^.*\//, "").replace(/\.html$/, "")}<`);
+    const all = files(join(out, "gallery")).filter((f) => f.endsWith(".html"));
+    const broken: string[] = [];
+    for (const f of all) for (const [, h] of html(f).matchAll(/(?:href|src)="(\/gallery\/[^"#]*)/g)) {
+      const p = join(out, h!);
+      if (!existsSync(p) && !existsSync(`${p}.html`) && !existsSync(join(p, "index.html"))) broken.push(`${f.slice(out.length)} -> ${h}`);
+    }
+    expect(broken.slice(0, 5)).toEqual([]);
+  });
+
+  it("llms.txt gains a Templates section and the index lists categories and search", () => {
+    expect(readFileSync(join(out, "llms.txt"), "utf8")).toMatch(/## Templates[\s\S]*short-habits/);
+    const index = html(join(out, "gallery/index.html"));
+    expect(index).toContain('id="q"');
+    expect(index).toContain('class="cat"');
+    expect(index.match(/class="card"/g)!.length).toBeLessThan(182); // 179 cards = real apps (42 formerly aliased ids are kept apps now; the showcase family members add a few); aliased ids have no card, which would be 40+ more
+    expect(index.match(/<b>Habits<\/b>/g)!.length).toBe(1);
+    expect(index).not.toContain("Habits: habits.");
+    expect(html(join(out, "gallery/t/app-action-items.html"))).toContain("http-equiv=\"refresh\""); // an old id redirects to its template
+  });
+});
+
+describe("playground run()", () => {
+  const src = readFileSync("templates/short/habits.utopia.yaml", "utf8");
+  it("expands short YAML to the full app and a preview", () => {
+    const r = run(src);
+    expect(r.ok && r.app.spec).toBe("2");
+    expect(r.ok && r.blueprint?.lists[0]?.key).toBe("habits");
+  });
+  it("names the line and column of a wrong field type", () => {
+    const r = run(src.replace("streak: number", "streak: numbr"));
+    expect(r).toMatchObject({ ok: false, line: 11 });
+    expect(!r.ok && r.col).toBeGreaterThan(1);
+    expect(!r.ok && r.message).toMatch(/unknown type "numbr"/);
+  });
+  it("names the line of a YAML syntax error and of a missing name", () => {
+    expect(run("name: X\nlists:\n  a: [b\n")).toMatchObject({ ok: false });
+    expect(run("lists:\n  a: [x]\n")).toMatchObject({ ok: false, message: expect.stringContaining("name") });
+  });
+});

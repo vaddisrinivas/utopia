@@ -108,3 +108,13 @@ Ties break by the number of features it fills. Size is S about an hour, M half a
 ## Variants by script
 
 A variant is a preset (`apps/presets/*.preset.json`: `extends`, `swap`, `patch`) or a forge spec (`packages/forge`: fields, seed rows, kind). The `config` rows are what the template carries so a variant needs only words, fields and seed data; the `have` rows come free. A variant must not turn on a `gap` row until its capability exists.
+
+## Templates, parts and variants (lane T2)
+
+The matrices say what a family needs; these make the apps.
+
+- `catalog/parts/<part>.json`: one reusable fragment (a screen section, an action, a computed value, a form block, a glance line, a key map). It names what it `needs` (a date field, a choice field, a notes field; a part whose fields an app lacks is left out), what it `provides` (the `kind:name` tokens of this README, checked by `test/familyFeatures.test.ts`), and what it adds: `components`, `top` (above the views; order 60 and up goes to the "More" view), `tabs`, `form`, `rowActions`, `actions`, `hooks` (`after_save`, `after_toggle`), `computed`, `data`, `perms`, `keys`, `contributes`. Text may hold `{{field}}` values from the variant (`title`, `date`, `num`, `choice`, `items`, ...), `{"$if": "var", "then": ..}` and `"{{*list}}"` to splice a list.
+- `catalog/families/<family>.template.json`: the parts the family uses, in order, `optIn` for the ones an app takes only when it asks (photo, place, scan, person, voice, files, ...), and `vars` for what is family-wide (a file format, a currency, a lookup host).
+- `catalog/variants/<family>/<id>.json`: one app: name, icon (an icon name), accent, fields, seed rows, `with` (the opt-in parts), `omit`, and `replaces: [id]` when it takes the place of an older app of the same id (the new file must keep every list and field the old one had, or the script refuses, so saved data survives; nothing needs a migration while fields are only added).
+- `npx tsx scripts/families.mts --generate [--only=id,id]` writes `apps/<id>.utopia.json` with `utopia["x-utopia-generated"]` set; `--check` fails when a file is not what its variant and template make now, and never touches an app that lacks the marker unless the variant names it in `replaces`; `--report` writes `coverage.md` and raises `coverage.floor.json`.
+- A feature counts as wired when every `uses` entry is provided by a part of the family's template, or by the shell for any app that declares a list (import and export, history, conflicts, workflow triggers on saved items). It says the capability is switched on and drawn, not how deep a rival's version of it goes.

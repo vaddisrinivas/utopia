@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Road Trip Stops tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Road Trip Stops: Plan rest stops, fuel and attractions en route."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a stop: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/stops",
+   "value": [
+    {
+     "id": "s1",
+     "place": "Services at Leicester",
+     "kind": "Fuel",
+     "miles": 100,
+     "visited": false
+    },
+    {
+     "id": "s2",
+     "place": "Lake District lunch",
+     "kind": "Food",
+     "miles": 260,
+     "visited": false
+    },
+    {
+     "id": "s3",
+     "place": "Hotel Carlisle",
+     "kind": "Sleep",
+     "miles": 330,
+     "visited": false
+    },
+    {
+     "id": "demo-new",
+     "place": "Services at Leicester",
+     "kind": "Fuel",
+     "miles": 100,
+     "visited": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Stop"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Order stops from start to end."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

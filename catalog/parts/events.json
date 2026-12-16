@@ -1,0 +1,72 @@
+{
+ "id": "events",
+ "summary": "Pull the next weeks of the phone's calendar into the list.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "native:events",
+  "permission:calendar"
+ ],
+ "perms": [
+  "calendar"
+ ],
+ "components": [
+  {
+   "id": "ev_pull",
+   "component": "Button",
+   "child": "ev_pull_t",
+   "action": {
+    "event": {
+     "name": "pull_events"
+    }
+   }
+  },
+  {
+   "id": "ev_pull_t",
+   "component": "Text",
+   "text": "Pull from my calendar"
+  }
+ ],
+ "top": [
+  {
+   "id": "ev_pull",
+   "order": 77
+  }
+ ],
+ "actions": {
+  "pull_events": [
+   {
+    "native": "events",
+    "args": {
+     "days": 30
+    },
+    "into": "/ui/cal"
+   },
+   {
+    "each": {
+     "@path": "/ui/cal"
+    },
+    "do": [
+     {
+      "add": "/{{items}}",
+      "item": {
+       "{{title}}": {
+        "@path": "/$event/item/title"
+       },
+       "{{date}}": {
+        "@path": "/$event/item/start"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "toast": "Calendar pulled in"
+   }
+  ]
+ },
+ "ui": {
+  "cal": []
+ }
+}

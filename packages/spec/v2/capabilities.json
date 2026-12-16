@@ -45,6 +45,12 @@
       "privileged": true
     },
     {
+      "name": "banner",
+      "description": "A failed save (its words) and whether the device is offline, for the floating banners",
+      "mount": "/$sys/banner",
+      "privileged": true
+    },
+    {
       "name": "car",
       "description": "Whether this is a car's screen, whether the car restricts it now (driving) and whether it is a passenger's",
       "mount": "/$sys/car",
@@ -183,6 +189,12 @@
       "privileged": true
     },
     {
+      "name": "keepnote",
+      "description": "Whether to show the note that Safari may delete Utopia's data",
+      "mount": "/$sys/keepnote",
+      "privileged": true
+    },
+    {
       "name": "language",
       "description": "Languages to choose from, digits (Indian languages only: a list of 0 or 1) and installed language packs",
       "mount": "/$sys/language",
@@ -219,9 +231,21 @@
       "privileged": true
     },
     {
+      "name": "modes",
+      "description": "Modes with what each does, the one on now, and the form that is open",
+      "mount": "/$sys/modes",
+      "privileged": true
+    },
+    {
       "name": "navbar",
       "description": "What the sidebar and the tab bar show: apps and folders, the places, where you are; ?part= side or bottom and ?path=",
       "mount": "/$sys/navbar",
+      "privileged": true
+    },
+    {
+      "name": "notion",
+      "description": "Notion import and export: connection, the pages found, the app to send out, the new pages made",
+      "mount": "/$sys/notion",
       "privileged": true
     },
     {
@@ -240,6 +264,12 @@
       "name": "os",
       "description": "The platform: web, ios or android",
       "mount": "/$sys/os",
+      "privileged": true
+    },
+    {
+      "name": "page",
+      "description": "Home's page of blocks: its cells for the grid (widgets and Home's own blocks), whether Edit mode is on, what Undo and Redo hold, the widgets and templates to add",
+      "mount": "/$sys/page",
       "privileged": true
     },
     {
@@ -264,6 +294,12 @@
       "name": "publish",
       "description": "Each publishable list of your apps with its formats (on or off, the link) and whether a relay is set up",
       "mount": "/$sys/publish",
+      "privileged": true
+    },
+    {
+      "name": "quick",
+      "description": "The quick actions (buttons), and everything a new one can do",
+      "mount": "/$sys/quick",
       "privileged": true
     },
     {
@@ -343,9 +379,250 @@
       "description": "The route's app (`?id`): its other ways (base and presets), each with name, one-line example and its look; `none` when it has none",
       "mount": "/$sys/ways",
       "privileged": true
+    },
+    {
+      "name": "whatsnew",
+      "description": "What is new in this release, and whether to point it out on Home (once after an update)",
+      "mount": "/$sys/whatsnew",
+      "privileged": true
+    },
+    {
+      "name": "widgetnew",
+      "description": "The new-widget screen: which way is chosen, the catalog, the draft (a preview, in plain words what it reads, which apps still need allowing) and any problem",
+      "mount": "/$sys/widgetnew",
+      "privileged": true
+    },
+    {
+      "name": "workspaces",
+      "description": "Workspaces (ADR 0062): name and id of the open one, every workspace (id, name, on, count of apps), and for a workspace other than Personal its people, groups, devices; apps with whether each is in the open one, and its agents (grants, budget, activity) and the token of the one just made",
+      "mount": "/$sys/workspaces",
+      "privileged": true
     }
   ],
   "ops": [
+    {
+      "name": "agents.add",
+      "description": "Make an agent in a workspace: name, what it may do (comma-separated, e.g. notes.*), calls a day; its token is shown once on the Workspaces screen",
+      "native": "sys.agents.add",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "grants": {
+            "type": "string"
+          },
+          "calls": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "name",
+          "grants"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.approve",
+      "description": "Say yes to a step waiting in the inbox: it runs once, a version of the app is kept first so you can undo it",
+      "native": "sys.agents.approve",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.copy",
+      "description": "Copy the token shown once after making an agent",
+      "native": "sys.agents.copy",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.dismiss",
+      "description": "Hide the token shown once after making an agent",
+      "native": "sys.agents.dismiss",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.grant",
+      "description": "Let an agent do one more thing (a capability such as notes.add, notes.*, or !money.* to deny)",
+      "native": "sys.agents.grant",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "grant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "grant"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.list",
+      "description": "Every agent that is a member of a workspace: name, grants, budget and what it did lately",
+      "native": "sys.agents.list",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.pause",
+      "description": "Pause an agent (its token and schedules do nothing) or let it run again",
+      "native": "sys.agents.pause",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.reject",
+      "description": "Drop a step waiting in the inbox without running it",
+      "native": "sys.agents.reject",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.remove",
+      "description": "Remove an agent and its token",
+      "native": "sys.agents.remove",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.revoke",
+      "description": "Take one thing away from an agent",
+      "native": "sys.agents.revoke",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "grant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "grant"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agents.waiting",
+      "description": "Steps an agent could not take on its own (send, delete, pay, share, publish) and that wait for a tap",
+      "native": "sys.agents.waiting",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ai.agent",
+      "description": "Save the assistant's limits: calls a day, monthly cost, and what a job may run unattended (comma-separated)",
+      "native": "sys.ai.agent",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "calls": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "string"
+          },
+          "unattended": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
     {
       "name": "ai.cloud",
       "description": "Switch between the device's own AI first and the cloud key or server always",
@@ -409,6 +686,18 @@
       }
     },
     {
+      "name": "ai.undo",
+      "description": "Take back the assistant's newest change that kept a version; says what happened",
+      "native": "sys.ai.undo",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "appearance.install",
       "description": "Install a theme pack pasted as JSON; a bad pack's problems are toasted",
       "native": "sys.appearance.install",
@@ -438,6 +727,24 @@
         },
         "required": [
           "v"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "appframe.demo",
+      "description": "Play the app's demo over a copy of it: nothing is saved",
+      "native": "sys.appframe.demo",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }
@@ -478,6 +785,24 @@
       }
     },
     {
+      "name": "appframe.keepSample",
+      "description": "After a demo: keep its sample data",
+      "native": "sys.appframe.keepSample",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "appframe.retry",
       "description": "Try to open the app again",
       "native": "sys.appframe.retry",
@@ -490,6 +815,24 @@
       }
     },
     {
+      "name": "appframe.sample",
+      "description": "Add the app's sample rows to its data, tagged so Start fresh can remove just them",
+      "native": "sys.appframe.sample",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "appframe.shell",
       "description": "Open Utopia's own screens from an app shown as one app",
       "native": "sys.appframe.shell",
@@ -498,6 +841,24 @@
         "type": "object",
         "properties": {},
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "appframe.startFresh",
+      "description": "After a demo: remove only the sample rows (Undo is offered)",
+      "native": "sys.appframe.startFresh",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "additionalProperties": false
       }
     },
@@ -515,6 +876,24 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apps.describe",
+      "description": "What an installed app holds and can do: its lists and fields, the actions an outside caller may run, the permissions it asks for (never the person's data)",
+      "native": "sys.apps.describe",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app"
         ],
         "additionalProperties": false
       }
@@ -868,6 +1247,18 @@
       }
     },
     {
+      "name": "banner.dismiss",
+      "description": "Dismiss the failed-save banner",
+      "native": "sys.banner.dismiss",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "chat.allow",
       "description": "Allow every step of an answer that waits for a tap",
       "native": "sys.chat.allow",
@@ -1122,6 +1513,25 @@
       "result": "array"
     },
     {
+      "name": "conflict.pickAll",
+      "description": "Settle every open field of this record by keeping one side (each is its own undoable settlement), then go back",
+      "native": "sys.conflict.pickAll",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pick": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pick"
+        ],
+        "additionalProperties": false
+      },
+      "result": "array"
+    },
+    {
       "name": "conflict.start",
       "description": "The merge box filled from both versions",
       "native": "sys.conflict.start",
@@ -1273,6 +1683,25 @@
         "additionalProperties": false
       },
       "result": "object"
+    },
+    {
+      "name": "connections.install",
+      "description": "Add a connector from a signed package (pasted JSON: its manifest and files); \"✗ …\" if it is refused",
+      "native": "sys.connections.install",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
     },
     {
       "name": "connections.off",
@@ -2553,6 +2982,30 @@
       }
     },
     {
+      "name": "keepnote.connect",
+      "description": "Dismiss the Safari note and open Settings to connect a folder",
+      "native": "sys.keepnote.connect",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "keepnote.dismiss",
+      "description": "Dismiss the Safari note for good",
+      "native": "sys.keepnote.dismiss",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "language.install",
       "description": "Install a language pack pasted as JSON; a bad pack's problems are toasted",
       "native": "sys.language.install",
@@ -3027,6 +3480,24 @@
       }
     },
     {
+      "name": "library.whatsapp",
+      "description": "Share an app's link on WhatsApp: its chat list opens with the message typed in, nothing is sent",
+      "native": "sys.library.whatsapp",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "live.start",
       "description": "Start the room again",
       "native": "sys.live.start",
@@ -3113,6 +3584,131 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "modes.open",
+      "description": "Open a mode's form, or close it when it is open (\"new\": the form for a new mode)",
+      "native": "sys.modes.open",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "modes.remove",
+      "description": "Delete a mode",
+      "native": "sys.modes.remove",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "modes.run",
+      "description": "Turn a mode on or off",
+      "native": "sys.modes.run",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cmd": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cmd",
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "modes.save",
+      "description": "Make a mode, or change one, from its form",
+      "native": "sys.modes.save",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "apps": {
+            "type": "string"
+          },
+          "quiet": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "enter": {
+            "type": "string"
+          },
+          "exit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "apps",
+          "quiet",
+          "theme",
+          "enter",
+          "exit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "modes.trigger",
+      "description": "Add a rule in Workflows that switches a mode on or off by itself",
+      "native": "sys.modes.trigger",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "when": {
+            "type": "string"
+          },
+          "is": {
+            "type": "string"
+          },
+          "off": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode",
+          "when",
+          "is"
         ],
         "additionalProperties": false
       }
@@ -3252,6 +3848,160 @@
       }
     },
     {
+      "name": "notion.app",
+      "description": "Choose the app to send out",
+      "native": "sys.notion.app",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.client",
+      "description": "Save your own Notion OAuth client (optional): its id and secret stay on this device",
+      "native": "sys.notion.client",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "secret"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.forget",
+      "description": "Forget the Notion token",
+      "native": "sys.notion.forget",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.importPicked",
+      "description": "Import the ticked pages and databases as Utopia apps",
+      "native": "sys.notion.importPicked",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.json",
+      "description": "Export Notion JSON: the selected app as a Notion API JSON file, where it maps",
+      "native": "sys.notion.json",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.link",
+      "description": "Import a pasted Notion link; says plainly when the official API can't read it without a token",
+      "native": "sys.notion.link",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.pick",
+      "description": "Tick or untick a page or database",
+      "native": "sys.notion.pick",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.signIn",
+      "description": "Sign in with Notion using your own OAuth client (PKCE and the redirect like Drive); no client id or secret ships with Utopia",
+      "native": "sys.notion.signIn",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.token",
+      "description": "Connect with an integration token (kept with your other connector secrets) and list what it can see",
+      "native": "sys.notion.token",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "notion.toNotion",
+      "description": "Export to Notion: make new pages for the selected app under the ticked page; never changes an existing page",
+      "native": "sys.notion.toNotion",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "open.accept",
       "description": "Go on with an update that changes data other apps read",
       "native": "sys.open.accept",
@@ -3296,6 +4046,305 @@
         "required": [
           "how"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.add",
+      "description": "Add an app's widget at a size",
+      "native": "sys.page.add",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "widget": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "widget",
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.addItem",
+      "description": "Add an empty item to a checklist",
+      "native": "sys.page.addItem",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.addLink",
+      "description": "Add a link to a links block",
+      "native": "sys.page.addLink",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.block",
+      "description": "Add one of Home's own blocks (heading, text, checklist, links, quote, divider, columns, list)",
+      "native": "sys.page.block",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "result": "object"
+    },
+    {
+      "name": "page.edit",
+      "description": "Turn Home's Edit mode on or off (Undo starts fresh each time)",
+      "native": "sys.page.edit",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.item",
+      "description": "Change a checklist item: its words, tick it (`done`) or flip its tick (`flip`)",
+      "native": "sys.page.item",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "flip": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "item"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.move",
+      "description": "Move a block to where another one is",
+      "native": "sys.page.move",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.open",
+      "description": "Open a link of Home's page: a route of Utopia, or a web address",
+      "native": "sys.page.open",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.redo",
+      "description": "Redo the change Undo took back",
+      "native": "sys.page.redo",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.remove",
+      "description": "Remove a block from Home's page (Undo brings it back)",
+      "native": "sys.page.remove",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.size",
+      "description": "Make a widget smaller (-1) or larger (1), among the sizes it offers",
+      "native": "sys.page.size",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "by": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "by"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.step",
+      "description": "Move a block one place earlier (-1) or later (1)",
+      "native": "sys.page.step",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "by": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "by"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.template",
+      "description": "Apply a Home template; `replace` swaps the page, which stays in its history",
+      "native": "sys.page.template",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "replace": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.text",
+      "description": "Change a heading, text or quote block's words",
+      "native": "sys.page.text",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "page.undo",
+      "description": "Undo the last change to Home's page",
+      "native": "sys.page.undo",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
         "additionalProperties": false
       }
     },
@@ -3421,6 +4470,42 @@
       }
     },
     {
+      "name": "privacy.copyShares",
+      "description": "Copy the list of apps shared with other people as CSV",
+      "native": "sys.privacy.copyShares",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "privacy.deleteMine",
+      "description": "Save a backup file first, then remove every app: they go to Removed apps for 30 days and Undo puts them back",
+      "native": "sys.privacy.deleteMine",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "privacy.exportMine",
+      "description": "Save everything on this device to a backup file",
+      "native": "sys.privacy.exportMine",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "privacy.forgetAll",
       "description": "Clear every app's call log",
       "native": "sys.privacy.forgetAll",
@@ -3496,6 +4581,98 @@
           "key",
           "f",
           "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quick.add",
+      "description": "Add the picked command or action, with the values given",
+      "native": "sys.quick.add",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "vals": {}
+        },
+        "required": [
+          "id",
+          "vals"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quick.copy",
+      "description": "Copy a quick action's link: it runs this on this device only",
+      "native": "sys.quick.copy",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quick.pin",
+      "description": "Put a quick action on the home screen",
+      "native": "sys.quick.pin",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quick.remove",
+      "description": "Remove a quick action",
+      "native": "sys.quick.remove",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quick.run",
+      "description": "Run a quick action",
+      "native": "sys.quick.run",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
         ],
         "additionalProperties": false
       }
@@ -4179,6 +5356,280 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "whatsnew.seen",
+      "description": "Mark this release's news as read, so Home stops pointing at it",
+      "native": "sys.whatsnew.seen",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "widgetnew.allow",
+      "description": "Allow the draft widget to read an app",
+      "native": "sys.widgetnew.allow",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "widgetnew.ask",
+      "description": "Ask the assistant for a widget and preview what it wrote (checked before it is shown)",
+      "native": "sys.widgetnew.ask",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "widgetnew.build",
+      "description": "Preview a widget built by hand from an app, what to read and a layout",
+      "native": "sys.widgetnew.build",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "app": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "string"
+          },
+          "layout": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "app",
+          "paths",
+          "layout"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "widgetnew.review",
+      "description": "Preview a catalog widget before adding it",
+      "native": "sys.widgetnew.review",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "widgetnew.save",
+      "description": "Save the draft widget and add it to Home's page; a problem comes back as a banner list",
+      "native": "sys.widgetnew.save",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "array"
+    },
+    {
+      "name": "widgetnew.way",
+      "description": "Choose how to make the widget: catalog, build or ask",
+      "native": "sys.widgetnew.way",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "way": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "way"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "workspace.assign",
+      "description": "Put an app in a workspace (or take it out, back to Personal)",
+      "native": "sys.workspace.assign",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "app": {
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "app",
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "workspace.current",
+      "description": "The open workspace: id and name (Personal is id \"personal\")",
+      "native": "sys.workspace.current",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "object"
+    },
+    {
+      "name": "workspace.leave",
+      "description": "Leave a workspace on this device: its apps are Personal's again, nothing is deleted",
+      "native": "sys.workspace.leave",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "workspace.list",
+      "description": "Every workspace you are in: id, name, personal, current",
+      "native": "sys.workspace.list",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "object"
+    },
+    {
+      "name": "workspace.new",
+      "description": "Make a workspace with this name and open it; returns its id",
+      "native": "sys.workspace.new",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "workspace.rename",
+      "description": "Rename a workspace (not Personal)",
+      "native": "sys.workspace.rename",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "workspace.switch",
+      "description": "Open a workspace by id: Home and its apps and widgets become that workspace's",
+      "native": "sys.workspace.switch",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "you.save",
+      "description": "Save your name (apps read it, sharing shows it; it stays on this device)",
+      "native": "sys.you.save",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "additionalProperties": false
       }

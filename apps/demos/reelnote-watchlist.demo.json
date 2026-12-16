@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Reel Watchlist tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Reel Watchlist: Save films to watch with where and who with."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a film: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/films",
+   "value": [
+    {
+     "id": "s1",
+     "title": "Arrival",
+     "genre": "Sci-Fi",
+     "where": "Stream",
+     "seen": false
+    },
+    {
+     "id": "s2",
+     "title": "Paddington 2",
+     "genre": "Comedy",
+     "where": "Stream",
+     "seen": true
+    },
+    {
+     "id": "s3",
+     "title": "Parasite",
+     "genre": "Thriller",
+     "where": "Disc",
+     "seen": false
+    },
+    {
+     "id": "demo-new",
+     "title": "Arrival",
+     "genre": "Sci-Fi",
+     "where": "Stream",
+     "seen": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Film"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Mark watched when done."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "family": "food",
+ "id": "coffee-brews",
+ "name": "Coffee Brews",
+ "icon": "coffee-outline",
+ "color": "#6f4e37",
+ "category": "Food",
+ "desc": "Brew recipes and how they tasted.",
+ "item": "brew",
+ "items": "brews",
+ "tip": "Change one variable at a time.",
+ "fields": [
+  {
+   "key": "beans",
+   "label": "Beans",
+   "type": "text"
+  },
+  {
+   "key": "method",
+   "label": "Method",
+   "type": "choice",
+   "options": [
+    "V60",
+    "Aeropress",
+    "Espresso",
+    "French press",
+    "Moka"
+   ]
+  },
+  {
+   "key": "score",
+   "label": "Score",
+   "type": "number",
+   "min": 1,
+   "max": 10
+  },
+  {
+   "key": "notes",
+   "label": "Tasting notes",
+   "type": "longtext"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "beans": "Ethiopia Guji",
+   "method": "V60",
+   "score": 9,
+   "notes": "Blueberry, tea-like",
+   "date": "2026-12-15"
+  },
+  {
+   "beans": "Colombia Huila",
+   "method": "Aeropress",
+   "score": 7,
+   "notes": "Caramel, a bit flat",
+   "date": "2026-12-16"
+  },
+  {
+   "beans": "House blend",
+   "method": "Espresso",
+   "score": 6,
+   "notes": "Bitter, grind finer",
+   "date": "2026-12-17"
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "awake",
+  "files",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "coffee-brews"
+ ]
+}

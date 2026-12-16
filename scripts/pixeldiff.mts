@@ -25,3 +25,17 @@ export function diff(a: Buffer, b: Buffer, { threshold = 32, maxRatio = 0.0002 }
   const ratio = changed / (x.width * x.height);
   return { ok: ratio <= maxRatio, changed, ratio, image: changed ? encode(out) : undefined };
 }
+
+/** Perceptual compare: 8x8 blocks of mean brightness, so sub-pixel text shifts and anti-aliasing pass while a moved, missing or recoloured element fails. */
+export function perceptual(a: Buffer, b: Buffer, { block = 8, threshold = 32, maxRatio = 0.0005 } = {}): Diff {
+  const x = decode(a), y = decode(b);
+  if (x.width !== y.width || x.height !== y.height) return { ok: false, changed: Math.max(x.width * x.height, y.width * y.height), ratio: 1 };
+  const mean = (im: Img, bx: number, by: number) => {
+    let s = 0, n = 0;
+    for (let j = by; j < Math.min(by + block, im.height); j++) for (let i = bx; i < Math.min(bx + block, im.width); i++) { const k = (j * im.width + i) * 4; s += im.data[k] + im.data[k + 1] + im.data[k + 2]; n += 3; }
+    return s / n;
+  };
+  let changed = 0, total = 0;
+  for (let by = 0; by < x.height; by += block) for (let bx = 0; bx < x.width; bx += block) { total++; if (Math.abs(mean(x, bx, by) - mean(y, bx, by)) > threshold) changed++; }
+  return { ok: changed / total <= maxRatio, changed, ratio: changed / total };
+}

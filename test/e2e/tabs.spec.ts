@@ -1,11 +1,12 @@
 // Two tabs in a real browser: one site open twice (one context: one localStorage, one IndexedDB). A habit added in each shows in both, and survives a reload.
 import type { Page } from "@playwright/test";
-import { check, test, url } from "./fixtures";
+import { check, test, url, words } from "./fixtures";
 
+const [NEW, FIELD, ADD] = words("habits", "New habit", "Habit", "Add habit");
 const add = async (p: Page, name: string) => {
-  await p.getByRole("button", { name: "New habit" }).click();
-  await p.getByLabel("Habit").fill(name);
-  await p.getByRole("button", { name: "Add habit" }).click();
+  await p.getByRole("button", { name: NEW }).click();
+  await p.getByLabel(FIELD).fill(name);
+  await p.getByRole("button", { name: ADD }).click();
   await p.waitForTimeout(800); // saved, the lock released, the other tab told and reloaded
 };
 const has = async (p: Page, ...names: string[]) => {
@@ -20,7 +21,7 @@ test("two tabs share one store", async ({ person }) => {
     await p.goto(`${url}/app/habits`, { waitUntil: "networkidle" });
     const allow = p.getByRole("button", { name: "Allow & open" }); // the first open asks for consent
     if (await allow.count()) await allow.click();
-    await p.getByRole("button", { name: "New habit" }).waitFor();
+    await p.getByRole("button", { name: NEW }).waitFor();
     return p;
   };
   await open(a);

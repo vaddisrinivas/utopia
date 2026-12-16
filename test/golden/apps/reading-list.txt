@@ -29,13 +29,13 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s3","v":false}
+          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s3","v":false}
             Text#r_check_t text="  "
           Image#r_photo variant="avatar" url=∅ description="Dune"
           Column#r_info weight=1
             Text#r_title text="**Dune**"
             Text#r_meta text="Frank Herbert · Sci-fi" variant="caption"
-        … 2 more rows #a719a25811
+        … 2 more rows #d8ab7d56bc
       action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Chart#chart title="By Genre" data=[{"label":"Fiction","value":1},{"label":"Non-fiction",…#a9844231ec
@@ -110,7 +110,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /view/s/done = 2
   headless ok "Done" #67e19d7b69
 
-## expressions ×24
+## expressions ×25
 {"@call":"and","args":{"values":[{"@call":…#b53654816a → false
 {"@call":"concat","args":{"values":["📖 Rea…#71dfa7e478 → "📖 Reading List\n• Dune\n• Piranesi\n• The Gene"
 {"@call":"count","args":{"list":{"@path":"…#d1763a6503 → 1
@@ -128,6 +128,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#92bba88ad4 → ""
 {"@call":"if","args":{"condition":{"@call"…#e350bfb050 → ""
 {"@call":"if","args":{"condition":{"@path"…#701e602a7a → "  "
+{"@call":"if","args":{"condition":{"@path"…#a7360405d2 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true

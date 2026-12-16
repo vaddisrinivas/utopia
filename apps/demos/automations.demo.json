@@ -1,0 +1,56 @@
+{
+ "version": 1,
+ "title": "automations tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Automations: when something happens, do steps across your apps."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Rules on"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Dry run"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "A dry run says what would happen and changes nothing."
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Run now"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Every run is logged."
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Undo last run"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "And can be undone."
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "History"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "That is Automations."
+  }
+ ]
+}

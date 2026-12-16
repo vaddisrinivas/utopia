@@ -1,0 +1,1 @@
+{ "version": 1, "title": "Add a habit", "steps": [{ "do": "open", "screen": "home" }, { "do": "tap", "target": { "label": "Add" } }, { "do": "caption", "text": "Pick a name" }] }

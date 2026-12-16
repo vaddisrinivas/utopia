@@ -33,13 +33,13 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s3","v":true}
+          Button#r_check @accessibility={"label":"Done"} action=toggle{"id":"s3","v":true}
             Text#r_check_t text="✓"
           Avatar#r_av name="Report" size=36
           Column#r_info weight=1
             Text#r_title text="**Report**"
             Text#r_meta text="Acme · Dec 3 · 4 h" variant="caption"
-        … 2 more rows #05ebb188be
+        … 2 more rows #1e6a234ffe
       action "Edit" action=edit{"id":"s3"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Sessions by day" data=[{"billable":true,"client":"Acme","date":"2026-12-01",…#a2e0376203 dateKey="date" weeks=12
@@ -123,7 +123,7 @@ who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/task = "Ada Lovelace"
 
-## expressions ×28
+## expressions ×29
 {"@call":"and","args":{"values":[{"@call":…#be98a39f10 → false
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
@@ -141,6 +141,7 @@ who button={} native=[["pickContact",null]]
 {"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#158d7a2728 → "  "
+{"@call":"if","args":{"condition":{"@path"…#2c0d7c7fe1 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/task"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true

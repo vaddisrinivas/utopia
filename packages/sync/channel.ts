@@ -12,10 +12,11 @@ import mitt from "mitt";
 import type { JsonObject } from "../../src/a2ui";
 import { library } from "../device/device";
 import { log } from "../device/log";
-import { asks, initialData } from "../runtime/package";
+import { asks } from "../runtime/package";
 export { asks, asksAny } from "../runtime/package";
 import { links } from "../runtime/perms";
 import { w } from "../runtime/say";
+import { startData } from "../runtime/demoData";
 
 export type Msg = { topic: string; from: string; data: unknown; before?: unknown };
 export type Verb = "read" | "write" | "publish" | "subscribe" | "call";
@@ -74,14 +75,14 @@ const value = (topic: string): unknown => {
   if (o === "secret") return { handle: `secret:${k}` };
   if (o === "settings") return globalThis.localStorage?.getItem(`utopia:${k}`) ?? null;
   const p = library.get(o);
-  return p ? ((library.data(o) ?? initialData(p))[k] ?? null) : null;
+  return p ? ((library.data(o) ?? startData(p))[k] ?? null) : null;
 };
 const put = (topic: string, v: unknown) => {
   const [o, k] = split(topic);
   if (o === "settings") return v == null ? globalThis.localStorage.removeItem(`utopia:${k}`) : (globalThis.localStorage.setItem(`utopia:${k}`, String(v)), emit({ topic, from: USER, data: v }));
   const p = library.get(o);
   if (!p) throw new Error(`No app ${o} here`);
-  const d = library.data(o) ?? initialData(p);
+  const d = library.data(o) ?? startData(p);
   if (d.$locked) throw new Error(`${p.name} is locked`);
   library.save(o, { ...d, [k]: v as JsonObject }); // the save publishes it
 };

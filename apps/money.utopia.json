@@ -16,22 +16,24 @@
       "children": [
        "nv",
        "head",
-       "grid",
        "setup",
+       "grid",
        "charts",
        "recent_card"
       ]
      },
      {
       "id": "setup",
-      "component": "List",
+      "component": "Column",
       "children": {
+       "componentId": "setup_card",
        "path": "/view/show/setup"
-      },
-      "item": {
-       "view": "setup_col"
-      },
-      "tap": false
+      }
+     },
+     {
+      "id": "setup_card",
+      "component": "Card",
+      "child": "setup_col"
      },
      {
       "id": "nv",
@@ -291,7 +293,22 @@
       "component": "Ring",
       "label": "of budget",
       "max": {
-       "@path": "/view/s/budget"
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/view/s/budget"
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@path": "/view/s/budget"
+        },
+        "else": 1
+       }
       },
       "size": 110,
       "value": {
@@ -322,7 +339,7 @@
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "# ${formatCurrency(value: ${/view/s/month}, currency: ${/settings/currency})}"
+        "value": "## ${formatCurrency(value: ${/view/s/month}, currency: ${/settings/currency})}"
        }
       }
      },
@@ -379,6 +396,15 @@
      {
       "id": "status",
       "component": "Badge",
+      "visible": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/s/budget"
+        },
+        "b": 0
+       }
+      },
       "text": {
        "@call": "if",
        "args": {
@@ -537,7 +563,7 @@
       "children": {
        "path": "/view/upnext"
       },
-      "empty": "Every bill is paid for this month. Add rent, a phone plan or a subscription under Bills and Money reminds you before it is due.",
+      "empty": "No bills yet. Add rent, a phone plan or a subscription under Bills and Money reminds you before it is due.",
       "item": {
        "view": "ub"
       },
@@ -1832,7 +1858,7 @@
        "kind": "Need"
       }
      ],
-     "income": 1800,
+     "income": 0,
      "bills": [
       {
        "id": "bl1",

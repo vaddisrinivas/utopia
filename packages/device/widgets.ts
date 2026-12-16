@@ -7,6 +7,7 @@ import { WIDGET_SIZES, type WidgetDef, type WidgetSize, type WidgetSource } from
 import { getAt, parsePointer, setAt, type JsonObject } from "../../src/a2ui";
 import { library } from "./device";
 import { widget as lines } from "./home";
+import { prepare } from "../runtime/demoData";
 
 export type { WidgetDef, WidgetSize, WidgetSource };
 /** Components a widget may use: display only, no embedding of pages, no scripts. */
@@ -76,11 +77,11 @@ export function widgetsOf(pkg: UtopiaPackage): WidgetDef[] {
   const decl = pkg.utopia.widget?.length ? pkg.utopia.widget : undefined;
   const g = lines(pkg);
   const rows = decl ? decl.map((d, i) => ({ id: `s${i}`, label: d.label, ptr: d.value, unit: d.unit, of: d.of })) : [];
-  const comps: WidgetDef["components"] = rows.length
-    ? [{ id: "root", component: "Column", children: rows.map((r) => r.id) }, ...rows.flatMap((r, i) => stat(r.id, r.label, r.ptr, i ? "l" : undefined, r.unit, r.of))]
+  const comps = (rows.length
+    ? [{ id: "root", component: "Column", children: rows.map((r) => r.id) }, ...rows.flatMap((r, i) => stat(r.id, r.label, r.ptr, i ? "l" : undefined, r.unit, r.of) as WidgetDef["components"])]
     : g?.stats.length
       ? [{ id: "root", component: "Column", children: g.stats.slice(0, 3).map((_, i) => `s${i}`) }, ...g.stats.slice(0, 3).flatMap((s, i) => [{ id: `s${i}`, component: "Stat", label: s.label, value: s.value, ...(i && { from: "l" }) }])]
-      : [{ id: "root", component: "Column", children: ["t"] }, { id: "t", component: "Text", text: pkg.name, variant: "h3" }];
+      : [{ id: "root", component: "Column", children: ["t"] }, { id: "t", component: "Text", text: pkg.name, variant: "h3" }]) as WidgetDef["components"];
   return [{ id: "glance", title: pkg.name, sizes: ["s", "m", "l", "xl"], components: comps, refresh: "change" }];
 }
 /** One app's widget by id (the first when none is named). */
@@ -152,12 +153,12 @@ export const assistantBrief = (apps: { app: string; paths: string[] }[]) =>
 // --- reading: what a widget sees ---
 /** The data a widget is drawn from. Its own app (no `sources`): that app's data as it opens. Sources: only granted apps' declared paths, each at /<app>/<path>; nothing without a grant. */
 export function dataFor(def: WidgetDef, own: UtopiaPackage | undefined, widgetKey = def.id): JsonObject {
-  if (!def.sources?.length) return own ? AppRuntime.values(own, library.data(own.utopia.id)) : {};
+  if (!def.sources?.length) return own ? AppRuntime.values(own, prepare(own, library.data(own.utopia.id))) : {};
   let out: JsonObject = {};
   for (const s of def.sources) {
     const pkg = library.get(s.app);
     if (!pkg || (s.app !== own?.utopia.id && !grants.has(widgetKey, s.app))) continue;
-    const d = AppRuntime.values(pkg, library.data(s.app));
+    const d = AppRuntime.values(pkg, prepare(pkg, library.data(s.app)));
     for (const p of s.paths) { const seg = parsePointer(p); if (seg?.length) { const v = getAt(d, seg); if (v !== undefined) out = setAt(out, [s.app, ...seg], v); } }
   }
   return out;

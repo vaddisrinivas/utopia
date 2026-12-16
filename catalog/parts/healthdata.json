@@ -1,0 +1,83 @@
+{
+ "id": "healthdata",
+ "summary": "Read steps, sleep, weight and workouts from the phone's health data into the list.",
+ "needs": [
+  "date",
+  "num"
+ ],
+ "provides": [
+  "native:health",
+  "native:steps",
+  "permission:health",
+  "doc:docs/guide/health.md"
+ ],
+ "perms": [
+  "health",
+  "motion"
+ ],
+ "ui": {
+  "hd": []
+ },
+ "components": [
+  {
+   "id": "hd_go",
+   "component": "Button",
+   "child": "hd_go_t",
+   "action": {
+    "event": {
+     "name": "hd_read"
+    }
+   }
+  },
+  {
+   "id": "hd_go_t",
+   "component": "Text",
+   "text": "Read from Health"
+  }
+ ],
+ "top": [
+  {
+   "id": "hd_go",
+   "order": 79
+  }
+ ],
+ "actions": {
+  "hd_read": [
+   {
+    "native": "health",
+    "args": {
+     "type": "{{healthType}}",
+     "days": 7
+    },
+    "into": "/ui/hd"
+   },
+   {
+    "each": {
+     "@path": "/ui/hd"
+    },
+    "do": [
+     {
+      "add": "/{{items}}",
+      "item": {
+       "{{title}}": {
+        "@call": "formatString",
+        "args": {
+         "value": "From Health {{healthType}}"
+        }
+       },
+       "{{date}}": {
+        "@path": "/$event/item/date"
+       },
+       "{{num}}": {
+        "@path": "/$event/item/value"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "toast": "Read your health data"
+   }
+  ]
+ }
+}

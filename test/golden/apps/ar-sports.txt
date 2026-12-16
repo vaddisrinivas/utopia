@@ -1,0 +1,206 @@
+# ar-sports — AR Sports
+
+## data
+start #8b41fc2b3f rooms:[1] throws:[5] draft:object ui:object sc_hoop:number sc_putt:number sc_darts:number $me:object view:object
+computed /view/cur = {"id":1,"name":"Friday hoops"}
+computed /view/mine = []
+computed /view/rn = 1
+computed /view/mytot = 0
+computed /view/tot = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#fbddab5519
+computed /view/all = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#fbddab5519
+computed /view/lead = {"label":"Ana","value":94}
+computed /view/best = 0
+computed /view/hoopTot = [{"label":"Ana","value":9},{"label":"Bo","value":12}]
+computed /view/bySport = [{"label":"hoop","value":21},{"label":"darts","value":…#ab1e2a546c
+reload same; reopen same
+without /rooms: filled
+migrate 0→1: /$golden = 55; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#hd text="# AR sports"
+    Text#tip text="Hoop shot, mini putt and darts. Flick to throw. Put t…#ee72d725b3 variant="caption"
+    TextField#hme label="Your name" variant="shortText" value=""
+    Row#nv align="center" wrap=true
+      Button#nv_hoop action=go{"to":"hoop"} variant="borderless"
+        Text#nv_hoop_t text="Hoop"
+      Button#nv_putt action=go{"to":"putt"} variant="borderless"
+        Text#nv_putt_t text="Putt"
+      Button#nv_darts action=go{"to":"darts"} variant="borderless"
+        Text#nv_darts_t text="Darts"
+      Button#nv_room action=go{"to":"room"} variant="borderless"
+        Text#nv_room_t text="In my room"
+      Button#nv_scores action=go{"to":"scores"} variant="borderless"
+        Text#nv_scores_t text="Leaderboard"
+      Button#nv_devices action=go{"to":"devices"} variant="borderless"
+        Text#nv_devices_t text="What works where"
+    TextField#hn label="Name this match" variant="shortText" value=""
+    Button#hb action=host{} variant="primary"
+      Text#hb_t text="Start a match"
+    Text#hr text="Matches" variant="caption"
+    List#rl item={"view":"rl_r"}
+      rows /rooms ×1
+        Row#rl_r align="center"
+          Text#rl_r_n text="Friday hoops" weight=1
+          Button#rl_r_o action=open{"id":1} variant="primary"
+            Text#rl_r_o_t text="Open"
+    Button#inv action=invite{}
+      Text#inv_t text="Invite friends"
+    Text#tot text="Round 1 · banked 0 · best 0" variant="caption"
+
+## screen hoop
+  Column#root
+    Row#hooph align="center"
+      Button#hooph_b action=close{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#hooph_b_i name="arrow-left"
+      Text#hooph_t text="# Hoop shot" weight=1
+    Text#hoopt text="Flick up from the ball. A clean swish is 3, off the r…#b8fa366e7f variant="caption"
+    Text#hoopr text="Round 1 · this game 0 · banked 0 · best 0" variant="caption"
+    Game#hoopg label="Hoop shot: flick to throw, tap Play to start" width=320 score=0 autoplay=false onEnd={"event":{"name":"endHoop"}} game=∅
+
+## screen putt
+  Column#root
+    Row#putth align="center"
+      Button#putth_b action=close{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#putth_b_i name="arrow-left"
+      Text#putth_t text="# Mini putt" weight=1
+    Text#puttt text="Flick toward the hole. Slow enough and it drops. Thre…#964b560ddb variant="caption"
+    Text#puttr text="Round 1 · this game 0 · banked 0 · best 0" variant="caption"
+    Game#puttg label="Mini putt: flick to throw, tap Play to start" width=320 score=0 autoplay=false onEnd={"event":{"name":"endPutt"}} game=∅
+
+## screen darts
+  Column#root
+    Row#dartsh align="center"
+      Button#dartsh_b action=close{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#dartsh_b_i name="arrow-left"
+      Text#dartsh_t text="# Darts" weight=1
+    Text#dartst text="Flick at the spot you want. Bull 50, inner ring 25. S…#48c78f09ac variant="caption"
+    Text#dartsr text="Round 1 · this game 0 · banked 0 · best 0" variant="caption"
+    Game#dartsg label="Darts: flick to throw, tap Play to start" width=320 score=0 autoplay=false onEnd={"event":{"name":"endDarts"}} game=∅
+
+## screen room
+  Column#root
+    Row#ah align="center"
+      Button#ah_b action=close{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#ah_b_i name="arrow-left"
+      Text#ah_t text="# In my room" weight=1
+    Text#at text="Tap a surface to place the course at real size. Then …#20a581a6af variant="caption"
+    Scene3D#a3 height=240 camera={"kind":"orbit","position":[0,1.6,3],"target":[0,0.9,0]} environment="day" nodes=[{"id":"hoop","kind":"cylinder","material":{"color":"d…#e39d62a6c1 @accessibility={"label":"3D view of the hoop, dartboard and putt cup"}
+    ARScene#aa height=300 planes="horizontal" gestures=true nodes=[{"id":"hoop","kind":"cylinder","material":{"color":"d…#e39d62a6c1 lights=[{"direction":[0,-1,-0.5],"intensity":1000,"kind":"directional"}]
+    Button#ac action=arCheck{}
+      Text#ac_t text="Check AR on this device"
+    Text#ap text="Round 1 · banked 0 · best 0" variant="caption"
+
+## screen devices
+  Column#root
+    Row#dh align="center"
+      Button#dh_b action=close{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#dh_b_i name="arrow-left"
+      Text#dh_t text="# What works where" weight=1
+    Text#d1 text="iPhone and iPad app, Android app: AR finds the table …#b96f1433de variant="body"
+    Text#d2 text="Android Chrome and Quest: WebXR places it too. iPhone…#89d0fdcdba variant="body"
+    Text#d3 text="Mac, Windows, web: a 3D view and the three flick game…#82310815d1 variant="body"
+    Text#d4 text="TV: the scoreboard. Watch: your total and round. Car:…#d2bd8ecab9 variant="body"
+    Text#d5 text="Haptics need a phone. Sounds are tones made on the de…#12b8e2896c variant="caption"
+
+## screen scores
+  Column#root
+    Row#sh align="center"
+      Button#sh_b action=close{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#sh_b_i name="arrow-left"
+      Text#sh_t text="# Leaderboard" weight=1
+    Chart#sb variant="columns" title="This match" data=[{"label":"Ana","value":94},{"label":"Cy","value":60},…#fbddab5519
+    Text#sl text="Leading: Ana" variant="caption"
+    Button#sx action=share{}
+      Text#sx_t text="Share results"
+
+## actions
+arCheck button={} toast=["AR is ready on this device: tap a surface to place the course"] native=[["arStart",{"models":[]}]]
+arTap args={} toast=["Add your name first"]
+  headless ok "Add your name first" #67e19d7b69
+close button={}
+  headless ok "Done" #67e19d7b69
+endDarts args={} toast=["Round done:  points"] native=[["haptic",null]]
+  /throws = [{"pts":9,"room":1,"round":1,"sport":"hoop","who":"Ana…#f8502ab4b2
+  /view/all = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
+  /view/tot = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
+  headless ok "Round done: 3 points" #1cf8ff4e5b
+endHoop args={} toast=["Round done:  points"] native=[["haptic",null]]
+  /throws = [{"pts":9,"room":1,"round":1,"sport":"hoop","who":"Ana…#92e646f8d9
+  /view/all = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
+  /view/hoopTot = [{"label":"Ana","value":9},{"label":"Bo","value":12},{…#ca7ee36b8c
+  /view/tot = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
+  headless ok "Round done: 3 points" #dea60d7fe8
+endPutt args={} toast=["Round done:  points"] native=[["haptic",null]]
+  /throws = [{"pts":9,"room":1,"round":1,"sport":"hoop","who":"Ana…#fa9066ed80
+  /view/all = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
+  /view/tot = [{"label":"Ana","value":94},{"label":"Cy","value":60},…#acd68feee1
+  headless ok "Round done: 3 points" #7f4fd70f40
+host button={} native=[["haptic",null]]
+  /draft/id = 11803582
+  /rooms = [{"id":1,"name":"Friday hoops"},{"at":"2026-03-14T15:0…#fc3d0680b8
+  /ui/room = 11803582
+  /view/cur/at = "2026-03-14T15:09:26.000Z"
+  /view/cur/id = 11803582
+  /view/cur/name = "Game night"
+  /view/lead = ∅
+  /view/tot = []
+  headless ok "Done" #f96438a202
+invite button={} native=[["invite",null]]
+open button={"id":1}
+  headless ok "Done" #70fbf66f59
+share button={} native=[["shareFile",{"name":"ar-sports-scores.csv","text":"who,points\nAna\nCy\nBo"}]]
+
+## expressions ×51
+{"@call":"add","args":{"a":{"@call":"count…#651757527a → 1
+{"@call":"add","args":{"a":{"@path":"/inpu…#5a0d585876 → ! Unknown function randInt
+{"@call":"add","args":{"a":{"@path":"/inpu…#0527e81873 → ! Unknown function randInt
+{"@call":"and","args":{"values":[{"@call":…#1b1d9cc70f → false
+{"@call":"and","args":{"values":[{"@call":…#922ae4a8fd → false
+{"@call":"and","args":{"values":[{"@call":…#95b59e601c → ! Unknown function gte
+{"@call":"clamp","args":{"max":-250,"min":…#f743549039 → ! Unknown function clamp
+{"@call":"clamp","args":{"max":260,"min":-…#45cb6920f2 → ! Unknown function clamp
+{"@call":"clamp","args":{"max":5,"min":1,"…#cb0ac42987 → ! Unknown function clamp
+{"@call":"clamp","args":{"max":520,"min":-…#3c7e64bbf9 → ! Unknown function clamp
+{"@call":"clamp","args":{"max":520,"min":-…#6c3744a7a7 → ! Unknown function clamp
+{"@call":"concat","args":{"values":["who,p…#3ba2536096 → "who,points\nAna\nCy\nBo"
+{"@call":"eq","args":{"a":{"@path":"/e/bal…#fa082cf7d5 → false
+{"@call":"eq","args":{"a":{"@path":"/e/ball/v/held"},"b":1}} → false
+{"@call":"eq","args":{"a":{"@path":"/e/dart/v/held"},"b":1}} → false
+{"@call":"eq","args":{"a":{"@path":"/self/v/age"},"b":20}} → false
+{"@call":"eq","args":{"a":{"@path":"/self/v/held"},"b":0}} → false
+{"@call":"eq","args":{"a":{"@path":"/self/v/held"},"b":1}} → false
+{"@call":"find","args":{"id":{"@path":"/ui…#5fb9d0234a → {"id":1,"name":"Friday hoops"}
+{"@call":"first","args":{"value":{"@path":"/view/tot"}}} → {"label":"Ana","value":94}
+{"@call":"formatString","args":{"value":"L…#a2610ff1be → "Leading: Ana"
+{"@call":"formatString","args":{"value":"R…#801b4be802 → "Round 1 · banked 0 · best 0"
+{"@call":"formatString","args":{"value":"R…#10c066c615 → "Round 1 · this game 0 · banked 0 · best 0"
+{"@call":"formatString","args":{"value":"R…#d1bcfb698d → "Round 1 · this game 0 · banked 0 · best 0"
+{"@call":"formatString","args":{"value":"R…#3a74420cf0 → "Round 1 · this game 0 · banked 0 · best 0"
+{"@call":"formatString","args":{"value":"R…#626160f021 → "Round done:  points"
+{"@call":"groupSum","args":{"by":"sport","…#7f7d7bf465 → [{"label":"hoop","value":21},{"label":"darts",…#ab1e2a546c
+{"@call":"groupSum","args":{"by":"who","fi…#48fe4cab3e → [{"label":"Ana","value":9},{"label":"Bo","value":12}]
+{"@call":"gt","args":{"a":{"@call":"random…#a9aeb3d9da → true
+{"@call":"gt","args":{"a":{"@path":"/self/v/age"},"b":40}} → false
+{"@call":"gte","args":{"a":{"@path":"/v/shots"},"b":5}} → ! Unknown function gte
+{"@call":"gte","args":{"a":{"@path":"/v/shots"},"b":6}} → ! Unknown function gte
+{"@call":"if","args":{"condition":{"@call"…#d3aab79dce → 0
+{"@call":"if","args":{"condition":{"@call"…#b6caedf8d1 → 3
+{"@call":"if","args":{"condition":{"@call"…#51f557a91f → "Game night"
+{"@call":"if","args":{"condition":{"@call"…#b56093222c → []
+{"@call":"if","args":{"condition":{"@call"…#7695a009a4 → ! Unknown function dist
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/me"}}} → true
+{"@call":"lt","args":{"a":{"@call":"dist",…#fab80a7751 → ! Unknown function dist
+{"@call":"lt","args":{"a":{"@call":"sqrt",…#c11b02af3d → ! Unknown function pow
+{"@call":"lt","args":{"a":{"@call":"sqrt",…#dc38991d2c → ! Unknown function pow
+{"@call":"lt","args":{"a":{"@path":"/level"},"b":2}} → true
+{"@call":"max","args":{"field":"pts","list…#770cfbeed1 → 0
+{"@call":"mul","args":{"a":{"@call":"sub",…#63a5d5d94d → -480
+{"@call":"mul","args":{"a":{"@call":"sub",…#6820e15862 → -1290
+{"@call":"mul","args":{"a":{"@path":"/self/vx"},"b":0.985}} → 0
+{"@call":"mul","args":{"a":{"@path":"/self/vy"},"b":0.985}} → 0
+{"@call":"random","args":{"max":999999999,"min":100000}} → 699058802
+{"@call":"sort","args":{"by":"value","desc…#766a64fa4c → [{"label":"Ana","value":94},{"label":"Cy","val…#fbddab5519
+{"@call":"sort","args":{"by":"value","desc…#b87f73214b → [{"label":"Ana","value":94},{"label":"Cy","val…#fbddab5519
+{"@call":"sum","args":{"field":"pts","list…#4679741177 → 0

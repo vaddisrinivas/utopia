@@ -1,0 +1,122 @@
+{
+ "id": "scan",
+ "summary": "Scan a barcode or QR code into the item; see it drawn back as a barcode and a QR.",
+ "needs": [],
+ "provides": [
+  "native:scan",
+  "component:QR",
+  "component:Svg",
+  "function:barcode",
+  "doc:docs/guide/barcodes.md"
+ ],
+ "perms": [
+  "camera"
+ ],
+ "extend": {
+  "shape": {
+   "code": "text"
+  },
+  "draft": {
+   "code": ""
+  }
+ },
+ "form": {
+  "fields": [
+   "f_code",
+   "f_scan"
+  ],
+  "edit": [
+   "f_bar",
+   "f_qr"
+  ],
+  "components": [
+   {
+    "id": "f_code",
+    "component": "Text",
+    "variant": "caption",
+    "text": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/code"
+        }
+       }
+      },
+      "then": "",
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/draft/code}"
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_scan",
+    "component": "Button",
+    "child": "f_scan_t",
+    "action": {
+     "event": {
+      "name": "scan"
+     }
+    }
+   },
+   {
+    "id": "f_scan_t",
+    "component": "Text",
+    "text": "Scan barcode or QR"
+   },
+   {
+    "id": "f_bar",
+    "component": "Svg",
+    "svg": {
+     "@call": "barcode",
+     "args": {
+      "kind": "code128",
+      "value": {
+       "@path": "/draft/code"
+      }
+     }
+    },
+    "width": 220,
+    "height": 70
+   },
+   {
+    "id": "f_qr",
+    "component": "QR",
+    "value": {
+     "@path": "/draft/code"
+    },
+    "size": 120,
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "actions": {
+  "scan": [
+   {
+    "native": "scan",
+    "into": "/draft/code"
+   },
+   {
+    "native": "haptic"
+   }
+  ]
+ }
+}

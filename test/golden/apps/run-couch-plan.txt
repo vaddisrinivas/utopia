@@ -30,12 +30,12 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s1","v":true}
+          Button#r_check @accessibility={"label":"Done"} action=toggle{"id":"s1","v":true}
             Text#r_check_t text="✓"
           Column#r_info weight=1
             Text#r_title text="**Run 1 / walk 2 x8**"
             Text#r_meta text="1 · 20 min" variant="caption"
-        … 3 more rows #7ff23b9901
+        … 3 more rows #5dad0edad7
       action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Confetti#yay when=false
@@ -102,7 +102,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /view/s/done = 1
   headless ok "Done" #67e19d7b69
 
-## expressions ×22
+## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["🏃 Cou…#dce9c123cf → "🏃 Couch to 5K Plan\n• Run 1 / walk 2 x8\n• Ru…#1d063802e1
 {"@call":"count","args":{"list":{"@path":"…#622f7d7389 → 2
@@ -116,6 +116,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
 {"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"if","args":{"condition":{"@path"…#16fe187ce5 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true

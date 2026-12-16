@@ -1,0 +1,89 @@
+{
+ "family": "events",
+ "id": "lesson-planner",
+ "name": "Lesson Planner",
+ "icon": "food-apple",
+ "color": "#d9534f",
+ "category": "Study",
+ "desc": "Plan lessons by subject and day.",
+ "item": "lesson",
+ "items": "lessons",
+ "tip": "Tick a lesson once taught.",
+ "fields": [
+  {
+   "key": "topic",
+   "label": "Topic",
+   "type": "text"
+  },
+  {
+   "key": "subj",
+   "label": "Subject",
+   "type": "choice",
+   "options": [
+    "Math",
+    "Science",
+    "English",
+    "History",
+    "Art"
+   ]
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "taught",
+   "label": "Taught",
+   "type": "bool"
+  },
+  {
+   "key": "mats",
+   "label": "Materials",
+   "type": "longtext"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "topic": "Fractions intro",
+   "subj": "Math",
+   "date": "2026-12-07",
+   "taught": false,
+   "mats": "Fraction tiles",
+   "until": "2026-12-09"
+  },
+  {
+   "topic": "Water cycle",
+   "subj": "Science",
+   "date": "2026-12-08",
+   "taught": false,
+   "mats": "Poster, jars",
+   "until": "2026-12-11"
+  },
+  {
+   "topic": "Haiku writing",
+   "subj": "English",
+   "date": "2026-12-09",
+   "taught": false,
+   "mats": "Nature photos",
+   "until": "2026-12-13"
+  }
+ ],
+ "with": [
+  "place",
+  "ics",
+  "events",
+  "person",
+  "photo",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "lesson-planner"
+ ]
+}

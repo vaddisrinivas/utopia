@@ -18,7 +18,7 @@ describe("the entry contract", () => {
     expect(isGameApp(`wg-${gameId(e)}`)).toBe(true);
   });
   it("mirrors the demo exactly (a changed file fails the publish)", () => {
-    expect(readGames().map((g) => g.id)).toEqual(["board", "build", "demo", "move", "stack", "tap"]);
+    expect(readGames().map((g) => g.id)).toEqual(["board", "build", "demo", "move", "party", "stack", "tap"]);
     for (const g of ["demo", "board"]) expect(readFileSync(`games/${g}/files/utopia-game.js`, "utf8")).toBe(readFileSync("src/games/utopia-game.js", "utf8")); // the shim a game includes is the shim documented
   });
   it("refuses a licence off the permissive list, and takes every one on it", () => {

@@ -219,13 +219,13 @@ newer data kept: 2
 
 ## actions
 add_found args={} toast=[": added to Want to read"]
-  /books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#217b03ca5a
+  /books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#54924fdb0c
   /view/byShelf/0/label = "Want to read"
   /view/byShelf/1/label = "Read"
   /view/byShelf/2/label = "Reading"
   /view/byShelf/2/value = 2
-  /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#1661d9d44a
-  headless ok "Sample: added to Want to read" #3ca32079a7
+  /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#7cefe40135
+  headless ok "Sample: added to Want to read" #69051ed1c6
 book_cancel button={}
   headless ok "Done" #b826f816e2
 book_edit button={} →book_edit

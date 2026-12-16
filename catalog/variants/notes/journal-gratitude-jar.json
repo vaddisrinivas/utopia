@@ -1,0 +1,74 @@
+{
+ "family": "notes",
+ "id": "journal-gratitude-jar",
+ "name": "Gratitude Jar",
+ "icon": "cup-outline",
+ "color": "#f472b6",
+ "category": "Health",
+ "desc": "Record three things you are thankful for.",
+ "item": "entry",
+ "items": "entries",
+ "tip": "Be specific.",
+ "kind": "list",
+ "fields": [
+  {
+   "key": "thing",
+   "label": "Grateful for",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "who",
+   "label": "Who",
+   "type": "text"
+  },
+  {
+   "key": "folder",
+   "label": "Folder",
+   "type": "text"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "thing": "Warm coffee",
+   "date": "2026-12-01",
+   "who": "Self",
+   "folder": "Personal",
+   "notes": ""
+  },
+  {
+   "thing": "Sister called",
+   "date": "2026-12-02",
+   "who": "Mia",
+   "folder": "Work",
+   "notes": ""
+  },
+  {
+   "thing": "Sunny commute",
+   "date": "2026-12-03",
+   "who": "Self",
+   "folder": "Ideas",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "voice",
+  "photo",
+  "files",
+  "sketch",
+  "attach",
+  "place"
+ ],
+ "replaces": [
+  "journal-gratitude-jar"
+ ]
+}

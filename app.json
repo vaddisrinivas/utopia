@@ -268,6 +268,7 @@
       "./plugins/modes.js",
       "./plugins/nearby.js",
       "./plugins/ar.js",
+      "./plugins/appleLlmSpotlight.js",
       "./plugins/headset.js",
       "./plugins/surfaces.js",
       [

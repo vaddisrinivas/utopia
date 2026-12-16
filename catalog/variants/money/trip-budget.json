@@ -1,0 +1,81 @@
+{
+ "family": "money",
+ "id": "trip-budget",
+ "name": "Trip Budget",
+ "icon": "credit-card",
+ "color": "#06d6a0",
+ "category": "Travel",
+ "desc": "Track what the trip is costing you.",
+ "item": "expense",
+ "items": "expenses",
+ "tip": "Convert to one currency.",
+ "fields": [
+  {
+   "key": "what",
+   "label": "Expense",
+   "type": "text"
+  },
+  {
+   "key": "cat",
+   "label": "Category",
+   "type": "choice",
+   "options": [
+    "Transport",
+    "Stay",
+    "Food",
+    "Activities",
+    "Shopping"
+   ]
+  },
+  {
+   "key": "cost",
+   "label": "Cost",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "day",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "what": "Flights",
+   "cat": "Transport",
+   "cost": 620,
+   "day": "2026-11-05",
+   "notes": ""
+  },
+  {
+   "what": "Apartment",
+   "cat": "Stay",
+   "cost": 480,
+   "day": "2026-11-06",
+   "notes": ""
+  },
+  {
+   "what": "Museum tickets",
+   "cat": "Activities",
+   "cost": 60,
+   "day": "2026-12-27",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "attach",
+  "files",
+  "money",
+  "bank",
+  "place"
+ ],
+ "replaces": [
+  "trip-budget"
+ ]
+}

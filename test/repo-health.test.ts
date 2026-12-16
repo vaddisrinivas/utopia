@@ -152,7 +152,7 @@ describe("CI and release split", () => {
     expect(spawnSync("bash", ["scripts/smoke-release.sh"], { encoding: "utf8" }).status).toBe(2);
   });
   it("mirror.sh is the gate: it runs every check before it pushes, and the other workflows run only on demand", () => {
-    const m = read("scripts/mirror.sh");
+    const m = read("scripts/mirror.sh") + read("scripts/gate-steps.sh"); // the steps mirror.sh sources (gate_web_build...) count as mirror.sh's
     for (const c of ["typecheck", "lint", "knip", "actionlint", "npm audit", "npx vitest run", "build:web", "scan-release.sh dist", "npm run -s e2e", "core-guard"]) expect(m, c).toContain(c);
     expect(m.indexOf("npx vitest run")).toBeLessThan(m.indexOf("git push"));
     for (const f of readdirSync(".github/workflows")) {

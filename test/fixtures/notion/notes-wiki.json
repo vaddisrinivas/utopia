@@ -1,0 +1,2270 @@
+{
+ "databases": [
+  {
+   "database": {
+    "object": "database",
+    "id": "4375dd53-5a93-814e-b9c7-d446dbe68289",
+    "cover": null,
+    "icon": {
+     "type": "emoji",
+     "emoji": "📚"
+    },
+    "created_time": "2026-12-15T12:37:00.000Z",
+    "created_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_by": {
+     "object": "user",
+     "id": "00000000-0000-0000-0000-000000000000"
+    },
+    "last_edited_time": "2026-12-15T12:37:00.000Z",
+    "title": [
+     {
+      "type": "text",
+      "text": {
+       "content": "Wiki index",
+       "link": null
+      },
+      "annotations": {
+       "bold": false,
+       "italic": false,
+       "strikethrough": false,
+       "underline": false,
+       "code": false,
+       "color": "default"
+      },
+      "plain_text": "Wiki index",
+      "href": null
+     }
+    ],
+    "description": [],
+    "is_inline": false,
+    "database_type": null,
+    "properties": {
+     "Source": {
+      "id": "%3BIPy",
+      "name": "Source",
+      "description": null,
+      "type": "url",
+      "url": {}
+     },
+     "Owner": {
+      "id": "%3FOmu",
+      "name": "Owner",
+      "description": null,
+      "type": "people",
+      "people": {}
+     },
+     "Pinned": {
+      "id": "C%3BZm",
+      "name": "Pinned",
+      "description": null,
+      "type": "checkbox",
+      "checkbox": {}
+     },
+     "Slug": {
+      "id": "R~H%5C",
+      "name": "Slug",
+      "description": null,
+      "type": "formula",
+      "formula": {
+       "expression": "lower(replaceAll(prop(\"Page\"), \" \", \"-\"))"
+      }
+     },
+     "Area": {
+      "id": "UewN",
+      "name": "Area",
+      "description": null,
+      "type": "select",
+      "select": {
+       "options": [
+        {
+         "id": "821452ae-f35f-4681-851d-3d41cf31ce25",
+         "name": "Engineering",
+         "color": "blue",
+         "description": null
+        },
+        {
+         "id": "08064966-9f11-48cd-af28-17f73b49f229",
+         "name": "People",
+         "color": "pink",
+         "description": null
+        },
+        {
+         "id": "31a16f9d-0715-42b4-acc1-43132da4f009",
+         "name": "Ops",
+         "color": "gray",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Last edited": {
+      "id": "Yc%40v",
+      "name": "Last edited",
+      "description": null,
+      "type": "last_edited_time",
+      "last_edited_time": {}
+     },
+     "Version": {
+      "id": "%60~%5BG",
+      "name": "Version",
+      "description": null,
+      "type": "number",
+      "number": {
+       "format": "number"
+      }
+     },
+     "Summary": {
+      "id": "amL%3C",
+      "name": "Summary",
+      "description": null,
+      "type": "rich_text",
+      "rich_text": {}
+     },
+     "Verification": {
+      "id": "dy%3Ap",
+      "name": "Verification",
+      "description": null,
+      "type": "select",
+      "select": {
+       "options": [
+        {
+         "id": "ebed8f61-7d86-49d6-9028-da22b0ae7ae2",
+         "name": "Not started",
+         "color": "gray",
+         "description": null
+        },
+        {
+         "id": "3e23b5ca-6eaa-48c1-9ae1-3c8e1aa59763",
+         "name": "In progress",
+         "color": "blue",
+         "description": null
+        },
+        {
+         "id": "dfc03149-97d1-43f1-a754-24d77e628dfa",
+         "name": "Done",
+         "color": "green",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Reviewed": {
+      "id": "h%7Cs%40",
+      "name": "Reviewed",
+      "description": null,
+      "type": "date",
+      "date": {}
+     },
+     "Tags": {
+      "id": "jR%5C%5C",
+      "name": "Tags",
+      "description": null,
+      "type": "multi_select",
+      "multi_select": {
+       "options": [
+        {
+         "id": "84662c75-fe15-49d0-9214-bfaf7f628f39",
+         "name": "howto",
+         "color": "green",
+         "description": null
+        },
+        {
+         "id": "c2d7740d-26ad-4144-9348-ad0a7d4b2023",
+         "name": "policy",
+         "color": "red",
+         "description": null
+        }
+       ]
+      }
+     },
+     "Attachment": {
+      "id": "l_n%3F",
+      "name": "Attachment",
+      "description": null,
+      "type": "files",
+      "files": {}
+     },
+     "Created": {
+      "id": "rRC_",
+      "name": "Created",
+      "description": null,
+      "type": "created_time",
+      "created_time": {}
+     },
+     "On-call": {
+      "id": "sNC_",
+      "name": "On-call",
+      "description": null,
+      "type": "phone_number",
+      "phone_number": {}
+     },
+     "Maintainer": {
+      "id": "vBsb",
+      "name": "Maintainer",
+      "description": null,
+      "type": "email",
+      "email": {}
+     },
+     "Page": {
+      "id": "title",
+      "name": "Page",
+      "description": null,
+      "type": "title",
+      "title": {}
+     }
+    },
+    "parent": {
+     "type": "page_id",
+     "page_id": "4375dd53-5a93-817f-8e46-e869acfdf954"
+    },
+    "url": "https://app.notion.com/p/4375dd535a93814eb9c7d446dbe68289",
+    "public_url": null,
+    "in_trash": false,
+    "archived": false,
+    "request_id": "aaad613e-88d8-43d0-b72e-e18e59d7e105"
+   },
+   "rows": [
+    {
+     "object": "page",
+     "id": "4375dd53-5a93-81e6-b860-f6474b17803f",
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "cover": null,
+     "icon": {
+      "type": "emoji",
+      "emoji": "🧭"
+     },
+     "parent": {
+      "type": "database_id",
+      "database_id": "4375dd53-5a93-814e-b9c7-d446dbe68289"
+     },
+     "in_trash": false,
+     "is_archived": false,
+     "is_locked": false,
+     "properties": {
+      "Source": {
+       "id": "%3BIPy",
+       "type": "url",
+       "url": "https://example.com/onboarding"
+      },
+      "Owner": {
+       "id": "%3FOmu",
+       "type": "people",
+       "people": []
+      },
+      "Pinned": {
+       "id": "C%3BZm",
+       "type": "checkbox",
+       "checkbox": true
+      },
+      "Slug": {
+       "id": "R~H%5C",
+       "type": "formula",
+       "formula": {
+        "type": "string",
+        "string": "onboarding-guide"
+       }
+      },
+      "Area": {
+       "id": "UewN",
+       "type": "select",
+       "select": {
+        "id": "08064966-9f11-48cd-af28-17f73b49f229",
+        "name": "People",
+        "color": "pink"
+       }
+      },
+      "Last edited": {
+       "id": "Yc%40v",
+       "type": "last_edited_time",
+       "last_edited_time": "2026-12-15T12:37:00.000Z"
+      },
+      "Version": {
+       "id": "%60~%5BG",
+       "type": "number",
+       "number": 3
+      },
+      "Summary": {
+       "id": "amL%3C",
+       "type": "rich_text",
+       "rich_text": [
+        {
+         "type": "text",
+         "text": {
+          "content": "First week checklist",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "First week checklist",
+         "href": null
+        }
+       ]
+      },
+      "Verification": {
+       "id": "dy%3Ap",
+       "type": "select",
+       "select": {
+        "id": "dfc03149-97d1-43f1-a754-24d77e628dfa",
+        "name": "Done",
+        "color": "green"
+       }
+      },
+      "Reviewed": {
+       "id": "h%7Cs%40",
+       "type": "date",
+       "date": {
+        "start": "2026-12-01",
+        "end": null,
+        "time_zone": null
+       }
+      },
+      "Tags": {
+       "id": "jR%5C%5C",
+       "type": "multi_select",
+       "multi_select": [
+        {
+         "id": "84662c75-fe15-49d0-9214-bfaf7f628f39",
+         "name": "howto",
+         "color": "green"
+        }
+       ]
+      },
+      "Attachment": {
+       "id": "l_n%3F",
+       "type": "files",
+       "files": []
+      },
+      "Created": {
+       "id": "rRC_",
+       "type": "created_time",
+       "created_time": "2026-12-15T12:37:00.000Z"
+      },
+      "On-call": {
+       "id": "sNC_",
+       "type": "phone_number",
+       "phone_number": "555-0104"
+      },
+      "Maintainer": {
+       "id": "vBsb",
+       "type": "email",
+       "email": "hr@example.com"
+      },
+      "Page": {
+       "id": "title",
+       "type": "title",
+       "title": [
+        {
+         "type": "text",
+         "text": {
+          "content": "Onboarding guide",
+          "link": null
+         },
+         "annotations": {
+          "bold": false,
+          "italic": false,
+          "strikethrough": false,
+          "underline": false,
+          "code": false,
+          "color": "default"
+         },
+         "plain_text": "Onboarding guide",
+         "href": null
+        }
+       ]
+      }
+     },
+     "url": "https://app.notion.com/p/Onboarding-guide-4375dd535a9381e6b860f6474b17803f",
+     "public_url": null,
+     "archived": false,
+     "children": [
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8134-b08f-c54c5179f81b",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81e6-b860-f6474b17803f"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "heading_1",
+       "heading_1": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Welcome",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Welcome",
+          "href": null
+         }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-816d-b85d-daa705e14a66",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81e6-b860-f6474b17803f"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "paragraph",
+       "paragraph": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "This guide covers your first week.",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "This guide covers your first week.",
+          "href": null
+         }
+        ],
+        "icon": null,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8152-9f04-d648af38c2ee",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81e6-b860-f6474b17803f"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "to_do",
+       "to_do": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Laptop set up",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Laptop set up",
+          "href": null
+         }
+        ],
+        "checked": true,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81fe-b2a0-c57edd291442",
+       "parent": {
+        "type": "page_id",
+        "page_id": "4375dd53-5a93-81e6-b860-f6474b17803f"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "to_do",
+       "to_do": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Meet the team",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Meet the team",
+          "href": null
+         }
+        ],
+        "checked": false,
+        "color": "default"
+       },
+       "archived": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "object": "page",
+   "id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3",
+   "created_time": "2026-12-15T12:37:00.000Z",
+   "last_edited_time": "2026-12-15T12:37:00.000Z",
+   "created_by": {
+    "object": "user",
+    "id": "00000000-0000-0000-0000-000000000000"
+   },
+   "last_edited_by": {
+    "object": "user",
+    "id": "00000000-0000-0000-0000-000000000000"
+   },
+   "cover": null,
+   "icon": {
+    "type": "emoji",
+    "emoji": "🏠"
+   },
+   "parent": {
+    "type": "page_id",
+    "page_id": "4375dd53-5a93-817f-8e46-e869acfdf954"
+   },
+   "in_trash": false,
+   "is_archived": false,
+   "is_locked": false,
+   "properties": {
+    "title": {
+     "id": "title",
+     "type": "title",
+     "title": [
+      {
+       "type": "text",
+       "text": {
+        "content": "Team home",
+        "link": null
+       },
+       "annotations": {
+        "bold": false,
+        "italic": false,
+        "strikethrough": false,
+        "underline": false,
+        "code": false,
+        "color": "default"
+       },
+       "plain_text": "Team home",
+       "href": null
+      }
+     ]
+    }
+   },
+   "url": "https://app.notion.com/p/Team-home-4375dd535a93813b877bd86d8e8c7fb3",
+   "public_url": null,
+   "archived": false,
+   "request_id": "22f3bacf-609c-49bc-ab61-c911ad1fa3ee",
+   "children": [
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-811b-9af5-d6d2703ea75f",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "heading_1",
+     "heading_1": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Team home",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Team home",
+        "href": null
+       }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8118-9332-c088a98e84dc",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "paragraph",
+     "paragraph": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Start here. ",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Start here. ",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": "Bold",
+         "link": null
+        },
+        "annotations": {
+         "bold": true,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Bold",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": " ",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": " ",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": "code",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": true,
+         "color": "default"
+        },
+        "plain_text": "code",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": " ",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": " ",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": "struck",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": true,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "struck",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": " ",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": " ",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": "underlined",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": true,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "underlined",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": " ",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": " ",
+        "href": null
+       },
+       {
+        "type": "text",
+        "text": {
+         "content": "colored",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "red"
+        },
+        "plain_text": "colored",
+        "href": null
+       }
+      ],
+      "icon": null,
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-813c-9f3b-da24e7d430a8",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "callout",
+     "callout": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Everything lives in this wiki.",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Everything lives in this wiki.",
+        "href": null
+       }
+      ],
+      "icon": {
+       "type": "emoji",
+       "emoji": "📌"
+      },
+      "color": "yellow_background"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-813b-9a52-fab73b70479e",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "heading_2",
+     "heading_2": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Quick links",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Quick links",
+        "href": null
+       }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-818a-9bf2-c39cead2c55c",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "bookmark",
+     "bookmark": {
+      "caption": [],
+      "url": "https://example.com/handbook"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-813f-a833-c0cded7e9a44",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": true,
+     "in_trash": false,
+     "type": "bulleted_list_item",
+     "bulleted_list_item": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Engineering",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Engineering",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false,
+     "children": [
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81ff-8375-dcf1ff094d71",
+       "parent": {
+        "type": "block_id",
+        "block_id": "4375dd53-5a93-813f-a833-c0cded7e9a44"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "bulleted_list_item",
+       "bulleted_list_item": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Runbooks",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Runbooks",
+          "href": null
+         }
+        ],
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81bb-840d-dc7b671a775e",
+       "parent": {
+        "type": "block_id",
+        "block_id": "4375dd53-5a93-813f-a833-c0cded7e9a44"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "bulleted_list_item",
+       "bulleted_list_item": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Architecture",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Architecture",
+          "href": null
+         }
+        ],
+        "color": "default"
+       },
+       "archived": false
+      }
+     ]
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8110-a28b-d1c320eb3fab",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "bulleted_list_item",
+     "bulleted_list_item": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "People",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "People",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8151-a9a7-d519a2371122",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "divider",
+     "divider": {},
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8182-b4ab-fceebc62c74a",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "equation",
+     "equation": {
+      "expression": "E = mc^2"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-811f-aa21-e5e931225264",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "code",
+     "code": {
+      "caption": [],
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "git commit -m \"docs\"",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "git commit -m \"docs\"",
+        "href": null
+       }
+      ],
+      "language": "bash"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-811d-8ee6-e41fcae444a8",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": true,
+     "in_trash": false,
+     "type": "column_list",
+     "column_list": {},
+     "archived": false,
+     "children": [
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81cc-9446-d1ed0c83c609",
+       "parent": {
+        "type": "block_id",
+        "block_id": "4375dd53-5a93-811d-8ee6-e41fcae444a8"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": true,
+       "in_trash": false,
+       "type": "column",
+       "column": {},
+       "archived": false,
+       "children": [
+        {
+         "object": "block",
+         "id": "4375dd53-5a93-81f5-b8cc-d8081a2e1dd8",
+         "parent": {
+          "type": "block_id",
+          "block_id": "4375dd53-5a93-81cc-9446-d1ed0c83c609"
+         },
+         "created_time": "2026-12-15T12:37:00.000Z",
+         "last_edited_time": "2026-12-15T12:37:00.000Z",
+         "created_by": {
+          "object": "user",
+          "id": "00000000-0000-0000-0000-000000000000"
+         },
+         "last_edited_by": {
+          "object": "user",
+          "id": "00000000-0000-0000-0000-000000000000"
+         },
+         "has_children": false,
+         "in_trash": false,
+         "type": "paragraph",
+         "paragraph": {
+          "rich_text": [
+           {
+            "type": "text",
+            "text": {
+             "content": "Left column text.",
+             "link": null
+            },
+            "annotations": {
+             "bold": false,
+             "italic": false,
+             "strikethrough": false,
+             "underline": false,
+             "code": false,
+             "color": "default"
+            },
+            "plain_text": "Left column text.",
+            "href": null
+           }
+          ],
+          "icon": null,
+          "color": "default"
+         },
+         "archived": false
+        }
+       ]
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-81e6-b5cb-de1c32e9571e",
+       "parent": {
+        "type": "block_id",
+        "block_id": "4375dd53-5a93-811d-8ee6-e41fcae444a8"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": true,
+       "in_trash": false,
+       "type": "column",
+       "column": {},
+       "archived": false,
+       "children": [
+        {
+         "object": "block",
+         "id": "4375dd53-5a93-8142-97eb-da8267eb10f4",
+         "parent": {
+          "type": "block_id",
+          "block_id": "4375dd53-5a93-81e6-b5cb-de1c32e9571e"
+         },
+         "created_time": "2026-12-15T12:37:00.000Z",
+         "last_edited_time": "2026-12-15T12:37:00.000Z",
+         "created_by": {
+          "object": "user",
+          "id": "00000000-0000-0000-0000-000000000000"
+         },
+         "last_edited_by": {
+          "object": "user",
+          "id": "00000000-0000-0000-0000-000000000000"
+         },
+         "has_children": false,
+         "in_trash": false,
+         "type": "quote",
+         "quote": {
+          "rich_text": [
+           {
+            "type": "text",
+            "text": {
+             "content": "Right column quote.",
+             "link": null
+            },
+            "annotations": {
+             "bold": false,
+             "italic": true,
+             "strikethrough": false,
+             "underline": false,
+             "code": false,
+             "color": "default"
+            },
+            "plain_text": "Right column quote.",
+            "href": null
+           }
+          ],
+          "color": "default"
+         },
+         "archived": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8162-84c0-c2cff1b70d81",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": true,
+     "in_trash": false,
+     "type": "toggle",
+     "toggle": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "FAQ",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "FAQ",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false,
+     "children": [
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8118-97e1-e98654fb1ede",
+       "parent": {
+        "type": "block_id",
+        "block_id": "4375dd53-5a93-8162-84c0-c2cff1b70d81"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "heading_3",
+       "heading_3": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Where are the keys?",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Where are the keys?",
+          "href": null
+         }
+        ],
+        "is_toggleable": false,
+        "color": "default"
+       },
+       "archived": false
+      },
+      {
+       "object": "block",
+       "id": "4375dd53-5a93-8126-a067-efda24d4e878",
+       "parent": {
+        "type": "block_id",
+        "block_id": "4375dd53-5a93-8162-84c0-c2cff1b70d81"
+       },
+       "created_time": "2026-12-15T12:37:00.000Z",
+       "last_edited_time": "2026-12-15T12:37:00.000Z",
+       "created_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "last_edited_by": {
+        "object": "user",
+        "id": "00000000-0000-0000-0000-000000000000"
+       },
+       "has_children": false,
+       "in_trash": false,
+       "type": "paragraph",
+       "paragraph": {
+        "rich_text": [
+         {
+          "type": "text",
+          "text": {
+           "content": "Ask IT.",
+           "link": null
+          },
+          "annotations": {
+           "bold": false,
+           "italic": false,
+           "strikethrough": false,
+           "underline": false,
+           "code": false,
+           "color": "default"
+          },
+          "plain_text": "Ask IT.",
+          "href": null
+         }
+        ],
+        "icon": null,
+        "color": "default"
+       },
+       "archived": false
+      }
+     ]
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8126-8942-c3da786503ad",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-813b-877b-d86d8e8c7fb3"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "image",
+     "image": {
+      "caption": [
+       {
+        "type": "text",
+        "text": {
+         "content": "A photo",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "A photo",
+        "href": null
+       }
+      ],
+      "type": "external",
+      "external": {
+       "url": "https://images.unsplash.com/photo-1506744038136-46273834b3fb"
+      }
+     },
+     "archived": false
+    }
+   ]
+  },
+  {
+   "object": "page",
+   "id": "4375dd53-5a93-81e3-88a7-e0d999a27138",
+   "created_time": "2026-12-15T12:37:00.000Z",
+   "last_edited_time": "2026-12-15T12:37:00.000Z",
+   "created_by": {
+    "object": "user",
+    "id": "00000000-0000-0000-0000-000000000000"
+   },
+   "last_edited_by": {
+    "object": "user",
+    "id": "00000000-0000-0000-0000-000000000000"
+   },
+   "cover": null,
+   "icon": {
+    "type": "emoji",
+    "emoji": "🛠️"
+   },
+   "parent": {
+    "type": "page_id",
+    "page_id": "4375dd53-5a93-817f-8e46-e869acfdf954"
+   },
+   "in_trash": false,
+   "is_archived": false,
+   "is_locked": false,
+   "properties": {
+    "title": {
+     "id": "title",
+     "type": "title",
+     "title": [
+      {
+       "type": "text",
+       "text": {
+        "content": "Runbook: restart a service",
+        "link": null
+       },
+       "annotations": {
+        "bold": false,
+        "italic": false,
+        "strikethrough": false,
+        "underline": false,
+        "code": false,
+        "color": "default"
+       },
+       "plain_text": "Runbook: restart a service",
+       "href": null
+      }
+     ]
+    }
+   },
+   "url": "https://app.notion.com/p/Runbook-restart-a-service-4375dd535a9381e388a7e0d999a27138",
+   "public_url": null,
+   "archived": false,
+   "request_id": "afb0930c-1531-48b9-812b-cb925e002883",
+   "children": [
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-812c-bdb6-ccf7ac0901b3",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e3-88a7-e0d999a27138"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "heading_2",
+     "heading_2": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Steps",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Steps",
+        "href": null
+       }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-81a7-9672-f1d9e2c091e0",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e3-88a7-e0d999a27138"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "numbered_list_item",
+     "numbered_list_item": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Check the dashboard",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Check the dashboard",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8138-9aa6-eb3b873c1fcc",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e3-88a7-e0d999a27138"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "numbered_list_item",
+     "numbered_list_item": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Restart",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Restart",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8152-8fff-e56e63b6829d",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e3-88a7-e0d999a27138"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "numbered_list_item",
+     "numbered_list_item": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Verify",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Verify",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8165-b00d-dd837a4073ee",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e3-88a7-e0d999a27138"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "code",
+     "code": {
+      "caption": [],
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "systemctl restart app",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "systemctl restart app",
+        "href": null
+       }
+      ],
+      "language": "bash"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8179-898c-ff4a5253f8a7",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e3-88a7-e0d999a27138"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "quote",
+     "quote": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "If in doubt, escalate.",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": true,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "If in doubt, escalate.",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false
+    }
+   ]
+  },
+  {
+   "object": "page",
+   "id": "4375dd53-5a93-81e8-ac63-fb1fcf6f3a0d",
+   "created_time": "2026-12-15T12:37:00.000Z",
+   "last_edited_time": "2026-12-15T12:37:00.000Z",
+   "created_by": {
+    "object": "user",
+    "id": "00000000-0000-0000-0000-000000000000"
+   },
+   "last_edited_by": {
+    "object": "user",
+    "id": "00000000-0000-0000-0000-000000000000"
+   },
+   "cover": null,
+   "icon": {
+    "type": "emoji",
+    "emoji": "🗒️"
+   },
+   "parent": {
+    "type": "page_id",
+    "page_id": "4375dd53-5a93-817f-8e46-e869acfdf954"
+   },
+   "in_trash": false,
+   "is_archived": false,
+   "is_locked": false,
+   "properties": {
+    "title": {
+     "id": "title",
+     "type": "title",
+     "title": [
+      {
+       "type": "text",
+       "text": {
+        "content": "Meeting notes 2026-12-15",
+        "link": null
+       },
+       "annotations": {
+        "bold": false,
+        "italic": false,
+        "strikethrough": false,
+        "underline": false,
+        "code": false,
+        "color": "default"
+       },
+       "plain_text": "Meeting notes 2026-12-15",
+       "href": null
+      }
+     ]
+    }
+   },
+   "url": "https://app.notion.com/p/Meeting-notes-2026-12-15-4375dd535a9381e8ac63fb1fcf6f3a0d",
+   "public_url": null,
+   "archived": false,
+   "request_id": "f16d89c8-81a3-4cf0-9d95-8709b94d31c4",
+   "children": [
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8196-ac79-d834b2c57986",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e8-ac63-fb1fcf6f3a0d"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "heading_2",
+     "heading_2": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Agenda",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Agenda",
+        "href": null
+       }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-81fb-85a5-e12647cb9a93",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e8-ac63-fb1fcf6f3a0d"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "bulleted_list_item",
+     "bulleted_list_item": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Roadmap",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Roadmap",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8140-8e54-d57b9798047b",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e8-ac63-fb1fcf6f3a0d"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "bulleted_list_item",
+     "bulleted_list_item": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Hiring",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Hiring",
+        "href": null
+       }
+      ],
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-81e8-829a-c6165be8732f",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e8-ac63-fb1fcf6f3a0d"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "heading_2",
+     "heading_2": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Actions",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Actions",
+        "href": null
+       }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-815d-9b58-e9ee1eb9bf65",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e8-ac63-fb1fcf6f3a0d"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "to_do",
+     "to_do": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Draft job post",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Draft job post",
+        "href": null
+       }
+      ],
+      "checked": false,
+      "color": "default"
+     },
+     "archived": false
+    },
+    {
+     "object": "block",
+     "id": "4375dd53-5a93-8167-8158-cb26ac6eb9c0",
+     "parent": {
+      "type": "page_id",
+      "page_id": "4375dd53-5a93-81e8-ac63-fb1fcf6f3a0d"
+     },
+     "created_time": "2026-12-15T12:37:00.000Z",
+     "last_edited_time": "2026-12-15T12:37:00.000Z",
+     "created_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "last_edited_by": {
+      "object": "user",
+      "id": "00000000-0000-0000-0000-000000000000"
+     },
+     "has_children": false,
+     "in_trash": false,
+     "type": "to_do",
+     "to_do": {
+      "rich_text": [
+       {
+        "type": "text",
+        "text": {
+         "content": "Book the offsite",
+         "link": null
+        },
+        "annotations": {
+         "bold": false,
+         "italic": false,
+         "strikethrough": false,
+         "underline": false,
+         "code": false,
+         "color": "default"
+        },
+        "plain_text": "Book the offsite",
+        "href": null
+       }
+      ],
+      "checked": true,
+      "color": "default"
+     },
+     "archived": false
+    }
+   ]
+  }
+ ]
+}

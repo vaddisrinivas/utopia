@@ -30,20 +30,29 @@ npm run -s games >/dev/null || die "games build failed (npm run games)" # the en
 npx -s tsx scripts/brand-check.mts >/dev/null || die "brand check failed (npm run brand:check)"
 # CI's static job, before the push rather than ~10 minutes after it. It runs on the working tree, so the branch must be the checked-out one: never skipped.
 [ "$(git rev-parse HEAD)" = "$(git rev-parse "$BR")" ] || die "check out $BR first: the static checks run on the working tree and must test what is published"
-run() { local n=$1; shift; echo "mirror: $n" >&2; "$@" >"$W/log" 2>&1 || { tail -25 "$W/log" >&2; die "$n failed"; }; }
+# Every step runs even if an earlier one failed; failures are collected and summarised at the end (exit 1), each step's full log is kept in $LOGD.
+# A step that needs another (install -> everything npm; tools -> tests, web build; web build -> browser checks) is skipped, not run, when its prerequisite failed.
+LOGD=$HOME/.cache/utopia-mirror/$(date +%Y%m%d-%H%M%S); mkdir -p "$LOGD"; echo "mirror: logs in $LOGD" >&2
+FAILS=; NF=0; FL=$'\n'   # FAILS: "a, b" for the summary; FL: newline list of names, for the prerequisite test
+fail() { NF=$((NF+1)); FAILS+="${FAILS:+, }$1"; FL+="$2"$'\n'; }
+run() { local n=$1 k=${1//[^A-Za-z0-9._-]/_}; shift; echo "mirror: $n" >&2
+  "$@" >"$LOGD/$k.log" 2>&1 || { tail -25 "$LOGD/$k.log" >&2; fail "$n" "$n"; echo "mirror: $n FAILED (log: $LOGD/$k.log)" >&2; }; }
+# needs <prerequisite step> <step> <command...>: skipped when the prerequisite failed or was skipped
+needs() { local d=$1 n=$2; shift 2; if [[ "$FL" == *$'\n'"$d"$'\n'* ]]; then echo "mirror: $n skipped (needs $d)" >&2; fail "$n (skipped: needs $d)" "$n"; else run "$n" "$@"; fi; }
 run "install from the lock file" npm ci --no-audit --no-fund # tests what is locked, not what this machine drifted to
-for c in typecheck size:code contracts:check lint knip; do run "$c" npm run -s $c; done
+for c in typecheck size:code contracts:check lint knip; do needs "install from the lock file" "$c" npm run -s $c; done
 run "workflow lint" actionlint
 run "dependency audit" sh -c 'npm audit --audit-level=high && npm audit signatures'
 # the tools (their own branch), laid over this checkout at one commit: the tests run against it, and the snapshot names it for the release
 git fetch -q origin tools; TOOLS=$(git rev-parse FETCH_HEAD)
-run "tools $TOOLS" sh -c "TOOLS_REF=$TOOLS npm run -s tools:dev && rm -rf public/toolpack && mkdir -p public/toolpack && git archive $TOOLS dist | tar -x -C public/toolpack --strip-components=1"
-run "every test" npx vitest run
-run "web build" sh -c 'npm run -s build:web && cp dist/index.html dist/404.html && scripts/scan-release.sh dist && node scripts/budget.mjs dist public/toolpack && npm run -s bundle:check && rm -rf review/web-debug && EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug >/dev/null && node scripts/pwa.mjs review/web-debug'
+. scripts/gate-steps.sh  # the steps `scripts/lane.sh verify` shares
+needs "install from the lock file" "tools $TOOLS" gate_tools_overlay "$TOOLS"
+needs "tools $TOOLS" "every test" npx vitest run
+needs "tools $TOOLS" "web build" gate_web_build
 # the browser checks against that build (playwright.config.ts starts the web build, the debug build and a relay; WebKit is not run on macOS: a keychain prompt; CI runs it on Linux)
-for p in 8094 8095 8787; do ! lsof -ti tcp:$p -sTCP:LISTEN >/dev/null || die "port $p is in use: the browser checks need it"; done
-run "browser checks" npm run -s e2e
-run "browser: every app" npx playwright test --project=apps
+BUSY=; for p in 8094 8095 8787; do ! lsof -ti tcp:$p -sTCP:LISTEN >/dev/null || BUSY+=" $p"; done
+if [ -n "$BUSY" ]; then echo "mirror: port(s)$BUSY in use: the browser checks need them" >&2; fail "browser checks (ports$BUSY in use)" "browser checks"; fail "browser: every app (ports$BUSY in use)" "browser: every app"
+else needs "web build" "browser checks" npm run -s e2e; needs "web build" "browser: every app" npx playwright test --project=apps; fi
 
 # the message: every local commit since the one the last snapshot was made from (its Mirror-Of trailer)
 LAST=; [ -z "$SNAP" ] || LAST=$(git log -1 --format=%B "$SNAP" | sed -n 's/^Mirror-Of: //p')
@@ -52,13 +61,18 @@ RANGE=$BR; [ -n "$LAST" ] && git cat-file -e "$LAST" 2>/dev/null && RANGE="$LAST
 for c in $(git log --no-merges --format=%H "$RANGE"); do
   case "$(git log -1 --format=%s "$c")" in [Ff]ix*) ;; *) continue ;; esac
   git log -1 --format=%B "$c" | grep -q "no-test-needed" && continue
-  git diff-tree --no-commit-id --name-only -r "$c" | grep -qE '^test/|\.test\.' || die "$(git log -1 --format='%h %s' "$c"): a fix comes with a test that failed before it (or say no-test-needed and why in its message)"
+  git diff-tree --no-commit-id --name-only -r "$c" | grep -qE '^test/|\.test\.' || { echo "mirror: $(git log -1 --format='%h %s' "$c"): a fix comes with a test that failed before it (or say no-test-needed and why in its message)" >&2; fail "fix-needs-test $(git log -1 --format=%h "$c")" "fix-needs-test"; }
 done
-[[ "$RANGE" == *..* ]] && { run "core guard (ADR 0059)" node scripts/core-guard.mts "$RANGE"; } # core is frozen: a commit that changes it links an Accepted ADR
+[[ "$RANGE" == *..* ]] && { needs "install from the lock file" "core guard (ADR 0059)" node scripts/core-guard.mts "$RANGE"; }
+needs "install from the lock file" "freeze after v2.7.0 (ADR 0075)" node scripts/freeze.mts  # no-op until the tag exists # core is frozen: a commit that changes it links an Accepted ADR
+summary() { [ "$NF" -eq 0 ] && { echo "mirror: all steps passed (logs: $LOGD)" >&2; return 0; }
+  echo "mirror: $NF failed: $FAILS" >&2; echo "mirror: full logs in $LOGD/<step>.log" >&2; return 1; }
+summary || exit 1   # nothing below (the message, the commit, the push) runs unless every step passed
 MSG=$W/msg; { echo "Snapshot $(git rev-parse --short "$BR"): $(git log --no-merges --format=%s "$RANGE" | wc -l | tr -d ' ') changes"; echo
   git log --no-merges -n 200 --format='- %s' "$RANGE"; echo; echo "Mirror-Of: $(git rev-parse "$BR")"; echo "Tools-Of: $TOOLS"; } > "$MSG"
 cat "$MSG"
 [ -n "$PUSH" ] || { echo; echo "mirror: dry run, nothing pushed (add --push)"; exit 0; }
+[ "$NF" -eq 0 ] || die "refusing to push: $NF step(s) failed"
 C=$(git commit-tree "$BR^{tree}" -p origin/main -F "$MSG")
 git push origin "${C}:refs/heads/main"
 echo "mirror: pushed $C to main"

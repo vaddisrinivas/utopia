@@ -31,7 +31,7 @@
           {"id": "findBtn", "component": "Button", "weight": 1, "variant": "borderless", "child": "findBody", "@accessibility": {"label": {"@path": "find/label"}, "keyshortcuts": {"@path": "find/keys"}}, "action": {"event": {"name": "open", "context": {"href": "/find"}}}},
           {"id": "findBody", "component": "Row", "align": "center", "weight": 1, "children": ["findIcon", "findText"]},
           {"id": "findIcon", "component": "Glyph", "name": "magnify", "size": 18, "color": "muted", "@accessibility": {"hidden": true}},
-          {"id": "findText", "component": "Text", "weight": 1, "text": {"@path": "find/label"}, "variant": "caption"},
+          {"id": "findText", "component": "Text", "weight": 1, "maxLines": 1, "text": {"@path": "find/label"}, "variant": "caption"},
           {"id": "findHint", "component": "Text", "text": {"@path": "find/hint"}, "variant": "caption", "@accessibility": {"hidden": true}},
           {"id": "home", "component": "Button", "variant": {"@call": "if", "args": {"condition": {"@path": "homeOn"}, "then": "primary", "else": "borderless"}}, "child": "homeBody", "action": {"event": {"name": "open", "context": {"href": "/"}}}, "@accessibility": {"label": {"@path": "homeLabel"}}},
           {"id": "homeBody", "component": "Row", "align": "center", "children": ["homeIcon", "homeText"]},

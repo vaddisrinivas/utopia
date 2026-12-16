@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "title": "Snippet Shelf tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Snippet Shelf: Save text snippets and quotes to reuse."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a snippet: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/snippets",
+   "value": [
+    {
+     "id": "s1",
+     "title": "Out of office",
+     "kind": "Email",
+     "text": "Back Monday"
+    },
+    {
+     "id": "s2",
+     "title": "Stoic line",
+     "kind": "Quote",
+     "text": "Begin anywhere"
+    },
+    {
+     "id": "s3",
+     "title": "Home address",
+     "kind": "Address",
+     "text": "12 Elm St"
+    },
+    {
+     "id": "demo-new",
+     "title": "Out of office",
+     "kind": "Email",
+     "text": "Back Monday"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Snippet"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tag by use."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

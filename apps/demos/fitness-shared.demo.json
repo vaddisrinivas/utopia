@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Fitness Together tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Fitness Together: a challenge with friends."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Post my week"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Invite them; the board is shared live."
+  }
+ ]
+}

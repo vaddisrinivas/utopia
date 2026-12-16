@@ -1,1 +1,1 @@
-{"baseline": 76400, "src": 16520, "packages": 29650, "maxJump": 600}
+{"baseline": 90150, "src": 17400, "packages": 37400, "maxJump": 600, "why": "v2.7.0: +1.4k for the 8 showcase apps (one generator each in scripts/showcase/, ~100-230 lines; Odd Pack party engine in games/party). Before that: release reset 2026-12-15, vendored quickjs-ng (~75k lines of third-party C) not counted; 2.7's ~60 lanes. Core is frozen from here: src/ grows only by ADR."}

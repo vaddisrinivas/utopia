@@ -1,0 +1,89 @@
+{
+ "family": "home",
+ "id": "lawn-care",
+ "name": "Lawn Care",
+ "icon": "leaf",
+ "color": "#16a34a",
+ "category": "Home",
+ "desc": "Mowing, feeding and seeding schedule.",
+ "item": "task",
+ "items": "tasks",
+ "tip": "Skip mowing when it's frosty.",
+ "fields": [
+  {
+   "key": "task",
+   "label": "Task",
+   "type": "text"
+  },
+  {
+   "key": "kind",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Mow",
+    "Feed",
+    "Seed",
+    "Weed",
+    "Aerate"
+   ]
+  },
+  {
+   "key": "due",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "task": "Final mow",
+   "kind": "Mow",
+   "due": "2026-11-14",
+   "done": true,
+   "until": "2026-11-16",
+   "notes": ""
+  },
+  {
+   "task": "Autumn feed",
+   "kind": "Feed",
+   "due": "2026-11-25",
+   "done": false,
+   "until": "2026-11-28",
+   "notes": ""
+  },
+  {
+   "task": "Overseed patches",
+   "kind": "Seed",
+   "due": "2026-12-10",
+   "done": false,
+   "until": "2026-12-14",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "place",
+  "nfc",
+  "attach",
+  "voice",
+  "scan",
+  "files"
+ ],
+ "replaces": [
+  "lawn-care"
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "family": "learning",
+ "id": "vocab-spanish",
+ "name": "Spanish Vocab",
+ "icon": "translate",
+ "color": "#e4572e",
+ "category": "Study",
+ "desc": "Spanish words to learn, with meaning and mastery.",
+ "item": "word",
+ "items": "words",
+ "tip": "Tick a word once it sticks.",
+ "fields": [
+  {
+   "key": "word",
+   "label": "Word",
+   "type": "text"
+  },
+  {
+   "key": "meaning",
+   "label": "Meaning",
+   "type": "text"
+  },
+  {
+   "key": "level",
+   "label": "Level",
+   "type": "choice",
+   "options": [
+    "New",
+    "Learning",
+    "Known"
+   ]
+  },
+  {
+   "key": "mastered",
+   "label": "Mastered",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "word": "la biblioteca",
+   "meaning": "library",
+   "level": "Known",
+   "mastered": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "word": "aprovechar",
+   "meaning": "to make the most of",
+   "level": "Learning",
+   "mastered": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "word": "madrugada",
+   "meaning": "early morning",
+   "level": "New",
+   "mastered": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "voice",
+  "sketch",
+  "files",
+  "pick",
+  "attach",
+  "carousel",
+  "lookup",
+  "review"
+ ],
+ "replaces": [
+  "vocab-spanish"
+ ]
+}

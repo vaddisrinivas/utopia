@@ -1,66 +1,74 @@
-// The action registry (packages/runtime/registry.ts): the typed list of callable actions every outside caller shares.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+// ADR 0068: signed static registry index, scan, review queue, ratings.
+import { describe, expect, it } from "vitest";
+import { ed25519 } from "@noble/curves/ed25519.js";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/curves/utils.js";
+import { signManifest } from "../packages/runtime/package";
+import { available, certify, decide, emptyIndex, enqueue, keypair, publishEntry, rate, restore, scan, signIndex, takedown, verdict, verifyIndex, verifyAgainst } from "../relay/registry";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" } }));
-const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>() }));
-vi.mock("../packages/device/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
-vi.mock("../packages/runner/headless", () => ({ allowed: () => true, runHeadless: async () => ({ ok: true, text: "" }) }));
-vi.mock("../packages/device/lock", () => ({ lockedApp: () => null }));
-const store = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
-const { actions, findAction, validate } = await import("../packages/runtime/registry");
-
-// one surface with starting data, so shapeOf/typeOf can type the args
-const surface = (dataModel: Record<string, unknown>) => ({ createSurface: { surfaceId: "main", catalogId: "https://utopia.dev/catalog/v1", dataModel, components: { root: { id: "root", component: "Column" } } } });
-const tasks = {
-  name: "Tasks", description: "", messages: [surface({ tasks: [], count: 0 })],
-  utopia: {
-    v: 1, id: "tasks", icon: "✅", lists: { tasks: { title: "text", due: "date", done: "bool" } },
-    actions: {
-      addTask: [{ add: "/tasks", value: { title: "${/$event/title}", due: { path: "/$event/due" } } }],
-      clearDone: [{ each: { path: "/tasks" }, do: [{ remove: "/tasks", id: { path: "/$event/item/id" } }] }],
-      snap: [{ native: "pickImage" }], // screen-only: never listed
-    },
-  },
+const root = keypair(), ci = keypair(), now = 1_000_000, exp = now + 1000;
+const cert = certify(root.secret, { key: ci.key, epoch: 1, expires: now + 5000, revokes: [] });
+const pkg = (code: string, perms: string[] = [], version = "1.0.0") => {
+  const bytes = new TextEncoder().encode(code);
+  const m = signManifest({ id: "demo.app", kind: "app", version, pluginApi: 1, entry: "app.json", permissions: perms, files: [{ path: "app.json", sha256: bytesToHex(sha256(bytes)), size: bytes.length }] }, ed25519.utils.randomSecretKey());
+  return { m, files: { "app.json": code } };
 };
-const notes = { name: "Notes", description: "", messages: [surface({ notes: [] })], utopia: { v: 1, id: "notes", actions: { add: [{ add: "/notes", value: { text: "${/$event/body}" } }] } } };
 
-beforeEach(() => {
-  store.clear();
-  mem.apps.clear();
-  mem.apps.set("tasks", tasks);
-  mem.apps.set("notes", notes);
+describe("registry index", () => {
+  const good = pkg('{"ops":[{"native":"bleScan"}]}', ["bluetooth"]);
+  const idx = publishEntry(emptyIndex(exp), good.m, exp);
+  const doc = signIndex(idx, ci.secret, cert);
+  it("accepts a good index and pins seq", () => {
+    const r = verifyIndex(doc, root.key, undefined, now);
+    expect(r.ok && r.pin).toEqual({ seq: 1, epoch: 1 });
+  });
+  it("refuses older seq, expired, unknown signer", () => {
+    expect(verifyIndex(doc, root.key, { seq: 2, epoch: 1 }, now)).toMatchObject({ ok: false, reason: expect.stringMatching(/older index/) });
+    expect(verifyIndex(doc, root.key, undefined, exp + 1)).toMatchObject({ reason: expect.stringMatching(/expired/) });
+    expect(verifyIndex(doc, keypair().key, undefined, now)).toMatchObject({ reason: expect.stringMatching(/unknown signer/) });
+    const rogue = signIndex(idx, keypair().secret, cert);
+    expect(verifyIndex(rogue, root.key, undefined, now)).toMatchObject({ reason: "bad index signature" });
+    expect(verifyIndex({ ...doc, body: { ...idx, seq: 9 } }, root.key, undefined, now).ok).toBe(false);
+  });
+  it("rotates the CI key; old key and old cert are refused", () => {
+    const ci2 = keypair(), cert2 = certify(root.secret, { key: ci2.key, epoch: 2, expires: now + 5000, revokes: [ci.key] });
+    const fresh = signIndex({ ...idx, seq: 2 }, ci2.secret, cert2);
+    const r = verifyIndex(fresh, root.key, undefined, now);
+    expect(r.ok && r.pin.epoch).toBe(2);
+    expect(verifyIndex(doc, root.key, { seq: 2, epoch: 2 }, now)).toMatchObject({ reason: expect.stringMatching(/rollback/) });
+    expect(verifyAgainst(doc, root.key, { seq: 0, epoch: 0 }, now, [cert2.cert])).toMatchObject({ reason: "signer key revoked" });
+  });
+  it("update must be newer; takedown and restore bump seq", () => {
+    expect(() => publishEntry(idx, good.m, exp)).toThrow(/not newer/);
+    const up = publishEntry(idx, pkg("{}", [], "1.1.0").m, exp);
+    const td = takedown(up, { id: "demo.app", version: "1.0.0", reason: "bad" }, now, exp);
+    expect(td.seq).toBe(3);
+    expect(available(td).map((e) => e.version)).toEqual(["1.1.0"]);
+    expect(available(restore(td, "demo.app", "1.0.0", exp))).toHaveLength(2);
+  });
 });
 
-describe("action registry", () => {
-  it("lists every app's screen-free actions with typed args", () => {
-    expect(actions()).toEqual([
-      { app: "tasks", appName: "Tasks", icon: "✅", action: "addTask", name: "Add task", args: [{ name: "title", type: "text" }, { name: "due", type: "date" }] },
-      { app: "tasks", appName: "Tasks", icon: "✅", action: "clearDone", name: "Clear done", args: [] },
-      { app: "notes", appName: "Notes", icon: undefined, action: "add", name: "Add", args: [{ name: "body", type: "text" }] },
-    ]);
+describe("scan, queue, ratings", () => {
+  it("blocks undeclared permission, tamper, native code", () => {
+    const p = pkg('{"native":"bleScan"}');
+    expect(scan(p.m, p.files)).toContainEqual({ level: "block", why: expect.stringContaining('uses "bluetooth"') });
+    expect(scan(p.m, { "app.json": "{}" }).some((f) => f.why.includes("differs"))).toBe(true);
+    expect(verdict(scan(p.m, p.files))).toBe("reject");
+    const n = signManifest({ ...p.m, files: [...p.m.files, { path: "x.so", sha256: "a".repeat(64), size: 1 }] }, ed25519.utils.randomSecretKey());
+    expect(scan(n, p.files).some((f) => f.why.includes("native code"))).toBe(true);
   });
-
-  it("filters to one app", () => {
-    expect(actions("notes").map((a) => a.app)).toEqual(["notes"]);
-    expect(actions("nope")).toEqual([]);
+  it("queues risky or over-asking, passes clean", () => {
+    expect(verdict(scan(...(({ m, files }) => [m, files] as const)(pkg('{"native":"bleScan"}', ["bluetooth"]))))).toBe("publish");
+    const over = pkg("{}", ["bluetooth"]);
+    expect(verdict(scan(over.m, over.files))).toBe("review");
+    const ev = pkg("eval(x)");
+    expect(verdict(scan(ev.m, ev.files))).toBe("review");
+    const q = enqueue([], over.m, scan(over.m, over.files), now);
+    expect(decide(q, "demo.app", "1.0.0", "approved")[0].status).toBe("approved");
+    expect(() => decide(q, "x", "1.0.0", "approved")).toThrow();
   });
-
-  it("finds one action", () => {
-    expect(findAction("tasks", "addTask")?.args).toEqual([{ name: "title", type: "text" }, { name: "due", type: "date" }]);
-    expect(findAction("tasks", "snap")).toBeUndefined(); // screen-only
-    expect(findAction("tasks", "nope")).toBeUndefined();
-  });
-
-  it("validates a caller's input: known args, coerced to type, empties dropped", () => {
-    expect(validate("tasks", "addTask", { title: "Milk", due: "2026-12-09", junk: "x" })).toEqual({ title: "Milk", due: "2026-12-09" });
-    expect(validate("tasks", "addTask", { title: "", due: null })).toEqual({});
-    expect(validate("notes", "nope", {})).toBeNull();
-  });
-
-  it("coerces a text arg that lands in a number or bool field", () => {
-    mem.apps.set("count", { name: "Count", description: "", messages: [surface({ tally: [] })], utopia: { v: 1, id: "count", lists: { tally: { n: "number", ok: "bool" } }, actions: { add: [{ add: "/tally", value: { n: { path: "/$event/n" }, ok: { path: "/$event/ok" } } }] } } });
-    expect(findAction("count", "add")?.args).toEqual([{ name: "n", type: "number" }, { name: "ok", type: "bool" }]);
-    expect(validate("count", "add", { n: "1,200", ok: "yes" })).toEqual({ n: 1200, ok: true });
+  it("aggregates ratings", () => {
+    expect(rate(rate({}, "a", 5), "a", 4).a).toEqual({ count: 2, sum: 9, avg: 4.5 });
+    expect(() => rate({}, "a", 6)).toThrow();
   });
 });

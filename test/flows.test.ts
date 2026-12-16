@@ -23,7 +23,7 @@ vi.mock("../packages/device/device", () => ({
 }));
 vi.mock("../packages/runner/headless", () => ({
   allowed: () => true, onRan: () => () => undefined, told: (id: string) => void mem.told.push(id),
-  runHeadless: async (...a: unknown[]) => (mem.runs.push(a), a[1] === "slow" && await mem.gate, a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
+  runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), a[1] === "slow" && await mem.gate, a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
 }));
 const { AppRuntime } = await import("../packages/runtime/runtime");
 const { resetBudgets } = await import("../packages/runner/guard");
@@ -215,6 +215,24 @@ describe("place triggers (geofencing)", () => {
     expect(texts()).toEqual(["Arrived", "Left"]);
     await checkWhens(); // the queue was drained: the same crossings don't fire again
     expect(texts()).toEqual(["Arrived", "Left"]);
+  });
+});
+
+describe("durable jobs on the device (ADR 0065)", () => {
+  it("a geofence crossing and a drained hook are offered to the listed jobs, once each", async () => {
+    const { offer } = await import("../packages/runtime/capabilities"), { z } = await import("zod"), { setDeviceJobs } = await import("../packages/runtime/jobs/device");
+    const hits: unknown[] = [];
+    (await import("../packages/runtime/appsettingsConfig")).writeConfig("agent", { unattended: ["w1.*"] });
+    offer({ id: "w1.ping", perm: null, args: z.object({ n: z.number() }), run: (a) => void hits.push(a.n) });
+    setDeviceJobs([{ id: "home", app: "tasks", trigger: { kind: "location", place: "r0", on: "arrive" }, steps: [{ capability: "w1.ping", args: { n: 1 } }] }]);
+    rules({ when: "place", on: "arrive", lat: 40, lng: -74, radius: 200, then: "log/lines", item: { text: "Arrived" } });
+    globalThis.localStorage.setItem("utopia:geoCrossings", JSON.stringify([{ id: "r0", type: "arrive", at: 5 }]));
+    await checkWhens();
+    expect(hits).toEqual([1]);
+    globalThis.localStorage.setItem("utopia:geoCrossings", JSON.stringify([{ id: "r0", type: "arrive", at: 5 }]));
+    await checkWhens(); // the same crossing again: claimed already
+    expect(hits).toEqual([1]);
+    setDeviceJobs([]);
   });
 });
 

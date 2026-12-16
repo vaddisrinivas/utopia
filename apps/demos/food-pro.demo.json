@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Food Pro tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Food Pro: totals by the data tools."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Recount with data tools"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Barcode, label and photo logging are on the Add tab."
+  }
+ ]
+}

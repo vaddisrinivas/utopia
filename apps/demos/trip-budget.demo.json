@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Trip Budget tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Trip Budget: Track what the trip is costing you."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an expense: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/expenses",
+   "value": [
+    {
+     "id": "s1",
+     "what": "Flights",
+     "cat": "Transport",
+     "cost": 620,
+     "day": "2026-11-05"
+    },
+    {
+     "id": "s2",
+     "what": "Apartment",
+     "cat": "Stay",
+     "cost": 480,
+     "day": "2026-11-06"
+    },
+    {
+     "id": "s3",
+     "what": "Museum tickets",
+     "cat": "Activities",
+     "cost": 60,
+     "day": "2026-12-27"
+    },
+    {
+     "id": "demo-new",
+     "what": "Flights",
+     "cat": "Transport",
+     "cost": 620,
+     "day": "2026-11-05"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Expense"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Convert to one currency."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -3,8 +3,13 @@
 import { ROOT_SCOPE, evaluate, getAt, parsePointer, type JsonObject } from "../../src/a2ui";
 import { utopiaCatalogSpec, type UtopiaPackage } from "./package";
 import { AppRuntime } from "./runtime";
+import { getConfig } from "./appsettingsConfig";
 
 type Row = JsonObject;
+/** Developer detail (function names, paths, kinds) shows only with Debug on: a debug build or the Debug switch on this device (ADR 0064). */
+export const debugOn = () => getConfig().debug; // the user's config (ADR 0065), which counts EXPO_PUBLIC_UTOPIA_DEBUG and `utopia:debug`
+const KIND: Record<string, string> = { sum: "Total", avg: "Average", min: "Lowest", max: "Highest", count: "Number of rows" };
+const nameOf = (p: string) => { const t = (p.split("/").filter(Boolean).pop() ?? p).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 const AGG = new Set(["sum", "avg", "min", "max", "count"]);
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const ev = (expr: unknown, data: unknown): unknown => { try { return evaluate(expr as never, { data, scope: ROOT_SCOPE, functions: utopiaCatalogSpec.functions } as never); } catch { return undefined; } };
@@ -36,7 +41,7 @@ export function explainValue(pkg: UtopiaPackage, data: JsonObject, path: string)
   const left = base.filter((r) => !counted.some((k) => same(k, r)));
   const missing = (r: Row) => !!field && fn !== "count" && (r[field] === undefined || r[field] === null || r[field] === "" || !Number.isFinite(Number(r[field])));
   const row = (r: Row): Counted => ({ label: labelOf(r), ...(field && { value: r[field] }) });
-  return { fn, field, total: getAt(data, parsePointer(path) ?? []), counted: counted.slice(0, 50).map(row), left: left.slice(0, 50).map(row), defaulted: counted.filter(missing).slice(0, 50).map(row) };
+  return { fn: debugOn() ? fn : (KIND[fn] ?? fn), field, total: getAt(data, parsePointer(path) ?? []), counted: counted.slice(0, 50).map(row), left: left.slice(0, 50).map(row), defaulted: counted.filter(missing).slice(0, 50).map(row) };
 }
 
 export type Source = { path: string; kind: "computed" | "list" | "value" | "shared"; actions: string[]; from: Source[] };
@@ -55,7 +60,7 @@ export function sources(pkg: UtopiaPackage, path: string, seen = new Set<string>
   return { path, kind: isList ? "list" : "value", actions: writers(pkg, root), from: [] };
 }
 /** `sources` as lines a person reads: "Total ← expenses (list; written by add, remove)". */
-export const sourceLines = (s: Source, depth = 0): string[] => [`${"  ".repeat(depth)}${s.path} (${s.kind}${s.actions.length ? `; written by ${s.actions.join(", ")}` : ""})`, ...s.from.flatMap((x) => sourceLines(x, depth + 1))];
+export const sourceLines = (s: Source, depth = 0): string[] => [debugOn() ? `${"  ".repeat(depth)}${s.path} (${s.kind}${s.actions.length ? `; written by ${s.actions.join(", ")}` : ""})` : `${"  ".repeat(depth)}${nameOf(s.path)}`, ...s.from.flatMap((x) => sourceLines(x, depth + 1))]; // plain: only the name of each thing, unless Debug is on
 
 /** What-if on a copy: sets `path` to `value` in a copy of the data, runs the app's computed values, and returns each one that changed (before, after). Saves nothing. */
 export function whatIf(pkg: UtopiaPackage, data: JsonObject, path: string, value: unknown): { path: string; before: unknown; after: unknown }[] {

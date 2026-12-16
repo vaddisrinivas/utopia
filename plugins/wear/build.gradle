@@ -9,6 +9,8 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "org.jetbrains.kotlin.plugin.compose"
 
+// The repo root: this folder is copied to <repo>/android/wear at prebuild (plugins/surfaces.js)
+def utopiaRoot = rootProject.projectDir.parentFile.absolutePath
 def app = new Properties()
 file("app.properties").withInputStream { app.load(it) }
 
@@ -35,7 +37,25 @@ android {
   kotlinOptions { jvmTarget = "17" }
   // the phone app's launcher icons (made at prebuild from app.json)
   sourceSets.main.res.srcDir("$buildDir/generated/icons")
+
+  // The watch's own apps (ADR 0074): the headless runtime runs under quickjs-ng (engine/uw.c, the Apple Watch's engine), built from the repo's sources
+  ndkVersion rootProject.ext.ndkVersion
+  defaultConfig {
+    ndk { abiFilters "arm64-v8a", "x86_64" }
+    externalNativeBuild { cmake { arguments "-DUTOPIA_ROOT=${utopiaRoot}" } }
+  }
+  externalNativeBuild { cmake { path "src/main/cpp/CMakeLists.txt"; version "3.22.1" } }
+  sourceSets.main.assets.srcDir("$utopiaRoot/targets/watch/Resources") // runtime.js and apps/<id>.json, made below
 }
+
+// The runtime bundle and the apps that ship on the watch, the same files the Apple Watch builds (targets/watch/expo-target.config.js)
+tasks.register("utopiaWatchApps", Exec) {
+  workingDir utopiaRoot
+  commandLine "sh", "-c", "node scripts/watch-bundle.mjs && node node_modules/tsx/dist/cli.mjs scripts/watch-apps.ts habits todo-daily-focus"
+  inputs.files("$utopiaRoot/packages/runtime/watch.ts", "$utopiaRoot/packages/runtime/watchSync.ts", "$utopiaRoot/scripts/watch-bundle.mjs", "$utopiaRoot/scripts/watch-apps.ts")
+  outputs.dir("$utopiaRoot/targets/watch/Resources")
+}
+preBuild.dependsOn("utopiaWatchApps")
 
 tasks.register("utopiaIcons", Copy) {
   from("../app/src/main/res") { include "mipmap-*dpi/**" }

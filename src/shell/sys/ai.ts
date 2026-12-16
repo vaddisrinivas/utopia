@@ -2,6 +2,8 @@ import { DEVICE, ask, client, defaultModel, onDevice } from "../../../packages/a
 import { cloudAlways, cloudSet } from "../../../packages/ai/brain";
 import { command } from "../commands";
 import { library } from "../../../packages/device/device";
+import { auditLog, undoLast } from "../../../packages/ai/safety";
+import { readConfig, writeConfig } from "../../../packages/runtime/appsettingsConfig";
 import app from "../../../apps/system/ai.utopia.json";
 import { ops, provide, system } from "../capabilities";
 
@@ -12,9 +14,15 @@ const s = (v: unknown) => String(v ?? ""), now = () => client(library.key().trim
 /** Settings › AI: a key, a server address (OpenRouter, LiteLLM, Ollama…), or the browser's built-in model. Tested on save. */
 provide("ai", "The AI in use: its status line, the model, the browser's own model, lean mode and whether the cloud always answers", () => {
   const url = library.aiUrl(), dev = url === DEVICE;
-  return { lean: library.lean(), own: dev ? [] : [{ model: defaultModel(library.key(), url) }], device: dev ? [{}] : [], builtIn: builtIn && !dev ? [{}] : [], status: said || library.ai()?.name || w("No AI yet: AI features are off"), cloud: cloudSet() ? [cloudAlways() ? { label: w("Always"), variant: "primary", sub: w("The assistant always uses your key or server.") } : { label: w("Auto"), variant: "borderless", sub: w("This device's own AI answers first; your key or server when it can't, or when you tap the cloud in the chat.") }] : [] };
+  const log = auditLog().slice(0, 8).map((e) => ({ text: `${new Date(e.at).toLocaleString()} · ${e.cap} · ${e.ok ? "ok" : e.why ?? "refused"}` }));
+  return { audit: log, canUndo: auditLog().some((e) => e.undo) ? [{}] : [], lean: library.lean(), own: dev ? [] : [{ model: defaultModel(library.key(), url) }], device: dev ? [{}] : [], builtIn: builtIn && !dev ? [{}] : [], status: said || library.ai()?.name || w("No AI yet: AI features are off"), cloud: cloudSet() ? [cloudAlways() ? { label: w("Always"), variant: "primary", sub: w("The assistant always uses your key or server.") } : { label: w("Auto"), variant: "borderless", sub: w("This device's own AI answers first; your key or server when it can't, or when you tap the cloud in the chat.") }] : [] };
 }, { reset: () => void (said = ""), warm: () => onDevice().then((b) => void (builtIn = b)) });
 ops("ai", {
+  agent: ["Save the assistant's limits: calls a day, monthly cost, and what a job may run unattended (comma-separated)", "calls?:string cost?:string unattended?:string", (a) => {
+    const num = (v: unknown) => (s(v).trim() === "" ? undefined : Number(v)), list = s(a.unattended).split(",").map((x) => x.trim()).filter(Boolean);
+    writeConfig("agent", { callsPerDay: num(a.calls), monthlyCost: num(a.cost), unattended: list.length ? list : undefined });
+  }],
+  undo: ["Take back the assistant's newest change that kept a version; says what happened", "", () => (undoLast((id, at) => library.restore(id, at)) ? w("Undone") : w("Nothing to undo"))],
   lean: ["Switch lean (one-tool) mode", "", () => command("one_tool", { on: !library.lean() })],
   cloud: ["Switch between the device's own AI first and the cloud key or server always", "", () => command("cloud_ai", { value: cloudAlways() ? "auto" : "always" })],
   save: ["Save the key, server address and model", "key:string url:string model:string", (a) => {
@@ -33,4 +41,4 @@ ops("ai", {
     }
   }],
 });
-export const ai = system("ai", app, () => ({ key: library.key(), url: library.aiUrl(), model: library.model(), more: !!(library.aiUrl() || library.model() || library.lean()) }));
+export const ai = system("ai", app, () => ({ key: library.key(), url: library.aiUrl(), model: library.model(), calls: String((readConfig("agent.callsPerDay") as number | undefined) ?? ""), cost: String((readConfig("agent.monthlyCost") as number | undefined) ?? ""), unatt: ((readConfig("agent.unattended") as string[] | undefined) ?? []).join(", "), more: !!(library.aiUrl() || library.model() || library.lean()) }));

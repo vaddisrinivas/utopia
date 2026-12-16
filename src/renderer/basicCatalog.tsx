@@ -85,9 +85,9 @@ function Label({ text }: { text: string }) {
 
 /** Text cut to `lines`: a tap shows all of it (and again, cuts it), so a long name is never out of reach. Without `lines` it is plain Text. */
 function Clamped({ text, lines, style }: { text: string; lines?: number; style: StyleProp<RNTextStyle> }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), pressable = useContext(InButton); // inside a Button the Text takes no press: the button gets it
   if (!lines && hasIcon(text)) return <Lead icons text={text} style={style} />; // a short line that starts with an emoji the icon set knows: the icon, not a platform's drawing
-  return <RNText numberOfLines={open ? undefined : lines} {...(lines ? { onPress: () => setOpen(!open) } : {})} {...(web && { dir: "auto" })} style={style}>{spaced(text)}</RNText>;
+  return <RNText numberOfLines={open ? undefined : lines} {...(lines && !pressable ? { onPress: () => setOpen(!open) } : {})} {...(web && { dir: "auto" })} style={style}>{spaced(text)}</RNText>;
 }
 /** Plain text, or markdown (headings, **bold**, lists, links, bare URLs) when it looks like markdown. Inside Utopia's own apps
  * (PlainText) markdown is opt-in, `markdown: true`: they show other apps' names and imported cells, which must never become links. */
@@ -256,7 +256,7 @@ const LONG = 60, STEP = 20; // up to LONG rows render all at once, as everywhere
 const List: ComponentRenderer = ({ def, node }) => {
   const cls = useWindowClass(), hoist = useContext(Hoist), horizontal = def.direction === "horizontal", page = useContext(VirtualPage), rows = page && !horizontal ? node.rows(def.children) : null;
   const align = { alignItems: ALIGN[String(def.align)] ?? (horizontal ? "center" : "stretch") };
-  const none = def.empty !== undefined && !(rows ? rows.length : node.children(def.children).length); // T023: an empty list says why, naming the filters in force (`scope`)
+  const listed = def.item ? node.resolve({ "@path": (def.children as { path?: string } | undefined)?.path ?? "" }) : undefined, none = def.empty !== undefined && !(rows ? rows.length : def.item ? Array.isArray(listed) && listed.length : node.children(def.children).length); // T023: an empty list says why, naming the filters in force (`scope`)
   if (none) return <View style={node.style} role="status" {...node.a11y}><Empty icon="inbox-outline" note={node.string(def.empty)}>{node.string(def.scope) ? <RNText style={[s.caption, { textAlign: "center" }]}>{node.string(def.scope)}</RNText> : null}</Empty></View>; // one empty state everywhere (ui.tsx Empty): an icon, one sentence
   // A row of buttons is a tab or nav row: on a narrow screen it wraps to a second line, so every tab shows (a row of cards still scrolls sideways)
   const ids: unknown[] = Array.isArray(def.children) ? def.children : [(def.children as { componentId?: unknown } | undefined)?.componentId];
@@ -438,6 +438,13 @@ const Tabs: ComponentRenderer = ({ def, node }) => {
 const Modal: ComponentRenderer = ({ def, node }) => {
   const [here, setHere] = useState(false), still = useReduceMotion(), bound = def.open !== undefined, open = bound ? node.resolve(def.open) === true : here;
   const setOpen = (v: boolean) => void (bound ? v || node.dispatch(def.onClose) : setHere(v));
+  useEffect(() => { // a side panel closes on Escape
+    if (!def.side || !open || !web) return;
+    const h = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", h, true); // capture: a text field inside does not swallow it
+    return () => document.removeEventListener("keydown", h, true);
+  });
+  if (def.side) return open ? <View role="dialog" style={[{ position: "absolute", top: 0, right: 0, bottom: 0, zIndex: 20, padding: theme.space(3), backgroundColor: theme.paper.surface, borderLeftWidth: 1, borderLeftColor: theme.paper.border }, node.bool(def.wide) ? { left: 0 } : { width: 440 }]} {...node.a11y}>{node.child(def.content)}</View> : null; // `side`: a panel over the right of the page (a peek), `wide` fills it
   return (
     <View style={node.style} {...node.a11y}>
       {def.trigger !== undefined && <ModalTrigger.Provider value={() => setOpen(true)}>
@@ -490,13 +497,14 @@ const Button: ComponentRenderer = ({ def, node }) => {
       ]}
       {...node.a11y}
     >
-      <ButtonTextColor.Provider value={variant === "primary" ? accentText : variant === "borderless" ? (nav ? (here ? accentText : ink?.text ?? c.text) : accent) : variant === "danger" ? c.danger : c.text}>
+      <InButton.Provider value><ButtonTextColor.Provider value={variant === "primary" ? accentText : variant === "borderless" ? (nav ? (here ? accentText : ink?.text ?? c.text) : accent) : variant === "danger" ? c.danger : c.text}>
         <OnFill.Provider value={variant === "primary" || here ? accentText : null}><LinkButton.Provider value={variant === "borderless"}><Cell.Provider value={false}>{node.child(def.child)}</Cell.Provider></LinkButton.Provider></OnFill.Provider>
-      </ButtonTextColor.Provider>
+      </ButtonTextColor.Provider></InButton.Provider>
     </Pressable>
   );
 };
 const ButtonTextColor = createContext<string | null>(null);
+const InButton = createContext(false);
 /** Inside a row of navigation buttons: a text button there is a chip, so a row of links reads as a set of places to go. */
 const NavRow = createContext(false);
 const LinkButton = createContext(false);
@@ -543,7 +551,7 @@ const TextField: ComponentRenderer = ({ def, node }) => {
         ref={box as never}
         value={value}
         onChange={(e) => { composingNow.current = composing(e); }} // before onChangeText: an IME candidate is provisional
-        onChangeText={(t) => (setTouched(true), node.write(def.value, variant === "pin" ? t.replace(/\D/g, "") : t), def.action && gate.change(composingNow.current, () => node.dispatch(def.action)))} // action: after each change, once a composed word is done
+        onChangeText={(t) => (setTouched(true), node.write(def.value, variant === "pin" ? t.replace(/\D/g, "") : t), def.action && gate.change(composingNow.current, () => node.dispatch(def.action, undefined, { value: t })))} // action: after each change, once a composed word is done; `$event.value` is the new text
         onBlur={() => (setTouched(true), gate.flush(), sg.blur())}
         onFocus={(e) => (sg.focus(), def.quickAdd && warmQuick(), (e.target as unknown as { scrollIntoView?: (o: object) => void }).scrollIntoView?.({ block: "nearest" }))} // web: keep the field above the soft keyboard (native: the page adjusts its insets)
         {...(web && { dir: "auto" })} // a Telugu or Arabic value in a Latin app (or the reverse) takes its own direction
@@ -580,6 +588,7 @@ const TextField: ComponentRenderer = ({ def, node }) => {
   );
 };
 
+const SWITCH_MIN = 24; // WCAG 2.5.8: a switch is at least 24 CSS px tall (the web switch is 20 by default)
 /** With an `action` the box runs it instead of writing `value` (a read-only value, like a system app's); `variant: "switch"` draws a switch. */
 const CheckBox: ComponentRenderer = ({ def, node }) => {
   const { accent, accentText } = useAccent(), checked = node.bool(def.value), flip = () => (def.action ? node.dispatch(def.action) : node.write(def.value, !checked));
@@ -587,7 +596,7 @@ const CheckBox: ComponentRenderer = ({ def, node }) => {
     return (
       <View style={[s.row, node.style]}>
         {def.label ? <RNText style={[body(), { flex: 1 }]}>{node.string(def.label)}</RNText> : null}
-        <RNSwitch value={checked} disabled={node.failures().length > 0} onValueChange={flip} trackColor={{ true: accent, false: c.border }} thumbColor={c.white} {...node.a11y} />
+        <RNSwitch value={checked} disabled={node.failures().length > 0} onValueChange={flip} trackColor={{ true: accent, false: c.border }} thumbColor={c.white} aria-label={node.string(def.label) || undefined} style={web ? { height: SWITCH_MIN } : undefined} hitSlop={SWITCH_MIN / 2} {...node.a11y} />
         <Errors node={node} />
       </View>
     );

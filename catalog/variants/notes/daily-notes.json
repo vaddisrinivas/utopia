@@ -1,0 +1,63 @@
+{
+ "family": "notes",
+ "id": "daily-notes",
+ "name": "Daily Notes",
+ "icon": "notebook-edit-outline",
+ "color": "#364fc7",
+ "category": "Hobbies",
+ "desc": "Notes with folders, links between notes, drawings, voice and photos.",
+ "item": "note",
+ "items": "notes",
+ "tip": "Write [[a note title]] to link notes together.",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Title",
+   "type": "text"
+  },
+  {
+   "key": "folder",
+   "label": "Folder",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "body",
+   "label": "Note",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Weekly review",
+   "folder": "Work/Reviews",
+   "date": "2026-12-12",
+   "body": "What went well? See [[Plan the quarter]]."
+  },
+  {
+   "title": "Plan the quarter",
+   "folder": "Work/Plans",
+   "date": "2026-12-09",
+   "body": "Three goals, one metric each."
+  },
+  {
+   "title": "Ideas",
+   "folder": "Personal",
+   "date": "2026-12-13",
+   "body": "A garden bench; a small app for the club."
+  }
+ ],
+ "with": [
+  "voice",
+  "photo",
+  "files",
+  "sketch",
+  "attach",
+  "place",
+  "lookup"
+ ]
+}

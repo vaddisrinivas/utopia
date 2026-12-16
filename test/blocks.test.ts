@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fromAutomation as engine, applyYaml, flowsYaml } from "../packages/runner/automation";
-import { bare, fingerprint, fromAutomation, toAutomation, holes, SPECS } from "../src/shell/blocks/model";
+import { bare, fingerprint, fromAutomation, toAutomation, holes, SPECS } from "../packages/blocks/workflows/model";
 import { parseText } from "../packages/blocks/yaml";
 
 const round = (a: Record<string, unknown>) => toAutomation(fromAutomation(a));

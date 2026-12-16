@@ -1,0 +1,91 @@
+{
+ "family": "work",
+ "id": "quarter-okrs",
+ "name": "Quarter OKRs",
+ "icon": "bullseye-arrow",
+ "color": "#00a8cc",
+ "category": "Work",
+ "desc": "Objectives and key results with progress percent.",
+ "item": "key result",
+ "items": "keyresults",
+ "tip": "Slide progress at weekly review.",
+ "fields": [
+  {
+   "key": "kr",
+   "label": "Key result",
+   "type": "text"
+  },
+  {
+   "key": "progress",
+   "label": "Progress",
+   "type": "number",
+   "min": 0,
+   "max": 100,
+   "unit": "%"
+  },
+  {
+   "key": "area",
+   "label": "Area",
+   "type": "choice",
+   "options": [
+    "Revenue",
+    "Product",
+    "People",
+    "Ops"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "kr": "Reach 50k MRR",
+   "progress": 62,
+   "area": "Revenue",
+   "notes": "Two enterprise deals pending.",
+   "date": "2026-12-15",
+   "until": "2026-12-17"
+  },
+  {
+   "kr": "Ship mobile app",
+   "progress": 35,
+   "area": "Product",
+   "notes": "Beta in January.",
+   "date": "2026-12-16",
+   "until": "2026-12-19"
+  },
+  {
+   "kr": "Hire 2 engineers",
+   "progress": 50,
+   "area": "People",
+   "notes": "One offer out.",
+   "date": "2026-12-17",
+   "until": "2026-12-21"
+  }
+ ],
+ "with": [
+  "person",
+  "files",
+  "ics",
+  "place",
+  "attach",
+  "timer",
+  "money"
+ ],
+ "replaces": [
+  "quarter-okrs"
+ ]
+}

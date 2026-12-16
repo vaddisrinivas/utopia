@@ -161,10 +161,10 @@ newer data kept: 2
 add_group button={} toast=["Type a deck name"]
   headless ok "Type a deck name" #67e19d7b69
 again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#203066f355
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#e312066b02
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #685ab71ac0
+  headless ok "All done for now 🎉" #b3dc5c4e6f
 ahead button={} toast=["Studying ahead: every card counts"]
   /ui/ahead = true
   /view/cur = {"answer":"Augustus","deck":"History","due":"2026-12-0…#1ae0ff9d8f
@@ -178,11 +178,11 @@ dictate button={} native=[["dictate",null]]
   /draft/answer = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#6bb2cadd45
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#f42709e0e5
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #5c41003506
+  headless ok "All done for now 🎉" #8e460175fa
 edit button={"id":"s6"} →edit
   /draft/answer = "Lima"
   /draft/deck = "Geography"
@@ -195,48 +195,48 @@ edit button={"id":"s6"} →edit
   /ui/editing = "s6"
   headless ok "Done" #e12a2c567e
 good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#cde33228f2
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#5591c90c62
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #45bc723f4d
+  headless ok "All done for now 🎉" #df4a5d55b3
 new button={} →add
   headless ok "Done" #67e19d7b69
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 quiz button={} →quiz
-  /quiz/opts = [{"answer":"Lima","deck":"Geography","due":"2026-12-10…#704949e311
-  /quiz/q/answer = "Lima"
-  /quiz/q/deck = "Geography"
-  /quiz/q/due = "2026-12-10"
-  /quiz/q/hint = "On the Pacific coast."
-  /quiz/q/id = "s6"
-  /quiz/q/level = 3
+  /quiz/opts = [{"answer":"Mitochondria","deck":"Science","due":"2026…#39c2a1f60e
+  /quiz/q/answer = "Arigatō"
+  /quiz/q/deck = "Language"
+  /quiz/q/due = "2026-12-08"
+  /quiz/q/hint = "ありがとう"
+  /quiz/q/id = "s8"
+  /quiz/q/level = 2
   /quiz/q/photo = ""
-  /quiz/q/question = "Capital of Peru?"
+  /quiz/q/question = "“Thank you” in Japanese?"
   /quiz/q/seen = ""
-  headless ok "Done" #831817f728
+  headless ok "Done" #15554c259e
 quiz_next button={}
-  /quiz/opts = [{"answer":"Mitochondria","deck":"Science","due":"2026…#712993e0d3
-  /quiz/q/answer = "About 300,000 km/s"
-  /quiz/q/deck = "Science"
-  /quiz/q/due = "2026-12-07"
-  /quiz/q/hint = "In a vacuum."
-  /quiz/q/id = "s3"
-  /quiz/q/level = 0
+  /quiz/opts = [{"answer":"Lima","deck":"Geography","due":"2026-12-10…#633095eefd
+  /quiz/q/answer = "Augustus"
+  /quiz/q/deck = "History"
+  /quiz/q/due = "2026-12-06"
+  /quiz/q/hint = "Octavian before 27 BC."
+  /quiz/q/id = "s5"
+  /quiz/q/level = 1
   /quiz/q/photo = ""
-  /quiz/q/question = "Speed of light?"
+  /quiz/q/question = "First emperor of Rome?"
   /quiz/q/seen = ""
-  headless ok "Done" #dbe868c09c
+  headless ok "Done" #1a52056cdc
 quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /quiz/picked = ∅
   /quiz/right = 1
   /quiz/total = 1
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#9ba81b1bc9
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#0c8bec3c01
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "✗ It's “”" #fd968a5e3f
+  headless ok "✗ It's “”" #46aaea360e
 remove button={} toast=["Card deleted"]
   headless ok "Card deleted" #67e19d7b69
 save button={} toast=["Write the question first"]
@@ -307,5 +307,5 @@ study button={} →study
 {"@call":"sort","args":{"by":"due","desc":…#26190133d1 → []
 {"@call":"sort","args":{"by":"label","desc…#c6e8a662a1 → [{"label":"0","value":2},{"label":"1","value":…#56e813d054
 {"@call":"sort","args":{"by":"question","d…#a610ac31e5 → [{"answer":"Lima","deck":"Geography","due":"20…#3767c8e34b
-{"@call":"take","args":{"list":{"@call":"s…#bdf781322b → [{"answer":"About 300,000 km/s","deck":"Scienc…#63b7b1ac4c
+{"@call":"take","args":{"list":{"@call":"s…#bdf781322b → [{"answer":"Lima","deck":"Geography","due":"20…#b060809eab
 {"@call":"today","args":{}} → "2026-03-14"

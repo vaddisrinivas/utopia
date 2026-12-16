@@ -27,6 +27,10 @@ library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", 
 // --- coverage: a state-changing call in a shell screen is a command, or says here why a person must do it themselves ---
 const VERB = /^(set|install|remove|reset|clear|forget|lock|unlock|show|stop|start|pair|backup|restore|sign|connect|toggle|move|new|delete|rename|allow|publish|import|grant|revoke|join|sync|pin|keep|save|update|use|run|share|export|apply|enable|disable)/;
 const MANUAL: Record<string, string> = {
+  move: "Home's edit mode (R10): a block is dragged or nudged on the person's own page, one step at a time with Undo; not an action an assistant runs",
+  remove: "Home's edit mode (R10): a block leaves the person's own page with Undo bringing it back; not an action an assistant runs",
+  importFromNotion: "Settings → Notion: the person pastes a link or token and ticks what to bring in; the apps it makes install through the Notion screen with one Undo",
+  exportToNotion: "Settings → Notion: sends an app out as new Notion pages under a page the person ticks; an assistant must not write to a workspace on its own",
   restoreAll: "putting everything back to a time replaces many apps at once: the person reads the preview at Settings → Backup first, never an assistant call",
   removeMany: "Settings → Apps' bulk remove: each app goes the way the remove-app command already takes it, with one Undo for all",
   resetMany: "Settings → Apps' bulk reset: each app empties the way the clear-data command already does, with one Undo for all",
@@ -37,7 +41,8 @@ const MANUAL: Record<string, string> = {
   runOne: "the /eval developer page scores the built-in model; it changes no app or data",
   removeDevice: "removing a device ends its access to your data: only the person at Settings → Devices, never an assistant call",
   // reads, not actions (their names only look like verbs)
-  installed: "read", installable: "read", "library.granted": "read", "library.pinned": "read", "library.shareAsks": "read", "library.shareOf": "read", "library.sharedBase": "read",
+  installed: "read", installable: "read", signedBy: "read", joining: "read",
+  installNotion: "Settings → Notion: the install step of importFromNotion (same reason)", "library.granted": "read", "library.pinned": "read", "library.shareAsks": "read", "library.shareOf": "read", "library.shares": "read", "library.sharedBase": "read",
   "library.signer": "read", "library.syncedAt": "read", "library.syncedVia": "read", connectorProblems: "a check", "library.setRoutes": "the sync order is typed in Settings → Storage; sync itself is a command", lockedApp: "read", usedThisWeek: "read", starterIds: "read", connectorAsks: "read", newCode: "makes a code", newId: "makes an id", showLabels: "read",
   // the shell starting up or working underneath, not a person's action
   startFlows: "start-up", revokeFlow: "the Revoke approval button in Data, for the person only (never the assistant)", setHere: "a screen says where it is, for the assistant (here.ts)", startModes: "start-up", startWidget: "start-up", publishOSIndex: "offers the search index to the OS", shownApps: "read", showsWidget: "read", startButtons: "start-up", runQuick: "a quick action runs its own command or app action", startPushTaps: "start-up", startReminders: "start-up", "library.syncSoon": "after a change", "library.apply": "inside sync and import",

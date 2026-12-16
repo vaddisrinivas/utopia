@@ -1,0 +1,66 @@
+{
+ "family": "learning",
+ "id": "book-club",
+ "name": "Book Club",
+ "icon": "tea-outline",
+ "color": "#bc4749",
+ "category": "Social",
+ "desc": "Club picks, discussion dates and notes.",
+ "item": "pick",
+ "items": "picks",
+ "tip": "Add discussion questions.",
+ "fields": [
+  {
+   "key": "book",
+   "label": "Book",
+   "type": "text"
+  },
+  {
+   "key": "meeting",
+   "label": "Meeting",
+   "type": "date"
+  },
+  {
+   "key": "questions",
+   "label": "Questions",
+   "type": "longtext"
+  },
+  {
+   "key": "read",
+   "label": "I've read it",
+   "type": "bool"
+  }
+ ],
+ "seed": [
+  {
+   "book": "The Remains of the Day",
+   "meeting": "2026-11-18",
+   "questions": "Dignity vs regret?",
+   "read": true
+  },
+  {
+   "book": "Station Eleven",
+   "meeting": "2026-12-16",
+   "questions": "Role of art?",
+   "read": false
+  },
+  {
+   "book": "Klara and the Sun",
+   "meeting": "2027-01-13",
+   "questions": "",
+   "read": false
+  }
+ ],
+ "with": [
+  "voice",
+  "sketch",
+  "files",
+  "pick",
+  "attach",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "book-club"
+ ]
+}

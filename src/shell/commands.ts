@@ -13,7 +13,7 @@ import { BRAND } from "../brand";
 import { ran } from "../../packages/sync/channel";
 import { library, linkFor } from "../../packages/device/device";
 import type { UtopiaPackage } from "../../packages/runtime/package";
-import { INDIC, lang, languages, rtl, setDigits, setLang } from "./strings";
+import { INDIC, lang, languages, rtl, setCalendar, setDigits, setLang } from "./strings";
 
 import { locale } from "./strings";
 import { w as tw } from "./strings/localize";
@@ -303,6 +303,7 @@ export const COMMANDS: Command[] = [
   { id: "set_language", title: "Language", about: "The language Utopia speaks; device follows the phone.", params: { value: { type: "string", about: "device, or a language code (en, es, de, … or an installed pack's)" } }, // not an enum: a pack installed now is chosen at once
     run: (p) => { const l = s(p.value), was = rtl(); if (l !== "device" && !languages().includes(l)) return tw("No language {l}", { l }); setLang(l === "device" ? null : l); Object.assign(globalThis.document?.documentElement ?? {}, { lang: lang() }); if (rtl() !== was) reload("Language changed"); /* screens redraw at once; only a flip of direction restarts */ return tw("Language: {l}", { l }); } },
   { id: "set_digits", title: "Digits", about: `Dates, numbers and money in ${INDIC.join(", ")}: native digits (౧౨౩) or 123.`, params: on, run: (p) => (setDigits(!!p.on), `Native digits ${p.on ? "on" : "off"}`) },
+  { id: "set_calendar", title: "Calendar", about: "The calendar dates are shown in: gregory, or one the language offers (islamic-umalqura, indian, chinese, japanese…).", params: { value: { type: "string", about: "an Intl calendar id, or gregory" } }, run: (p) => (setCalendar(s(p.value) || null), `Calendar: ${s(p.value) || "gregory"}`) },
   { id: "home_layout", title: "Home screen layout", about: "Icon size, labels under icons, and big widgets on home.",
     params: { size: { type: "string", about: "icon size", enum: ["small", "medium", "large"], optional: true }, labels: { type: "boolean", about: "names under icons", optional: true }, big_widgets: { type: "boolean", about: "big widgets", optional: true } },
     run: async (p) => ((await import("../../packages/device/home")).setHomeCustom({ ...(p.size ? { size: s(p.size) as "small" } : {}), ...(p.labels != null && { labels: !!p.labels }), ...(p.big_widgets != null && { bigWidgets: !!p.big_widgets }) }), "Home updated") },

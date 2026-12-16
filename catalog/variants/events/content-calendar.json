@@ -1,0 +1,89 @@
+{
+ "family": "events",
+ "id": "content-calendar",
+ "name": "Content Calendar",
+ "icon": "calendar",
+ "color": "#f15bb5",
+ "category": "Work",
+ "desc": "Plan posts and newsletters ahead of time.",
+ "item": "post",
+ "items": "posts",
+ "tip": "Tick when published.",
+ "fields": [
+  {
+   "key": "topic",
+   "label": "Topic",
+   "type": "text"
+  },
+  {
+   "key": "channel",
+   "label": "Channel",
+   "type": "choice",
+   "options": [
+    "Blog",
+    "Instagram",
+    "Newsletter",
+    "LinkedIn",
+    "Video"
+   ]
+  },
+  {
+   "key": "date",
+   "label": "Publish",
+   "type": "date"
+  },
+  {
+   "key": "live",
+   "label": "Published",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "topic": "Holiday gift guide",
+   "channel": "Blog",
+   "date": "2026-12-08",
+   "live": false,
+   "until": "2026-12-10",
+   "notes": ""
+  },
+  {
+   "topic": "Behind the scenes",
+   "channel": "Instagram",
+   "date": "2026-12-05",
+   "live": true,
+   "until": "2026-12-08",
+   "notes": ""
+  },
+  {
+   "topic": "Year in review",
+   "channel": "Newsletter",
+   "date": "2026-12-28",
+   "live": false,
+   "until": "2027-01-01",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "place",
+  "ics",
+  "events",
+  "person",
+  "photo",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "content-calendar"
+ ]
+}

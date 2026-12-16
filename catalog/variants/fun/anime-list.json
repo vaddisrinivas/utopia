@@ -1,0 +1,92 @@
+{
+ "family": "fun",
+ "id": "anime-list",
+ "name": "Anime Queue",
+ "icon": "fish",
+ "color": "#ff6b6b",
+ "category": "Fun",
+ "desc": "Anime to watch, with episode counts.",
+ "item": "anime",
+ "items": "anime",
+ "tip": "Mark finished ones.",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Title",
+   "type": "text"
+  },
+  {
+   "key": "episodes",
+   "label": "Episodes",
+   "type": "number",
+   "min": 1,
+   "max": 500,
+   "unit": "eps"
+  },
+  {
+   "key": "status",
+   "label": "Status",
+   "type": "choice",
+   "options": [
+    "Queue",
+    "Watching",
+    "Done",
+    "Dropped"
+   ]
+  },
+  {
+   "key": "sub",
+   "label": "Subbed",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Frieren",
+   "episodes": 28,
+   "status": "Watching",
+   "sub": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "title": "Mob Psycho 100",
+   "episodes": 37,
+   "status": "Done",
+   "sub": true,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "title": "Monster",
+   "episodes": 74,
+   "status": "Queue",
+   "sub": true,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "files",
+  "sketch",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "anime-list"
+ ]
+}

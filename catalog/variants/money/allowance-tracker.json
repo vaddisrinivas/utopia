@@ -1,0 +1,78 @@
+{
+ "family": "money",
+ "id": "allowance-tracker",
+ "name": "Allowance",
+ "icon": "cash-multiple",
+ "color": "#e0a526",
+ "category": "Money",
+ "desc": "Track kids' pocket money earned and spent.",
+ "item": "entry",
+ "items": "entries",
+ "tip": "Log spending as a negative amount.",
+ "fields": [
+  {
+   "key": "what",
+   "label": "What",
+   "type": "text"
+  },
+  {
+   "key": "kid",
+   "label": "Kid",
+   "type": "choice",
+   "options": [
+    "Sam",
+    "Ava",
+    "Leo"
+   ]
+  },
+  {
+   "key": "amount",
+   "label": "Amount",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "what": "Weekly allowance",
+   "kid": "Sam",
+   "amount": 10,
+   "date": "2026-11-08",
+   "notes": ""
+  },
+  {
+   "what": "Comic book",
+   "kid": "Sam",
+   "amount": -6,
+   "date": "2026-11-10",
+   "notes": ""
+  },
+  {
+   "what": "Walked neighbour's dog",
+   "kid": "Ava",
+   "amount": 5,
+   "date": "2026-11-12",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "attach",
+  "files",
+  "money",
+  "bank"
+ ],
+ "replaces": [
+  "allowance-tracker"
+ ]
+}

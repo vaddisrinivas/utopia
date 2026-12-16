@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "title": "automations-pro tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Automations Pro: every rule, dry run and undo."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "History"
+   }
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "History"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Filter the history by what happened."
+  }
+ ]
+}

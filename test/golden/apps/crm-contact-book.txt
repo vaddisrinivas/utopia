@@ -211,19 +211,19 @@ edit button={} →edit
   /draft/role = ∅
   headless ok "Done" #2d8427b664
 from_card button={"company":"Navy Labs","email":"grace@example.com","met":"2026…#abcd750943 toast=["Added Grace Hopper"] native=[["haptic",null]]
-  /contacts = [{"at":"2026-03-14T15:09:26.000Z","company":"Navy Labs…#6ae956b321
+  /contacts = [{"at":"2026-03-14T15:09:26.000Z","company":"Navy Labs…#08a796fee6
   /view/groups/0/label = "Lead"
   /view/groups/0/value = 2
   /view/groups/1/label = "Client"
-  /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#77ab04d59a
+  /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#88088355eb
   /view/s/count = 5
-  headless ok "Added Sample" #7f11476658
+  headless ok "Added Sample" #70587b455f
 log button={} toast=["Logged"] native=[["haptic",null]]
-  /touches = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#aea1cd4b55
-  /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#b26ffb8453
+  /touches = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#2cff615499
+  /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#fbe5d7c0ac
   /view/s/week = 5
   /view/trend/13/value = 1
-  headless ok "Logged" #9b7c62ffa7
+  headless ok "Logged" #49a80e9476
 log_del button={"id":"t2"}
   /touches = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83
   /view/hist = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83

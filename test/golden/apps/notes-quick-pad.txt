@@ -187,11 +187,11 @@ newer data kept: 2
 
 ## actions
 add_file button={} toast=["File added"] native=[["pickFile",null]]
-  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#df6482374f
-  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"020ffab2856777…#df6482374f
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#362aa74184
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#362aa74184
 add_image button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["haptic",null]]
-  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#7754c1f813
-  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"8dba4227c38432…#7754c1f813
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#face05ae32
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#face05ae32
 archive button={} toast=["Back from the archive"] native=[["haptic",null]]
   headless ok "Back from the archive" #67e19d7b69
 cancel button={}
@@ -211,10 +211,10 @@ dictate button={} native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 duplicate button={} toast=["Made a copy of the note"]
-  /notes = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","id…#3dc4584cf0
-  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#42b0e26b2f
+  /notes = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","id…#a42d89dc99
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#45bdd5c5cc
   /view/s/count = 6
-  headless ok "Made a copy of the note" #b0cf1fc580
+  headless ok "Made a copy of the note" #c6993aa6b0
 edit button={} →edit
   /draft = ∅
   headless ok "Done" #4ef04eaee3
@@ -244,8 +244,8 @@ pin button={} toast=["Unpinned"] native=[["haptic",null]]
 quick button={} toast=["Type a note first"]
   headless ok "Type a note first" #67e19d7b69
 record button={} toast=["Voice note added"] native=[["record",null]]
-  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#24d05a3d13
-  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"aef79febd30a2c…#24d05a3d13
+  /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#5f9002ad23
+  /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#5f9002ad23
 remind button={} toast=["Pick a day and time first"]
   headless ok "Pick a day and time first" #67e19d7b69
 remove button={} toast=["Note deleted"]
@@ -261,32 +261,32 @@ tidy button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 tpl_call button={} →note
-  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**Who:** \n\…#e767ffce8c
-  /ui/open = "6c0516c45e6d77f2"
+  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**Who:** \n\…#28149ae9d5
+  /ui/open = "0000000000000006"
   /view/checks = []
-  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"**Who:** \n\n…#7da6687884
-  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#d2b8e9d494
+  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"**Who:** \n\n…#760d265616
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#f10bf864ef
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #eabcb38fc0
+  headless ok "Done" #ff8544259e
 tpl_idea button={} →note
-  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n…#a772dc1b74
-  /ui/open = "30a1560bafeb8cd3"
+  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n…#68ecfe97a4
+  /ui/open = "0000000000000008"
   /view/checks = []
-  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n\…#9e9ad1e904
-  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#fed624d6fc
+  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n\…#d6b39ed8f6
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#f7a910480a
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #132870a838
+  headless ok "Done" #057c9e90ad
 tpl_list button={} →note
-  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"Add items to…#5ef5105d60
-  /ui/open = "98f6f78cd1018453"
+  /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"Add items to…#7368e4a90e
+  /ui/open = "000000000000000a"
   /view/checks = []
-  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"Add items to …#9cb6e98591
-  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#30d46d82d5
+  /view/note = {"at":"2026-03-14T15:09:26.000Z","body":"Add items to …#57c55301f1
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#08c9821f60
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #3147d27d9c
+  headless ok "Done" #5575bcb444
 unphoto button={}
   headless ok "Done" #67e19d7b69
 use_ai button={} toast=["Note updated"]

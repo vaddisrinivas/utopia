@@ -31,14 +31,14 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s1","v":true}
+          Button#r_check @accessibility={"label":"Done"} action=toggle{"id":"s1","v":true}
             Text#r_check_t text="✓"
           Image#r_photo variant="avatar" url=∅ description="Blood thinner"
           Column#r_info weight=1
             Text#r_title text="**Blood thinner**"
             Text#r_meta text="Dad · Dec 1" variant="caption"
           Badge#r_tag text="Dad" tone="accent"
-        … 3 more rows #b1c28d4a88
+        … 3 more rows #dd55925856
       action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="By Patient" data=[{"label":"Dad","value":2},{"label":"Gran","value":1},…#a7f2fae3e0
@@ -112,7 +112,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /view/s/done = 1
   headless ok "Done" #67e19d7b69
 
-## expressions ×25
+## expressions ×26
 {"@call":"and","args":{"values":[{"@path":…#c8f895dade → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["👵 Car…#d6730af7fc → "👵 Caregiver Dose Sheet\n• Blood thinner\n• Pa…#1113dc35bb
@@ -131,6 +131,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#d54a5a0d73 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
 {"@call":"if","args":{"condition":{"@path"…#dbeb2c000d → "  "
+{"@call":"if","args":{"condition":{"@path"…#1c8ae94073 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/doses"}}} → 4

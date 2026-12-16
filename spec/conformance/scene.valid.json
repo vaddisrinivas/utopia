@@ -1,0 +1,1 @@
+{ "version": 1, "mode": "ar", "anchors": [{ "id": "world", "kind": "world" }], "entities": [{ "id": "tag", "kind": "text", "text": "Mug", "parent": "world" }] }

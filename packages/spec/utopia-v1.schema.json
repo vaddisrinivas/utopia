@@ -58,13 +58,13 @@
         "id": { "$ref": "#/$defs/id" },
         "icon": { "type": "string" },
         "color": { "type": "string" },
-        "category": { "enum": ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools"] },
+        "category": { "enum": ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools", "Workspace"] },
         "rev": { "type": "string", "description": "Content hash set by the publisher." },
         "needs": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "array", "items": { "type": "string" } }], "description": "A format level (LEVEL, 1 today) or the feature names the app cannot run without, like component:Gauge." },
         "wants": { "type": "array", "items": { "type": "string", "pattern": "^(component|function|op|native|key):\\S+$" }, "description": "Feature names the app would like but works without." },
         "strings": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } }, "description": "The app's words by language, then key; read with t()." },
         "permissions": { "type": "array", "items": { "$ref": "#/$defs/permission" } },
-        "targets": { "type": "object", "additionalProperties": false, "description": "Where the app works best. Left out, Utopia works it out from the building blocks the app uses; what is set here wins. Never blocks install.", "properties": { "devices": { "type": "array", "items": { "enum": ["phone", "tablet", "desktop", "web", "headset"] } }, "input": { "type": "array", "items": { "enum": ["touch", "keyboard", "gamepad", "tilt"] } }, "orientation": { "enum": ["any", "portrait", "landscape"] }, "bestOn": { "type": "array", "items": { "enum": ["phone", "tablet", "desktop", "web", "headset"] } }, "surfaces": { "type": "array", "items": { "enum": ["screen", "glance", "template", "immersive", "headless"] } }, "transport": { "enum": ["eventual", "turn", "realtime", "nearby"] } } },
+        "targets": { "type": "object", "additionalProperties": false, "description": "Where the app works best. Left out, Utopia works it out from the building blocks the app uses; what is set here wins. Never blocks install.", "properties": { "devices": { "type": "array", "items": { "enum": ["phone", "tablet", "desktop", "web", "headset", "watch", "tv"] } }, "input": { "type": "array", "items": { "enum": ["touch", "keyboard", "gamepad", "tilt"] } }, "orientation": { "enum": ["any", "portrait", "landscape"] }, "bestOn": { "type": "array", "items": { "enum": ["phone", "tablet", "desktop", "web", "headset", "watch", "tv"] } }, "surfaces": { "type": "array", "items": { "enum": ["screen", "glance", "template", "immersive", "headless"] } }, "transport": { "enum": ["eventual", "turn", "realtime", "nearby"] } } },
         "actions": {
           "type": "object",
           "propertyNames": { "not": { "enum": ["go", "back"] } },
@@ -82,7 +82,7 @@
           "items": { "anyOf": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/componentPack" }] }
         },
         "shares": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" } },
-        "uses": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[A-Za-z0-9_]+$" } },
+        "uses": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[A-Za-z0-9_]+|(\\.[a-z0-9][a-z0-9-]*)*)$" }, "description": "Another app's shared data (\"food/meals\") or a built-in tool (\"pdf.merge\", no slash; check() knows the tool ids)." },
         "reads": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
         "writes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
         "subscribes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.([A-Za-z0-9_-]+|\\*)$" } },
@@ -150,7 +150,10 @@
             "widget": { "$ref": "#/$defs/parts", "maxItems": 6 },
             "shortcuts": { "type": "array", "maxItems": 8, "items": { "type": "object", "required": ["label", "action"], "properties": { "label": { "type": "string" }, "action": { "type": "string" }, "phrase": { "type": "string" } } } },
             "types": { "type": "object", "maxProperties": 8 },
-            "categories": { "type": "array", "maxItems": 4, "items": { "type": "string" } }
+            "categories": { "type": "array", "maxItems": 4, "items": { "type": "string" } },
+            "slots": { "type": "object", "maxProperties": 8, "description": "Extension slots this app exposes (ADR 0067): id → the fields an item filled into it carries.", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+              "additionalProperties": { "type": "object", "required": ["fields"], "additionalProperties": false, "properties": { "label": { "type": "string" }, "fields": { "type": "object", "additionalProperties": { "enum": ["text", "longtext", "number", "choice", "bool", "date", "image", "url", "id"] } }, "max": { "type": "integer", "minimum": 1 } } } },
+            "fills": { "type": "object", "description": "Items this app adds to other apps' slots, keyed \"appId.slotId\"; only fields the slot declares survive.", "propertyNames": { "pattern": "^[a-z0-9-]+\\.[a-z][a-z0-9-]*$" }, "additionalProperties": { "type": "array", "items": { "type": "object" } } }
           }
         },
         "lists": {

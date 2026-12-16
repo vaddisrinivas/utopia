@@ -16,6 +16,7 @@ test("Bird Sightings uses the device", async ({ person }) => {
   const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString("en-CA");
 
   await page.goto(`${url}/app/bird-sightings`, { waitUntil: "networkidle" });
+  await page.getByText("Details", { exact: true }).click(); // the consent is three short lines; the full list is behind Details
   const consent = await body(page);
   check("consent lists camera, location, reminders, share", ["Camera", "location", "Reminders", "Share"].every((w) => consent.includes(w)));
   await page.getByRole("button", { name: "Allow & open" }).click();

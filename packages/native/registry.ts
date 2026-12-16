@@ -18,3 +18,40 @@ export function defineNative(kind: string, def: Partial<NativeDef>) {
   natives.set(kind, { ...natives.get(kind), ...def });
   if (def.permission !== undefined) NATIVE[kind] = def.permission;
 }
+
+/**
+ * Device access for presenters (ADR 0070): the renderer never imports `expo-audio`, `expo-sensors`, `expo-image-picker`, `expo-file-system` or `expo-asset`; it asks here.
+ * Each op loads its module on first use, so a screen that never plays a sound or reads a sensor never pays for them.
+ */
+export type SoundPlayer = { seekTo: (s: number) => unknown; play: () => void; remove: () => void };
+export const device = {
+  /** a player for one sound (a game's effect) */
+  player: async (uri: string): Promise<SoundPlayer> => (await import("expo-audio")).createAudioPlayer({ uri }),
+  /** the phone's motion: `accelerometer` gives x/y (gravity), `rotation` gives beta/gamma; resolves to a stop function, or undefined when the device has none */
+  accelerometer: async (every: number, on: (v: { x: number; y: number }) => void): Promise<() => void> => {
+    const { Accelerometer } = await import("expo-sensors");
+    Accelerometer.setUpdateInterval(every);
+    const sub = Accelerometer.addListener(({ x, y }) => on({ x, y }));
+    return () => sub.remove();
+  },
+  rotation: async (every: number, on: (r: { beta: number; gamma: number }) => void): Promise<(() => void) | undefined> => {
+    const { DeviceMotion } = await import("expo-sensors");
+    if (!(await DeviceMotion.isAvailableAsync())) return undefined;
+    DeviceMotion.setUpdateInterval(every);
+    const sub = DeviceMotion.addListener(({ rotation: r }) => { if (r) on(r); });
+    return () => sub.remove();
+  },
+  cameraAllowed: async (): Promise<boolean> => (await (await import("expo-image-picker")).requestCameraPermissionsAsync()).granted,
+  /** bytes written to the cache folder; resolves to the file's uri */
+  saveCache: async (name: string, bytes: Uint8Array): Promise<string> => {
+    const { File, Paths } = await import("expo-file-system");
+    const f = new File(Paths.cache, name); f.create({ overwrite: true }); f.write(bytes);
+    return f.uri;
+  },
+  /** where the bundled font sits on the device */
+  fontUri: async (): Promise<string> => {
+    const { Asset } = await import("expo-asset");
+    const a = await Asset.fromModule(require("../../assets/fonts/LiberationSans-Regular.ttf")).downloadAsync();
+    return a.localUri ?? a.uri;
+  },
+};

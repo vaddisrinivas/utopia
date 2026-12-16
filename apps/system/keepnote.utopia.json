@@ -1,0 +1,41 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Safari may delete your data",
+  "description": "Connect a folder",
+  "utopia": {
+    "id": "sys-keepnote",
+    "icon": "alert-outline",
+    "capabilities": ["keepnote", "keepnote.dismiss", "keepnote.connect"],
+    "actions": {
+      "connect": [
+        {"op": "native", "name": "sys.keepnote.connect"}
+      ],
+      "dismiss": [
+        {"op": "native", "name": "sys.keepnote.dismiss"}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": {"componentId": "note", "path": "/$sys/keepnote/note"}},
+          {"id": "note", "component": "Card", "child": "noteBody", "@accessibility": {"role": "alert", "label": "Safari may delete your data"}},
+          {"id": "noteBody", "component": "Column", "children": ["title", "body", "links"]},
+          {"id": "title", "component": "Text", "text": "Safari may delete Utopia's data after 7 days without a visit."},
+          {"id": "body", "component": "Text", "variant": "caption", "text": "Add Utopia to your Home Screen (Share, then Add to Home Screen), or connect a folder so a copy lives outside the browser."},
+          {"id": "links", "component": "Row", "children": ["connect", "dismiss"]},
+          {"id": "connect", "component": "Button", "variant": "borderless", "child": "connectText", "action": {"event": {"name": "connect"}}, "@accessibility": {"label": "Connect a folder", "role": "link"}},
+          {"id": "connectText", "component": "Text", "text": "Connect a folder"},
+          {"id": "dismiss", "component": "Button", "variant": "borderless", "child": "dismissText", "action": {"event": {"name": "dismiss"}}, "@accessibility": {"label": "Dismiss"}},
+          {"id": "dismissText", "component": "Text", "text": "Dismiss"}
+        ]
+      }
+    }
+  ]
+}

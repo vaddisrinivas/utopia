@@ -1,0 +1,93 @@
+{
+ "family": "fun",
+ "id": "game-backlog",
+ "name": "Game Backlog",
+ "icon": "gamepad-variant-outline",
+ "color": "#7209b7",
+ "category": "Fun",
+ "desc": "Video games waiting to be played.",
+ "item": "game",
+ "items": "games",
+ "tip": "Sort by hours to beat.",
+ "fields": [
+  {
+   "key": "game",
+   "label": "Game",
+   "type": "text"
+  },
+  {
+   "key": "platform",
+   "label": "Platform",
+   "type": "choice",
+   "options": [
+    "PC",
+    "PS5",
+    "Switch",
+    "Xbox",
+    "Mobile"
+   ]
+  },
+  {
+   "key": "hours",
+   "label": "Hours to beat",
+   "type": "number",
+   "min": 1,
+   "max": 200,
+   "unit": "h"
+  },
+  {
+   "key": "started",
+   "label": "Started",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "game": "Hades II",
+   "platform": "PC",
+   "hours": 30,
+   "started": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "game": "Elden Ring",
+   "platform": "PS5",
+   "hours": 100,
+   "started": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "game": "Hollow Knight",
+   "platform": "Switch",
+   "hours": 35,
+   "started": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "files",
+  "sketch",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "game-backlog"
+ ]
+}

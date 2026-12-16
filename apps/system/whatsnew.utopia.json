@@ -1,0 +1,118 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "What's new",
+  "description": "What changed in this release.",
+  "utopia": {
+    "id": "sys-whatsnew",
+    "capabilities": [
+      "whatsnew",
+      "whatsnew.seen"
+    ],
+    "icon": "gift-outline",
+    "actions": {
+      "seen": [
+        {
+          "op": "native",
+          "name": "sys.whatsnew.seen"
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "head",
+              "list",
+              "got"
+            ]
+          },
+          {
+            "id": "head",
+            "component": "Text",
+            "variant": "h2",
+            "text": "What's new in Utopia 2.7"
+          },
+          {
+            "id": "list",
+            "component": "Column",
+            "children": {
+              "componentId": "item",
+              "path": "/$sys/whatsnew/items"
+            }
+          },
+          {
+            "id": "item",
+            "component": "Row",
+            "align": "center",
+            "children": [
+              "itemG",
+              "itemCol"
+            ]
+          },
+          {
+            "id": "itemG",
+            "component": "Glyph",
+            "name": {
+              "@path": "icon"
+            },
+            "size": 24,
+            "color": "accent",
+            "@accessibility": {
+              "hidden": true
+            }
+          },
+          {
+            "id": "itemCol",
+            "component": "Column",
+            "weight": 1,
+            "children": [
+              "itemT",
+              "itemX"
+            ]
+          },
+          {
+            "id": "itemT",
+            "component": "Text",
+            "text": {
+              "@path": "title"
+            }
+          },
+          {
+            "id": "itemX",
+            "component": "Text",
+            "variant": "caption",
+            "text": {
+              "@path": "text"
+            }
+          },
+          {
+            "id": "got",
+            "component": "Button",
+            "variant": "primary",
+            "child": "gotT",
+            "action": {
+              "event": {
+                "name": "seen"
+              }
+            }
+          },
+          {
+            "id": "gotT",
+            "component": "Text",
+            "text": "Got it"
+          }
+        ]
+      }
+    }
+  ]
+}

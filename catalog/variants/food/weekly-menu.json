@@ -1,0 +1,85 @@
+{
+ "family": "food",
+ "id": "weekly-menu",
+ "name": "Weekly Menu",
+ "icon": "calendar-month-outline",
+ "color": "#4c8c5a",
+ "category": "Food",
+ "desc": "Plan dinners for the week.",
+ "item": "meal",
+ "items": "meals",
+ "tip": "Plan around leftovers.",
+ "kind": "list",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Dinner",
+   "type": "text"
+  },
+  {
+   "key": "day",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "kind",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Quick",
+    "Slow",
+    "Takeout",
+    "Leftovers"
+   ]
+  },
+  {
+   "key": "mins",
+   "label": "Minutes",
+   "type": "number",
+   "min": 0,
+   "max": 180,
+   "unit": "min"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Stir fry",
+   "day": "2026-12-01",
+   "kind": "Quick",
+   "mins": 20,
+   "notes": ""
+  },
+  {
+   "name": "Roast chicken",
+   "day": "2026-12-03",
+   "kind": "Slow",
+   "mins": 90,
+   "notes": ""
+  },
+  {
+   "name": "Pizza night",
+   "day": "2026-12-05",
+   "kind": "Takeout",
+   "mins": 0,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "awake",
+  "files",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "weekly-menu"
+ ]
+}

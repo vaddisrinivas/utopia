@@ -1,0 +1,80 @@
+{
+ "id": "folders",
+ "summary": "Folders: a path in the folder field (Work/Plans) makes a tree of chips.",
+ "needs": [
+  "folderOk"
+ ],
+ "provides": [
+  "function:folders",
+  "function:inFolder"
+ ],
+ "ui": {
+  "folder": [
+   ""
+  ]
+ },
+ "computed": {
+  "/view/folders": {
+   "@call": "folders",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "field": "folder",
+    "all": true
+   }
+  },
+  "/view/base": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/folder"
+      }
+     }
+    },
+    "then": {
+     "@path": "/{{items}}"
+    },
+    "else": {
+     "@call": "inFolder",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "folder": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/ui/folder"
+        }
+       }
+      },
+      "field": "folder"
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "folder_chips",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "value": {
+    "@path": "/ui/folder"
+   },
+   "options": {
+    "@path": "/view/folders"
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "folder_chips",
+   "order": 25
+  }
+ ]
+}

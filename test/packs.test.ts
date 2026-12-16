@@ -20,7 +20,7 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("../packages/device/device");
 const { folders, newFolder } = await import("../packages/device/home");
-const { getPack, packs, told } = await import("../src/shell/sys/discover");
+const { getPack, packs, told } = await import("../packages/blocks/discover");
 
 const catalog = new Map(catalogV2().map((p) => [p.utopia.id, p]));
 const load = (id: string): UtopiaPackage => parsePackage(structuredClone(catalog.get(id)!));

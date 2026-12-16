@@ -103,3 +103,14 @@ export async function propose(c: Conflict): Promise<string> {
   if (!got || !("merged" in got)) throw new Error(w("The AI's answer was not a merge"));
   return typeof got.merged === "string" ? got.merged : JSON.stringify(got.merged, null, 2);
 }
+
+/** Conflicts of one record (same app and row; each differing field is its own conflict). An older row with no cell stands alone. */
+export const recordOf = (c: Conflict) => (c.row !== undefined ? `${c.app}\0${c.row}` : c.id ?? c.path);
+/** Conflicts grouped per record, in the order of their first appearance. */
+export function byRecord(list: Conflict[]): Conflict[][] {
+  const out = new Map<string, Conflict[]>();
+  for (const c of list) out.set(recordOf(c), [...(out.get(recordOf(c)) ?? []), c]);
+  return [...out.values()];
+}
+/** The field a conflict is about: the last part of its path. */
+export const fieldOf = (c: Conflict) => (c.row !== undefined ? c.path.split("/").pop() ?? c.path : "");

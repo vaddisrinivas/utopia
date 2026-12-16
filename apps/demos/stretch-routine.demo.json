@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Stretch Routine tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Stretch Routine: A checklist of daily stretches."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a stretch: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/stretches",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Doorway chest opener",
+     "area": "Shoulders",
+     "sec": 30,
+     "done": true
+    },
+    {
+     "id": "s2",
+     "name": "Pigeon pose",
+     "area": "Hips",
+     "sec": 45,
+     "done": false
+    },
+    {
+     "id": "s3",
+     "name": "Hamstring fold",
+     "area": "Legs",
+     "sec": 40,
+     "done": false
+    },
+    {
+     "id": "demo-new",
+     "name": "Doorway chest opener",
+     "area": "Shoulders",
+     "sec": 30,
+     "done": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Stretch"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Hold each for at least 30 seconds."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

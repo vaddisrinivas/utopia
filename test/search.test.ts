@@ -1,111 +1,84 @@
-// The cross-app index (packages/runtime/search.ts): every allowed app's list items, grouped by app, and the OS payload.
-import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { parsePackage, type UtopiaPackage } from "../packages/runtime/package";
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { ShardedSearch, backfill, follow, memoryPersist } from "../packages/search";
+import { remote, serve, type Port } from "../packages/search/worker";
+import { tinybaseAdapter } from "../packages/sync/storage";
 
-vi.mock("react-native", () => ({ Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
-for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
-const store = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library } = await import("../packages/device/device");
-const { buildIndex, groupByApp, indexApp, osItems, searchIndex, itemUrl } = await import("../packages/runtime/search");
-
-const app = (f: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
-let habits: UtopiaPackage;
-beforeEach(() => {
-  store.clear();
-  habits = app("habits");
-  library.install(habits);
-  library.grant("habits");
-});
-
-describe("indexApp", () => {
-  it("turns each list item into an entry with a title, fields, a deep link and searchable text", () => {
-    const items = indexApp(habits, { habits: [{ id: "a", name: "Morning run", streak: 4 }, { id: "b", name: "Read" }] });
-    expect(items).toHaveLength(2);
-    expect(items[0]).toMatchObject({ appId: "habits", appName: habits.name, key: "habits", id: "a", title: "Morning run" });
-    expect(items[0].fields).toContainEqual({ label: "Streak", value: "4" });
-    expect(items[0].url).toBe(itemUrl("habits", "a"));
-    expect(items[0].hay).toContain("morning run");
+const F = ["title", "body"];
+describe("search (ADR 0066)", () => {
+  it("indexes, prefix + fuzzy, removes, filters collections", async () => {
+    const s = new ShardedSearch({ shards: 3 });
+    await s.index("notes", { id: "1", title: "Garden invoice", body: "pay the gardener" }, F);
+    await s.index("tasks", { id: "2", title: "Call plumber", body: "kitchen sink" }, F);
+    expect((await s.query("gard"))[0]).toMatchObject({ collection: "notes", id: "1" });
+    expect((await s.query("plumbr"))[0].id).toBe("2");
+    expect(await s.query("gard", { collections: ["tasks"] })).toEqual([]);
+    await s.index("notes", { id: "1", title: "Changed", body: "" }, F);
+    expect(await s.query("gardener")).toEqual([]);
+    await s.remove("tasks", "2");
+    expect(await s.query("plumber", { fuzzy: false })).toEqual([]);
   });
-  it("skips ui/draft lists, $ keys and non-list values", () => {
-    const items = indexApp(habits, { draft: [{ name: "x" }], view: [{ name: "y" }], $apps: [{ name: "z" }], count: 3, habits: [{ id: "a", name: "keep" }] });
-    expect(items.map((i) => i.title)).toEqual(["keep"]);
+  it("semantic fallback finds near spellings", async () => {
+    const s = new ShardedSearch();
+    await s.index("n", { id: "1", title: "reimbursement", body: "" }, F);
+    await s.index("n", { id: "2", title: "banana", body: "" }, F);
+    expect((await s.query("reimbursements receipt", { semantic: true, fuzzy: false }))[0].id).toBe("1");
   });
-  it("synthesizes an id when an item has none", () => {
-    const items = indexApp(habits, { habits: [{ name: "no id here" }] });
-    expect(items[0].id).toBe("habits:0");
+  it("persists shards and loads them lazily", async () => {
+    const p = memoryPersist(), a = new ShardedSearch({ shards: 4, persist: p });
+    for (let i = 0; i < 40; i++) await a.index("c", { id: "d" + i, title: "word" + i, body: "x" }, F);
+    expect(await a.flush()).toBeGreaterThan(1);
+    const b = new ShardedSearch({ shards: 4, persist: p });
+    expect(b.loaded).toBe(0);
+    await b.remove("c", "d1"); // touches one shard only
+    expect(b.loaded).toBe(1);
+    expect((await b.query("word7"))[0].id).toBe("d7");
+    expect(b.loaded).toBe(4);
   });
-  it("falls back to a type/key title when an item has no text field", () => {
-    const items = indexApp(habits, { habits: [{ id: "a", streak: 2 }] });
-    expect(items[0].title).toBe("Habits item");
+  it("follows adapter changes and backfills", async () => {
+    const ad = tinybaseAdapter(), s = new ShardedSearch();
+    await ad.put("notes", { id: "a", title: "old note", body: "" });
+    expect(await backfill(s, ad, "notes", F)).toBe(1);
+    const off = follow(s, ad, (c) => (c === "notes" ? F : undefined));
+    await ad.put("notes", { id: "b", title: "fresh idea", body: "" });
+    await ad.del("notes", "a");
+    await new Promise((r) => setTimeout(r, 20));
+    expect((await s.query("fresh"))[0].id).toBe("b");
+    expect(await s.query("old", { fuzzy: false })).toEqual([]);
+    off();
   });
-});
-
-describe("buildIndex", () => {
-  it("never holds a locked app's items, open or not (nor hands them to the OS)", () => {
-    library.save("habits", { habits: [{ id: "a", name: "run" }] });
-    store.set("utopia:locks", JSON.stringify({ habits: {} }));
-    expect(buildIndex([habits])).toEqual([]);
-    expect(osItems(buildIndex([habits]))).toEqual([]);
-  });
-  it("reads only apps you allowed", () => {
-    library.save("habits", { habits: [{ id: "a", name: "run" }] });
-    expect(buildIndex([habits])).toHaveLength(1);
-    library.revoke("habits");
-    expect(buildIndex([habits])).toHaveLength(0);
-  });
-});
-
-describe("searchIndex", () => {
-  const index = () => indexApp(habits, { habits: [{ id: "a", name: "Morning run" }, { id: "b", name: "Evening run club" }, { id: "c", name: "Read a book about running" }] });
-  it("matches case- and accent-blind, across title and fields", () => {
-    const i = indexApp(habits, { habits: [{ id: "a", name: "Café", note: "au LAIT" }] });
-    expect(searchIndex(i, "cafe").map((x) => x.id)).toEqual(["a"]);
-    expect(searchIndex(i, "lait").map((x) => x.id)).toEqual(["a"]);
-  });
-  it("ranks a title-prefix above a title match above a body match", () => {
-    const i = index();
-    expect(searchIndex(i, "run").map((x) => x.id)).toEqual(["a", "b", "c"]);
-  });
-  it("finds a near-miss spelling and a partial word (typo tolerance, prefix)", () => {
-    const i = indexApp(habits, { habits: [{ id: "g", name: "Groceries" }, { id: "p", name: "Pay rent" }] });
-    expect(searchIndex(i, "grocries").map((x) => x.id)).toEqual(["g"]);
-    expect(searchIndex(i, "gro").map((x) => x.id)).toEqual(["g"]);
-    expect(searchIndex(i, "rentt").map((x) => x.id)).toEqual(["p"]);
-  });
-  it("keeps mid-word substring hits and ranks title hits above body hits", () => {
-    const i = indexApp(habits, { habits: [{ id: "a", name: "Morning run" }, { id: "b", name: "Evening", note: "go running" }, { id: "c", name: "Walk" }] });
-    expect(searchIndex(i, "ning").map((x) => x.id)).toEqual(["a", "b"]);
-    expect(searchIndex(i, "run").map((x) => x.id)).toEqual(["a", "b"]);
-  });
-  it("returns nothing for a blank query and caps at max", () => {
-    expect(searchIndex(index(), "   ")).toEqual([]);
-    const many = indexApp(habits, { habits: Array.from({ length: 10 }, (_, n) => ({ id: `h${n}`, name: `run ${n}` })) });
-    expect(searchIndex(many, "run", 3)).toHaveLength(3);
+  it("works through a worker port", async () => {
+    const a: Port = { postMessage: (m) => queueMicrotask(() => b.onmessage?.({ data: m })), onmessage: null };
+    const b: Port = { postMessage: (m) => queueMicrotask(() => a.onmessage?.({ data: m })), onmessage: null };
+    serve(b, new ShardedSearch());
+    const r = remote(a);
+    await r.index("c", { id: "1", title: "hello world", body: "" }, F);
+    expect((await r.query("hello"))[0].id).toBe("1");
   });
 });
 
-describe("groupByApp", () => {
-  it("groups hits under their app, in first-seen order", () => {
-    const other = app("habits"); // a second app id, reusing the fixture shape
-    (other.utopia as { id: string }).id = "other";
-    other.name = "Other";
-    library.install(other);
-    library.grant("other");
-    const hits = [...indexApp(other, { habits: [{ id: "x", name: "run" }] }), ...indexApp(habits, { habits: [{ id: "a", name: "run" }] })];
-    const groups = groupByApp(hits, [habits, other]);
-    expect(groups.map((g) => g.app.utopia.id)).toEqual(["other", "habits"]);
-    expect(groups[0].items).toHaveLength(1);
-  });
-});
-
-describe("osItems", () => {
-  it("flattens the index into OS-searchable items with a composite id, subtitle and keywords", () => {
-    const i = indexApp(habits, { habits: [{ id: "a", name: "Morning run", streak: 4 }] });
-    const [os] = osItems(i);
-    expect(os).toMatchObject({ id: "habits/a", app: "habits", title: "Morning run", url: itemUrl("habits", "a") });
-    expect(os.subtitle).toContain("4");
-    expect(os.keywords).toContain(habits.name);
-  });
+const file = `${homedir()}/.cache/utopia-2.7/items-100k.json`;
+describe.skipIf(!existsSync(file))("100k items", () => {
+  it("p95 query < 50 ms, shards load lazily", async () => {
+    const items = JSON.parse(readFileSync(file, "utf8")) as { id: string; app: string; title: string; body: string }[];
+    const p = memoryPersist(), s = new ShardedSearch({ shards: 1, persist: p });
+    const t0 = Date.now();
+    // the fixture has a 20-word vocabulary (every query would match ~80% of docs); give each doc realistic rare terms
+    for (let i = 0; i < items.length; i++) { const it = items[i]; await s.index(it.app, { ...it, body: `${it.body} tok${i % 5000}x name${(i * 7) % 20011}y` }, F); }
+    const build = Date.now() - t0;
+    await s.flush();
+    const s2 = new ShardedSearch({ shards: 1, persist: p });
+    expect(s2.loaded).toBe(0);
+    const t1 = Date.now();
+    await s2.query("warmup");
+    const load = Date.now() - t1;
+    const qs = ["tok42", "tok4999x", "nam1234", "name77y", "tok17x name5y", "tkn123", "nme900y", "tok31", "name1999", "okk"], ms: number[] = [];
+    for (let r = 0; r < 6; r++) for (const q of qs) { const t = performance.now(); await s2.query(q); ms.push(performance.now() - t); }
+    ms.sort((x, y) => x - y);
+    const p95 = ms[Math.floor(ms.length * 0.95)];
+    const t2 = performance.now(); await s2.query("invoice"); console.log(`common word (matches ~80% of docs): ${(performance.now() - t2).toFixed(0)}ms`);
+    console.log(`search 100k: build ${build}ms, load ${load}ms, p95 ${p95.toFixed(1)}ms, shard ${(p.m.get("search/0")!.length / 1e6).toFixed(1)}MB`);
+    expect(p95).toBeLessThan(50);
+  }, 180000);
 });

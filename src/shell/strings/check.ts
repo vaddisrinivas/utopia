@@ -1,8 +1,9 @@
 // What each language lacks (it falls back to English) and what is broken: a {placeholder} or ${path} unlike English, a plural form with no `other`, a key or word English doesn't have.
 import { en, type Str } from "./en";
 import { LANGUAGES } from "./tables";
-import english from "./words/en.json";
-import more from "./words/more.json"; // words some languages carry beyond the common ones (Settings section titles and summaries): they may wait for a translator
+import enWords from "./words/en.json";
+import moreWords from "./words/more.json"; // words some languages carry beyond the common ones (Settings section titles and summaries): they may wait for a translator
+const english = enWords.filter(Boolean), more = moreWords.filter(Boolean); // the last "" line of a words file only keeps parallel edits mergeable
 
 /** The `${…}` groups of a template (nested ones whole) and the `{name}` holes, sorted: what a translation must keep. */
 const holes = (s: string) => {
@@ -42,7 +43,7 @@ export function audit() {
     }
     for (const k of Object.keys(shell)) if (!(k in en)) broken.push(`${k}: not an English key`);
     for (const w of english) if (!words[w]) missing.push(`word: ${w}`);
-    for (const [w, v] of Object.entries(words)) if (!english.includes(w) && !more.includes(w)) broken.push(`word ${w}: not in words/en.json`);
+    for (const [w, v] of Object.entries(words)) if (w && !english.includes(w) && !more.includes(w)) broken.push(`word ${w}: not in words/en.json`);
     else if (holes(v) !== holes(w)) broken.push(`word ${w}: placeholders differ`);
     out[l] = { missing, broken };
   }

@@ -26,6 +26,7 @@ export const en = {
   "language.note": "Utopia switches at once. Common words in apps change too; an app's menu has Translate this app for the rest.",
   "language.switch": "Change language",
   "language.digits": "Numerals",
+  "language.calendar": "Calendar",
   "language.digits.latin": "0 1 2 3",
   "language.digits.native": "Native digits",
   "language.digitsNote": "Dates, numbers and money use Indian grouping (1,00,000) in Indian languages.",
@@ -53,6 +54,7 @@ export const en = {
   "appearance.look.glass": "Calm glass",
   "appearance.look.bento": "Bento",
   "appearance.look.spatial": "Spatial cards",
+  "appearance.look.paper": "Paper",
   "appearance.font": "Font",
   "appearance.font.system": "System",
   "appearance.font.serif": "Serif",
@@ -185,6 +187,7 @@ export const en = {
   "shortcuts.title": "Keyboard shortcuts",
   // Side rail and errors
   "nav.home": "Home",
+  "nav.skip": "Skip to content",
   "nav.inbox": "Inbox",
   "nav.chat": "Ask across your apps",
   "nav.create": "Create an app",

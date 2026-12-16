@@ -1,0 +1,112 @@
+{
+ "family": "tasks",
+ "id": "stretch-routine",
+ "name": "Stretch Routine",
+ "icon": "human-handsup",
+ "color": "#4db6ac",
+ "category": "Fitness",
+ "desc": "A checklist of daily stretches.",
+ "item": "stretch",
+ "items": "stretches",
+ "tip": "Hold each for at least 30 seconds.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Stretch",
+   "type": "text"
+  },
+  {
+   "key": "area",
+   "label": "Area",
+   "type": "choice",
+   "options": [
+    "Neck",
+    "Shoulders",
+    "Back",
+    "Hips",
+    "Legs"
+   ]
+  },
+  {
+   "key": "sec",
+   "label": "Hold",
+   "type": "number",
+   "min": 10,
+   "max": 120,
+   "unit": "sec"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "repeat",
+   "label": "Repeat",
+   "type": "choice",
+   "options": [
+    "Never",
+    "Daily",
+    "Weekly",
+    "Monthly"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Doorway chest opener",
+   "area": "Shoulders",
+   "sec": 30,
+   "done": true,
+   "date": "2026-12-15",
+   "until": "2026-12-17",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "name": "Pigeon pose",
+   "area": "Hips",
+   "sec": 45,
+   "done": false,
+   "date": "2026-12-16",
+   "until": "2026-12-19",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "name": "Hamstring fold",
+   "area": "Legs",
+   "sec": 40,
+   "done": false,
+   "date": "2026-12-17",
+   "until": "2026-12-21",
+   "repeat": "Never",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "files",
+  "voice",
+  "photo",
+  "events"
+ ],
+ "replaces": [
+  "stretch-routine"
+ ]
+}

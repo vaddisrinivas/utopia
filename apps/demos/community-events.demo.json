@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Community Events tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Community Events: Calendar of temple, church or neighborhood events."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an event: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/events",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Diwali celebration",
+     "type": "Festival",
+     "date": "2026-11-12",
+     "where": "Main hall"
+    },
+    {
+     "id": "s2",
+     "name": "Thanksgiving potluck",
+     "type": "Potluck",
+     "date": "2026-11-26",
+     "where": "Fellowship room"
+    },
+    {
+     "id": "s3",
+     "name": "Advent service",
+     "type": "Service",
+     "date": "2026-12-06",
+     "where": "Sanctuary"
+    },
+    {
+     "id": "demo-new",
+     "name": "Diwali celebration",
+     "type": "Festival",
+     "date": "2026-11-12",
+     "where": "Main hall"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Event"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add each gathering with its date."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

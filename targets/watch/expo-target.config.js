@@ -1,5 +1,12 @@
 // The Apple Watch companion (docs/decisions/0033-watch-companions.md), added to the Xcode project at prebuild by @bacons/apple-targets.
 // Its bundle id is the phone app's plus .watchkitapp, so a fork's brand.json carries through.
+// The runtime bundle and the bundled apps are generated here, at prebuild, so plain xcodebuild and EAS find them (ADR 0074); they are not committed.
+const { execFileSync } = require("node:child_process");
+const root = require("node:path").resolve(__dirname, "../..");
+// the node running this config, not whatever `node` is first on Xcode's PATH (the build phase can find an old one)
+execFileSync(process.execPath, ["scripts/watch-bundle.mjs"], { cwd: root, stdio: "inherit" });
+execFileSync(process.execPath, [require.resolve("tsx/cli"), "scripts/watch-apps.ts", "habits", "todo-daily-focus"], { cwd: root, stdio: "inherit" });
+
 /** @type {import('@bacons/apple-targets/app.plugin').ConfigFunction} */
 module.exports = (config) => ({
   type: "watch",

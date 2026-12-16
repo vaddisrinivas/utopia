@@ -1,3 +1,4 @@
+import { prepare, restoreDemo, withoutDemo } from "../runtime/demoData";
 import { ask } from "../ai/ai";
 import { smallAI } from "../ai/brain";
 import { checkBudget } from "../runtime/budget";
@@ -6,7 +7,8 @@ import { asksAny, open } from "../sync/channel";
 import { linked } from "../device/home";
 import { log } from "../device/log";
 import { needsScreen, ownData, SCREEN, type Op, type UtopiaPackage } from "../runtime/package";
-import { run } from "../runtime/capabilities";
+import { run, executeOn, type Caller } from "../runtime/capabilities";
+import type { Adapter } from "../../spec/v3/storage";
 import { AppRuntime } from "../runtime/runtime";
 
 /**
@@ -25,14 +27,20 @@ export const onRan = (f: (id: string) => void) => (ran.add(f), () => void ran.de
 /** Something saved an app's data without its screen (a run, a workflow): tells its open screen. */
 export const told = (id: string) => ran.forEach((f) => f(id));
 
-export async function runHeadless(id: string, action: string, event: Record<string, unknown> = {}): Promise<Ran> {
+/** The store a running action's record changes are checked against (D1): changes are applied by the runtime on its own data, so this one only takes note. */
+const sink = { backend: "tinybase", get: async () => undefined, put: async () => undefined, del: async () => undefined, query: async () => ({ rows: [] }), aggregate: async () => 0, tx: async (f: (a: Adapter) => Promise<unknown>) => f(sink as unknown as Adapter), subscribe: () => () => undefined, close: async () => undefined } as unknown as Adapter;
+
+export async function runHeadless(id: string, action: string, event: Record<string, unknown> = {}, caller: Caller = { kind: "app", id }): Promise<Ran> {
   const pkg = library.get(id), ops: unknown = pkg?.utopia.actions?.[action];
   if (!pkg) return { ok: false, text: `No app ${id} here` };
   const screen = needsScreen(ops), no = !allowed(pkg) ? "isn't allowed yet: open it once" : !Array.isArray(ops) ? `has no action ${action}` : screen ? `can't use ${screen} without its screen` : "";
   if (no) return { ok: false, text: `${pkg.name} ${no}` };
   let failed = "", said = "";
-  const rt = new AppRuntime(pkg, library.data(id), {
+  const was = library.data(id), base = was ? withoutDemo(was) : pkg.utopia.schedule?.length ? prepare(pkg, undefined) : undefined; // an app with a schedule that was never opened starts empty, not on its sample rows; sample (demo) rows stay out of a run: no reminder or summary is made from them (ADR 0077)
+  const rt = new AppRuntime(pkg, base, {
     toast: (m) => void (said = m),
+    // a record change goes through the one door as `data.write`: workspace rules, the agent's limits and audit, a guest's read-only
+    record: async (collection, rowId) => { const r = await executeOn(() => sink)("data.write", { app: id, collection, ...(rowId && { id: rowId }), value: {} }, caller); return r.ok ? null : r.text; },
     failed: (kind, m) => {
       log(id, kind, m);
       if (kind === "action") failed ||= m;
@@ -53,7 +61,7 @@ export async function runHeadless(id: string, action: string, event: Record<stri
   if (!failed) await rt.run(ops as Op[], event); // a migration that failed opens nothing
   if (failed) return { ok: false, text: failed };
   const own = ownData(rt.data); // linked data and the declared model are never saved into this app
-  open(id).save(own); // through its channel handle: only its own data
+  open(id).save(restoreDemo(own, was)); // through its channel handle: only its own data
   told(id);
   return { ok: true, text: said || "Done" };
 }

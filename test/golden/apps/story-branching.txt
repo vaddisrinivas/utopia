@@ -109,7 +109,7 @@ branch button={} toast=["Branched: the first session is untouched"]
   /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"b11803582","nam…#50106cc416
   /view/live/sid = "b11803582"
   /view/s/sid = "b11803582"
-  headless ok "Branched: the first session is untouched" #ea5f63746d
+  headless ok "Branched: the first session is untouched" #32010a15f1
 choose button={"gives":"lantern","to":"a2"} native=[["haptic",null]]
   /moves = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"a2",…#a078b8f370
   /view/live/rejected = [{"by":"","id":"-1-","why":"not a player"}]
@@ -156,37 +156,37 @@ open args={} →play
   /ui/sid = ∅
   headless ok "Done" #75c689d23f
 saveChoice button={}
-  /choices = [{"gives":"lantern","id":"a1-1","label":"Take it","nee…#772ce98c75
-  headless ok "Done" #95d11db335
+  /choices = [{"gives":"lantern","id":"a1-1","label":"Take it","nee…#d3231c7e92
+  headless ok "Done" #83c01dbf73
 saveScene button={}
-  /scenes = [{"alt":"","altIf":"","id":"a1","text":"You find a lan…#88562c0a12
-  headless ok "Done" #f2283cce35
+  /scenes = [{"alt":"","altIf":"","id":"a1","text":"You find a lan…#1f67dd90c5
+  headless ok "Done" #fa3be99fac
 start button={} →play native=[["haptic",null]]
-  /draft/id = "g649201109"
-  /draft/seed = "649201109"
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","id":"g649201109","n…#a2c5b36b0e
-  /ui/sid = "g649201109"
-  /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"g649201109","na…#56130de3d5
+  /draft/id = "g521493124"
+  /draft/seed = "521493124"
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","id":"g521493124","n…#5bb6eaa24b
+  /ui/sid = "g521493124"
+  /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"g521493124","na…#23a8f45c6d
   /view/live/player = "Me"
   /view/live/players = ["Me"]
-  /view/live/seed = "649201109"
-  /view/live/sid = "g649201109"
+  /view/live/seed = "521493124"
+  /view/live/sid = "g521493124"
   /view/live/waiting/0 = "Me"
   /view/s/player = "Me"
   /view/s/players = ["Me"]
-  /view/s/seed = "649201109"
-  /view/s/sid = "g649201109"
+  /view/s/seed = "521493124"
+  /view/s/sid = "g521493124"
   /view/s/waiting/0 = "Me"
-  headless ok "Done" #62f490a2af
+  headless ok "Done" #bf5d5d2147
 view args={}
   /ui/at = ∅
   headless ok "Done" #0aefec0c1d
 
 ## expressions ×39
-{"@call":"concat","args":{"values":["",{"@…#b870d5eb4d → "430051134"
-{"@call":"concat","args":{"values":["b",{"…#f5f5423c3e → "b642387164"
+{"@call":"concat","args":{"values":["",{"@…#b870d5eb4d → "466286009"
+{"@call":"concat","args":{"values":["b",{"…#f5f5423c3e → "b240001193"
 {"@call":"concat","args":{"values":["g",{"…#4f8eea318a → "g"
-{"@call":"concat","args":{"values":["n",{"…#ef834dbb02 → "n7646"
+{"@call":"concat","args":{"values":["n",{"…#ef834dbb02 → "n5979"
 {"@call":"concat","args":{"values":[{"@cal…#0e241b8bd6 → "\n"
 {"@call":"concat","args":{"values":[{"@cal…#01cc4279da → "\n"
 {"@call":"filter","args":{"list":{"@path":…#58268986ed → []

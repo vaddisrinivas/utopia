@@ -1,0 +1,175 @@
+# automations — Automations
+
+## data
+start #22daa31c80 rules:[11] history:[3] ui:object $me:object view:object
+computed /view/on = 3
+computed /view/n = 11
+reload same; reopen same
+without /rules: filled
+migrate 0→1: /$golden = 25; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Text#h text="# Automations"
+    Row#stats align="center"
+      Stat#s_on label="Rules on" value=3 caption="of all your rules"
+      Stat#s_ran label="Runs today" value=1
+      Stat#s_last label="Last run" value=""
+    Row#bar align="center"
+      Button#b_new action=new_rule{} variant="primary"
+        Text#b_new_t text="New rule"
+      Button#b_hist action=show_history{}
+        Text#b_hist_t text="History"
+      Button#b_undo action=undo_last{}
+        Text#b_undo_t text="Undo last run"
+      Button#b_stop action=pause_all{}
+        Text#b_stop_t text="Pause all"
+      Button#b_more action=show_more{}
+        Text#b_more_t text="Details"
+    List#rules item={"view":"rr"} tap=false
+      rows /rules ×11
+        Row#rr align="center"
+          Column#rr_c weight=1
+            Text#rr_n text="Morning briefing"
+            Text#rr_d text="Every day at 08:00" variant="caption"
+            Text#rr_p text="Sends you a notification" variant="caption"
+            Row#rr_b align="center"
+              Button#rr_run action=run_now{"id":"r1","name":"Morning briefing","runs":4,…#fe92c658d1
+                Text#rr_run_t text="Run now"
+              Button#rr_dry action=dry_run{"name":"Morning briefing","perms":"Sends you …#b6317a1210
+                Text#rr_dry_t text="Dry run"
+            Row#rr_b2 align="center"
+              Button#rr_up action=up{"id":"r1"} variant="borderless" @accessibility={"label":"Move up"}
+                Icon#rr_up_i name="arrow-up"
+              Button#rr_dn action=down{"id":"r1"} variant="borderless" @accessibility={"label":"Move down"}
+                Icon#rr_dn_i name="arrow-down"
+              Button#rr_rm action=drop_rule{"id":"r1"} variant="borderless" @accessibility={"label":"Delete rule"}
+                Icon#rr_rm_i name="delete-outline"
+          Button#rr_sw variant="borderless" action=switch_rule{"enabled":true,"id":"r1","name":"Morning brie…#9629d8f730
+            Text#rr_swt text="On"
+        … 10 more rows #8d713d1e92
+
+## screen history
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# History" weight=1
+    List#hl item={"view":"hr"} tap=false
+      rows /history ×3
+        Row#hr align="center"
+          Column#hr_c weight=1
+            Text#hr_n text="Morning briefing · 2026-12-15"
+            Text#hr_r text="Sent 1 notification" variant="caption"
+          Text#hr_k text="ran" variant="caption"
+        … 2 more rows #4cd6686c9f
+
+## screen new
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# New rule" weight=1
+    TextField#name label="Name" variant="shortText" value=""
+    ChoicePicker#when label="When" displayStyle="chips" variant="mutuallyExclusive" value=["time"] options=[{"label":"At a time","value":"time"},{"label":"Every …#8bf65985b7
+    TextField#detail label="Starts when (in words)" variant="shortText" value=""
+    TextField#then label="Then do" variant="shortText" value=""
+    Button#ai action=ai_step{}
+      Text#ai_t text="Write the step with AI"
+    Button#words action=words{}
+      Text#words_t text="What will it touch?"
+    Text#said text="" variant="caption"
+    Button#save action=save_rule{} variant="primary"
+      Text#save_t text="Save, off until I turn it on"
+
+## screen dry
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Dry run" weight=1
+    Text#plan text=""
+
+## actions
+ai_step button={}
+  /ui/draft/then = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+call_hook args={} native=[["connector",{"message":" ran","use":"hook.ping"}]]
+  headless ok "Done" #fd79c6a692
+daily_check args={}
+  /history = [{"at":"2026-03-14","id":"0000000000000001","kind":"ra…#373933004d
+  headless ok "Done" #31ed1a4fb6
+down button={"id":"r1"}
+  /rules/0/detail = "Every 15 minutes"
+  /rules/0/id = "r2"
+  /rules/0/name = "Every 15 minutes check"
+  /rules/0/perms = "Reads your inbox list"
+  /rules/0/runs = 3
+  /rules/0/then = "Refresh the inbox count"
+  /rules/0/when = "time_pattern"
+  /rules/1/detail = "Every day at 08:00"
+  /rules/1/id = "r1"
+  /rules/1/name = "Morning briefing"
+  /rules/1/perms = "Sends you a notification"
+  /rules/1/runs = 4
+  /rules/1/then = "Notify with today's list"
+  /rules/1/when = "time"
+  headless ok "Done" #fd79c6a692
+drop_rule button={"id":"r1"} toast=["Rule removed"]
+  /rules = [{"detail":"Every 15 minutes","enabled":true,"id":"r2"…#597812d671
+  /view/n = 10
+  /view/on = 2
+  headless ok "Rule removed" #fd79c6a692
+dry_run button={"name":"Morning briefing","perms":"Sends you a notification",…#b6317a1210 →dry
+  /history = [{"at":"2026-03-14","id":"0000000000000003","kind":"dr…#f4ceb7f782
+  /ui/plan = "If this ran now: Notify with today's list. It would: …#dc10aa09b8
+  headless ok "Done" #fc96552e81
+new_rule button={} →new
+  headless ok "Done" #fd79c6a692
+pause_all button={} toast=["Every rule paused"]
+  /rules/0/enabled = false
+  /rules/1/enabled = false
+  /rules/2/enabled = false
+  /view/on = 0
+  headless ok "Every rule paused" #fd79c6a692
+run_now button={"id":"r1","name":"Morning briefing","runs":4,"then":"Notify with today's list"} native=[["notify",{"title":"Morning briefing ran"}],["haptic",null],["connector",{"message":"Morning briefing ran","use":"hook.ping"}]]
+  /history = [{"at":"2026-03-14","id":"0000000000000005","kind":"ra…#95b7f2f5d5
+  /rules/0/runs = 5
+  /ui/last = "Morning briefing"
+  /ui/ran = 2
+  headless ok "Done" #360d7e35a5
+save_rule button={} toast=["Name the rule first"]
+  headless ok "Name the rule first" #fd79c6a692
+show_history button={} →history
+  headless ok "Done" #fd79c6a692
+show_more button={}
+  /ui/more = true
+  headless ok "Done" #46a3302d1b
+switch_rule button={"enabled":true,"id":"r1","name":"Morning briefing","perms":"S…#9629d8f730 toast=["Morning briefing: Sends you a notification"]
+  /rules/0/enabled = false
+  /view/on = 2
+  headless ok "Sample: Line one\nLine two" #fd79c6a692
+undo_last button={} toast=["Nothing to undo"]
+  headless ok "Nothing to undo" #fd79c6a692
+up button={"id":"r1"}
+  headless ok "Done" #fd79c6a692
+words button={} toast=["Name the rule first"]
+  headless ok "Name the rule first" #fd79c6a692
+
+## expressions ×15
+{"@call":"add","args":{"a":{"@path":"/$event/runs"},"b":1}} → 1
+{"@call":"count","args":{"list":{"@path":"…#d4aad98d26 → 3
+{"@call":"first","args":{"value":{"@path":…#5e1723ed0f → "time"
+{"@call":"formatString","args":{"value":"$…#b89d05586e → " ran"
+{"@call":"formatString","args":{"value":"$…#f8693ed0c3 → ": "
+{"@call":"formatString","args":{"value":"${rule} · ${at}"}} → " · "
+{"@call":"formatString","args":{"value":"D…#3cd6e6c3a4 → "Done: "
+{"@call":"formatString","args":{"value":"I…#c4e1917544 → "If this ran now: . It would: . Nothing has changed."
+{"@call":"formatString","args":{"value":"W…#8da71e405b → "Write one short step for an automation named …#34af05b21a
+{"@call":"if","args":{"condition":{"@path"…#6becfe7687 → "Off"
+{"@call":"isEmpty","args":{"value":{"@path…#7776183268 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/last"}}} → true
+{"@call":"length","args":{"value":{"@path":"/rules"}}} → 11
+{"@call":"not","args":{"value":{"@path":"/$event/enabled"}}} → true
+{"@call":"today","args":{}} → "2026-03-14"

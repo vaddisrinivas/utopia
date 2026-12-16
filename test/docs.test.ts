@@ -6,7 +6,7 @@ import { CONNECTORS } from "../packages/connectors/index";
 import { NATIVE, PERMISSIONS } from "../packages/runtime/package";
 import { HELP } from "../src/shell/docs/help";
 import { docHref, resolveLink, searchDocs } from "../src/shell/docs/links";
-import type { DocPage } from "../src/shell/docs/content.gen";
+import type { DocPage } from "../packages/docs/content.gen";
 import { SECTION_META } from "../src/shell/settings/catalog";
 // @ts-expect-error tsx-only script path
 import { pages, parse, stale } from "../scripts/docs-ref.mts";

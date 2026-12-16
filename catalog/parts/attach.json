@@ -1,0 +1,110 @@
+{
+ "id": "attach",
+ "summary": "Attach a file or a PDF to the item.",
+ "needs": [],
+ "provides": [
+  "native:pickFile",
+  "permission:files",
+  "component:Media",
+  "doc:src/utopia/blobs.ts"
+ ],
+ "perms": [
+  "files"
+ ],
+ "extend": {
+  "shape": {
+   "file": "text"
+  },
+  "draft": {
+   "file": ""
+  }
+ },
+ "form": {
+  "fields": [
+   "f_file_t",
+   "f_file",
+   "f_file_pick"
+  ],
+  "components": [
+   {
+    "id": "f_file_t",
+    "component": "Text",
+    "variant": "caption",
+    "text": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/file"
+        }
+       }
+      },
+      "then": "No file attached",
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/draft/file}"
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_file",
+    "component": "Media",
+    "url": {
+     "@path": "/draft/file"
+    },
+    "title": "Attachment",
+    "height": 160,
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/file"
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_file_pick",
+    "component": "Button",
+    "child": "f_file_pick_t",
+    "action": {
+     "event": {
+      "name": "pick_attach"
+     }
+    }
+   },
+   {
+    "id": "f_file_pick_t",
+    "component": "Text",
+    "text": "Attach a file"
+   }
+  ]
+ },
+ "actions": {
+  "pick_attach": [
+   {
+    "native": "pickFile",
+    "into": "/ui/picked"
+   },
+   {
+    "set": "/draft/file",
+    "to": {
+     "@path": "/ui/picked/uri"
+    }
+   }
+  ]
+ },
+ "ui": {
+  "picked": {}
+ }
+}

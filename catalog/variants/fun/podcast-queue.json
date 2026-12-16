@@ -1,0 +1,86 @@
+{
+ "family": "fun",
+ "id": "podcast-queue",
+ "name": "Podcast Queue",
+ "icon": "microphone-outline",
+ "color": "#9d4edd",
+ "category": "Fun",
+ "desc": "Episodes lined up to listen to.",
+ "item": "episode",
+ "items": "episodes",
+ "tip": "Tick after listening.",
+ "fields": [
+  {
+   "key": "episode",
+   "label": "Episode",
+   "type": "text"
+  },
+  {
+   "key": "show",
+   "label": "Show",
+   "type": "text"
+  },
+  {
+   "key": "length",
+   "label": "Length",
+   "type": "number",
+   "min": 5,
+   "max": 240,
+   "unit": "min"
+  },
+  {
+   "key": "heard",
+   "label": "Heard",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "episode": "The Ocean's Memory",
+   "show": "Radiolab",
+   "length": 55,
+   "heard": false,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "episode": "Hardcore History 70",
+   "show": "Dan Carlin",
+   "length": 210,
+   "heard": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "episode": "Ep 112",
+   "show": "99% Invisible",
+   "length": 30,
+   "heard": true,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "files",
+  "sketch",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "podcast-queue"
+ ]
+}

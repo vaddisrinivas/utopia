@@ -12,6 +12,14 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
   var images: [ArImage] = []
   var planes = "horizontal"
   var gestures = true
+  /// `JSON.stringify(arScene(doc))`: sounds, physics bodies, persist (ArScene.swift).
+  var scene = ""
+  private var spec = ArScene.empty
+  private let audio = ArSpatialAudio()
+  private var imageAnchors: [String: ARImageAnchor] = [:]
+  private var audioLive = false
+  /// The view the module's saveWorld() acts on.
+  static weak var active: UtopiaArView?
   private let arView = ARView(frame: .zero, cameraMode: .ar, automaticallyConfigureSession: false)
   private let coaching = ARCoachingOverlayView()
   private var placed: AnchorEntity?
@@ -30,18 +38,20 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
     coaching.activatesAutomatically = true
     arView.addSubview(coaching)
     arView.session.delegate = self
+    UtopiaArView.active = self
     arView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
   }
 
-  deinit { arView.session.pause() }
+  deinit { arView.session.pause(); audio.stop() }
 
   private var alignment: ARRaycastQuery.TargetAlignment { planes == "vertical" ? .vertical : planes == "both" ? .any : .horizontal }
 
   /// Starts (or restarts, when the files changed) the session.
   func restart() {
-    let id = files.map { $0.path }.joined(separator: "|") + images.map { $0.id }.joined(separator: ",") + planes
+    let id = files.map { $0.path }.joined(separator: "|") + images.map { $0.id }.joined(separator: ",") + planes + scene
     guard !files.isEmpty, id != started else { return }
     started = id
+    spec = ArScene.decode(scene) ?? .empty
     guard ARWorldTrackingConfiguration.isSupported else { return status("error", "This device can't do AR") }
     let config = ARWorldTrackingConfiguration()
     config.planeDetection = planes == "vertical" ? [.vertical] : planes == "both" ? [.horizontal, .vertical] : [.horizontal]
@@ -49,7 +59,10 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
     if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) { // LiDAR: the room hides what is behind it
       config.sceneReconstruction = .mesh
       arView.environment.sceneUnderstanding.options.insert(.occlusion)
+      if !spec.bodies.isEmpty { arView.environment.sceneUnderstanding.options.insert(.physics) } // the room's mesh collides with what falls
     }
+    var restoring = false
+    if let p = spec.persist, let map = ArWorldStore.load(key: p.key, scope: p.scope) { config.initialWorldMap = map; restoring = true } // the room as it was left: pins reappear in place
     if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentationWithDepth) { config.frameSemantics.insert(.personSegmentationWithDepth) }
     let refs: [ARReferenceImage] = images.compactMap { im in
       guard let data = FileManager.default.contents(atPath: UtopiaArView.path(im.path)), let cg = UIImage(data: data)?.cgImage else { return nil }
@@ -61,8 +74,29 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
     coaching.goal = refs.isEmpty ? (planes == "vertical" ? .verticalPlane : planes == "both" ? .anyPlane : .horizontalPlane) : .tracking
     arView.scene.anchors.removeAll()
     placed = nil
+    imageAnchors.removeAll()
     arView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
-    status(refs.isEmpty ? "scanning" : "tracking", nil)
+    if files.contains(where: { $0.anchor == "world" }) { // things at the session's origin (pins): the restored map puts the origin back
+      let origin = AnchorEntity(world: .zero)
+      arView.scene.addAnchor(origin)
+      load("world", into: origin)
+    }
+    startAudio()
+    status(refs.isEmpty ? "scanning" : "tracking", restoring ? "relocalizing" : nil)
+  }
+
+  private func startAudio() {
+    audio.stop()
+    audioLive = !spec.audio.isEmpty && audio.load(spec.audio) > 0 && audio.start()
+  }
+
+  /// Saves the room (ARWorldMap) under the scene's persist key; `done(false)` when there is no key or the session hasn't mapped enough yet.
+  func saveWorld(_ done: @escaping (Bool) -> Void) {
+    guard let p = spec.persist else { return done(false) }
+    arView.session.getCurrentWorldMap { map, _ in
+      guard let map = map else { return done(false) }
+      done((try? ArWorldStore.save(map, key: p.key, scope: p.scope)) != nil)
+    }
   }
 
   static func path(_ p: String) -> String { p.hasPrefix("file://") ? (URL(string: p)?.path ?? p) : p }
@@ -84,6 +118,10 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
       holder.components.set(CollisionComponent(shapes: [ShapeResource.generateBox(size: b.extents).offsetBy(translation: b.center)]))
       holder.components.set(IdsComponent(ids: ids))
       parent.addChild(holder)
+      if !self.spec.bodies.isEmpty {
+        let set = ArPhysics.apply(self.spec.bodies, ids: ids, to: holder)
+        if set.contains(where: { id in self.spec.bodies.first { $0.id == id }?.body == "dynamic" }) { parent.addChild(ArPhysics.floor()) } // something falls: it lands on the anchor's level
+      }
       if self.gestures, anchor == "plane" { self.arView.installGestures([.translation, .rotation, .scale], for: holder) }
       then?()
     })
@@ -125,12 +163,20 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
     for a in anchors {
       if a is ARPlaneAnchor, placed == nil { status("ready", nil) }
       if let image = a as? ARImageAnchor, let name = image.referenceImage.name {
+        imageAnchors[name] = image
         let anchor = AnchorEntity(anchor: image)
         arView.scene.addAnchor(anchor)
         load("image:\(name)", into: anchor)
         status("placed", nil)
       }
     }
+  }
+  func session(_ session: ARSession, didUpdate frame: ARFrame) {
+    guard audioLive else { return }
+    var at: [String: simd_float4x4] = ["world": matrix_identity_float4x4]
+    if let p = placed { at["plane"] = p.transformMatrix(relativeTo: nil) }
+    for (name, a) in imageAnchors { at["image:\(name)"] = a.transform }
+    audio.update(listener: frame.camera.transform, anchors: at)
   }
   func session(_ session: ARSession, didFailWithError error: Error) { status("error", error.localizedDescription) }
 }

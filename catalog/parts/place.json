@@ -1,0 +1,242 @@
+{
+ "id": "place",
+ "summary": "Where it is: use my location, open it in maps, directions.",
+ "needs": [
+  "placeOk"
+ ],
+ "provides": [
+  "native:location",
+  "native:navigate",
+  "native:openUrl",
+  "native:address",
+  "trigger:place",
+  "component:Map"
+ ],
+ "perms": [
+  "location",
+  "web"
+ ],
+ "extend": {
+  "shape": {
+   "lat": "number",
+   "lng": "number"
+  },
+  "draft": {
+   "place": "",
+   "lat": 0,
+   "lng": 0
+  },
+  "carry": [
+   "place"
+  ]
+ },
+ "form": {
+  "fields": [
+   "f_place",
+   "f_here"
+  ],
+  "edit": [
+   "f_map"
+  ],
+  "components": [
+   {
+    "id": "f_place",
+    "component": "Text",
+    "variant": "caption",
+    "text": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/place"
+        }
+       }
+      },
+      "then": "No place saved yet",
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/draft/place/lat}, ${/draft/place/lng}"
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_here",
+    "component": "Button",
+    "child": "f_here_t",
+    "action": {
+     "event": {
+      "name": "here"
+     }
+    }
+   },
+   {
+    "id": "f_here_t",
+    "component": "Text",
+    "text": "Use my location"
+   },
+   {
+    "id": "f_map",
+    "component": "Button",
+    "child": "f_map_t",
+    "action": {
+     "event": {
+      "name": "map",
+      "context": {
+       "lat": {
+        "@path": "/draft/place/lat"
+       },
+       "lng": {
+        "@path": "/draft/place/lng"
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_map_t",
+    "component": "Text",
+    "text": "Open in maps"
+   }
+  ]
+ },
+ "actions": {
+  "here": [
+   {
+    "native": "location",
+    "into": "/draft/place"
+   },
+   {
+    "set": "/draft/lat",
+    "to": {
+     "@path": "/draft/place/lat"
+    }
+   },
+   {
+    "set": "/draft/lng",
+    "to": {
+     "@path": "/draft/place/lng"
+    }
+   },
+   {
+    "native": "haptic"
+   }
+  ],
+  "map": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/$event/lat"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "No place saved for this one"
+     }
+    ],
+    "else": [
+     {
+      "native": "openUrl",
+      "args": {
+       "@call": "formatString",
+       "args": {
+        "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "directions": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/$event/lat"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "No place saved for this one"
+     }
+    ],
+    "else": [
+     {
+      "native": "navigate",
+      "args": {
+       "lat": {
+        "@path": "/$event/lat"
+       },
+       "lng": {
+        "@path": "/$event/lng"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "t_map",
+   "component": "Column",
+   "children": [
+    "map"
+   ]
+  },
+  {
+   "id": "map",
+   "component": "Map",
+   "data": {
+    "@path": "/{{items}}"
+   },
+   "latKey": "lat",
+   "lngKey": "lng",
+   "titleKey": "{{title}}",
+   "action": {
+    "event": {
+     "name": "edit",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Map",
+   "child": "t_map",
+   "order": 45
+  }
+ ],
+ "rowActions": [
+  {
+   "label": "Directions",
+   "action": {
+    "event": {
+     "name": "directions",
+     "context": {
+      "lat": {
+       "@path": "lat"
+      },
+      "lng": {
+       "@path": "lng"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

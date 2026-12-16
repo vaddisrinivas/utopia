@@ -14,7 +14,7 @@ vi.mock("../packages/device/device", () => ({
     onSave: (f: (id: string, b: unknown, a: unknown) => void) => (dev.saved.add(f), () => void dev.saved.delete(f)),
   },
 }));
-vi.mock("../packages/runner/headless", () => ({ runHeadless: async (...a: unknown[]) => (dev.ran.push(a), { ok: true, text: "Done" }) }));
+vi.mock("../packages/runner/headless", () => ({ runHeadless: async (...a: unknown[]) => (dev.ran.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
 const { open, can, inbound, ran, startChannel, USER, Denied } = await import("../packages/sync/channel");
 const { links } = await import("../packages/runtime/perms");
 
@@ -100,6 +100,7 @@ describe("the channel", () => {
     expect(got).toEqual([1]);
   });
   it("an older `uses` grant reads through the channel as before", () => {
+    dev.datas.set("food", { meals: [{ id: "m1", text: "Soup" }] }); // food has been opened once: a fresh app's sample rows are not read (ADR 0077)
     expect(open("reader").linked()).toEqual({ food: { meals: [{ id: "m1", text: "Soup" }] } });
     expect(can("reader", "subscribe", "food.meals")).toBe(true);
     expect(can("reader", "read", "bank.balance")).toBe(false);

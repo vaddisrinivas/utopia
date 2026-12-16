@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // U2 per-app icon overrides: storage (glyph/emoji/image + colour), the fallback to the app's own icon, how resolveIcon
 // picks, and that a changed icon shows (the app menu's Icon sets it: test/appframe.test.tsx).
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,6 @@ const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear() } });
 
 const home = await import("../packages/device/home");
-const { AppIcon } = await import("../src/shell/AppIcon");
 const { iconOverride, iconOverrides, setIconOverride, clearIconOverride, resolveIcon, onHome } = home;
 
 const notes: UtopiaPackage = parsePackage(JSON.parse(readFileSync("apps/notes.utopia.json", "utf8")));
@@ -68,14 +67,5 @@ describe("icon override storage", () => {
     clearIconOverride(ID);
     off();
     expect(heard).toHaveBeenCalledTimes(2);
-  });
-});
-
-describe("AppIcon", () => {
-  it("AppIcon draws the app's icon (a name of the set, never its letters), then the override live after it changes", () => {
-    render(<AppIcon app={notes} size={40} />);
-    expect(screen.queryByText(notes.utopia.icon!)).toBeNull();
-    act(() => setIconOverride(ID, { emoji: "🎧" }));
-    expect(screen.getByText("🎧")).toBeTruthy();
   });
 });

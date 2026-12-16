@@ -1,0 +1,173 @@
+{
+ "id": "files",
+ "summary": "Bring a file in and send one out in the format this kind of app uses.",
+ "needs": [
+  "fileFormat"
+ ],
+ "provides": [
+  "function:readFile",
+  "function:writeFile",
+  "native:pickFile",
+  "native:shareFile",
+  "permission:files",
+  "doc:docs/guide/importers.md"
+ ],
+ "perms": [
+  "files",
+  "share"
+ ],
+ "components": [
+  {
+   "id": "files_row",
+   "component": "Row",
+   "children": [
+    "fi_in",
+    "fi_out"
+   ]
+  },
+  {
+   "id": "fi_in",
+   "component": "Button",
+   "child": "fi_in_t",
+   "action": {
+    "event": {
+     "name": "file_in"
+    }
+   }
+  },
+  {
+   "id": "fi_in_t",
+   "component": "Text",
+   "text": "Import {{fileFormat}} file"
+  },
+  {
+   "id": "fi_out",
+   "component": "Button",
+   "child": "fi_out_t",
+   "action": {
+    "event": {
+     "name": "file_out"
+    }
+   }
+  },
+  {
+   "id": "fi_out_t",
+   "component": "Text",
+   "text": "Export {{fileFormat}} file"
+  }
+ ],
+ "top": [
+  {
+   "id": "files_row",
+   "order": 72
+  }
+ ],
+ "actions": {
+  "file_in": [
+   {
+    "native": "pickFile",
+    "args": {
+     "text": true
+    },
+    "into": "/ui/file"
+   },
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/file/text"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Nothing to import"
+     }
+    ],
+    "else": [
+     {
+      "each": {
+       "@call": "readFile",
+       "args": {
+        "format": "{{fileFormat}}",
+        "text": {
+         "@path": "/ui/file/text"
+        }
+       }
+      },
+      "do": [
+       {
+        "add": "/{{items}}",
+        "item": {
+         "{{title}}": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/title"
+             }
+            }
+           },
+           "then": {
+            "@path": "/$event/item/name"
+           },
+           "else": {
+            "@path": "/$event/item/title"
+           }
+          }
+         },
+         "{{date}}": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/due"
+             }
+            }
+           },
+           "then": {
+            "@path": "/$event/item/date"
+           },
+           "else": {
+            "@path": "/$event/item/due"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "toast": "Imported"
+     }
+    ]
+   }
+  ],
+  "file_out": [
+   {
+    "native": "shareFile",
+    "args": {
+     "name": "{{id}}.{{fileExt}}",
+     "text": {
+      "@call": "writeFile",
+      "args": {
+       "format": "{{fileFormat}}",
+       "list": {
+        "@path": "/{{items}}"
+       }
+      }
+     },
+     "mime": "text/plain"
+    }
+   }
+  ]
+ },
+ "ui": {
+  "file": {}
+ }
+}

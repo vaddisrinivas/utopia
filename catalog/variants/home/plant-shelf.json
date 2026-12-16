@@ -1,0 +1,93 @@
+{
+ "family": "home",
+ "id": "plant-shelf",
+ "name": "Plant Shelf",
+ "icon": "flower-outline",
+ "color": "#2f9e44",
+ "category": "Home",
+ "desc": "Plants with a light spot, how often to water, when it was last done and what is due: reminders and a photo each.",
+ "item": "plant",
+ "items": "plants",
+ "tip": "Tap Done when you have watered; the due date moves on.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Plant",
+   "type": "text"
+  },
+  {
+   "key": "light",
+   "label": "Light",
+   "type": "choice",
+   "options": [
+    "Bright",
+    "Medium",
+    "Low"
+   ]
+  },
+  {
+   "key": "every",
+   "label": "Water every",
+   "type": "number",
+   "unit": "days",
+   "min": 1
+  },
+  {
+   "key": "watered",
+   "label": "Last watered",
+   "type": "date"
+  },
+  {
+   "key": "due",
+   "label": "Water next",
+   "type": "date"
+  },
+  {
+   "key": "done",
+   "label": "Watered today",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Monstera",
+   "light": "Medium",
+   "every": 7,
+   "watered": "2026-12-09",
+   "due": "2026-12-16",
+   "done": false,
+   "notes": ""
+  },
+  {
+   "name": "Snake plant",
+   "light": "Low",
+   "every": 14,
+   "watered": "2026-12-04",
+   "due": "2026-12-18",
+   "done": false,
+   "notes": ""
+  },
+  {
+   "name": "Basil",
+   "light": "Bright",
+   "every": 3,
+   "watered": "2026-12-11",
+   "due": "2026-12-14",
+   "done": false,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "place",
+  "nfc",
+  "voice",
+  "scan",
+  "files"
+ ]
+}

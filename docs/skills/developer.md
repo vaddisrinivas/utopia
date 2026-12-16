@@ -215,7 +215,7 @@ Match the idea to one family below, start from its named template (never write a
 - **Needs:** `lists` with `id`-typed SKU, `number` quantity, `choice` location; `computed` low-stock filter; `camera` + `scan` only for barcodes.
 - **Example:** `"computed": {"/low": {"@call": "filter", "args": {"list": {"@path": "/items"}, "below": {"qty": 3}}}}`.
 - **Mistakes:** SKUs as numbers (`007` becomes 7); a `scan` op without the `camera` permission; no `unique` on the SKU.
-- **Start from:** `apps/home-inventory`, `apps/hearth-room-inventory`.
+- **Start from:** `apps/home-inventory`.
 
 ### Money (budgets, bills, invoices, splits)
 - **Use when:** amounts, budgets, bills, invoices, shared costs.
@@ -264,7 +264,7 @@ Match the idea to one family below, start from its named template (never write a
 - **Needs:** `lists` for people, slots, assignments; `model.<assignments>.checks` for the rules (no double booking); `computed` totals per person (`groupCount`, `groupSum`) and a "fairness gap" `Stat`; a `script` or `shuffle`+`sort` op to propose a plan.
 - **Example:** `"checks": [{"fields": ["person","slot"], "rule": {"@call": "eq", "args": {"a": {"@call": "count", "args": {"list": {"@path": "/$row/clash"}}}, "b": 0}}, "message": "Already on that slot"}]`, `unique: [{"fields": ["person","slot"]}]`.
 - **Mistakes:** rules only in the UI (put them in `checks` so every path obeys them); a script that returns non-JSON; no way to override the proposal.
-- **Start from:** `apps/chore-wheel`, `apps/shift-roster`, `apps/hearth-chore-rotation`; the plan is a preset of them.
+- **Start from:** `apps/chore-wheel`, `apps/shift-roster`; the plan is a preset of them.
 
 ### AAC boards (talk with pictures, for people who can't speak) (no template yet)
 - **Use when:** big tappable tiles that speak a word or sentence.

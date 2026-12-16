@@ -149,7 +149,7 @@ newer data kept: 2
 allDays button={}
   headless ok "Done" #0528f613c5
 bump button={"id":"s1","project":"Writing","task":"Write chapter","v":3} native=[["haptic",null]]
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#4ff4a22608
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#95d39c8cd6
   /tasks/0/rounds = 4
   /view/allToday = 25
   /view/allWeek = 925
@@ -160,7 +160,7 @@ bump button={"id":"s1","project":"Writing","task":"Write chapter","v":3} native=
   /view/byTask/1/label = "Study stats"
   /view/byTask/1/value = 100
   /view/daily/13/value = 1
-  /view/hist = [{"date":"2026-12-07","id":"p11","mins":25,"note":"Sce…#e12ad8539f
+  /view/hist = [{"date":"2026-12-07","id":"p11","mins":25,"note":"Sce…#d6d37af92e
   /view/histHead = "All sessions · 350 min"
   /view/histMins = 350
   /view/list/0/rounds = 4
@@ -169,7 +169,7 @@ bump button={"id":"s1","project":"Writing","task":"Write chapter","v":3} native=
   /view/today = 25
   /view/todayRounds = 1
   /view/week = 350
-  headless ok "Done" #d817ce50e4
+  headless ok "Done" #ca291a19c1
 cancel button={}
   headless ok "Done" #0528f613c5
 edit button={"id":"s1"} →edit

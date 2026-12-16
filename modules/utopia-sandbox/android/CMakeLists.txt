@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.22)
+project(utopiasandbox)
+set(CMAKE_CXX_STANDARD 20)
+# the interpreter only (what the watch target compiles too); the tests, fuzzer and tools in that folder would define main and duplicate symbols
+foreach(f quickjs cutils libregexp libunicode xsum)
+  list(APPEND QJS ../vendor/quickjs-ng/${f}.c)
+endforeach()
+add_library(utopiasandbox SHARED ../cpp/UtopiaSandbox.cpp jni.cpp ${QJS})
+target_compile_definitions(utopiasandbox PRIVATE CONFIG_VERSION="ng" _GNU_SOURCE)
+target_include_directories(utopiasandbox PRIVATE ../cpp ../vendor/quickjs-ng)
+find_package(ReactAndroid REQUIRED CONFIG)
+target_link_libraries(utopiasandbox ReactAndroid::jsi log)

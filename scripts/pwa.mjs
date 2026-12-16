@@ -6,7 +6,7 @@ import { join, relative, sep } from "node:path";
 
 const dist = process.argv[2] ?? "dist";
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
-const files = [...["_expo", "assets"].flatMap((d) => walk(join(dist, d))).map((f) => relative(dist, f).split(sep).join("/")), ...(existsSync(join(dist, "game-frame.html")) ? ["game-frame.html"] : [])].sort(); // game-frame.html: the empty page sealed games run in (src/games/Frame.dom.tsx)
+const files = [...["_expo", "assets"].flatMap((d) => walk(join(dist, d))).map((f) => relative(dist, f).split(sep).join("/")), ...["game-frame.html", "editor/index.html"].filter((f) => existsSync(join(dist, f)))].sort(); // game-frame.html: the empty page sealed games run in (src/games/Frame.dom.tsx)
 const version = createHash("sha256").update(files.join("\n")).update(readFileSync(join(dist, "index.html"))).digest("hex").slice(0, 12);
 const sw = join(dist, "sw.js"), html = join(dist, "index.html");
 // the page loads sw.js?v=<version>: a fresh URL each release, so no CDN or browser cache can hand back an old one
@@ -19,7 +19,7 @@ const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://ac
 // First paint without waiting for any script (ADR 0063): the page's own colour (dark or light, as the device prefers) and a small mark in the root, which React replaces when Home draws.
 const first = `<style>html,body{background:#0b0f17}@media (prefers-color-scheme:light){html,body{background:#f4f6fa}}#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}#boot svg{width:48px;height:48px;opacity:.9;animation:boot 1.2s ease-in-out infinite alternate}@keyframes boot{from{opacity:.35}to{opacity:.9}}@media (prefers-reduced-motion:reduce){#boot svg{animation:none}}</style>`;
 const mark = `<div id="boot" role="status" aria-label="Loading"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#7c9cff" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="#7c9cff"/></svg></div>`;
-writeFileSync(html, readFileSync(html, "utf8").replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${csp}"/>${first}`).replace("</head>", `<meta name="utopia-build" content="${version}"/></head>`).replace('<div id="root"></div>', `<div id="root">${mark}</div>`));
+writeFileSync(html, readFileSync(html, "utf8").replace(/<script src="([^"]*\/__common-[^"]*)" defer>/, '<script data-lazy-common src="$1" type="text/lazy">').replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${csp}"/>${first}`).replace("</head>", `<meta name="utopia-build" content="${version}"/></head>`).replace('<div id="root"></div>', `<div id="root">${mark}</div>`));
 const out = readFileSync(sw, "utf8").replace("const FILES = [];", `const FILES = ${JSON.stringify(files)};`).replace('"utopia-dev"', `"utopia-${version}"`);
 if (!out.includes(version)) throw new Error("sw.js placeholders not found");
 writeFileSync(sw, out);

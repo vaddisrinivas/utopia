@@ -27,11 +27,11 @@ final class Link: NSObject, WCSessionDelegate {
     WCSession.default.activate()
   }
 
-  /// One entry per message type (`session`, `layout`, `glance`, `done`), so the last of each is what a watch that wakes up later reads.
+  /// One entry per message type (`session`, `layout`, `glance`, `done`; `sync:<app>` for an app's data, ADR 0074), so the last of each is what a watch that wakes up later reads.
   func send(_ json: String) {
     guard WCSession.isSupported(), WCSession.default.activationState == .activated, WCSession.default.isWatchAppInstalled,
-          let t = (try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])?["t"] as? String else { return }
-    context[t] = json
+          let o = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any], let t = o["t"] as? String else { return }
+    context[t == "sync" ? "sync:\(o["app"] as? String ?? "")" : t] = json
     context["at"] = Date().timeIntervalSince1970
     try? WCSession.default.updateApplicationContext(context)
   }

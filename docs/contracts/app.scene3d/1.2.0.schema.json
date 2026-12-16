@@ -1,0 +1,1266 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "component": {
+      "type": "string",
+      "const": "Scene3D"
+    },
+    "width": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "height": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "background": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "#rgb, #rrggbb, or a theme colour name: accent, accentText, danger, good, warn, text, muted, bg, surface, raised, border, white, black, series0 to series7"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "camera": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "orbit",
+                "fixed",
+                "first"
+              ]
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "@path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "@path"
+                  ],
+                  "additionalProperties": {}
+                }
+              ]
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "@path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "@path"
+                  ],
+                  "additionalProperties": {}
+                }
+              ]
+            },
+            "fov": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "@path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "@path"
+                  ],
+                  "additionalProperties": {}
+                }
+              ]
+            }
+          },
+          "additionalProperties": {}
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "environment": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "studio",
+            "day",
+            "sunset",
+            "night",
+            "none"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "lights": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "ambient",
+                  "directional",
+                  "point",
+                  "spot",
+                  "hemisphere"
+                ]
+              },
+              "color": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "#rgb, #rrggbb, or a theme colour name: accent, accentText, danger, good, warn, text, muted, bg, surface, raised, border, white, black, series0 to series7"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "@path": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "@path"
+                    ],
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "intensity": {
+                "description": "1000 is an ordinary light (ambient 400)",
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "@path": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "@path"
+                    ],
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "position": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "@path": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "@path"
+                    ],
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "direction": {
+                "description": "the way a directional light shines",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "additionalItems": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "@path": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "@path"
+                    ],
+                    "additionalProperties": {}
+                  }
+                ]
+              },
+              "ground": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "#rgb, #rrggbb, or a theme colour name: accent, accentText, danger, good, warn, text, muted, bg, surface, raised, border, white, black, series0 to series7"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "@path": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "@path"
+                    ],
+                    "additionalProperties": {}
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "autoRotate": {
+      "anyOf": [
+        {
+          "type": [
+            "boolean",
+            "number"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "vr": {
+      "description": "offer VR: Enter VR (WebXR, only where the browser has it) and a Cardboard split screen on phones",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "viewInRoom": {
+      "description": "offer View in your room: the system AR viewer for the first model (iOS Quick Look needs its usdz, Android Scene Viewer its glb; both https on a declared host)",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "nodes": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "@path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "@path"
+          ],
+          "additionalProperties": {}
+        }
+      ]
+    },
+    "scene": {
+      "description": "a scene in the one scene format (ADR 0072, spec/v3/scene.schema.json): entities, anchors, assets, interactions; draws in place of `nodes` and opens in AR/VR",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "2d",
+            "3d",
+            "ar",
+            "vr"
+          ]
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "gltf",
+                      "image",
+                      "audio",
+                      "video"
+                    ]
+                  },
+                  "uri": {
+                    "type": "string"
+                  },
+                  "hash": {
+                    "type": "string",
+                    "description": "Content hash, sha256 hex."
+                  }
+                },
+                "required": [
+                  "id",
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "anyOf": [
+                  {},
+                  {}
+                ]
+              }
+            ]
+          }
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "world",
+                  "plane",
+                  "image",
+                  "face",
+                  "hand",
+                  "geo",
+                  "shared"
+                ]
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "horizontal",
+                  "vertical",
+                  "any"
+                ]
+              },
+              "image": {
+                "type": "string",
+                "description": "Asset id of the marker image."
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Real-world width of the marker image in metres (kind image); lets a tracker size it without borrowing transform.scale."
+              },
+              "geo": {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  },
+                  "alt": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lon"
+                ],
+                "additionalProperties": false
+              },
+              "sharedId": {
+                "type": "string",
+                "description": "L62: shared anchor id."
+              },
+              "transform": {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "rotation": {
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "scale": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "text",
+                  "shape",
+                  "light",
+                  "camera",
+                  "audio",
+                  "group",
+                  "ui"
+                ]
+              },
+              "parent": {
+                "type": "string",
+                "description": "Entity id or anchor id."
+              },
+              "transform": {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "rotation": {
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "scale": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "asset": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "box",
+                  "sphere",
+                  "plane",
+                  "cylinder",
+                  "cone"
+                ]
+              },
+              "material": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "metalness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "roughness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "components": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {},
+                "description": "Viewer extensions; unknown keys are ignored."
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity": {
+                "type": "string"
+              },
+              "trigger": {
+                "type": "string",
+                "enum": [
+                  "tap",
+                  "gaze",
+                  "grab",
+                  "proximity",
+                  "voice",
+                  "timer"
+                ]
+              },
+              "arg": {
+                "description": "Trigger argument: voice phrase, proximity metres, timer ms, gaze ms."
+              },
+              "action": {
+                "minProperties": 1,
+                "type": "object",
+                "properties": {
+                  "builtin": {
+                    "type": "string",
+                    "enum": [
+                      "animate",
+                      "set",
+                      "play",
+                      "spawn",
+                      "remove"
+                    ]
+                  },
+                  "event": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": {},
+                    "description": "App action in A2UI form, run by the app."
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "entity",
+              "trigger",
+              "action"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "environment": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string"
+            },
+            "lighting": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "studio",
+                "outdoor",
+                "none"
+              ]
+            },
+            "physics": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "persist": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "device",
+                "workspace"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "Reserved for L62: scene and anchors return where left."
+        }
+      },
+      "required": [
+        "version",
+        "mode",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "title": "Utopia scene"
+    }
+  },
+  "required": [
+    "component"
+  ],
+  "additionalProperties": {},
+  "definitions": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "box",
+            "sphere",
+            "plane",
+            "cylinder",
+            "text",
+            "model",
+            "extrude",
+            "group"
+          ]
+        },
+        "size": {
+          "description": "metres; one number is a cube, [w,h] gets a depth of 2 cm. box [w,h,d]; sphere and cylinder [diameter,height]; plane [w,h]; text [_,height,depth]; extrude [width of 100 path units,_,depth]; model [largest side]",
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "path": {
+          "description": "SVG path d, M L H V C Q Z; 100 units to one scene unit",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "src": {
+          "description": "a glb or glTF from the app or an https host in utopia.hosts; 25 MB at most",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "position": {
+          "description": "metres",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "rotation": {
+          "description": "degrees",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "additionalItems": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "material": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "preset": {
+                  "type": "string",
+                  "enum": [
+                    "plastic",
+                    "metal",
+                    "wood",
+                    "rubber",
+                    "gold",
+                    "glass",
+                    "matte",
+                    "emissive",
+                    "wire"
+                  ]
+                },
+                "color": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "#rgb, #rrggbb, or a theme colour name: accent, accentText, danger, good, warn, text, muted, bg, surface, raised, border, white, black, series0 to series7"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "@path": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "@path"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  ]
+                },
+                "metal": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "@path": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "@path"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  ]
+                },
+                "rough": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "@path": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "@path"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  ]
+                },
+                "opacity": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "@path": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "@path"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "animation": {
+          "description": "a glTF animation clip name",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "onTap": {
+          "description": "an action; $event carries the node's id"
+        },
+        "children": {
+          "description": "a group's nodes, in its own space, 6 levels deep at most",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/__schema0"
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "@path"
+              ],
+              "additionalProperties": {}
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "$id": "https://apps.thetechcruise.com/contracts/app.scene3d/1.2.0.schema.json"
+}

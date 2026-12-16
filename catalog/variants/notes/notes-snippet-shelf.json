@@ -1,0 +1,80 @@
+{
+ "family": "notes",
+ "id": "notes-snippet-shelf",
+ "name": "Snippet Shelf",
+ "icon": "content-cut",
+ "color": "#0ea5e9",
+ "category": "Tools",
+ "desc": "Save text snippets and quotes to reuse.",
+ "item": "snippet",
+ "items": "snippets",
+ "tip": "Tag by use.",
+ "kind": "list",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Name",
+   "type": "text"
+  },
+  {
+   "key": "kind",
+   "label": "Kind",
+   "type": "choice",
+   "options": [
+    "Email",
+    "Quote",
+    "Code",
+    "Address"
+   ]
+  },
+  {
+   "key": "text",
+   "label": "Text",
+   "type": "longtext"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "folder",
+   "label": "Folder",
+   "type": "text"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Out of office",
+   "kind": "Email",
+   "text": "Back Monday",
+   "date": "2026-12-15",
+   "folder": "Personal"
+  },
+  {
+   "title": "Stoic line",
+   "kind": "Quote",
+   "text": "Begin anywhere",
+   "date": "2026-12-16",
+   "folder": "Work"
+  },
+  {
+   "title": "Home address",
+   "kind": "Address",
+   "text": "12 Elm St",
+   "date": "2026-12-17",
+   "folder": "Ideas"
+  }
+ ],
+ "with": [
+  "voice",
+  "photo",
+  "files",
+  "sketch",
+  "attach",
+  "place"
+ ],
+ "replaces": [
+  "notes-snippet-shelf"
+ ]
+}

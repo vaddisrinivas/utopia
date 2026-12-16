@@ -1,4 +1,5 @@
 // Notion export → rows. A database exports as CSV (one row per record); a page exports as Markdown (one row). Pure.
+import { strFromU8, unzipSync } from "fflate";
 import { parseCsvRows } from "./csv";
 import type { ImportRow } from ".";
 
@@ -26,4 +27,11 @@ function parseNotionMarkdown(text: string): ImportRow {
 /** Markdown when the first non-blank line is a `#` heading; otherwise treat the file as a database CSV. */
 export function parseNotion(text: string): ImportRow[] {
   return text.replace(/^﻿/, "").trimStart().startsWith("#") ? [parseNotionMarkdown(text)] : parseCsvRows(text);
+}
+
+/** A Notion "Export" zip (Markdown & CSV): every page `.md` is a row, every database `.csv` its records (`*_all.csv` repeats the plain one, so it is skipped). Not a zip: read as text. */
+export function parseNotionBytes(data: Uint8Array): ImportRow[] {
+  if (data[0] !== 0x50 || data[1] !== 0x4b) return parseNotion(strFromU8(data));
+  const files = unzipSync(data, { filter: (f) => /\.(md|csv)$/i.test(f.name) && !/_all\.csv$/i.test(f.name) && !f.name.startsWith("__MACOSX") });
+  return Object.keys(files).sort().flatMap((n) => parseNotion(strFromU8(files[n])).map((r) => (/\.md$/i.test(n) ? { ...r, folder: n.split("/").slice(-2, -1)[0] ?? "" } : r)));
 }

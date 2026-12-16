@@ -6,7 +6,8 @@ import { newId } from "../runtime/id";
 import { coerce, type UtopiaPackage } from "../runtime/package";
 import { columns, keepRaw } from "../blocks/csv";
 import { parseCsvRows } from "./csv";
-import { parseNotion } from "./notion";
+import { parseNotion, parseNotionBytes } from "./notion";
+import { parseYnab } from "./ynab";
 import { parseTodoist } from "./todoist";
 import { parseKeep } from "./keep";
 import { parseAppleNotes } from "./apple";
@@ -80,8 +81,9 @@ const HINTS: Record<string, string> = {
 };
 
 export const SOURCES: Source[] = [
-  { id: "notion", label: "Notion", hint: "A database exported as CSV, or a single page exported as Markdown.", types: ["text/csv", "text/markdown", "text/plain"], parse: parseNotion, lost: ["page images and files", "relations and rollups", "formatting beyond plain text"] },
+  { id: "notion", label: "Notion", hint: "An export zip, a database exported as CSV, or a page exported as Markdown.", types: ["application/zip", "text/csv", "text/markdown", "text/plain"], parse: parseNotion, bytes: parseNotionBytes, lost: ["page images and files", "relations and rollups", "formatting beyond plain text"] },
   { id: "todoist", label: "Todoist", hint: "A backup or template as CSV, or a Sync-API export as JSON.", types: ["text/csv", "application/json", "text/plain"], parse: parseTodoist, lost: ["projects and sections", "sub-task nesting", "recurring due rules", "comments and attachments"] },
+  { id: "ynab", label: "YNAB", hint: "A register exported as CSV.", types: ["text/csv", "text/plain"], parse: parseYnab, lost: ["budget categories and targets", "split transactions", "cleared state"] },
   { id: "keep", label: "Google Keep", hint: "A note (or array of notes) from Google Takeout JSON.", types: ["application/json", "text/plain"], parse: parseKeep, lost: ["images, drawings and audio", "note colour and pinning", "reminders"] },
   { id: "apple", label: "Apple Notes", hint: "A note exported as plain text or HTML.", types: ["text/plain", "text/html"], parse: parseAppleNotes, lost: ["attachments and images", "formatting beyond plain text", "folders"] },
   ...Object.values(FORMATS).map((f): Source => ({ id: f.id, label: f.label, hint: HINTS[f.id], types: [f.mime, "text/plain"], parse: (t) => f.read(t), ...(f.binary ? { bytes: (b: Uint8Array) => f.read(b) } : {}), lost: [] })), // formats.ts: one entry per readable format

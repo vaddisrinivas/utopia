@@ -32,12 +32,12 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s2","v":false}
+          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s2","v":false}
             Text#r_check_t text="  "
           Column#r_info weight=1
             Text#r_title text="**Elden Ring**"
             Text#r_meta text="PS5 · 100 h" variant="caption"
-        … 2 more rows #0470625afa
+        … 2 more rows #5db38735fc
       action "Edit" action=edit{"id":"s2"}
     Text#empty text="" variant="caption"
     Chart#chart title="Hours to beat by Platform" data=[{"label":"PC","value":30},{"label":"PS5","value":100}…#12ebd1acc2
@@ -91,7 +91,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /view/s/done = 2
   headless ok "Done" #67e19d7b69
 
-## expressions ×19
+## expressions ×20
 {"@call":"concat","args":{"values":["🎮 Gam…#4679a9b42e → "🎮 Game Backlog\n• Elden Ring\n• Hades II\n• Hollow Knight"
 {"@call":"count","args":{"list":{"@path":"…#632472174d → 1
 {"@call":"find","args":{"id":{"@path":"/$e…#4da61f6771 → null
@@ -103,6 +103,7 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
 {"@call":"groupSum","args":{"by":"platform…#f7f0969bb4 → [{"label":"PC","value":30},{"label":"PS5","val…#12ebd1acc2
 {"@call":"if","args":{"condition":{"@call"…#d427b41df1 → ""
 {"@call":"if","args":{"condition":{"@path"…#8a753b48dd → "  "
+{"@call":"if","args":{"condition":{"@path"…#5e65201f0d → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/game"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/games"}}} → 3

@@ -1,0 +1,55 @@
+{
+ "id": "badge",
+ "summary": "A small pill for what is late, and avatars on the people.",
+ "needs": [
+  "future"
+ ],
+ "provides": [
+  "component:Badge",
+  "component:Avatar"
+ ],
+ "computed": {
+  "/view/s/late": {
+   "@call": "count",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "below": {
+     "{{date}}": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "late_badge",
+   "component": "Badge",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/view/s/late} late"
+    }
+   },
+   "tone": "warn",
+   "visible": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/view/s/late"
+     },
+     "b": 0
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "late_badge",
+   "order": 16
+  }
+ ]
+}

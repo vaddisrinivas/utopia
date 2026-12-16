@@ -1,0 +1,141 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Quick actions",
+  "description": "Widget, notification and shortcut buttons",
+  "utopia": {
+    "id": "sys-quick",
+    "icon": "bolt",
+    "capabilities": ["quick", "quick.run", "quick.copy", "quick.pin", "quick.remove", "quick.add"],
+    "data": {
+      "computed": {
+        "/picked": {
+          "@call": "if",
+          "args": {
+            "condition": {"@path": "/chosenId"},
+            "then": [
+              {}
+            ],
+            "else": []
+          }
+        },
+        "/finding": {
+          "@call": "if",
+          "args": {
+            "condition": {"@path": "/chosenId"},
+            "then": [],
+            "else": [
+              {}
+            ]
+          }
+        },
+        "/hits": {
+          "@call": "if",
+          "args": {
+            "condition": {"@path": "/q"},
+            "then": {
+              "@call": "take",
+              "args": {
+                "list": {
+                  "@call": "filter",
+                  "args": {
+                    "list": {"@path": "/$sys/quick/pickable"},
+                    "search": {"@path": "/q"}
+                  }
+                },
+                "n": 8
+              }
+            },
+            "else": []
+          }
+        }
+      }
+    },
+    "actions": {
+      "run": [
+        {"op": "native", "name": "sys.quick.run", "args": {"key": {"@path": "/$event/key"}}}
+      ],
+      "copy": [
+        {"op": "native", "name": "sys.quick.copy", "args": {"key": {"@path": "/$event/key"}}}
+      ],
+      "pin": [
+        {"op": "native", "name": "sys.quick.pin", "args": {"key": {"@path": "/$event/key"}}}
+      ],
+      "remove": [
+        {"op": "native", "name": "sys.quick.remove", "args": {"key": {"@path": "/$event/key"}}}
+      ],
+      "pick": [
+        {"op": "add", "path": "/chosenId", "value": {"@path": "/$event/id"}},
+        {"op": "add", "path": "/chosenTitle", "value": {"@path": "/$event/title"}},
+        {"op": "add", "path": "/chosenSub", "value": {"@path": "/$event/sub"}},
+        {"op": "add", "path": "/params", "value": {"@path": "/$event/params"}}
+      ],
+      "cancel": [
+        {"op": "add", "path": "/chosenId", "value": ""},
+        {"op": "add", "path": "/params", "value": []}
+      ],
+      "add": [
+        {"op": "native", "name": "sys.quick.add", "args": {"id": {"@path": "/chosenId"}, "vals": {"@path": "/params"}}},
+        {"op": "add", "path": "/chosenId", "value": ""},
+        {"op": "add", "path": "/params", "value": []},
+        {"op": "add", "path": "/q", "value": ""}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "q": "",
+          "chosenId": "",
+          "chosenTitle": "",
+          "chosenSub": "",
+          "params": []
+        },
+        "components": [
+          {"id": "root", "component": "Section", "children": ["hint", "rows", "chosen", "finder"]},
+          {"id": "hint", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/quick/hint"}},
+          {"id": "rows", "component": "Column", "children": {"componentId": "row", "path": "/$sys/quick/list"}},
+          {"id": "row", "component": "Row", "align": "center", "children": ["runBtn", "copyBtn", "pinBox", "removeBtn"]},
+          {"id": "runBtn", "component": "Button", "weight": 1, "variant": "borderless", "child": "runText", "action": {"event": {"name": "run", "context": {"key": {"@path": "key"}}}}, "@accessibility": {"label": {"@path": "label"}}},
+          {"id": "runText", "component": "Column", "children": ["runTitle", "runSub"]},
+          {"id": "runTitle", "component": "Text", "text": {"@path": "label"}},
+          {"id": "runSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
+          {"id": "copyBtn", "component": "Button", "variant": "borderless", "child": "copyIcon", "action": {"event": {"name": "copy", "context": {"key": {"@path": "key"}}}}, "@accessibility": {"label": {"@path": "copyLabel"}}},
+          {"id": "copyIcon", "component": "Glyph", "name": "link", "size": 18},
+          {"id": "pinBox", "component": "Row", "children": {"componentId": "pinBtn", "path": "pin"}},
+          {"id": "pinBtn", "component": "Button", "variant": "borderless", "child": "pinIcon", "action": {"event": {"name": "pin", "context": {"key": {"@path": "key"}}}}, "@accessibility": {"label": {"@path": "pinLabel"}}},
+          {"id": "pinIcon", "component": "Glyph", "name": "cellphone-arrow-down", "size": 18},
+          {"id": "removeBtn", "component": "Button", "variant": "borderless", "child": "removeIcon", "action": {"event": {"name": "remove", "context": {"key": {"@path": "key"}}}}, "@accessibility": {"label": {"@path": "removeLabel"}}},
+          {"id": "removeIcon", "component": "Glyph", "name": "close", "size": 18},
+          {"id": "chosen", "component": "Column", "children": {"componentId": "chosenBody", "path": "/picked"}},
+          {"id": "chosenBody", "component": "Column", "children": ["chosenTitle", "chosenSub", "paramRows", "chosenBtns"]},
+          {"id": "chosenTitle", "component": "Text", "text": {"@path": "/chosenTitle"}},
+          {"id": "chosenSub", "component": "Text", "variant": "caption", "text": {"@path": "/chosenSub"}},
+          {"id": "paramRows", "component": "Column", "children": {"componentId": "param", "path": "/params"}},
+          {"id": "param", "component": "Column", "children": ["paramText", "paramPick"]},
+          {"id": "paramText", "component": "Column", "children": {"componentId": "paramField", "path": "noOpts"}},
+          {"id": "paramField", "component": "TextField", "value": {"@path": "val"}, "placeholder": {"@path": "about"}},
+          {"id": "paramPick", "component": "Column", "children": {"componentId": "paramChoice", "path": "hasOpts"}},
+          {"id": "paramChoice", "component": "ChoicePicker", "direction": "horizontal", "options": {"@path": "opts"}, "value": {"@path": "val"}},
+          {"id": "chosenBtns", "component": "Row", "children": ["addBtn", "cancelBtn"]},
+          {"id": "addBtn", "component": "Button", "variant": "primary", "child": "addText", "action": {"event": {"name": "add"}}},
+          {"id": "addText", "component": "Text", "text": "Add"},
+          {"id": "cancelBtn", "component": "Button", "child": "cancelText", "action": {"event": {"name": "cancel"}}},
+          {"id": "cancelText", "component": "Text", "text": "Cancel"},
+          {"id": "finder", "component": "Column", "children": {"componentId": "finderBody", "path": "/finding"}},
+          {"id": "finderBody", "component": "Column", "children": ["q", "hits"]},
+          {"id": "q", "component": "TextField", "value": {"@path": "/q"}, "placeholder": "Add: find a command or an app's action"},
+          {"id": "hits", "component": "Column", "children": {"componentId": "hit", "path": "/hits"}},
+          {"id": "hit", "component": "Button", "variant": "borderless", "child": "hitText", "action": {"event": {"name": "pick", "context": {"id": {"@path": "id"}, "title": {"@path": "title"}, "sub": {"@path": "sub"}, "params": {"@path": "params"}}}}, "@accessibility": {"label": {"@path": "title"}}},
+          {"id": "hitText", "component": "Column", "children": ["hitTitle", "hitSub"]},
+          {"id": "hitTitle", "component": "Text", "text": {"@path": "title"}},
+          {"id": "hitSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}}
+        ]
+      }
+    }
+  ]
+}

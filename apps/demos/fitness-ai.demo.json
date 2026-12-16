@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Fitness Assistant tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Fitness Assistant: one box."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Ask"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Say what you lifted, or ask how a lift is going."
+  }
+ ]
+}

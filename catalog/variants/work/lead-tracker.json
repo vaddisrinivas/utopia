@@ -1,0 +1,91 @@
+{
+ "family": "work",
+ "id": "lead-tracker",
+ "name": "Lead Tracker",
+ "icon": "magnet",
+ "color": "#d1495b",
+ "category": "Work",
+ "desc": "Sales leads from first touch to closed deal.",
+ "item": "lead",
+ "items": "leads",
+ "tip": "Log the next step in each lead.",
+ "fields": [
+  {
+   "key": "company",
+   "label": "Company",
+   "type": "text"
+  },
+  {
+   "key": "stage",
+   "label": "Stage",
+   "type": "choice",
+   "options": [
+    "New",
+    "Contacted",
+    "Demo",
+    "Proposal",
+    "Won",
+    "Lost"
+   ]
+  },
+  {
+   "key": "value",
+   "label": "Deal value",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "next",
+   "label": "Next step",
+   "type": "date"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "company": "Greenway Foods",
+   "stage": "Demo",
+   "value": 5400,
+   "next": "2026-12-09",
+   "until": "2026-12-11",
+   "notes": ""
+  },
+  {
+   "company": "Pixel Print",
+   "stage": "New",
+   "value": 1200,
+   "next": "2026-12-07",
+   "until": "2026-12-10",
+   "notes": ""
+  },
+  {
+   "company": "Halo Gym",
+   "stage": "Proposal",
+   "value": 3800,
+   "next": "2026-12-14",
+   "until": "2026-12-18",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "person",
+  "files",
+  "ics",
+  "place",
+  "attach",
+  "timer",
+  "money"
+ ],
+ "replaces": [
+  "lead-tracker"
+ ]
+}

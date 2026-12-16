@@ -1,0 +1,97 @@
+{
+ "id": "lock",
+ "summary": "Ask for Face ID or a fingerprint before showing the list, if the person turns it on.",
+ "needs": [],
+ "provides": [
+  "native:unlock",
+  "permission:biometrics",
+  "op:lock.lockTo",
+  "doc:docs/guide/privacy.md"
+ ],
+ "perms": [
+  "biometrics"
+ ],
+ "ui": {
+  "open": false
+ },
+ "settings": [
+  {
+   "label": "Ask for Face ID or fingerprint",
+   "type": "switch",
+   "path": "/settings/lock",
+   "default": false
+  }
+ ],
+ "computed": {
+  "/view/locked": {
+   "@call": "and",
+   "args": {
+    "values": [
+     {
+      "@path": "/settings/lock"
+     },
+     {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@path": "/ui/open"
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_list",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@path": "/view/locked"
+     }
+    }
+   }
+  },
+  {
+   "id": "lock_row",
+   "component": "Row",
+   "visible": {
+    "@path": "/view/locked"
+   },
+   "children": [
+    "lock_btn"
+   ]
+  },
+  {
+   "id": "lock_btn",
+   "component": "Button",
+   "child": "lock_btn_t",
+   "action": {
+    "event": {
+     "name": "unlock"
+    }
+   }
+  },
+  {
+   "id": "lock_btn_t",
+   "component": "Text",
+   "text": "Unlock"
+  }
+ ],
+ "top": [
+  {
+   "id": "lock_row",
+   "order": 4
+  }
+ ],
+ "actions": {
+  "unlock": [
+   {
+    "native": "unlock",
+    "into": "/ui/open"
+   }
+  ]
+ }
+}

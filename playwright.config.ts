@@ -36,9 +36,9 @@ export default defineConfig({
     { command: "npx tsx scripts/relay.mts 8787", port: 8787, reuseExistingServer: true, env: { RELAY_RATE: "6000", RELAY_DIR: mkdtempSync(join(tmpdir(), "utopia-e2e-relay-")) } },
   ],
   projects: [
-    suite("crawl"), suite("os"), suite("offline"), suite("device"), suite("shell"), suite("tabs"), suite("parity"), suite("screens"),
+    suite("crawl"), suite("echo"), suite("csp"), suite("gallery"), suite("gate"), suite("os"), suite("offline"), suite("device"), suite("shell"), suite("tabs"), suite("parity"), suite("screens"), suite("langqa"),
     ...engines("share"), ...engines("onebox"), ...engines("apps"),
-    suite("appsettings"), suite("scan"), suite("board", { channel: "chromium" }), suite("live", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }),
+    suite("appsettings"), suite("livehub"), suite("demo"), suite("demotracks"), suite("automations"), suite("describe"), suite("firstrun"), suite("workspace"), suite("sc1"), suite("homefinder", { launchOptions: { args: GL } }), suite("agents"), suite("notes"), suite("scan"), suite("board", { channel: "chromium" }), suite("live", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }), suite("party", { launchOptions: { args: ["--disable-features=WebRtcHideLocalIpsWithMdns", ...GL] } }),
     suite("tap", { launchOptions: { args: GL } }), suite("engines", { launchOptions: { args: GL } }), suite("xr", { launchOptions: { args: GL } }),
     ...["chromium", "webkit", "firefox"].map((b) => ({ ...suite(`games:${b}`, { browserName: b as "chromium" }), testMatch: "games.spec.ts" })), // needs the games catalog in the build (see the top of games.spec.ts)
   ],

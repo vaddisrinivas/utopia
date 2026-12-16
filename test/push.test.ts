@@ -1,143 +1,65 @@
-// Push from outside (N7), device side: the Expo-push-token registry kept in the synced snapshot (so the always-on runner learns
-// every token), and registerPush() — phones only, needs an EAS project id. Loads the real device.ts with every Expo module mocked.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+// E2E push (ADR 0069): sealed end to end, expired subscriptions pruned, quiet hours, web-only works with no APNs/FCM.
+import { bytesToHex } from "@noble/ciphers/utils.js";
+import { x25519 } from "@noble/curves/ed25519.js";
+import { deliver, openPush, quietNow, resolve, sealPush, type Device, type Transport } from "../packages/net/push";
 
-const plat = vi.hoisted(() => ({ OS: "ios" as string }));
-const notif = vi.hoisted(() => ({ perm: { granted: true }, asked: { granted: true }, token: "ExponentPushToken[abc]", gotPerm: 0, reqPerm: 0, gotToken: [] as unknown[] }));
-const consts = vi.hoisted(() => ({ projectId: "proj-123" as string | undefined }));
+const priv = bytesToHex(x25519.utils.randomSecretKey()), id = bytesToHex(x25519.getPublicKey(Uint8Array.from(Buffer.from(priv, "hex"))));
+const web = (e: string) => ({ kind: "web" as const, endpoint: e, keys: { p256dh: "p", auth: "a" } });
 
-vi.mock("../packages/runtime/runtime", () => ({ AppRuntime: class {} }));
-vi.mock("react-native", () => ({ Platform: plat, AppState: { addEventListener: () => ({ remove() {} }) }, Share: {}, Linking: {}, Alert: {} }));
-vi.mock("expo-constants", () => ({ default: { get expoConfig() { return { extra: { eas: { projectId: consts.projectId } } }; }, easConfig: null } }));
-vi.mock("expo-notifications", () => ({
-  setNotificationHandler: vi.fn(),
-  getPermissionsAsync: vi.fn(async () => (notif.gotPerm++, notif.perm)),
-  requestPermissionsAsync: vi.fn(async () => (notif.reqPerm++, notif.asked)),
-  getExpoPushTokenAsync: vi.fn(async (o: unknown) => (notif.gotToken.push(o), { data: notif.token })),
-}));
-// expo-brightness/constants/device/keep-awake/localization/media-library/network/print resolve to test/stubs/native.ts (vitest.config). The rest device.ts imports but registerPush doesn't use:
-vi.mock("expo-audio", () => ({}));
-vi.mock("expo-battery", () => ({}));
-vi.mock("expo-calendar/legacy", () => ({}));
-vi.mock("expo-camera", () => ({}));
-vi.mock("expo-clipboard", () => ({}));
-vi.mock("expo-contacts/legacy", () => ({}));
-vi.mock("expo-local-authentication", () => ({}));
-vi.mock("expo-speech-recognition", () => ({}));
-vi.mock("expo-document-picker", () => ({}));
-vi.mock("expo-file-system", () => ({}));
-vi.mock("expo-haptics", () => ({}));
-vi.mock("expo-image-picker", () => ({}));
-vi.mock("expo-location", () => ({}));
-vi.mock("expo-sensors", () => ({}));
-vi.mock("expo-sharing", () => ({}));
-vi.mock("expo-speech", () => ({}));
-vi.mock("react-native-markdown-display", () => ({ MarkdownIt: () => ({}) }));
-
-const store = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
-
-const { library, registerPush } = await import("../packages/device/device");
-const reg = () => JSON.parse(store.get("utopia:push") ?? "{}") as Record<string, { platform: string; at: number }>;
-
-beforeEach(() => {
-  store.clear();
-  plat.OS = "ios";
-  Object.assign(notif, { perm: { granted: true }, asked: { granted: true }, token: "ExponentPushToken[abc]", gotPerm: 0, reqPerm: 0, gotToken: [] });
-  consts.projectId = "proj-123";
-});
-
-describe("push token registry (library.push)", () => {
-  it("remembers a token with its platform and time, and lists it", () => {
-    vi.setSystemTime(new Date("2026-12-08T00:00:00Z"));
-    library.push.remember("ExponentPushToken[a]", "ios");
-    expect(library.push.tokens()).toEqual(["ExponentPushToken[a]"]);
-    expect(reg()["ExponentPushToken[a]"]).toEqual({ platform: "ios", at: Date.parse("2026-12-08T00:00:00Z") });
-    vi.useRealTimers();
+describe("push", () => {
+  it("the relay side sees only ciphertext; the device opens it", async () => {
+    const seen: string[] = [], box = sealPush(id, "Dinner at 7");
+    const t: Transport = async (_s, b) => (seen.push(b), "ok");
+    const r = await deliver({ subs: [web("https://a")] }, box, { web: t });
+    expect(r.sent).toBe(1);
+    expect(seen[0]).not.toContain("Dinner");
+    expect(openPush(priv, seen[0])).toBe("Dinner at 7");
+    expect(() => openPush(bytesToHex(x25519.utils.randomSecretKey()), seen[0])).toThrow();
   });
-
-  it("re-remembering refreshes the time; a blank token is ignored", () => {
-    vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
-    library.push.remember("t", "android");
-    vi.setSystemTime(new Date("2026-02-01T00:00:00Z"));
-    library.push.remember("t", "android");
-    library.push.remember("", "android");
-    expect(Object.keys(reg())).toEqual(["t"]);
-    expect(reg()["t"].at).toBe(Date.parse("2026-02-01T00:00:00Z"));
-    vi.useRealTimers();
+  it("prunes expired subscriptions, keeps transient failures", async () => {
+    const dev: Device = { subs: [web("https://gone"), web("https://flaky"), web("https://ok")] };
+    const t: Transport = async (s) => (s.kind === "web" && s.endpoint.endsWith("gone") ? "gone" : s.kind === "web" && s.endpoint.endsWith("flaky") ? "fail" : "ok");
+    const r = await deliver(dev, "x", { web: t });
+    expect(r.pruned).toBe(1);
+    expect(r.device.subs.map((s) => (s.kind === "web" ? s.endpoint : ""))).toEqual(["https://flaky", "https://ok"]);
   });
-
-  it("forgets a token (and ignores an unknown one)", () => {
-    library.push.remember("a", "ios");
-    library.push.remember("b", "ios");
-    library.push.forget("missing");
-    library.push.forget("a");
-    expect(library.push.tokens()).toEqual(["b"]);
+  it("respects quiet hours (wrapping midnight, device timezone) unless urgent", async () => {
+    const dev: Device = { subs: [web("https://a")], quiet: { from: 22, to: 7, tz: -300 } }, t: Transport = async () => "ok";
+    const night = Date.UTC(2026, 11, 15, 5, 0), day = Date.UTC(2026, 11, 15, 18, 0); // 00:00 and 13:00 at UTC-5
+    expect((await deliver(dev, "x", { web: t }, { now: night })).skipped).toBe("quiet");
+    expect((await deliver(dev, "x", { web: t }, { now: night, urgent: true })).sent).toBe(1);
+    expect((await deliver(dev, "x", { web: t }, { now: day })).sent).toBe(1);
+    expect(quietNow(undefined, night)).toBe(false);
   });
-
-  it("prunes tokens unseen for 90 days, on read and on take", () => {
-    const old = Date.now() - 100 * 864e5;
-    store.set("utopia:push", JSON.stringify({ stale: { platform: "ios", at: old }, fresh: { platform: "ios", at: Date.now() } }));
-    expect(library.push.tokens()).toEqual(["fresh"]);
-    library.push.take({ stale2: { platform: "ios", at: old }, keep: { platform: "ios", at: Date.now() } });
-    expect(Object.keys(reg())).toEqual(["keep"]);
+  it("works web-only: APNs/FCM subs are kept, not failed, when unconfigured", async () => {
+    const dev: Device = { subs: [web("https://a"), { kind: "apns", token: "t" }, { kind: "fcm", token: "u" }] };
+    const r = await deliver(dev, "x", { web: async () => "ok" });
+    expect(r).toMatchObject({ sent: 1, unconfigured: 2, pruned: 0 });
+    expect(r.device.subs).toHaveLength(3);
+  });
+  it("credentials are referenced by secret name", () => {
+    expect(resolve("$secret:APNS_KEY", (n) => (n === "APNS_KEY" ? "pem" : undefined))).toBe("pem");
+    expect(() => resolve("$secret:NOPE", () => undefined)).toThrow("NOPE");
   });
 });
 
-describe("push in the snapshot (so it syncs to the runner)", () => {
-  it("snapshot carries the registry, and only when non-empty", () => {
-    expect(library.snapshot().push).toBeUndefined();
-    library.push.remember("tok", "android");
-    expect(library.snapshot().push).toEqual({ tok: expect.objectContaining({ platform: "android" }) });
-  });
-
-  it("apply() takes in a merged registry; a snapshot without one leaves ours", () => {
-    library.push.remember("mine", "ios");
-    library.apply({ ...library.snapshot(), push: { mine: { platform: "ios", at: Date.now() }, theirs: { platform: "android", at: Date.now() } } });
-    expect(library.push.tokens().sort()).toEqual(["mine", "theirs"]);
-    library.apply({ ...library.snapshot(), push: undefined }); // older Utopia
-    expect(library.push.tokens().sort()).toEqual(["mine", "theirs"]);
-  });
-});
-
-describe("registerPush()", () => {
-  it("on a phone with a project id: gets the token and stores it", async () => {
-    const r = await registerPush();
-    expect(r).toEqual({ ok: true, token: "ExponentPushToken[abc]" });
-    expect(notif.gotToken).toEqual([{ projectId: "proj-123" }]);
-    expect(library.push.tokens()).toEqual(["ExponentPushToken[abc]"]);
-  });
-
-  it("asks for permission only when not already granted", async () => {
-    notif.perm = { granted: false };
-    notif.asked = { granted: true };
-    await registerPush();
-    expect(notif.reqPerm).toBe(1);
-  });
-
-  it("stops, storing nothing, when notifications are refused", async () => {
-    notif.perm = { granted: false };
-    notif.asked = { granted: false };
-    const r = await registerPush();
-    expect(r.ok).toBe(false);
-    expect(r.why).toMatch(/notifications/i);
-    expect(library.push.tokens()).toEqual([]);
-  });
-
-  it("is off on the web / Mac / Windows and needs no project id", async () => {
-    for (const os of ["web", "macos", "windows"]) {
-      plat.OS = os;
-      const r = await registerPush();
-      expect(r.ok).toBe(false);
-      expect(r.why).toMatch(/phones only/i);
-    }
-    expect(notif.gotToken).toEqual([]);
-  });
-
-  it("says push is off when the build has no project id", async () => {
-    consts.projectId = "";
-    const r = await registerPush();
-    expect(r).toEqual({ ok: false, why: expect.stringMatching(/project id/i) });
-    expect(library.push.tokens()).toEqual([]);
+describe("relay /push", () => {
+  it("registers, refuses junk, keeps the relay blind, and sends nothing with no subs", async () => {
+    const { mkdtempSync } = await import("node:fs"), { tmpdir } = await import("node:os"), { join } = await import("node:path"), { createHash } = await import("node:crypto");
+    process.env.RELAY_DIR = mkdtempSync(join(tmpdir(), "relay-push-"));
+    // @ts-expect-error tsx-only script path
+    const { relay } = await import("../scripts/relay.mts");
+    await new Promise<void>((r) => relay.listen(0, "127.0.0.1", r));
+    const base = `http://127.0.0.1:${(relay.address() as { port: number }).port}/push`, lock = createHash("sha256").update("k").digest("hex");
+    const call = (m: string, p: string, b: unknown) => fetch(`${base}/${p}`, { method: m, body: JSON.stringify(b) });
+    try {
+      expect((await call("PUT", id, { lock, subs: [{ kind: "web", endpoint: "http://insecure", keys: { p256dh: "a", auth: "b" } }] })).status).toBe(400);
+      expect((await call("PUT", id, { lock, subs: [], quiet: { from: 22, to: 7 } })).status).toBe(200);
+      expect((await call("PUT", id, { lock: "e".repeat(64), subs: [] })).status).toBe(409);
+      expect((await call("POST", id, { box: "plain text" })).status).toBe(400);
+      const r = await call("POST", id, { box: sealPush(id, "hi") });
+      expect(await r.json()).toMatchObject({ sent: 0 });
+      expect(((await (await fetch(`${base}/vapid`)).json()) as { key: string }).key.length).toBeGreaterThan(40);
+    } finally { await new Promise<void>((r) => relay.close(() => r())); }
   });
 });

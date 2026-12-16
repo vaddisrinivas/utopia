@@ -111,6 +111,14 @@ On every platform you pick a file with the system file picker. A file from anoth
 
 ## Limits
 
-- Files only. There is no live connection to Notion or Todoist here. For that, see [Connectors](connectors.md).
+- Files only here (Notion also has its own screen, Settings > Notion, below). There is no live connection to Todoist here. For that, see [Connectors](connectors.md).
 - Apple Notes imports one note per file.
 - Rows go into lists that the target app already has. An app with no lists can't receive anything.
+
+## Notion, live (Settings > Notion)
+
+- **Paste a link.** Notion's official API can't read a public page without an integration token or a sign-in, so Utopia says so and offers the other two ways.
+- **Paste an integration token** (notion.so/my-integrations; share the pages with it). Tick pages and databases, then Import: each database becomes an app with its views, loose pages become one app of pages.
+- **Sign in with Notion** needs your own public integration: paste its client id (and secret) in the same screen. Nothing is built in.
+- **Export Notion JSON** turns any app's lists into Notion API JSON. **Export to Notion** makes new pages under a page you tick; it never changes an existing page, is safe to run again after an interruption, and shows the links. Notion's API cannot create status properties (they arrive as select) or Notion-hosted files.
+- Notion's API does not allow browsers, so this works in the phone and desktop apps.

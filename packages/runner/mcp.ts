@@ -8,6 +8,10 @@
 // Consent, like a connector: nothing is offered until the owner opts an app in (`allowed`), and every request must carry the
 // bearer token the owner set (`token`). With no token the server answers nothing — off by default, same as a fresh connector.
 import type { Action, ArgType } from "../runtime/registry"; // types only; registry.ts is read-only
+import { agents, grantAllows } from "../runtime/perms";
+import { asData, tapped } from "../ai/guard";
+import { inbox, type Held } from "../ai/inbox";
+import { agentGate, audit, type Entry } from "../ai/safety";
 
 /** What the MCP server needs. The runner wires these to the live registry, headless library, and run path; tests pass fakes. */
 export type McpDeps = {
@@ -25,12 +29,20 @@ export type McpDeps = {
   allowed: (app: string) => boolean;
   /** The bearer token an outside agent must present (`Authorization: Bearer …`). "" / undefined: the server is off. */
   token?: string;
+  /** A version kept before an outside agent changes an app, so the owner can undo it (the assistant's `before`). */
+  keep?: (app: string) => Entry["undo"];
+  /** Who holds this bearer token as an agent member of a workspace (perms.ts `agents.byToken`), with its grants and budget; null for none. */
+  agent?: (token: string) => McpAgent | null;
   /** Reported in `initialize`. */
   info?: { name: string; version: string };
 };
 
 /** The version of the tool schemas Utopia offers over MCP (semver): a new optional argument or tool is a minor bump, a removed or retyped one a major. test/mcp.test.ts snapshots the schemas, so a change cannot go out unversioned (docs/guide/mcp.md). */
 export const MCP_SCHEMA_VERSION = "1.0.0";
+/** An outside agent with its own grants (perms.ts `agents`): it sees and runs only what they allow, every step is audited and counts against its own budget. */
+export type McpAgent = { id: string; grants: string[]; callsPerDay?: number };
+/** `deps.agent` for a device that holds workspaces: the agent member this token belongs to. */
+export const workspaceAgent = (token: string): McpAgent | null => { const a = agents.byToken(token); return a && !a.member.paused ? { id: a.id, grants: a.member.grants, callsPerDay: a.member.budget?.callsPerDay } : null; };
 export type McpTool = { name: string; description: string; inputSchema: Record<string, unknown> };
 export type McpContent = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -50,13 +62,32 @@ export function makeMcpServer(deps: McpDeps) {
     description: `${a.name} — ${a.appName}`,
     inputSchema: { type: "object", properties: Object.fromEntries(a.args.map((g) => [g.name, { type: JSON_TYPE[g.type] ?? "string" }])), additionalProperties: false },
   });
-  const tools = (): McpTool[] => {
+  const capOf = (name: string) => (name === "read_app" ? "data.read" : name === "publish" ? "events.publish" : name);
+  const tools = (agent?: McpAgent): McpTool[] => {
     const list: McpTool[] = [{ name: "list_apps", description: "The apps this Utopia offers, each with its actions and their arguments.", inputSchema: { type: "object", properties: {}, additionalProperties: false } }];
     if (deps.read) list.push({ name: "read_app", description: "Read one app's data (its lists), by app id.", inputSchema: { type: "object", properties: { app: { type: "string" } }, required: ["app"], additionalProperties: false } });
     if (deps.publish) list.push({ name: "publish", description: "Put an event on an app's data-channel topic (\"<app>.<event>\"), for its workflows to hear.", inputSchema: { type: "object", properties: { topic: { type: "string" }, data: {} }, required: ["topic"], additionalProperties: false } });
     for (const a of okApps()) for (const act of deps.actions(a.id)) list.push(actionTool(act));
-    return list;
+    return agent ? list.filter((t) => t.name === "list_apps" || grantAllows(agent.grants, capOf(t.name))) : list;
   };
+
+  /** One call as an outside agent: its grants first, then its budget (audited), a risky step waits in the inbox for the owner's tap, and a change keeps a version to undo. */
+  const callAs = async (agent: McpAgent, name: string, args: Record<string, unknown>): Promise<McpContent> => {
+    const cap = capOf(name), who = `agent:${agent.id}`;
+    if (name === "list_apps") return text(JSON.stringify(okApps().flatMap((a) => { const acts = deps.actions(a.id).filter((x) => grantAllows(agent.grants, `${a.id}.${x.action}`)); return acts.length || grantAllows(agent.grants, "data.read") ? [{ ...a, actions: acts.map((x) => ({ action: x.action, name: x.name, args: x.args })) }] : []; }), null, 2));
+    if (!grantAllows(agent.grants, cap)) { audit({ who, cap, ok: false, why: "not granted" }); return toolError(`${cap} isn't in this agent's grants.`); }
+    if (tapped(cap)) { const h = inbox.hold(who, name, args); return toolError(`${cap} needs the owner's tap first. It is waiting in the inbox (${h.id}); it has not run.`); }
+    const no = agentGate(cap, who, false, Date.now(), { callsPerDay: agent.callsPerDay });
+    if (no) return toolError(no);
+    const app = name.includes(".") ? name.slice(0, name.indexOf(".")) : "", undo = app ? deps.keep?.(app) : undefined, r = await call(name, args);
+    if (undo && !r.isError) audit({ who, cap, ok: true, undo });
+    return name === "read_app" && !r.isError ? text(asData(r.content.map((c) => c.text).join(""), `app ${String(args.app)}`)) : r;
+  };
+  /** The owner said yes to a held step: run it as that agent (a version kept first). */
+  const approve = (id: string) => inbox.approve(id, async (h: Held) => {
+    const app = h.cap.slice(0, h.cap.indexOf(".")), undo = deps.keep?.(app), r = await call(h.cap, (h.args ?? {}) as Record<string, unknown>);
+    return { ok: !r.isError, text: r.content.map((c) => c.text).join(""), undo };
+  });
 
   const call = async (name: string, args: Record<string, unknown>): Promise<McpContent> => {
     if (name === "list_apps") return text(JSON.stringify(okApps().map((a) => ({ ...a, actions: deps.actions(a.id).map((x) => ({ action: x.action, name: x.name, args: x.args })) })), null, 2));
@@ -79,5 +110,5 @@ export function makeMcpServer(deps: McpDeps) {
     return ran.ok ? text(ran.text || "Done.") : toolError(ran.text || "That action failed.");
   };
 
-  return { tools, call, info };
+  return { tools, call, callAs, approve, info };
 }

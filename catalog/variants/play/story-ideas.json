@@ -1,0 +1,80 @@
+{
+ "family": "play",
+ "id": "story-ideas",
+ "name": "Story Ideas",
+ "icon": "lightbulb-outline",
+ "color": "#ffb703",
+ "category": "Hobbies",
+ "desc": "Capture story premises before they vanish.",
+ "item": "idea",
+ "items": "ideas",
+ "tip": "One line is enough to start.",
+ "fields": [
+  {
+   "key": "premise",
+   "label": "Premise",
+   "type": "text"
+  },
+  {
+   "key": "genre",
+   "label": "Genre",
+   "type": "choice",
+   "options": [
+    "Fantasy",
+    "Mystery",
+    "Sci-fi",
+    "Romance",
+    "Horror"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  },
+  {
+   "key": "started",
+   "label": "Started",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "premise": "A lighthouse that moves",
+   "genre": "Fantasy",
+   "notes": "Keeper discovers it drifts at night",
+   "started": false,
+   "date": "2026-12-15"
+  },
+  {
+   "premise": "Missing clockmaker",
+   "genre": "Mystery",
+   "notes": "Every clock stopped at 3:07",
+   "started": true,
+   "date": "2026-12-16"
+  },
+  {
+   "premise": "Moon colony strike",
+   "genre": "Sci-fi",
+   "notes": "Miners vs AI foreman",
+   "started": false,
+   "date": "2026-12-17"
+  }
+ ],
+ "with": [
+  "pick",
+  "carousel",
+  "voice",
+  "photo",
+  "place",
+  "awake"
+ ],
+ "replaces": [
+  "story-ideas"
+ ]
+}

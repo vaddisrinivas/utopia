@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Workspace Simple tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Workspace Simple: one screen of tasks."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Type a task and tap Add."
+  }
+ ]
+}

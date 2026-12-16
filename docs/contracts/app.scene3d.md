@@ -5,13 +5,13 @@
 | | |
 | --- | --- |
 | id | `app.scene3d` |
-| version | **1.1.0** |
+| version | **1.2.0** |
 | owner | `packages/blocks/scene3d.ts` |
 | carried by | the `Scene3D` component of an app file; lanes for AR, VR, games and 3D in other components build on it |
-| schema | [1.1.0](app.scene3d/1.1.0.schema.json) · [latest](app.scene3d/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.scene3d/1.1.0.schema.json` |
+| schema | [1.2.0](app.scene3d/1.2.0.schema.json) · [latest](app.scene3d/latest.schema.json) · `https://apps.thetechcruise.com/contracts/app.scene3d/1.2.0.schema.json` |
 | goldens | `contracts/goldens/app.scene3d/` |
 
-Nodes (box, sphere, plane, cylinder, text, extrude, model, group), a camera, lights, an environment and materials chosen from presets, all plain JSON and all bindable to the app's data. No shaders and no scripts; a model is glTF from the app or a declared host, 25 MB at most. 1.1.0 adds `vr` and `viewInRoom` on the scene and `usdz` on a model node (optional; an older Utopia ignores them). A newer Utopia may add a node kind, light kind or preset; an older one drops what it does not know.
+Nodes (box, sphere, plane, cylinder, text, extrude, model, group), a camera, lights, an environment and materials chosen from presets, all plain JSON and all bindable to the app's data. No shaders and no scripts; a model is glTF from the app or a declared host, 25 MB at most. 1.1.0 adds `vr` and `viewInRoom` on the scene and `usdz` on a model node (optional; an older Utopia ignores them). 1.2.0 adds `scene`, a whole scene in the one scene format (ADR 0072). A newer Utopia may add a node kind, light kind or preset; an older one drops what it does not know.
 
 ## Compatibility
 
@@ -35,8 +35,10 @@ Nodes (box, sphere, plane, cylinder, text, extrude, model, group), a camera, lig
 | `vr` | any |  | offer VR: Enter VR (WebXR, only where the browser has it) and a Cardboard split screen on phones |
 | `viewInRoom` | any |  | offer View in your room: the system AR viewer for the first model (iOS Quick Look needs its usdz, Android Scene Viewer its glb; both https on a declared host) |
 | `nodes` | any |  |  |
+| `scene` | object |  | a scene in the one scene format (ADR 0072, spec/v3/scene.schema.json): entities, anchors, assets, interactions; draws in place of `nodes` and opens in AR/VR |
 
 ## Published versions
 
+- [1.2.0](app.scene3d/1.2.0.schema.json)
 - [1.1.0](app.scene3d/1.1.0.schema.json)
 - [1.0.0](app.scene3d/1.0.0.schema.json)

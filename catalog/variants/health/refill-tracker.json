@@ -1,0 +1,77 @@
+{
+ "family": "health",
+ "id": "refill-tracker",
+ "name": "Refill Tracker",
+ "icon": "label",
+ "color": "#ad1457",
+ "category": "Health",
+ "desc": "Never run out of prescriptions.",
+ "item": "prescription",
+ "items": "prescriptions",
+ "tip": "Request refills a week early.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "med",
+   "label": "Medication",
+   "type": "text"
+  },
+  {
+   "key": "due",
+   "label": "Refill by",
+   "type": "date"
+  },
+  {
+   "key": "pharm",
+   "label": "Pharmacy",
+   "type": "choice",
+   "options": [
+    "CVS",
+    "Walgreens",
+    "Mail order",
+    "Local"
+   ]
+  },
+  {
+   "key": "ordered",
+   "label": "Ordered",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "med": "Levothyroxine",
+   "due": "2026-11-18",
+   "pharm": "CVS",
+   "ordered": true,
+   "notes": ""
+  },
+  {
+   "med": "Inhaler",
+   "due": "2026-12-02",
+   "pharm": "Walgreens",
+   "ordered": false,
+   "notes": ""
+  },
+  {
+   "med": "Sertraline",
+   "due": "2026-12-10",
+   "pharm": "Mail order",
+   "ordered": false,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "healthdata",
+  "voice",
+  "place"
+ ],
+ "replaces": [
+  "refill-tracker"
+ ]
+}

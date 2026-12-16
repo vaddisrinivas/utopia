@@ -32,13 +32,13 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s1","v":false}
+          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s1","v":false}
             Text#r_check_t text="  "
           Column#r_info weight=1
             Text#r_title text="**Body scan for sleep**"
             Text#r_meta text="20 min · Sleep" variant="caption"
           Badge#r_tag text="Sleep" tone="accent"
-        … 3 more rows #945d0ef0aa
+        … 3 more rows #c47fc0093d
       action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Length by Theme" data=[{"label":"Sleep","value":20},{"label":"Stress","value…#358e7a3ad8
@@ -93,7 +93,7 @@ toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /view/s/done = 3
   headless ok "Done" #67e19d7b69
 
-## expressions ×21
+## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["🎧 Gui…#531bb52ef4 → "🎧 Guided Session Playlist\n• Body scan for sl…#78a1b2a306
 {"@call":"count","args":{"list":{"@path":"…#622f7d7389 → 2
@@ -107,6 +107,7 @@ toggle button={"id":"s1","v":false} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
 {"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"if","args":{"condition":{"@path"…#16fe187ce5 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/sessions"}}} → 4

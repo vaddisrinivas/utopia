@@ -16,7 +16,7 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("../packages/device/device");
 const { linked, widget } = await import("../packages/device/home");
-const { getPack } = await import("../src/shell/sys/discover");
+const { getPack } = await import("../packages/blocks/discover");
 const { testFlow } = await import("../packages/runner/flows");
 
 type Row = Record<string, unknown>;
@@ -46,6 +46,7 @@ async function got(id: string) {
   expect(links.length, `${id}: at least two links inside the pack`).toBeGreaterThanOrEqual(2);
   for (const a of links.map((u) => k.apps.find((x) => (app(x).utopia.uses ?? []).includes(u))!)) expect(linked(app(a)), `${a} reads nothing before you allow it`).toEqual({});
   k.apps.forEach((a) => library.grant(a));
+  k.apps.forEach((a) => library.save(a, initialData(app(a)) as never)); // opened once: a fresh app starts empty (ADR 0077), these checks count its sample rows
   for (const a of k.apps) expect(widget(app(a))?.stats.length, `${a} has a home widget`).toBeGreaterThan(0);
   return k;
 }
@@ -59,7 +60,7 @@ const rule = (k: Pack, said: string) => {
 beforeEach(() => store.clear());
 
 describe("the six packs", () => {
-  it("Home: Food and Healthy Recipes see what's still to get on Grocery Run, recipes see the pantry, Plant Care copies Plant Watering", async () => {
+  it("Home: Food and Healthy Recipes see what's still to get on Grocery Run, recipes see the pantry", async () => {
     const k = await got("home");
     put("grocery-run", "items", [row("grocery-run", "items", { id: "g1", name: "Saffron", got: false, at: "9999" }), row("grocery-run", "items", { id: "g2", name: "Milk", got: true })]);
     expect(view("food").grNames).toEqual(["Saffron"]);
@@ -68,8 +69,6 @@ describe("the six packs", () => {
     expect(tile("healthy-recipes", "To buy")).toBe(String(own("healthy-recipes", "shopping", { done: false }) + 1));
     put("food", "pantry", [row("food", "pantry", { id: "p1", name: "Quinoa" })]);
     expect(view("healthy-recipes").pantry).toEqual(["Quinoa"]);
-    put("plant-watering", "plants", [row("plant-watering", "plants", { id: "w1", name: "Maidenhair fern" })]);
-    expect(names((await press("plant-care", "import")).plants)).toContain("Maidenhair fern");
     rule(k, "Added to the grocery list: Saffron");
   });
 

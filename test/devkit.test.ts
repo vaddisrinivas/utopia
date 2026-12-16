@@ -1,104 +1,49 @@
+// Devkit acceptance (ADR 0067, RELEASE-2.7 "Developer tools"): what a developer can do.
 import { describe, expect, it } from "vitest";
-// @ts-expect-error tsx-only script path
-import { formatVersion, runCases, validate as validateFile, type WithCases } from "../scripts/devkit.mts";
-import { v1to2 } from "../packages/spec/src/v1to2";
-const validate = (v1: Record<string, unknown>) => validateFile(v1to2(v1)); // the dev kit checks files (spec 2); this test builds the runtime shape
-import { LEVEL, type UtopiaPackage } from "../packages/runtime/package";
+import { app, call, event, path, screen, ui } from "../packages/sdk/src/index";
+import { editorSchemas, hotReload, inspect, timeline } from "../packages/forge/devkit";
 
-// A tiny but valid app: a counter with one button, used to drive the runner.
-const app = (cases: WithCases = {}): UtopiaPackage & WithCases => ({
-  name: "Counter",
-  description: "test fixture",
-  utopia: {
-    v: 1,
-    id: "counter",
-    actions: { bump: [{ inc: "/count" }], setTo: [{ set: "/count", to: { "@path": "/$event/n" } }] },
-  },
-  messages: [
-    {
-      version: "1.0",
-      createSurface: {
-        surfaceId: "home",
-        catalogId: "https://utopia.dev/catalog/v1",
-        dataModel: { count: 0 },
-        components: [
-          { id: "root", component: "Column", children: ["b", "s"] },
-          { id: "b", component: "Button", child: "bt", action: { event: { name: "bump", context: {} } } },
-          { id: "bt", component: "Text", text: "+1" },
-          { id: "s", component: "Button", child: "st", action: { event: { name: "setTo", context: { n: 5 } } } },
-          { id: "st", component: "Text", text: "set 5" },
-        ],
-      },
-    },
-  ],
-  ...cases,
-}) as unknown as UtopiaPackage & WithCases;
+const def = (label = "n") => app({ name: "Tiny", description: "d", screens: [screen("home", [ui.Text("t", { text: path("/n") }), ui.Button("b", { child: "t", action: event("bump") }), ui.Column("root", { children: ["b"] })], { dataModel: { n: 1, items: [] } })], utopia: { v: 1, id: "tiny", lists: { items: {} }, computed: { "/total": { "@call": "sum", args: { list: { "@path": "/items" }, field: "n" } } }, actions: { bump: [{ set: "/n", to: call("add", { a: path("/n"), b: 1 }) }] } } as never });
 
-describe("validate", () => {
-  it("reports no errors for a good app", () => {
-    expect(validate(app()).errors).toEqual([]);
+describe("devkit", () => {
+  it("state inspector: step back and forward through states, see what changed between them", () => {
+    const t = timeline({ n: 1 });
+    t.record("bump", { n: 2 });
+    t.record("bump", { n: 3, seen: true });
+    expect(t.back().data).toEqual({ n: 2 });
+    expect(t.jump(0).data).toEqual({ n: 1 });
+    expect(t.forward().data).toEqual({ n: 2 });
+    expect(t.diff(0, 2)).toEqual([{ path: "/n", before: 1, after: 3 }, { path: "/seen", before: undefined, after: true }]);
   });
-  it("reports errors and skips lint when check fails", () => {
-    const r = validate({ name: "x", description: "y", messages: [{ version: "1.0" }], utopia: { v: 1 } });
-    expect(r.errors.length).toBeGreaterThan(0);
-    expect(r.warnings).toEqual([]);
+  it("time travel then record drops the abandoned future", () => {
+    const t = timeline({ n: 1 });
+    t.record("a", { n: 2 });
+    t.back();
+    t.record("b", { n: 9 });
+    expect(t.entries.map((e) => e.label)).toEqual(["start", "b"]);
   });
-  it("does not warn about the top-level examples/tests keys", () => {
-    const r = validate(app({ examples: [{ name: "e", data: {} }], tests: [] }));
-    expect(r.warnings.filter((w) => /examples|tests/.test(w))).toEqual([]);
+  it("hot reload: a valid edit swaps the app and keeps the running data; a broken one keeps the old app", () => {
+    const first = hotReload(undefined, def(), { n: 5 });
+    expect(first.errors).toEqual([]);
+    const edited = def();
+    edited.name = "Tiny 2";
+    const next = hotReload(first.file, edited, { n: 5 });
+    expect(next).toMatchObject({ ok: true, data: { n: 5 }, changed: ["name"] });
+    const broken = def();
+    broken.screens = [...broken.screens, ...broken.screens];
+    const bad = hotReload(next.file, broken, { n: 5 });
+    expect(bad.ok).toBe(false);
+    expect(bad.errors.length).toBeGreaterThan(0);
+    expect(bad.file).toBe(next.file);
   });
-});
-
-describe("runCases", () => {
-  it("passes an example that opens cleanly", async () => {
-    const { results, failed } = await runCases(app({ examples: [{ name: "fresh" }, { name: "saved", data: { count: 7 } }] }));
-    expect(failed).toBe(false);
-    expect(results.map((r) => r.kind)).toEqual(["example", "example"]);
+  it("debugger: why a value is what it is, and what writes it", () => {
+    const file = JSON.parse(JSON.stringify(def()));
+    const r = inspect(file, { total: 5, items: [{ id: "a", n: 2 }, { id: "b", n: 3 }] }, "/total");
+    expect(r.sources.path).toBe("/total");
+    expect(r.explained?.total).toBe(5);
   });
-
-  it("runs actions and checks expectations", async () => {
-    const { results, failed } = await runCases(
-      app({ tests: [{ name: "bump twice", run: ["bump", "bump"], expect: { "/count": 2 } }] }),
-    );
-    expect(failed).toBe(false);
-    expect(results[0].ok).toBe(true);
-  });
-
-  it("reads the step event", async () => {
-    const { failed } = await runCases(app({ tests: [{ name: "set", run: [{ action: "setTo", event: { n: 9 } }], expect: { "/count": 9 } }] }));
-    expect(failed).toBe(false);
-  });
-
-  it("fails a test whose expectation is wrong and says what it got", async () => {
-    const { results, failed } = await runCases(app({ tests: [{ name: "bad", run: ["bump"], expect: { "/count": 99 } }] }));
-    expect(failed).toBe(true);
-    expect(results[0].problems.join("\n")).toMatch(/expect \/count: got 1, want 99/);
-  });
-
-  it("starts a test from supplied saved data", async () => {
-    const { failed } = await runCases(app({ tests: [{ name: "from10", data: { count: 10 }, run: ["bump"], expect: { "/count": 11 } }] }));
-    expect(failed).toBe(false);
-  });
-
-  it("records a runtime failure (an action with no handler toasts, not throws; a bad op fails)", async () => {
-    const { results } = await runCases(app({ tests: [{ name: "bad pointer", expect: { "bad pointer": 1 } }] }));
-    expect(results[0].ok).toBe(false);
-    expect(results[0].problems.join()).toMatch(/bad pointer/);
-  });
-});
-
-describe("formatVersion", () => {
-  it("surfaces the level and the file's needs/dataVersion", () => {
-    const v = formatVersion(app());
-    expect(v).toMatchObject({ format: "utopia-v1", level: LEVEL, needs: 0, dataVersion: 0 });
-  });
-  it("reads needs and dataVersion off the file", () => {
-    const p = app();
-    p.utopia.needs = 1;
-    p.utopia.dataVersion = 3;
-    expect(formatVersion(p)).toMatchObject({ needs: 1, dataVersion: 3 });
-  });
-  it("gives the level with no file", () => {
-    expect(formatVersion(undefined)).toMatchObject({ level: LEVEL, needs: undefined });
+  it("editor support: schema map points *.utopia.json at the contracts", () => {
+    const s = editorSchemas();
+    expect(s.find((x) => x.fileMatch.includes("*.utopia.json"))?.url).toMatch(/app\.schema\.json$/);
   });
 });

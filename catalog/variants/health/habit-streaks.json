@@ -1,0 +1,90 @@
+{
+ "family": "health",
+ "id": "habit-streaks",
+ "name": "Habit Streaks",
+ "icon": "fire",
+ "color": "#e4572e",
+ "category": "Health",
+ "desc": "Habits with a streak, a daily tick, reminders, a heatmap and your steps and sleep from Health.",
+ "item": "habit",
+ "items": "habits",
+ "tip": "Tick a habit when it is done; the streak and the heatmap follow.",
+ "fields": [
+  {
+   "key": "habit",
+   "label": "Habit",
+   "type": "text"
+  },
+  {
+   "key": "cadence",
+   "label": "Cadence",
+   "type": "choice",
+   "options": [
+    "Daily",
+    "Weekdays",
+    "Weekly"
+   ]
+  },
+  {
+   "key": "streak",
+   "label": "Streak",
+   "type": "number",
+   "unit": "days",
+   "min": 0
+  },
+  {
+   "key": "date",
+   "label": "Last done",
+   "type": "date"
+  },
+  {
+   "key": "done",
+   "label": "Done today",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "habit": "Walk 20 minutes",
+   "cadence": "Daily",
+   "streak": 6,
+   "date": "2026-12-14",
+   "done": true,
+   "notes": ""
+  },
+  {
+   "habit": "Read 10 pages",
+   "cadence": "Daily",
+   "streak": 3,
+   "date": "2026-12-13",
+   "done": false,
+   "notes": ""
+  },
+  {
+   "habit": "Stretch",
+   "cadence": "Weekdays",
+   "streak": 9,
+   "date": "2026-12-13",
+   "done": false,
+   "notes": ""
+  },
+  {
+   "habit": "Plan the week",
+   "cadence": "Weekly",
+   "streak": 4,
+   "date": "2026-12-10",
+   "done": false,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "healthdata",
+  "voice",
+  "place"
+ ]
+}

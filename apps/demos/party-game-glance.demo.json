@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Party Game Glance tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Party Game Glance: leader and round at a glance."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Reveal"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "One tap reveals."
+  }
+ ]
+}

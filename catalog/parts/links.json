@@ -1,0 +1,90 @@
+{
+ "id": "links",
+ "summary": "Links between notes in [[double brackets]], the notes that link here, and a word count.",
+ "needs": [
+  "notes"
+ ],
+ "provides": [
+  "function:linksTo",
+  "function:textLen"
+ ],
+ "computed": {
+  "/view/back": {
+   "@call": "linksTo",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "title": {
+     "@path": "/draft/{{title}}"
+    },
+    "field": "{{notes}}",
+    "except": {
+     "@path": "/ui/editing"
+    }
+   }
+  },
+  "/view/words": {
+   "@call": "textLen",
+   "args": {
+    "value": {
+     "@path": "/draft/{{notes}}"
+    }
+   }
+  }
+ },
+ "form": {
+  "edit": [
+   "f_words",
+   "f_back_h",
+   "f_back"
+  ],
+  "components": [
+   {
+    "id": "f_words",
+    "component": "Text",
+    "variant": "caption",
+    "text": {
+     "@call": "formatString",
+     "args": {
+      "value": "${/view/words} characters"
+     }
+    }
+   },
+   {
+    "id": "f_back_h",
+    "component": "Text",
+    "text": "### Linked from"
+   },
+   {
+    "id": "f_back",
+    "component": "List",
+    "children": {
+     "componentId": "back_row",
+     "path": "/view/back"
+    }
+   },
+   {
+    "id": "back_row",
+    "component": "Button",
+    "variant": "borderless",
+    "child": "back_t",
+    "action": {
+     "event": {
+      "name": "edit",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "back_t",
+    "component": "Text",
+    "text": "${{{title}}}"
+   }
+  ]
+ }
+}

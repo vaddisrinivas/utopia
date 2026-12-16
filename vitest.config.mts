@@ -1,4 +1,11 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
+
+// Test files that can share one module graph per worker (no per-file isolation: the setup file's words and every import load once, not once per file): plain Node files that
+// mock nothing, touch no global, env or module state, import dynamically nowhere and run no timer. Everything else (jsdom, mocks, globals) stays isolated.
+// Opt out with a `// @isolate` line. (ADR 0059, lane L04)
+const DIRTY = /@vitest-environment|@isolate|\bvi\.(mock|doMock|stubGlobal|stubEnv|resetModules|spyOn|useFakeTimers|unstubAll|importActual)|globalThis|localStorage|process\.(env|chdir|cwd)|\blibrary\.|setLanguage|import\(|\bnet\.|setTimeout|Date\.now|Math\.random|\.web\b/;
+const shared = readdirSync("test").filter((f) => f.endsWith(".test.ts") && !DIRTY.test(readFileSync(`test/${f}`, "utf8"))).map((f) => `test/${f}`);
 
 // Renderer tests run React Native components through react-native-web in jsdom.
 export default defineConfig({
@@ -15,8 +22,11 @@ export default defineConfig({
   define: { __DEV__: "true" },
   test: {
     globals: true,
-    include: ["test/**/*.test.{ts,tsx}", "games/*/test/**/*.test.js"], // games/<id>/ rules engines (pure JS, sealed bundles)
     environment: "node",
+    projects: [
+      { extends: true, test: { name: "shared", include: [...shared, "games/*/test/**/*.test.js"], isolate: false } }, // games/<id>/ rules engines: pure JS, sealed bundles
+      { extends: true, test: { name: "isolated", include: ["test/**/*.test.{ts,tsx}"], exclude: [...shared, "**/node_modules/**"] } },
+    ],
     setupFiles: ["test/setup/quarantine.ts", "test/setup/app.ts"], // a flaky file listed in test/quarantine.json is retried
     env: { UTOPIA_COVERAGE: process.argv.includes("--coverage") ? "1" : "" }, // timing tests mean little under instrumentation (the shards run them plain)
     testTimeout: 20000, // the tools' JS sandbox (quickjs) starts slower on CI runners than 5 s

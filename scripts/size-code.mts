@@ -8,12 +8,18 @@ import { readFileSync } from "node:fs";
 export const area = (f: string): string => {
   const top = f.split("/")[0];
   if (/\.test\.|^test\/(golden|corpus|fixtures|baselines|parity|__snapshots__)\/|__snapshots__/.test(f) || top === "test") return "tests";
-  if (/\.gen\.|\.schema\.json$|^package-lock\.json$|^docs\/|^public\/|\.lock$|\.(png|jpe?g|ttf|otf|webp|mp3|wav|riv|json5?)$/.test(f) && !f.startsWith("apps/")) return "skip";
+  if (/\/vendor\/|\.icns$|\.gen\.|\.schema\.json$|^package-lock\.json$|^docs\/|^public\/|\.lock$|\.(png|jpe?g|ttf|otf|webp|mp3|wav|riv|json5?)$/.test(f) && !f.startsWith("apps/")) return "skip";
   if (["src", "packages", "scripts", "apps", "games", "eval"].includes(top)) return top;
   if (top === "targets") return "native shells";
   if (["desktop", "modules", "plugins"].includes(top)) return "native shells";
   return f.includes("/") && top !== ".github" ? "skip" : "config"; // root files and .github
 };
+/** A raised baseline or budget needs a new "why" in the same file: returns the complaint, or undefined. `before` is the file as it was on master. */
+export function reasonMissing(before: Record<string, unknown> | undefined, now: Record<string, unknown>): string | undefined {
+  if (!before) return undefined;
+  const up = ["baseline", "src", "packages", "maxJump"].filter((k) => Number(now[k] ?? 0) > Number(before[k] ?? 0));
+  return up.length && (!now.why || now.why === before.why) ? `scripts/size-budget.json raises ${up.join(", ")} without a new "why": say what the lines are for` : undefined;
+}
 export const lines = (text: string) => text.split("\n").filter((l) => l.trim()).length;
 
 export function measure(files: string[], read: (f: string) => string) {
@@ -25,7 +31,11 @@ export function measure(files: string[], read: (f: string) => string) {
 
 if (process.argv[1]?.endsWith("size-code.mts")) {
   const files = execFileSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean);
-  const m = measure(files, (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } }), budget = JSON.parse(readFileSync("scripts/size-budget.json", "utf8")) as { baseline: number; src?: number; packages?: number; maxJump: number };
+  const m = measure(files, (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } }), budget = JSON.parse(readFileSync("scripts/size-budget.json", "utf8")) as { baseline: number; src?: number; packages?: number; maxJump: number; why?: string };
+  let before: Record<string, unknown> | undefined;
+  try { before = JSON.parse(execFileSync("git", ["show", "master:scripts/size-budget.json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })); } catch { /* no master here (a clean clone): nothing to compare */ }
+  const noWhy = reasonMissing(before, budget);
+  if (noWhy) { console.error(`::error::${noWhy}`); process.exitCode = 1; }
   for (const [a, n] of Object.entries(m.code).sort(([, x], [, y]) => y - x)) console.log(`${a.padEnd(14)} ${String(n).padStart(8)}`);
   console.log(`${"total".padEnd(14)} ${String(m.total).padStart(8)}  (baseline ${budget.baseline}, may grow ${budget.maxJump} before this fails)\n${"apps (data)".padEnd(14)} ${String(m.apps).padStart(8)}  (counted apart)\n${"tests".padEnd(14)} ${String(m.tests).padStart(8)}  (counted apart)`);
   // src/ is the core (ADR 0059: the renderer, A2UI, the routes, boot) and the shell around it (ADR 0036); packages/ is everything else that is code. Each has its own budget, about 3% over what it is:

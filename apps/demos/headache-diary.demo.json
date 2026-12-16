@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Headache Diary tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Headache Diary: Spot patterns in headaches and triggers."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a headache: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/headaches",
+   "value": [
+    {
+     "id": "s1",
+     "trigger": "Skipped lunch",
+     "date": "2026-11-04",
+     "pain": 6,
+     "type": "Tension"
+    },
+    {
+     "id": "s2",
+     "trigger": "Bright screens",
+     "date": "2026-11-08",
+     "pain": 7,
+     "type": "Migraine"
+    },
+    {
+     "id": "s3",
+     "trigger": "Poor sleep",
+     "date": "2026-11-12",
+     "pain": 4,
+     "type": "Tension"
+    },
+    {
+     "id": "demo-new",
+     "trigger": "Skipped lunch",
+     "date": "2026-11-04",
+     "pain": 6,
+     "type": "Tension"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Headache"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Note sleep and food the day before."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

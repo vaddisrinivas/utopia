@@ -1,0 +1,91 @@
+{
+ "family": "learning",
+ "id": "math-problems",
+ "name": "Problem Set",
+ "icon": "division",
+ "color": "#5390d9",
+ "category": "Study",
+ "desc": "Math problems tackled and difficulty.",
+ "item": "problem",
+ "items": "problems",
+ "tip": "Retry the ones you skipped.",
+ "fields": [
+  {
+   "key": "problem",
+   "label": "Problem",
+   "type": "text"
+  },
+  {
+   "key": "topic",
+   "label": "Topic",
+   "type": "choice",
+   "options": [
+    "Algebra",
+    "Calculus",
+    "Probability",
+    "Geometry",
+    "Number theory"
+   ]
+  },
+  {
+   "key": "difficulty",
+   "label": "Difficulty",
+   "type": "number",
+   "min": 1,
+   "max": 10
+  },
+  {
+   "key": "solved",
+   "label": "Solved",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "problem": "Basel problem",
+   "topic": "Calculus",
+   "difficulty": 7,
+   "solved": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "problem": "Birthday paradox",
+   "topic": "Probability",
+   "difficulty": 4,
+   "solved": true,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "problem": "Fermat little theorem",
+   "topic": "Number theory",
+   "difficulty": 6,
+   "solved": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "voice",
+  "sketch",
+  "files",
+  "pick",
+  "attach",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "math-problems"
+ ]
+}

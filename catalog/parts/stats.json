@@ -1,0 +1,349 @@
+{
+ "id": "stats",
+ "summary": "Numbers at the top, and a Stats view with a ring, a trend, a split by choice and a heatmap by day.",
+ "provides": [
+  "component:Stat",
+  "component:Plot",
+  "component:Ring",
+  "component:Progress",
+  "component:Chart",
+  "component:Heatmap",
+  "component:Confetti",
+  "function:groupCount",
+  "function:groupSum",
+  "function:sum",
+  "function:avg",
+  "function:count",
+  "function:round",
+  "function:daysBetween",
+  "function:addDays",
+  "function:today",
+  "function:max",
+  "function:percent",
+  "function:weekday"
+ ],
+ "computed": {
+  "/view/s/done": {
+   "$if": "bool",
+   "then": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "where": {
+      "{{bool}}": true
+     }
+    }
+   }
+  },
+  "/view/s/total": {
+   "$if": "num",
+   "then": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "field": "{{num}}"
+      }
+     },
+     "digits": 2
+    }
+   }
+  },
+  "/view/s/avg": {
+   "$if": "num",
+   "then": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "avg",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "field": "{{num}}"
+      }
+     },
+     "digits": 1
+    }
+   }
+  },
+  "/view/trend": {
+   "$if": "back",
+   "then": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "date": "{{date}}",
+     "days": 14,
+     "field": "{{num}}"
+    }
+   }
+  },
+  "/view/s/week": {
+   "$if": "back",
+   "then": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "above": {
+      "{{date}}": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     }
+    }
+   }
+  },
+  "/view/s/soon": {
+   "$if": "future",
+   "then": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "above": {
+      "{{date}}": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "{{date}}": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 8
+       }
+      }
+     }
+    }
+   }
+  },
+  "/view/chart": {
+   "$if": "choice",
+   "then": {
+    "$if": "num",
+    "then": {
+     "@call": "groupSum",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "by": "{{choice}}",
+      "field": "{{num}}"
+     }
+    },
+    "else": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "field": "{{choice}}"
+     }
+    }
+   }
+  },
+  "/view/s/pct": {
+   "$if": "bool",
+   "then": {
+    "@call": "percent",
+    "args": {
+     "value": {
+      "@path": "/view/s/done"
+     },
+     "total": {
+      "@path": "/view/s/count"
+     }
+    }
+   }
+  },
+  "/view/s/dow": {
+   "$if": "date",
+   "then": {
+    "@call": "weekday",
+    "args": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "stats",
+   "component": "Row",
+   "children": "{{statIds}}"
+  },
+  "{{*stats}}",
+  {
+   "id": "t_stats",
+   "component": "Column",
+   "children": [
+    {
+     "$if": "bool",
+     "then": "progress"
+    },
+    {
+     "$if": "back",
+     "then": "trend"
+    },
+    {
+     "$if": "choice",
+     "then": "chart"
+    },
+    {
+     "$if": "date",
+     "then": "heat"
+    },
+    "stats_note"
+   ]
+  },
+  {
+   "$if": "bool",
+   "then": [
+    {
+     "id": "progress",
+     "component": "Ring",
+     "value": {
+      "@path": "/view/s/done"
+     },
+     "max": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/view/s/count"
+       },
+       "then": {
+        "@path": "/view/s/count"
+       },
+       "else": 1
+      }
+     },
+     "size": 92,
+     "label": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/s/done} of ${/view/s/count} {{boolLabel}}"
+      }
+     }
+    },
+    {
+     "id": "yay",
+     "component": "Confetti",
+     "when": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@path": "/view/s/count"
+        },
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/view/s/done"
+          },
+          "b": {
+           "@path": "/view/s/count"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "$if": "back",
+   "then": {
+    "id": "trend",
+    "component": "Plot",
+    "variant": "columns",
+    "title": "Last 2 weeks",
+    "data": {
+     "@path": "/view/trend"
+    }
+   }
+  },
+  {
+   "$if": "choice",
+   "then": {
+    "id": "chart",
+    "component": "Plot",
+    "variant": "donut",
+    "title": "By {{choiceLabel}}",
+    "data": {
+     "@path": "/view/chart"
+    }
+   }
+  },
+  {
+   "$if": "date",
+   "then": {
+    "id": "heat",
+    "component": "Heatmap",
+    "title": "{{Items}} by day",
+    "data": {
+     "@path": "/{{items}}"
+    },
+    "dateKey": "{{date}}",
+    "weeks": 12
+   }
+  },
+  {
+   "id": "stats_note",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/view/s/count} {{items}}{{statsTail}}"
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "stats",
+   "order": 20
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Stats",
+   "child": "t_stats",
+   "order": 90
+  }
+ ],
+ "widget": "{{widgetStats}}"
+}

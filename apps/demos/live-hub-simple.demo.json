@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "title": "Live Hub Simple tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Live Hub Simple: One chat, one big Send button."
+  },
+  {
+   "do": "caption",
+   "text": "Everything here is the same chat data as Live Hub."
+  }
+ ]
+}

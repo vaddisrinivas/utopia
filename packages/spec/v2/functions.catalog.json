@@ -144,6 +144,12 @@
       },
       "returns": "number"
     },
+    "csv": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
+    },
     "daily": {
       "args": {
         "type": "object",
@@ -207,6 +213,119 @@
         }
       },
       "returns": "number"
+    },
+    "dbButtons": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "children": {}
+        }
+      },
+      "returns": "any"
+    },
+    "dbDaily": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "now": {},
+          "pages": {}
+        }
+      },
+      "returns": "any"
+    },
+    "dbDerive": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "any"
+    },
+    "dbFilter": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "any"
+    },
+    "dbLinked": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "pages": {},
+          "spec": {}
+        }
+      },
+      "returns": "any"
+    },
+    "dbPress": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "block": {},
+          "button": {},
+          "children": {},
+          "now": {}
+        }
+      },
+      "returns": "any"
+    },
+    "dbReminders": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "now": {},
+          "pages": {}
+        }
+      },
+      "returns": "any"
+    },
+    "dbSorts": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "any"
+    },
+    "dbStats": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "children": {},
+          "now": {}
+        }
+      },
+      "returns": "any"
+    },
+    "dbTable": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "any"
+    },
+    "dbTick": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "block": {},
+          "children": {},
+          "now": {},
+          "row": {}
+        }
+      },
+      "returns": "any"
+    },
+    "dbViews": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "any"
+    },
+    "dbWidget": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "now": {},
+          "pages": {}
+        }
+      },
+      "returns": "any"
     },
     "dedupe": {
       "args": {
@@ -859,6 +978,12 @@
       },
       "returns": "any"
     },
+    "notionDb": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "any"
+    },
     "now": {
       "args": {
         "type": "object"
@@ -1353,6 +1478,32 @@
       },
       "returns": "number"
     },
+    "syncMake": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "any"
+    },
+    "syncPaste": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "note": {},
+          "pages": {},
+          "source": {}
+        }
+      },
+      "returns": "any"
+    },
+    "syncSources": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "pages": {}
+        }
+      },
+      "returns": "any"
+    },
     "t": {
       "args": {
         "type": "object",
@@ -1439,6 +1590,12 @@
       },
       "returns": "any"
     },
+    "uid": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
+    },
     "unitConvert": {
       "args": {
         "type": "object",
@@ -1451,6 +1608,12 @@
       "returns": "number"
     },
     "unitFormat": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
+    },
+    "upiLink": {
       "args": {
         "type": "object"
       },
@@ -1478,6 +1641,12 @@
         "type": "object"
       },
       "returns": "any"
+    },
+    "waLink": {
+      "args": {
+        "type": "object"
+      },
+      "returns": "string"
     },
     "weekday": {
       "args": {

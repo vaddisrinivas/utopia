@@ -1,8 +1,7 @@
 // The Game component's screen half (loaded on first use with Skia and planck: game.tsx). The engine is packages/blocks/game.ts; this file only feeds it input, runs its fixed-step loop
 // while the screen shows, and draws each Frame with Skia. A 3D renderer plugs in the same way: read `Game.frame()` (utopia/gameDef.ts Frame) and draw it.
 import { Canvas, Fill, Group, ImageSVG, Skia } from "@shopify/react-native-skia";
-import { createAudioPlayer } from "expo-audio";
-import { Accelerometer } from "expo-sensors";
+import { device, type SoundPlayer } from "../../packages/native/registry";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
 import { cleanSvg } from "../../packages/blocks/draw";
@@ -45,22 +44,18 @@ export default function GameView({ game, w, label, still, hosts, level, autoplay
   const [frame, setFrame] = useState(() => g.frame()), [status, setStatus] = useState(g.status), [line, setLine] = useState(() => g.describe());
   const cb = useRef({ onScore, onLevel, onEnd, ok });
   useEffect(() => { cb.current = { onScore, onLevel, onEnd, ok }; });
-  const players = useRef(new Map<string, ReturnType<typeof createAudioPlayer>>());
+  const players = useRef(new Map<string, SoundPlayer>());
   const binds = (Array.isArray(game.input) ? game.input : []).map((b) => b.from);
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
 
   const sound = (name: string) => {
     const s = game.sounds?.[name] as { hz?: number; uri?: string } | undefined;
     try {
-      let p = players.current.get(name);
-      if (!p) {
-        const uri = s?.uri !== undefined ? (cb.current.ok(s.uri) ? s.uri : "") : s?.hz ? toneUri(s as never) : "";
-        if (!uri) return;
-        p = createAudioPlayer({ uri });
-        players.current.set(name, p);
-      }
-      void p.seekTo(0);
-      p.play();
+      const p = players.current.get(name);
+      if (p) { void p.seekTo(0); p.play(); return; }
+      const uri = s?.uri !== undefined ? (cb.current.ok(s.uri) ? s.uri : "") : s?.hz ? toneUri(s as never) : "";
+      if (!uri) return;
+      void device.player(uri).then((n) => { players.current.set(name, n); void n.seekTo(0); n.play(); }, () => undefined);
     } catch { /* a sound that can't play is just silent */ }
   };
   const flush = () => {
@@ -114,9 +109,9 @@ export default function GameView({ game, w, label, still, hosts, level, autoplay
         off.push(() => win.removeEventListener("devicemotion", m));
       }
     } else if (binds.some((b) => b.startsWith("tilt:"))) {
-      Accelerometer.setUpdateInterval(33);
-      const sub = Accelerometer.addListener(({ x, y }) => { g.feed("tilt:x", x); g.feed("tilt:y", y); });
-      off.push(() => sub.remove());
+      let stop: (() => void) | undefined, gone = false;
+      void device.accelerometer(33, ({ x, y }) => { g.feed("tilt:x", x); g.feed("tilt:y", y); }).then((s) => { if (gone) s(); else stop = s; }, () => undefined);
+      off.push(() => { gone = true; stop?.(); });
     }
     return () => off.forEach((f) => f());
   }, [playing, g]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -163,7 +158,8 @@ export default function GameView({ game, w, label, still, hosts, level, autoplay
       <View style={{ flexDirection: "row", gap: theme.space(2), alignItems: "center", paddingTop: theme.space(2) }}>
         <Btn label={word} onPress={toggle} strong />
         <Btn label="Restart" onPress={restart} />
-        <Text accessibilityLiveRegion="polite" style={{ color: c.muted, flex: 1 }}>{line}</Text>
+        <Text importantForAccessibility="no-hide-descendants" aria-hidden style={{ color: c.muted, flex: 1 }}>{g.brief()}</Text>
+        <Text accessibilityLiveRegion="polite" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0 }}>{line}</Text>
       </View>
     </View>
   );

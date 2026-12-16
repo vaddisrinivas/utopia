@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "podspecPath": "UtopiaSandbox.podspec", "modules": ["UtopiaSandboxModule"] },
+  "android": { "modules": ["expo.modules.utopiasandbox.UtopiaSandboxModule"] }
+}

@@ -52,7 +52,7 @@ self.addEventListener("fetch", (e) => {
   // (packages/device/device.ts). Served from there so it survives offline; releases leave this cache alone (it isn't "utopia-…").
   if (/\/app\/[^/]+\/manifest\.webmanifest$/.test(new URL(req.url).pathname))
     return e.respondWith(caches.open("utopia.child").then((c) => c.match(req)).then((hit) => hit ?? fetch(req).catch(() => caches.match(SHELL))));
-  if (req.mode === "navigate" && !/\/game-frame\.html$/.test(new URL(req.url).pathname)) { // (a sealed game's frame is a file, not a route)
+  if (req.mode === "navigate" && !/\/(game-frame|editor\/index)\.html$/.test(new URL(req.url).pathname)) { // (a sealed game's frame and the editor page are files, not routes)
     // every route is the same single page: the copy on the device first (Home draws without waiting for the network), a fresh one fetched behind it for the next visit
     e.respondWith(caches.match(SHELL).then((hit) => {
       const net = fetch(req).then((res) => (res.ok && keep(SHELL, res), res));

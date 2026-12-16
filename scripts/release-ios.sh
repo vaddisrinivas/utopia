@@ -6,10 +6,12 @@
 # Without a team: an unsigned archive and Utopia-unsigned.ipa, which SideStore, AltStore or Sideloadly install with a free Apple ID.
 # Bump ios.buildNumber in app.json before each upload: App Store Connect refuses a number it has seen.
 set -eu
+# CocoaPods and xcodebuild abort on "invalid byte sequence" / Unicode errors under a non-UTF-8 locale (cron, ssh, CI)
+export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 cd "$(dirname "$0")/.."
 OUT=dist-native/ios
 [ -d ios ] || npx expo prebuild -p ios --no-install
-[ -d ios/Pods ] || (cd ios && pod install)
+(cd ios && pod install)  # always: a new Swift file in a local module joins the Pods project only at install
 WS=$(ls -d ios/*.xcworkspace | head -1)
 SCHEME=${IOS_SCHEME:-$(basename "$WS" .xcworkspace)}
 rm -rf "$OUT" && mkdir -p "$OUT"

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Animated, Linking, ScrollView, View, type HostInstance, type ScrollViewProps } from "react-native";
 import { isWeb, pick } from "../../packages/device/platform";
-import type { UtopiaPackage } from "../../packages/runtime/package";
+import { CATALOG_IDS, type UtopiaPackage } from "../../packages/runtime/package";
 import { AppRuntime } from "../../packages/runtime/runtime";
 import { VirtualPage, type Page } from "./basicCatalog";
 import { A2uiSurface, type ComponentRenderer, type RendererCatalog } from "./Surface";
@@ -10,8 +10,8 @@ import { Explainable } from "./ExplainSheet";
 import { KitBridge, KitHosts } from "./kit";
 import { utopiaRendererCatalog } from "./utopiaCatalog";
 import { locale } from "../shell/strings";
-import { WidgetHost, widgetRenderer } from "./widget";
-import { blockPageRenderer } from "./blockpage";
+import { WidgetHost, embedRenderer } from "./embed";
+import { GridLayout } from "./gridlayout";
 import { nm } from "../shell/strings/localize";
 import { AppLookProvider } from "./look";
 import { useReduceMotion } from "./motion";
@@ -23,7 +23,8 @@ const AppPreview: ComponentRenderer = ({ def, node }) => {
   const rt = useMemo(() => (text ? new AppRuntime(JSON.parse(text) as UtopiaPackage, undefined, { save: () => undefined, toast: () => undefined }) : undefined), [text]);
   return rt ? <View style={[{ width: "100%", height: 520, borderWidth: 1, borderColor: theme.color.border, borderRadius: theme.round.lg, overflow: "hidden" }, node.style]} {...node.a11y}><AppView runtime={rt} /></View> : null;
 };
-const CATALOGS: RendererCatalog[] = [{ ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, AppPreview, Widget: widgetRenderer(() => CATALOGS), BlockPage: blockPageRenderer(() => CATALOGS) } }]; // here, not in utopiaCatalog: it draws AppView
+const OWN = { ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, AppPreview, GridLayout, Embed: embedRenderer(() => CATALOGS, utopiaRendererCatalog.components.Embed!) } };
+const CATALOGS: RendererCatalog[] = CATALOG_IDS.map((id) => ({ ...OWN, id })); // every catalog id an app may declare (ADR 0073) has every Utopia component
 const HOST = { openUrl: (url: string) => void Linking.openURL(url) };
 
 /** A screen arriving: it fades in and settles up a few points. Nothing moves with reduced motion. It fills its host's height (flexGrow, so a page that scrolls still takes its own height): a surface with a weighted root, such as the sidebar, can then pin its last row to the bottom (ADR 0063). */

@@ -1,0 +1,53 @@
+{
+ "id": "digest",
+ "summary": "A morning note of what is due this week, scheduled to run by itself.",
+ "needs": [
+  "future"
+ ],
+ "provides": [
+  "trigger:time",
+  "native:notify",
+  "doc:docs/guide/background-runs.md"
+ ],
+ "perms": [
+  "notify"
+ ],
+ "schedule": [
+  {
+   "run": "digest",
+   "every": "day",
+   "at": "08:00"
+  }
+ ],
+ "actions": {
+  "digest": [
+   {
+    "if": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/view/s/soon"
+      },
+      "b": 0
+     }
+    },
+    "then": [
+     {
+      "native": "notify",
+      "args": {
+       "id": "{{id}}-digest",
+       "title": "{{app}}",
+       "body": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/s/soon} {{items}} in the next 7 days"
+        }
+       },
+       "inSeconds": 1
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

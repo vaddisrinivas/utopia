@@ -1,0 +1,88 @@
+{
+ "family": "inventory",
+ "id": "vinyl-collection",
+ "name": "Vinyl Crate",
+ "icon": "disc",
+ "color": "#212529",
+ "category": "Hobbies",
+ "desc": "Your vinyl records with condition.",
+ "item": "record",
+ "items": "records",
+ "tip": "Grade the sleeve honestly.",
+ "fields": [
+  {
+   "key": "album",
+   "label": "Album",
+   "type": "text"
+  },
+  {
+   "key": "artist",
+   "label": "Artist",
+   "type": "text"
+  },
+  {
+   "key": "condition",
+   "label": "Condition",
+   "type": "choice",
+   "options": [
+    "Mint",
+    "VG+",
+    "VG",
+    "Good"
+   ]
+  },
+  {
+   "key": "playedLately",
+   "label": "Spun lately",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "album": "Kind of Blue",
+   "artist": "Miles Davis",
+   "condition": "VG+",
+   "playedLately": true,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "album": "Rumours",
+   "artist": "Fleetwood Mac",
+   "condition": "VG",
+   "playedLately": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "album": "Blue Train",
+   "artist": "John Coltrane",
+   "condition": "Mint",
+   "playedLately": false,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "scan",
+  "photo",
+  "nfc",
+  "place",
+  "attach",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "vinyl-collection"
+ ]
+}

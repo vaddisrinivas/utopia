@@ -1,0 +1,42 @@
+{
+ "id": "awake",
+ "summary": "Keep the screen on and read aloud while hands are busy.",
+ "needs": [],
+ "provides": [
+  "native:awake",
+  "native:speak"
+ ],
+ "components": [
+  {
+   "id": "aw_on",
+   "component": "Button",
+   "child": "aw_on_t",
+   "action": {
+    "event": {
+     "name": "awake_on"
+    }
+   }
+  },
+  {
+   "id": "aw_on_t",
+   "component": "Text",
+   "text": "Keep screen on"
+  }
+ ],
+ "top": [
+  {
+   "id": "aw_on",
+   "order": 78
+  }
+ ],
+ "actions": {
+  "awake_on": [
+   {
+    "native": "awake"
+   },
+   {
+    "toast": "The screen stays on"
+   }
+  ]
+ }
+}

@@ -153,11 +153,11 @@ export function due(now = Date.now()): Reminder[] {
   return hit;
 }
 
-/** Web: through the service worker (Android Chrome refuses `new Notification`); with notifications off or missing (a Safari tab, an older Mac app) an alert, as before. */
+/** Web: through the service worker (Android Chrome refuses `new Notification`); with notifications off or missing (a Safari tab, an older Mac app) the inbox only: a blocking browser alert stopped the page (owner, 2026-12-15). */
 async function show(r: Reminder) {
   const N = globalThis.Notification, base = process.env.EXPO_BASE_URL ?? "";
   const opts = { body: r.body, tag: `${r.app}/${r.id}`, icon: `${base}/icon-192.png`, data: { url: `${base}/inbox` } };
-  if (N?.permission !== "granted") return void globalThis.alert?.(`${r.title}\n${r.body}`);
+  if (N?.permission !== "granted") return; // it is already in the inbox (the bell shows a count)
   const reg = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
   if (reg) return reg.showNotification(r.title, opts);
   new N(r.title, opts); // no service worker (a dev server)

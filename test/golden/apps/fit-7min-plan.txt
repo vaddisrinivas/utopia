@@ -32,13 +32,13 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×5
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s4","v":false}
+          Button#r_check @accessibility={"label":"Not done"} action=toggle{"id":"s4","v":false}
             Text#r_check_t text="  "
           Column#r_info weight=1
             Text#r_title text="**Crunches**"
             Text#r_meta text="30 s · Core" variant="caption"
           Badge#r_tag text="Core" tone="accent"
-        … 4 more rows #c1fad1b6bf
+        … 4 more rows #cabb302c9d
       action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Plot#chart variant="donut" title="Seconds by Area" data=[{"label":"Full body","value":30},{"label":"Legs","val…#53d36ab366
@@ -93,7 +93,7 @@ toggle button={"id":"s4","v":false} native=[["haptic",null]]
   /view/s/done = 3
   headless ok "Done" #67e19d7b69
 
-## expressions ×21
+## expressions ×22
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["⏱️ Se…#67392fbe00 → "⏱️ Seven Minute Plan\n• Crunches\n• Jumping j…#7a389eea58
 {"@call":"count","args":{"list":{"@path":"…#6fadaa7097 → 2
@@ -107,6 +107,7 @@ toggle button={"id":"s4","v":false} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#cf6fe3391c → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 5
 {"@call":"if","args":{"condition":{"@path"…#e58a746487 → "  "
+{"@call":"if","args":{"condition":{"@path"…#16fe187ce5 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/moves"}}} → 5

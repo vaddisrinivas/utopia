@@ -1,0 +1,37 @@
+// N2 (ADR 0073 §8): a Notion export lands as pages inside Notes and goes back out as Notion pages and databases.
+import { describe, expect, it } from "vitest";
+import { make } from "../packages/blocks/editor";
+import { notesToNotion, notionToNotes } from "../packages/blocks/noteNotion";
+import type { NotionExport } from "../packages/blocks/convert";
+import type { Database, Page } from "../packages/blocks/notion";
+
+const rt = (s: string) => [{ type: "text", text: { content: s, link: null }, plain_text: s, href: null }] as never;
+const page: Page = { object: "page", id: "pg1", icon: { type: "emoji", emoji: "📘" }, properties: { Name: { id: "title", type: "title", title: rt("Reading list") } }, children: [make("heading_1", "Books"), make("to_do", "Dune")] };
+const database: Database = { object: "database", id: "db1", title: rt("Tasks"), properties: { Name: { id: "title", name: "Name", type: "title", title: {} }, Status: { id: "s", name: "Status", type: "select", select: { options: [{ name: "Todo" }, { name: "Done" }] } } } };
+const row: Page = { object: "page", id: "r1", properties: { Name: { id: "title", type: "title", title: rt("Pay rent") }, Status: { id: "s", type: "select", select: { name: "Todo" } } } };
+const x: NotionExport = { pages: [page], databases: [{ database, rows: [row], views: [{ name: "Table", type: "TableView" }, { name: "Board", type: "BoardView", props: { groupBy: "Status" } }] }] };
+
+describe("Notion in Notes", () => {
+  it("a page becomes a note with its blocks, a database a note holding a database block", () => {
+    const notes = notionToNotes(x);
+    expect(notes.map((n) => [n.title, n.icon])).toEqual([["Reading list", "📘"], ["Tasks", "🗄️"]]);
+    expect(notes[0].children).toEqual(page.children);
+    expect(notes[0].body).toBe("# Books\n- [ ] Dune");
+    const b = notes[1].children![0] as unknown as { type: string; child_database: { views: { type: string; groupBy?: string }[]; database: { rows: unknown[] } } };
+    expect(b.type).toBe("child_database");
+    expect(b.child_database.views.map((v) => v.type)).toEqual(["table", "board"]);
+    expect(b.child_database.views[1].groupBy).toBe("Status");
+    expect(b.child_database.database.rows).toHaveLength(1);
+  });
+  it("what lands in Notes goes back out as the same pages and databases", () => {
+    const back = notesToNotion(notionToNotes(x));
+    expect(back.pages.map((p) => [p.id, p.children])).toEqual([["pg1", page.children], ["db1", []]]);
+    expect(back.databases).toHaveLength(1);
+    expect(back.databases[0].rows).toEqual([row]);
+    expect(back.databases[0].views!.map((v) => v.type)).toEqual(["TableView", "BoardView"]);
+  });
+  it("an id Notes already has is not reused, and the Trash stays out of an export", () => {
+    expect(notionToNotes(x, new Set(["pg1"]))[0].id).not.toBe("pg1");
+    expect(notesToNotion([{ ...notionToNotes(x)[0], trashed: true }]).pages).toEqual([]);
+  });
+});

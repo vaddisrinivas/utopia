@@ -1,0 +1,61 @@
+{
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+ "spec": "2",
+ "name": "Workspace Together",
+ "description": "A shared task board for a team: invite them, everyone sees the same cards.",
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {"id":"root","component":"Column","children":["h","b","i"]},
+     {"id":"h","component":"Text","text":"# Team board"},
+     {"id":"b","component":"Board","data":{"@path":"/tasks"},"columns":{"@path":"/columns"},"field":"stage","titleKey":"title","assignee":"owner"},
+     {"id":"i_t","component":"Text","text":"Invite the team"},
+     {"id":"i","component":"Button","child":"i_t","action":{"event":{"name":"invite"}},"variant":"primary"}
+    ],
+    "dataModel": {
+     "tasks": [
+      {"id":"k1","title":"Plan the launch","stage":"Doing","owner":"Ana","due":"2026-12-18","priority":"High","points":3},
+      {"id":"k2","title":"Write the release notes","stage":"Todo","owner":"Raj","due":"2026-12-20","priority":"Medium","points":2},
+      {"id":"k3","title":"Book the venue","stage":"Done","owner":"Mei","due":"2026-12-10","priority":"Low","points":1},
+      {"id":"k4","title":"Send invites","stage":"Todo","owner":"Ana","due":"2026-12-19","priority":"High","points":1}
+     ],
+     "columns": [{"name":"Todo","label":"Todo","value":"Todo"},{"name":"Doing","label":"Doing","value":"Doing"},{"name":"Done","label":"Done","value":"Done"}]
+    }
+   }
+  }
+ ],
+ "utopia": {
+  "id": "workspace-shared",
+  "icon": "account-group-outline",
+  "color": "#6d5bd0",
+  "category": "Tools",
+  "permissions": {"grants":[]},
+  "data": {
+   "shares": ["tasks"],
+   "schema": {
+    "type": "object",
+    "properties": {
+     "tasks": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {"type":"string"},
+        "stage": {"type":"string","x-utopia-choice":true},
+        "owner": {"type":"string","x-utopia-multiline":true},
+        "due": {"type":"string","format":"date"},
+        "priority": {"type":"string","x-utopia-choice":true},
+        "points": {"type":"number"}
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {"invite":[{"op":"native","name":"invite"}]}
+ }
+}

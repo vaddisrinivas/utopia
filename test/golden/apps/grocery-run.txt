@@ -246,14 +246,14 @@ staple_del button={"id":"k14","name":"Bagels"} toast=["Removed Bagels from stapl
 staple_save button={} toast=["Name the staple first"]
   headless ok "Name the staple first" #67e19d7b69
 stock button={"aisle":"Bakery","name":"Bagels"} toast=["Added Bagels"] native=[["haptic",null]]
-  /items = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#028c3795c0
+  /items = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#949c8e2b7d
   /view/byaisle/0/label = "Bakery"
   /view/byaisle/1/label = "Produce"
   /view/byaisle/1/value = 2
   /view/s/count = 11
   /view/s/left = 8
-  /view/todo = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#4d020234ba
-  headless ok "Added Sample" #962948b98d
+  /view/todo = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#bec1b8c3cc
+  headless ok "Added Sample" #ce6a58fae1
 toggle button={"id":"i3","v":false} native=[["haptic",null]]
   /items/2/got = true
   /view/byaisle = [{"label":"Produce","value":2},{"label":"Dairy","value…#881a1404a0

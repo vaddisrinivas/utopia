@@ -1,0 +1,78 @@
+{
+ "family": "work",
+ "id": "timetrack-weekly-hours",
+ "name": "Weekly Hours",
+ "icon": "clock-time-three-outline",
+ "color": "#22c55e",
+ "category": "Work",
+ "desc": "Track hours worked per day against a target.",
+ "item": "day",
+ "items": "days",
+ "tip": "Aim for target.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "note",
+   "label": "Note",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "hours",
+   "label": "Hours",
+   "type": "number",
+   "min": 0,
+   "max": 16,
+   "unit": "h"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "note": "Deep work",
+   "date": "2026-12-01",
+   "hours": 7,
+   "until": "2026-12-03",
+   "notes": ""
+  },
+  {
+   "note": "Meetings",
+   "date": "2026-12-02",
+   "hours": 6,
+   "until": "2026-12-05",
+   "notes": ""
+  },
+  {
+   "note": "Light day",
+   "date": "2026-12-03",
+   "hours": 4,
+   "until": "2026-12-07",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "person",
+  "files",
+  "ics",
+  "place",
+  "attach",
+  "timer",
+  "money"
+ ],
+ "replaces": [
+  "timetrack-weekly-hours"
+ ]
+}

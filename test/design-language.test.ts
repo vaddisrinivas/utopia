@@ -19,7 +19,7 @@ const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 /** Keys that style a node: an app has none (the renderer and the tokens decide), whatever the component. */
 const STYLE_KEYS = new Set(["fontSize", "fontFamily", "fontWeight", "lineHeight", "letterSpacing", "borderRadius", "borderWidth", "borderColor", "backgroundColor", "shadowColor", "shadowOpacity", "shadowRadius", "elevation", "padding", "paddingHorizontal", "paddingVertical", "margin", "marginHorizontal", "marginVertical"]);
 /** Nodes that draw their own picture (art, canvases, animation files): their colours are content. */
-const ART = new Set(["Svg", "Skia", "Sketch", "Lottie", "Rive", "Gradient", "Board", "Embed", "VegaChart", "ARScene"]);
+const ART = new Set(["Game" /* Game sprites/world are drawn art (owner 2026-12-15) */, "Svg", "Skia", "Sketch", "Lottie", "Rive", "Gradient", "Board", "Embed", "VegaChart", "ARScene"]);
 const LEAD = /^((?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:\uFE0F|\u20E3|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}\uFE0F?)*)/u;
 /** What is wrong with an emoji that starts a text: in a heading, always; in a label of 32 characters or fewer, only an emoji the renderer draws as its icon (emojiGlyphs.ts). */
 const lead = (t: string): string | undefined => {
@@ -57,7 +57,7 @@ const problems = (file: string): string[] => {
 
 describe("apps follow the design language", () => {
   const list = [...appFiles(), ...readdirSync("apps/system").filter((f) => f.endsWith(".utopia.json")).map((f) => `apps/system/${f}`)];
-  it("has apps to check", () => expect(list.length).toBeGreaterThan(1000));
+  it("has apps to check", () => expect(list.length).toBeGreaterThan(900)); // 131 near-duplicates retired (owner, RT)
   it("every app and system app names an icon of the set and carries no colour, size or emoji mark of its own", () => {
     const all = list.flatMap(problems);
     expect(all.length, all.slice(0, 40).join("\n")).toBe(0);

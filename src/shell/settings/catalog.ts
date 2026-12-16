@@ -29,11 +29,13 @@ export type SectionMeta = { id: string; title: string; keywords: string; categor
 export const SECTION_META: SectionMeta[] = [
   { id: "storage", category: "sync", icon: "folder", title: "Storage", summary: "Where your apps and data live", keywords: "space disk device folder webdav drive google account sign in client json passkey drime relay nostr sync code pair scan join shared link save location browser storage" },
   { id: "you", category: "you", icon: "account-outline", title: "You", summary: "Your name, once, for every app and share", keywords: "name profile me who identity display share default" },
+  { id: "workspaces", category: "you", icon: "view-dashboard-outline", title: "Workspaces", summary: "Personal, family, team: each workspace has its own Home, apps and widgets.", keywords: "workspace personal family team switch people groups devices shared apps invite leave rename new notion" },
   { id: "devices", category: "you", icon: "devices", title: "Devices", summary: "Remove a lost device, add a new one", keywords: "device keys remove lost stolen approve enrol join recovery key per-device sync code security" },
   { id: "sync", category: "sync", icon: "sync", title: "Sync", summary: "Where your data is, and why it is waiting", keywords: "sync status uploaded waiting offline conflict conflicted diagnostics relay reachable pending changes last error copy diagnostics" },
   { id: "backup", category: "sync", icon: "cloud-upload-outline", title: "Backup", summary: "Back up and restore", keywords: "export restore copy safety automatic daily weekly onedrive dropbox encrypt seal sync code merge replace import" },
   { id: "connections", category: "assistant", icon: "link", title: "Connections", summary: "Your MCP servers", keywords: "accounts link oauth integrations services connectors sign in mcp server composio pipedream nango tailnet relay send through" },
   { id: "import", category: "sync", icon: "file-download", title: "Import", summary: "From Notion, Keep, Todoist or CSV", keywords: "csv spreadsheet load migrate bring in notion todoist keep" },
+  { id: "notion", category: "sync", icon: "notebook-outline", title: "Notion", summary: "Import and export with Notion", keywords: "notion import export link token sign in pages databases json integration oauth" },
   { id: "data", category: "sync", icon: "table", title: "Your data", summary: "Every app's data and workflows", keywords: "database records browse manage tables workflows schedules", href: "/data" },
 
   { id: "ai", category: "assistant", icon: "creation", title: "AI", summary: "Your key, server or this device's AI", keywords: "assistant model chat intelligence llm openrouter litellm ollama lm studio gemini claude openai key server browser" },
@@ -56,6 +58,7 @@ export const SECTION_META: SectionMeta[] = [
   { id: "language", category: "look", icon: "translate", title: "Language", summary: "The language Utopia speaks", keywords: "locale translation region idioma words" },
 
   { id: "help", category: "about", icon: "help-circle-outline", title: "Help", summary: "The guide, the reference, the intro again", keywords: "docs documentation guide manual support learn how reference welcome onboarding intro tour getting started" },
+  { id: "whatsnew", category: "about", icon: "gift-outline", title: "What's new", summary: "What changed in this release", keywords: "release notes changes update version new features changelog" },
   { id: "diagnostics", category: "about", icon: "heart-pulse", title: "Diagnostics", summary: "Version, logs, crash reports", keywords: "logs debug version about system info crash reports errors send automatically" },
 ];
 

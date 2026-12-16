@@ -1,0 +1,80 @@
+{
+ "family": "people",
+ "id": "followup-queue",
+ "name": "Follow-Up Queue",
+ "icon": "mailbox-open-outline",
+ "color": "#00b4d8",
+ "category": "Work",
+ "desc": "Emails and calls you owe people.",
+ "item": "follow-up",
+ "items": "followups",
+ "tip": "Clear the queue daily.",
+ "fields": [
+  {
+   "key": "person",
+   "label": "Who",
+   "type": "text"
+  },
+  {
+   "key": "topic",
+   "label": "About",
+   "type": "text"
+  },
+  {
+   "key": "due",
+   "label": "By",
+   "type": "date"
+  },
+  {
+   "key": "sent",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "person": "Greenway Foods",
+   "topic": "Demo feedback",
+   "due": "2026-12-08",
+   "sent": false,
+   "until": "2026-12-10",
+   "notes": ""
+  },
+  {
+   "person": "Accountant",
+   "topic": "Missing receipts",
+   "due": "2026-12-10",
+   "sent": false,
+   "until": "2026-12-13",
+   "notes": ""
+  },
+  {
+   "person": "Landlord",
+   "topic": "Lease renewal",
+   "due": "2026-12-04",
+   "sent": true,
+   "until": "2026-12-08",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "person",
+  "photo",
+  "files",
+  "place",
+  "carousel"
+ ],
+ "replaces": [
+  "followup-queue"
+ ]
+}

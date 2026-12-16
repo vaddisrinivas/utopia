@@ -1,0 +1,312 @@
+# media-studio — Media studio
+
+## data
+start #df505310c7 media:[8] albums:[4] collages:[0] ui:object ed:object $me:object view:object
+computed /view/list = [{"album":"Trip","caption":"Last light over the bay","…#ddb5506eec
+computed /view/n = 8
+computed /view/photos = 6
+computed /view/videos = 1
+computed /view/audio = 1
+computed /view/favs = 2
+computed /view/recLabel = "Record"
+computed /view/ed/vurl = ""
+computed /view/ed/box/w = 300
+computed /view/ed/box/h = 225
+computed /view/ed/box/x = 0
+computed /view/ed/box/y = 37.5
+computed /view/ed/tint = "#00000000"
+computed /view/ed/max = 1
+computed /view/ed/keep = "Keep 0s to 0s of 0s"
+computed /view/favList = [{"album":"Trip","caption":"Last light over the bay","…#b576240a25
+computed /view/latest = ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAA…#8f07e0a3c2
+computed /view/hit = ∅
+computed /view/cl/w = 1080
+computed /view/cl/h = 1080
+reload same; reopen same
+without /media: filled
+migrate 0→1: /$golden = 36; /$version = 1
+newer data kept: 2
+
+## screen home
+  Column#root
+    Row#head align="center"
+      Text#title text="# Media studio" weight=1
+      Button#share action=share_all{} variant="borderless" @accessibility={"label":"Share the library list"}
+        Icon#share_i name="share"
+    Row#stats align="center"
+      Stat#s1 label="Photos" value=6
+      Stat#s2 label="Videos" value=1
+      Stat#s3 label="Audio" value=1
+      Stat#s4 label="Favourites" value=2
+    Row#cap align="center"
+      Button#cap_p action=add_photo{} variant="primary"
+        Text#cap_p_t text="Photo"
+      Button#cap_v action=add_video{}
+        Text#cap_v_t text="Video"
+      Button#cap_r action=rec{}
+        Text#cap_r_t text="Record"
+      Button#cap_f action=add_file{}
+        Text#cap_f_t text="Import"
+    Row#favr align="start"
+      Carousel#fav weight=1 data=[{"album":"Trip","caption":"Last light over the bay","…#b576240a25 imageKey="uri" titleKey="name" captionKey="caption"
+    ChoicePicker#chips label="Album" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Trip","value":"Trip"},{"label":"Family","va…#c82bd0ad73
+    TextField#q label="Search the library" variant="shortText" value=""
+    Text#empty text="" variant="caption"
+    List#ml item={"view":"ml_r"} weight=1
+      rows /view/list ×8
+        Row#ml_r align="center"
+          Image#ml_r_i url="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB…#08c961a13d variant="icon" description="Golden hour"
+          Column#ml_r_c weight=1
+            Text#ml_r_n text="Golden hour" maxLines=1
+            Text#ml_r_m text="Photo · Trip · Last light over the bay" variant="caption" maxLines=1
+          Button#ml_r_go action=open{"id":"m1"} variant="borderless"
+            Text#ml_r_go_t text="Open"
+        … 7 more rows #600353a6bd
+    Row#nav align="center"
+      Button#n_alb action=go_albums{}
+        Text#n_alb_t text="Albums"
+      Button#n_col action=go_collage{}
+        Text#n_col_t text="Collage"
+      Button#n_fld action=folder{}
+        Text#n_fld_t text="My files folder"
+    Column#find
+      TextField#fq label="Find by words in captions, names and text from photos" variant="shortText" value=""
+      Button#fgo action=find{}
+        Text#fgo_t text="Find"
+      Text#fres text="" variant="caption"
+
+## screen item
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Edit" weight=1
+    TextField#name label="Name" variant="shortText" value=""
+    Skia#pv width=300 height=300 background="#111827" draw=[{"fit":"cover","h":225,"t":"image","url":"","w":300,"…#54bb34842e
+    Video#pvv url="" height=200
+    AudioPlayer#pva url=""
+    TextField#cap label="Caption" variant="longText" value=""
+    Row#ai align="center"
+      Button#ai_s action=caption_ai{}
+        Text#ai_s_t text="Suggest a caption"
+      Button#ai_d action=caption_say{}
+        Text#ai_d_t text="Say it"
+      Button#ai_o action=read_text{}
+        Text#ai_o_t text="Read text in photo"
+    ChoicePicker#filt label="Filter" displayStyle="chips" variant="mutuallyExclusive" value=["None"] options=[{"label":"None","value":"None"},{"label":"Warm","valu…#0317e2fccf
+    ChoicePicker#crop label="Crop" displayStyle="chips" variant="mutuallyExclusive" value=["Original"] options=[{"label":"Original","value":"Original"},{"label":"Squ…#a9d15b9f31
+    ChoicePicker#alb label="Album" displayStyle="chips" variant="mutuallyExclusive" value=["Unsorted"] options=[{"label":"Trip","value":"Trip"},{"label":"Family","va…#c82bd0ad73
+    Text#keep text="Keep 0s to 0s of 0s" variant="caption"
+    Slider#t0 label="Trim start" min=0 max=1 value=0
+    Slider#t1 label="Trim end" min=0 max=1 value=0
+    Row#acts align="center"
+      Button#a_save action=save_item{} variant="primary"
+        Text#a_save_t text="Save"
+      Button#a_fav action=fav_item{}
+        Text#a_fav_t text="Heart"
+      Button#a_play action=play_item{}
+        Text#a_play_t text="Play"
+      Button#a_del action=delete_item{} variant="borderless"
+        Text#a_del_t text="Delete"
+    Row#acts2 align="center"
+      Button#x_exp action=export_item{}
+        Text#x_exp_t text="Export edit"
+      Button#x_shr action=share_item{}
+        Text#x_shr_t text="Share"
+      Button#x_ph action=to_photos{}
+        Text#x_ph_t text="Save to Photos"
+      Button#x_cp action=copy_caption{}
+        Text#x_cp_t text="Copy caption"
+      Button#x_pa action=paste_caption{}
+        Text#x_pa_t text="Paste caption"
+
+## screen collage
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Collage" weight=1
+    ChoicePicker#lay label="Layout" displayStyle="chips" variant="mutuallyExclusive" value=["Grid"] options=[{"label":"Grid","value":"Grid"},{"label":"Strip","val…#056c6653fd
+    Row#slots align="center"
+      Button#sl_a action=pick_a{}
+        Text#sl_a_t text="Slot A"
+      Button#sl_b action=pick_b{}
+        Text#sl_b_t text="Slot B"
+      Button#sl_c action=pick_c{}
+        Text#sl_c_t text="Slot C"
+      Button#sl_d action=pick_d{}
+        Text#sl_d_t text="Slot D"
+    Skia#cv width=300 height=300 background="#111827" draw=[{"fit":"cover","h":150,"t":"image","url":"","w":150,"…#2832519e6e
+    TextField#cname label="Collage name" variant="shortText" value=""
+    Row#cacts align="center"
+      Button#c_save action=collage_save{} variant="primary"
+        Text#c_save_t text="Save collage"
+      Button#c_exp action=collage_export{}
+        Text#c_exp_t text="Export"
+      Button#c_shr action=collage_share{}
+        Text#c_shr_t text="Share"
+
+## screen albums
+  Column#root
+    Row#head align="center"
+      Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
+        Icon#b_back_i name="arrow-left"
+      Text#title text="# Albums" weight=1
+    List#al_l item={"view":"al_r"}
+      rows /albums ×4
+        Row#al_r align="center"
+          Text#al_n text="Trip" weight=1
+          Button#al_x action=album_drop{"id":"a1"} variant="borderless"
+            Text#al_x_t text="Remove"
+        … 3 more rows #583fc67651
+    TextField#an label="New album" variant="shortText" value=""
+    Button#an_go action=album_add{} variant="primary"
+      Text#an_go_t text="Add album"
+    Text#cs_h text="Saved collages" variant="caption"
+    List#cs item={"view":"cs_r"}
+      rows /collages ×0
+
+## actions
+add_file button={} toast=["Imported"] native=[["pickFile",{"keep":false}]]
+  /media = [{"album":"Unsorted","at":"2026-03-14T15:09:26.000Z","…#af5bbceaa7
+  /ui/file = {"name":"a.pdf","size":1200,"uri":"file:///docs/a.pdf"}
+  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#2427e374ad
+  /view/n = 9
+  /view/photos = 7
+add_photo button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["thumbnail",{"size":256,"uri":"data:image/jpeg;base64,/9j/AAAA"}],["haptic",null]]
+  /media = [{"album":"Unsorted","at":"2026-03-14T15:09:26.000Z","…#5678820589
+  /ui/new = "data:image/jpeg;base64,/9j/AAAA"
+  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#cfa2243160
+  /view/n = 9
+  /view/photos = 7
+add_video button={} toast=["Nothing picked"] native=[["pickVideo",{"camera":true,"seconds":120}]]
+album_add button={} toast=["Name the album first"]
+  headless ok "Name the album first" #67e19d7b69
+album_drop button={"id":"a1"}
+  /albums = [{"id":"a2","name":"Family","note":""},{"id":"a3","nam…#c2fa95dca6
+  headless ok "Done" #67e19d7b69
+caption_ai button={} toast=["Name it first"]
+  headless ok "Name it first" #67e19d7b69
+caption_say button={} native=[["dictate",{}]]
+  /ed/caption = "two lattes and a croissant"
+  /ui/said = "two lattes and a croissant"
+collage_export button={} toast=["Collage saved to Photos"] native=[["picture",{"height":1080,"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"1080\" viewBox=\"0 0 1080 1080\"><image hr…#07e9bba54d
+  headless ok "Collage saved to Photos" #67e19d7b69
+collage_save button={} toast=["Name the collage"]
+  headless ok "Name the collage" #67e19d7b69
+collage_share button={} native=[["picture",{"height":1080,"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"1080\" viewBox=\"0 0 1080 1080\"><image hr…#550919c9f8
+copy_caption button={} toast=["Caption copied"] native=[["clipboard",""]]
+delete_item button={} toast=["Deleted"] native=[["dropFile",{"uri":""}]]
+  headless ok "Deleted" #67e19d7b69
+export_item button={} toast=["Edits are kept with the item; the original was shared"] native=[["shareFile",{"files":[{"mime":"image/png","name":"","uri":""}]}]]
+fav_item button={}
+  /ed/fav = true
+  headless ok "Done" #77842a3b5f
+find button={} toast=["Type some words to find"]
+  headless ok "Type some words to find" #67e19d7b69
+folder button={} toast=["No files in your Utopia folder"] native=[["folder",null]]
+  headless ok "No files in your Utopia folder" #67e19d7b69
+go_albums button={} →albums
+  headless ok "Done" #67e19d7b69
+go_collage button={} →collage
+  headless ok "Done" #67e19d7b69
+open button={"id":"m1"} →item
+  /ed/album = "Trip"
+  /ed/albumSel/0 = "Trip"
+  /ed/caption = "Last light over the bay"
+  /ed/crop = "4:3"
+  /ed/cropSel/0 = "4:3"
+  /ed/date = "2026-12-12"
+  /ed/fav = true
+  /ed/filter = "Warm"
+  /ed/filterSel/0 = "Warm"
+  /ed/id = "m1"
+  /ed/name = "Golden hour"
+  /ed/uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB…#08c961a13d
+  /view/ed/tint = "#ff8a0038"
+  headless ok "Done" #37108fd08e
+paste_caption button={} toast=["Clipboard is empty"] native=[["paste",null]]
+pick_a button={} native=[["pickImage",{"camera":true}]]
+  /ui/cl/a = "data:image/jpeg;base64,/9j/AAAA"
+pick_b button={} native=[["pickImage",{"camera":true}]]
+  /ui/cl/b = "data:image/jpeg;base64,/9j/AAAA"
+pick_c button={} native=[["pickImage",{"camera":true}]]
+  /ui/cl/c = "data:image/jpeg;base64,/9j/AAAA"
+pick_d button={} native=[["pickImage",{"camera":true}]]
+  /ui/cl/d = "data:image/jpeg;base64,/9j/AAAA"
+play_item button={} native=[["play",{"title":"","uri":""}]]
+  headless ok "Done" #67e19d7b69
+read_text button={} toast=["No text found"] native=[["ocr",{"uri":""}]]
+  headless ok "No text found" #67e19d7b69
+rec button={} toast=["Recording saved"] native=[["record",{}]]
+  /media = [{"album":"Voice","at":"2026-03-14T15:09:26.000Z","cap…#c5ab8f39a3
+  /ui/new = "file:///docs/note.m4a"
+  /view/audio = 2
+  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#c108543443
+  /view/n = 9
+save_item button={} toast=["Saved"]
+  headless ok "Saved" #67e19d7b69
+share_all button={} native=[["share","Media studio\n• Golden hour\n• Harbour\n• Flower, slow\n• Park walk\n• Roar memo\n• Birthday card\n• Night market\n• Sunset on the pier"]]
+share_item button={} native=[["shareFile",{"files":[{"mime":"image/png","name":"","uri":""}]}]]
+to_photos button={} toast=["Saved to Photos"] native=[["savePhoto",{"uri":""}]]
+  headless ok "Saved to Photos" #67e19d7b69
+
+## expressions ×58
+{"@call":"concat","args":{"values":["Audio…#568ea63bdd → "Audio Mar 14, 3:09 PM"
+{"@call":"concat","args":{"values":["Media…#c59254a3e0 → "Media studio\n• Golden hour\n• Harbour\n• Flo…#8ca25caab2
+{"@call":"concat","args":{"values":["Photo…#1662b7f3e7 → "Photo Mar 14, 3:09 PM"
+{"@call":"concat","args":{"values":["Video…#bced64e8c8 → "Video Mar 14, 3:09 PM"
+{"@call":"count","args":{"list":{"@path":"…#3b98c067ca → 2
+{"@call":"count","args":{"list":{"@path":"…#3442dbae9d → 1
+{"@call":"count","args":{"list":{"@path":"…#e90e9ab945 → 6
+{"@call":"count","args":{"list":{"@path":"…#6c9f73111f → 1
+{"@call":"div","args":{"a":{"@call":"sub",…#160b285e8a → 37.5
+{"@call":"div","args":{"a":{"@call":"sub",…#7cad4c0eef → 0
+{"@call":"eq","args":{"a":{"@call":"first"…#f2d67dd6b2 → false
+{"@call":"eq","args":{"a":{"@call":"first"…#59dcaaaa9b → false
+{"@call":"eq","args":{"a":{"@path":"/ui/ne…#b42dae0b2e → false
+{"@call":"filter","args":{"list":{"@path":…#6e895894fb → [{"album":"Trip","caption":"Last light over th…#b576240a25
+{"@call":"find","args":{"id":{"@path":"/$e…#75c0f92b83 → null
+{"@call":"find","args":{"id":{"@path":"/ui…#3d0c4dcb76 → null
+{"@call":"first","args":{"value":{"@path":"/ed/albumSel"}}} → "Unsorted"
+{"@call":"first","args":{"value":{"@path":"/ed/cropSel"}}} → "Original"
+{"@call":"first","args":{"value":{"@path":"/ed/filterSel"}}} → "None"
+{"@call":"first","args":{"value":{"@path":"/ui/cl/layout"}}} → "Grid"
+{"@call":"formatString","args":{"value":"$…#818ccca84e → " ·  · "
+{"@call":"formatString","args":{"value":"K…#0fc36f44fd → "Keep 0s to 0s of 0s"
+{"@call":"formatString","args":{"value":"W…#ed8be40f74 → "Write one caption, at most 12 words, no quote…#9a9bcac6c4
+{"@call":"if","args":{"condition":{"@call"…#b3614bc187 → 1200
+{"@call":"if","args":{"condition":{"@call"…#52a0e4190a → 225
+{"@call":"if","args":{"condition":{"@call"…#7676cd0ba7 → 300
+{"@call":"if","args":{"condition":{"@call"…#1bc6a23394 → 900
+{"@call":"if","args":{"condition":{"@call"…#254e90fd30 → "#00000000"
+{"@call":"if","args":{"condition":{"@call"…#4536dc4698 → "1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"
+{"@call":"if","args":{"condition":{"@call"…#820e0e2016 → 1080
+{"@call":"if","args":{"condition":{"@call"…#8ae5af256a → 1080
+{"@call":"if","args":{"condition":{"@call"…#93f0d14734 → "image/png"
+{"@call":"if","args":{"condition":{"@call"…#7840788c92 → ""
+{"@call":"if","args":{"condition":{"@call"…#0811584c54 → ""
+{"@call":"if","args":{"condition":{"@call"…#9486d3f28e → 1
+{"@call":"if","args":{"condition":{"@call"…#96a3d4e353 → "Unsorted"
+{"@call":"if","args":{"condition":{"@call"…#65221d8ce1 → ""
+{"@call":"if","args":{"condition":{"@call"…#b334d20b93 → ""
+{"@call":"if","args":{"condition":{"@call"…#da8024f593 → "Photo"
+{"@call":"if","args":{"condition":{"@path"…#dc55e53198 → "Record"
+{"@call":"isEmpty","args":{"value":{"@path":"/ed/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ed/text"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/an"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/cl/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#04e3c39a93 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/files"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/fq"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/hits"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/new"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/said"}}} → true
+{"@call":"length","args":{"value":{"@path":"/media"}}} → 8
+{"@call":"not","args":{"value":{"@path":"/ed/fav"}}} → true
+{"@call":"or","args":{"a":{"@call":"isEmpt…#1907e87be4 → false
+{"@call":"pluck","args":{"field":"uri","li…#851b030870 → ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUg…#8f07e0a3c2
+{"@call":"regex","args":{"pattern":"^data:…#ed1420b2d4 → {"code":"PATTERN_MISMATCH","message":"Value ha…#568d6850c7
+{"@call":"sort","args":{"by":"date","desc"…#bcd3163dd0 → [{"album":"Trip","caption":"Last light over th…#ddb5506eec
+{"@call":"sub","args":{"a":{"@call":"if","…#4db6569d2d → 864
+{"@call":"today","args":{}} → "2026-03-14"

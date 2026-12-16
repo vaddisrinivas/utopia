@@ -10,7 +10,7 @@ import ConfettiCannon from "react-native-confetti-cannon";
 import { Image } from "expo-image";
 import MD, { MarkdownIt } from "react-native-markdown-display";
 import QRCode from "react-native-qrcode-svg";
-import { SvgXml } from "react-native-svg";
+import Svg, { Circle, SvgXml } from "react-native-svg";
 import { barcode, barcodeLoaded, barcodeReady } from "../../packages/blocks/barcode";
 import { WebView } from "react-native-webview";
 import { createContext, createElement, lazy, Suspense, useContext, useEffect, useRef, useState, type ComponentType } from "react";
@@ -391,8 +391,13 @@ const Ring: ComponentRenderer = ({ def, node }) => {
   const max = node.number(def.max) ?? 100, v = Math.max(0, Math.min(max, node.number(def.value) ?? 0)), size = node.number(def.size) ?? 120;
   return (
     <View style={[{ alignItems: "center", gap: 6 }, node.style]} aria-label={`${Math.round((v / max) * 100)}%`} {...node.a11y} role="progressbar" aria-valuenow={+v.toFixed(2)}>
-      <G.PieChart donut radius={size / 2} innerRadius={size / 2 - 12} innerCircleColor={c.solidSurface} data={[{ value: v, color: tone(node.string(def.color)) ?? c.accent }, { value: max - v || 0.0001, color: c.solidRaised }]}
-        centerLabelComponent={() => <Text style={{ color: c.text, fontSize: size / 5, fontWeight: theme.look.type.weight.num, fontFamily: theme.look.type.num, letterSpacing: theme.look.type.track("num", size / 5) }}>{Math.round((v / max) * 100)}%</Text>} />
+      <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+        <Svg width={size} height={size} style={{ position: "absolute" }}>{/* a plain drawing, not a chart: nothing in it takes a tap or a place in the tab order */}
+          <Circle cx={size / 2} cy={size / 2} r={size / 2 - 6} stroke={c.solidRaised} strokeWidth={12} fill={c.solidSurface} />
+          <Circle cx={size / 2} cy={size / 2} r={size / 2 - 6} stroke={tone(node.string(def.color)) ?? c.accent} strokeWidth={12} fill="none" strokeDasharray={`${(v / max) * 2 * Math.PI * (size / 2 - 6)} ${2 * Math.PI * (size / 2 - 6)}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+        </Svg>
+        <Text style={{ color: c.text, fontSize: size / 5, fontWeight: theme.look.type.weight.num, fontFamily: theme.look.type.num, letterSpacing: theme.look.type.track("num", size / 5) }}>{Math.round((v / max) * 100)}%</Text>
+      </View>
       <Title small node={node} t={def.label} />
     </View>
   );

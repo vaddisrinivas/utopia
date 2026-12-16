@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Debt Snowball tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Debt Snowball: Pay off debts smallest first and cross them off."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a debt: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/debts",
+   "value": [
+    {
+     "id": "s1",
+     "lender": "Store card",
+     "balance": 320,
+     "rate": "High",
+     "cleared": false
+    },
+    {
+     "id": "s2",
+     "lender": "Car loan",
+     "balance": 6400,
+     "rate": "Medium",
+     "cleared": false
+    },
+    {
+     "id": "s3",
+     "lender": "Friend loan",
+     "balance": 150,
+     "rate": "Low",
+     "cleared": true
+    },
+    {
+     "id": "demo-new",
+     "lender": "Store card",
+     "balance": 320,
+     "rate": "High",
+     "cleared": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Debt"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick a debt when it hits zero."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

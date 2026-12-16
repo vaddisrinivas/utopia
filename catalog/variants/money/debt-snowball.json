@@ -1,0 +1,86 @@
+{
+ "family": "money",
+ "id": "debt-snowball",
+ "name": "Debt Snowball",
+ "icon": "snowman",
+ "color": "#4a6fa5",
+ "category": "Money",
+ "desc": "Pay off debts smallest first and cross them off.",
+ "item": "debt",
+ "items": "debts",
+ "tip": "Tick a debt when it hits zero.",
+ "fields": [
+  {
+   "key": "lender",
+   "label": "Lender",
+   "type": "text"
+  },
+  {
+   "key": "balance",
+   "label": "Balance",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "rate",
+   "label": "Interest",
+   "type": "choice",
+   "options": [
+    "Low",
+    "Medium",
+    "High"
+   ]
+  },
+  {
+   "key": "cleared",
+   "label": "Cleared",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "lender": "Store card",
+   "balance": 320,
+   "rate": "High",
+   "cleared": false,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "lender": "Car loan",
+   "balance": 6400,
+   "rate": "Medium",
+   "cleared": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "lender": "Friend loan",
+   "balance": 150,
+   "rate": "Low",
+   "cleared": true,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "attach",
+  "files",
+  "money",
+  "bank"
+ ],
+ "replaces": [
+  "debt-snowball"
+ ]
+}

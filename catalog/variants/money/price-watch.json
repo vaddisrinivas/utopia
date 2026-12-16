@@ -1,0 +1,87 @@
+{
+ "family": "money",
+ "id": "price-watch",
+ "name": "Price Watch",
+ "icon": "eye-outline",
+ "color": "#4d908e",
+ "category": "Money",
+ "desc": "Watch prices of things you plan to buy.",
+ "item": "item",
+ "items": "items",
+ "tip": "Buy when it hits your target.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Item",
+   "type": "text"
+  },
+  {
+   "key": "price",
+   "label": "Current price",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "store",
+   "label": "Store",
+   "type": "choice",
+   "options": [
+    "Amazon",
+    "Local",
+    "Brand site",
+    "Used"
+   ]
+  },
+  {
+   "key": "bought",
+   "label": "Bought",
+   "type": "bool"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Standing desk",
+   "price": 420,
+   "store": "Brand site",
+   "bought": false,
+   "date": "2026-12-15",
+   "notes": ""
+  },
+  {
+   "name": "Noise-cancelling headphones",
+   "price": 199,
+   "store": "Amazon",
+   "bought": false,
+   "date": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "name": "Monitor arm",
+   "price": 55,
+   "store": "Used",
+   "bought": true,
+   "date": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "attach",
+  "files",
+  "money",
+  "bank"
+ ],
+ "replaces": [
+  "price-watch"
+ ]
+}

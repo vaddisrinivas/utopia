@@ -50,7 +50,7 @@ export type LookTokens = {
   nav: { inset: number; radius: "sm" | "md" | "lg"; tab: { inset: number; height: number; radius: string; fill: string } };
   accent: { widget: "surface" | "mix" | "tint"; mix: number };
 };
-export const LOOKS = ["classic", "glass", "bento", "spatial"] as const;
+export const LOOKS = ["classic", "glass", "bento", "spatial", "paper"] as const;
 export type LookId = (typeof LOOKS)[number];
 /** The look a fresh install has: the one closest to the approved first mockups (Calm glass). "classic" stays one tap away in Settings. */
 export const DEFAULT_LOOK: LookId = "glass";
@@ -355,8 +355,13 @@ export const toneFill = (hex: string): string => {
 /** A hex colour lightened toward white by `by` (0 to 1): the first stop of an icon tile's gradient. */
 export const lighten = (hex: string, by: number): string => { const [r, g, b] = rgbaOf(hex); return `#${[r, g, b].map((v) => Math.round(v + (255 - v) * by).toString(16).padStart(2, "0")).join("")}`; };
 
+/** Paper, the look pages take (Notes, the block editor) whatever look is on: warm paper, a book face, the chosen accent over it. High contrast and e-ink keep their own colours. */
+const paper = (highContrast || eink || lookId === "paper" ? color : { ...lookPalette("paper", mode), ...(accentId === "default" ? {} : resolveAccent(accentId, mode, read(WALLPAPER_ACCENT_KEY))) }) as Palette & Extras;
+const paperFont = eink || highContrast || !isWeb() ? fontFamily : lookSets.paper.type.family;
 export const theme = {
   mode,
+  paper,
+  paperFont,
   look,
   density,
   textScale,

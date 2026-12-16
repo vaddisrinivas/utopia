@@ -1,0 +1,74 @@
+{
+ "id": "repeat",
+ "summary": "Repeating items: finishing one adds the next on the day the rule says.",
+ "needs": [
+  "repeat",
+  "date",
+  "bool"
+ ],
+ "provides": [
+  "function:nextDate",
+  "function:notifyRepeat",
+  "function:dateAdd",
+  "function:skipOne",
+  "function:makeRule",
+  "function:describeRule",
+  "function:occurrences"
+ ],
+ "ui": {
+  "row": {}
+ },
+ "hooks": {
+  "after_toggle": [
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@path": "/$event/v"
+      }
+     }
+    },
+    "then": [
+     {
+      "set": "/ui/row",
+      "to": {
+       "@call": "find",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "id": {
+         "@path": "/$event/id"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": "{{everyExpr}}"
+         }
+        }
+       }
+      },
+      "then": [
+       {
+        "add": "/{{items}}",
+        "top": true,
+        "item": "{{nextItem}}"
+       },
+       {
+        "toast": "Next one is on {{dateLabel}}"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

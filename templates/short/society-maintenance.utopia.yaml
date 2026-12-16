@@ -1,0 +1,63 @@
+# Society maintenance (ADR 0077): flats, monthly dues and receipts, expenses. Amounts in ₹ with lakh/crore.
+name: Society maintenance
+icon: building
+color: "#5e35b1"
+tip: Add a due for each flat each month. Remind on WhatsApp, Pay by UPI, and tap Receipt PDF once it is paid.
+stats:
+  - { label: Collected, sum: dues.amount, where: { paid: true } }
+  - { label: Pending, sum: dues.amount, where: { paid: false } }
+  - { label: Spent, sum: expenses.amount }
+lists:
+  flats:
+    title: flat
+    noun: Flat
+    fields:
+      flat: text
+      owner: text
+      phone: phone
+      living: [Owner, Tenant, Vacant]
+      area_sqft: { type: number, label: Area (sq ft) }
+    views: [table, board]
+    seed:
+      - { flat: A-101, owner: Rao family, phone: "9860000051", living: Owner, area_sqft: 1150 }
+      - { flat: A-102, owner: Mehta family, phone: "9860000052", living: Tenant, area_sqft: 1150 }
+      - { flat: B-204, owner: Joseph, phone: "9860000053", living: Owner, area_sqft: 1480 }
+  dues:
+    title: flat
+    noun: Due
+    fields:
+      flat: text
+      phone: phone
+      month: text
+      amount: money
+      due: date
+      paid: check
+      receipt_no: { type: text, label: Receipt no. }
+    views: [table, calendar, chart]
+    links:
+      remind: { label: Remind on WhatsApp, wa: "{phone}", text: "Namaste, flat {flat}: maintenance for {month}, {amount|inr}, is due. Please pay by UPI. Thank you." }
+      pay: { label: Pay by UPI, upi: society@upi, amount: "{amount}", name: Society, note: "Maintenance {flat} {month}" }
+      receipt: { label: Receipt PDF, title: "Receipt {receipt_no}", pdf: "Received from flat **{flat}** {amount|inr} for maintenance, {month}. Receipt {receipt_no}." }
+    seed:
+      - { flat: A-101, phone: "9860000051", month: Dec 2026, amount: 3450, due: "2026-12-10", paid: true, receipt_no: R-1201 }
+      - { flat: A-102, phone: "9860000052", month: Dec 2026, amount: 3450, due: "2026-12-10", paid: false, receipt_no: "" }
+      - { flat: B-204, phone: "9860000053", month: Dec 2026, amount: 4440, due: "2026-12-10", paid: false, receipt_no: "" }
+  expenses:
+    title: item
+    noun: Expense
+    fields:
+      item: text
+      amount: money
+      date: date
+      category: [Security, Cleaning, Lift, Electricity, Water, Repairs]
+      vendor: text
+    views: [table, chart, calendar]
+    seed:
+      - { item: Lift AMC (yearly), amount: 125000, date: "2026-12-01", category: Lift, vendor: Otis Service }
+      - { item: Security salary, amount: 42000, date: "2026-12-05", category: Security, vendor: Guard Services }
+      - { item: Common area electricity, amount: 18650, date: "2026-12-08", category: Electricity, vendor: TSSPDCL }
+actions:
+  paid:
+    label: Mark paid
+    list: dues
+    set: { paid: true }

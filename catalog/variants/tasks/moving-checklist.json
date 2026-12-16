@@ -1,0 +1,108 @@
+{
+ "family": "tasks",
+ "id": "moving-checklist",
+ "name": "Moving Day",
+ "icon": "truck-delivery-outline",
+ "color": "#7b2cbf",
+ "category": "Home",
+ "desc": "Countdown tasks before and after you move.",
+ "item": "task",
+ "items": "tasks",
+ "tip": "Tackle the earliest due date first.",
+ "fields": [
+  {
+   "key": "task",
+   "label": "Task",
+   "type": "text"
+  },
+  {
+   "key": "when",
+   "label": "Due",
+   "type": "date"
+  },
+  {
+   "key": "who",
+   "label": "Who",
+   "type": "choice",
+   "options": [
+    "Me",
+    "Partner",
+    "Movers",
+    "Landlord"
+   ]
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "repeat",
+   "label": "Repeat",
+   "type": "choice",
+   "options": [
+    "Never",
+    "Daily",
+    "Weekly",
+    "Monthly"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "task": "Book movers",
+   "when": "2026-11-10",
+   "who": "Me",
+   "done": true,
+   "until": "2026-11-12",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "task": "Forward mail",
+   "when": "2026-11-20",
+   "who": "Partner",
+   "done": false,
+   "until": "2026-11-23",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "task": "Final meter reading",
+   "when": "2026-12-01",
+   "who": "Me",
+   "done": false,
+   "until": "2026-12-05",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "task": "Return old keys",
+   "when": "2026-12-02",
+   "who": "Landlord",
+   "done": false,
+   "until": "2026-12-04",
+   "repeat": "Never",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "files",
+  "voice",
+  "photo",
+  "events"
+ ],
+ "replaces": [
+  "moving-checklist"
+ ]
+}

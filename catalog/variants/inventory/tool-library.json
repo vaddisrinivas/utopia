@@ -1,0 +1,74 @@
+{
+ "family": "inventory",
+ "id": "tool-library",
+ "name": "Tool Library",
+ "icon": "hammer",
+ "color": "#8a6a4a",
+ "category": "Home",
+ "desc": "Lend tools to neighbors and get them back.",
+ "item": "loan",
+ "items": "loans",
+ "tip": "Tick when returned.",
+ "fields": [
+  {
+   "key": "tool",
+   "label": "Tool",
+   "type": "text"
+  },
+  {
+   "key": "who",
+   "label": "Borrower",
+   "type": "text"
+  },
+  {
+   "key": "due",
+   "label": "Due",
+   "type": "date"
+  },
+  {
+   "key": "back",
+   "label": "Returned",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "tool": "Ladder",
+   "who": "Mr. Cho",
+   "due": "2026-12-05",
+   "back": false,
+   "notes": ""
+  },
+  {
+   "tool": "Drill",
+   "who": "Beth A.",
+   "due": "2026-11-28",
+   "back": true,
+   "notes": ""
+  },
+  {
+   "tool": "Wheelbarrow",
+   "who": "Ivan",
+   "due": "2026-12-10",
+   "back": false,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "scan",
+  "photo",
+  "nfc",
+  "place",
+  "attach",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "tool-library"
+ ]
+}

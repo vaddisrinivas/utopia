@@ -1,0 +1,119 @@
+{
+ "id": "voice",
+ "summary": "A voice note on the item: record it, play it back.",
+ "needs": [],
+ "provides": [
+  "native:record",
+  "native:play",
+  "component:AudioPlayer",
+  "permission:microphone",
+  "native:loop"
+ ],
+ "perms": [
+  "microphone"
+ ],
+ "extend": {
+  "shape": {
+   "audio": "text"
+  },
+  "draft": {
+   "audio": ""
+  }
+ },
+ "form": {
+  "fields": [
+   "f_rec",
+   "f_play",
+   "f_loop"
+  ],
+  "components": [
+   {
+    "id": "f_rec",
+    "component": "Button",
+    "child": "f_rec_t",
+    "action": {
+     "event": {
+      "name": "record"
+     }
+    }
+   },
+   {
+    "id": "f_rec_t",
+    "component": "Text",
+    "text": "Record or stop a voice note"
+   },
+   {
+    "id": "f_play",
+    "component": "AudioPlayer",
+    "url": {
+     "@path": "/draft/audio"
+    },
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/audio"
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_loop",
+    "component": "Button",
+    "child": "f_loop_t",
+    "action": {
+     "event": {
+      "name": "loop_note"
+     }
+    }
+   },
+   {
+    "id": "f_loop_t",
+    "component": "Text",
+    "text": "Loop the note for 10 minutes"
+   }
+  ]
+ },
+ "actions": {
+  "record": [
+   {
+    "native": "record",
+    "into": "/draft/audio"
+   }
+  ],
+  "loop_note": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/draft/audio"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Record a note first"
+     }
+    ],
+    "else": [
+     {
+      "native": "loop",
+      "args": {
+       "uri": {
+        "@path": "/draft/audio"
+       },
+       "for": "10m",
+       "title": "{{app}}"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "title": "Live Hub Assistant tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Live Hub Assistant: Ask what you missed in the chat; it answers from the messages."
+  },
+  {
+   "do": "caption",
+   "text": "Everything here is the same chat data as Live Hub."
+  }
+ ]
+}

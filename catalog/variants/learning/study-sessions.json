@@ -1,0 +1,84 @@
+{
+ "family": "learning",
+ "id": "study-sessions",
+ "name": "Study Log",
+ "icon": "bookshelf",
+ "color": "#2a9d8f",
+ "category": "Study",
+ "desc": "Log study sessions and minutes by subject.",
+ "item": "session",
+ "items": "sessions",
+ "tip": "Log right after you finish.",
+ "fields": [
+  {
+   "key": "topic",
+   "label": "Topic",
+   "type": "text"
+  },
+  {
+   "key": "subject",
+   "label": "Subject",
+   "type": "choice",
+   "options": [
+    "Math",
+    "Science",
+    "Language",
+    "Coding",
+    "Other"
+   ]
+  },
+  {
+   "key": "minutes",
+   "label": "Minutes",
+   "type": "number",
+   "min": 5,
+   "max": 240,
+   "unit": "min"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "topic": "Linear algebra ch.3",
+   "subject": "Math",
+   "minutes": 90,
+   "date": "2026-11-03",
+   "notes": ""
+  },
+  {
+   "topic": "Rust ownership",
+   "subject": "Coding",
+   "minutes": 60,
+   "date": "2026-11-04",
+   "notes": ""
+  },
+  {
+   "topic": "Kanji drill",
+   "subject": "Language",
+   "minutes": 30,
+   "date": "2026-11-05",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "voice",
+  "sketch",
+  "files",
+  "pick",
+  "attach",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "study-sessions"
+ ]
+}

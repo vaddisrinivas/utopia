@@ -87,8 +87,19 @@
         "id": { "type": "string" },
         "src": { "type": "string", "description": "Registered actor name." },
         "input": {},
+        "retry": { "type": "object", "required": ["max"], "additionalProperties": false, "description": "Run the actor again on error (ADR 0067): up to max extra tries, waiting delayMs (default 0) times factor (default 1) more each try.",
+          "properties": { "max": { "type": "integer", "minimum": 0 }, "delayMs": { "type": "number", "minimum": 0 }, "factor": { "type": "number", "minimum": 1 } } },
         "onDone": { "$ref": "#/$defs/transitions" },
         "onError": { "$ref": "#/$defs/transitions" }
+      }
+    },
+    "a2uiComponent": {
+      "type": "object",
+      "description": "An A2UI component. Besides A2UI's own properties it may carry the Notion extras (ADR 0073).",
+      "properties": {
+        "notion": { "type": "object", "description": "The Notion block minus its children, verbatim (type, annotations, payload...), so Notion to Utopia to Notion is byte-equal." },
+        "childrenIn": { "enum": ["block", "payload"], "description": "Where the block's children sat in the Notion JSON: on the block, or inside its type payload." },
+        "variant": { "type": "string", "description": "A style the component's catalog names, e.g. RichText heading_1, Button borderless." }
       }
     },
     "component": {
@@ -100,7 +111,7 @@
           "properties": {
             "kind": { "const": "declarative" },
             "props": { "type": "object", "additionalProperties": { "type": "object" } },
-            "tree": { "type": "array", "items": { "type": "object" }, "description": "A2UI component objects." }
+            "tree": { "type": "array", "items": { "$ref": "#/$defs/a2uiComponent" }, "description": "A2UI component objects." }
           }
         },
         {

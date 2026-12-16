@@ -4,11 +4,11 @@
 
 | id | version | surface | owner | minor allows | major needs |
 | --- | --- | --- | --- | --- | --- |
-| [`app.file`](app.file.md) | 2.1.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
+| [`app.file`](app.file.md) | 2.4.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
 | [`app.pack`](app.pack.md) | 1.0.0 | app | `packages/device/pack.ts` | add optional | migration + no-loss test |
 | [`app.preset`](app.preset.md) | 1.0.0 | app | `packages/runtime/presets.ts` | add optional | migration + no-loss test |
 | [`app.session`](app.session.md) | 1.0.0 | app | `packages/sync/session.ts` | add optional | migration + no-loss test |
-| [`app.scene3d`](app.scene3d.md) | 1.1.0 | app | `packages/blocks/scene3d.ts` | add optional | migration + no-loss test |
+| [`app.scene3d`](app.scene3d.md) | 1.2.0 | app | `packages/blocks/scene3d.ts` | add optional | migration + no-loss test |
 | [`app.game`](app.game.md) | 1.0.0 | app | `packages/blocks/gameDef.ts` | add optional | migration + no-loss test |
 | [`app.web-game`](app.web-game.md) | 1.0.0 | app | `src/games/entry.ts` | add optional | migration + no-loss test |
 | [`game.live`](game.live.md) | 1.0.0 | game | `packages/blocks/live.ts` | add optional | migration + no-loss test |

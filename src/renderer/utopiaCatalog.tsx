@@ -8,7 +8,9 @@ import { withMotion } from "./animate";
 import { DRAW } from "./draw";
 import { CAP_RENDERERS } from "./capabilities.gen";
 import { KIT } from "./kit";
-import { RichText, Sketch } from "./richtext";
+import { Sketch } from "./richtext";
+import { frameCatalog } from "./frame";
+import { DOC_RENDERERS } from "./views";
 import { theme } from "./theme";
 import { panelStyle } from "./panel";
 import { useContext, useState } from "react";
@@ -21,13 +23,13 @@ const c = theme.color, ty = theme.look.type;
 
 /** Big number with a label: `{label, value, caption?, currency?}`. A short caption ("$", "km") reads as the value's unit. `currency` (an ISO code like "EUR", or "auto" for the device's) shows a numeric `value` as money, with its symbol. */
 const Stat: ComponentRenderer = ({ def, node }) => {
-  const cap = def.caption === undefined ? "" : node.string(def.caption), unit = cap.length <= 4, explain = useExplain(def.value); // a total you can tap: "how this was worked out"
+  const inW = useContext(InWidget), cap = def.caption === undefined ? "" : node.string(def.caption), unit = cap.length <= 4, ex = useExplain(def.value), explain = inW?.open ?? ex; // a total you can tap: "how this was worked out"; in a widget, a tap opens its app
   const Box = explain ? Pressable : View, shown = def.currency === undefined ? node.string(def.value) : money(node.string(def.value), node.string(def.currency), locale());
-  const inW = useContext(InWidget), [wide, setWide] = useState(0), em = [...shown].reduce((n, ch) => n + (/[\p{L}\p{N}$]/u.test(ch) ? 0.7 : 0.4), 0) || 1;
+  const [wide, setWide] = useState(0), em = [...shown].reduce((n, ch) => n + (/[\p{L}\p{N}$]/u.test(ch) ? 0.7 : 0.4), 0) || 1;
   const cap_ = inW ? Math.round(Math.min(inW.h * 0.55, theme.font.h1 * 1.5)) : theme.font.h1, size = wide ? Math.max(16, Math.min(cap_, Math.floor((wide - (inW ? 0 : theme.space(8)) - 4) / em))) : cap_; // a long figure shrinks to fit its tile, never past the edge
   useTileSize(shown.length); // the grid picks its columns from the longest figure
   return (
-  <Box {...(explain ? { onPress: explain, role: "button", accessibilityHint: tw("Shows how this was worked out") } : {})} onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={[inW ? { minWidth: 0, flexGrow: 1, justifyContent: "flex-end" } : [panelStyle("card"), { paddingVertical: theme.space(3.5), paddingHorizontal: theme.space(4), minWidth: 96, flexGrow: 1, overflow: "hidden" }], node.style, { flexBasis: "auto" }]} {...node.a11y}>
+  <Box {...(explain ? { onPress: explain, role: "button", ...(inW?.open ? {} : { accessibilityHint: tw("Shows how this was worked out") }) } : {})} onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={[inW ? { minWidth: 0, flexGrow: 1, justifyContent: "flex-end" } : [panelStyle("card"), { paddingVertical: theme.space(3.5), paddingHorizontal: theme.space(4), minWidth: 96, flexGrow: 1, overflow: "hidden" }], node.style, { flexBasis: "auto" }]} {...node.a11y}>
     <Text numberOfLines={2} style={{ color: c.muted, fontSize: theme.size.sm, fontWeight: ty.weight.label, fontFamily: ty.label, ...(ty.upper && { textTransform: "uppercase" as const, letterSpacing: ty.track("label", theme.size.sm) }) }}>{node.string(def.label)}</Text>
     <Text style={{ color: c.text, fontSize: size, lineHeight: Math.round(size * 1.15), fontWeight: ty.weight.num, fontFamily: ty.num, letterSpacing: ty.track("num", size), fontVariant: ["tabular-nums"] }}>
       {shown}
@@ -86,5 +88,6 @@ const Section: ComponentRenderer = ({ def, node }) => {
 /** Basic catalog + Utopia components, under the Utopia catalog id. */
 export const utopiaRendererCatalog: RendererCatalog = {
   id: CATALOG_ID,
-  components: Object.fromEntries(Object.entries({ ...basicRendererCatalog.components, Stat, Chart, Progress, Board, Page, Section, ...KIT, ...DRAW, ...CAP_RENDERERS, RichText, Sketch }).map(([k, r]) => [k, withMotion(r)])),
+  components: Object.fromEntries(Object.entries({ ...basicRendererCatalog.components, Stat, Chart, Progress, Board, Page, Section, ...KIT, ...DRAW, ...CAP_RENDERERS, ...DOC_RENDERERS, Sketch }).map(([k, r]) => [k, withMotion(r)])),
 };
+frameCatalog.current = utopiaRendererCatalog; // a Frame (the database page) draws with the same renderers

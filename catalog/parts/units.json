@@ -1,0 +1,48 @@
+{
+ "id": "units",
+ "summary": "Show the amounts in another unit.",
+ "needs": [
+  "altUnit"
+ ],
+ "provides": [
+  "function:unitConvert",
+  "function:unitFormat"
+ ],
+ "computed": {
+  "/view/s/alt": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "unitConvert",
+     "args": {
+      "value": {
+       "@path": "/view/s/total"
+      },
+      "from": "{{numUnit}}",
+      "to": "{{altUnit}}"
+     }
+    },
+    "digits": 1
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "alt_note",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/view/s/total} {{numUnit}} is ${/view/s/alt} {{altUnit}}"
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "alt_note",
+   "order": 23
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "form-check",
+  "component": "Scene3D",
+  "height": 300,
+  "scene": {
+    "version": 1,
+    "mode": "ar",
+    "anchors": [{ "id": "floor", "kind": "plane", "plane": "horizontal" }],
+    "entities": [
+      { "id": "mat", "kind": "shape", "shape": "box", "parent": "floor", "transform": { "scale": [0.7, 0.02, 1.8] } },
+      { "id": "tip", "kind": "text", "text": "Hips level, back flat", "parent": "floor", "transform": { "position": [0, 0.4, 0] } }
+    ]
+  }
+}

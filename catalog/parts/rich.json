@@ -1,0 +1,25 @@
+{
+ "id": "rich",
+ "summary": "Notes in rich text: headings, lists, checklists, links between items.",
+ "needs": [
+  "notes"
+ ],
+ "provides": [
+  "component:RichText",
+  "component:Markdown"
+ ],
+ "form": {
+  "components": [
+   {
+    "id": "in_{{notes}}",
+    "component": "RichText",
+    "label": "{{notesLabel}}",
+    "placeholder": "Write here",
+    "value": {
+     "@path": "/draft/{{notes}}"
+    },
+    "mode": "edit"
+   }
+  ]
+ }
+}

@@ -9,7 +9,7 @@ const js = "dist/_expo/static/js/web";
 describe.skipIf(!existsSync("dist/index.html"))("startup bundle", () => {
   const entry = () => readFileSync(`${js}/${readdirSync(js).find((f) => f.startsWith("entry-"))!}`, "utf8");
   it("stays inside scripts/bundle-budgets.json", () => expect(over(measure("dist"), budget as Sizes)).toEqual([]));
-  it("keeps the entry chunk under its ceiling", () => expect(entry().length / 1024 / 1024).toBeLessThan(8.5));
+  it("keeps the entry chunk under its ceiling", () => expect(entry().length / 1024 / 1024).toBeLessThan(9)); // owner 2026-12-15: 8.57 MiB raw after 2.7; gzip start-up budget (2700 KB) is the real gate
   it("loads barcode encoders (bwip-js) and FIT files when used, not at start", () => {
     expect(entry()).not.toContain("bwipp_auspost");
     expect(readdirSync(js).some((f) => f.startsWith("bwip-js-")) && readdirSync(js).some((f) => f.startsWith("fit-parser-"))).toBe(true);

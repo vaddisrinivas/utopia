@@ -14,3 +14,7 @@ const index = (dir: string) =>
 export const catalog = () =>
   (list ??= Promise.all([index("catalog"), index("catalog-games")]).then((l) => l.flat())
     .then(async (l) => { const off = await catalogDenied(); return [...l, ...toolApps()].filter((p) => !off.has(p.utopia.id)); })); // plus one app per built-in tool; minus any the publisher switched off
+/** The web build bundles no presets (bundled.ts reads them with require.context): an empty map, so Create and Ways rank the same on web without a guard (ADR 0064: a missing export froze the screen). */
+export const PRESET_BASE: Record<string, string> = {};
+/** A retired app (apps/retired, RT) is published beside the others but not listed: its file is where a listed app's would be, so an installed copy can be fetched again. */
+export const retiredApp = (id: string): Listing | undefined => (/^[a-z0-9-]+$/.test(id) ? ({ name: id, description: "", utopia: { v: 1, id }, url: `${BASE}/catalog/apps/${id}.utopia.json` } as unknown as Listing) : undefined);

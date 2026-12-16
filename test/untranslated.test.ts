@@ -35,7 +35,7 @@ describe("no English literal reaches the screen unwrapped", () => {
   it("system apps and starters have a word for every shown string in te, hi, mr, kn, ta", () => {
     const apps = [["apps/system", /./], ["apps", /^(food|habits|my-day|showcase|business-card|money|notes)\./]] as const;
     const left: string[] = [];
-    for (const [dir, only] of apps) for (const f of readdirSync(dir).filter((f) => f.endsWith(".utopia.json") && only.test(f))) {
+    for (const [dir, only] of apps) for (const f of readdirSync(dir).filter((f) => f.endsWith(".utopia.json") && only.test(f) && !/^(design|eval|debug)\./.test(f))) { // design, eval and debug are developer screens (debug builds only): English on purpose
       const pkg = compile(JSON.parse(readFileSync(`${dir}/${f}`, "utf8")));
       for (const l of ["te", "hi", "mr", "kn", "ta"]) for (const s of untranslated(pkg, l)) if (!/^\$\{t\(/.test(s) && !BRAND.test(s) && /\p{L}{2}/u.test(strip(s))) left.push(`${l} ${f}: ${s.slice(0, 70)}`);
     }

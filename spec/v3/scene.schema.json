@@ -65,6 +65,7 @@
         "kind": { "enum": ["world", "plane", "image", "face", "hand", "geo", "shared"] },
         "plane": { "enum": ["horizontal", "vertical", "any"] },
         "image": { "type": "string", "description": "Asset id of the marker image." },
+        "width": { "type": "number", "exclusiveMinimum": 0, "description": "Real-world width of the marker image in metres (kind image); lets a tracker size it without borrowing transform.scale." },
         "geo": {
           "type": "object",
           "required": ["lat", "lon"],

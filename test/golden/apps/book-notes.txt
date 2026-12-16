@@ -258,13 +258,13 @@ newer data kept: 2
 
 ## actions
 add_found args={} toast=[": added to Want to read"]
-  /books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#217b03ca5a
+  /books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#54924fdb0c
   /view/byShelf/0/label = "Want to read"
   /view/byShelf/1/label = "Read"
   /view/byShelf/2/label = "Reading"
   /view/byShelf/2/value = 2
-  /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#1661d9d44a
-  headless ok "Sample: added to Want to read" #d6f34b7e10
+  /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#7cefe40135
+  headless ok "Sample: added to Want to read" #e3fc26aa2a
 book_cancel button={}
   headless ok "Done" #9fd17b9663
 book_edit button={} →book_edit
@@ -352,15 +352,15 @@ share_note button={"book":"Dune","note":"Fear is the mind-killer. I want to reme
 shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
   headless ok "Moved to Sample" #9fd17b9663
 shuffle button={}
-  /ui/rev/at = "2026-12-04T19:35:00Z"
-  /ui/rev/book = "Piranesi"
-  /ui/rev/fav = false
-  /ui/rev/id = "s2"
+  /ui/rev/at = "2026-12-05T09:12:00Z"
+  /ui/rev/book = "Dune"
+  /ui/rev/fav = true
+  /ui/rev/id = "s1"
   /ui/rev/kind = "Quote"
-  /ui/rev/note = "The beauty of the House is immeasurable; its kindness…#030d5d7251
-  /ui/rev/page = 34
-  /ui/rev/tags = ["Wonder"]
-  headless ok "Done" #7f46917b02
+  /ui/rev/note = "Fear is the mind-killer. I want to remember this as a…#fa6c181bc8
+  /ui/rev/page = 8
+  /ui/rev/tags = ["Calm"]
+  headless ok "Done" #a5b847f774
 
 ## expressions ×97
 {"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"
@@ -450,7 +450,7 @@ shuffle button={}
 {"@call":"not","args":{"value":{"@call":"n…#f387a862f3 → true
 {"@call":"not","args":{"value":{"@path":"/$event/fav"}}} → true
 {"@call":"numeric","args":{"max":10000,"mi…#784414483e → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
-{"@call":"pick","args":{"list":{"@path":"/notes"}}} → {"at":"2026-12-04T19:35:00Z","book":"Piranesi"…#91fd341fd1
+{"@call":"pick","args":{"list":{"@path":"/notes"}}} → {"at":"2026-11-12T21:40:00Z","book":"Dune","fa…#cf251950ac
 {"@call":"pluck","args":{"field":"title","…#3123bec9c2 → ["Piranesi","Project Hail Mary"]
 {"@call":"required","args":{"value":{"@path":"/bd/title"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"required","args":{"value":{"@pat…#dc70463ade → {"code":"REQUIRED","message":"This field is re…#5546d0eac3

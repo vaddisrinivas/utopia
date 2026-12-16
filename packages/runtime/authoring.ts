@@ -1,5 +1,6 @@
 // Authoring lint: screen ids, repeated labels in List rows, size/complexity thresholds, extension keys. Pure; package.ts's lint() adds these.
 import type { UtopiaPackage } from "../../packages/spec/src/format";
+import { checkLogic } from "./logic/check";
 import { getAt, parsePointer } from "../../src/a2ui/pointer";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -107,5 +108,6 @@ export function authoringLint(p: UtopiaPackage, strict = false): string[] {
   metrics(p, out, strict);
   flow(p, out);
   kinds(p, out);
+  out.push(...checkLogic((p.utopia as Record<string, unknown>).logic));
   return out;
 }

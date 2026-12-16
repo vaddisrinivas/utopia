@@ -1,0 +1,32 @@
+{
+ "id": "sketch",
+ "summary": "Draw on the item with a finger or a pen.",
+ "needs": [],
+ "provides": [
+  "component:Sketch",
+  "doc:docs/guide/drawing.md"
+ ],
+ "extend": {
+  "shape": {
+   "sketch": "text"
+  },
+  "draft": {
+   "sketch": ""
+  }
+ },
+ "form": {
+  "fields": [
+   "f_sketch"
+  ],
+  "components": [
+   {
+    "id": "f_sketch",
+    "component": "Sketch",
+    "label": "Sketch",
+    "value": {
+     "@path": "/draft/sketch"
+    }
+   }
+  ]
+ }
+}

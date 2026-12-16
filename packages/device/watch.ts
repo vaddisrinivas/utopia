@@ -53,3 +53,13 @@ export function decodeAsk(raw: string): WatchAsk | null {
   const a: WatchAsk = { id: str(m.id, 40) ?? "", do: m.do as WatchAsk["do"], app: str(m.app), action: str(m.action), item: str(m.item), text: str(m.text, 500) };
   return (a.do === "run" ? a.app && a.action : a.do === "check" ? a.app && a.item : a.text) ? a : null;
 }
+
+/** A watch resends an ask until it hears back, and sends it by the link and the mailbox: each id is answered once (D1: an ask that runs an action must not change records twice). The repeat answers with no text. */
+export function once(answer: (a: WatchAsk) => Promise<string>, keep = 100): (a: WatchAsk) => Promise<string> {
+  const seen = new Set<string>();
+  return async (a) => {
+    if (a.id && seen.has(a.id)) return "";
+    if (a.id) { seen.add(a.id); if (seen.size > keep) seen.delete(seen.values().next().value!); }
+    return answer(a);
+  };
+}

@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Dream Journal tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Dream Journal: Capture dreams before they fade."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a dream: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/dreams",
+   "value": [
+    {
+     "id": "s1",
+     "title": "Flying over the city",
+     "date": "2026-11-03",
+     "tone": "Pleasant",
+     "story": "Gliding above rooftops"
+    },
+    {
+     "id": "s2",
+     "title": "Lost exam",
+     "date": "2026-11-06",
+     "tone": "Stressful",
+     "story": "Could not find the room"
+    },
+    {
+     "id": "s3",
+     "title": "Talking dog",
+     "date": "2026-11-09",
+     "tone": "Strange",
+     "story": "Gave me directions"
+    },
+    {
+     "id": "demo-new",
+     "title": "Flying over the city",
+     "date": "2026-11-03",
+     "tone": "Pleasant",
+     "story": "Gliding above rooftops"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Dream"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Write it down the moment you wake."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

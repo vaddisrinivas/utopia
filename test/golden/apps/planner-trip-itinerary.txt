@@ -196,12 +196,12 @@ pack_ai button={}
   /ui/tips = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 plan_ai button={} toast=["✨ Added the AI's ideas: edit or delete any"]
-  /stops = [{"address":"","booked":true,"cost":320,"date":"2026-1…#946eeb7075
+  /stops = [{"address":"","booked":true,"cost":320,"date":"2026-1…#3459dd9b43
   /ui/ai = ["AI says hi"]
   /ui/have = "Flight to Lisbon, Hotel check-in, Dinner in Alfama, T…#ce3a92ffc3
-  /view/all = [{"address":"","booked":true,"cost":320,"date":"2026-1…#946eeb7075
+  /view/all = [{"address":"","booked":true,"cost":320,"date":"2026-1…#3459dd9b43
   /view/byKind = [{"label":"Flight","value":610},{"label":"Stay","value…#fbb5614aca
-  /view/list = [{"address":"","booked":true,"cost":320,"date":"2026-1…#946eeb7075
+  /view/list = [{"address":"","booked":true,"cost":320,"date":"2026-1…#3459dd9b43
   /view/perDay = [{"label":"2026-12-20","value":3},{"label":"2026-12-21…#8b276e4e31
   /view/s/count = 8
   headless refused "AI is not connected — add a key in Utopia settings"

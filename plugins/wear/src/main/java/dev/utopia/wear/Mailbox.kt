@@ -2,7 +2,11 @@ package dev.utopia.wear
 
 import android.content.Context
 import android.os.Build
+import com.google.android.gms.tasks.Tasks
+import com.google.android.gms.wearable.Wearable
 import java.net.HttpURLConnection
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.net.URL
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
@@ -14,6 +18,7 @@ import javax.crypto.KeyAgreement
 import javax.crypto.Mac
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -45,12 +50,49 @@ object Mailbox {
   /** The pairing request for the phone: this watch's public key. */
   fun request(ctx: Context): JSONObject = JSONObject().put("v", 1).put("t", "pair").put("pub", hex(myPub(ctx)))
 
+  /**
+   * Sends what is queued (ADR 0074): each app with a change not yet sent (the runtime keeps the list in this app's files, so it survives a restart and a watch never paired). The data goes out as a
+   * `sync` letter on the phone link (live, when a phone is connected) and sealed through the relay when paired; an app is cleared when either took it. The data is whole, so a newer letter replaces an older.
+   */
+  fun flush(ctx: Context) {
+    if (!flushing.compareAndSet(false, true)) return
+    Thread {
+      runCatching {
+        val list = JSONArray(Watch.call(ctx, "pending").ifEmpty { "[]" })
+        for (i in 0 until list.length()) {
+          val app = list.getJSONArray(i).getString(0); val n = list.getJSONArray(i).getInt(1)
+          val o = runCatching { JSONObject(Watch.call(ctx, "syncOut", app, n.toString())) }.getOrNull() ?: continue
+          val letters = o.optJSONArray("letters")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+          var took = o.optBoolean("done") // unknown app: nothing to send
+          if (o.optBoolean("big")) { // data too big for one letter: parts, by the relay only; the phone's ack clears it, and a drop is resent next round
+            val p = pairing(ctx)?.takeIf { able }
+            if (p != null) { for (l in letters) if (!post(ctx, p, l)) break } else Watch.call(ctx, "idle", app)
+          } else letters.firstOrNull()?.let { letter ->
+            val nodes = runCatching { Tasks.await(Wearable.getNodeClient(ctx).connectedNodes, 8, TimeUnit.SECONDS) }.getOrDefault(emptyList())
+            for (node in nodes) if (runCatching { Tasks.await(Wearable.getMessageClient(ctx).sendMessage(node.id, "/utopia/watch/in", letter.toByteArray()), 8, TimeUnit.SECONDS) }.isSuccess) took = true
+            pairing(ctx)?.takeIf { able }?.let { if (post(ctx, it, letter)) took = true }
+          }
+          if (took) Watch.call(ctx, "sent", app, n.toString())
+        }
+      }
+      flushing.set(false)
+    }.start()
+  }
+  private val flushing = AtomicBoolean(false)
+
+  /** The phone's copy of an app's data (a `sync` letter's text, from the Data Layer or the mailbox): joined into this watch's, never over it. */
+  fun joined(ctx: Context, letter: String) {
+    val o = runCatching { JSONObject(letter) }.getOrNull() ?: return
+    if (o.optString("t") == "sync" && o.has("app") && o.has("data")) Watch.mergeIn(ctx, o.getString("app"), o.getString("data"))
+  }
+
   fun keep(ctx: Context, json: String) {
     val o = runCatching { JSONObject(json) }.getOrNull() ?: return
     if (!o.optString("relay").startsWith("https://") || o.optString("room").isEmpty()) { Phone.say(ctx, "Needs an https relay"); return }
     prefs(ctx).edit().putString("pairing", json).putInt("after", 0).apply()
     Phone.say(ctx, "Works without your phone")
     sync(ctx)
+    flush(ctx) // what was changed while unpaired goes now
   }
 
   fun unpair(ctx: Context) = prefs(ctx).edit().remove("pairing").apply()
@@ -84,10 +126,11 @@ object Mailbox {
     if (c.responseCode == 200) c.inputStream.bufferedReader().readText() else null
   }.getOrNull()
 
-  private fun post(ctx: Context, p: JSONObject, ask: String) {
+  private fun post(ctx: Context, p: JSONObject, ask: String): Boolean {
     val tag = hex(Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(unhex(p.getString("mac")), "HmacSHA256")); doFinal(ask.toByteArray()) })
     val blob = hex(seal(JSONObject().put("ask", ask).put("mac", tag).toString().toByteArray(), unhex(p.getString("phone")), "watch:ask"))
-    call(p, "PUT", ""); call(p, "POST", "/h", JSONObject().put("from", p.getString("box")).put("blob", blob).toString())
+    call(p, "PUT", "")
+    return call(p, "POST", "/h", JSONObject().put("from", p.getString("box")).put("blob", blob).toString()) != null
   }
 
   private fun pending(ctx: Context) = JSONObject(prefs(ctx).getString("pending", "{}") ?: "{}")
@@ -111,11 +154,18 @@ object Mailbox {
           val text = runCatching { JSONObject("{\"v\":" + String(open(ctx, unhex(m.getString("blob")), "watch:${p.getString("box")}")) + "}").getString("v") }.getOrNull() ?: continue
           val j = runCatching { JSONObject(text) }.getOrNull() ?: continue
           if (j.optString("t") == "glance") glance = text
+          if (j.optString("t") == "sync") joined(ctx, text)
+          if (j.optString("t") in listOf("app", "data", "ack")) { // an app or an app's data in parts, or the phone's ack
+            val r = runCatching { JSONObject(Watch.call(ctx, "receive", text)) }.getOrNull() ?: JSONObject()
+            r.optString("ack").takeIf { it.isNotEmpty() }?.let { post(ctx, p, it) }
+            r.optString("data").takeIf { it.isNotEmpty() }?.let { id -> Watch.call(ctx, "held", id).takeIf { it.isNotEmpty() }?.let { d -> Watch.mergeIn(ctx, id, d) } }
+          }
           if (j.optString("t") == "done") { prefs(ctx).edit().putString("pending", pending(ctx).also { it.remove(j.optString("id")) }.toString()).apply(); Phone.say(ctx, j.optString("text")); Ops.haptic(ctx, true) }
         }
         prefs(ctx).edit().putInt("after", top).apply()
         glance?.let { Phone.keep(ctx, it) }
         pending(ctx).let { q -> q.keys().forEach { post(ctx, p, q.getString(it)) } }
+        flush(ctx)
       }
     }.start()
   }

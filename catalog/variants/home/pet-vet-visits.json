@@ -1,0 +1,92 @@
+{
+ "family": "home",
+ "id": "pet-vet-visits",
+ "name": "Pet Vet Visits",
+ "icon": "stethoscope",
+ "color": "#10b981",
+ "category": "Family",
+ "desc": "Log vet visits, treatments and next checks.",
+ "item": "visit",
+ "items": "visits",
+ "tip": "Keep vaccine proof handy.",
+ "kind": "list",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Reason",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "pet",
+   "label": "Pet",
+   "type": "choice",
+   "options": [
+    "Dog",
+    "Cat",
+    "Rabbit",
+    "Other"
+   ]
+  },
+  {
+   "key": "cost",
+   "label": "Cost",
+   "type": "number",
+   "min": 0,
+   "max": 2000,
+   "unit": "$"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Annual check",
+   "date": "2026-12-02",
+   "pet": "Dog",
+   "cost": 65,
+   "until": "2026-12-04",
+   "notes": ""
+  },
+  {
+   "name": "Dental clean",
+   "date": "2026-12-09",
+   "pet": "Cat",
+   "cost": 180,
+   "until": "2026-12-12",
+   "notes": ""
+  },
+  {
+   "name": "Booster",
+   "date": "2026-12-15",
+   "pet": "Rabbit",
+   "cost": 40,
+   "until": "2026-12-19",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "place",
+  "nfc",
+  "attach",
+  "voice",
+  "scan",
+  "files"
+ ],
+ "replaces": [
+  "pet-vet-visits"
+ ]
+}

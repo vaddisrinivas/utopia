@@ -8,6 +8,7 @@ import type { Shown } from "../packages/ai/toolhost";
 import type { RunLink } from "../packages/runtime/runlink";
 import type { Conflict } from "../packages/sync/crdt";
 import { gameEntry } from "../src/games/entry";
+import { readFileSync } from "node:fs";
 import { CAMERA_KINDS, ENVIRONMENTS, LIGHT_KINDS, NODE_KINDS, PRESETS } from "../packages/blocks/scene3d";
 
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
@@ -132,6 +133,8 @@ const node = obj({
   material: may(material).optional(), animation: may(z.string()).optional().describe("a glTF animation clip name"), onTap: z.unknown().optional().describe("an action; $event carries the node's id"),
   get children() { return may(z.array(node)).optional().describe("a group's nodes, in its own space, 6 levels deep at most"); },
 });
+/** The one scene format (ADR 0072), reused as the published JSON Schema (spec/v3/scene.schema.json): `scene` on Scene3D/ARScene is exactly a SceneDoc. */
+const sceneDoc = z.fromJSONSchema((({ $schema: _a, $id: _b, ...rest }) => rest)(JSON.parse(readFileSync("spec/v3/scene.schema.json", "utf8"))));
 export const scene3d = obj({
   component: z.literal("Scene3D"), width: may(z.number()).optional(), height: may(z.number()).optional(), background: may(colour).optional(),
   camera: may(obj({ kind: z.enum(CAMERA_KINDS).optional(), position: may(vec3).optional(), target: may(vec3).optional(), fov: may(z.number()).optional() })).optional(),
@@ -139,6 +142,7 @@ export const scene3d = obj({
   lights: may(z.array(obj({ kind: z.enum(LIGHT_KINDS), color: may(colour).optional(), intensity: may(z.number()).optional().describe("1000 is an ordinary light (ambient 400)"), position: may(vec3).optional(), direction: may(vec3).optional().describe("the way a directional light shines"), ground: may(colour).optional() }))).optional(),
   autoRotate: may(z.union([z.boolean(), z.number()])).optional(), vr: may(z.boolean()).optional().describe("offer VR: Enter VR (WebXR, only where the browser has it) and a Cardboard split screen on phones"),
   viewInRoom: may(z.boolean()).optional().describe("offer View in your room: the system AR viewer for the first model (iOS Quick Look needs its usdz, Android Scene Viewer its glb; both https on a declared host)"), nodes: may(z.array(node)).optional(),
+  scene: sceneDoc.optional().describe("a scene in the one scene format (ADR 0072, spec/v3/scene.schema.json): entities, anchors, assets, interactions; draws in place of `nodes` and opens in AR/VR"),
 });
 
 /** app.web-game: a sealed web game's entry (src/games/entry.ts, docs/decisions/0026-sealed-web-games.md): source and licence, pinned files with their SHA-256, hosts, needs and targets. */

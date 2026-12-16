@@ -6,6 +6,7 @@ import { bindings, matches } from "../../packages/blocks/hotkeys";
 import type { AppRuntime } from "../../packages/runtime/runtime";
 import { setHelp } from "./chrome";
 import { composing } from "./ime";
+import { menuFor, publishMenu } from "./menus";
 import { theme } from "./theme";
 import { Sheet } from "./ui";
 import { w } from "../shell/strings/localize";
@@ -33,6 +34,7 @@ export function AppKeys({ runtime, children }: { runtime: AppRuntime; children: 
     window.addEventListener("keydown", on, true); // on the way down: a text field stops its keydown from bubbling
     return () => window.removeEventListener("keydown", on, true);
   }, [list.length, runtime]);
+  useEffect(() => void (list.length && publishMenu(runtime.pkg.utopia.id, menuFor(keys, mac()))), [list.length, keys, runtime]); // the desktop shell shows the app's keys as its menu
   useEffect(() => {
     if (!list.length) return;
     setHelp({ key: "keys-help", label: w("Keyboard shortcuts"), icon: "keyboard-outline", run: () => setOpen(true) });

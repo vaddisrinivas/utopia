@@ -1,0 +1,58 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Utopia",
+  "description": "The frozen start screen of a car (ADR 0076): where to go, your apps and folders, and the quick settings.",
+  "utopia": {
+    "id": "sys-bootstrap-car",
+    "icon": "home-outline",
+    "capabilities": ["apps", "folders", "os", "t", "nav.go", "library.open", "workspaces"],
+    "data": {
+      "device": "car",
+      "layout": {"side": null, "bottom": null}
+    },
+    "actions": {
+      "goto": [
+        {"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}
+      ],
+      "open": [
+        {"op": "native", "name": "sys.library.open", "args": {"id": {"@path": "/$event/id"}}}
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "ws", "places", "appsSection"]},
+          {"id": "title", "component": "Text", "text": "Utopia", "variant": "h1"},
+          {"id": "ws", "component": "Text", "text": {"@path": "/$sys/workspaces/name"}, "variant": "h3"},
+          {"id": "place0", "component": "Button", "variant": "borderless", "child": "place0Body", "action": {"event": {"name": "goto", "context": {"to": "/games"}}}, "@accessibility": {"label": "Games"}},
+          {"id": "place0Body", "component": "Row", "align": "center", "children": ["place0Icon", "place0Text"]},
+          {"id": "place0Icon", "component": "Glyph", "name": "gamepad-variant-outline", "size": 32, "@accessibility": {"hidden": true}},
+          {"id": "place0Text", "component": "Text", "text": "Games", "variant": "h1"},
+          {"id": "place1", "component": "Button", "variant": "borderless", "child": "place1Body", "action": {"event": {"name": "goto", "context": {"to": "/backseat"}}}, "@accessibility": {"label": "Backseat"}},
+          {"id": "place1Body", "component": "Row", "align": "center", "children": ["place1Icon", "place1Text"]},
+          {"id": "place1Icon", "component": "Glyph", "name": "seat-passenger", "size": 32, "@accessibility": {"hidden": true}},
+          {"id": "place1Text", "component": "Text", "text": "Backseat", "variant": "h1"},
+          {"id": "place2", "component": "Button", "variant": "borderless", "child": "place2Body", "action": {"event": {"name": "goto", "context": {"to": "/settings/modes"}}}, "@accessibility": {"label": "Modes"}},
+          {"id": "place2Body", "component": "Row", "align": "center", "children": ["place2Icon", "place2Text"]},
+          {"id": "place2Icon", "component": "Glyph", "name": "tune", "size": 32, "@accessibility": {"hidden": true}},
+          {"id": "place2Text", "component": "Text", "text": "Modes", "variant": "h1"},
+          {"id": "places", "component": "Row", "justify": "spaceAround", "children": ["place0", "place1", "place2"], "@accessibility": {"role": "tablist"}},
+          {"id": "appsSection", "component": "Column", "children": ["appsSectionH", "apps"]},
+          {"id": "appsSectionH", "component": "Text", "text": "Apps", "variant": "caption"},
+          {"id": "apps", "component": "Column", "children": {"componentId": "appsBtn", "path": "/$sys/apps"}},
+          {"id": "appsBtn", "component": "Button", "variant": "borderless", "child": "appsBody", "action": {"event": {"name": "open", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@path": "name"}}},
+          {"id": "appsBody", "component": "Row", "align": "center", "children": ["appsIcon", "appsName"]},
+          {"id": "appsIcon", "component": "Avatar", "icon": {"@path": "icon"}, "glyph": {"@path": "glyph"}, "color": {"@path": "color"}, "url": {"@path": "url"}, "size": 28, "@accessibility": {"hidden": true}},
+          {"id": "appsName", "component": "Text", "text": {"@path": "name"}}
+        ]
+      }
+    }
+  ]
+}

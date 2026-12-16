@@ -1,0 +1,86 @@
+{
+ "family": "events",
+ "id": "booking-calendar",
+ "name": "Booking Calendar",
+ "icon": "calendar-outline",
+ "color": "#4d7ea8",
+ "category": "Travel",
+ "desc": "Hotel and rental bookings in one calendar.",
+ "item": "booking",
+ "items": "bookings",
+ "tip": "Mark refundable ones.",
+ "kind": "checklist",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Place",
+   "type": "text"
+  },
+  {
+   "key": "in",
+   "label": "Check-in",
+   "type": "date"
+  },
+  {
+   "key": "price",
+   "label": "Total",
+   "type": "number",
+   "min": 0,
+   "max": 20000,
+   "unit": "$"
+  },
+  {
+   "key": "refund",
+   "label": "Refundable",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Harbor Inn",
+   "in": "2026-12-14",
+   "price": 480,
+   "refund": true,
+   "until": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "name": "City Loft",
+   "in": "2026-12-18",
+   "price": 390,
+   "refund": false,
+   "until": "2026-12-21",
+   "notes": ""
+  },
+  {
+   "name": "Lodge",
+   "in": "2026-12-30",
+   "price": 320,
+   "refund": true,
+   "until": "2027-01-03",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "place",
+  "ics",
+  "events",
+  "person",
+  "photo",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "booking-calendar"
+ ]
+}

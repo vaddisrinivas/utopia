@@ -1,0 +1,57 @@
+{
+ "id": "board",
+ "summary": "Kanban board of the items by their choice field: drag a card to another column.",
+ "needs": [
+  "choice"
+ ],
+ "provides": [
+  "component:Board",
+  "step:merge"
+ ],
+ "data": {
+  "columns": "{{columnsData}}"
+ },
+ "components": [
+  {
+   "id": "t_board",
+   "component": "Column",
+   "children": [
+    "board"
+   ]
+  },
+  {
+   "id": "board",
+   "component": "Board",
+   "data": {
+    "@path": "/{{items}}"
+   },
+   "columns": {
+    "@path": "/columns"
+   },
+   "field": "{{choice}}",
+   "titleKey": "{{title}}",
+   "due": "{{date}}",
+   "assignee": "{{text2}}",
+   "open": {
+    "event": {
+     "name": "edit",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": "{{Items}} board: hold a card and drag it to another column"
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Board",
+   "child": "t_board",
+   "order": 30
+  }
+ ]
+}

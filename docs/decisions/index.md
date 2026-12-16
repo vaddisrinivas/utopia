@@ -78,6 +78,14 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0070](0070-renderer-queue.md) | Renderer queue: the only core changes in 2.7 (R1 to R4) | Accepted | 2026-12-15 |
 | [0071](0071-sandbox.md) | Coded components and plugins run in a quickjs-ng sandbox | Accepted | 2026-12-15 |
 | [0072](0072-scene-format.md) | One scene format for AR, VR, 2D and 3D | Accepted | 2026-12-15 |
+| [0073](0073-notion-a2ui.md) | Notion-compatible data at the edges, A2UI for UI, spec 3 inside | Accepted | 2026-12-15 |
+| [0074](0074-independent-devices.md) | Every device runs apps on its own (watch, TV included) | Accepted | 2026-12-15 |
+| [0075](0075-engine-freeze.md) | Freeze the engine (shell, runtime, sync, spec, device, native, contracts) at the end of 2.7 | Accepted | 2026-12-15 |
+| [0076](0076-bootstrap-json.md) | All UI is JSON; every device boots a frozen bootstrap JSON | Accepted | 2026-12-15 |
+| [0077](0077-yaml-short-form.md) | YAML is the default app format, with a short form; build apps cheaply from a phone | Accepted | 2026-12-15 |
+| [0078](0078-levels.md) | Levels: every UI piece and action at several heights, each YAML shorthand for the one below | Accepted | 2026-12-15 |
+| [0079](0079-core-primitives-only.md) | The renderer holds primitives only; Notes/Notion and other app features live in JSON | Accepted | 2026-12-15 |
+| [0080](0080-knip-unexport-undone.md) | The knip unexport of two core types (cc1121e3) was undone in 08071e74; no net change to core in v2.7.0 | Accepted | 2026-12-15 |
 
 ## Writing a new one
 

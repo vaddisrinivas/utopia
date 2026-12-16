@@ -1,6 +1,6 @@
 // Skia drawing as data (the Skia component): a list of commands → @shopify/react-native-skia elements. Loaded only when an app draws (draw.tsx).
 import { Canvas, Circle, Fill, Group, Image, ImageSVG, Line, LinearGradient, Oval, Path, RadialGradient, Rect, RoundedRect, Shader, Skia, Text, useImage, useTypeface, vec, type SkFont } from "@shopify/react-native-skia";
-import { Asset } from "expo-asset";
+import { device } from "../../packages/native/registry";
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
 import type { Cmd } from "../../packages/blocks/draw";
 
@@ -85,8 +85,7 @@ export function useSizes(): Fonts {
 
 /** The same fonts without a hook, for drawing a picture off screen (picture.tsx). */
 export async function loadFonts(): Promise<Fonts> {
-  const a = await Asset.fromModule(require("../../assets/fonts/LiberationSans-Regular.ttf")).downloadAsync();
-  const face = Skia.Typeface.MakeFreeTypeFaceFromData(await Skia.Data.fromURI(a.localUri ?? a.uri));
+  const face = Skia.Typeface.MakeFreeTypeFaceFromData(await Skia.Data.fromURI(await device.fontUri()));
   return (size) => Skia.Font(face ?? undefined, size);
 }
 

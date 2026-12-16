@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "title": "Parent Contacts tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Parent Contacts: Log calls and emails with parents."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a contact: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/contacts",
+   "value": [
+    {
+     "id": "s1",
+     "parent": "Mrs. Cole",
+     "student": "Liam",
+     "topic": "Praise",
+     "date": "2026-11-18",
+     "notes": "Great helper"
+    },
+    {
+     "id": "s2",
+     "parent": "Mr. Diaz",
+     "student": "Sofia",
+     "topic": "Grades",
+     "date": "2026-11-20",
+     "notes": "Offer tutoring"
+    },
+    {
+     "id": "s3",
+     "parent": "Ms. Wu",
+     "student": "Max",
+     "topic": "Attendance",
+     "date": "2026-12-01",
+     "notes": "Late 3 times"
+    },
+    {
+     "id": "demo-new",
+     "parent": "Mrs. Cole",
+     "student": "Liam",
+     "topic": "Praise",
+     "date": "2026-11-18",
+     "notes": "Great helper"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Contact"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Note follow ups needed."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

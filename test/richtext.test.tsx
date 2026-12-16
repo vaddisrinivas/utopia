@@ -183,7 +183,8 @@ describe("the Notes apps", () => {
     expect(((rt.data.view as { backlinks: { id: string }[] }).backlinks).map((p) => p.id)).toEqual(linkers);
     await rt.run([{ set: "/ui/link", to: "Brand new idea" }], {});
     await rt.run(rt.pkg.utopia.actions!.open_link as never, {});
-    expect((rt.data.draft as { title: string }).title).toBe("Brand new idea");
+    expect((rt.data.pages as { title: string }[])[0].title).toBe("Brand new idea"); // a Notes page is a row now: a missing link adds it and opens it
+    expect((rt.data.ui as { open: string }).open).toBe((rt.data.pages as { id: string }[])[0].id);
   });
   it("Notes: a folder chip shows that folder and the ones inside it", async () => {
     const rt = new AppRuntime(load("notes"), undefined, { save: () => undefined } as never);

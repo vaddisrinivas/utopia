@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "title": "Live Hub Together tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Live Hub Together: Invite friends to a room: messages and who is online are shared live."
+  },
+  {
+   "do": "caption",
+   "text": "Everything here is the same chat data as Live Hub."
+  }
+ ]
+}

@@ -45,7 +45,7 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×9
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s8","v":false} @accessibility={"label":"Mark packed"}
+          Button#r_check @accessibility={"label":"Mark packed"} action=toggle{"id":"s8","v":false}
             Text#r_check_t text="○"
           Image#r_photo variant="avatar" url="" description="Photo of Socks"
           Column#r_info weight=1
@@ -54,7 +54,7 @@ newer data kept: 2
           Badge#r_bag text="Checked" tone="muted"
           Button#r_edit variant="borderless" action=edit{"id":"s8"} @accessibility={"label":"Edit item"}
             Glyph#r_edit_i name="pencil-outline" size=20
-        … 8 more rows #cd383c09af
+        … 8 more rows #75b49a53cc
     Text#empty text="" variant="caption"
     Card#tmpl_card
       Column#tmpl_col
@@ -146,42 +146,42 @@ suggest button={} toast=["✨ Added the AI's suggestions"]
   /ui/plans = "Flight to Lisbon, Hotel check-in, Dinner in Alfama, T…#ce3a92ffc3
   headless refused "AI is not connected — add a key in Utopia settings"
 t_beach button={} toast=["Added what was missing"] native=[["haptic",null]]
-  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#a7603ad9eb
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#a2e4d2f867
   /view/chart/1/value = 4
   /view/chart/2/value = 3
   /view/chart/3/value = 5
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#52aea831d8
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#27067d2d96
   /view/s/count = 14
   /view/s/left = 11
   /view/s/liquids = 3
-  headless ok "Added what was missing" #d704aba2ac
+  headless ok "Added what was missing" #d5689ed90a
 t_city button={} toast=["Added what was missing"] native=[["haptic",null]]
-  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#10c5c0d586
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#49d9128df5
   /view/chart/0/value = 3
   /view/chart/1/value = 6
   /view/chart/3/value = 3
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#ff1ee9a5ad
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#be12d879d8
   /view/s/count = 14
   /view/s/left = 11
-  headless ok "Added what was missing" #230d55e0eb
+  headless ok "Added what was missing" #025f30a4f0
 t_cold button={} toast=["Added what was missing"] native=[["haptic",null]]
-  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#90c9ddaa52
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#13c3211c99
   /view/chart/1/value = 4
   /view/chart/2/value = 3
   /view/chart/3/value = 5
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#2486158802
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#ac26dd45f3
   /view/s/count = 14
   /view/s/left = 11
   /view/s/liquids = 3
-  headless ok "Added what was missing" #5d84b3c1f9
+  headless ok "Added what was missing" #6e6042843e
 t_work button={} toast=["Added what was missing"] native=[["haptic",null]]
-  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#2a6a4e9095
+  /items = [{"group":"Documents","id":"s1","name":"Passport","ok"…#1a526d138b
   /view/chart/1/value = 6
   /view/chart/3/value = 3
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#f9a31d3bd5
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","group":"Clothes","i…#dbd348d7c5
   /view/s/count = 13
   /view/s/left = 10
-  headless ok "Added what was missing" #182a303ff9
+  headless ok "Added what was missing" #251ceb4904
 toggle button={"id":"s8","v":false} native=[["haptic",null]]
   /items/7/ok = true
   /view/list/0/ok = true

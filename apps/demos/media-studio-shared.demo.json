@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Media Together tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Media Together: a shared album."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Invite"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Invite people; anyone can add photos."
+  }
+ ]
+}

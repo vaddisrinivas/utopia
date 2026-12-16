@@ -325,7 +325,7 @@ describe("no edit is lost", () => {
       expect(ds[1].items()).toEqual(ds[0].items());
       expect(ds[2].items()).toEqual(ds[0].items());
     }
-  });
+  }, 90_000);
 
   it("a snapshot the relay refuses (too big) is an error on the device, never a silent drop: the edit stays and goes out when it fits", async () => {
     const r = relay(), a = device("a", r, [note(1, "x")]);

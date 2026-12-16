@@ -15,7 +15,7 @@
   },
   {
    "type": "widget",
-   "app": "bike-weekly-miles",
+   "app": "bike-ride-recorder",
    "widget": "glance",
    "size": "m"
   },

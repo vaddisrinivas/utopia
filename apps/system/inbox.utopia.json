@@ -5,12 +5,14 @@
   "description": "One inbox for every app: reminders they set, and what your workflows did.",
   "utopia": {
     "id": "sys-inbox",
-    "capabilities": ["inbox", "inbox.clear", "nav.go"],
+    "capabilities": ["inbox", "inbox.clear", "agents.approve", "agents.reject", "nav.go"],
     "icon": "bell",
     "actions": {
       "conflicts": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/conflicts"}}],
       "open": [{"op": "native", "name": "sys.nav.go", "args": {"to": {"@call": "formatString", "args": {"value": "/app/${/$event/app}"}}}}],
-      "clear": [{"op": "native", "name": "sys.inbox.clear"}]
+      "clear": [{"op": "native", "name": "sys.inbox.clear"}],
+      "approve": [{"op": "native", "name": "sys.agents.approve", "args": {"id": {"@path": "/$event/id"}}}],
+      "reject": [{"op": "native", "name": "sys.agents.reject", "args": {"id": {"@path": "/$event/id"}}}]
     }
   },
   "messages": [
@@ -21,7 +23,22 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {},
         "components": [
-          {"id": "root", "component": "Column", "children": ["conflicts", "clear", "empty", "notes", "comingBox"]},
+          {"id": "root", "component": "Column", "children": ["waitH", "waiting", "conflicts", "clear", "empty", "notes", "comingBox"]},
+          {"id": "waitH", "component": "Column", "children": {"componentId": "waitHead", "path": "/$sys/inbox/waitHead"}},
+          {"id": "waitHead", "component": "Text", "variant": "h3", "text": "Waiting for you"},
+          {"id": "waiting", "component": "Column", "children": {"componentId": "wait", "path": "/$sys/inbox/waiting"}},
+          {"id": "wait", "component": "Column", "children": ["waitHeadBox", "waitTitle", "waitData", "waitAgo", "waitBtns"]},
+          {"id": "waitHeadBox", "component": "Column", "children": {"componentId": "waitAgent", "path": "head"}},
+          {"id": "waitAgent", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "waitTitle", "component": "Text", "text": {"@path": "title"}},
+          {"id": "waitData", "component": "Column", "children": {"componentId": "waitDataText", "path": "data"}},
+          {"id": "waitDataText", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "waitAgo", "component": "Text", "variant": "caption", "text": {"@path": "ago"}},
+          {"id": "waitBtns", "component": "Row", "align": "center", "children": ["approveBtn", "rejectBtn"]},
+          {"id": "approveBtn", "component": "Button", "variant": "primary", "child": "approveT", "action": {"event": {"name": "approve", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Approve: ${title}"}}}},
+          {"id": "approveT", "component": "Text", "text": "Approve"},
+          {"id": "rejectBtn", "component": "Button", "child": "rejectT", "action": {"event": {"name": "reject", "context": {"id": {"@path": "id"}}}}, "@accessibility": {"label": {"@call": "formatString", "args": {"value": "Reject: ${title}"}}}},
+          {"id": "rejectT", "component": "Text", "text": "Reject"},
           {
             "id": "conflicts",
             "component": "List",

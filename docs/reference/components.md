@@ -19,8 +19,8 @@ Apps draw screens from these components only. The catalog id is `https://utopia.
 | `Video` | A video from a URL. |
 | `AudioPlayer` | Plays audio from a URL. |
 | `Row` | Children side by side; `justify`, `align`; a child's `weight` flexes it. Any component can set a fixed `width` in points, and `pin: "end"` to sit at the end of its Row or Column (a sidebar's places at the bottom) whatever room is left. `shape: "pill"` draws the row as a rounded, outlined box (a search field). |
-| `Column` | Children stacked. `pin: "end"` sits it at the end of its parent Column or Row; `shape: "pill"` draws it as a rounded, outlined box. Any component's `@accessibility` may also take `role` (`tablist`, `tab` or `navigation`), `selected` (the tab you are on) and `keyshortcuts` (e.g. `Meta+K`). |
-| `List` | Repeats a template for each item of a list; it scrolls on its own, and with a `weight` it takes the room left in its Column (a sidebar's app list above its pinned places). `depth: true` tips each row a little toward the pointer or the phone's tilt. A horizontal List whose template is a Button with a `width` is a card collection: with `rows: n` a swipeable shelf on a phone and a wrapping grid of at most n rows on a tablet or desktop; without `rows`, a grid of all the cards at every width. No scrollbar is drawn. A vertical List with `select` bound to a list of ids lets Shift-click (a range), Cmd/Ctrl-click (one) and Esc (clear) choose rows on the web, a plain click acting as usual; `keys: true` moves between the rows with the arrow keys (from a text field too) and Enter takes one. `drag: true` (or `{group: field, list: /path}`: `group` for a grouped list, where a row dropped among another group's takes its value, `list` the stored list when the rows shown are a filtered or sorted view of it, found by `id`) lets a row of a plain list be dragged by its handle, or held on a touch screen, to a new place; Alt+arrows, the handle's arrow keys and Move up / Move down actions are the keyboard's and screen reader's way; the order is written back to the list, and Undo puts it back. A List with `item.meta` columns that say `editable` (`true` for text, `number`, `check`) is, on a wide screen, an editable grid (WAI-ARIA grid): each cell is a field saved in the row, arrow keys, Enter and Shift+Enter move between cells (Left and Right at the edge of the text), `total: sum \| avg \| count` on a column adds a totals row, `item.edit: true` makes the first column editable too, and `grid: {add, remove, list}` adds an Add button under it and a Remove button on each row (labelled actions run in the row's scope); `list` is the stored list when the rows shown are a filtered or sorted view of it, so a cell is saved in the right row, found by `id`. |
+| `Column` | Children stacked. `pin: "end"` sits it at the end of its parent Column or Row; `shape: "pill"` draws it as a rounded, outlined box. Any component's `@accessibility` may also take `role` (`tablist`, `tab` or `navigation`), `selected` (the tab you are on) `keyshortcuts` (e.g. `Meta+K`) and `testId` (a name for a browser or device test to find it by). |
+| `List` | Repeats a template for each item of a list; it scrolls on its own, and with a `weight` it takes the room left in its Column (a sidebar's app list above its pinned places). `depth: true` tips each row a little toward the pointer or the phone's tilt. A horizontal List whose template is a Button with a `width` is a card collection: with `rows: n` a swipeable shelf on a phone and a wrapping grid of at most n rows on a tablet or desktop; without `rows`, a grid of all the cards at every width. No scrollbar is drawn. A vertical List with `select` bound to a list of ids lets Shift-click (a range), Cmd/Ctrl-click (one) and Esc (clear) choose rows on the web, a plain click acting as usual; `keys: true` moves between the rows with the arrow keys (from a text field too) and Enter takes one. `drag: true` (or `{group: field, list: /path}`: `group` for a grouped list, where a row dropped among another group's takes its value, `list` the stored list when the rows shown are a filtered or sorted view of it, found by `id`) lets a row of a plain list be dragged by its handle, or held on a touch screen, to a new place (`drag.collection` also lets it be dragged to another app, which writes it into that collection; `drag.remove` names this app's action that deletes the row once the other app took it); Alt+arrows, the handle's arrow keys and Move up / Move down actions are the keyboard's and screen reader's way; the order is written back to the list, and Undo puts it back. A List with `item.meta` columns that say `editable` (`true` for text, `number`, `check`) is, on a wide screen, an editable grid (WAI-ARIA grid): each cell is a field saved in the row, arrow keys, Enter and Shift+Enter move between cells (Left and Right at the edge of the text), `total: sum \| avg \| count` on a column adds a totals row, `item.edit: true` makes the first column editable too, and `grid: {add, remove, list}` adds an Add button under it and a Remove button on each row (labelled actions run in the row's scope); `list` is the stored list when the rows shown are a filtered or sorted view of it, so a cell is saved in the right row, found by `id`. |
 | `Card` | A raised box around one child. `depth: true` tips it a little toward the pointer (web, desktop) or the phone's tilt; a theme pack with `depth: true` does it for every Card, `depth: false` turns one off; never under reduced motion. |
 | `Tabs` | Tabs, each with a title and a child. |
 | `Modal` | A trigger that opens content over the screen. |
@@ -56,8 +56,7 @@ From `apps/tip-and-split.utopia.json`, a text field bound to data:
 | `Board` | Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move. |
 | `Page` | The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop. |
 | `Section` | A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and "See all" can open the whole collection. |
-| `Widget` | App X's widget inside any screen (ADR 0060): `app`, `widget` (its id) and `size` (s, m, l, xl). It is drawn in isolation from X's own data, read-only; the embedding app sees none of it. X must mark the widget `shareable` (Home may show any); a missing app shows an install hint. A tap on its actions runs them in X through the action engine. |
-| `BlockPage` | Home's page of blocks (ADR 0060): `blocks` bound to the stored list, laid on a 4, 8 or 12 column grid by window class; `edit` turns on moving, resizing, removing and adding, each with Undo. |
+| `GridLayout` | Cells on a 4, 8 or 12 column grid by window width (ADR 0079): `items` (a bound list of `{id, label, cols, rows}`; `full: true` takes the whole width), `template` (the component each item draws, in its own scope). With `edit` a tap selects a cell (written to the bound `selected`) and a drag moves it: `onMove` runs with `$event.id` and `$event.to`. Resizing, removing and Undo are the app's own actions on the selected cell. |
 | `AppPreview` | A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed. |
 
 From `apps/tip-and-split.utopia.json`, a Stat:
@@ -91,7 +90,7 @@ From `apps/tip-and-split.utopia.json`, a Stat:
 | `QR` | A QR code of a value. `kind` draws another code instead: code128, code39, ean13, ean8, upca, upce, itf, datamatrix, pdf417 or aztec (`text: true` prints the value under a 1D code). |
 | `Markdown` | Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action. |
 | `Lottie` | An animation from a URL (host in `hosts`, permission web). Blank on the web build for now. |
-| `Embed` | A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor). |
+| `Embed` | A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor). With `app` (the id of an installed app) it shows that app, or with `view` one of its views, or with `widget` and `size` (s, m, l, xl) its widget (ADR 0060; read-only, a tap on its actions runs them in that app; Home may show any widget, any other app only a `shareable` one), or with `draft` (JSON text) a custom widget not saved yet, in its own runtime: it sees none of the host data and gains no permission (ADR 0073). |
 | `Media` | Shows any URL as what it is: YouTube, video, audio, image, else a link card. |
 | `Video` | A video from a URL. |
 | `Map` | A map with one pin, or one pin per list item. |
@@ -166,6 +165,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `categorize` | any |
 | `concat` | string |
 | `count` | number |
+| `csv` | string |
 | `daily` | any |
 | `dateAdd` | string |
 | `dateAt` | string |
@@ -175,6 +175,19 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `dateRangeCheck` | validationResult |
 | `dateSub` | string |
 | `daysBetween` | number |
+| `dbButtons` | any |
+| `dbDaily` | any |
+| `dbDerive` | any |
+| `dbFilter` | any |
+| `dbLinked` | any |
+| `dbPress` | any |
+| `dbReminders` | any |
+| `dbSorts` | any |
+| `dbStats` | any |
+| `dbTable` | any |
+| `dbTick` | any |
+| `dbViews` | any |
+| `dbWidget` | any |
 | `dedupe` | any |
 | `deleteImpact` | any |
 | `describeRule` | string |
@@ -235,6 +248,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `nextStart` | string |
 | `not` | boolean |
 | `notifyRepeat` | any |
+| `notionDb` | any |
 | `now` | string |
 | `numeric` | validationResult |
 | `occurrences` | any |
@@ -276,6 +290,9 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `statementColumns` | any |
 | `sub` | number |
 | `sum` | number |
+| `syncMake` | any |
+| `syncPaste` | any |
+| `syncSources` | any |
 | `t` | string |
 | `take` | any |
 | `targets` | any |
@@ -286,11 +303,14 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `today` | string |
 | `transliterate` | string |
 | `tree` | any |
+| `uid` | string |
 | `unitConvert` | number |
 | `unitFormat` | string |
+| `upiLink` | string |
 | `upsert` | any |
 | `urlCheck` | validationResult |
 | `view` | any |
+| `waLink` | string |
 | `weekday` | string |
 | `worthTrend` | any |
 | `writeFile` | string |

@@ -1,0 +1,77 @@
+{
+ "family": "people",
+ "id": "kid-milestones",
+ "name": "Milestones",
+ "icon": "star-four-points-outline",
+ "color": "#fbbf24",
+ "category": "Family",
+ "desc": "Save the first steps, words and big moments.",
+ "item": "milestone",
+ "items": "milestones",
+ "tip": "Add a photo reference in notes.",
+ "fields": [
+  {
+   "key": "moment",
+   "label": "Moment",
+   "type": "text"
+  },
+  {
+   "key": "kid",
+   "label": "Child",
+   "type": "choice",
+   "options": [
+    "Sam",
+    "Ava",
+    "Leo"
+   ]
+  },
+  {
+   "key": "day",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "story",
+   "label": "Story",
+   "type": "longtext"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "moment": "Lost first tooth",
+   "kid": "Ava",
+   "day": "2026-11-09",
+   "story": "Wiggled it at dinner",
+   "until": "2026-11-11"
+  },
+  {
+   "moment": "Rode without stabilisers",
+   "kid": "Sam",
+   "day": "2026-11-15",
+   "story": "Park loop",
+   "until": "2026-11-18"
+  },
+  {
+   "moment": "Said 'bubble'",
+   "kid": "Leo",
+   "day": "2026-12-01",
+   "story": "",
+   "until": "2026-12-05"
+  }
+ ],
+ "with": [
+  "person",
+  "photo",
+  "files",
+  "place",
+  "carousel"
+ ],
+ "replaces": [
+  "kid-milestones"
+ ]
+}

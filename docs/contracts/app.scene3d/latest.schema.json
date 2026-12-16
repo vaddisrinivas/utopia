@@ -453,6 +453,395 @@
           "additionalProperties": {}
         }
       ]
+    },
+    "scene": {
+      "description": "a scene in the one scene format (ADR 0072, spec/v3/scene.schema.json): entities, anchors, assets, interactions; draws in place of `nodes` and opens in AR/VR",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "2d",
+            "3d",
+            "ar",
+            "vr"
+          ]
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "gltf",
+                      "image",
+                      "audio",
+                      "video"
+                    ]
+                  },
+                  "uri": {
+                    "type": "string"
+                  },
+                  "hash": {
+                    "type": "string",
+                    "description": "Content hash, sha256 hex."
+                  }
+                },
+                "required": [
+                  "id",
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "anyOf": [
+                  {},
+                  {}
+                ]
+              }
+            ]
+          }
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "world",
+                  "plane",
+                  "image",
+                  "face",
+                  "hand",
+                  "geo",
+                  "shared"
+                ]
+              },
+              "plane": {
+                "type": "string",
+                "enum": [
+                  "horizontal",
+                  "vertical",
+                  "any"
+                ]
+              },
+              "image": {
+                "type": "string",
+                "description": "Asset id of the marker image."
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Real-world width of the marker image in metres (kind image); lets a tracker size it without borrowing transform.scale."
+              },
+              "geo": {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  },
+                  "alt": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lon"
+                ],
+                "additionalProperties": false
+              },
+              "sharedId": {
+                "type": "string",
+                "description": "L62: shared anchor id."
+              },
+              "transform": {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "rotation": {
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "scale": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "text",
+                  "shape",
+                  "light",
+                  "camera",
+                  "audio",
+                  "group",
+                  "ui"
+                ]
+              },
+              "parent": {
+                "type": "string",
+                "description": "Entity id or anchor id."
+              },
+              "transform": {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "rotation": {
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "scale": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "asset": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "box",
+                  "sphere",
+                  "plane",
+                  "cylinder",
+                  "cone"
+                ]
+              },
+              "material": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "metalness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "roughness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "components": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {},
+                "description": "Viewer extensions; unknown keys are ignored."
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity": {
+                "type": "string"
+              },
+              "trigger": {
+                "type": "string",
+                "enum": [
+                  "tap",
+                  "gaze",
+                  "grab",
+                  "proximity",
+                  "voice",
+                  "timer"
+                ]
+              },
+              "arg": {
+                "description": "Trigger argument: voice phrase, proximity metres, timer ms, gaze ms."
+              },
+              "action": {
+                "minProperties": 1,
+                "type": "object",
+                "properties": {
+                  "builtin": {
+                    "type": "string",
+                    "enum": [
+                      "animate",
+                      "set",
+                      "play",
+                      "spawn",
+                      "remove"
+                    ]
+                  },
+                  "event": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": {},
+                    "description": "App action in A2UI form, run by the app."
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "entity",
+              "trigger",
+              "action"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "environment": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string"
+            },
+            "lighting": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "studio",
+                "outdoor",
+                "none"
+              ]
+            },
+            "physics": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "persist": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "device",
+                "workspace"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "Reserved for L62: scene and anchors return where left."
+        }
+      },
+      "required": [
+        "version",
+        "mode",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "title": "Utopia scene"
     }
   },
   "required": [
@@ -873,5 +1262,5 @@
       "additionalProperties": {}
     }
   },
-  "$id": "https://apps.thetechcruise.com/contracts/app.scene3d/1.1.0.schema.json"
+  "$id": "https://apps.thetechcruise.com/contracts/app.scene3d/1.2.0.schema.json"
 }

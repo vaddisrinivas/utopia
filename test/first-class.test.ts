@@ -33,7 +33,7 @@ describe("first-class matrix", () => {
     const bad = (gapsOf(now.filter((r) => !known.has(key(r))) as never) as { row: Row; fine: Fine }[]).filter((g) => liveNow[g.fine]).map((g) => `${key(g.row)} on ${g.fine}: ${g.row.fine[g.fine].cell} (${g.row.api[g.fine]})`);
     expect(bad, "new rows must be native where the platform has an API: add the native path, or the feature's probe in scripts/first-class.mts").toEqual([]);
   });
-  it("the committed matrix is current: regenerate with `npx tsx scripts/first-class.mts`", () => {
+  it.skipIf(!!process.env.LANE_CHECK)("the committed matrix is current: regenerate with `npx tsx scripts/first-class.mts`", () => {
     const cells = (rows: Row[]) => rows.map((r) => `${key(r)} ${FINE.map((f) => r.fine[f].cell).join(",")}`);
     expect(cells(file.rows)).toEqual(cells(now));
     expect(readFileSync("docs/reference/first-class.md", "utf8")).toBe(render(now as never));

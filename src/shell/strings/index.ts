@@ -3,6 +3,7 @@ import { pluralCategory } from "../../a2ui/functions";
 import { en, type Str, type StringKey } from "./en";
 import { packProblems } from "./check";
 import { LANGUAGES, loadWords } from "./tables";
+import { onConfig, writeConfig } from "../../../packages/runtime/appsettingsConfig";
 
 export { LANGUAGES,  } from "./tables";
 export type { StringKey } from "./en";
@@ -56,13 +57,12 @@ export const lang = (): string => {
   const pick = globalThis.localStorage?.getItem(LANG_KEY), device = locales().map((l) => l.languageCode).find(known);
   now = known(pick) ? pick : (device ?? "en");
   void loadWords(now).then((first) => first && changed()); // the language's common words arrive a moment after start-up: redraw when they do
-  seen = `${now}|${globalThis.localStorage?.getItem(DIGITS_KEY)}`;
+  seen = `${now}|${globalThis.localStorage?.getItem(DIGITS_KEY)}|${globalThis.localStorage?.getItem(CAL_KEY)}`;
   return now;
 };
 /** Choose a language (null: follow the device). Screens redraw at once; the caller reloads only if the layout direction flips. */
 export const setLang = (l: string | null) => {
-  if (l) globalThis.localStorage.setItem(LANG_KEY, l);
-  else globalThis.localStorage.removeItem(LANG_KEY);
+  mine(() => writeConfig("lang", l ?? undefined)); // the config document (ADR 0065); it keeps LANG_KEY in step
   changed();
 };
 /** A sync brought another saved language or digit style: show it if it differs from what is on screen. */
@@ -73,21 +73,37 @@ export const refreshLang = () => {
   if (seen !== was) changed();
 };
 
+let own = false;
+const mine = (f: () => void) => { own = true; try { f(); } finally { own = false; } }; // our own write redraws once, below
+onConfig(() => own || refreshLang()); // config.write of lang or digits (the assistant, a sync) redraws like the Settings picker
+
 /** The Indian languages and their Unicode number systems, for the optional native digits. Their dates, numbers and money use Indian grouping (1,00,000) and ₹ by default. */
 const DIGITS: Record<string, string> = { hi: "deva", mr: "deva", te: "telu", kn: "knda", ta: "tamldec" };
 export const INDIC = Object.keys(DIGITS);
 export const DIGITS_KEY = "utopia:digits"; // "native" shows ౧౨౩ (Telugu) and so on; unset shows 123
 /** Native digits on or off (Indian languages only). */
 export const setDigits = (native: boolean) => {
-  if (native) globalThis.localStorage.setItem(DIGITS_KEY, "native");
-  else globalThis.localStorage.removeItem(DIGITS_KEY);
+  mine(() => writeConfig("digits", native ? "native" : undefined));
   changed();
 };
+
+export const CAL_KEY = "utopia:calendar"; // an Intl calendar id ("islamic-umalqura"); unset is the language's own (Gregorian)
+/** The calendars worth offering with a language, besides Gregorian (Intl ids: dates then follow in every Intl format). */
+const CALENDARS: Record<string, string[]> = { ar: ["islamic-umalqura", "islamic-civil"], id: ["islamic"], hi: ["indian"], mr: ["indian"], te: ["indian"], kn: ["indian"], ta: ["indian"], zh: ["chinese"], ja: ["japanese"] };
+export const calendars = (l: string = lang()) => ["gregory", ...(CALENDARS[l] ?? [])];
+/** Pick a calendar (gregory or null: the language's own). */
+export const setCalendar = (c: string | null) => {
+  mine(() => writeConfig("calendar", c && c !== "gregory" ? c : undefined));
+  changed();
+};
+/** A calendar's name in the current language, from Intl. */
+export const calendarName = (c: string) => { try { return new Intl.DisplayNames(locale(), { type: "calendar" }).of(c) ?? c; } catch { return c; } };
+const withCal = (tag: string) => { const c = globalThis.localStorage?.getItem(CAL_KEY); return c && calendars().includes(c) ? `${tag}${tag.includes("-u-") ? "" : "-u"}-ca-${c}` : tag; };
 
 /** The tag for Intl (dates, numbers, currency, plurals): the device's own region when it speaks this language ("es-MX"), else the language. An Indian language is its India form ("te-IN": 1,00,000, ₹) with the digit style chosen above. */
 export const locale = () => {
   const l = lang();
-  return DIGITS[l] ? `${l}-IN-u-nu-${globalThis.localStorage?.getItem(DIGITS_KEY) === "native" ? DIGITS[l] : "latn"}` : (locales().find((x) => x.languageCode === l)?.languageTag ?? l);
+  return withCal(DIGITS[l] ? `${l}-IN-u-nu-${globalThis.localStorage?.getItem(DIGITS_KEY) === "native" ? DIGITS[l] : "latn"}` : (locales().find((x) => x.languageCode === l)?.languageTag ?? l));
 };
 /** A date or time in the person's language (dates in Telugu, AM/PM as Intl words it, native digits if chosen). Nothing for an unset or bad date. */
 const fmtDate = (d: Date | number | string | undefined, o: Intl.DateTimeFormatOptions = {}) => { const x = d === undefined ? undefined : new Date(d); return x && !Number.isNaN(x.getTime()) ? x.toLocaleDateString(locale(), o) : ""; };

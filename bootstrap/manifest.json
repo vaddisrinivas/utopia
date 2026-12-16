@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "files": {
+    "phone": {
+      "sha256": "7350abec0eb58bd652d2b7b55c89fd410015a9fbae4e67cd79459c98ccc4244f"
+    },
+    "tablet": {
+      "sha256": "f694c6422b43322ca6f9b9af293f3989155a70ff27429bc789daca1090dd97bf"
+    },
+    "desktop": {
+      "sha256": "16ef70cb68f9fd22b2f5ae9e359fae4755f54663bbde13d6cc10b119cfada53b"
+    },
+    "watch": {
+      "sha256": "c030d87cf2f6c10c1d0b4118fe47b7d081347fe228fb1d328a7df4a750d1cd51"
+    },
+    "tv": {
+      "sha256": "41476caeb13b615abac4e353a3882ad113922a08dfa361f79ed0d88492622ecd"
+    },
+    "car": {
+      "sha256": "d5a49a2bdbf7f2fe1a720719d9d258943885c05490d03328eb5bd46b00fa6a43"
+    }
+  }
+}

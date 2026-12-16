@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "title": "Pantry Stock tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Pantry Stock: Know what's low in the pantry before shopping."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a staple: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/staples",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Pasta",
+     "shelf": "Dry goods",
+     "qty": 3,
+     "low": false
+    },
+    {
+     "id": "s2",
+     "name": "Chopped tomatoes",
+     "shelf": "Cans",
+     "qty": 1,
+     "low": true
+    },
+    {
+     "id": "s3",
+     "name": "Flour",
+     "shelf": "Baking",
+     "qty": 1,
+     "low": true
+    },
+    {
+     "id": "s4",
+     "name": "Cumin",
+     "shelf": "Spices",
+     "qty": 1,
+     "low": false
+    },
+    {
+     "id": "demo-new",
+     "name": "Pasta",
+     "shelf": "Dry goods",
+     "qty": 3,
+     "low": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Staple"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Update qty after each shop."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

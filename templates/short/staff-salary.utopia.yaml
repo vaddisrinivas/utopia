@@ -1,0 +1,59 @@
+# Staff attendance and salary (ADR 0077): mark each day, the month's pay works itself out.
+name: Staff salary
+icon: users
+color: "#3949ab"
+tip: Mark attendance daily. At month end add a pay row; Payable = salary x days present / working days. Pay opens your UPI app.
+stats:
+  - { label: Staff, count: staff }
+  - { label: Salary to pay, sum: payroll.payable, where: { paid: false } }
+lists:
+  staff:
+    title: name
+    noun: Staff member
+    fields:
+      name: text
+      phone: phone
+      role: [Cashier, Helper, Delivery, Cleaner]
+      salary: money
+      joined: date
+    views: [table, list]
+    seed:
+      - { name: Ramesh, phone: "9840000031", role: Cashier, salary: 18000, joined: "2024-06-01" }
+      - { name: Savitha, phone: "9840000032", role: Helper, salary: 12000, joined: "2025-02-10" }
+      - { name: Imran, phone: "9840000033", role: Delivery, salary: 14500, joined: "2025-09-01" }
+  attendance:
+    title: staff
+    noun: Attendance
+    fields:
+      staff: text
+      date: date
+      status: [Present, Absent, Half day, Leave]
+    views: [calendar, table, chart]
+    seed:
+      - { staff: Ramesh, date: "2026-12-14", status: Present }
+      - { staff: Savitha, date: "2026-12-14", status: Half day }
+      - { staff: Imran, date: "2026-12-14", status: Absent }
+  payroll:
+    title: staff
+    noun: Pay row
+    fields:
+      staff: text
+      month: text
+      salary: money
+      working_days: number
+      present_days: number
+      payable: { type: money, calc: "round(salary * present_days / working_days, 0)" }
+      upi_id: text
+      paid: check
+    views: [table, chart]
+    links:
+      pay: { label: Pay by UPI, upi: "{upi_id}", amount: "{payable}", name: "{staff}", note: "Salary {month}" }
+      slip: { label: Salary slip on WhatsApp, wa: "", text: "Salary slip {month}: {staff}, salary {salary|inr}, present {present_days} of {working_days} days, payable {payable|inr}." }
+    seed:
+      - { staff: Ramesh, month: Nov 2026, salary: 18000, working_days: 26, present_days: 25, payable: 17308, upi_id: ramesh@upi, paid: true }
+      - { staff: Savitha, month: Nov 2026, salary: 12000, working_days: 26, present_days: 22, payable: 10154, upi_id: savitha@upi, paid: false }
+actions:
+  paid:
+    label: Mark paid
+    list: payroll
+    set: { paid: true }

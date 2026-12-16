@@ -1,0 +1,82 @@
+{
+ "family": "fun",
+ "id": "chess-games",
+ "name": "Chess Games",
+ "icon": "chess-pawn",
+ "color": "#6c757d",
+ "category": "Fun",
+ "desc": "Games played with result and lessons.",
+ "item": "game",
+ "items": "games",
+ "tip": "Write one lesson each.",
+ "fields": [
+  {
+   "key": "opponent",
+   "label": "Opponent",
+   "type": "text"
+  },
+  {
+   "key": "result",
+   "label": "Result",
+   "type": "choice",
+   "options": [
+    "Win",
+    "Draw",
+    "Loss"
+   ]
+  },
+  {
+   "key": "rating",
+   "label": "Opp rating",
+   "type": "number",
+   "min": 400,
+   "max": 2800
+  },
+  {
+   "key": "lesson",
+   "label": "Lesson",
+   "type": "longtext"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "opponent": "Alex",
+   "result": "Win",
+   "rating": 1420,
+   "lesson": "Castled too late but won",
+   "date": "2026-12-15"
+  },
+  {
+   "opponent": "Online 1500",
+   "result": "Loss",
+   "rating": 1510,
+   "lesson": "Missed a fork",
+   "date": "2026-12-16"
+  },
+  {
+   "opponent": "Club Sam",
+   "result": "Draw",
+   "rating": 1380,
+   "lesson": "Endgame technique",
+   "date": "2026-12-17"
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "files",
+  "sketch",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "chess-games"
+ ]
+}

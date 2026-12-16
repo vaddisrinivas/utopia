@@ -11,6 +11,7 @@ import { parseScene, srcBlocked, type Scene, type Tokens } from "../../packages/
 import { vegaSvg } from "../../packages/blocks/vega";
 import { vegaTheme } from "./chartScale";
 import { Guard } from "./Guard";
+import type { SceneDoc } from "../../packages/scene";
 import { DrawScene, Scene3DBar } from "./scene3dBar";
 import { KitHosts, useLoadable } from "./kit";
 import { useReduceMotion } from "./motion";
@@ -112,7 +113,7 @@ const taps = (list: unknown, out: Record<string, unknown> = {}) => {
 };
 
 /** A scene on screen: drag to look around, a tap says which node (or, for a plot, which copy) was hit. Plot3D and Scene3D both draw through it; `fallback` shows where 3D can't run, and `onProblem` hears why. */
-export function SceneView({ scene, node, live, tap, fallback, onProblem }: { scene: Scene; node: NodeApi; live: boolean; tap: (id: string) => void; fallback?: ReactNode; onProblem?: (message: string) => void }) {
+export function SceneView({ scene, doc, node, live, tap, fallback, onProblem }: { scene: Scene; /** the scene document (packages/scene) behind the nodes: sounds, physics, what to keep; the native AR view reads it */ doc?: SceneDoc; node: NodeApi; live: boolean; tap: (id: string) => void; fallback?: ReactNode; onProblem?: (message: string) => void }) {
   const hosts = useContext(KitHosts), still = useReduceMotion(), [problem, setProblem] = useState(""), engine = useRef<Engine | null>(null), drag = useRef<[number, number] | null>(null), moved = useRef(false), tapRef = useRef(tap); // XR selects reach the node's action through here
   useEffect(() => { tapRef.current = tap; }); // the newest tap handler, kept out of render
   const move = (e: Point) => {
@@ -127,7 +128,7 @@ export function SceneView({ scene, node, live, tap, fallback, onProblem }: { sce
         onPressIn={(e) => { moved.current = false; drag.current = at(e as Point) ?? null; }} onPressOut={() => { drag.current = null; }}
         onPress={(e) => { const p = at(e as Point), id = !moved.current && p ? engine.current?.pick(p[0], p[1]) : undefined; if (id) tap(id); }}>{view}</Pressable> : view}
       {problem ? <Note>{problem}</Note> : null}
-      <Scene3DBar scene={scene} still={still} hosts={hosts} engine={engine} onProblem={report} onTap={tap} />
+      <Scene3DBar scene={scene} doc={doc} still={still} hosts={hosts} engine={engine} onProblem={report} onTap={tap} />
     </View>
   );
 }
@@ -135,9 +136,9 @@ export function SceneView({ scene, node, live, tap, fallback, onProblem }: { sce
 /** Scene3D (ADR 0023): `nodes` (box, sphere, plane, cylinder, text, extrude, model, group), `lights`, a `camera`, an `environment`; a node's `onTap` runs with its `id`. three.js on WebGPU loads on first use. */
 const Scene3D: ComponentRenderer = ({ def, node }) => {
   const hosts = useContext(KitHosts);
-  const key = JSON.stringify(node.resolve({ width: def.width, height: def.height, background: def.background, camera: def.camera, environment: def.environment, lights: def.lights, nodes: def.nodes, autoRotate: def.autoRotate, vr: def.vr, viewInRoom: def.viewInRoom, planes: def.planes, gestures: def.gestures, images: def.images })), scene = useMemo(() => parseScene(JSON.parse(key), tokens()), [key]);
+  const key = JSON.stringify(node.resolve({ width: def.width, height: def.height, background: def.background, camera: def.camera, environment: def.environment, lights: def.lights, nodes: def.nodes, autoRotate: def.autoRotate, vr: def.vr, viewInRoom: def.viewInRoom, planes: def.planes, gestures: def.gestures, images: def.images, scene: def.scene })), scene = useMemo(() => parseScene(JSON.parse(key), tokens()), [key]), doc = useMemo(() => (JSON.parse(key) as { scene?: SceneDoc }).scene, [key]); // `scene`: the scene document (sounds, physics, what to keep) the native AR view reads
   const blocked = srcBlocked(scene.nodes, [], hosts), onTap = useMemo(() => taps(def.nodes), [def.nodes]);
   if (blocked.length) return <Note>{`Model blocked: ${new URL(blocked[0], "file:///").hostname || "that file"} isn't in this app's hosts`}</Note>;
-  return <SceneView scene={scene} node={node} live={scene.camera.kind !== "fixed" || Object.keys(onTap).length > 0} tap={(id) => onTap[id] && node.dispatch(withCtx(onTap[id], { id }))} />;
+  return <SceneView scene={scene} doc={doc} node={node} live={scene.camera.kind !== "fixed" || Object.keys(onTap).length > 0} tap={(id) => onTap[id] && node.dispatch(withCtx(onTap[id], { id }))} />;
 };
 export const DRAW = { Svg, VegaChart, Skia: SkiaCanvas, Rive, Scene3D };

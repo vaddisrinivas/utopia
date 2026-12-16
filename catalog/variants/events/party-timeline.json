@@ -1,0 +1,82 @@
+{
+ "family": "events",
+ "id": "party-timeline",
+ "name": "Party Timeline",
+ "icon": "alarm",
+ "color": "#8338ec",
+ "category": "Social",
+ "desc": "Run the event step by step.",
+ "item": "step",
+ "items": "steps",
+ "tip": "Work backwards from the party date.",
+ "fields": [
+  {
+   "key": "what",
+   "label": "Step",
+   "type": "text"
+  },
+  {
+   "key": "time",
+   "label": "Day",
+   "type": "date"
+  },
+  {
+   "key": "who",
+   "label": "Who",
+   "type": "text"
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "what": "Bake cake",
+   "time": "2026-12-12",
+   "who": "Mum",
+   "done": false,
+   "until": "2026-12-14",
+   "notes": ""
+  },
+  {
+   "what": "Set up tables",
+   "time": "2026-12-13",
+   "who": "Dad",
+   "done": false,
+   "until": "2026-12-16",
+   "notes": ""
+  },
+  {
+   "what": "Guests arrive",
+   "time": "2026-12-13",
+   "who": "Everyone",
+   "done": false,
+   "until": "2026-12-17",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "place",
+  "ics",
+  "events",
+  "person",
+  "photo",
+  "files",
+  "carousel"
+ ],
+ "replaces": [
+  "party-timeline"
+ ]
+}

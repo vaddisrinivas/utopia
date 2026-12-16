@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// `Widget` (ADR 0060): app X's widget inside another app, in isolation: the embedder sees none of X's data, X's widget must be shareable, a missing app shows an install hint, a tap runs X's action.
+// `Embed` with a `widget` (ADR 0060, ADR 0079): app X's widget inside another app, in isolation: the embedder sees none of X's data, X's widget must be shareable, a missing app shows an install hint, a tap runs X's action.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -18,18 +18,18 @@ afterEach(cleanup);
 const mount = async (host: string, widget = "cash", app = "money") => {
   const { A2uiSurface } = await import("../src/renderer/Surface");
   const { utopiaRendererCatalog } = await import("../src/renderer/utopiaCatalog");
-  const { WidgetHost, widgetRenderer } = await import("../src/renderer/widget");
+  const { WidgetHost, embedRenderer } = await import("../src/renderer/embed");
   const { CATALOG_ID, utopiaCatalogSpec } = await import("../packages/runtime/package");
   const cats: never[] = [];
-  const cat = { ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, Widget: widgetRenderer(() => cats) } };
+  const cat = { ...utopiaRendererCatalog, components: { ...utopiaRendererCatalog.components, Embed: embedRenderer(() => cats, utopiaRendererCatalog.components.Embed!) } };
   cats.push(cat as never);
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
-  const errors = processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, dataModel: { balance: 7, secret: "mine" }, components: [{ id: "root", component: "Column", children: ["me", "w"] }, { id: "me", component: "Text", text: { "@path": "/secret" } }, { id: "w", component: "Widget", app, widget, size: "m" }] } }]);
+  const errors = processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: CATALOG_ID, dataModel: { balance: 7, secret: "mine" }, components: [{ id: "root", component: "Column", children: ["me", "w"] }, { id: "me", component: "Text", text: { "@path": "/secret" } }, { id: "w", component: "Embed", app, widget, size: "m" }] } }]);
   const view = render(createElement(WidgetHost.Provider, { value: host }, createElement(A2uiSurface, { processor, surfaceId: "s", catalogs: [cat as never], onAction: vi.fn() })));
   return { errors, view };
 };
 
-describe("Widget", () => {
+describe("Embed widget", () => {
   it("draws X's data in isolation: the embedder's own balance (7) never shows in it, X's (120) does", async () => {
     mem.apps = { money: mem.money(true) };
     const { errors } = await mount("calendar");

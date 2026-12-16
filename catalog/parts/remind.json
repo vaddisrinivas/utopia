@@ -1,0 +1,156 @@
+{
+ "id": "remind",
+ "summary": "A reminder on the date: one tap in the form, a notification that replaces itself when the date changes, and an add to the phone calendar.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "native:notify",
+  "native:addEvent",
+  "permission:calendar",
+  "function:daysBetween",
+  "function:today",
+  "trigger:time",
+  "doc:docs/guide/background-runs.md"
+ ],
+ "perms": [
+  "notify",
+  "calendar"
+ ],
+ "draft": {
+  "remind": false
+ },
+ "form": {
+  "fields": [
+   "f_remind"
+  ],
+  "edit": [
+   "f_cal"
+  ],
+  "components": [
+   {
+    "id": "f_remind",
+    "component": "CheckBox",
+    "label": "Remind me on the {{dateLabel}}",
+    "value": {
+     "@path": "/draft/remind"
+    }
+   },
+   {
+    "id": "f_cal",
+    "component": "Button",
+    "child": "f_cal_t",
+    "action": {
+     "event": {
+      "name": "calendar",
+      "context": {
+       "title": {
+        "@path": "/draft/{{title}}"
+       },
+       "at": {
+        "@path": "/draft/{{date}}"
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_cal_t",
+    "component": "Text",
+    "text": "Add to calendar"
+   }
+  ]
+ },
+ "hooks": {
+  "after_save": [
+   {
+    "if": {
+     "@call": "and",
+     "args": {
+      "values": [
+       {
+        "@path": "/draft/remind"
+       },
+       {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "daysBetween",
+          "args": {
+           "from": {
+            "@call": "today",
+            "args": {}
+           },
+           "to": {
+            "@path": "/draft/{{date}}"
+           }
+          }
+         },
+         "b": 0
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "native": "notify",
+      "args": {
+       "id": {
+        "@call": "formatString",
+        "args": {
+         "value": "{{id}}-${/draft/{{title}}}"
+        }
+       },
+       "title": {
+        "@call": "formatString",
+        "args": {
+         "value": "{{app}}: ${/draft/{{title}}}"
+        }
+       },
+       "body": "{{app}} reminder",
+       "at": {
+        "@path": "/draft/{{date}}"
+       }
+      }
+     },
+     {
+      "toast": "Reminder set"
+     }
+    ]
+   }
+  ]
+ },
+ "actions": {
+  "calendar": [
+   {
+    "native": "addEvent",
+    "args": {
+     "title": {
+      "@call": "formatString",
+      "args": {
+       "value": "{{app}}: ${/$event/title}"
+      }
+     },
+     "at": {
+      "@path": "/$event/at"
+     }
+    },
+    "into": "/ui/added"
+   },
+   {
+    "if": {
+     "@path": "/ui/added"
+    },
+    "then": [
+     {
+      "toast": "Added to your calendar"
+     }
+    ]
+   }
+  ]
+ },
+ "ui": {
+  "added": ""
+ }
+}

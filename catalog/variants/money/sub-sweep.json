@@ -1,0 +1,73 @@
+{
+ "family": "money",
+ "id": "sub-sweep",
+ "name": "Sub Sweep",
+ "icon": "repeat",
+ "color": "#7b61c9",
+ "category": "Money",
+ "desc": "List every subscription and cancel the ones you do not use.",
+ "item": "subscription",
+ "items": "subscriptions",
+ "tip": "Tick keep only for ones worth paying for.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Service",
+   "type": "text"
+  },
+  {
+   "key": "cost",
+   "label": "Monthly cost",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "renews",
+   "label": "Renews",
+   "type": "date"
+  },
+  {
+   "key": "keep",
+   "label": "Keep",
+   "type": "bool"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Netflix",
+   "cost": 15,
+   "renews": "2026-12-09",
+   "keep": true,
+   "notes": ""
+  },
+  {
+   "name": "Gym app",
+   "cost": 22,
+   "renews": "2026-12-14",
+   "keep": false,
+   "notes": ""
+  },
+  {
+   "name": "Cloud storage",
+   "cost": 3,
+   "renews": "2026-12-20",
+   "keep": true,
+   "notes": ""
+  }
+ ],
+ "with": [
+  "photo",
+  "attach",
+  "files",
+  "money",
+  "bank"
+ ],
+ "replaces": [
+  "sub-sweep"
+ ]
+}

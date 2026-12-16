@@ -1,0 +1,46 @@
+# Kirana khata (shop ledger), short form (ADR 0077). Amounts show in ₹ with lakh/crore grouping. Change shop@upi to your UPI id.
+name: Kirana khata
+icon: store
+color: "#ef6c00"
+tip: Write each udhaar (credit) here; tap Mark paid when the customer settles. Pay and Remind open UPI and WhatsApp; nothing is sent for you.
+stats:
+  - { label: Udhaar due, sum: customers.balance }
+  - { label: Late, count: customers, where: { status: Late } }
+lists:
+  customers:
+    title: name
+    noun: Customer
+    fields:
+      name: text
+      phone: phone
+      balance: money
+      last_visit: date
+      status: [Regular, Late, Settled]
+    views: [table, board, list]
+    links:
+      pay: { label: Pay by UPI, upi: shop@upi, amount: "{balance}", name: Kirana khata, note: "Khata {name}" }
+      remind: { label: Remind on WhatsApp, wa: "{phone}", text: "Namaste {name} ji, aapka {balance|inr} udhaar baaki hai. Kripya jaldi chuka dein. Dhanyavad." }
+    seed:
+      - { name: Sharma ji, phone: "9810000001", balance: 2450, last_visit: "2026-12-12", status: Regular }
+      - { name: Meena Devi, phone: "9810000002", balance: 18250, last_visit: "2026-11-30", status: Late }
+      - { name: Rahul Stores, phone: "9810000003", balance: 0, last_visit: "2026-12-10", status: Settled }
+  sales:
+    noun: Sale
+    fields:
+      item: text
+      amount: money
+      date: date
+      paid: check
+    views: [table, chart, calendar]
+    seed:
+      - { item: Rice 25 kg, amount: 1450, date: "2026-12-14", paid: true }
+      - { item: Oil 5 L, amount: 820, date: "2026-12-14", paid: false }
+actions:
+  mark_paid:
+    label: Mark paid
+    list: sales
+    set: { paid: true }
+  settle:
+    label: Settle account
+    list: customers
+    set: { status: Settled, balance: 0 }

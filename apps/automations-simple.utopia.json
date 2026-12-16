@@ -1,0 +1,558 @@
+{
+ "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+ "spec": "2",
+ "name": "Automations Simple",
+ "description": "Your rules, each with On or Off and Run now.",
+ "messages": [
+  {
+   "version": "1.0",
+   "createSurface": {
+    "surfaceId": "home",
+    "catalogId": "https://utopia.dev/catalog/v1",
+    "components": [
+     {
+      "id": "root",
+      "component": "Column",
+      "children": [
+       "h",
+       "rules"
+      ]
+     },
+     {
+      "id": "h",
+      "component": "Text",
+      "text": "# My rules"
+     },
+     {
+      "id": "rules",
+      "component": "List",
+      "children": {
+       "path": "/rules"
+      },
+      "item": {
+       "view": "rr"
+      },
+      "tap": false
+     },
+     {
+      "id": "rr",
+      "component": "Row",
+      "children": [
+       "rr_c",
+       "rr_sw"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "rr_c",
+      "component": "Column",
+      "children": [
+       "rr_n",
+       "rr_d",
+       "rr_p",
+       "rr_b"
+      ],
+      "weight": 1
+     },
+     {
+      "id": "rr_n",
+      "component": "Text",
+      "text": {
+       "@path": "name"
+      }
+     },
+     {
+      "id": "rr_d",
+      "component": "Text",
+      "text": {
+       "@path": "detail"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "rr_p",
+      "component": "Text",
+      "text": {
+       "@path": "perms"
+      },
+      "variant": "caption"
+     },
+     {
+      "id": "rr_swt",
+      "component": "Text",
+      "text": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "enabled"
+        },
+        "then": "On",
+        "else": "Off"
+       }
+      }
+     },
+     {
+      "id": "rr_sw",
+      "component": "Button",
+      "child": "rr_swt",
+      "variant": "borderless",
+      "action": {
+       "event": {
+        "name": "switch_rule",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "perms": {
+          "@path": "perms"
+         },
+         "enabled": {
+          "@path": "enabled"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "rr_b",
+      "component": "Row",
+      "children": [
+       "rr_run"
+      ],
+      "align": "center"
+     },
+     {
+      "id": "rr_run_t",
+      "component": "Text",
+      "text": "Run now"
+     },
+     {
+      "id": "rr_run",
+      "component": "Button",
+      "child": "rr_run_t",
+      "action": {
+       "event": {
+        "name": "run_now",
+        "context": {
+         "id": {
+          "@path": "id"
+         },
+         "name": {
+          "@path": "name"
+         },
+         "then": {
+          "@path": "then"
+         },
+         "runs": {
+          "@path": "runs"
+         }
+        }
+       }
+      }
+     }
+    ],
+    "dataModel": {
+     "rules": [
+      {
+       "id": "r1",
+       "name": "Morning briefing",
+       "when": "time",
+       "detail": "Every day at 08:00",
+       "then": "Notify with today's list",
+       "perms": "Sends you a notification",
+       "enabled": true,
+       "runs": 4
+      },
+      {
+       "id": "r2",
+       "name": "Every 15 minutes check",
+       "when": "time_pattern",
+       "detail": "Every 15 minutes",
+       "then": "Refresh the inbox count",
+       "perms": "Reads your inbox list",
+       "enabled": true,
+       "runs": 3
+      },
+      {
+       "id": "r3",
+       "name": "Home arrival",
+       "when": "place",
+       "detail": "When you arrive home (100 m)",
+       "then": "Run Home mode",
+       "perms": "Uses your location while on; phones only",
+       "enabled": true,
+       "runs": 2
+      },
+      {
+       "id": "r4",
+       "name": "Low battery",
+       "when": "battery",
+       "detail": "Battery below 20%",
+       "then": "Turn on Saver mode",
+       "perms": "Reads the battery level",
+       "enabled": false,
+       "runs": 0
+      },
+      {
+       "id": "r5",
+       "name": "Back online",
+       "when": "network",
+       "detail": "You go online",
+       "then": "Sync pending lists",
+       "perms": "Reads the connection type",
+       "enabled": false,
+       "runs": 0
+      },
+      {
+       "id": "r6",
+       "name": "New task added",
+       "when": "added",
+       "detail": "A task is added to Tasks",
+       "then": "Add it to Today",
+       "perms": "Reads Tasks, writes Today",
+       "enabled": false,
+       "runs": 0
+      },
+      {
+       "id": "r7",
+       "name": "Task finished",
+       "when": "changed",
+       "detail": "A task is marked done",
+       "then": "Log it in History",
+       "perms": "Reads Tasks, writes History",
+       "enabled": false,
+       "runs": 0
+      },
+      {
+       "id": "r8",
+       "name": "Task removed",
+       "when": "removed",
+       "detail": "A task is deleted",
+       "then": "Keep a copy in the bin",
+       "perms": "Reads Tasks, writes the bin",
+       "enabled": false,
+       "runs": 0
+      },
+      {
+       "id": "r9",
+       "name": "New email from the shop",
+       "when": "connector",
+       "detail": "A new message shows up in Mail",
+       "then": "Add it to Orders",
+       "perms": "Reads Mail through your connector",
+       "enabled": false,
+       "runs": 0
+      },
+      {
+       "id": "r10",
+       "name": "Doorbell hook",
+       "when": "webhook",
+       "detail": "A message arrives at your hook address",
+       "then": "Notify and say it aloud",
+       "perms": "Listens on your relay; sends a notification",
+       "enabled": false,
+       "runs": 0
+      },
+      {
+       "id": "r11",
+       "name": "Rain tomorrow",
+       "when": "template",
+       "detail": "Weather says rain is above 60%",
+       "then": "Tell me to take an umbrella (AI writes the text)",
+       "perms": "Asks the AI; reads the weather connector",
+       "enabled": false,
+       "runs": 0
+      }
+     ],
+     "history": [
+      {
+       "id": "h1",
+       "at": "2026-12-15",
+       "rule": "Morning briefing",
+       "kind": "ran",
+       "result": "Sent 1 notification",
+       "undone": false
+      },
+      {
+       "id": "h2",
+       "at": "2026-12-14",
+       "rule": "Home arrival",
+       "kind": "dry run",
+       "result": "Would run Home mode; nothing changed",
+       "undone": false
+      },
+      {
+       "id": "h3",
+       "at": "2026-12-14",
+       "rule": "Morning briefing",
+       "kind": "ran",
+       "result": "Sent 1 notification",
+       "undone": true
+      }
+     ],
+     "ui": {
+      "draft": {
+       "name": "",
+       "when": [
+        "time"
+       ],
+       "detail": "",
+       "then": ""
+      },
+      "plan": "",
+      "said": "",
+      "last": "",
+      "ran": 1,
+      "more": false,
+      "say": "",
+      "kindSel": [
+       "all"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "utopia": {
+  "id": "automations-simple",
+  "icon": "toggle-switch-outline",
+  "color": "#7c3aed",
+  "category": "Tools",
+  "permissions": {
+   "grants": [
+    "notifications",
+    "web"
+   ],
+   "connectors": [
+    {
+     "id": "hook",
+     "name": "My webhook",
+     "base": "ask",
+     "auth": {
+      "type": "none"
+     },
+     "ops": {
+      "ping": {
+       "method": "POST",
+       "path": "/",
+       "body": "{message}"
+      }
+     }
+    }
+   ]
+  },
+  "data": {
+   "computed": {
+    "/view/on": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/rules"
+      },
+      "where": {
+       "enabled": true
+      }
+     }
+    },
+    "/view/n": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/rules"
+      }
+     }
+    }
+   },
+   "schema": {
+    "type": "object",
+    "properties": {
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "when": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "detail": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "then": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "perms": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "enabled": {
+         "type": "boolean"
+        },
+        "runs": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "history": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "rule": {
+         "type": "string"
+        },
+        "at": {
+         "type": "string",
+         "format": "date"
+        },
+        "kind": {
+         "type": "string",
+         "x-utopia-choice": true
+        },
+        "result": {
+         "type": "string",
+         "x-utopia-multiline": true
+        },
+        "undone": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "actions": {
+   "switch_rule": [
+    {
+     "op": "merge",
+     "path": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "enabled": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@path": "/$event/enabled"
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "toast",
+     "message": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/$event/name}: ${/$event/perms}"
+      }
+     }
+    }
+   ],
+   "run_now": [
+    {
+     "op": "merge",
+     "path": "/rules",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "runs": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/$event/runs"
+        },
+        "b": 1
+       }
+      }
+     }
+    },
+    {
+     "op": "increment",
+     "path": "/ui/ran"
+    },
+    {
+     "op": "add",
+     "path": "/ui/last",
+     "value": {
+      "@path": "/$event/name"
+     }
+    },
+    {
+     "op": "append",
+     "path": "/history",
+     "top": true,
+     "item": {
+      "at": {
+       "@call": "today",
+       "args": {}
+      },
+      "rule": {
+       "@path": "/$event/name"
+      },
+      "kind": "ran",
+      "result": {
+       "@call": "formatString",
+       "args": {
+        "value": "Done: ${/$event/then}"
+       }
+      },
+      "undone": false
+     }
+    },
+    {
+     "op": "native",
+     "name": "notify",
+     "args": {
+      "title": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/$event/name} ran"
+       }
+      }
+     }
+    },
+    {
+     "op": "native",
+     "name": "haptic"
+    },
+    {
+     "op": "call",
+     "action": "call_hook",
+     "args": {
+      "name": {
+       "@path": "/$event/name"
+      }
+     }
+    }
+   ],
+   "call_hook": [
+    {
+     "op": "native",
+     "name": "connector",
+     "args": {
+      "use": "hook.ping",
+      "message": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/$event/name} ran"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -2,14 +2,14 @@
 // app's data carried into it through the merge plan (consolidate.ts) with nothing dropped. All data is made up.
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { AppRuntime } from "../packages/runtime/runtime";
 import { initialData, lint, type UtopiaPackage } from "../packages/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
 import { mergeData, planMerge } from "../packages/ai/consolidate";
 
 type Row = Record<string, unknown>;
-const load = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
+const load = (id: string) => compile(JSON.parse(readFileSync(existsSync(`apps/${id}.utopia.json`) ? `apps/${id}.utopia.json` : `apps/retired/${id}.utopia.json`, "utf8")));
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const today = ymd(new Date());
 

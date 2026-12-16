@@ -1,0 +1,32 @@
+{
+  "name": "Party",
+  "description": "Odd Pack: a party game for a TV or laptop and up to twelve phones. Everyone picks an answer in secret; the answer fewest people chose scores most.",
+  "repo": "https://github.com/vaddisrinivas/utopia",
+  "commit": "3138c622b70088aa86b197619198b016b73d8bec",
+  "licence": "MIT",
+  "credit": "Original engine and game by the Utopia project",
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "a095d1e8b65105c86c81525264f36fda0d10a707844f6196c3ef94e9dafb04d3",
+      "bytes": 18053
+    },
+    {
+      "path": "thumb.svg",
+      "sha256": "18fb13a5c00cb627e82cbd23cddcb1e442065a57b020ef0d9e0c63016be379b7",
+      "bytes": 347
+    }
+  ],
+  "hosts": [],
+  "inputs": [
+    "touch",
+    "keyboard",
+    "mouse"
+  ],
+  "needs": {},
+  "category": "2D",
+  "thumbnail": "thumb.svg",
+  "icon": "🎉",
+  "color": "#d6336c"
+}

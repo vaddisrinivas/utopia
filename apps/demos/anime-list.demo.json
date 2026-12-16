@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Anime Queue tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Anime Queue: Anime to watch, with episode counts."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an anime: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/anime",
+   "value": [
+    {
+     "id": "s1",
+     "title": "Frieren",
+     "episodes": 28,
+     "status": "Watching",
+     "sub": true
+    },
+    {
+     "id": "s2",
+     "title": "Mob Psycho 100",
+     "episodes": 37,
+     "status": "Done",
+     "sub": true
+    },
+    {
+     "id": "s3",
+     "title": "Monster",
+     "episodes": 74,
+     "status": "Queue",
+     "sub": true
+    },
+    {
+     "id": "demo-new",
+     "title": "Frieren",
+     "episodes": 28,
+     "status": "Watching",
+     "sub": true
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Anime"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Mark finished ones."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

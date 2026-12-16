@@ -121,7 +121,7 @@ export async function voice(r: VoiceAsk, here = false, ai?: (text: string) => Pr
   if (!act) return { ok: false, text: r.action ? `${pkg.name} has no action ${r.action} to run.` : `Say what to run in ${pkg.name}.` };
   if (!here || (risky(act.action) && !sure)) return { ...confirm, open: `voice/run?${q({ app: id, action: act.action, ...(text && { text }) })}` };
   const event = validate(id, act.action, text && act.args[0] ? { [act.args[0]]: text } : {}) ?? {}; // what was said fills its first value
-  return (await import("../runtime/capabilities")).run({ cap: `${id}.${act.action}`, args: event, caller: { kind: "link", id: via }, approved: true, declared: true }); // asked above when it takes something away
+  return (await import("../runtime/capabilities")).run({ cap: `${id}.${act.action}`, args: event, caller: { kind: via === "watch" || via === "tv" ? "device" : "link", id: via }, approved: true, declared: true }); // asked above when it takes something away
 }
 
 /** A shell command asked by voice or a link: said text fills its first param. A link, or a destructive command, waits for the confirm screen. */

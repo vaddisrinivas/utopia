@@ -35,3 +35,7 @@ glTF is the open, widely tooled 3D standard; JSON scenes need no new runtime and
 - `ar.tsx`, `plot3d.tsx` and `thumb3d.tsx` move to the format after R1 decouples them (ADR 0070).
 - Scene `version` follows the version policy of ADR 0069; viewers ignore unknown `components`.
 - Governs lanes: L61, L62; touches L59 (watch, TV, car viewers) and L43 (widget previews).
+
+## Note (R7, 2026-12-15)
+
+`plugins/appleLlmSpotlight.js` is a temporary prebuild patch: @react-native-ai/apple 0.13.0 compiles `SpotlightSearchTool`, which the Xcode 27.2 SDK does not define, so the full iOS scheme failed. Remove the plugin (and its `app.json` entry) when upstream builds on the current SDK.

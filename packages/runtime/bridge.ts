@@ -22,7 +22,7 @@ const CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style
 export const bridgedPage = (html: string) => `<meta http-equiv="Content-Security-Policy" content="${CSP}"><script>${CLIENT}</script>${html}`;
 
 /** Pages the shell carries for apps to embed (`Embed {asset: "blocks"}`), loaded only when one is shown: an app file stays small (512 KB) and the page works offline. */
-export const ASSETS: Record<string, () => Promise<string>> = { blocks: () => import("../../src/shell/blocks/page.gen").then((m) => m.default) };
+export const ASSETS: Record<string, () => Promise<string>> = { blocks: () => import("../blocks/workflows/page.gen").then((m) => m.default) };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const KB = LIMITS.dataKB * 1024;

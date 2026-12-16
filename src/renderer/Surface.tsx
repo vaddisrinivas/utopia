@@ -44,7 +44,7 @@ export type NodeApi = {
   /** Two-way binding write: updates the local data model when `binding` is `{"@path"}`. */
   write(binding: unknown, value: unknown): void;
   /** `row` runs the action in one item's scope of a bound list (`data` path + index), so its context can read that item. */
-  dispatch(action: unknown, row?: { path: unknown; index: number }): void;
+  dispatch(action: unknown, row?: { path: unknown; index: number }, extra?: Record<string, unknown>): void;
   failures(): ValidationResult[];
   /** Layout style from the envelope: `weight` inside Row/Column, `width` in points. */
   style?: { flex?: number; width?: number };
@@ -158,10 +158,18 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
       const segments = resolvePath((binding as Record<string, string>)["@path"], scope.base);
       if (segments) processor.setData(surface.id, toPointer(segments), value);
     },
-    dispatch(action, row) {
+    dispatch(action, row, extra) {
       try {
+        const local = (action as { local?: { set: string; to: unknown }[] } | undefined)?.local;
+        if (Array.isArray(local)) { // local ops (ADR 0079): `{local: [{set: "/path", to: expr}]}` write this surface's data in order, each seeing the last; `/$value` is what the control passed (a typed word, a clicked column)
+          for (const op of local) {
+            const fresh = processor.getSurface(surface.id) ?? surface, base = inRow(row), at = resolvePath(op.set, base.scope.base);
+            if (at) processor.setData(surface.id, toPointer(at), tryEvaluate(op.to, { ...base, data: { ...(fresh.data as object), $value: extra?.value } }));
+          }
+          return;
+        }
         const result = resolveAction(action, { surface, componentId: id }, inRow(row));
-        if (result.kind === "event") ctx.onAction?.(result.message, surface);
+        if (result.kind === "event") ctx.onAction?.(extra ? { ...result.message, action: { ...result.message.action, context: { ...result.message.action.context, ...extra } } } : result.message, surface); // `extra`: values the component itself worked out (a drop's target)
       } catch (cause) {
         ctx.onError?.({ code: "EXPRESSION_ERROR", message: (cause as Error).message, surfaceId: surface.id, path: `/components/${id}/action` });
       }
@@ -178,7 +186,7 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
   return <Renderer def={def} node={node} />;
 }
 
-const ROLES = ["tablist", "tab", "navigation"];
+const ROLES = ["tablist", "tab", "navigation", "option", "menu", "status", "alert"];
 function accessibilityProps(attrs: unknown, resolve: (v: unknown) => unknown): Record<string, unknown> {
   if (!attrs || typeof attrs !== "object") return {};
   const a = attrs as Record<string, unknown>;
@@ -187,9 +195,10 @@ function accessibilityProps(attrs: unknown, resolve: (v: unknown) => unknown): R
   if (a.description !== undefined) out.accessibilityHint = toDisplayString(resolve(a.description));
   if (a.live === "polite" || a.live === "assertive") out["aria-live"] = a.live;
   if (a.hidden !== undefined && toBoolean(resolve(a.hidden))) out["aria-hidden"] = true;
-  if (typeof a.role === "string" && ROLES.includes(a.role)) out.role = a.role; // tablist, tab, navigation: a set of places is told as one (ADR 0059)
+  if (typeof a.role === "string" && ROLES.includes(a.role)) out.role = a.role; // tablist, tab, navigation: a set of places is told as one; status, alert: a chip or banner that speaks when it changes (ADR 0059)
   if (a.selected !== undefined) out["aria-selected"] = toBoolean(resolve(a.selected)); // the tab you are on
   if (a.keyshortcuts !== undefined) { const k = toDisplayString(resolve(a.keyshortcuts)); if (k) out["aria-keyshortcuts"] = k; } // Meta+K, Control+K
+  if (typeof a.testId === "string") out.testID = a.testId; // a hook for the browser and device tests of the developer screens
   if (a.checked !== undefined) Object.assign(out, { role: "radio", "aria-checked": toBoolean(resolve(a.checked)) }); // one of a set, picked or not (a swatch)
   return out;
 }

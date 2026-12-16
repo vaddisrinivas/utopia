@@ -1,7 +1,7 @@
 // The screenshot comparator (scripts/pixeldiff.mts): passes anti-aliasing noise, fails a 1-px shift or a size change.
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path
-import { decode, diff, encode } from "../scripts/pixeldiff.mts";
+import { decode, diff, encode, perceptual } from "../scripts/pixeldiff.mts";
 
 /** A 390×200 light screen with a dark 120×40 box at (x, y), and optional faint noise on its edge. */
 const shot = (x: number, y = 60, noise = 0, w = 390) => {
@@ -30,4 +30,13 @@ describe("pixeldiff", () => {
     expect(diff(shot(40), shot(40, 60, 100), { maxRatio: 0.003 }).ok).toBe(true);
   });
   it("fails a size change outright", () => expect(diff(shot(40), shot(40, 60, 0, 391))).toMatchObject({ ok: false, ratio: 1 }));
+});
+
+describe("perceptual", () => {
+  it("passes a 1-px shift and noise, fails a moved box and a size change", () => {
+    expect(perceptual(shot(40), shot(41)).ok).toBe(true);
+    expect(perceptual(shot(40), shot(40, 60, 100)).ok).toBe(true);
+    expect(perceptual(shot(40), shot(120)).ok).toBe(false);
+    expect(perceptual(shot(40), shot(40, 60, 0, 391)).ok).toBe(false);
+  });
 });

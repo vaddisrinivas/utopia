@@ -50,20 +50,20 @@ describe("Notes", () => {
     expect(a.v("ui/quick")).toBe("");
   });
 
-  it("a new note from a template, then save: the title takes the date, an empty title falls back to the text", async () => {
+  it("+ Note makes a blank page and opens it; a template makes one with its title, date, tags and text", async () => {
     const a = open();
+    await a.act("new");
+    expect(a.rt.current).toBe("page");
+    expect((a.v("pages") as Row[])[0]).toMatchObject({ title: "", children: [], parent: "", archived: false, trashed: false });
+    expect(a.v("ui/open")).toBe((a.v("pages") as Row[])[0].id);
+    await a.act("back");
     await a.act("tpl", { icon: "🗓️", title: "Meeting", stamp: true, body: "## Agenda\n- ", tags: ["Work"], day: "2026-12-12" });
-    expect(a.rt.current).toBe("edit");
-    expect(a.v("draft/title")).toBe("Meeting — Dec 12");
-    await a.act("save");
-    expect((a.v("pages") as Row[])[0]).toMatchObject({ title: "Meeting — Dec 12", tags: ["Work"], archived: false, trashed: false });
-    await a.act("new");
-    await a.set("/draft/body", "Just some words that become the title");
-    await a.act("save");
-    expect((a.v("pages") as Row[])[0].title).toBe("Just some words that become the title");
-    await a.act("new");
-    await a.act("save");
-    expect(a.toasts.at(-1)).toBe("Write a title or some text first");
+    expect(a.rt.current).toBe("page");
+    expect((a.v("pages") as Row[])[0]).toMatchObject({ title: "Meeting — Dec 12", tags: ["Work"], body: "## Agenda\n- ", archived: false, trashed: false });
+    const first = (a.v("pages") as Row[])[0].id;
+    await a.act("back");
+    await a.act("new_sub", { parent: first });
+    expect((a.v("pages") as Row[])[0]).toMatchObject({ parent: first });
     expect(a.rt.failures).toEqual([]);
   });
 
@@ -130,10 +130,8 @@ describe("Notes", () => {
     await a.act("open", { id: "p4", locked: false, body: "" });
     await a.act("archive");
     expect(titles(a.v("view/live"))).not.toContain("App ideas");
-    await a.set("/ui/link", "Nothing like this yet");
-    await a.act("open_link");
-    expect(a.rt.current).toBe("edit"); // a link to a missing note starts it
-    expect(a.v("draft/title")).toBe("Nothing like this yet");
+    expect((a.v("pages") as Row[]).find((r) => r.id === "p1")).toMatchObject({ parent: "" });
+    expect((a.v("pages") as Row[]).find((r) => r.id === "p5")).toMatchObject({ parent: "p1" }); // Team sync sits inside Launch plan
   });
 
   it("a locked note asks before it opens; the export leaves it out", async () => {
@@ -156,11 +154,6 @@ describe("Notes", () => {
     await a.set("/ui/newtag", "Recipes");
     await a.act("tag_new");
     expect((a.v("view/tagopts") as Row[]).map((t) => t.value)).toContain("Recipes");
-    await a.act("new");
-    await a.set("/draft/newtag", "Garden");
-    await a.act("tag_add");
-    expect(a.v("draft/tags")).toEqual(["Garden"]);
-    expect((a.v("tagset") as Row[]).map((t) => t.name)).toContain("Garden");
   });
 
   it("books: a shelf, progress that finishes a book, ratings, and a highlight tied to its book", async () => {

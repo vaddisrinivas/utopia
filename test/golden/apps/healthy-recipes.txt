@@ -220,11 +220,11 @@ ing_del button={"id":"i1"}
   /view/ings = [{"id":"i2","name":"Milk","qty":150,"recipe":"r1","uni…#6252da7d61
   headless ok "Done" #6ee0113999
 keep_found args={} toast=["Saved to your recipes"]
-  /recipes = [{"at":"2026-03-14T15:09:26.000Z","diet":[],"id":"020f…#6edba262ff
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","diet":[],"id":"020f…#273b521e52
+  /recipes = [{"at":"2026-03-14T15:09:26.000Z","diet":[],"id":"0000…#b15957cb1f
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","diet":[],"id":"0000…#a987e34259
   /view/s/avg = 330
   /view/s/count = 6
-  headless ok "Saved to your recipes" #af533c3d1a
+  headless ok "Saved to your recipes" #d98ab5edd7
 new button={} →edit
   headless ok "Done" #6ee0113999
 open button={"id":"r2"} →recipe
@@ -238,10 +238,10 @@ open_found event={"title":"Sample"} native=[["openUrl",{"url":"https://en.wikibo
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 plan_add button={} toast=["Planned for Mon"]
-  /plan = [{"day":"Mon","id":"m1","kcal":380,"n":1,"recipe":"Ove…#ad4ce4f87e
-  /view/plan = [{"day":"Mon","id":"m1","kcal":380,"n":1,"recipe":"Ove…#a9b00fbeed
+  /plan = [{"day":"Mon","id":"m1","kcal":380,"n":1,"recipe":"Ove…#436fcf7cb8
+  /view/plan = [{"day":"Mon","id":"m1","kcal":380,"n":1,"recipe":"Ove…#26de3e7431
   /view/s/planned = 5
-  headless ok "Planned for Mon" #5d14acdacc
+  headless ok "Planned for Mon" #0fadec3b74
 plan_del button={"id":"m1"}
   /plan = [{"day":"Mon","id":"m2","kcal":410,"n":1,"recipe":"Chi…#9a32d68bb9
   /view/kcalByDay/0/value = 410
@@ -268,10 +268,10 @@ shop_clear button={} toast=["Cleared what you bought"]
 timer_done button={} toast=["⏰  should be ready"] native=[["haptic",null]]
   headless ok "⏰  should be ready" #6ee0113999
 to_shop button={} toast=["Ingredients added to your list"]
-  /shopping = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"6…#a6d72abecf
+  /shopping = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"0…#d1846832ee
   /view/s/toBuy = 29
-  /view/toBuy = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"6…#177a86295d
-  headless ok "Ingredients added to your list" #9deceeb74a
+  /view/toBuy = [{"at":"2026-03-14T15:09:26.000Z","done":false,"id":"0…#4683de8f56
+  headless ok "Ingredients added to your list" #5a5fe5a68b
 tried button={} native=[["haptic",null]]
   headless ok "Done" #6ee0113999
 

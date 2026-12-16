@@ -25,6 +25,8 @@ export type Snapshot = {
   vault?: Vault;
   /** Settings that follow you to every device: the language and digit style (device.ts PREFS). A key left out means "match the device". Absent in a snapshot from an older Utopia: keep yours. */
   prefs?: Record<string, string>;
+  /** Workspace records (ADR 0062, ADR 0069): people, groups and devices, so every device checks the same rules. Absent in a snapshot from an older Utopia: keep yours. */
+  workspaces?: Record<string, { id: string; owner: string; groups: Record<string, string[]>; people: Record<string, string[]>; devices: Record<string, { person: string; only?: string[] }>; used?: string[] }>;
 };
 /** A folder of apps on the home screen. Its name is your text: synced as data, never part of a file name. */
 export type HomeFolder = { id: string; name: string; apps: string[] };

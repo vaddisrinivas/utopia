@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "automations-shared tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Automations Together: a shared rule book."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Invite"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Invite the household; anyone can run a rule."
+  }
+ ]
+}

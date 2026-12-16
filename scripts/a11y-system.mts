@@ -31,7 +31,8 @@ for (const mode of modes) for (const [size, width, height] of sizes) {
       const inline = e.tagName === "A" && cs.display === "inline"; // a link inside a sentence is exempt (WCAG 2.5.8)
       const row = e.getAttribute("role") === "switch" ? e.closest("label,[role=checkbox],[role=button]") ?? e.parentElement : null; // a switch is switched by its whole row: that is its target
       if (row && row.getBoundingClientRect().height >= min) return [];
-      return !inline && (b.width < min || b.height < min) ? [`${e.getAttribute("role") ?? e.tagName.toLowerCase()} "${(e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 30)}" ${Math.round(b.width)}x${Math.round(b.height)}`] : [];
+      const need = e.getAttribute("role") === "switch" ? 24 : min; // a switch needs WCAG 2.5.8's 24 CSS px at least (its row is the 44 target)
+      return !inline && (b.width < need || b.height < need) ? [`${e.getAttribute("role") ?? e.tagName.toLowerCase()} "${(e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 30)}" ${Math.round(b.width)}x${Math.round(b.height)}`] : [];
     }), MIN);
     for (const s of small) add(`target: ${s}`, at);
     await p.close();

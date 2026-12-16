@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "automations-simple tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Automations Simple: your rules."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Run now"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Turn a rule On or Off, or run it now."
+  }
+ ]
+}

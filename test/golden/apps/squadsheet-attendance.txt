@@ -31,12 +31,12 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×3
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s1","v":true}
+          Button#r_check @accessibility={"label":"Done"} action=toggle{"id":"s1","v":true}
             Text#r_check_t text="✓"
           Column#r_info weight=1
             Text#r_title text="**Sam Cole**"
             Text#r_meta text="Dec 3 · " variant="caption"
-        … 2 more rows #6dd47c8859
+        … 2 more rows #fb6413e775
       action "Edit" action=edit{"id":"s1"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Sessions by day" data=[{"day":"2026-12-03","here":true,"id":"s1","name":"Sam…#cad3a143c7 dateKey="day" weeks=12
@@ -99,7 +99,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /view/s/done = 1
   headless ok "Done" #67e19d7b69
 
-## expressions ×23
+## expressions ×24
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["🏃 Tra…#6fd7f02134 → "🏃 Training Roll\n• Sam Cole\n• Dev Rao\n• Jo Park"
@@ -116,6 +116,7 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#f9682ff009 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#2d276b8421 → "  "
+{"@call":"if","args":{"condition":{"@path"…#a7a96c797a → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/sessions"}}} → 3

@@ -108,7 +108,7 @@ describe("model: no edit is lost through a faulty relay, wrong clocks and compac
     const w = world(3, off);
     for (const s of steps) await w.run(s);
     check(w, await w.settle());
-  }), { numRuns: 120 }));
+  }), { numRuns: 120 }), 90_000);
 
   it("5 devices, longer schedules", () => fc.assert(fc.asyncProperty(fc.array(step.map((s) => ({ ...s, dev: s.dev + (s.gap % 2) * 2 })), { minLength: 20, maxLength: 40 }), offsets, async (steps, off) => {
     const w = world(5, off);

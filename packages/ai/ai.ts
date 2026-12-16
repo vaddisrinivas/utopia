@@ -7,6 +7,7 @@ import { aiAllowed } from "../runtime/policy";
 import { check, lint, upgrade, type UtopiaPackage } from "../runtime/package";
 import { SYSTEM, extractJson, repairPrompt, userPrompt } from "./prompt";
 import { netFetch } from "../net/fetch";
+import { webllmReply, webllmStatus } from "./webllm";
 const fetch = netFetch("ai", { kind: "ai" });
 
 export const MODEL = "claude-opus-5-5";
@@ -79,7 +80,7 @@ const native = () => (globalThis as { expo?: { modules?: { UtopiaVoice?: Native 
 /** "available", "downloadable" (fetched on first use) or "" when this device has no model of its own. */
 export const onDevice = async () => {
   const n = native();
-  return (n?.aiStatus ? await n.aiStatus().catch(() => "") : await builtIn()?.availability().catch(() => "")) ?? "";
+  return (n?.aiStatus ? await n.aiStatus().catch(() => "") : await builtIn()?.availability().catch(() => "")) || webllmStatus(); // the browser's own model, else WebLLM
 };
 const device: AI = {
   name: "On this device",
@@ -88,9 +89,17 @@ const device: AI = {
     const n = native();
     if (n?.aiReply) return n.aiReply(system ?? "", JSON.stringify(messages), schema ? JSON.stringify(schema) : "");
     const lm = builtIn();
+    if (!lm && webllmStatus()) return webllmReply(messages, system, schema);
     if (!lm || !(await onDevice()).match(/available|download/)) throw new Error("This device has no built-in AI");
-    const s = await lm.create({ initialPrompts: [...(system ? [{ role: "system", content: system }] : []), ...messages.slice(0, -1)] });
-    try { return await s.prompt(messages.at(-1)!.content, schema ? { responseConstraint: schema } : undefined); } finally { s.destroy(); }
+    // The built-in model has a small input quota and says so with a QuotaExceededError ("The input is too large"): ask again with the system text and the request shortened (ends kept), up to 3 times.
+    const fit = (t: string, k: number) => (k === 1 || t.length < 400 ? t : `${t.slice(0, Math.floor(t.length / k / 3))}\n…\n${t.slice(-Math.floor((t.length / k) * 2 / 3))}`);
+    for (let k = 1; ; k *= 2) {
+      let s: Session | undefined;
+      try {
+        s = await lm.create({ initialPrompts: [...(system ? [{ role: "system", content: fit(system, k) }] : []), ...messages.slice(0, -1).map((m) => ({ ...m, content: fit(m.content, k) }))] });
+        return await s.prompt(fit(messages.at(-1)!.content, k), schema ? { responseConstraint: schema } : undefined);
+      } catch (e) { if ((e as Error)?.name !== "QuotaExceededError" || k >= 8) throw e; } finally { s?.destroy(); }
+    }
   },
 };
 /** This device's own model (whether it is ready: onDevice). */

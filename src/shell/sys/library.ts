@@ -2,8 +2,10 @@
 // folders, pinned games, what is new (the feed), where sync stands, opening a route, and what the app menu does.
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { Dimensions, Platform } from "react-native";
+import { Dimensions, Linking, Platform } from "react-native";
+import { waLink } from "../../../packages/blocks/india";
 import { toast } from "../../renderer/ui";
+import { inbox } from "../../../packages/ai/inbox";
 import curated from "../../../packages/device/curated.json";
 import { catalog } from "../../../packages/device/bundled";
 import { pinnedGames } from "../../games/hub";
@@ -16,6 +18,7 @@ import type { UtopiaPackage } from "../../../packages/runtime/package";
 import { awayOf, hideAway, parked, saveResume } from "../../../packages/device/resume";
 import { soloLive } from "../../../packages/device/solo";
 import { isTV } from "../../../packages/device/tv";
+import { scoped } from "../../../packages/device/workspace";
 import { ops, provide } from "../capabilities";
 import "./nav";
 import { TOOLS_ID, shelve } from "../Folders";
@@ -25,7 +28,7 @@ import { removeApp, tell } from "../undo";
 import { tile } from "./kit";
 import { STATE } from "./sync";
 
-const mine = () => shownApps(installed()).map((a) => localize(a)); // the mode on may show only some
+const mine = () => scoped(shownApps(installed())).map((a) => localize(a)); // the mode on may show only some, and the open workspace (ADR 0062) only its own
 const ranked = () => { const use = library.usage(); return mine().sort((a, b) => (use[b.utopia.id]?.n ?? 0) - (use[a.utopia.id]?.n ?? 0) || (use[b.utopia.id]?.at ?? 0) - (use[a.utopia.id]?.at ?? 0)); };
 const rowOf = (a: UtopiaPackage, folder = "", fav = false) => {
   const id = a.utopia.id, u = library.usage()[id];
@@ -53,7 +56,7 @@ const stat = (x: Widget) => ({ id: x.app.utopia.id, name: x.app.name, value: x.s
 provide("feed", "What is new for the home: day and date, news (unseen inbox, open conflicts), dated items soon, cards and widgets from apps, what you missed while away, parked apps, recent apps, the grid's cell size and the wallpaper", () => {
   const apps = mine(), use = library.usage(), plain = plainHome(), put = archived(), rank = ranked().filter((a) => !put.includes(a.utopia.id)), ids = new Set(rank.map((a) => a.utopia.id));
   const pins = library.pinned().flatMap((id) => rank.filter((a) => a.utopia.id === id)), order = [...new Set([...pins, ...rank])];
-  const news = library.inbox().filter((n) => !n.info && n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length + library.conflicts().filter((c) => !c.done).length;
+  const news = library.inbox().filter((n) => !n.info && n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length + library.conflicts().filter((c) => !c.done).length + inbox.waiting().length; // a step an agent waits on counts until it is answered
   const away = awayOf({ inbox: library.inbox(), changed: (since) => library.ids().filter((id) => library.history(id)[0]?.why === "Before a sync" && library.history(id)[0].at > since) });
   const soon = plain ? [] : comingUp(apps), m = gridMetrics(), now = new Date(), one = soloLive(library.get);
   return {
@@ -93,6 +96,7 @@ ops("library", {
   archive: ["Archive an app (search still finds it) or bring it back", "id:string on:boolean", (a) => { setArchived(String(a.id), !!a.on); toast(a.on ? w("Archived {name}: search still finds it", { name: find(a.id).name }) : w("Unarchived {name}", { name: find(a.id).name })); }],
   remove: ["Remove an app; its toast has Undo", "id:string", (a) => { const x = find(a.id); toast(w("Removed {name}", { name: nm(x) }), removeApp(x.utopia.id)); }],
   share: ["Share an app's link (the share sheet, else copied)", "id:string", (a) => share(find(a.id))],
+  whatsapp: ["Share an app's link on WhatsApp: its chat list opens with the message typed in, nothing is sent", "id:string", (a) => void Linking.openURL(waLink("", `${nm(find(a.id))}\n${linkFor(find(a.id))}`))],
   shareFile: ["Share an app as a file", "id:string", (a) => sharePackage(find(a.id))],
   qr: ["An app's link, for a QR code: with `data`, with its data in it", "id:string data?:boolean", (a) => linkFor(find(a.id), a.data ? library.data(String(a.id)) : undefined), "string"],
   park: ["Park the open app with a note, and leave it: it comes back where it was left", "id:string note?:string", (a) => {

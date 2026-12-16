@@ -1,0 +1,149 @@
+{
+ "id": "bank",
+ "summary": "Bank statements in: paste a CSV, OFX or QIF, skip what is already there, name the payee.",
+ "needs": [
+  "num",
+  "date"
+ ],
+ "provides": [
+  "function:statement",
+  "function:statementColumns",
+  "function:bankPresets",
+  "function:dedupe",
+  "function:payee",
+  "function:categorize"
+ ],
+ "ui": {
+  "stmt": "",
+  "banks": []
+ },
+ "computed": {
+  "/view/banks": {
+   "@call": "bankPresets",
+   "args": {}
+  },
+  "/view/stmt": {
+   "@call": "dedupe",
+   "args": {
+    "list": {
+     "@call": "statement",
+     "args": {
+      "text": {
+       "@path": "/ui/stmt"
+      }
+     }
+    },
+    "against": {
+     "@path": "/{{items}}"
+    }
+   }
+  },
+  "/view/payee": {
+   "@call": "payee",
+   "args": {
+    "value": {
+     "@path": "/draft/{{title}}"
+    }
+   }
+  },
+  "/view/cat": {
+   "@call": "categorize",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "name": {
+     "@path": "/draft/{{title}}"
+    },
+    "history": {
+     "@path": "/{{items}}"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_bank",
+   "component": "Column",
+   "children": [
+    "bank_in",
+    "bank_go",
+    "bank_n"
+   ]
+  },
+  {
+   "id": "bank_in",
+   "component": "TextField",
+   "variant": "longText",
+   "label": "Paste a statement",
+   "value": {
+    "@path": "/ui/stmt"
+   }
+  },
+  {
+   "id": "bank_go",
+   "component": "Button",
+   "child": "bank_go_t",
+   "action": {
+    "event": {
+     "name": "stmt_add"
+    }
+   }
+  },
+  {
+   "id": "bank_go_t",
+   "component": "Text",
+   "text": "Add the new lines"
+  },
+  {
+   "id": "bank_n",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${length(value: ${/view/stmt})} new lines"
+    }
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Import",
+   "child": "t_bank",
+   "order": 88
+  }
+ ],
+ "actions": {
+  "stmt_add": [
+   {
+    "each": {
+     "@path": "/view/stmt"
+    },
+    "do": [
+     {
+      "add": "/{{items}}",
+      "item": {
+       "{{title}}": {
+        "@path": "/$event/item/name"
+       },
+       "{{date}}": {
+        "@path": "/$event/item/date"
+       },
+       "{{num}}": {
+        "@path": "/$event/item/amount"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "set": "/ui/stmt",
+    "to": ""
+   },
+   {
+    "toast": "Statement added"
+   }
+  ]
+ }
+}

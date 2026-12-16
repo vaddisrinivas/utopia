@@ -13,7 +13,7 @@ export const EMOJI_GLYPHS: Record<string, string> = {
   "📆": "calendar-outline", "📷": "camera", "📸": "camera-outline", "🚫": "cancel", "🕯": "candle", "🍬": "candy", "🍫": "candy-outline", "🚗": "car", "🚙": "car-estate",
   "🚘": "car-side", "📇": "card-account-details-outline", "🪪": "card-account-details-outline", "🃏": "cards-playing-outline", "🥕": "carrot", "🛒": "cart-outline", "💵": "cash",
   "💸": "cash-fast", "💰": "cash-multiple", "🐈": "cat", "📱": "cellphone", "📟": "cellphone-basic", "📵": "cellphone-off", "🪑": "chair-rolling", "📊": "chart-bar",
-  "🫧": "chart-bubble", "📈": "chart-line", "📉": "chart-line-variant", "☑": "check-circle", "✅": "check-circle-outline", "🧑‍🍳": "chef-hat", "♞": "chess-knight",
+  "🫧": "chart-bubble", "📈": "chart-line", "📉": "chart-line-variant", "☑": "check-circle", "⬜": "checkbox-blank-outline", "✅": "check-circle-outline", "🧑‍🍳": "chef-hat", "♞": "chess-knight",
   "♟": "chess-pawn", "⛪": "church", "⚫": "circle", "🪙": "circle-multiple-outline", "⭕": "circle-outline", "🌃": "city-variant-outline", "📋": "clipboard", "🕰": "clock-outline",
   "🕘": "clock-time-nine-outline", "🕒": "clock-time-three-outline", "☕": "coffee-outline", "⚙": "cog-outline", "🧭": "compass", "✂": "content-cut", "💇": "content-cut",
   "💾": "content-save-outline", "🕹": "controller-classic-outline", "✨": "creation", "💳": "credit-card", "🧊": "cube-outline", "🥛": "cup-outline", "🫙": "cup-outline",

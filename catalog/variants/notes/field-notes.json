@@ -1,0 +1,74 @@
+{
+ "family": "notes",
+ "id": "field-notes",
+ "name": "Field Notes",
+ "icon": "microscope",
+ "color": "#5a9e4b",
+ "category": "Study",
+ "desc": "Observations from field research.",
+ "item": "note",
+ "items": "notes",
+ "tip": "Add location and conditions.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Observation",
+   "type": "text"
+  },
+  {
+   "key": "site",
+   "label": "Site",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "detail",
+   "label": "Details",
+   "type": "longtext"
+  },
+  {
+   "key": "folder",
+   "label": "Folder",
+   "type": "text"
+  }
+ ],
+ "seed": [
+  {
+   "title": "Moss on north face",
+   "site": "Oak Ridge",
+   "date": "2026-11-11",
+   "detail": "Dense, damp",
+   "folder": "Personal"
+  },
+  {
+   "title": "Stream pH check",
+   "site": "Mill Creek",
+   "date": "2026-11-18",
+   "detail": "Neutral",
+   "folder": "Work"
+  },
+  {
+   "title": "Fox tracks",
+   "site": "Hill Trail",
+   "date": "2026-11-25",
+   "detail": "Fresh snow",
+   "folder": "Ideas"
+  }
+ ],
+ "with": [
+  "voice",
+  "photo",
+  "files",
+  "sketch",
+  "attach",
+  "place"
+ ],
+ "replaces": [
+  "field-notes"
+ ]
+}

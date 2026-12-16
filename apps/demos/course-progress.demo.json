@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Course Tracker tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Course Tracker: Online courses with module progress."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a course: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/courses",
+   "value": [
+    {
+     "id": "s1",
+     "course": "Intro to ML",
+     "platform": "Coursera",
+     "progress": 60,
+     "due": "2026-12-20"
+    },
+    {
+     "id": "s2",
+     "course": "Figma Basics",
+     "platform": "Udemy",
+     "progress": 100,
+     "due": "2026-11-10"
+    },
+    {
+     "id": "s3",
+     "course": "CS50",
+     "platform": "edX",
+     "progress": 25,
+     "due": "2027-01-15"
+    },
+    {
+     "id": "demo-new",
+     "course": "Intro to ML",
+     "platform": "Coursera",
+     "progress": 60,
+     "due": "2026-12-20"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Course"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Update modules done as you go."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,620 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Notion",
+  "description": "Import from Notion by link, integration token or sign-in, and export apps as Notion JSON or new Notion pages.",
+  "utopia": {
+    "id": "sys-notion",
+    "capabilities": [
+      "notion",
+      "notion.link",
+      "notion.token",
+      "notion.client",
+      "notion.signIn",
+      "notion.forget",
+      "notion.pick",
+      "notion.importPicked",
+      "notion.app",
+      "notion.json",
+      "notion.toNotion",
+      "apps"
+    ],
+    "icon": "notebook-outline",
+    "data": {
+      "computed": {
+        "/shown": {
+          "@call": "take",
+          "args": {
+            "list": {
+              "@call": "filter",
+              "args": {
+                "list": {
+                  "@path": "/$sys/apps"
+                },
+                "search": {
+                  "@path": "/find"
+                }
+              }
+            },
+            "n": 6
+          }
+        }
+      }
+    },
+    "actions": {
+      "link": [
+        {
+          "op": "native",
+          "name": "sys.notion.link",
+          "args": {
+            "text": {
+              "@path": "/link"
+            }
+          }
+        }
+      ],
+      "token": [
+        {
+          "op": "native",
+          "name": "sys.notion.token",
+          "args": {
+            "token": {
+              "@path": "/token"
+            }
+          }
+        },
+        {
+          "op": "add",
+          "path": "/token",
+          "value": ""
+        }
+      ],
+      "client": [
+        {
+          "op": "native",
+          "name": "sys.notion.client",
+          "args": {
+            "id": {
+              "@path": "/cid"
+            },
+            "secret": {
+              "@path": "/csecret"
+            }
+          }
+        },
+        {
+          "op": "add",
+          "path": "/csecret",
+          "value": ""
+        }
+      ],
+      "signIn": [
+        {
+          "op": "native",
+          "name": "sys.notion.signIn"
+        }
+      ],
+      "forget": [
+        {
+          "op": "native",
+          "name": "sys.notion.forget"
+        }
+      ],
+      "pick": [
+        {
+          "op": "native",
+          "name": "sys.notion.pick",
+          "args": {
+            "id": {
+              "@path": "/$event/id"
+            }
+          }
+        }
+      ],
+      "importPicked": [
+        {
+          "op": "native",
+          "name": "sys.notion.importPicked"
+        }
+      ],
+      "app": [
+        {
+          "op": "native",
+          "name": "sys.notion.app",
+          "args": {
+            "id": {
+              "@path": "/$event/id"
+            }
+          }
+        }
+      ],
+      "json": [
+        {
+          "op": "native",
+          "name": "sys.notion.json"
+        }
+      ],
+      "toNotion": [
+        {
+          "op": "native",
+          "name": "sys.notion.toNotion"
+        }
+      ]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {
+          "find": "",
+          "link": "",
+          "token": "",
+          "cid": "",
+          "csecret": ""
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "intro",
+              "err",
+              "info",
+              "web",
+              "state",
+              "linkBox",
+              "tokenBox",
+              "oauthBox",
+              "pickBox",
+              "outBox",
+              "links"
+            ]
+          },
+          {
+            "id": "intro",
+            "component": "Text",
+            "text": "Bring Notion pages and databases in as Utopia apps, and send any app out as Notion JSON or new Notion pages. Notion's official API only reads what you have shared with an integration, so a public link alone can't be fetched.",
+            "variant": "caption"
+          },
+          {
+            "id": "err",
+            "component": "Column",
+            "children": {
+              "componentId": "msg",
+              "path": "/$sys/notion/err"
+            }
+          },
+          {
+            "id": "info",
+            "component": "Column",
+            "children": {
+              "componentId": "msg",
+              "path": "/$sys/notion/info"
+            }
+          },
+          {
+            "id": "web",
+            "component": "Column",
+            "children": {
+              "componentId": "msg",
+              "path": "/$sys/notion/web"
+            }
+          },
+          {
+            "id": "msg",
+            "component": "Text",
+            "text": {
+              "@path": "text"
+            },
+            "variant": "caption"
+          },
+          {
+            "id": "state",
+            "component": "Column",
+            "children": {
+              "componentId": "stateRow",
+              "path": "/$sys/notion/connected"
+            }
+          },
+          {
+            "id": "stateRow",
+            "component": "Row",
+            "children": [
+              "stateText",
+              "forgetBtn"
+            ]
+          },
+          {
+            "id": "stateText",
+            "component": "Text",
+            "text": {
+              "@path": "text"
+            },
+            "weight": 1
+          },
+          {
+            "id": "forgetBtn",
+            "component": "Button",
+            "child": "forgetBtnT",
+            "action": {
+              "event": {
+                "name": "forget"
+              }
+            },
+            "variant": "borderless"
+          },
+          {
+            "id": "forgetBtnT",
+            "component": "Text",
+            "text": "Disconnect"
+          },
+          {
+            "id": "linkBox",
+            "component": "Column",
+            "children": [
+              "linkTitle",
+              "linkField",
+              "linkBtn"
+            ]
+          },
+          {
+            "id": "linkTitle",
+            "component": "Text",
+            "text": "1. Paste a Notion link"
+          },
+          {
+            "id": "linkField",
+            "component": "TextField",
+            "placeholder": "https://www.notion.so/…",
+            "value": {
+              "@path": "/link"
+            },
+            "@accessibility": {
+              "label": "https://www.notion.so/…"
+            }
+          },
+          {
+            "id": "linkBtn",
+            "component": "Button",
+            "child": "linkBtnT",
+            "action": {
+              "event": {
+                "name": "link"
+              }
+            },
+            "variant": "primary"
+          },
+          {
+            "id": "linkBtnT",
+            "component": "Text",
+            "text": "Import link"
+          },
+          {
+            "id": "tokenBox",
+            "component": "Column",
+            "children": [
+              "tokenTitle",
+              "tokenField",
+              "tokenBtn"
+            ]
+          },
+          {
+            "id": "tokenTitle",
+            "component": "Text",
+            "text": "2. Paste an integration token (notion.so/my-integrations)"
+          },
+          {
+            "id": "tokenField",
+            "component": "TextField",
+            "placeholder": "Internal integration secret",
+            "value": {
+              "@path": "/token"
+            },
+            "@accessibility": {
+              "label": "Internal integration secret"
+            },
+            "variant": "obscured"
+          },
+          {
+            "id": "tokenBtn",
+            "component": "Button",
+            "child": "tokenBtnT",
+            "action": {
+              "event": {
+                "name": "token"
+              }
+            },
+            "variant": "primary"
+          },
+          {
+            "id": "tokenBtnT",
+            "component": "Text",
+            "text": "Connect"
+          },
+          {
+            "id": "oauthBox",
+            "component": "Column",
+            "children": [
+              "oauthTitle",
+              "oauthNote",
+              "redirect",
+              "clientNow",
+              "cidField",
+              "csField",
+              "clientBtn",
+              "signBtn"
+            ]
+          },
+          {
+            "id": "oauthTitle",
+            "component": "Text",
+            "text": "3. Sign in with Notion (optional: your own public integration)"
+          },
+          {
+            "id": "oauthNote",
+            "component": "Text",
+            "text": "Redirect address to register",
+            "variant": "caption"
+          },
+          {
+            "id": "redirect",
+            "component": "Text",
+            "variant": "caption",
+            "text": {
+              "@path": "/$sys/notion/redirect"
+            }
+          },
+          {
+            "id": "clientNow",
+            "component": "Column",
+            "children": {
+              "componentId": "msg",
+              "path": "/$sys/notion/client"
+            }
+          },
+          {
+            "id": "cidField",
+            "component": "TextField",
+            "placeholder": "Your OAuth client id",
+            "value": {
+              "@path": "/cid"
+            },
+            "@accessibility": {
+              "label": "Your OAuth client id"
+            }
+          },
+          {
+            "id": "csField",
+            "component": "TextField",
+            "placeholder": "Your OAuth client secret",
+            "value": {
+              "@path": "/csecret"
+            },
+            "@accessibility": {
+              "label": "Your OAuth client secret"
+            },
+            "variant": "obscured"
+          },
+          {
+            "id": "clientBtn",
+            "component": "Button",
+            "child": "clientBtnT",
+            "action": {
+              "event": {
+                "name": "client"
+              }
+            }
+          },
+          {
+            "id": "clientBtnT",
+            "component": "Text",
+            "text": "Save client"
+          },
+          {
+            "id": "signBtn",
+            "component": "Button",
+            "child": "signBtnT",
+            "action": {
+              "event": {
+                "name": "signIn"
+              }
+            },
+            "variant": "primary"
+          },
+          {
+            "id": "signBtnT",
+            "component": "Text",
+            "text": "Sign in with Notion"
+          },
+          {
+            "id": "pickBox",
+            "component": "Column",
+            "children": [
+              "pickTitle",
+              "pickList",
+              "noneFound",
+              "importBtn"
+            ]
+          },
+          {
+            "id": "pickTitle",
+            "component": "Text",
+            "text": "Tick what to import (or to put new pages under)",
+            "variant": "caption"
+          },
+          {
+            "id": "pickList",
+            "component": "Column",
+            "children": {
+              "componentId": "pickRow",
+              "path": "/$sys/notion/found"
+            }
+          },
+          {
+            "id": "noneFound",
+            "component": "Column",
+            "children": {
+              "componentId": "msg",
+              "path": "/$sys/notion/noneFound"
+            }
+          },
+          {
+            "id": "pickRow",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "pickRowT",
+            "action": {
+              "event": {
+                "name": "pick",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "pickRowT",
+            "component": "Text",
+            "text": {
+              "@path": "name"
+            }
+          },
+          {
+            "id": "importBtn",
+            "component": "Button",
+            "child": "importBtnT",
+            "action": {
+              "event": {
+                "name": "importPicked"
+              }
+            },
+            "variant": "primary"
+          },
+          {
+            "id": "importBtnT",
+            "component": "Text",
+            "text": "Import ticked"
+          },
+          {
+            "id": "outBox",
+            "component": "Column",
+            "children": [
+              "outTitle",
+              "appFind",
+              "apps",
+              "appNow",
+              "outRow"
+            ]
+          },
+          {
+            "id": "outTitle",
+            "component": "Text",
+            "text": "Send an app out"
+          },
+          {
+            "id": "appFind",
+            "component": "TextField",
+            "placeholder": "Find an app",
+            "value": {
+              "@path": "/find"
+            },
+            "@accessibility": {
+              "label": "Find an app"
+            }
+          },
+          {
+            "id": "apps",
+            "component": "Column",
+            "children": {
+              "componentId": "appBtn",
+              "path": "/shown"
+            }
+          },
+          {
+            "id": "appNow",
+            "component": "Column",
+            "children": {
+              "componentId": "msg",
+              "path": "/$sys/notion/appName"
+            }
+          },
+          {
+            "id": "outRow",
+            "component": "Row",
+            "children": [
+              "jsonBtn",
+              "toBtn"
+            ]
+          },
+          {
+            "id": "jsonBtn",
+            "component": "Button",
+            "child": "jsonBtnT",
+            "action": {
+              "event": {
+                "name": "json"
+              }
+            }
+          },
+          {
+            "id": "jsonBtnT",
+            "component": "Text",
+            "text": "Export Notion JSON"
+          },
+          {
+            "id": "toBtn",
+            "component": "Button",
+            "child": "toBtnT",
+            "action": {
+              "event": {
+                "name": "toNotion"
+              }
+            },
+            "variant": "primary"
+          },
+          {
+            "id": "toBtnT",
+            "component": "Text",
+            "text": "Export to Notion"
+          },
+          {
+            "id": "appBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "appBtnT",
+            "action": {
+              "event": {
+                "name": "app",
+                "context": {
+                  "id": {
+                    "@path": "id"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "appBtnT",
+            "component": "Text",
+            "text": {
+              "@path": "name"
+            }
+          },
+          {
+            "id": "links",
+            "component": "Column",
+            "children": {
+              "componentId": "msg",
+              "path": "/$sys/notion/links"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

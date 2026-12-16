@@ -12,7 +12,10 @@
       "privacy.copyAudit",
       "privacy.copyEgress",
       "privacy.forgetAll",
-      "privacy.relock"
+      "privacy.relock",
+      "privacy.copyShares",
+      "privacy.exportMine",
+      "privacy.deleteMine"
     ],
     "icon": "shield",
     "actions": {
@@ -54,6 +57,9 @@
           "name": "sys.privacy.copyAudit"
         }
       ],
+      "copyShares": [{"op": "native", "name": "sys.privacy.copyShares"}],
+      "exportMine": [{"op": "native", "name": "sys.privacy.exportMine"}],
+      "deleteMine": [{"op": "native", "name": "sys.privacy.deleteMine"}],
       "more": [
         {
           "op": "toggle",
@@ -124,6 +130,13 @@
           {"id": "egressText", "component": "Text", "text": "Copy call log (CSV)"},
           {"id": "auditBtn", "component": "Button", "variant": "borderless", "child": "auditText", "action": {"event": {"name": "copyAudit"}}},
           {"id": "auditText", "component": "Text", "text": "Copy permission changes (CSV)"},
+          {"id": "sharesBtn", "component": "Button", "variant": "borderless", "child": "sharesText", "action": {"event": {"name": "copyShares"}}},
+          {"id": "sharesText", "component": "Text", "text": "Copy sharing audit (CSV)"},
+          {"id": "mine", "component": "Row", "children": ["exportBtn", "deleteBtn"]},
+          {"id": "exportBtn", "component": "Button", "variant": "borderless", "child": "exportText", "action": {"event": {"name": "exportMine"}}},
+          {"id": "exportText", "component": "Text", "text": "Export all my data"},
+          {"id": "deleteBtn", "component": "Button", "variant": "borderless", "child": "deleteText", "action": {"event": {"name": "deleteMine"}}},
+          {"id": "deleteText", "component": "Text", "text": "Back up, then remove everything"},
           {"id": "leavesTitle", "component": "Text", "variant": "h3", "text": "What leaves this device"},
           {"id": "leaves", "component": "Column", "children": {"componentId": "flow", "path": "/$sys/privacy/leaves"}},
           {"id": "flow", "component": "Column", "children": ["flowTitle", "flowSub"]},
@@ -147,7 +160,7 @@
           {"id": "moreGlyph", "component": "Glyph", "size": 22, "color": "muted", "name": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": "chevron-up", "else": "chevron-down"}}},
           {"id": "moreText", "component": "Text", "text": {"@path": "/$sys/t/settings.more"}},
           {"id": "morePanel", "component": "Column", "children": {"componentId": "moreBody", "path": "/moreOn"}},
-          {"id": "moreBody", "component": "Column", "children": ["leavesTitle", "leaves", "hostsTitle", "hostsEmpty", "days", "exports", "all", "clearHosts"]}
+          {"id": "moreBody", "component": "Column", "children": ["leavesTitle", "leaves", "hostsTitle", "hostsEmpty", "days", "exports", "sharesBtn", "mine", "all", "clearHosts"]}
         ]
       }
     }

@@ -24,7 +24,8 @@ const INDEX = [
 // the fixture apps are the curated ones here; the real list is checked below
 vi.doMock("../packages/device/curated.json", () => ({ default: { ids: ["tea", "budget", "bills", "runs", "old", "bare", "odd"] } }));
 vi.doMock("../packages/device/bundled", () => ({ catalog: async () => INDEX }));
-const { discover, fresh, links, rank } = await import("../src/shell/sys/discover");
+const { discover } = await import("../src/shell/sys/discover");
+const { fresh, links, rank } = await import("../packages/blocks/discover");
 const { common } = await import("../src/shell/sys/kit");
 const { parsePackage, utopiaCatalogSpec } = await import("../packages/runtime/package");
 const { evaluate, ROOT_SCOPE } = await import("../src/a2ui");

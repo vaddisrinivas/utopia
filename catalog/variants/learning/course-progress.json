@@ -1,0 +1,84 @@
+{
+ "family": "learning",
+ "id": "course-progress",
+ "name": "Course Tracker",
+ "icon": "school-outline",
+ "color": "#264653",
+ "category": "Study",
+ "desc": "Online courses with module progress.",
+ "item": "course",
+ "items": "courses",
+ "tip": "Update modules done as you go.",
+ "fields": [
+  {
+   "key": "course",
+   "label": "Course",
+   "type": "text"
+  },
+  {
+   "key": "platform",
+   "label": "Platform",
+   "type": "choice",
+   "options": [
+    "Coursera",
+    "Udemy",
+    "edX",
+    "YouTube",
+    "Other"
+   ]
+  },
+  {
+   "key": "progress",
+   "label": "Progress",
+   "type": "number",
+   "min": 0,
+   "max": 100,
+   "unit": "%"
+  },
+  {
+   "key": "due",
+   "label": "Target date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "course": "Intro to ML",
+   "platform": "Coursera",
+   "progress": 60,
+   "due": "2026-12-20",
+   "notes": ""
+  },
+  {
+   "course": "Figma Basics",
+   "platform": "Udemy",
+   "progress": 100,
+   "due": "2026-11-10",
+   "notes": ""
+  },
+  {
+   "course": "CS50",
+   "platform": "edX",
+   "progress": 25,
+   "due": "2027-01-15",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "voice",
+  "sketch",
+  "files",
+  "pick",
+  "attach",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "course-progress"
+ ]
+}

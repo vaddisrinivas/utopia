@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "title": "Fitness Simple tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Fitness Simple: one screen."
+  },
+  {
+   "do": "highlight",
+   "target": {
+    "label": "Log set"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Type the lift, tap Log set."
+  }
+ ]
+}

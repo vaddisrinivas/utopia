@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "title": "Gratitude Jar tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Gratitude Jar: Record three things you are thankful for."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add an entry: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/entries",
+   "value": [
+    {
+     "id": "s1",
+     "thing": "Warm coffee",
+     "date": "2026-12-01",
+     "who": "Self"
+    },
+    {
+     "id": "s2",
+     "thing": "Sister called",
+     "date": "2026-12-02",
+     "who": "Mia"
+    },
+    {
+     "id": "s3",
+     "thing": "Sunny commute",
+     "date": "2026-12-03",
+     "who": "Self"
+    },
+    {
+     "id": "demo-new",
+     "thing": "Warm coffee",
+     "date": "2026-12-01",
+     "who": "Self"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Entry"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Be specific."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

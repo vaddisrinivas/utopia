@@ -1,0 +1,44 @@
+# GST invoice (ADR 0077): GSTIN, HSN, CGST + SGST within the state or IGST across states; share as PDF; UPI link and QR.
+name: GST invoice
+icon: receipt
+color: "#00695c"
+tip: Tick Other state for IGST. Taxable, CGST, SGST, IGST and Total work themselves out. Send the PDF or the UPI link; Utopia moves no money.
+stats:
+  - { label: Invoiced, sum: invoices.total }
+  - { label: To collect, sum: invoices.total, where: { paid: false } }
+  - { label: Unpaid, count: invoices, where: { paid: false } }
+lists:
+  invoices:
+    title: number
+    noun: Invoice
+    fields:
+      number: text
+      date: date
+      customer: text
+      gstin: text
+      phone: phone
+      item: text
+      hsn: { type: text, label: HSN code }
+      qty: number
+      rate: money
+      gst_rate: number
+      inter: { type: check, label: Other state (IGST) }
+      taxable: { type: money, calc: "round(qty * rate, 2)" }
+      cgst: { type: money, calc: "if(inter, 0, round(taxable * gst_rate / 200, 2))" }
+      sgst: { type: money, calc: "if(inter, 0, round(taxable * gst_rate / 200, 2))" }
+      igst: { type: money, calc: "if(inter, round(taxable * gst_rate / 100, 2), 0)" }
+      total: { type: money, calc: "taxable + cgst + sgst + igst" }
+      paid: check
+    views: [table, chart, calendar]
+    links:
+      pdf: { label: Invoice PDF, title: "Tax invoice {number}", pdf: "**Bill to:** {customer}, GSTIN {gstin}\n\n**Date:** {date}\n\n{item} (HSN {hsn}): {qty} x {rate|inr} = {taxable|inr}\n\nCGST {cgst|inr}, SGST {sgst|inr}, IGST {igst|inr}\n\n**Total {total|inr}**" }
+      pay: { label: Pay by UPI, upi: shop@upi, amount: "{total}", name: Shop, note: "Invoice {number}" }
+      send: { label: Send on WhatsApp, wa: "{phone}", text: "Namaste {customer}, invoice {number}: {total|inr} (GST included). Dhanyavad." }
+    seed:
+      - { number: INV-101, date: "2026-12-12", customer: Sri Sai Traders, gstin: 36AABCS1234F1Z5, phone: "9850000041", item: Rice 25 kg bags, hsn: "1006", qty: 40, rate: 1450, gst_rate: 5, inter: false, taxable: 58000, cgst: 1450, sgst: 1450, igst: 0, total: 60900, paid: true }
+      - { number: INV-102, date: "2026-12-14", customer: Kaveri Foods Pvt Ltd, gstin: 29AAECK5678M1Z2, phone: "9850000042", item: Packaged tea, hsn: "0902", qty: 500, rate: 220, gst_rate: 5, inter: true, taxable: 110000, cgst: 0, sgst: 0, igst: 5500, total: 115500, paid: false }
+actions:
+  paid:
+    label: Mark paid
+    list: invoices
+    set: { paid: true }

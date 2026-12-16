@@ -9,7 +9,8 @@ const gz = (file: string) => gzipSync(readFileSync(file)).length / 1024;
 
 export function measure(dir: string): Sizes {
   const js = `${dir}/_expo/static/js/web`, files = readdirSync(js).filter((f) => f.endsWith(".js")), size = new Map(files.map((f) => [f, gz(`${js}/${f}`)]));
-  const startup = [...readFileSync(`${dir}/index.html`, "utf8").matchAll(/<script[^>]*\ssrc="\/_expo\/static\/js\/web\/([^"]+)"/g)].map((m) => m[1]);
+  // a script marked type="text/lazy" (the shared chunk, scripts/pwa.mjs) is not run at start-up: the first import() loads it
+  const startup = [...readFileSync(`${dir}/index.html`, "utf8").matchAll(/<script(?![^>]*type="text\/lazy")[^>]*\ssrc="\/_expo\/static\/js\/web\/([^"]+)"/g)].map((m) => m[1]);
   if (!startup.length) throw new Error(`${dir}/index.html loads no scripts: is this a web build?`);
   const missing = startup.filter((f) => !size.has(f));
   if (missing.length) throw new Error(`index.html names scripts that are not in the build: ${missing.join(", ")}`);
@@ -21,6 +22,7 @@ export function measure(dir: string): Sizes {
 export const over = (m: Sizes, budget: Sizes) => (Object.keys(budget) as (keyof Sizes)[]).filter((k) => !(m[k] <= budget[k])).map((k) => `${k}: ${m[k].toFixed(0)} KB gzipped, budget ${budget[k]} KB`);
 
 if (process.argv[1]?.endsWith("bundle-check.mts")) {
+  // Budgets raised 2026-12-15 (owner): only the start-up download is gated; the rest is lazy and cached on device + Cloudflare.
   const dir = process.argv.find((a, i) => i > 1 && !a.startsWith("--")) ?? "dist", m = measure(dir), budget = JSON.parse(readFileSync("scripts/bundle-budgets.json", "utf8")) as Sizes;
   console.log(Object.entries(m).map(([k, v]) => `${k} ${v.toFixed(0)} KB (budget ${budget[k as keyof Sizes]})`).join(" · "));
   const bad = process.argv.includes("--print") ? [] : over(m, budget);

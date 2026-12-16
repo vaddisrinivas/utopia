@@ -1,0 +1,82 @@
+{
+ "family": "food",
+ "id": "recipe-costing",
+ "name": "Recipe Costing",
+ "icon": "cake-variant-outline",
+ "color": "#ff8fab",
+ "category": "Food",
+ "desc": "Work out cost per serving for menu items.",
+ "item": "recipe",
+ "items": "recipes",
+ "tip": "Price at 3x ingredient cost.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Recipe",
+   "type": "text"
+  },
+  {
+   "key": "cost",
+   "label": "Cost per serving",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "menu",
+   "label": "Menu section",
+   "type": "choice",
+   "options": [
+    "Drinks",
+    "Bakes",
+    "Savory",
+    "Seasonal"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Ingredients",
+   "type": "longtext"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Flat white",
+   "cost": 1.1,
+   "menu": "Drinks",
+   "notes": "18g coffee, 180ml milk",
+   "date": "2026-12-15"
+  },
+  {
+   "name": "Cinnamon bun",
+   "cost": 0.9,
+   "menu": "Bakes",
+   "notes": "Flour, butter, cinnamon, sugar",
+   "date": "2026-12-16"
+  },
+  {
+   "name": "Gingerbread latte",
+   "cost": 1.6,
+   "menu": "Seasonal",
+   "notes": "Syrup, milk, espresso",
+   "date": "2026-12-17"
+  }
+ ],
+ "with": [
+  "photo",
+  "scan",
+  "voice",
+  "awake",
+  "files",
+  "pick",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "recipe-costing"
+ ]
+}

@@ -3,7 +3,9 @@
 // The owner approves B and C as editors and D as a viewer (the short codes must match), all four converge, the viewer is refused, two people edit one field offline (nothing is lost, ADR 0022),
 // the owner removes C (new code; C keeps its copy and stops receiving), D leaves, the owner stops sharing, and sharing one app exposes no other app's data.
 import type { Page } from "@playwright/test";
-import { allowIfAsked, body, check, poll, relay, step, test, textHas, url } from "./fixtures";
+import { allowIfAsked, body, check, poll, relay, sample, step, test, textHas, url } from "./fixtures";
+
+test.use({ actionTimeout: 15_000 }); // a missing button fails in 15 s with its name, not at the end of the 10 minutes
 
 const APP = "group-expenses";
 
@@ -44,6 +46,7 @@ const addExpense = async (p: Page, what: string, amount = "10") => {
   await p.getByRole("button", { name: "+ Expense" }).click();
   await p.getByLabel("What").fill(what);
   await p.getByLabel("Amount", { exact: true }).fill(amount);
+  await p.getByRole("checkbox").first().click(); // who shared it: the form asks (the sample's members came with the share)
   await p.getByRole("button", { name: "Save", exact: true }).click();
   await poll(() => has(p, what), 8000);
 };
@@ -79,7 +82,7 @@ const joinBySettings = async (p: Page, link: string) => {
 const rowButton = (p: Page, title: string, button: string) => p.getByText(title).first().locator(`xpath=ancestor::*[.//*[@role="button" and normalize-space()="${button}"]][1]`).getByRole("button", { name: button, exact: true });
 const allKeys = (p: Page) => p.evaluate(() => { const o: Record<string, string> = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; o[k] = localStorage.getItem(k)!; } return o; });
 /** Every other app's saved data, less its computed cache and screen state (view, ui, draft, stats) and empty lists, which change whenever a screen is looked at. */
-const otherApps = async (p: Page) => Object.fromEntries(Object.entries(await allKeys(p)).filter(([k]) => k.startsWith("utopia:data:") && k !== `utopia:data:${APP}`).map(([k, v]) => [k, JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(v)).filter(([x, y]) => !["view", "ui", "draft", "stats"].includes(x) && !(Array.isArray(y) && !y.length))))]));
+const otherApps = async (p: Page) => Object.fromEntries(Object.entries(await allKeys(p)).filter(([k]) => k.startsWith("utopia:data:") && k !== `utopia:data:${APP}`).map(([k, v]) => [k, JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(v)).filter(([x, y]) => !x.startsWith("$") /* ADR 0077 bookkeeping marker, set when an app opens */ && !["view", "ui", "draft", "stats"].includes(x) && !(Array.isArray(y) && !y.length))))]));
 
 test("four people share one app", async ({ person }) => {
   test.setTimeout(600_000);
@@ -106,6 +109,7 @@ test("four people share one app", async ({ person }) => {
   // 1. the owner starts sharing on the local relay
   await po.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" });
   await allowIfAsked(po);
+  await sample(po); // a fresh app opens empty (ADR 0077): the owner loads the sample rows (members, Cabin rental) before sharing
   await openShare(po);
   await po.getByLabel("Relay URL").fill(relay);
   await po.getByRole("button", { name: "Start sharing" }).click();

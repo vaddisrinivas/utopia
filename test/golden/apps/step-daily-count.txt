@@ -33,12 +33,12 @@ newer data kept: 2
     List#list item={"view":"r_body"} tap=false
       rows /view/list ×4
         Row#r_body align="center"
-          Button#r_check action=toggle{"id":"s4","v":true}
+          Button#r_check @accessibility={"label":"Done"} action=toggle{"id":"s4","v":true}
             Text#r_check_t text="✓"
           Column#r_info weight=1
             Text#r_title text="**Hike**"
             Text#r_meta text="Dec 5 · 18400 steps" variant="caption"
-        … 3 more rows #b0b77ab7d1
+        … 3 more rows #bf1a22b721
       action "Edit" action=edit{"id":"s4"}
     Text#empty text="" variant="caption"
     Heatmap#heat title="Days by day" data=[{"date":"2026-12-01","goal":false,"id":"s1","name":"O…#f433fa1099 dateKey="date" weeks=12
@@ -102,7 +102,7 @@ toggle button={"id":"s4","v":true} native=[["haptic",null]]
   /view/s/done = 1
   headless ok "Done" #67e19d7b69
 
-## expressions ×25
+## expressions ×26
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["👣 Dai…#665199dabf → "👣 Daily Step Count\n• Hike\n• Rainy\n• Park walk\n• Office day"
@@ -118,6 +118,7 @@ toggle button={"id":"s4","v":true} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#13891e1136 → ""
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
 {"@call":"if","args":{"condition":{"@path"…#6d86ae0124 → "  "
+{"@call":"if","args":{"condition":{"@path"…#7894ad9595 → "Not done"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/days"}}} → 4

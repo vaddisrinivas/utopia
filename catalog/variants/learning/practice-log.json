@@ -1,0 +1,85 @@
+{
+ "family": "learning",
+ "id": "practice-log",
+ "name": "Practice Log",
+ "icon": "music-clef-treble",
+ "color": "#e63946",
+ "category": "Hobbies",
+ "desc": "Daily instrument practice minutes.",
+ "item": "session",
+ "items": "sessions",
+ "tip": "Log it even when it's short.",
+ "kind": "log",
+ "fields": [
+  {
+   "key": "focus",
+   "label": "Focus",
+   "type": "text"
+  },
+  {
+   "key": "instrument",
+   "label": "Instrument",
+   "type": "choice",
+   "options": [
+    "Piano",
+    "Guitar",
+    "Violin",
+    "Drums",
+    "Voice"
+   ]
+  },
+  {
+   "key": "minutes",
+   "label": "Minutes",
+   "type": "number",
+   "min": 5,
+   "max": 180,
+   "unit": "min"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "focus": "Scales",
+   "instrument": "Piano",
+   "minutes": 20,
+   "date": "2026-11-02",
+   "notes": ""
+  },
+  {
+   "focus": "Barre chords",
+   "instrument": "Guitar",
+   "minutes": 30,
+   "date": "2026-11-03",
+   "notes": ""
+  },
+  {
+   "focus": "Rudiments",
+   "instrument": "Drums",
+   "minutes": 25,
+   "date": "2026-11-04",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "voice",
+  "sketch",
+  "files",
+  "pick",
+  "attach",
+  "carousel",
+  "lookup"
+ ],
+ "replaces": [
+  "practice-log"
+ ]
+}

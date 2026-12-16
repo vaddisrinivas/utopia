@@ -8,6 +8,7 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { sum, type Store } from "./folder";
+import { fetchLarge, putLarge } from "./blobs/chunks";
 
 /** The most one file may be: what an app may keep as media (device.ts) is the same. */
 export const BLOB_MAX = 25 * 2 ** 20;
@@ -47,8 +48,10 @@ export async function putBlobs(s: Store, key: Uint8Array, names: Iterable<string
     if (there.has(at)) continue;
     const f = await get(n).catch(() => null);
     if (!f) continue; // not on this device: the one that has it sends it
-    if (f.bytes.length > BLOB_MAX) big.push(n);
-    else await s.writeBytes(at, sealBytes(key, n, f.bytes), "application/octet-stream").then(() => there.add(at), () => stuck.push(n));
+    if (f.bytes.length > BLOB_MAX) { // ADR 0066: over 25 MB goes up in sealed 4 MiB pieces; only past the 2 GiB cap does it stay here
+      const r = await putLarge(s, key, n, f.bytes).catch(() => null);
+      if (!r) stuck.push(n); else if (r.big) big.push(n);
+    } else await s.writeBytes(at, sealBytes(key, n, f.bytes), "application/octet-stream").then(() => there.add(at), () => stuck.push(n));
   }
   return { stuck, big };
 }
@@ -59,6 +62,6 @@ export async function fetchBlob(s: Store, key: Uint8Array, n: string) {
   try {
     return b && openBytes(key, n, b);
   } catch {
-    return null;
+    return b ? fetchLarge(s, key, n) : null; // a file over 25 MB is stored as pieces; its name holds the manifest
   }
 }

@@ -1,6 +1,6 @@
 // The OS in a real browser, two "devices": coming up, cross-app My Day, encrypted sync between devices, a signed source update, trends and better fields.
 import type { Page } from "@playwright/test";
-import { body, check, relay, test, url } from "./fixtures";
+import { allowIfAsked, body, check, relay, sample, test, url } from "./fixtures";
 
 const source = `${url}/catalog/index.json`;
 const code = `test-${Date.now().toString(36)}`;
@@ -18,6 +18,11 @@ const sync = async (p: Page) => {
 test("the OS across two devices", async ({ person }) => {
   const phone = (await person({ viewport: { width: 390, height: 844 } })).page, laptop = (await person({ viewport: { width: 390, height: 844 } })).page;
 
+  for (const id of ["habits", "food"]) { // a fresh app is empty: these start on their sample rows
+    await phone.goto(`${url}/app/${id}`, { waitUntil: "networkidle" });
+    await allowIfAsked(phone);
+    await sample(phone);
+  }
   // 1. Home: what's coming up across apps
   await phone.clock.install({ time: new Date("2026-12-07T09:00:00") }); // the pantry's expiry dates are fixed: look at it the week they are due
   await phone.goto(url, { waitUntil: "networkidle" });
@@ -26,9 +31,12 @@ test("the OS across two devices", async ({ person }) => {
 
   // 2. My Day reads Habits + Food after consent
   await phone.goto(`${url}/app/my-day`, { waitUntil: "networkidle" });
-  check("consent names the other apps' data", /Read your Habits › habits[\s\S]*Read your Food › shopping/.test(await body(phone)));
+  check("consent says it works with other apps", /Works with \d+ of your apps/.test(await body(phone))); // three short lines; the full list is behind Details
+  await phone.getByText("Details", { exact: true }).click();
+  check("consent details name the other apps' data", /Read your Habits › habits[\s\S]*Read your Food › shopping/.test(await body(phone)));
   await phone.getByRole("button", { name: "Allow & open" }).click();
-  check("My Day shows live habits + shopping", /Habits left[\s\S]*⬜️[\s\S]*To buy[\s\S]*Lemon/.test(await body(phone)));
+  await sample(phone);
+  check("My Day shows live habits + shopping", /Habits left[\s\S]*Read 20 pages[\s\S]*To buy[\s\S]*Lemon/.test(await body(phone)));
 
   // 3. Encrypted sync: phone installs an app and checks a habit; the laptop gets both
   await phone.goto(`${url}/app/reading-list`, { waitUntil: "networkidle" });
@@ -47,7 +55,7 @@ test("the OS across two devices", async ({ person }) => {
   check("consent doesn't sync: My Day asks again on the laptop", (await laptopAllow.count()) > 0);
   if (await laptopAllow.count()) await laptopAllow.click();
   const phoneLeft = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:data:habits")!).habits.filter((h: { done: boolean }) => !h.done).length);
-  const laptopLeft = ((await body(laptop)).match(/Habits left([\s\S]*?)To buy/)?.[1].match(/⬜️/g) ?? []).length; // My Day lists the habits still owed today
+  const laptopLeft = ((await body(laptop)).match(/Habits left([\s\S]*?)To buy/)?.[1].match(/🔥/g) ?? []).length; // My Day lists the habits still owed today
   check(`laptop's My Day sees the phone's habit check (${phoneLeft} left)`, laptopLeft === phoneLeft);
 
   // 4. A signed source: an update arrives, downloads in full, and pins the app to its publisher.

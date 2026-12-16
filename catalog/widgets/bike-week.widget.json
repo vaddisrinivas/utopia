@@ -12,7 +12,7 @@
   "refresh": "change",
   "sources": [
    {
-    "app": "bike-weekly-miles",
+    "app": "bike-ride-recorder",
     "paths": [
      "/rides"
     ]
@@ -38,7 +38,7 @@
     "component": "Plot",
     "variant": "bar",
     "data": {
-     "@path": "/bike-weekly-miles/rides"
+     "@path": "/bike-ride-recorder/rides"
     },
     "labelKey": "date",
     "valueKey": "km"

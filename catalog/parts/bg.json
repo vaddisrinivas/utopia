@@ -1,0 +1,50 @@
+{
+ "id": "bg",
+ "summary": "Run the morning note on its own, each day, even when the app is closed, if the person turns it on.",
+ "needs": [
+  "future"
+ ],
+ "provides": [
+  "native:background"
+ ],
+ "perms": [
+  "background"
+ ],
+ "settings": [
+  {
+   "label": "Morning note in the background",
+   "type": "switch",
+   "path": "/settings/bg",
+   "default": false,
+   "run": "bg_sync"
+  }
+ ],
+ "actions": {
+  "bg_sync": [
+   {
+    "if": {
+     "@path": "/settings/bg"
+    },
+    "then": [
+     {
+      "native": "background",
+      "args": {
+       "run": "digest",
+       "every": "day",
+       "at": "08:00"
+      }
+     }
+    ],
+    "else": [
+     {
+      "native": "background",
+      "args": {
+       "run": "digest",
+       "off": true
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

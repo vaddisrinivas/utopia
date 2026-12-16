@@ -1,0 +1,99 @@
+{
+ "family": "tasks",
+ "id": "advent-tasks",
+ "name": "Advent Plan",
+ "icon": "star-david",
+ "color": "#7f1d1d",
+ "category": "Family",
+ "desc": "Daily family activities for December.",
+ "item": "activity",
+ "items": "activities",
+ "tip": "One small thing each day.",
+ "fields": [
+  {
+   "key": "activity",
+   "label": "Activity",
+   "type": "text"
+  },
+  {
+   "key": "day",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "kind",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "Craft",
+    "Kindness",
+    "Food",
+    "Outing"
+   ]
+  },
+  {
+   "key": "done",
+   "label": "Done",
+   "type": "bool"
+  },
+  {
+   "key": "until",
+   "label": "Until",
+   "type": "date"
+  },
+  {
+   "key": "repeat",
+   "label": "Repeat",
+   "type": "choice",
+   "options": [
+    "Never",
+    "Daily",
+    "Weekly",
+    "Monthly"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "activity": "Make paper snowflakes",
+   "day": "2026-12-01",
+   "kind": "Craft",
+   "done": false,
+   "until": "2026-12-03",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "activity": "Donate toys",
+   "day": "2026-12-02",
+   "kind": "Kindness",
+   "done": false,
+   "until": "2026-12-05",
+   "repeat": "Never",
+   "notes": ""
+  },
+  {
+   "activity": "Hot chocolate walk",
+   "day": "2026-12-03",
+   "kind": "Outing",
+   "done": false,
+   "until": "2026-12-07",
+   "repeat": "Never",
+   "notes": ""
+  }
+ ],
+ "with": [
+  "files",
+  "voice",
+  "photo",
+  "events"
+ ],
+ "replaces": [
+  "advent-tasks"
+ ]
+}

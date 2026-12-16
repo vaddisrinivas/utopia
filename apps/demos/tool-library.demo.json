@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "title": "Tool Library tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Tool Library: Lend tools to neighbors and get them back."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a loan: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/loans",
+   "value": [
+    {
+     "id": "s1",
+     "tool": "Ladder",
+     "who": "Mr. Cho",
+     "due": "2026-12-05",
+     "back": false
+    },
+    {
+     "id": "s2",
+     "tool": "Drill",
+     "who": "Beth A.",
+     "due": "2026-11-28",
+     "back": true
+    },
+    {
+     "id": "s3",
+     "tool": "Wheelbarrow",
+     "who": "Ivan",
+     "due": "2026-12-10",
+     "back": false
+    },
+    {
+     "id": "demo-new",
+     "tool": "Ladder",
+     "who": "Mr. Cho",
+     "due": "2026-12-05",
+     "back": false
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Loan"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Tick when returned."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

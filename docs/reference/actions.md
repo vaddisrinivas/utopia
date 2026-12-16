@@ -71,19 +71,15 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Notes (`notes`) | `reset_books` | — |
 | Notes (`notes`) | `reset_trash` | — |
 | Notes (`notes`) | `new` | — |
-| Notes (`notes`) | `tpl` | `icon`, `title`, `stamp`, `day`, `body`, `tags` |
+| Notes (`notes`) | `tpl` | `icon`, `title`, `stamp`, `day`, `body`, `tags`, `blocks` |
 | Notes (`notes`) | `tpl_save` | — |
 | Notes (`notes`) | `tpl_del` | `id` |
 | Notes (`notes`) | `templates` | — |
 | Notes (`notes`) | `quick` | — |
-| Notes (`notes`) | `save` | — |
-| Notes (`notes`) | `cancel` | — |
-| Notes (`notes`) | `tag_add` | — |
 | Notes (`notes`) | `tag_new` | — |
 | Notes (`notes`) | `tag_del` | `id` |
 | Notes (`notes`) | `tags` | — |
-| Notes (`notes`) | `unphoto` | — |
-| Notes (`notes`) | `edit` | — |
+| Notes (`notes`) | `open_link` | — |
 | Notes (`notes`) | `pin` | — |
 | Notes (`notes`) | `pin_row` | `id`, `pinned` |
 | Notes (`notes`) | `speak` | — |
@@ -93,7 +89,6 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Notes (`notes`) | `empty_trash` | — |
 | Notes (`notes`) | `archive` | — |
 | Notes (`notes`) | `duplicate` | — |
-| Notes (`notes`) | `tick` | — |
 | Notes (`notes`) | `check_add` | — |
 | Notes (`notes`) | `check_toggle` | `id`, `done` |
 | Notes (`notes`) | `check_del` | `id` |
@@ -127,6 +122,13 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Notes (`notes`) | `quote_del_open` | — |
 | Notes (`notes`) | `quote_fav` | `id`, `fav` |
 | Notes (`notes`) | `quote_shuffle` | — |
+| Notes (`notes`) | `new_sub` | `parent` |
+| Notes (`notes`) | `more` | — |
+| Notes (`notes`) | `db_press` | `block`, `button` |
+| Notes (`notes`) | `link_tick` | `note`, `block`, `row` |
+| Notes (`notes`) | `db_remind` | — |
+| Notes (`notes`) | `db_daily` | — |
+| Notes (`notes`) | `sync_paste` | `source` |
 | Money (`money`) | `new` | — |
 | Money (`money`) | `quick` | `cat`, `name` |
 | Money (`money`) | `save` | — |
@@ -277,6 +279,18 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Food (`food`) | `suggest` | — |
 | Food (`food`) | `dinner_nudge` | — |
 | Food (`food`) | `bring_old` | — |
+| Food (`food`) | `fx_totals` | — |
+| Food (`food`) | `fx_open` | — |
+| Food (`food`) | `fx_saved` | — |
+| Food (`food`) | `fx_log_saved` | `name`, `kcal`, `protein`, `carbs`, `fat`, `fiber`, `sodium`, `sugar` |
+| Food (`food`) | `fx_save_meal` | — |
+| Food (`food`) | `fx_drop_saved` | `id` |
+| Food (`food`) | `fx_label` | — |
+| Food (`food`) | `fx_log_form` | — |
+| Food (`food`) | `fx_scan` | — |
+| Food (`food`) | `fx_photo` | — |
+| Food (`food`) | `fx_photo_est` | — |
+| Food (`food`) | `fx_hub` | — |
 | My Day (`my-day`) | `new` | `due` |
 | My Day (`my-day`) | `new_at` | — |
 | My Day (`my-day`) | `edit` | `id` |
